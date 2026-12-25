@@ -61,11 +61,9 @@ class MemoryDiagnostics implements DiagnosticFileSystem {
 const config = { appName: "fleq-p3", stateDirectory: "flood-state", legacyAppName: "fleq",
   legacyStateDirectory: "legacy-state", diagnosticDirectory: "flood-diagnostics" } as const;
 
-const SAMPLE = "16_02_01_220728_VXKO50", CANCEL = "synthetic_VXKO50_cancel", KOZAGAWA = "16_00_01_260603_VXKO70_kozagawa_l5";
+const SAMPLE = "16_02_01_220728_VXKO50", LEVEL4 = "16_06_01_220728_VXKO50", CANCEL = "synthetic_VXKO50_cancel", KOZAGAWA = "16_00_01_260603_VXKO70_kozagawa_l5";
 const T0 = Date.parse("2019-05-27T09:00:00+09:00");
 const SAMPLE_RIVERS = [{ code: "1234567890", name: "○○川" }, { code: "9876543210", name: "△△川" }];
-// 河川の段階の引下げ（30→21）の続報。
-const lower = (xml: string) => rivers([{ code: "21", rivers: SAMPLE_RIVERS }])(xml);
 let inputSequence = 0;
 function report(h: Harness, xml: string, now: ClockReading, headType = "VXKO50") {
   return submit(h, envelope(h.root.state.runId, headType, `flood#${++inputSequence}`, Buffer.from(xml), now, inputSequence));
@@ -195,7 +193,7 @@ describe("P3-UNIT-R-001 U-R through the composition root", () => {
       if (value.unit !== "U-R") throw new Error("mirror view of another unit");
       return value;
     };
-    const lowered = retime("2019-05-27T09:00:30+09:00")(lower(text(SAMPLE)));
+    const raised = retime("2019-05-27T09:00:30+09:00")(rivers([{ code: "51", rivers: SAMPLE_RIVERS }])(text(LEVEL4)));
 
     // 保存失敗中の取消: 取消は採用され、最新の dirty 世代を保ち、current を巻き戻さない。試行中の発表の intent は superseded で止まる。
     const failing = new MemoryFiles();
@@ -203,7 +201,7 @@ describe("P3-UNIT-R-001 U-R through the composition root", () => {
     const runningAdapter = manualAdapter();
     const failed = wired(failing, runningAdapter.adapter);
     await startHarness(failed, "c11-failed", now);
-    await report(failed, text(SAMPLE), now);
+    await report(failed, text(LEVEL4), now);
     expect(failed.unit("U-R").persistence.kind).toBe("failed");
     const issued = failed.unit("U-R").intents.map((item) => item.id);
     const beforeCancel = failed.unit("U-R").persistence.currentGeneration;
@@ -224,9 +222,9 @@ describe("P3-UNIT-R-001 U-R through the composition root", () => {
     const acking = wired(gated);
     now = { wallTimeMs: T0 + 1, monotonicMs: 1 };
     await startHarness(acking, "c11-ack", now, false);
-    await report(acking, text(SAMPLE), now);
+    await report(acking, text(LEVEL4), now);
     const followAt = tick(1_000);
-    acking.root.mailbox.enqueue(envelope("c11-ack", "VXKO50", `follow#${++inputSequence}`, Buffer.from(lowered), followAt, inputSequence));
+    acking.root.mailbox.enqueue(envelope("c11-ack", "VXKO50", `follow#${++inputSequence}`, Buffer.from(raised), followAt, inputSequence));
     acking.root.pump();
     await acking.settle();
     // deferred は自分の保存中の入力を最長 1,000 ms 留保し、満了で送る（P3-UWR-AC04・P3-UWR-HOLD-LIMIT=A）。
@@ -247,7 +245,7 @@ describe("P3-UNIT-R-001 U-R through the composition root", () => {
     const first = wired(files);
     now = { wallTimeMs: T0 + 1, monotonicMs: 1 };
     await startHarness(first, "c11-run1", now, false);
-    await report(first, text(SAMPLE), now);
+    await report(first, text(LEVEL4), now);
     const pendingBefore = first.unit("U-R").intents.filter((item) => item.disposition === "pending");
     const summary = await first.root.shutdownRuntime(inputSequence, tick(1));
     expect(summary.code).toBe(0);
@@ -259,11 +257,11 @@ describe("P3-UNIT-R-001 U-R through the composition root", () => {
     expect(second.unit("U-R").intents.filter((item) => item.disposition === "pending").map((item) => [item.id, item.createdAt, item.expiresAt]))
       .toEqual(pendingBefore.filter((item) => item.expiresAt > now.wallTimeMs).map((item) => [item.id, item.createdAt, item.expiresAt]));
     const known = new Set(second.unit("U-R").intents.map((item) => item.id));
-    await report(second, text(SAMPLE), tick(1_000));
+    await report(second, text(LEVEL4), tick(1_000));
     expect(second.unit("U-R").intents.filter((item) => !known.has(item.id))).toEqual([]);
-    await report(second, lowered, tick(1_000));
+    await report(second, raised, tick(1_000));
     expect(second.unit("U-R").intents.filter((item) => !known.has(item.id)).map((item) => [item.payload.level, item.transition]))
-      .toEqual([["normal", "updated"], ["normal", "updated"]]);
+      .toEqual([["critical", "updated"], ["critical", "updated"]]);
     expect(second.failures).toEqual([]);
 
     // U-F・U-L・U-R の同時 dirty: deferred の 3 unit は別々の書込み権を持つ（P3-C11-WRITE-RIGHT、P3-UNIT-WRITE-RIGHT-001）。
@@ -275,7 +273,7 @@ describe("P3-UNIT-R-001 U-R through the composition root", () => {
     await startHarness(three, "c11-three", now, false);
     await report(three, Buffer.from(unitBodies["U-F"].body).toString("utf8"), now, "VPWP50");
     await report(three, retime("2026-06-05T17:00:00+09:00")(Buffer.from(unitBodies["U-L"].body).toString("utf8")), tick(1), "VPWW56");
-    await report(three, retime("2026-06-05T17:00:00+09:00")(text(SAMPLE)), tick(1));
+    await report(three, retime("2026-06-05T17:00:00+09:00")(text(LEVEL4)), tick(1));
     // U-L・U-R の入力は同じ deferred の保存中は留保され、1,000 ms で送られる（P3-UWR-AC04）。書込みは止めたまま。
     for (let round = 0; round < 3; round++) {
       three.root.tick(tick(1_000));

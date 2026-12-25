@@ -358,7 +358,7 @@ function unreadableNotice(state: EewUnitState, input: Extract<EewInput, { kind: 
   const now = input.clock.wallTimeMs;
   if (!unreadableNoticeDue(state.unreadableNotices, operation, level, now)) return idle;
   const source = unreadableSource(input, operation), prefix = operation === "normal" ? "" : operation === "training" ? "【訓練】" : "【試験】";
-  const payload: EewNotificationPayload = { domain: "earthquake-eew", level, title: `${prefix}緊急地震速報（読めない報）を受信`, body: unreadableBody(input.receivedAt) };
+  const payload: EewNotificationPayload = { domain: "earthquake-eew", level, title: `${prefix}緊急地震速報（処理できなかった情報）を受信`, body: unreadableBody(input.receivedAt) };
   const fresh: EewIntent[] = (operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const).map((channel) => ({
     id: `U-E:${source.subject}:${input.inputId}:${channel}`, unit: "U-E", subject: source.subject, operation, source, transition: "activated", channel,
     payload, createdAt: now, expiresAt: now + 15_000, nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",

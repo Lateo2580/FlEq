@@ -268,11 +268,11 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     const counterpartFirst = send(send(emptyState(), F.k1).state, F.oa1, undefined, T0 + 7);
     expect([effective(counterpartFirst.state, P), counterpartFirst.intents]).toEqual(["aliased", []]);
     expect(effective(send(send(emptyState(), F.k1, status("訓練")).state, F.oa1).state, P)).toBe("held");
-    // 対応報の無い VPOA50 は 59,999 ms では held、60 秒で released（「対応電文未確認」の 1 件）。
+    // 対応報の無い VPOA50 は 59,999 ms では held、60 秒で released（「新しい形式の電文とは照合していません」の 1 件）。
     expect(effective(tick(held.state, T0 + 59_999).state, P)).toBe("held");
     const released = tick(held.state, T0 + 60_000);
     expect([effective(released.state, P), channels(released), released.intents[0].payload.title]).toEqual(["released",
-      ["desktop:normal:activated", "sound:normal:activated"], "東京都記録的短時間大雨情報（対応電文未確認）"]);
+      ["desktop:normal:activated", "sound:normal:activated"], "東京都記録的短時間大雨情報（新しい形式の電文とは照合していません）"]);
     // released の後の対応報で aliased（release の pending は撤回）。released の系列の続報は通知する。
     const late = send(released.state, F.k1, undefined, T0 + 61_000);
     expect([effective(late.state, P), pending(late.state, P)]).toEqual(["aliased", []]);
@@ -574,13 +574,13 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     expect(replaced.intents.map((item) => item.disposition)).toEqual(["pending", "pending"]);
     expect(pending(send(replaced, F.k3, cancelOf("4"), T0 + 40_000).state).map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
     expect(send(first.state, F.k1, eventId("KJPTK202608221800_202608221800")).state.intents.slice(0, 2)).toEqual(first.state.intents);
-    // 本文: Headline の無い報は item ごとの「種別 区域」、それも無ければ題。VPOA50 は題と本文の末尾に「（対応電文未確認）」。
+    // 本文: Headline の無い報は item ごとの「種別 区域」、それも無ければ題。VPOA50 は題と本文の末尾に「（新しい形式の電文とは照合していません）」。
     expect(send(emptyState(), F.k1, withoutHeadline).intents[0].payload.body).toBe("記録雨 東京地方");
     expect(send(emptyState(), F.fallback, withoutHeadline).intents[0].payload.body).toBe("滋賀県気象防災速報");
     const release = tick(send(emptyState(), F.oa1).state, T0 + 60_000);
-    expect(release.intents[0].payload.body.endsWith("（対応電文未確認）")).toBe(true);
+    expect(release.intents[0].payload.body.endsWith("（新しい形式の電文とは照合していません）")).toBe(true);
     // 上限の内側の最大（items 4・区域 16・上限の長さの名前の要約、345 単位）でも本文は 512 に届かず切られず、【訓練】・[訂正]・「訂正: 」と
-    // VPOA50 の「（対応電文未確認）」が残る（K5 の F15 の型）。
+    // VPOA50 の「（新しい形式の電文とは照合していません）」が残る（K5 の F15 の型）。
     const crowded = send(emptyState(), F.k1, (xml) => replaceTag("InfoType", "訂正")(status("訓練")(withoutHeadline(tags(Array.from({ length: 4 },
       (_, item) => ({ condition: "記".repeat(16), areas: Array.from({ length: 4 }, (_, at) => ({ code: String(100 + item * 4 + at), name: "区".repeat(16) })) })))(xml)))));
     const notice = crowded.intents[0].payload;
@@ -589,8 +589,8 @@ describe("P3-UNIT-B-001 U-B reducer", () => {
     const drill = tick(send(emptyState(), F.oa1, status("訓練")).state, T0 + 60_000).state;
     const drillCorrected = send(drill, F.oa1, (xml) => replaceTag("InfoType", "訂正")(status("訓練")(control("2026-08-22T17:09:45+09:00")(xml))),
       T0 + 61_000).intents[0].payload;
-    expect([drillCorrected.title, drillCorrected.body.startsWith("訂正: "), drillCorrected.body.endsWith("（対応電文未確認）")]).toEqual([
-      "【訓練】[訂正] 東京都記録的短時間大雨情報（対応電文未確認）", true, true]);
+    expect([drillCorrected.title, drillCorrected.body.startsWith("訂正: "), drillCorrected.body.endsWith("（新しい形式の電文とは照合していません）")]).toEqual([
+      "【訓練】[訂正] 東京都記録的短時間大雨情報（新しい形式の電文とは照合していません）", true, true]);
     // training/test は desktop だけ（P3-C12-TRAINING=A）。
     expect(["訓練", "試験"].map((mark) => send(emptyState(), F.k1, status(mark)).intents.map((item) => [item.channel, item.payload.title]))).toEqual([
       [["desktop", `【訓練】${title}`]], [["desktop", `【試験】${title}`]]]);

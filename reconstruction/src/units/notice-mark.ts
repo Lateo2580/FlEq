@@ -241,8 +241,8 @@ function unreadableSource(input: Readonly<{ inputId: string; origin: Acquisition
   return { inputId: input.inputId, origin: input.origin, operation, family: input.headType, subject,
     reportDateTimeRaw: new Date(input.receivedAt).toISOString(), controlDateTimeRaw: "", serialRaw: "", infoTypeRaw: "発表" };
 }
-// (7): 本文は受信時刻（JST の HH:MM）と「内容を読めませんでした」。
-const unreadableBody = (receivedAt: number): string => `受信 ${new Date(receivedAt + 32_400_000).toISOString().slice(11, 16)}。内容を読めませんでした`;
+// (7): 本文は受信時刻（JST の HH:MM）と「内容を処理できませんでした」。
+const unreadableBody = (receivedAt: number): string => `受信 ${new Date(receivedAt + 32_400_000).toISOString().slice(11, 16)}。内容を処理できませんでした`;
 // 失敗の印 3 件の上界（要素と区切り。キーと [] は空の envelope の式に含める）。until は有限な数の JSON の最長 25 文字。
 const FAILURE_MARKS_MAX_BYTES = new TextEncoder().encode(JSON.stringify((["training", "training", "training"] as const).map((operation) =>
   ({ operation, level: "critical", until: -0.0000012345678901234567 })))).byteLength - 2;

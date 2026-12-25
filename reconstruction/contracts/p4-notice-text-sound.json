@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "997ccf240d0a5d3838fc7fe7070c36bd65c212fb473b00e2ea2b484341f72d97",
+    "sha256": "5cb3362ee18f0ad3536a86487b61d220ffe80f0256ddd8d6299fc9c78d312039",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -10,16 +10,15 @@
         "kind": "作者",
         "planRef": "計画 §5.2 の N0-1",
         "priorRulings": [
-          "Q-CLI-O2-AUTHOR（P3-CLI-REPL-001、p3-cli-repl.json:599、2026-10-31 夕、作者「どちらも推奨でお願いします」）の原文:「残りの 10 分野（tornado・briefing・earlyWeather・weatherWarningTimeseries・climateInfo・weatherExplanation・heatAlert・typhoonAnalysis・typhoonProbability・floodForecast）は旧築どおり既定で切る」「うるさい分野を減らすのは、分野を切らずに 16.2.2 の条件の設定で絞る形にする」",
-          "P3-C11-NOTICE-LEVELS=E（P3-UNIT-R-001、2026-10-10 朝の作者裁定）の原文:「河川ごとの段階（level）を採用前の記録と比べる。上がった河川…があれば、A の表〔レベル5 critical、レベル4とレベル3 warning、レベル2 normal、表に無い code と kinds 空は warning〕を上がった河川の最大に当てる。上がった河川が無く河川の段階が変わった報（下がった、河川が増減した）は normal。…解除（ended）と inactiveAdoption は normal、取消は cancel、訂正は事実が同じでも作る」に加えて「観測所の現況（levels の i=0）のレベルの全観測所の最大が採用前の記録より上がり、上がった先が 2 以上の報も鳴らす」",
-          "P3-WN-D-H11-SCOPE=B（P3-WEATHER-NOTICE-001、2026-11-01 朝の作者裁定）の原文:「洪水（U-R、分野 floodForecast は既定 off）は触らない」",
-          "P3-CLI-D-O2-CRITICAL=A（P3-CLI-REPL-001）: 分野を切った通知は critical でも止める"
+          "Q-CLI-O2-AUTHOR（P3-CLI-REPL-001、2026-10-31）",
+          "P3-C11-NOTICE-LEVELS=E（P3-UNIT-R-001、2026-10-10）",
+          "P3-WN-D-H11-SCOPE=B（P3-WEATHER-NOTICE-001、2026-11-01）",
+          "P3-CLI-D-O2-CRITICAL=A（P3-CLI-REPL-001）"
         ],
-        "currentOutputs": "今 floodForecast を on にした人に U-R が出す通知（どれも normal の operation では desktop＋音、channelsOf は operation だけで決まる）: 河川の段階の引上げ（L5 critical・L4 と L3 warning・L2 normal・表に無い code は warning）、観測所の現況の最大が 2 以上へ上がった報（同じ表）、引上げの無い河川の段階の変化（下がった・河川の増減）は normal、kinds 空の初めての報は warning、訂正は事実が同じでも作る、解除（released・inactiveAdoption）は normal、取消は cancel、期限切れは info の desktop だけ、取り直しの引上げ（H27）は info の desktop＋音（flood-unit.ts の noticeOf・:378〜:379 の notify・:255 の channelsOf）",
-        "A": "既定 on、通知は今のまま（上の currentOutputs が、設定に floodForecast の欄の無い全員に desktop＋音で届く。L2 の観測の上昇・河川の増減・解除も鳴る。土砂の L4 は鳴らず河川の L2 は鳴る並び〔2 回目の歩きの p1〕が既定で現れる）",
-        "B": "既定 on にし、U-R の live の通知を H11 と P3-WN-D-RAISE=A（U-L・U-W は引上げだけで知らせ、引下げ・解除・変化の無い続報・事実の同じ訂正は作らない）に揃える: 河川の段階が L4・L5 へ上がった報だけ作る（L5 は critical の desktop＋音、L4 は P4-NTS-D-L4-SOUND のとおり）。表に無い code の河川の引上げは今どおり warning の desktop＋音（fail-bright、U-L の表に無い code と同じ）。L2・L3 への引上げ、下がった・増減、kinds 空、解除、事実の同じ訂正は作らない。観測所の現況の上昇は P4-NTS-D-FLOOD-OBSERVED のとおり。取消（H19）・期限切れ（desktop だけ）・H27 は今のまま。P3-C11-NOTICE-LEVELS=E を置き換え、H11-SCOPE=B の「洪水は触らない」を改める",
-        "C": "既定 off のまま、floodForecast の critical（L5）だけ分野の門を通す（P3-CLI-D-O2-CRITICAL=A に floodForecast だけの例外を作る）。on にした人の通知は今のまま",
-        "D": "今のまま（既定 off、L5 も止まる）",
+        "A": "選ばれなかった: 既定 on、通知はレベル 2・解除・増減を含めて今のまま",
+        "B": "既定 on にし、U-R の live の通知を H11 と P3-WN-D-RAISE=A（U-L・U-W は引上げだけで知らせ、引下げ・解除・変化の無い続報・事実の同じ訂正は作らない）に揃える: 河川の段階が L4・L5 へ上がった報だけ作る（L5 は critical の desktop＋音、L4 は P4-NTS-D-L4-SOUND のとおり）。表に無い code の河川の引上げは今どおり warning の desktop＋音（fail-bright、U-L の表に無い code と同じ）。L2・L3 への引上げ、下がった・増減、kinds 空、解除、事実の同じ訂正は作らない。観測所の現況の上昇は P4-NTS-D-FLOOD-OBSERVED のとおり。取り直しの知らせ（H27）は P4-NTS-D-FLOOD-RECOVERY、取消と期限切れは P4-NTS-D-FLOOD-CANCEL、「氾濫発生」は P4-NTS-D-FLOOD-OVERFLOW のとおり。P3-C11-NOTICE-LEVELS=E を置き換え、H11-SCOPE=B の「洪水は触らない」を改める",
+        "C": "選ばれなかった: 既定 off のまま、レベル 5 だけ分野の設定を通す",
+        "D": "選ばれなかった: 今のまま",
         "recommended": "B",
         "provisional": "B",
         "status": "確定（作者裁定 2026-11-21 06:41）",
@@ -29,7 +28,7 @@
           "AC07",
           "P4-NTS-T05"
         ],
-        "ruling": "B（作者裁定 2026-11-21 06:41「群1については全て推奨で進めてください」、判断カード「P4 Wave0 の作者の問い」の群 1）"
+        "ruling": "B（作者裁定 2026-11-21 06:41「群1については全て推奨で進めてください」、判断カード「P4 Wave0 の作者の問い」の群 1）。この答えの範囲（2026-12-24 に書き足し）: 見せたカードの B の字に、取消・期限切れ・取り直し・「氾濫発生」は無い。前の「今のまま」は統合担当の字だった。4 つは 2026-12-20 朝に答えが出た"
       },
       {
         "id": "P4-NTS-D-FLOOD-OBSERVED",
@@ -66,7 +65,7 @@
           "AC08",
           "P4-NTS-T06"
         ],
-        "ruling": "B（作者裁定 2026-11-21 06:41「群1については全て推奨で進めてください」、判断カード「P4 Wave0 の作者の問い」の群 1）"
+        "ruling": "B（作者裁定 2026-11-21 06:41「群1については全て推奨で進めてください」、判断カード「P4 Wave0 の作者の問い」の群 1）。取消の音は P4-NTS-D-CANCEL-L4-SOUND"
       },
       {
         "id": "P4-NTS-D-SOUND-CLASH",
@@ -180,7 +179,7 @@
             "order": "発注 2",
             "where": "記録的短時間大雨情報（VPOA50）の通知の題と本文の両方の末尾（briefing-unit.ts の UNCONFIRMED。題と本文の組み立ての行と、:285・:287 のコメントの字）",
             "now": "題「東京都記録的短時間大雨情報（対応電文未確認）」、本文「…（対応電文未確認）」",
-            "proposal": "題・本文とも末尾を「（新しい形式の電文とは照合していません）」にする。今の字の意味は telegram-foundation.md §11.8 の unmatched legacy（対応する新しい形式の電文を FlEq が突き合わせていない）で、新築は VPOA50 に必ず付ける（briefing-unit.ts の suffix）。r1 の案「（詳しい情報はまだ届いていません）」は、届いたかを確かめていない事実を言い切るので採らない。題と本文の上限（NOTICE_BOUNDS）から付け足しの長さを引く今の式はそのまま（付け足しは 9 字から 19 字に増える）",
+            "proposal": "題・本文とも末尾を「（新しい形式の電文とは照合していません）」にする。今の字の意味は telegram-foundation.md §11.8 の unmatched legacy（対応する新しい形式の電文を FlEq が突き合わせていない）で、新築は VPOA50 に必ず付ける（briefing-unit.ts の suffix）。r1 の案「（詳しい情報はまだ届いていません）」は、届いたかを確かめていない事実を言い切るので採らない。題と本文の上限（NOTICE_BOUNDS）から付け足しの長さを引く今の式はそのまま（付け足しは 9 字から 20 字に増える）",
             "gain": "略した中の言い方（対応電文未確認）を、同じ事実のまま略さない字にする（監査 2-3）",
             "recommended": "案",
             "meaningShift": "変わらない（FlEq が新しい形式の対応する電文と突き合わせていない、という同じ事実を、略さずに書く）"
@@ -208,11 +207,9 @@
         ],
         "affects": [
           "AC01",
-          "AC02",
-          "AC04",
           "AC05"
         ],
-        "ruling": "作者裁定（2026-11-21 07:45、判断カード「P4 Wave0 の作者の問い」の群 3、作者の原文「3-2について、T4はSocketIdの文言は残すようにしてください。そのほかは推奨でお願いします。3-3も推奨で進めてください。」）。rows は各行の推奨のとおり。R6 は (a)（画面の 11-14 の裁定に揃え、本文の頭は『震源は調査中 / 』）、R3 は案、R5・R7 は変えない。R9 の題の語は 07:51 の 3-1 の裁定（文の中は「情報」）を当てて「（処理できなかった情報）」にした（2026-11-21）。注: 津波の題は「津波の情報（処理できなかった情報）を受信」と「情報」が 2 度続く。意味が同じ別案は「津波の情報（処理できなかったもの）を受信」。案の字は 3-1 のとおり「情報」。ほかの rows の案の字に単独の「報」は無い（R7 の「最終報」・R13 の「続報」は電文と EEW の既存の語、R5 は電文の Kind/Name で直さない）"
+        "ruling": "作者裁定（2026-11-21 07:45、判断カード「P4 Wave0 の作者の問い」の群 3、作者の原文「3-2について、T4はSocketIdの文言は残すようにしてください。そのほかは推奨でお願いします。3-3も推奨で進めてください。」）。rows は各行の推奨のとおり。R6 は (a)（画面の 11-14 の裁定に揃え、本文の頭は『震源は調査中 / 』）、R3 は案、R5・R7 は変えない。R9 の題の語は 07:51 の 3-1 の裁定（文の中は「情報」）を当てて「（処理できなかった情報）」にした（2026-11-21）。注: 津波の題は「津波の情報（処理できなかった情報）を受信」と「情報」が 2 度続く。意味が同じ別案は「津波の情報（処理できなかったもの）を受信」。案の字は 3-1 のとおり「情報」。ほかの rows の案の字に単独の「報」は無い（R7 の「最終報」・R13 の「続報」は電文と EEW の既存の語、R5 は電文の Kind/Name で直さない）。2026-12-25: R3・R5・R6 は P4-NOTICE-TEXT-002 が置き換える（津波は区分ごとの形〔P4-NTX-D-TSUNAMI-CLASS・P4-NTX-D-NO-MARK〕、仮定震源の字はその契約の発注で入れる〔P4-NTX-D-ASSUMED〕）。この契約で入れるのは R1・R2・R9〜R13"
       },
       {
         "id": "P4-NTS-D-VOLUME",
@@ -244,7 +241,7 @@
       {
         "id": "P4-NTS-D-SEQUENCES",
         "kind": "統合担当",
-        "A": "R11・R13 が案に裁定されたら、統合担当が配送で sequences.json の expected:O08:17（題「東京都記録的短時間大雨情報（対応電文未確認）」）と expected:O07:62（題「[期限切れ] ○○川上流レベル３氾濫警報（継続）」）の字を新しい字に改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す（契約の meta.sequencesSha256 は P4-CONTRACT-PATH-REFS-001 で消えた）",
+        "A": "R11・R13 が案に裁定されたら、統合担当が配送で sequences.json の expected:O08:17（題「東京都記録的短時間大雨情報（対応電文未確認）」）と expected:O07:62（題「[期限切れ] ○○川上流レベル３氾濫警報（継続）」）の字を新しい字に改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す（契約の meta.sequencesSha256 は P4-CONTRACT-PATH-REFS-001 で消えた）。発注 3 の配送では、洪水のレベル 3 の発表とその取消・期限切れは「通知を作らない」に、土砂と気象のレベル 4 の発表と取消は「デスクトップ通知と音」に、期待を改める。改めるのは、実装の後に期待と違った段の全部と、checks に「desktop だけ」「desktop の 1 件」と書いた土砂と気象のレベル 4 の段（通知の有無は変わらないので、差には出ない。expected:O01:81・O01:83・O07:46・O07:50・O03:9）。理由がこの 2 つのどちらでもない段があれば止める。expected:O07:62 は通知が無くなるので、R13 の題は試験の側で見る",
         "B": "sequences.json の字は変えず、古い期待として残す",
         "recommended": "A",
         "provisional": "A",
@@ -255,24 +252,94 @@
       {
         "id": "P4-NTS-D-ORDER",
         "kind": "統合担当",
-        "A": "発注 1（U-Q の M の字。AC01）、発注 2（題と本文の字。AC02・AC04・AC05）、発注 3（音と既定と量。AC07〜AC10）の 3 つに割る（P4-NTS-D-ORDER）。r0 の AC03（津波の引下げの題）と AC06（出し直しの印）は r1 で外した（Q-NTS-R1-REMOVED）。各発注は自分の AC と testMapping の行だけを持ち、作者の分岐 1 つが他の発注を止めない。着手条件: 発注 1 は E0 発注 1a の配送の後（2026-11-26 に計画が E0 発注 1 を 1a・1b に割り、N0 が待つのは 1a。計画 §3.2〔main 42b3b1fe〕の seismic-unit.ts の直列 B0 → P4-REMOVAL-LOSS-001 → E0 発注 1（今の計画では P4-UQ-QUAKE-ROWS-001 → E0 発注 1a）→ N0。P4-REMOVAL-LOSS-001 の位置は同契約の P4-RL-D-ORDER=A で確定〔2026-11-22〕。B0 は配送済み 5e013012）。発注 2 は発注 1 の配送の後で T0 の前（tsunami-unit.ts の直列 B0 → P4-REMOVAL-LOSS-001〔位置は案〕→ N0 → T0）、P4-NTS-D-TEXT の裁定。発注 3 は P4-REMOVAL-LOSS-001 より先でよい（tsunami-unit.ts:470・flood-unit.ts・landslide-unit.ts は P4-REMOVAL-LOSS-001 も触る 12 unit の reducer に入るが、裁定済みで小さい発注 3 を先にし、REMOVAL-LOSS が発注 3 の後の木で行を読み直す。統合担当の既定 2026-11-22 00:1x、P4-RL-D-ORDER=A で確定〔2026-11-22〕）。条件は P4-NTS-D-FLOOD-DEFAULT・P4-NTS-D-FLOOD-OBSERVED・P4-NTS-D-L4-SOUND・P4-NTS-D-SOUND-CLASH の裁定（SOUND-CLASH=B なら作者の聞き比べ）と、AC10 だけは Q-NTS-VOLUME-COUNT と P4-NTS-D-VOLUME の裁定。R0 は発注 3 の後に notification-gate.ts を触る。各発注の baseOid を割り当てる前に、その時点の main の木（P4-REMOVAL-LOSS-001・E0 発注 1a が先に配送されていればその後）で allowedPaths・evidenceRefs の行番号と行の数を読み直す",
+        "A": "発注 1（U-Q の M の字。AC01）、発注 2（題と本文の字。AC05）、発注 3（音と既定と量。AC07〜AC10）の 3 つに割る（P4-NTS-D-ORDER）。r0 の AC03（津波の引下げの題）と AC06（出し直しの印）は r1 で外した（Q-NTS-R1-REMOVED）。各発注は自分の AC と testMapping の行だけを持ち、作者の分岐 1 つが他の発注を止めない。着手条件: 発注 1 は E0 発注 1a の配送の後（2026-11-26 に計画が E0 発注 1 を 1a・1b に割り、N0 が待つのは 1a。計画 §3.2〔main 42b3b1fe〕の seismic-unit.ts の直列 B0 → P4-REMOVAL-LOSS-001 → E0 発注 1（今の計画では P4-UQ-QUAKE-ROWS-001 → E0 発注 1a）→ N0。P4-REMOVAL-LOSS-001 の位置は同契約の P4-RL-D-ORDER=A で確定〔2026-11-22〕。B0 は配送済み 5e013012）。発注 2 は発注 1 の配送の後（2026-12-25 に改める: 発注 3 とどちらが先でもよいが、同じ file を触るので同時に開かない）。発注 3 は P4-REMOVAL-LOSS-001 より先でよい（tsunami-unit.ts:470・flood-unit.ts・landslide-unit.ts は P4-REMOVAL-LOSS-001 も触る 12 unit の reducer に入るが、裁定済みで小さい発注 3 を先にし、REMOVAL-LOSS が発注 3 の後の木で行を読み直す。統合担当の既定 2026-11-22 00:1x、P4-RL-D-ORDER=A で確定〔2026-11-22〕）。条件は P4-NTS-D-FLOOD-DEFAULT・P4-NTS-D-FLOOD-OBSERVED・P4-NTS-D-L4-SOUND・P4-NTS-D-SOUND-CLASH の裁定（SOUND-CLASH=B なら作者の聞き比べ）と、AC10 だけは Q-NTS-VOLUME-COUNT と P4-NTS-D-VOLUME の裁定。R0 は発注 3 の後に notification-gate.ts を触る。各発注の baseOid を割り当てる前に、その時点の main の木（P4-REMOVAL-LOSS-001・E0 発注 1a が先に配送されていればその後）で allowedPaths・evidenceRefs の行番号と行の数を読み直す。発注 3 の着手条件（2026-12-25 に改める）: 発注 2 を待たない。P4-NOTICE-QUEUE-001 の発注 2（P4-NQ-AC02）と発注 4（P4-NQ-AC08）が main に入った後にする（発注 2 より先に出すと、待っているレベル 5 の音が、同じ官署のレベル 4 の音で消える。発注 4 より先に出すと、気象のレベル 4 の知らせが 1 件から 2 件になる分、待ちに入る量が今の約半分に減る）。P4-WARNING-UNION-001（土砂の単位が無くなる）と P4-NOTICE-TEXT-002 より先に入れる。P4-NOTICE-MARK-001 と P4-WEATHER-HISTORY-001 は、どちらが先でもよいが、同じ製品の file を触るので同時に開かない",
         "B": "1 本の発注で全部を当てる",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め、2026-11-21 起草、r1 で発注 2 の AC を改めた。2026-11-21 夜に計画 §3.2 の改訂〔db2b32d7・3f778efc〕に合わせ P4-REMOVAL-LOSS-001 を着手条件に足し、2026-11-22 00:1x に位置を案に戻して発注 3 は先でよい既定にした〔aa550c14〕。2026-11-22 に P4-RL-D-ORDER=A で位置が確定し、発注 3 が先でよい既定はそのまま）",
+        "status": "確定（統合担当の決め、2026-12-25）",
         "ruling": "A（統合担当、2026-11-21 起草。作者の分岐が 6 つあり、1 本にすると分岐 1 つで全体が止まる）",
         "reason": "M の字は B0 の値取りを待たない（Q-NTS-ENTRY の (1)）。待つのは file の直列だけ"
       },
       {
         "id": "P4-NTS-D-LINES",
         "kind": "統合担当",
-        "A": "製品の file は行を足さず消さない（書き換える行の中で直す）。試験は各試験 file の末尾に describe を足す。他の契約と本契約が «» で引く行のうち中身が変わる行は AC12 (3) に列挙し、統合担当が配送で付け直す",
+        "A": "製品の file は行を足さず消さない（書き換える行の中で直す）。試験は各試験 file の末尾に describe を足す。他の契約と本契約が «» で引く行のうち中身が変わる行は AC12 (3) に列挙し、統合担当が配送で付け直す。発注 3 には当てない（2026-12-24。行を足してよい。ずれた行を引くほかの契約の «» は AC12 (3) で付け直す）",
         "B": "行を足して読みやすく組み直す",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当の決め、2026-11-21 起草）",
         "ruling": "A（統合担当、2026-11-21 起草。seismic-unit.ts を引く契約の行は 146、tsunami-unit.ts は 105、eew.ts は 136〔起草の時点。37fbd7f3 では 148・105・142、Q-NTS-LINEREFS〕で、ほとんどが «» 付き。行を足すとその後ろの全部が動く）",
         "reason": "Q-NTS-LINEREFS の数"
+      },
+      {
+        "id": "P4-NTS-D-FLOOD-RECOVERY",
+        "kind": "作者",
+        "question": "2026-12-20 朝の洪水の問い 1（21:00 に切断、21:05 にレベル 2 の報、21:10 に繋ぎ直し。通知と軽い音を出すか）と、2026-12-24 の見直しパート 6 の問い 1（起動の直後の洪水の通知）",
+        "ruling": "「出さない」（選択肢の字は「出さない（レベル 4・5 だけ）」）／「原因の側を直す」",
+        "status": "確定（作者、2026-12-20 朝・2026-12-24）",
+        "reason": "今のコードは、起動・再接続の後の 1 件を選ぶ時、レベル 3 と 4 を同じ重さに数え、並びが先の方を選ぶ。見直しの数え（手元の実配信 4 日分を、保存なしの起動で 10 分ごとに試した）では、レベル 4 以上の川があって通知が出た 145 回のうち 49 回で、レベル 3 の川を選んでいた",
+        "affects": [
+          "P4-NTS-AC13"
+        ]
+      },
+      {
+        "id": "P4-NTS-D-FLOOD-CANCEL",
+        "kind": "作者",
+        "question": "2026-12-20 朝の洪水の問い 2: 09:00 にレベル 3 の報（知らせていない）、09:30 に取消。通知するか。／資料「2026-12-24-直しの契約の問い」の問い 11（2026-12-25）: 起動の後の 1 件に選ばれず、画面にだけ出たレベル 4 の川の取消を知らせるか",
+        "ruling": "「しない」（選択肢の字は「しない。知らせた予報の取消だけを知らせる。36 時間の期限切れも同じ」）／問い 11 の答え「通知を作った予報だけ知らせる」",
+        "status": "確定（作者、2026-12-20 朝・2026-12-25）",
+        "reason": "12-20 の問いの本文は「「知らせた」には、通知を off にしていた間やミュート中の分も入る」。問い 11 の本文も同じで、36 時間の期限切れも同じ数え方と見せた",
+        "affects": [
+          "P4-NTS-AC14"
+        ]
+      },
+      {
+        "id": "P4-NTS-D-FLOOD-OVERFLOW",
+        "kind": "作者",
+        "question": "2026-12-20 朝の洪水の問い 3: 03:20 に「氾濫切迫」で鳴り、04:20 に「氾濫発生」の報が来た。もう一度鳴らすか",
+        "ruling": "「鳴らす」（選択肢の字は「鳴らす。本文に場所も出る」）",
+        "status": "確定（作者、2026-12-20 朝）",
+        "reason": "2 つの報は同じレベル 5 で、観測所の段も同じ時は、今は通知が無い（気象庁の見本 16_11_01 → 16_11_02 の最上川中流）。「洪水は L4・L5 へ上がった報だけ」（2026-11-21）に、この 1 つを足す",
+        "affects": [
+          "P4-NTS-AC15"
+        ]
+      },
+      {
+        "id": "P4-NTS-D-CANCEL-L4-SOUND",
+        "kind": "作者",
+        "question": "2026-12-20 朝の洪水の問い 5: 土砂と気象のレベル 4 にも音が付く。その取消は音なしの通知のままでよいか。／資料「2026-12-24-直しの契約の問い」の問い 9: その音の種類。問い 10: 前に知らせた後、レベル 3 に下がってから取り消された時の音（どちらも 2026-12-25）",
+        "ruling": "「取消にも音を付ける」／問い 9 の答え「取消の音」／問い 10 の答え「4 と 5 の両方で付ける」",
+        "status": "確定（作者、2026-12-20 朝・2026-12-25）",
+        "reason": "P3-WN-D-CANCEL-HEARD（2026-11-01「Aでお願いします」。レベル 5 が無い時と、前に知らせた記録だけが残る時は、デスクトップ通知だけ）を改める。問い 10 で、この答えを変える事を見せた",
+        "affects": [
+          "P4-NTS-AC08"
+        ]
+      },
+      {
+        "id": "P4-NTS-D-OVERFLOW-MARK",
+        "kind": "統合担当",
+        "A": "「氾濫発生」は、浸水想定地区の Kind の字「浸水想定地区（氾濫発生情報）」の有無で見分ける。字は、画面へ送る浸水想定地区と同じく、Kind/Name か Kind/Property/Type のどちらかから読む（水位周知河川の報は後者だけ。P4-URS-AC05）。記録に印を 1 つ持って保存し、題や河川の段と同じに扱う。付く時と外れる時は AC15 のとおり",
+        "B": "見出し文の《氾濫発生》の字で見分ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "見出し文の《》は段と合わない: 実配信に、レベル 4 の報と解除の報に《氾濫切迫》の付いた物が 4 本ずつある。気象庁の見本 16_04_01 は「氾濫発生情報」でも《氾濫発生》の字が無い。Kind の字は、手元の実配信（指定河川洪水予報）185 通の全部がどちらか 1 つを持つ。水位周知河川の報は、実配信がまだ無く、見本 91_01_01 と解説資料で確かめた。印を保存しないと、再起動の後の続報でもう一度鳴る（浸水想定地区の一覧は保存していない）",
+        "affects": [
+          "P4-NTS-AC15"
+        ]
+      },
+      {
+        "id": "P4-NTS-D-RECOVERY-RANGE",
+        "kind": "統合担当",
+        "A": "起動・再接続の後に知らせるのは、河川の段か観測所の現況の最大がレベル 4・5 へ上がった予報と、「氾濫発生」に変わった予報。段の表に無い番号の河川は知らせない（作者の字は「レベル 4・5 だけ」）。1 件に絞る時はレベル 5（氾濫発生を含む）をレベル 4 より先にする。同じ段の中は今の順",
+        "B": "表に無い番号も、繋がっている時と同じに知らせる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "B だと、表に無い番号の川がレベル 4 の川と同じ重さになり、先に並んだ方が選ばれる（直す不具合と同じ形）。表に無い番号の実配信は 0 通",
+        "affects": [
+          "P4-NTS-AC13"
+        ]
       }
     ],
     "questionResolutions": [
@@ -312,6 +379,7 @@
         "source": "作者の聞き比べ（2026-11-21 17:1x、作者「候補Bでお願いします！」）。候補は repo の外の ~/dev/fleq-vault-archive/2026-11-21-sound-clash/（生成器 make.mjs sha256 19bb82e1…、候補 B の WAV sha256 af51b2c8…）",
         "closed": "P4-NTS-D-SOUND-CLASH=B の 1 本は候補 B: 気象の critical の和音を D♭5-E5-A♭5 にする。生成の式は render-sounds.mjs と同じで、weather の critical だけ短三和音 [0, 3, 7] に足す半音を 12 から 13 に替える（根音 C4 261.63 Hz の 13・16・20 半音上）。地震・EEW の warning（C5-E♭5-G5）とも、ほかの 3 分野の warning・critical とも 1 音も重ならない。候補のピークは製品の 20 本のピーク（tsunami-critical の 0.9238）を越えず、ほかの 19 本の sha256 は変わらない見込み（AC09 (2) で生成の前後を比べて確かめる）"
       },
+      {"id": "Q-NTS-VALUE-OWNER", "status": "closed", "source": "統合担当の整理（2026-12-25）", "closed": "発注 2 の AC02（津波の区域の並び）と AC04（仮定震源の字）と T02・T03 は、P4-NOTICE-TEXT-002 が別の形で置き換えるので外した。番号は使い直さない。この問いの 3 つの受け手: (1) 津波の電文が書く前の区分（LastKind）は P4-NOTICE-TEXT-002 が本文に書く (2) 津波の通知に震源と規模を出す事は、どの契約にも無い (3) 河川の通知に県名を出す事も、どの契約にも無い。(2)(3) は発注 2・3 を止めないので、統合担当がバックログに残す"},
       {
         "id": "Q-NTS-ORDER1-SHOWN",
         "status": "closed",
@@ -327,8 +395,8 @@
   "contract": {
     "contractId": "P4-NOTICE-TEXT-SOUND-001",
     "mode": "implementation",
-    "objective": "desktop の通知の題と本文と音を、利用者が通知だけで読み分けられる形に直す（計画 p4-order-plan.md の脇の N0）。(1) U-Q の通知が「Ｍ８を超える巨大地震」を「M不明」と出す（3 回目の歩きの族 N）。端末と EEW と同じく description を出す (2) 津波の通知の区域の並び・EEW の仮定震源の地名と、監査カード §2 の desktop の 5 件の字を、作者へ 1 件ずつ見せる表（P4-NTS-D-TEXT の rows）のとおりに直す (3) 洪水予報（L4・L5）が既定の門で止まり、氾濫特別警報も鳴らない。既定と U-R の通知の範囲とレベル 4 の音を作者の裁定で決め直す (4) 気象の critical の音が地震・EEW の warning と同じ 3 音で、L5 の音を地震と取り違える (5) 同じ中身の津波の続報が毎回鳴る（数えてから決める）。発注 1（U-Q の M の字。AC01）、発注 2（題と本文の字。AC02・AC04・AC05）、発注 3（音と既定と量。AC07〜AC10）の 3 つに割る（P4-NTS-D-ORDER）。r0 の AC03（津波の引下げの題）と AC06（出し直しの印）は r1 で外した（Q-NTS-R1-REMOVED）。各発注は自分の AC と testMapping の行だけを持ち、作者の分岐 1 つが他の発注を止めない。字は電文の値と意味を変えない（作者 2026-11-07）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く",
-    "baseOid": "221ca3c9d8bf8e4eac9947b2f70dd44fe7bc1c95",
+    "objective": "desktop の通知の題と本文と音を、利用者が通知だけで読み分けられる形に直す（計画 p4-order-plan.md の脇の N0）。(1) U-Q の通知が「Ｍ８を超える巨大地震」を「M不明」と出す（3 回目の歩きの族 N）。端末と EEW と同じく description を出す (2) 監査カード §2 の desktop の 5 件の字を、作者へ 1 件ずつ見せる表（P4-NTS-D-TEXT の rows）のとおりに直す (3) 洪水予報（L4・L5）が既定の門で止まり、氾濫特別警報も鳴らない。既定と U-R の通知の範囲とレベル 4 の音を作者の裁定で決め直す (4) 気象の critical の音が地震・EEW の warning と同じ 3 音で、L5 の音を地震と取り違える (5) 同じ中身の津波の続報が毎回鳴る（数えてから決める）。発注 1（U-Q の M の字。AC01）、発注 2（題と本文の字。AC05）、発注 3（音と既定と量。AC07〜AC10）の 3 つに割る（P4-NTS-D-ORDER）。r0 の AC03（津波の引下げの題）と AC06（出し直しの印）は r1 で外した（Q-NTS-R1-REMOVED）。各発注は自分の AC と testMapping の行だけを持ち、作者の分岐 1 つが他の発注を止めない。字は電文の値と意味を変えない（作者 2026-11-07）。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加した各テストがどれに当たるかを成果物に 1 行で書く。2026-12-24〜25 の改め（発注 3 だけ）: 洪水の通知を、起動・再接続の後もレベル 4・5 の予報だけにする／通知を作っていない洪水の予報の取消と期限切れを知らせない／「氾濫発生」に変わった時にもう一度鳴らす／土砂と気象の取消に、レベル 4 の後も音を付ける。前提: P4-NOTICE-QUEUE-001 の発注 2（P4-NQ-AC02、待っているレベル 5 の通知を軽い続報で消さない）と発注 4（P4-NQ-AC08、待ちに入る量を増やす）、P4-LANDSLIDE-48H-001 が入った後の木で作り、P4-WARNING-UNION-001 と P4-NOTICE-TEXT-002 より先に入れる。P4-NOTICE-MARK-001 と P4-WEATHER-HISTORY-001 とは、どちらが先でもよい",
+    "baseOid": "6842170038f7e8a4a25d4bc8978d811e26b47770",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -380,28 +448,44 @@
       "test/fixtures/33_12_01_240613_VXSE52.xml",
       "test/fixtures/synthetic_phase5a_magnitude_unknown.xml",
       "test/fixtures/synthetic_VXSE53_station_values.xml",
-      "test/fixtures/77_02_01_260101_VXSE45_PLUM.xml",
       "test/fixtures/16_00_01_260603_VXKO70_kozagawa_l5.xml",
       "test/fixtures/15_16_01_241031_VPWW56.xml",
       "reconstruction/tsconfig.json",
-      "reconstruction/vitest.config.ts"
+      "reconstruction/vitest.config.ts",
+      "reconstruction/src/domains/flood/flood.ts",
+      "reconstruction/contracts/p3-flood-unit.types.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "test/fixtures/16_00_02_260603_VXKO70_kozagawa_overflow.xml",
+      "test/fixtures/16_02_01_220728_VXKO50.xml",
+      "test/fixtures/16_02_02_220728_VXKO50.xml",
+      "test/fixtures/16_06_01_220728_VXKO50.xml",
+      "test/fixtures/16_10_01_260312_VXKO50.xml",
+      "test/fixtures/16_11_01_260312_VXKO50.xml",
+      "test/fixtures/16_11_02_260312_VXKO50.xml",
+      "test/fixtures/synthetic_VXKO50_cancel.xml",
+      "test/fixtures/91_01_01_241031_VXSU50.xml",
+      "test/fixtures/16_04_01_220728_VXKO50.xml",
+      "reconstruction/contracts/p4-unreadable-section.json"
     ],
     "allowedPaths": [
       "reconstruction/src/units/seismic/seismic-unit.ts（発注 1 の AC01: magnitudeLabel の宣言・unknown・number の行と :538 の行の中。発注 2 の AC05: :774・:1119・:1129 の行の中。行を足さず消さない。1,710 行のまま）",
-      "reconstruction/src/units/tsunami/tsunami-unit.ts（発注 2 の AC02・AC05: :456〜:459・:178・:724・:733・:1003・:1232 の行の中。発注 3 の AC10: adopt に渡す行〔:470〕の中だけ。行を足さず消さない。1,356 行のまま〔B0 が file の末尾に 47 行を足した後〕）",
-      "reconstruction/src/domains/eew/eew.ts（発注 2 の AC04: :677 の行の中。R7 を案に裁定したときだけ :687 の行の中）",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts（発注 2 の AC05: :178・:724・:733・:1003・:1232 の行の中。発注 3 の AC10: 受けた予報の通知を作る条件だけ。発注 2 は行を足さず消さない）",
       "reconstruction/src/units/eew/eew-unit.ts（発注 2 の AC05: :349 の行の中）",
       "reconstruction/src/units/notice-mark.ts（発注 2 の AC05: :224 の行の中）",
       "reconstruction/src/units/briefing/briefing-unit.ts（発注 2 の AC05: :40 の行の中と、:285・:287 のコメントの字）",
-      "reconstruction/src/units/flood/flood-unit.ts（発注 2 の AC05: :436 の行の中。発注 3 の AC07: :190・:191、noticeOf〔:209〜:222〕の中、:378〜:379 の中。D-L4-SOUND=A のときだけ :255・:386・:790 の行の中）",
-      "reconstruction/src/cli/notification-gate.ts（発注 3 の AC07: :34 と :36 の行の中）",
-      "reconstruction/src/units/landslide/landslide-unit.ts（発注 3 の AC08: :167・:168 のコメントと、levelFor の本体〔宣言の :173 を除く〕・:205 の行の中）",
-      "reconstruction/src/units/weather-current/weather-current-notice.ts（発注 3 の AC08: :260・:263 の行の中）",
+      "reconstruction/src/units/flood/flood-unit.ts（発注 2 の AC05: :436 の行の中。発注 3 の AC07・AC13〜AC15: 知らせる条件、取消・期限切れ・取り直しの条件、「氾濫発生」の印と保存の読み書き）",
+      "reconstruction/src/cli/notification-gate.ts（発注 3 の AC07: 既定で on の分野の一覧と、そのコメント）",
+      "reconstruction/src/units/landslide/landslide-unit.ts（発注 3 の AC08: 引上げと取消の音の条件とコメント）",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts（発注 3 の AC08: 引上げと取消の音の条件とコメント）",
       "reconstruction/src/notification-delivery/render-sounds.mjs（発注 3 の AC09: weather の critical の高さを決める行の中）",
       "reconstruction/assets/sounds/weather-critical.wav（発注 3 の AC09: 生成し直した 1 本だけ）",
       "docs/specs/sound-design-system.md（発注 3 の AC09: :56 の行の中だけ）",
-      "reconstruction/test/ の各試験 file（testMapping の T01〜T07 の describe を file の末尾に足すことと、AC05 (8) の字の置き換えと、AC11 (5) で報告して承認を得た期待の書き換えだけ）",
-      "統合担当だけ（AC12、配送の commit）: AC12 (2) に挙げた契約 JSON（原文の改訂と meta.sha256）、AC12 (3) の «» の付け直し、reconstruction/tools/corpus/sequences.json（P4-NTS-D-SEQUENCES=A のとき）、docs/specs/reconstruction-p0-contracts.md（H11 の L4 の分）、reconstruction/contracts/p4-order-plan.md（§2.1 の N0 の行）、本契約の questionResolutions"
+      "reconstruction/test/ の各試験 file（testMapping の T の describe を file の末尾に足すことと、AC05 (8) の字の置き換えと、AC11 (5) で報告して承認を得た期待の書き換えだけ）",
+      "統合担当だけ（AC12、配送の commit）: AC12 (2) に挙げた契約 JSON（原文の改訂と meta.sha256）、AC12 (3) の «» の付け直し、reconstruction/tools/corpus/sequences.json（P4-NTS-D-SEQUENCES=A のとき）、docs/specs/reconstruction-p0-contracts.md（H11 の L4 の分）、reconstruction/contracts/p4-order-plan.md（§2.1 の N0 の行）、本契約の questionResolutions",
+      "reconstruction/src/domains/flood/flood.ts（発注 3 の AC15: 「氾濫発生」の Kind があるかを候補に持つ所だけ）",
+      "reconstruction/contracts/p3-flood-unit.types.ts（発注 3 の AC15: 記録の印の欄 1 つ）",
+      "reconstruction/src/runtime/owner-runtime.ts（発注 3 の AC15: 洪水の印を画面へ送る材料に出さない所だけ）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -444,10 +528,11 @@
     "publicTypes": [
       "reconstruction/contracts/p3-seismic-unit.types.ts#SeismicHypocenter",
       "reconstruction/contracts/p2-shared-runtime.types.ts#NotificationIntent",
-      "reconstruction/contracts/p3-cli-repl.types.ts#LegacyNotifyCategory"
+      "reconstruction/contracts/p3-cli-repl.types.ts#LegacyNotifyCategory",
+      "reconstruction/contracts/p3-flood-unit.types.ts#FloodCurrent"
     ],
     "publicFunctions": [
-      "口は変えない。各 unit の reduce・codec・createNotificationGate の引数と戻りの型、NotificationIntent・SeismicHypocenter・LegacyNotifyCategory の形は変えない。export・型・helper・設定・定数を足さない"
+      "口は変えない。各 unit の reduce・codec・createNotificationGate の引数と戻りの型、NotificationIntent・SeismicHypocenter・LegacyNotifyCategory の形は変えない。export・型・helper・設定・定数を足さない。例外は発注 3 の AC15 の、洪水の記録の印の欄 1 つ"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -456,14 +541,25 @@
       "test__fixtures__33_12_01_240613_VXSE52",
       "test__fixtures__synthetic_phase5a_magnitude_unknown",
       "test__fixtures__synthetic_VXSE53_station_values",
-      "test__fixtures__77_02_01_260101_VXSE45_PLUM",
       "test__fixtures__16_00_01_260603_VXKO70_kozagawa_l5",
       "test__fixtures__15_16_01_241031_VPWW56",
-      "test__fixtures__32-39_11_02_250206_VTSE41"
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__16_00_02_260603_VXKO70_kozagawa_overflow",
+      "test__fixtures__16_02_01_220728_VXKO50",
+      "test__fixtures__16_02_02_220728_VXKO50",
+      "test__fixtures__16_06_01_220728_VXKO50",
+      "test__fixtures__16_10_01_260312_VXKO50",
+      "test__fixtures__16_11_01_260312_VXKO50",
+      "test__fixtures__16_11_02_260312_VXKO50",
+      "test__fixtures__synthetic_VXKO50_cancel",
+      "test__fixtures__91_01_01_241031_VXSU50",
+      "test__fixtures__16_04_01_220728_VXKO50"
     ],
     "sequenceIds": [
       "O07",
-      "O08"
+      "O08",
+      "O01",
+      "O02"
     ],
     "expectedDecisions": [],
     "expectationEvidence": [],
@@ -474,23 +570,26 @@
     "workDeadline": null,
     "persistenceUnits": [],
     "persistedFields": [
-      "なし（保存の形・schema を変えない。intent の payload の字は AC01・AC02・AC04・AC05 で中身が変わるが欄は同じ）"
+      "発注 1・2: なし（intent の字だけが変わる）。発注 3: 洪水の有効な記録に「氾濫発生」の印を 1 欄足す（true の時だけ書く。無ければ「印なし」と読む）。洪水の保存の版（p3-flood-unit-v9）は上げない"
     ],
     "nonPersistedFields": [
       "通知の門の既定（設定ファイルに書かない分野の値。設定ファイルの形は変えない）"
     ],
     "outOfScope": [
       "出し直しの印（r0 の R8・AC06）: 当たる場面が無いので外した（Q-NTS-R1-REMOVED の (a)）",
-      "津波の引下げの題（r0 の R4・AC03、3 回目の R2#5）: 電文の LastKind を読む parser・型の変更が要る。受け手は Q-NTS-VALUE-OWNER（Q-NTS-R1-REMOVED の (b)）",
-      "津波の通知に地震（震源・規模）を出すこと（2 回目の N1:32）: U-T の parser と記録に震源の値が無い。受け手は Q-NTS-VALUE-OWNER で決める",
+      "津波の引下げの題（r0 の R4・AC03、3 回目の R2#5）: 電文の LastKind を読む parser・型の変更が要る。電文が書く前の区分は P4-NOTICE-TEXT-002 が本文に書く（Q-NTS-VALUE-OWNER）",
+      "津波の通知に地震（震源・規模）を出すこと（2 回目の N1:32）: U-T の parser と記録に震源の値が無い（Q-NTS-VALUE-OWNER）",
       "河川の通知に県名・市区町村を出すこと（W1-06-03:24）: 値の有無を確かめていない。カードの側は計画の C1-4。通知の側は Q-NTS-VALUE-OWNER",
-      "震源に近い津波予報区を先に並べること（3 回目の N1#4 の後半）: 予報区の位置の資料（G0）が要る。R3 は区分の重い順まで",
+      "津波の通知の区域の並びと区分の名、緊急地震速報の仮定震源の字（R3・R5・R6）: P4-NOTICE-TEXT-002。震源に近い津波予報区を先に並べること（3 回目の N1#4 の後半）: 予報区の位置の資料（G0）が要る",
       "取り直しの引下げの通知（tsunami-unit.ts の loweredNotice）の題と並び: 変えない",
       "区分の mute の見つけやすさ（W1-06-03:40）と地域設定: R0。通知の履歴（W1-09-21:25）: C2。音を使わない人に津波警報の引上げを届けること（T2-saori#6）: R0・S1（画面を起こす報の範囲）",
       "余震ごとの新しい EventID の津波注意報の発令や地震の報の通知を減らすこと: 新しい事実なので D-VOLUME の外",
       "旧築（src/）の通知と音（assets/sounds の 5 本と scripts/render-sounds.mjs）: 変えない",
       "chrome-eew とディスプレイの字: 各カードの契約（計画の E0・T0・C0〜C2）",
-      "端末と CLI の字: W0（監査カードの §1・§4）"
+      "端末と CLI の字: W0（監査カードの §1・§4）",
+      "待っているレベル 5 の知らせの後に、別の川か官署のレベル 4 が来た時の扱い（2026-12-20 朝「2 件とも出す」）と、重い音を先に出す順: P4-NOTICE-QUEUE-001",
+      "再起動の後に浸水想定地区の一覧が消える事: 別の契約（2026-12-20 朝の問いの本文「それまでは今のまま」）",
+      "起動・再接続の後の洪水の通知に、選ばれなかった川の数を書くこと: 答えが無い"
     ],
     "acceptanceChecks": [
       {
@@ -509,107 +608,118 @@
         ]
       },
       {
-        "id": "P4-NTS-AC02",
-        "requirement": "発注 2。U-T の予報の通知の本文の区域の並び（R3）: (1) 受信の予報の通知で、entries を区分の重い順（majorWarning → warning → unknown → advisory → forecast、classOf の区分）に並べ、同じ区分の中は引き上がった区域を先に、その中は電文の順にする（安定な並べ替え）。先頭 3 区域と区分の名の並び（Set の順も同じ並べ替えの後の順）と headline は今どおり (2) 書き換えるのは :456〜:459 の行の中だけ（行を足さない。区分は :456 の candidate.areas から entries を組む時に classOf で持たせる。:456〜:459 を引く «» は無い）。P3-TSUNAMI-UNIT-001 の Q-NOTICE.payload の「escalation では上がった区域を先に並べる」は、統合担当が配送で「区分の重い順、同じ区分の中で上がった区域を先」に改める（AC12） (3) 計算量: 並べ替えは報 1 つの区域の数（電文の Item の数）の n log n で、全件×全件の走査をしない (4) 取り直しの引下げの通知（loweredNotice）の並びは変えない（outOfScope）",
-        "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:463 «23d4b33e0315d0ed»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:466 «d2f577bc573c48c8»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:467 «aa8cb9dd710475d1»"
-        ]
-      },
-      {
-        "id": "P4-NTS-AC04",
-        "requirement": "発注 2。EEW の仮定震源の報の本文（R6）: (1) eew.ts の通知の本文の部品（:677）で、仮定震源のときの字を R6 の裁定の字にする。推奨 (a) なら「震源は調査中」（noticeSource.hypocenter を出さない）、(b) なら noticeSource.hypocenter が空でなければ「<震源の名>（仮定震源）」で空か null なら今の「仮定震源」、(c) なら変えない（この AC と T03 を外す） (2) 書き換えるのは :677 の行の中だけ。:686（level の行）は触らない。:687（最終報と続報の頭書き）は R7 が「変えない」のとき触らない。R7 が案に裁定されたときだけ :687 の行の中で「続報: 」を落とし、AC12 の付け直しの相手に p3-notice-ledger.json:652 を足す (3) 効き: 77_02_01_260101_VXSE45_PLUM の desktop の本文の頭が裁定の字（推奨 (a) なら「震源は調査中 / 」）",
-        "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:678 «111fbaef96a30782»",
-          "reconstruction/src/domains/eew/eew.ts:688 «3d6dabee6f218462»",
-          "reconstruction/src/terminal/format.ts:682 «77bb380a447f2b47»",
-          "test/fixtures/77_02_01_260101_VXSE45_PLUM.xml"
-        ]
-      },
-      {
         "id": "P4-NTS-AC05",
-        "requirement": "発注 2。監査カード §2 の 5 件（R9〜R13）: (1) R9: eew-unit.ts:349 と tsunami-unit.ts:1008・:1237 の題、notice-mark.ts:224 と tsunami-unit.ts:1008 の本文 (2) R10: seismic-unit.ts:774 と tsunami-unit.ts:178 の FAIL_BODY、seismic-unit.ts:1119 と tsunami-unit.ts:729 の題の頭 (3) R11: briefing-unit.ts:40 の UNCONFIRMED（題と本文の両方の末尾に付く、:298〜:299）と、:285・:287 のコメントの字 (4) R12: seismic-unit.ts:1129 と tsunami-unit.ts:738 の tag（tag の照合〔startsWith〕は同じ字を見続ける） (5) R13: flood-unit.ts:436 の題の頭 (6) どれも行の中の字の置き換えだけで行を足さない。題・本文の byte が変わるので、各 unit の器の最悪の計算（failure の通知・読めない報の通知・NOTICE_BOUNDS の cut）が今の字の長さを前提にしていないかを grep で確かめ、前提にしている所は止めて報告する（字が長くなる R9・R10・R11・R12 が対象） (7) 保存の読み戻し（codec）がこれらの字を照合しているなら、照合を新しい字に揃える。新築は P5 の前なので、古い字の保存の読み戻しは作らない（作者裁定 2026-10-20、保存の初期化は可） (8) 既存の試験の期待の書き換えを許す: 作者が案に裁定した行の旧い字を照合する expect は、新しい字への置き換えに限って書き換えてよい（AC11 (5) の「報告して止まる」の例外）。起草の grep で当たった file と理由: flood-corpus.test.ts・flood-unit.test.ts・expiry-form.test.ts（R13 の題「[期限切れ]」）、briefing-unit.test.ts・briefing-corpus.test.ts（R11 の「（対応電文未確認）」）、eew-unit.test.ts（R9 の EEW の読めない報の題と本文、R6 の「仮定震源」の本文）、unreadable-order4.test.ts・unreadable-mark.test.ts・unreadable-compare.test.ts・recovery-adopt.test.ts・chrome-eew/tsunami.test.ts（R9 の読めない報の題と本文）、seismic-unit.test.ts・seismic-capacity.test.ts（R10・R12 の題の頭と FAIL_BODY）、tsunami-unit.test.ts（R9・R10・R12）、integration/notification-wiring.test.ts（R9〜R13 の題）、nankai-unit.test.ts（照合の行があれば R12）。数は照合の行で 11 file・34 行、コメントを含めると 16 file・46 行（起草レビュー r0 の数え方）。実装者は実際に書き換えた file と件数と行ごとの R の番号を成果物に書く。期待の意味が変わるもの（件数・段・channel・intent の有無）は今どおり止めて報告する",
+        "requirement": "発注 2。監査カード §2 の 5 件（R9〜R13）: (1) R9: eew-unit.ts:349 と tsunami-unit.ts:1008・:1237 の題、notice-mark.ts:224 と tsunami-unit.ts:1008 の本文 (2) R10: seismic-unit.ts:774 と tsunami-unit.ts:178 の FAIL_BODY、seismic-unit.ts:1119 と tsunami-unit.ts:729 の題の頭 (3) R11: briefing-unit.ts:40 の UNCONFIRMED（題と本文の両方の末尾に付く、:298〜:299）と、:285・:287 のコメントの字 (4) R12: seismic-unit.ts:1129 と tsunami-unit.ts:738 の tag（tag の照合〔startsWith〕は同じ字を見続ける） (5) R13: flood-unit.ts:436 の題の頭 (6) どれも行の中の字の置き換えだけで行を足さない。題・本文の byte が変わるので、各 unit の器の最悪の計算（failure の通知・読めない報の通知・NOTICE_BOUNDS の cut）が今の字の長さを前提にしていないかを grep で確かめ、前提にしている所は止めて報告する（字が長くなる R9・R10・R11・R12 が対象） (7) 保存の読み戻し（codec）がこれらの字を照合しているなら、照合を新しい字に揃える。新築は P5 の前なので、古い字の保存の読み戻しは作らない（作者裁定 2026-10-20、保存の初期化は可） (8) 既存の試験の期待の書き換えを許す: 作者が案に裁定した行の旧い字を照合する expect は、新しい字への置き換えに限って書き換えてよい（AC11 (5) の「報告して止まる」の例外）。起草の grep で当たった file と理由: flood-corpus.test.ts・flood-unit.test.ts・expiry-form.test.ts（R13 の題「[期限切れ]」）、briefing-unit.test.ts・briefing-corpus.test.ts（R11 の「（対応電文未確認）」）、eew-unit.test.ts（R9 の EEW の読めない報の題と本文）、unreadable-order4.test.ts・unreadable-mark.test.ts・unreadable-compare.test.ts・recovery-adopt.test.ts・chrome-eew/tsunami.test.ts（R9 の読めない報の題と本文）、seismic-unit.test.ts・seismic-capacity.test.ts（R10・R12 の題の頭と FAIL_BODY）、tsunami-unit.test.ts（R9・R10・R12）、integration/notification-wiring.test.ts（R9〜R13 の題）、nankai-unit.test.ts（照合の行があれば R12）。数は照合の行で 11 file・34 行、コメントを含めると 16 file・46 行（起草レビュー r0 の数え方）。実装者は実際に書き換えた file と件数と行ごとの R の番号を成果物に書く。期待の意味が変わるもの（件数・段・channel・intent の有無）は今どおり止めて報告する",
         "evidenceRefs": [
-          "reconstruction/src/units/eew/eew-unit.ts:361 «38e27798ea46d61d»",
-          "reconstruction/src/units/notice-mark.ts:245 «4cadb187e3f7c96e»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:932 «3f1a320637236f76»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:1174 «c9dab632c2f2f76b»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:745 «b933af310765c893»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:180 «b933af310765c893»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1093 «ddede1bb863e59aa»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:653 «ddede1bb863e59aa»",
-          "reconstruction/src/units/briefing/briefing-unit.ts:41 «d36b89350e869a5e»",
+          "reconstruction/src/units/eew/eew-unit.ts:361 «5f2e0a5a4b1b9459»",
+          "reconstruction/src/units/notice-mark.ts:245 «daaeed6282bbbe5d»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:932 «09b2167aa65bde7a»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:1174 «b2e3b2137e677cc2»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:745 «91bf1ccb14fc4ecf»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:180 «91bf1ccb14fc4ecf»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1093 «b1e3cf2ca36799aa»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:653 «b1e3cf2ca36799aa»",
+          "reconstruction/src/units/briefing/briefing-unit.ts:41 «6dac783bb83026b1»",
           "reconstruction/src/units/briefing/briefing-unit.ts:260 «f60eaf7841e7b39d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1103 «9d658001e2514672»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:662 «9d658001e2514672»",
-          "reconstruction/src/units/flood/flood-unit.ts:429 «c8170031e8c53ce3»"
+          "reconstruction/src/units/seismic/seismic-unit.ts:1103 «5946ad7425b909b0»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:662 «5946ad7425b909b0»",
+          "reconstruction/src/units/flood/flood-unit.ts:421 «bb4715a8a7b3493f»"
         ]
       },
       {
         "id": "P4-NTS-AC07",
-        "requirement": "発注 3。洪水予報の既定と U-R の通知（P4-NTS-D-FLOOD-DEFAULT と P4-NTS-D-FLOOD-OBSERVED の裁定のとおり。以下は推奨 B・A の形）: (1) notification-gate.ts の ON_BY_DEFAULT（:36 の行の中）に floodForecast を足し、:34 のコメントの「残りの 10 分野は off」を今の数に直す。:35 の行は変えない (2) flood-unit.ts の live の通知を、河川の段階が L4・L5 へ上がった報（表に無い code の河川の引上げは warning）と、FLOOD-OBSERVED=A のときの観測所の現況の最大が L4・L5 へ上がった報だけにする。段は L5 critical・L4 は D-L4-SOUND の段と channel・表に無い code は warning。L2・L3 への引上げ、下がった・増減、kinds 空の初めての報、解除（released・inactiveAdoption）、事実の同じ訂正は intent を作らない。訂正で L4・L5 への引上げを含むものは作る。取消（H19、cancel）・期限切れ（info の desktop だけ）・取り直しの H27 は今のまま (3) 書き換える行: :190・:191（段の表）、noticeOf（:209〜:222）の中、:378〜:379（notify の式）の中。D-L4-SOUND=A のときだけ :255（channelsOf）と、それを渡す :386・:790 の行の中で L4 を desktop だけにする。行を足さない (4) 設定ファイルに floodForecast を書いている人の値は今どおり優先する（notifyEnabled）。旧築から運んだ設定に floodForecast: false が明示で残る人には既定の on は届かない（D-FLOOD-DEFAULT の migration） (5) 既存の試験の期待のうち、U-R の L2・L3・下がった・増減・解除・観測の上昇の intent を確かめるもの（flood-unit.test.ts ほか）と、cli の repl.test.ts の P3-WN-T10 の期待（既定の分野）、final-gate の persona-scenes.test.ts の既定の門の結果は変わる。変わる期待は変える前に試験名・旧の期待・理由を一覧にして報告し、統合担当の承認の後に書き換える (6) «» の外れる他の契約の行: notification-gate.ts:34・:36、flood-unit.ts:221・:379（AC12 (3)）",
+        "requirement": "発注 3。洪水の通知を既定で on にし、繋がっている間はレベル 4・5 へ上がった報だけを知らせる（P4-NTS-D-FLOOD-DEFAULT=B・P4-NTS-D-FLOOD-OBSERVED=A）。(1) 設定に洪水の欄が無い人は on。REPL の help の数は [10/19 ON]。設定に on・off を書いた人の値は今どおり優先する。旧築で通知の分野を 1 つでも切り替えた人は、運んだ設定に off が残るので届かない (2) 知らせるのは、河川の段がレベル 4・5 へ上がった報、観測所の現況の最大がレベル 4・5 へ上がった報、段の表に無い番号の河川が上がった報、「氾濫発生」に変わった報（AC15）。レベル 5 は critical、レベル 4 と表に無い番号は warning。どれもデスクトップ通知と音で、訓練・試験はデスクトップ通知だけ。1 つの報からは 1 組だけで、段は重い方 (3) 知らせないのは、レベル 2・3 への引上げ、引下げ、河川の増減、河川の段を 1 つも読めない初めての報（観測所がレベル 4・5 の時と「氾濫発生」の時は (2) で知らせる）、解除、段の上がらない訂正。レベル 4・5 への引上げを含む訂正は知らせる (4) 知らせない報でも、待っている洪水の通知は、告げた段を採用の後の記録が持たなくなれば外す（取り直しで採った報でも同じ）。告げた段は、critical がレベル 5、warning がレベル 4・5 か表に無い番号、起動・再接続の後の知らせがレベル 4・5。記録の段の見方は P4-NQ-AC02 (2) の洪水と同じ。河川の段を読めない報では外さない（段が下がったと分からない）。36 時間の期限切れの知らせは、その予報の次の報を採用した時に外す。取消の知らせは、同じ予報の新しい報を採用して、予報がまた画面に出た時に外す（河川の段を読めない報でも。解除の報では残す）。無いと、画面に予報が戻った後で取消の音が鳴る。レベル 4・5 の待ちも、外さないと、レベル 4 の音が、解除の後に鳴る（前は、解除や引下げの普通の通知が置き換えていた） (5) 変わる試験の期待は、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える。レベル 3 の報を種に使う試験は、入力をレベル 4 に替えて同じ事柄を確かめる (6) 実配信の量（手元の控え、題の段だけの数え）: 洪水の通常の報 180 通のうち、段が上がったのは 79 通、レベル 4・5 へ上がったか「氾濫発生」に変わったのは 21 通。いちばん多い日は 2026-06-03 の 9 通（全国）",
         "evidenceRefs": [
-          "reconstruction/src/cli/notification-gate.ts:36 «752b5a0900fb0bb1»",
-          "reconstruction/src/cli/notification-gate.ts:20 «38bbf6113b4e8474»",
-          "reconstruction/src/cli/notification-gate.ts:60 «b0d3bd2becc7ec1c»",
-          "reconstruction/src/units/flood/flood-unit.ts:191 «a366a588f92b9b0a»",
-          "reconstruction/src/units/flood/flood-unit.ts:218 «5ab4fe26f3118882»",
-          "reconstruction/src/units/flood/flood-unit.ts:231 «d0ad64d52d99a014»",
-          "reconstruction/src/units/flood/flood-unit.ts:265 «910010fc84c524b7»",
-          "reconstruction/src/units/flood/flood-unit.ts:369 «6db1686ec416f4c1»",
-          "reconstruction/src/units/flood/flood-unit.ts:370 «51fc5ee0c300a65d»"
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-flood-unit.json",
+          "reconstruction/contracts/p3-cli-repl.json"
         ]
       },
       {
         "id": "P4-NTS-AC08",
-        "requirement": "発注 3。レベル 4 の音（P4-NTS-D-L4-SOUND の裁定のとおり。以下は推奨 B の形）: (1) landslide-unit.ts の live の L4 の引上げを desktop＋warning の音にする（levelFor の本体の loud の決め方〔宣言の :173 は変えない〕と :205 の channels）。H11 のコメント :167〜:168 を改める（:168 を «» で引く他の契約は無い。P4-CONTRACT-PATH-REFS-001 で path だけになった） (2) U-W の L4 も同じく desktop＋warning の音にする: weather-current-notice.ts の :260（loud の決め方）と :263（intentsOf に渡す loud）の行の中。他の契約の «» は無い (3) U-R は AC07 の段の表で L4 を同じ形にする (4) 取消の音（P3-WN-D-CANCEL-HEARD=A の「L5 が無ければ desktop だけ」）と取り直しの H27（P3-WN-D-H27-L4=A）は変えない (5) 1 報あたりの intent が最大 1 件増える。各 unit の 128 件の器と A7 の退去の順は変えず、器の最悪の計算が L4 の音の intent を数えていない所があれば止めて報告する",
+        "requirement": "発注 3。土砂と気象の、レベル 4 の引上げと取消に音を付ける（P4-NTS-D-L4-SOUND=B・P4-NTS-D-CANCEL-L4-SOUND）。(1) 繋がっている間に、土砂か気象の区域がレベル 4 へ上がった報は、デスクトップ通知と warning の音を出す。段は warning のままで、レベル 5 を含む報だけ critical (2) 取消を知らせる時は、いつもデスクトップ通知と取消の音を出す。取消の直前がレベル 4 だけの時も、前に知らせた後でレベル 3 以下へ下がったか解除された後の取消も、切断・停止の間の取消を後で知らせる時（P4-NMK-AC01 が入った木）も同じ。取消の音は、今レベル 5 の取消と洪水の取消で鳴る音で、段は cancel のまま。取消を知らせるかの条件は変えない (3) 訓練・試験は今どおりデスクトップ通知だけ。起動・再接続の後の引上げの知らせも、今どおり info の 1 組。ミュートと分野の off も今どおり効く (4) (1)〜(3) で、訓練・試験のほかは、通知を作れば必ず音も付く。音を付けるかを別に決める所は残さない (5) 1 つの報から作る通知は最大 2 件のまま。待ちの上限と外す順は、この契約では変えない。上限の最悪の計算がレベル 4 の音を数えていない所があれば止めて報告する (6) 変わる試験の期待は AC11 (5) のとおり報告してから書き換える。sequences.json を統合担当が改めるまでは、flood-corpus.test.ts・landslide-corpus.test.ts と final-gate の oracle.test.ts の P3-FG-T01 が落ちるので、止める理由にしない (7) 場面（合成）: 14:00 に土砂のレベル 4 → 15:00 にレベル 3 へ下がる（通知なし）→ 15:30 に取消。前は 14:00 も 15:30 も音が無い。後は 14:00 に警報の音、15:30 に取消の音",
         "evidenceRefs": [
-          "reconstruction/src/units/landslide/landslide-unit.ts:161 «80d10c94ad63762f»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:199 «b22311732c373e05»",
-          "reconstruction/src/units/weather-current/weather-current-notice.ts:333 «eb5e1634518000be»",
-          "reconstruction/src/units/weather-current/weather-current-notice.ts:336 «344536e421dbf184»"
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-weather-notice.json"
         ]
       },
       {
         "id": "P4-NTS-AC09",
-        "requirement": "発注 3。気象の critical の音（P4-NTS-D-SOUND-CLASH の裁定のとおり。以下は推奨 B の形）: (1) render-sounds.mjs で weather の critical だけ、和音を作者が聞き比べで選んだ候補 B の D♭5-E5-A♭5 にする（短三和音 [0, 3, 7] に足す半音を 12 から 13 へ。地震・EEW の warning の C5-E♭5-G5 と 3 音とも重ならない。Q-NTS-AUTHOR-RULINGS） (2) 生成器は weather-critical.wav の 1 本だけが変わり、ほかの 19 本の sha256 が変わらないことを生成の前後で比べて成果物に書く（共通ピークの正規化は 20 本の最大〔今は tsunami-critical の 0.9238〕で決まる。新しい音のピークがそれを越えて 19 本が変わるなら止めて報告する） (3) sound-design-system.md の分野別根音表 v1 の段階表に、気象の critical の例外を :56 の行の中で書く（行を足さない。:44・:46・:60・:62 は他の契約が引く） (4) 試験は足さない（音の高さは生成器の式と聞き比べで決まり、試験で守る振る舞いが無い）。代わりに 20 本の sha256 と生成器の sha256 を成果物に書く（P2-NOTIFICATION-DELIVERY-001 の配送証拠と同じ形）",
+        "requirement": "発注 3。気象の critical の音（P4-NTS-D-SOUND-CLASH の裁定のとおり。以下は推奨 B の形）: (1) render-sounds.mjs で weather の critical だけ、和音を作者が聞き比べで選んだ候補 B の D♭5-E5-A♭5 にする（短三和音 [0, 3, 7] に足す半音を 12 から 13 へ。地震・EEW の warning の C5-E♭5-G5 と 3 音とも重ならない。Q-NTS-AUTHOR-RULINGS） (2) 生成器は weather-critical.wav の 1 本だけが変わり、ほかの 19 本の sha256 が変わらないことを生成の前後で比べて成果物に書く（共通ピークの正規化は 20 本の最大〔今は tsunami-critical の 0.9238〕で決まる。新しい音のピークがそれを越えて 19 本が変わるなら止めて報告する） (3) sound-design-system.md の分野別根音表 v1 の段階表に、気象の critical の例外を書く (4) 試験は足さない（音の高さは生成器の式と聞き比べで決まり、試験で守る振る舞いが無い）。代わりに 20 本の sha256 と生成器の sha256 を成果物に書く（P2-NOTIFICATION-DELIVERY-001 の配送証拠と同じ形）",
         "evidenceRefs": [
           "reconstruction/src/notification-delivery/render-sounds.mjs:6 «5f1397552200fb4e»",
-          "reconstruction/src/notification-delivery/render-sounds.mjs:15 «c9fe30bf9c6548ed»",
+          "reconstruction/src/notification-delivery/render-sounds.mjs:15 «dbcf585d5368f308»",
           "docs/specs/sound-design-system.md:44 «a365a81cf291faec»",
           "docs/specs/sound-design-system.md:46 «cbd92a61248d4886»",
-          "docs/specs/sound-design-system.md:56 «719883924cf13057»"
+          "docs/specs/sound-design-system.md:56 «e7aeed2d339e98df»"
         ]
       },
       {
         "id": "P4-NTS-AC10",
-        "requirement": "発注 3。通知の量（P4-NTS-D-VOLUME=A、作者裁定 2026-11-21 07:57）: (1) U-T の受信の予報で、今の採用の semantic が偽（effective・観測の変化・unavailable・warningComment・areas・unkeyedAreas が前の記録と同じ）で、引き上がった区域が無く（raised が空）、前の記録も次の記録も active で、訂正（infoRank 2）でも取消でもない報は intent を作らない。これは remaining（予報が active なら normal）の経路で、何も上がらない続報が毎回 normal の desktop＋音になっていた所 (2) 残るもの: 引き下げ（区分の最大が下がる報は areas が変わるので semantic が真）、区域の増減、発令・解除・取消・訂正、観測（VTSE51・VTSE52、別の経路の info）、余震の新しい EventID の注意報の発令 (3) 書き換えるのは adopt に渡す行（semantic を計算した次の行）の中だけで、fresh の欄を上の条件のとき空の配列にする（wasActive・raised・semantic はどれも関数の範囲で読める）。:462〜:469 は変えない（:462 は p3-currency-coverage.json:464 が «» で引く）。行を足さない (4) 既存の試験 tsunami-unit.test.ts の continued の期待（desktop:normal・sound:normal の pending）は、この裁定で意味が変わる期待なので、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える (5) 効きの見込み: 統合担当の数え（repo の外の ~/dev/p4-n0-volume-count.md）で、N2 の全区間の同じ中身の大津波警報の続報 14 件（desktop 14・音 14）が消え、引き下げの 2 件は残る。2 回目の歩きの 60 秒 32 件は全部 U-E なので減らない（Q-NTS-VOLUME-COUNT）",
+        "requirement": "発注 3。通知の量（P4-NTS-D-VOLUME=A、作者裁定 2026-11-21 07:57）: (1) U-T の受信の予報で、今の採用の semantic が偽（effective・観測の変化・unavailable・warningComment・areas・unkeyedAreas が前の記録と同じ）で、前の記録も次の記録も active で、訂正（infoRank 2）でも取消でもない報は intent を作らない。間に受けた津波情報（VTSE51）の到達の字があるか、外れたかは数えない（P4-TSW-AC04 (6)(8)）。これは remaining（予報が active なら normal）の経路で、何も上がらない続報が毎回 normal の desktop＋音になっていた所 (2) 残るもの: 引き下げ（区分の最大が下がる報は areas が変わるので semantic が真）、区域の増減、発令・解除・取消・訂正、観測（VTSE51・VTSE52、別の経路の info）、余震の新しい EventID の注意報の発令 (3) 変えるのは、受けた予報から通知を作るかどうかだけ。題・本文・段・記録・画面は変えない (4) 既存の試験 tsunami-unit.test.ts の continued の期待（desktop:normal・sound:normal の pending）は、この裁定で意味が変わる期待なので、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える (5) 効きの見込み: 統合担当の数え（repo の外の ~/dev/p4-n0-volume-count.md）で、N2 の全区間の同じ中身の大津波警報の続報 14 件（desktop 14・音 14）が消え、引き下げの 2 件は残る。2 回目の歩きの 60 秒 32 件は全部 U-E なので減らない（Q-NTS-VOLUME-COUNT）",
         "evidenceRefs": [
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:461 «86eeba443ca06f60»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:475 «4bec270b7ca8d8c0»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:477 «a4d4d19d9299041d»",
-          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts:606 «c2dad0f1bb2894a4»"
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/test/tsunami-unit/tsunami-unit.test.ts"
         ]
       },
       {
         "id": "P4-NTS-AC11",
-        "requirement": "全発注に共通: (1) 字は電文の値と意味を変えない（作者 2026-11-07、気象庁の留意事項 §3）。電文の字（震源の名・Kind/Name・Head/Title・Headline・description）は書き換えず、並べる順・添える字・切り詰めだけを足す。FlEq の記録から推した事実（前の記録の区分など）を電文の事実のように字にしない。NFKC（全角を半角へ）は端末と EEW の通知が既にしている整形で、R1 の description にだけ当てる (2) 呼びかけの文言を出さない（H10）。利用者の目に触れる字に開発の中の言い換え（「窓」「枠」「機械」「読めなかった」など）を使わない (3) training・test の頭書き（【訓練】【試験】・訓練の電文の前書き）と channel（desktop だけ）は変えない (4) 受信経路で全件×全件の走査と state・intent 全体の直列化をしない（AGENTS.md の受信経路の計算量） (5) 既存の試験の期待（expect の値）は変えない。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。例外は AC05 (8) の字の置き換えだけ。AC07 (5)・AC10 (3) に挙げた期待も報告して止まる側。場面や evidence の JSON（final-gate・disaster・notification-delivery の evidence）は書き換えない (6) 試験は XDG_CONFIG_HOME を一時 dir にして回し、作者の本物の設定（新築の設定は fleq-next で、XDG_CONFIG_HOME が無ければ macOS は ~/Library/Application Support/fleq-next、reconstruction/src/cli/settings.ts の設定の場所）に書かない。外への通信と実の OS の通知・音の spawn をしない（adapter の試験は今の偽の spawn のまま） (7) 行の数: 書き換える製品の file は行を足さず消さない（P4-NTS-D-LINES=A）。直した後の各 file の wc -l を成果物に書く",
+        "requirement": "全発注に共通: (1) 字は電文の値と意味を変えない（作者 2026-11-07、気象庁の留意事項 §3）。電文の字（震源の名・Kind/Name・Head/Title・Headline・description）は書き換えず、並べる順・添える字・切り詰めだけを足す。FlEq の記録から推した事実（前の記録の区分など）を電文の事実のように字にしない。NFKC（全角を半角へ）は端末と EEW の通知が既にしている整形で、R1 の description にだけ当てる (2) 呼びかけの文言を出さない（H10）。利用者の目に触れる字に開発の中の言い換え（「窓」「枠」「機械」「読めなかった」など）を使わない (3) training・test の頭書き（【訓練】【試験】・訓練の電文の前書き）と channel（desktop だけ）は変えない (4) 受信経路で全件×全件の走査と state・intent 全体の直列化をしない（AGENTS.md の受信経路の計算量） (5) 既存の試験の期待（expect の値）は変えない。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める。例外は AC05 (8) の字の置き換えだけ。AC07 (5)・AC08 (6)・AC10 (4) に挙げた期待も報告して止まる側。場面や evidence の JSON（final-gate・disaster・notification-delivery の evidence）は書き換えない (6) 試験は XDG_CONFIG_HOME を一時 dir にして回し、作者の本物の設定（新築の設定は fleq-next で、XDG_CONFIG_HOME が無ければ macOS は ~/Library/Application Support/fleq-next、reconstruction/src/cli/settings.ts の設定の場所）に書かない。外への通信と実の OS の通知・音の spawn をしない（adapter の試験は今の偽の spawn のまま） (7) 行の数: 書き換える製品の file は行を足さず消さない（P4-NTS-D-LINES=A。発注 1・2 だけ）。直した後の各 file の wc -l を成果物に書く",
         "evidenceRefs": [
           "reconstruction/src/notification-delivery/notification-delivery.ts:15 «1c1164fe384404a1»",
-          "reconstruction/src/cli/notification-gate.ts:36 «752b5a0900fb0bb1»"
+          "reconstruction/src/cli/notification-gate.ts"
         ]
       },
       {
         "id": "P4-NTS-AC12",
-        "requirement": "統合担当だけ（配送の commit）: (1) 各発注の配送で、作者の裁定のとおりに P4-NTS-D-TEXT の rows の表を作者へ見せた記録（日時・選んだ行）を questionResolutions に書く (2) 原文の改訂（裁定された行と分岐ごと。改訂した契約の meta.sha256 を取り直す）: R3 は P3-TSUNAMI-UNIT-001 の Q-NOTICE.payload の並び。R6 は p2-eew-unit.json の「仮定震源要素なら震源名と M を『仮定震源』一語に置き換え」「本文を作るときだけ震源名を仮定震源へ置換する」の 2 か所。R9 は p3-unreadable-mark.json・p3-recovery.json・p3-final-review-fix.json の字。R10 は p3-currency-coverage.json。R11 は p3-briefing-unit.json・p3-notice-ledger.json・p3-weather-notice.json・p3-terminal-layout10.json・p3-terminal-rain-evict.json。R12 は p3-currency-coverage.json・p3-seismic-unit.json・p3-tsunami-unit.json。R13 は p3-flood-unit.json（P3-C11-ACTIVE-EXPIRY=D の題の字）・p3-expiry-form.json。R7 を案にしたときは P3-NOTICE-LEDGER-001 の P3-NL-D-FINAL-OVERLAP。D-FLOOD-DEFAULT・D-FLOOD-OBSERVED は P3-UNIT-R-001 の P3-C11-NOTICE-LEVELS、P3-CLI-REPL-001 の Q-CLI-O2-AUTHOR の既定の分野、P3-WEATHER-NOTICE-001 の H11-SCOPE の「洪水は触らない」。D-L4-SOUND=B は P3-WEATHER-NOTICE-001 の AC08 と spec §16 の H11 の L4 の分。D-SOUND-CLASH=B は sound-design-system.md（AC09）。sequences.json は P4-NTS-D-SEQUENCES=A のとおり expected:O08:17（R11）と expected:O07:62（R13）の字を改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す (3) «» の付け直し: (a) 他の契約の行: 0 件（main 88d681ee。起草の時の notification-gate.ts:34・:36、landslide-unit.ts:168、flood-unit.ts:221・:379、eew.ts:687 を引く ref は P4-CONTRACT-PATH-REFS-001 で path だけになった）。配送の木で、他の契約の meta.contractTypeRef・evidenceRefs・referenceIds に残っている行の引用だけを照合する (b) 本契約自身の evidenceRefs: 発注 1 の後は seismic-unit.ts:507・:538。発注 2 の後は tsunami-unit.ts:461・:464・:465・:178・:729・:738・:1008・:1237、seismic-unit.ts:774・:1119・:1129、eew.ts:677、eew-unit.ts:349、notice-mark.ts:224、briefing-unit.ts:40・:298、flood-unit.ts:436。発注 3 の後は notification-gate.ts:36、landslide-unit.ts:167・:205、flood-unit.ts:190・:210・:221・:255・:378・:379、weather-current-notice.ts:260・:263、render-sounds.mjs:15、sound-design-system.md:56、tsunami-unit.test.ts:538・tsunami-unit.ts:473・:475。reconstruction 外の道具 reanchor-target.py で anchor の中身から付け直し、付け直した契約の meta.sha256 も取り直して check-contract・check-sequences を回す。列挙の外の FAIL は想定外として止める (4) バックログ: 「通知音の分野別化」を完了へ（Q-NTS-SOUND-DOMAIN）。「通知の出し直しと新しい報を文面で見分けられるようにする」は前提の訂正と講義の質問への答えを書いて完了へ（Q-NTS-R1-REMOVED の (a)）。「U-Q の通知の M」「洪水予報の既定」の項に配送の commit を刻む (5) 計画 p4-order-plan.md §2.1 の N0 の行に、監査カード §2 の 5 件を N0 で拾ったこと（W0 の行の外）を書き足す",
+        "requirement": "統合担当だけ（配送の commit）: (1) 各発注の配送で、作者の裁定のとおりに P4-NTS-D-TEXT の rows の表を作者へ見せた記録（日時・選んだ行）を questionResolutions に書く (2) 原文の改訂（裁定された行と分岐ごと。改訂した契約の meta.sha256 を取り直す）: R9 は p3-unreadable-mark.json・p3-recovery.json・p3-final-review-fix.json の字。R10 は p3-currency-coverage.json。R11 は p3-briefing-unit.json・p3-notice-ledger.json・p3-weather-notice.json・p3-terminal-layout10.json・p3-terminal-rain-evict.json。R12 は p3-currency-coverage.json・p3-seismic-unit.json・p3-tsunami-unit.json。R13 は p3-flood-unit.json（P3-C11-ACTIVE-EXPIRY=D の題の字）・p3-expiry-form.json。R7 を案にしたときは P3-NOTICE-LEDGER-001 の P3-NL-D-FINAL-OVERLAP。発注 3 の洪水の分岐は P3-UNIT-R-001（通知を作る条件・段・取消・期限切れ・再起動）・P3-H27-LIVE-UNITS-001・P3-RECOVERY-001・P3-RESTORE-DROPPED-TEXT-001・P3-CLI-REPL-001（既定の分野と [9/19 ON]）・P4-PERSONA-WALK-TOOLS-001・P3-WEATHER-NOTICE-001 の「洪水は触らない」・P4-NOTICE-QUEUE-001 の「洪水の解除は、普通の段の通知を作る」と、P0 spec の notify の行・§16 の H11・H19・H27。D-L4-SOUND=B と D-CANCEL-L4-SOUND は P3-WEATHER-NOTICE-001（P3-WN-D-H11-SCOPE・P3-WN-D-CANCEL・P3-WN-D-CANCEL-HEARD とそれを引く受入・試験）・P3-NOTICE-LEDGER-001 の AC09・P3-UNIT-L-001 と、spec §16 の H11・H19。D-SOUND-CLASH=B は sound-design-system.md（AC09）。sequences.json は P4-NTS-D-SEQUENCES=A のとおり expected:O08:17（R11）と expected:O07:62（R13）の字を改め、sequences.json の meta.sha256 と、字を改めた契約の meta.sha256 を取り直す (3) «» の付け直し: (a) 他の契約の行: 0 件（main 88d681ee。起草の時の notification-gate.ts:34・:36、landslide-unit.ts:168、flood-unit.ts:221・:379、eew.ts:687 を引く ref は P4-CONTRACT-PATH-REFS-001 で path だけになった）。配送の木で、他の契約の meta.contractTypeRef・evidenceRefs・referenceIds に残っている行の引用だけを照合する (b) 本契約自身の evidenceRefs: 発注 1 の後は seismic-unit.ts:507・:538。発注 2 の後は tsunami-unit.ts:178・:729・:738・:1008・:1237、seismic-unit.ts:774・:1119・:1129、eew-unit.ts:349、notice-mark.ts:224、briefing-unit.ts:40・:298、flood-unit.ts:436。発注 3 の後は render-sounds.mjs:15、sound-design-system.md:56（ほかの受入は path だけ）。発注 3 は製品の file の行を動かすので、この契約・ほかの契約・sequences.json の basisRefs で、発注 3 が触る file・契約・spec の行を引く «» も、行か字が変わった分を付け直す。reconstruction 外の道具 reanchor-target.py で anchor の中身から付け直し、付け直した契約の meta.sha256 も取り直して check-contract・check-sequences を回す。発注 1・2 は列挙の外の FAIL、発注 3 は触った file を引かない FAIL を、想定外として止める (4) バックログ: 「通知音の分野別化」を完了へ（Q-NTS-SOUND-DOMAIN）。「通知の出し直しと新しい報を文面で見分けられるようにする」は前提の訂正と講義の質問への答えを書いて完了へ（Q-NTS-R1-REMOVED の (a)）。「U-Q の通知の M」「洪水予報の既定」の項に配送の commit を刻む (5) 計画 p4-order-plan.md §2.1 の N0 の行に、監査カード §2 の 5 件を N0 で拾ったこと（W0 の行の外）を書き足す",
         "evidenceRefs": [
-          "docs/specs/sound-design-system.md:56 «719883924cf13057»",
-          "reconstruction/src/cli/notification-gate.ts:36 «752b5a0900fb0bb1»",
+          "docs/specs/sound-design-system.md:56 «e7aeed2d339e98df»",
+          "reconstruction/src/cli/notification-gate.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts:130 «9a4c13af22c9edd9»",
           "docs/specs/reconstruction-p0-contracts.md:966 «17a8cabae704311a»",
           "docs/specs/reconstruction-p0-contracts.md:3075 «97340d19d67356d3»",
           "test/fixtures/32-39_11_02_250206_VTSE41.xml"
+        ]
+      },
+      {
+        "id": "P4-NTS-AC13",
+        "requirement": "発注 3。起動と再接続の後の洪水の知らせを、レベル 4・5 の予報だけから選ぶ（P4-NTS-D-FLOOD-RECOVERY・P4-NTS-D-RECOVERY-RANGE、P6-発見4）。(1) 知らせる候補は、今と同じ相手（採用する直前に持っている、その予報の記録。解除・取消の記録も含む。記録が無ければ取り直しを始めた時の記録、それも無ければ「無し」）と比べて、河川の段か観測所の現況の最大がレベル 4・5 へ上がった予報と、「氾濫発生」に変わった予報。レベル 2・3 と、段の表に無い番号への引上げは候補にしない (2) 候補があれば今どおり全部で 1 件、info のデスクトップ通知と軽い音。レベル 5（氾濫発生を含む）をレベル 4 より先に選び、記録の並びの順で結果が変わらない。同じ段の中は今の順 (3) 候補が無ければ何も出さない (4) 前に知らせた版は選ばない事、題と本文の字、訓練・試験の扱いは今のまま (5) 場面（実配信、見直しの記録）: 2026-06-25 22:42 に保存なしで起動する。前: 六角川のレベル 3 が通知に出る。後: 山国川上流部のレベル 4 が出る",
+        "evidenceRefs": [
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-h27-live-units.json",
+          "reconstruction/test/recovery/recovery-adopt.test.ts"
+        ]
+      },
+      {
+        "id": "P4-NTS-AC14",
+        "requirement": "発注 3。洪水の取消と 36 時間の期限切れは、FlEq が通知を作った予報だけで知らせる（P4-NTS-D-FLOOD-CANCEL）。(1) 数えるのは、その予報に、前に通知を作った記録がある事だけ。まだ出ていない分、通知の設定が off の間・ミュートの間に作った分、知らせた後にレベルが下がったか解除された分、再起動をまたいだ分も入る。取消の直前のレベルは見ない (2) 記録の無い予報（レベル 2・3 だけの予報、起動・再接続の後の 1 件に選ばれなかった予報）の取消と期限切れでは、デスクトップ通知も音も作らない。画面のカードと端末の行は今どおり動く (3) 知らせる時の形は変えない: 取消はデスクトップ通知と取消の音、期限切れはデスクトップ通知だけ (4) 切断・停止の間の取消を後で知らせる条件は、この契約では変えない（P4-NMK-AC01） (5) 場面（取消は合成）: 2026-06-03 08:00 に保存なしで起動すると、古座川のレベル 5 は通知が出て、善福寺川のレベル 4 は画面にだけ出る。08:30 に善福寺川の報が取り消されると、画面から消えるだけで、通知も音も出ない",
+        "evidenceRefs": [
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/notice-mark.ts",
+          "reconstruction/contracts/p3-notice-ledger.json"
+        ]
+      },
+      {
+        "id": "P4-NTS-AC15",
+        "requirement": "発注 3。洪水が「氾濫発生」に変わった時に、もう一度 critical で知らせる（P4-NTS-D-FLOOD-OVERFLOW・P4-NTS-D-OVERFLOW-MARK）。(1) 印の無い予報（初めての報を含む）に、「浸水想定地区（氾濫発生情報）」を持つ報が採用された時、critical のデスクトップ通知と音を 1 組作る。字は Kind/Name か Kind/Property/Type のどちらかにあればよい（P4-URS-AC05 と同じ読み方。水位周知河川の報は後者だけ）。Property が 2 つ以上あれば全部を見て、「浸水想定地区」が先に並んでいても作る。段の引上げや観測所の上昇と同じ報なら、合わせて 1 組。河川の段を読めない報でも作る (2) 印のある間の続報・訂正・再起動の後の続報では、これを理由に作らない (3) 印は、題や河川の段と同じに、採用した報から記録へ入れる。「氾濫発生情報」の字を持つ報で付く。その字が無い報のうち、「浸水想定地区」を持つ報とレベル 5 より下がった報、それと解除、取消で外れる。どちらの字も無い報では、レベル 5 の間は保つ。河川の段を読めず、前の題と段を保つ報では、印も前のまま。外れた後にまた「氾濫発生」になれば、もう一度知らせる (4) 見分けは、浸水想定地区の一覧を上限で切る前の電文で行う。一覧が長くて切れた報でも印が付く (5) 本文は今どおり電文の見出し文。今の形の報は、その中に氾濫した場所を書く（例: 「…氾濫発生箇所：古座川古座川町月野瀬（左岸）」）。見出し文の無い報（合成だけ）では、その報の河川の段の名と河川名、それも読めなければ題と同じ字を書き、前の記録から引き継いだ段の名は書かない（題が「氾濫発生情報」、本文が「氾濫警戒情報」と食い違うため）。題と字は足さない (6) 印は保存し、画面へ送る値・変わった欄の一覧・同じ版かどうかの比べには入れない。印の無い前の保存も読める。画面へ送る byte は増えない。全部の記録が印を持っても保存の上限に収まる事を確かめ、収まらなければ止めて報告する (7) 場面: 気象庁の見本 16_11_01（最上川中流、氾濫切迫）→ 16_11_02（氾濫発生）で、前は 2 本目に通知が無く、後は 1 組。実配信の古座川（2026-06-03 05:35 → 06:10）は、前も後も 06:10 に 1 組",
+        "evidenceRefs": [
+          "reconstruction/src/domains/flood/flood.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/contracts/p3-flood-unit.types.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "test/fixtures/16_11_01_260312_VXKO50.xml",
+          "test/fixtures/16_11_02_260312_VXKO50.xml"
+        ]
+      },
+      {
+        "id": "P4-NTS-AC16",
+        "requirement": "発注 3 の、見えなくなる・遅れる・違って見える物の全部。(1) 洪水を自分で on にしていた人には、レベル 2・3 への引上げ、引下げ、解除、河川の増減、段の上がらない訂正の通知と、レベル 2・3 だけの予報の取消・期限切れの通知が出なくなる。有効な記録の無い予報で、河川の段を 1 つも読めない報（合成だけ）も、観測所がレベル 4・5 か「氾濫発生」でなければ、中身がレベル 5 でも出なくなる。レベル 5 が解除されても通知は無い。画面と端末の行は出る。鳴る前に下がったか解除されたレベル 4・5 は、何も鳴らない (2) 起動・再接続の後の知らせは、洪水全体で 1 件のまま。例（実配信の題の段から組んだ場面。動かしていない）: 2026-06-03 08:00 に保存なしで起動すると、古座川のレベル 5 だけが出て、善福寺川・野川と仙川・熊野川中流のレベル 4 は通知に出ない。同じ段の川が 2 つ以上の時は、どれか 1 つだけ (3) 起動・再接続の後は、段の表に無い番号の河川は、画面にだけ出る（合成だけ） (4) 起動・再接続の後の 1 件に選ばれなかった洪水の予報は、取消も期限切れも通知に出ない。画面でレベル 4・5 を見ていた人には届かない。通知の待ちが一杯で入らなかった予報も同じ（合成だけ） (5) 「氾濫発生」: 同じ予報の 2 か所目の氾濫では鳴らない。切断・停止の間に「氾濫発生」と、浸水想定地区の無い続報が続けて出ると、後の報だけを取り直して鳴らない事がある。起動・再接続の後の知らせは軽い音で、本文に場所が無い。河川と予報区域の両方の段を読めない「氾濫発生」の報（合成だけ）が、印の無い有効な記録から題と段を引き継ぐ時は、切断・停止の間に来た分は知らせず（今と同じ。P4-URS-AC08 (4)）、繋がっている間に続けば続報ごとに鳴る。前の版の保存から起こすと、もう「氾濫発生」の予報の次の続報で 1 回余分に鳴る (6) 「氾濫発生」の通知の題は「氾濫切迫」と同じで、本文の「《氾濫発生》」は 21 字目、場所は古座川で 60 字目、最上川中流で 48 字目から。本文を 1 行しか出さない画面では場所が見えない。見出し文に場所の無い報（2022 年の形の見本 16_04_01「○○川では、氾濫が続く」）では、本文に場所が出ない。2026 年の見本と実配信の 1 通は、見出し文に場所がある (7) 地域の設定で絞らないので、全国の洪水のレベル 4・5 が届く (8) レベル 4 の音が増える。レベル 4 の音が鳴っている間に届いたレベル 5 の音は、その終わりまで待つ (9) 土砂と気象の取消で音が増える（気象庁は気象の警報に取消を使わず、手元の実配信でも 0 通）。取消の音は分野で同じなので、何の取消か、レベル 4 と 5 のどちらの取消かは、音だけでは分からない。もうレベル 3 以下に下がった後の取消でも鳴る。土砂と気象は、発表を知らせていないレベル 4・5（起動・再接続の後の 1 件に選ばれなかった官署など）の取消も、今どおり知らせるので、音も初めて鳴る (10) 同じ中身の津波の予報の続報では、通知も音も出ない（AC10） (11) 配送の前に保存されたレベル 2・3 の洪水の通知は、長くて期限（音 60 秒、デスクトップ通知 180 秒）まで残り、その予報は「知らせた」に入る (12) 待っている洪水の通知は、同じ段の訂正が来ても、訂正の前の字のまま出る。「氾濫発生」だけを取り下げてレベル 5 のままの訂正でも、「氾濫発生」の字で出る（どちらも合成だけ） (13) 洪水の取消の知らせが出る前に、同じ予報の新しい報が来て画面に戻ると、その取消は知らせない。新しい報がレベル 4・5 でなければ、何も鳴らない（合成だけ。前は、新しい報の普通の通知が置き換えていた）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-notice-text-sound.json",
+          "reconstruction/src/units/flood/flood-unit.ts"
         ]
       }
     ],
@@ -623,28 +733,12 @@
         "behavior": "実不具合の再発防止（3 回目の歩きの族 N）。seismic-unit.test.ts の末尾に describe を 1 つ足し、33_12_01_240613_VXSE52・synthetic_phase5a_magnitude_unknown・synthetic_VXSE53_station_values を今の試験の helper（seismic-fixture.ts）で U-Q に通し、desktop の intent の本文を 1 つの expect で比べる: 1 本目は「M8を超える巨大地震」を含む、2 本目は「M不明」を含む、3 本目は「M3.0」を含む（小数 1 桁。7.0 の形の fixture は無い）。fixture を足さない"
       },
       {
-        "testId": "P4-NTS-T02",
-        "purpose": "acceptance",
-        "referenceIds": [
-          "P4-NTS-AC02"
-        ],
-        "behavior": "受入条件（R3）。tsunami-unit.test.ts の末尾に describe を 1 つ足し、今の send の helper で、大津波警報の区域が電文の後ろにあり、津波注意報の区域が先頭で引き上がる報の本文の区域の先頭が、大津波警報の区域になることを 1 つの it で確かめる"
-      },
-      {
-        "testId": "P4-NTS-T03",
-        "purpose": "acceptance",
-        "referenceIds": [
-          "P4-NTS-AC04"
-        ],
-        "behavior": "受入条件（R6）。eew-unit.test.ts の末尾に describe を 1 つ足し、77_02_01_260101_VXSE45_PLUM を通した desktop の本文の頭が R6 の裁定の字（推奨 (a) なら「震源は調査中 / 」）であることを確かめる。R6 が (c) なら外す"
-      },
-      {
         "testId": "P4-NTS-T05",
         "purpose": "acceptance",
         "referenceIds": [
           "P4-NTS-AC07"
         ],
-        "behavior": "受入条件（D-FLOOD-DEFAULT・D-FLOOD-OBSERVED の裁定の形）。repl.test.ts の末尾に describe を 1 つ足し、設定の無い門で U-R の L5 の desktop と sound の attempt が通ることと、設定で floodForecast を off にした門で止まることを確かめる。flood-unit.test.ts の末尾にも describe を 1 つ足し、16_00_01_260603_VXKO70_kozagawa_l5 で L5 の critical を作り、L2・L3 への引上げと解除で intent を作らないことを確かめる。XDG_CONFIG_HOME は一時 dir"
+        "behavior": "受入条件（AC07）。repl.test.ts: 設定の無い門で洪水のレベル 5 のデスクトップ通知と音が通り、洪水を off にした門で止まる。flood-unit.test.ts: 1 つの表で、レベル 5 は critical、レベル 4・観測所だけのレベル 4・表に無い番号・レベル 4 への引上げを含む訂正は warning の 1 組、レベル 2・3 への引上げ・引下げ・解除・段の上がらない訂正は 0 件。レベル 4 の通知が待つ間に解除を受けると、待ちは 0 件。取消の知らせが待つ間に、同じ予報のレベル 3 の報か段を読めない報を受けると待ちは 0 件、解除の報なら 2 件のまま。XDG_CONFIG_HOME は一時 dir"
       },
       {
         "testId": "P4-NTS-T06",
@@ -652,7 +746,7 @@
         "referenceIds": [
           "P4-NTS-AC08"
         ],
-        "behavior": "受入条件（D-L4-SOUND の裁定の形）。landslide-unit.test.ts の末尾に describe を 1 つ足し、15_16_01_241031_VPWW56 の L4 の引上げで desktop と sound の 2 件（warning）を作ることを確かめる。U-W の L4 は weather-notice.test.ts の末尾の 1 つの it で同じことを確かめる"
+        "behavior": "受入条件（AC08）。新しい it は足さず、今ある期待を書き換えて守る。土砂は landslide-unit.test.ts の P3-WN-T08: レベル 4 の発表と、その取消が 2 件ずつ。レベル 4 の音の結果を渡してからレベル 3 へ下げ、取り消した時も 2 件の行を足す。気象は weather-notice.test.ts の P3-WN-T02（レベル 4 の発表が 2 件）と P3-WN-T04（レベル 4 だけの版の取消と、前に知らせた記録だけが残る系列の取消が 2 件ずつ）、weather-current-unit.test.ts の P2-A5-T05（取消が 2 件）。知らせていないレベル 3 以下の取消は 0 件、訓練はデスクトップ通知だけのまま"
       },
       {
         "testId": "P4-NTS-T07",
@@ -660,7 +754,31 @@
         "referenceIds": [
           "P4-NTS-AC10"
         ],
-        "behavior": "実不具合の再発防止（2 回目の歩きの通知の量、作者裁定 D-VOLUME=A）。tsunami-unit.test.ts の末尾の describe に、同じ区域・同じ区分の続報で intent を作らず、区分の下がる続報と上がる続報では作る、を 1 つの it で確かめる"
+        "behavior": "実不具合の再発防止（2 回目の歩きの通知の量、作者裁定 D-VOLUME=A）。tsunami-unit.test.ts の末尾の describe に、同じ区域・同じ区分の続報で intent を作らず、区分の下がる続報と上がる続報では作る、を 1 つの it で確かめる。到達の字を持つ津波情報（32-39_11_10）を間に挟んだ、同じ中身の続報（32-39_11_09 の時刻だけを進めた物）でも作らない"
+      },
+      {
+        "testId": "P4-NTS-T08",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NTS-AC13"
+        ],
+        "behavior": "実不具合の再発防止（P6-発見4、P5-47 の洪水の分）。flood-unit.test.ts: 値の違う予報を両方の並びで取り直した状態に入れて比べる。六角川のレベル 3（16_02_02）と緑川水系のレベル 4（16_10_01）なら緑川水系、緑川水系のレベル 4 と最上川中流のレベル 5（16_11_01）なら最上川中流、六角川だけなら 0 件。3 本とも観測所の現況の最大は河川の段を越えない（2・4・5）。レベル 4 と表に無い番号の両方の並びでレベル 4 が選ばれる行も足す"
+      },
+      {
+        "testId": "P4-NTS-T09",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTS-AC14"
+        ],
+        "behavior": "受入条件（問い 2）。flood-unit.test.ts: レベル 3（16_02_01）の取消（synthetic_VXKO50_cancel）と 36 時間の期限切れは 0 件。レベル 4（16_06_01）を受けた後の取消は 2 件、期限切れはデスクトップ通知 1 件。レベル 4 からレベル 3 へ下がった後と、保存して起こした後の取消も 2 件"
+      },
+      {
+        "testId": "P4-NTS-T10",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTS-AC15"
+        ],
+        "behavior": "受入条件（問い 3）。flood-unit.test.ts: 16_11_01 → 16_11_02 で critical の 1 組が出て、本文に「蔵岡地区」が入る。続報（時刻だけ替えた物）と、保存して起こした後の続報は 0 件。「浸水想定地区」だけの報を挟むともう一度 1 組。一覧が上限で切れる長さの報でも 1 組。水位周知河川（1 通目は段をレベル 5 に替えた 91_01_01、2 通目はその時刻を Control/DateTime も進め、浸水想定地区の Type を「浸水想定地区（氾濫発生情報）」に替えた物）でも、2 通目で 1 組。1 つの Kind に「浸水想定地区」と「浸水想定地区（氾濫発生情報）」の Property がこの順で並ぶ報でも 1 組で、地区の一覧の種別の字は先の方のまま。レベル 3（16_02_01）の後に Headline を除いた 16_04_01 を受けると 1 組で、本文は題と同じ字。河川と予報区域の節を除いた 16_04_01（観測所の現況は全部レベル 2）を初めに受けると 1 組で、待つ間に時刻だけ新しい同じ報が来ても待ちに残る。画面へ渡す値に印の欄が無い"
       }
     ],
     "requiredCommands": [
@@ -732,7 +850,7 @@
         "cwd": ".",
         "target": "reconstruction/contracts/*.json",
         "stage": "contract",
-        "purpose": "全契約。実装の後に FAIL になるのは AC12 (3) の (a)(b) に列挙した «» だけの見込み。それ以外の FAIL は想定外として報告する"
+        "purpose": "全契約。実装の後に FAIL になるのは AC12 (3) に書いた «» だけの見込み。それ以外の FAIL は想定外として報告する"
       },
       {
         "command": "git diff --check -- <allowed_paths>",
@@ -745,27 +863,13 @@
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
       "最初の作業: その発注の T だけを足した木で試験 file を回し、受入の形で落ちることを確かめてから製品を直す。違う落ち方なら止めて、試験名と actual・expected を添えて報告する",
-      "最小実装・最小テスト: 足す仕組みは無い（どれも行の中の字・並び・段の表の書き換え）。試験は T01〜T03・T05〜T07 で、新しい helper・fixture・試験 file を足さない。各テストが受入条件・契約境界・実不具合・corpus 履歴のどれに当たるかを 1 行で書く",
-      "行の数: 書き換えた製品の file の wc -l を成果物に書く（行を足さない）。足すコメントは『なぜ』と根拠の ID だけを日本語で、行番号を書かない",
+      "最小実装・最小テスト: 足す仕組みは無い（どれも行の中の字・並び・段の表の書き換え）。発注 3 で足す仕組みは「氾濫発生」の印 1 欄だけ（無いと、再起動の後の続報でもう一度鳴る）。試験は T01・T05〜T10 で、新しい helper・fixture・試験 file を足さない。各テストが受入条件・契約境界・実不具合・corpus 履歴のどれに当たるかを 1 行で書く",
+      "行の数: 書き換えた製品の file の wc -l を成果物に書く（発注 1・2 は行を足さない）。足すコメントは『なぜ』と根拠の ID だけを日本語で、行番号を書かない",
       "作者へ見せる字: 発注 1・2 の成果物に、P4-NTS-D-TEXT の rows の各行について、実装の後の実際の desktop の題と本文（試験の actual から写す）を今の字と並べた表を付ける（統合担当がそれを作者へ見せる）",
       "既存の試験の期待の書き換え: AC05 (8) で書き換えた file・件数・行ごとの R の番号の一覧を付ける",
       "旧築（src/）と test/fixtures を変えない。変えないので旧築の build と test は要らない",
-      "残存として成果物に書く: 器の最悪の計算を確かめた所（AC01 (5)・AC05 (6)・AC08 (5)）と、その結論"
+      "残存として成果物に書く: 器の最悪の計算を確かめた所（AC01 (5)・AC05 (6)・AC08 (5)・AC15 (6)）と、その結論"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-NTS-VALUE-OWNER",
-        "owner": "integrator",
-        "blocks": [
-          "P4-NTS-AC02"
-        ],
-        "resolveBy": "発注 2 の baseOid を割り当てる前",
-        "requiredEvidence": [
-          "津波の通知に震源・規模を出すか（U-T の parser・型・保存に値を足す契約。B0 は足さずに配送済み〔5e013012〕。T0 か別の契約か）の受け手",
-          "津波の引下げの題に電文の LastKind を使うか（U-T の parser・型に LastKind を足す契約）の受け手",
-          "河川の通知の県名に U-R の予報区域名で足りるかを fixture（VXKO5x）の実物で確かめた結果と受け手"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

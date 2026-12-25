@@ -2339,7 +2339,7 @@ describe("P4-EEW-EXPIRY-001 発表・取消の別が読めない報", () => {
       { runId: "run", inputId: material.inputId, result: { kind: "decoded", material } }, clock(at3), linkedUnitTable);
     const eew = step.state.units["U-E"]!;
     expect(eew.intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([
-      ["desktop", "critical", "緊急地震速報（読めない報）を受信"], ["sound", "critical", "緊急地震速報（読めない報）を受信"]]);
+      ["desktop", "critical", "緊急地震速報（処理できなかった情報）を受信"], ["sound", "critical", "緊急地震速報（処理できなかった情報）を受信"]]);
     expect(eew.current).toEqual(warned.current);
     expect(step.state.unreadable["U-E"]?.map((card) => [card.kind, card.reason])).toEqual([["unreadable", "requiredStructureInvalid"]]);
   });

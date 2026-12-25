@@ -12,7 +12,7 @@ function render(root, domain, level) {
   const hits = level === "info" ? [[0, [-3], 0.5]]
     : level === "normal" ? [[0, [0], 0.8]]
       : level === "warning" ? [[0, minor, 0.9], [0.12, minor, 0.9]]
-        : level === "critical" ? [0, 0.14, 0.28].map((at) => [at, minor.map((n) => n + 12), 1])
+        : level === "critical" ? [0, 0.14, 0.28].map((at) => [at, minor.map((n) => n + (domain === "weather" ? 13 : 12)), 1]) // 12 だと地震・EEW の warning と同じ 3 音になる（P4-NTS-AC09）
           : [[0, [7], 0.6], [0.30, [0], 0.6]];
   const decay = level === "critical" ? 14 : level === "cancel" ? 8 : 9;
   const ring = Math.log(100) / decay + 0.03;

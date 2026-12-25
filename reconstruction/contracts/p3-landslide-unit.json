@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d271ae071a22e14a0a192b9f17320e9b44e3cbb",
-    "sha256": "2982e1eb51a73f852f11638b913272e85ae41ecb8c224e7f8695b3905c124bf0",
+    "sha256": "b153df87b20fa1964b52192f5cbd3ca20f319517360ace77d58c20f4b8c450e7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -52,7 +52,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "統合担当が起草で確定（P2-WEATHER-CURRENT-UNIT-001はBody/Warningの区域をcodeで持ち名前を持たない、C9のI-U-V.boundsも対象市町村をcodeだけで持つ。区域の名前の表示はP4のGIS）",
-        "reason": "Bの名前は容量で収まらない: 128官署×256区域×（code 19＋名前32文字の合法最大192＋鍵20 byte）で約7.6 MBになり、U-Lの1世代2 MiB（spec:479）を超える。Aは1件の合法最大8,566 byteで、128官署で1,327,328 byte（I-U-L.capacityReserve）。Bodyを読むのはU-Wと同じで、解除の区域はBodyのStatus「解除」で分かる（実配信のVPWW55 18_00_01_260830_VPWW55_fukui_releaseでは、解除の区域のKind/Codeは解除された種別のcodeのまま、Statusが解除）。Aの代償: P3のsnapshotの土砂の区域は市町村等のcodeだけで、名前はP4のGISがcodeから引くまで出ない。採用時のoutcomeのfactsには区域の名前を載せる（保存しない）"
+        "reason": "Bの名前は容量で収まらない: 128官署×256区域×（code 19＋名前32文字の合法最大192＋鍵20 byte）で約7.6 MBになり、U-Lの1世代2 MiB（spec:479）を超える。Aは1件の合法最大8,566 byteで、128官署で1,327,328 byte（I-U-L.capacityReserve）。Bodyを読むのはU-Wと同じで、解除の区域はBodyのStatus「解除」で分かる（実配信のVPWW55 18_00_01_260830_VPWW55_fukui_releaseでは、解除の区域のKind/Codeは解除された種別のcodeのまま、Statusが解除）。Aの代償: P3のsnapshotの土砂の区域は市町村等のcodeだけで、名前はP4のGISがcodeから引くまで出ない"
       },
       {
         "id": "P3-C10-ACTIVE-STATUS",
@@ -153,7 +153,7 @@
         "generationTable": [
           {
             "opportunity": "semanticAdoption",
-            "condition": "新しい官署のactiveの採用、取消・解除の後のactiveへの再採用、activeの記録への公開事実（title・kinds）の変わった新しいrevisionの採用。duplicate・stale・revisionOnly・noChangeでは作らない（P3-WEATHER-NOTICE-001 で改訂: 上がった区域がレベル 4・5 のときだけ作る。normalChannels の sound はレベル 5 のときだけで、レベル 4 は desktop だけ。表に無い code は十の位が 3・4 なら 5・4、ほかは今どおり warning の desktop＋sound）",
+            "condition": "新しい官署のactiveの採用、取消・解除の後のactiveへの再採用、activeの記録への公開事実（title・kinds）の変わった新しいrevisionの採用。duplicate・stale・revisionOnly・noChangeでは作らない（P3-WEATHER-NOTICE-001 で改訂: 上がった区域がレベル 4・5 のときだけ作る。normalChannels の sound はレベル 5 のときだけで、レベル 4 は desktop だけ。表に無い code は十の位が 3・4 なら 5・4、ほかは今どおり warning の desktop＋sound）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も desktop＋sound（P4-NTS-AC08 (1)））",
             "normalChannels": [
               "desktop",
               "sound"
@@ -197,7 +197,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に記録がactiveだった。記憶だけの取消（P3-C10-CANCEL-SCOPE）は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）（P3-WEATHER-NOTICE-001 で改訂: 取消の直前の記録がレベル 4・5 の区域を持っていたか、印の evidence が possible か unknown のとき。レベル 2・3 だけの記録の取消は作らない。channel は取消の前の記録の段で読み、レベル 5 があれば desktop＋sound、レベル 4 だけか印だけなら desktop だけ）",
+            "condition": "取消を採用し、取消の前に記録がactiveだった。記憶だけの取消（P3-C10-CANCEL-SCOPE）は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）（P3-WEATHER-NOTICE-001 で改訂: 取消の直前の記録がレベル 4・5 の区域を持っていたか、印の evidence が possible か unknown のとき。レベル 2・3 だけの記録の取消は作らない。channel はいつも desktop＋sound〔P4-NTS-AC08 (2)〕）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -213,7 +213,7 @@
             "trainingTestChannels": []
           }
         ],
-        "level": "P3-WEATHER-NOTICE-001（H11、作者裁定 2026-11-01）で P3-C10-NOTICE-LEVELS=B を置き換えた: 取消は cancel。レベル 5（39）は critical で desktop＋sound、レベル 4（49）は warning で desktop だけ、レベル 3（09）・2（29）は作らない。表に無い code（level null）は十の位が 3 なら 5、4 なら 4、ほかは今どおり warning の desktop＋sound（順位 3）。採用前の記録より上がった区域の段の最大で決め、上がった区域が無い報・release・inactiveAdoption は作らない。訂正も同じ規則",
+        "level": "P3-WEATHER-NOTICE-001（H11、作者裁定 2026-11-01）で P3-C10-NOTICE-LEVELS=B を置き換えた: 取消は cancel。レベル 5（39）は critical で desktop＋sound、レベル 4（49）は warning で desktop だけ、レベル 3（09）・2（29）は作らない。表に無い code（level null）は十の位が 3 なら 5、4 なら 4、ほかは今どおり warning の desktop＋sound（順位 3）。採用前の記録より上がった区域の段の最大で決め、上がった区域が無い報・release・inactiveAdoption は作らない。訂正も同じ規則（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も desktop＋sound（P4-NTS-AC08 (1)））",
         "overlap": "一つの採用報は各channel最大1 intent。intentのsubjectは官署のsubject",
         "transition": "新しい官署のactiveへの採用と、取消・解除の後のactiveへの再採用はactivated、activeの記録の新しいrevisionと訂正はupdated、release・inactiveAdoptionはreleased、取消はcancelled",
         "emergencyGroup": "U-Lのintentは全部A7の群other（P3-C10-NOTICE-GROUP=A）。レベル5でもEEW・津波緊急を追い越さない",
@@ -234,7 +234,7 @@
           "事実の読み方: 旧築はHead/Headline/Informationの市町村等の層（無ければ粗い層）から区域の名前とKindを持ち、Bodyは不足の区域を足すだけ（vpww56-state.ts:332、weather-parser.tsのmergeBodyWarningStatuses）。新築はU-Wと同じくBody/Warningの市町村等だけを読み、区域はcodeだけを持つ（P3-C10-AREAS・P3-C10-ACTIVE-STATUS）",
           "activeの期限: 旧築はactiveの記録も受信から6時間で黙って消す（revision-family-registry.ts:817、telegram-revision-gate.ts:1612、standby-persistence-admission.ts:1306）。新築はP3-C10-ACTIVE-EXPIRY=C（作者裁定）で解除・取消まで残し、元報の時刻から48時間で黙って打ち切る。期限の起点は受信時刻でなく元報の時刻（P3-C10-RETENTION）。解除・取消の記憶と、遅れて届いた報の境も 48 時間（旧築は 6 時間、P4-LANDSLIDE-48H-001）",
           "通知の機会: 旧築は受理した報ごとに鳴らす（message-router.ts:537〜:552。VPWW56にはweatherDiffが無いので変化なしの抑止も効かない）。新築は事実の変わった採用・解除・訂正・取消の前にactiveだった記録の取消・記録の無い官署への解除だけ（Q-NOTICE.generationTable）（P3-NOTICE-LEDGER-001で改訂: と、印の証拠のある系列の取消〔解除・期限切れの後も記録を覚えている系列、H19、P3-NL-AC09〕も鳴らす）",
-          "段階: 旧築は報の全区域の最大で、レベル4は表示critical・音warning（weather-warning-level.ts:225〜:231、.claude/rules/message-pipeline.md:143の2026-06-12の決定）、解除だけの報はinfo（level-helpers.ts:343）、取消はcancel、表に無いcodeは名前の推測かinfo。新築はP3-C10-NOTICE-LEVELS=B（作者裁定）で上がった区域で決め、引下げ・解除はnormal、表に無いcodeはwarning。音源は旧築の5段階でなく分野別根音表の気象（C4）（P3-WEATHER-NOTICE-001 で H11: レベル 4 は desktop だけ、5 は desktop＋音、2・3 と解除は作らない）",
+          "段階: 旧築は報の全区域の最大で、レベル4は表示critical・音warning（weather-warning-level.ts:225〜:231、.claude/rules/message-pipeline.md:143の2026-06-12の決定）、解除だけの報はinfo（level-helpers.ts:343）、取消はcancel、表に無いcodeは名前の推測かinfo。新築はP3-C10-NOTICE-LEVELS=B（作者裁定）で上がった区域で決め、引下げ・解除はnormal、表に無いcodeはwarning。音源は旧築の5段階でなく分野別根音表の気象（C4）（P3-WEATHER-NOTICE-001 で H11: レベル 4 は desktop だけ、5 は desktop＋音、2・3 と解除は作らない）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も desktop＋音（P4-NTS-AC08 (1)））",
           "通知の文面: 旧築はbodyを「警報 N地域 / 注意報 M地域 / headline」（notifier.ts:585）。新築はKindの名前ごとの区域の数（Q-NOTICE.payload）",
           "容量: 旧築は128件で非activeを退去し、全部activeならgateが不変条件の違反で受理を拒む（telegram-revision-gate.tsのmakeRoomForNewSubject）。新築は退去の順で受け、capacityExceededを返さない（P3-C10-CAPACITY）",
           "取消: 旧築も新築も官署のsubjectだけを消す（clearCurrent）。新築は記録の無い官署への取消を記憶だけにして鳴らさない（P3-C10-CANCEL-SCOPE）",
@@ -266,11 +266,11 @@
         "status": "frozen（P3-C10-ACTIVE-EXPIRY=C・P3-C10-NOTICE-LEVELS=B、作者裁定 2026-10-10朝。P3-C10-PLACE=Aは統合担当が発注前点検で確定）",
         "subjects": "P3-C10-SUBJECTS=A。一入力は官署のsubjectを1つだけ変える。一入力の変更は一回の参照交換で原子的に適用する（spec:616）",
         "currentSemantics": "(1) 発表・訂正の採用: Body/Warning（市町村等）のItem（Kindは1個）から、P3-C10-ACTIVE-STATUSのactiveのKind/Codeごとにgroupを作り、区域のcodeを電文順に入れる。groupのnameはそのcodeの電文順で最初のKind/Name（P3-C10-AREAS）。記録の無い官署に受理の時点でReportDateTime+48時間を過ぎた報はactiveにしない（P3-C10-ACTIVE-EXPIRY・P3-C10-RETENTION）。activeの区域が1つ以上ならeffective=activeで事実（title・kinds）を全部置き換える（報は官署の全区域を載せるので、前の報の区域を残さない）。activeの区域が無ければ、記録がactiveならendedにして事実を捨て、記録がinactiveならsourceを進め（revisionOnly）、記録が無ければendedの記録を作る（watermarkだけ。changed/revisionOnly、通知はQ-NOTICE.generationTableのinactiveAdoption） (2) ほかの官署の記録は変えない（spec:599） (3) 取消はP3-C10-CANCEL-SCOPE (4) changeは公開事実（effective・title・kinds）が変わればsemantic、watermarkだけが進めばrevisionOnly (5) inactiveの記録はretainUntil（+48時間）の到来で除く。activeの記録はretainUntil（+48時間、P3-C10-ACTIVE-EXPIRY=C）の到来で expired の記憶に移す（通知しない、P3-EF-AC05）",
-        "bounds": "文字列の上限（UTF-16の長さ。超えたら切り詰めてtruncated=true）: title 128、Kindの名前32。ASCIIに限る値（超えたらrequiredStructureInvalid）: 区域のcode 16 byte（数字だけ）、Kind/Code 2桁。官署は64 UTF-16単位で制御文字なし（超えたらidentityInvalid、Q-ENUM.identity）。件数: 一報の市町村等のItemは256以下でItemのKindは1個なので、区域の延べは受理でもdecodeでも256以下。activeのKind/Codeの種類は8以下（requiredStructureInvalid）。通知のtitle 160・body 512・Headline 256（切る）。採用時のoutcomeのfactsに載せる区域の名前（Area/Name）は32文字で切る（保存しない）。corpusの最大はtitle 14文字、Kindの名前12文字、区域10、全国の市町村等の名前の最長13文字（15_18_01_250630_VPWS50）。実配信の425本の最大はtitle 23文字、Item 81（長野地方気象台）、Kind/Codeは29・09・49・39の4種類。切り詰めは起きない",
+        "bounds": "文字列の上限（UTF-16の長さ。超えたら切り詰めてtruncated=true）: title 128、Kindの名前32。ASCIIに限る値（超えたらrequiredStructureInvalid）: 区域のcode 16 byte（数字だけ）、Kind/Code 2桁。官署は64 UTF-16単位で制御文字なし（超えたらidentityInvalid、Q-ENUM.identity）。件数: 一報の市町村等のItemは256以下でItemのKindは1個なので、区域の延べは受理でもdecodeでも256以下。activeのKind/Codeの種類は8以下（requiredStructureInvalid）。通知のtitle 160・body 512・Headline 256（切る）。corpusの最大はtitle 14文字、Kindの名前12文字、区域10、全国の市町村等の名前の最長13文字（15_18_01_250630_VPWS50）。実配信の425本の最大はtitle 23文字、Item 81（長野地方気象台）、Kind/Codeは29・09・49・39の4種類。切り詰めは起きない",
         "deadlines": "nextDeadlineのwallTimeMsは、記録のretainUntil（activeもinactiveも、P3-C10-ACTIVE-EXPIRY=C）とintentのexpiresAtの最小。到来で期限処理を行い、到来分だけを回収する。到来していなければ同じstate参照と空の結果を返す。上限のある一括の回収（128官署の同時の期限）だけを許し、その件数を計測値とともに報告する（AGENTS.md「受信経路の計算量」）",
         "persisted": "PersistedLandslideUnitはschemaVersion p3-landslide-unit-v9（P4-LANDSLIDE-48H-001 で上げた版。前の版は捨ててよい版）、currents、intents（pendingだけ、P3-NL-AC05）。系列の記録は印notice?を持つ（P3-NL-AC02）。contentRevision・persistenceは保存しない。保存しない系列は無い。unchanged・rejectedと、新しいintentが容量で外れただけの受理と、training/testの報が自分自身を退去しただけの受理（P3-C10-CAPACITY）と、到着の時点で期限を過ぎた報（遅着の発表・解除だけの遅着とも。P3-C10-RETENTION、同じreduceで回収して正味のstateが変わらない）では、currentsの参照を変えず保存世代を進めない",
         "decode": "codecは一つ（landslideUnitCodec）。decodeは受理と同じ上限で次を全部確かめ、一つでも外れればunavailableで返してstateを推測で直さない（受理が通した値をdecodeが拒否するとunit全体の復元が落ちる。C9のQ-C9-IMPL-AMEND(9)(b)）: schemaVersion、currentsは128件以下でsubjectの重複なし、subjectがI-U-L.subjectsの形で運用区分・官署と一致、官署がQ-ENUM.identityの文字と長さ、ReportRefの文字列の長さ（inputId 64、ReportDateTime 40、Serial 10桁、InfoType 8）とsource.familyがVPWW56・source.subjectが記録のsubject、retainUntil=sourceのReportDateTime＋（activeは172,800,000、inactiveは172,800,000、expired は 194,400,000〔＋54 時間〕。P3-C10-ACTIVE-EXPIRY=C・P3-EF-AC05。保留の印 expiryPending は表示の期限を持つ見える記録〔U-L・U-R・U-B の active と U-B の VPOA50 の released〕にだけ置け、その記録の retainUntil は印の無い同じ枝の等式〔表示の期限〕のまま。expired は事実のfieldを持たない）、active以外は事実のfieldを持たない（types.tsの判別共用体）、activeのkindsが1〜8 groupでcodeの重複なし・各groupのareasが1件以上・区域の延べが256以下・区域のcodeが数字で16 byte以下・levelがQ-ENUM.codeTableとcodeで一致・groupの順がtypes.tsの順・titleとKindの名前がI-U-L.boundsの内側、pending≤128件かつ「pendingの実byte＋予約」≤131,072、「pendingの実byte＋予約＋終端記録」≤229,376（Q-NOTICE.capacity。予約はdeliveryGrowth、attemptsは0以上の安全な整数、nextAttemptAtは有限の数）、encode後の世代≤2,097,152 byte、intentのunitがU-LでsubjectがI-U-L.subjectsの形であること（stateに残っているsubjectとの一致は求めない。記録の回収の後もpendingは期限まで残るため（待っている critical は、記録の期限切れで外れる。P4-NOTICE-QUEUE-001 の P4-NQ-AC02 (1)(う)））（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）（今の器は U-L 2,857,943 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
-        "view": "LandslideUnitViewはactiveの記録だけを載せる。SubjectOutcomeはsubjectごとに作り、factsに公開事実と変わったfield（採用時は区域の名前も、I-U-L.bounds）を載せる。RuntimeDisplaySubjectにunit U-Lの行（current: Extract<LandslideCurrent, { effective: \"active\" }> | null）を足す。unavailable・未保存・再起動の空を「警報なし」に読み替えない。U-Wの全国の土砂の区域との合成はしない（spec:479の保存しないもの「全国一括の権威あるunion」、P3-C10-HANDOFF）",
+        "view": "LandslideUnitViewはactiveの記録だけを載せる。SubjectOutcomeはsubjectごとに作り、factsは識別のfield（office・effective）だけで、変わったfieldの名前を添える（P4-TLT-AC07）。RuntimeDisplaySubjectにunit U-Lの行（current: Extract<LandslideCurrent, { effective: \"active\" }> | null）を足す。unavailable・未保存・再起動の空を「警報なし」に読み替えない。U-Wの全国の土砂の区域との合成はしない（spec:479の保存しないもの「全国一括の権威あるunion」、P3-C10-HANDOFF）",
         "confirmationScope": "U-Lは確認scopeを作らない（P3-C10-N2）。shared-runtime.tsのaddedScopesにU-Lで空を返す分岐を足す",
         "runtimeRows": "unit-coverage.tsのruntimeUnitsにU-L、executionPlacesにU-L＝deferred（P3-C10-PLACE=A）、coverage表のVPWW56をready＋U-L（いまはnotPorted）。UnitModule<「U-L」>はpersistence durable、terminalIntents kind intents（P3-NOTICE-LEDGER-001でUnitModuleから消した、P3-NL-AC05の(3)）、reclaimDeadlineBeforeReceive true",
         "computation": "容量は記録・intentごとのencode byteをWeakMapでその値に結び付けて加算する（C5・C7〜C9の先例）。subjectの検索は配列に結び付けたMapのcacheで引く。受信1回の処理は報のItemの数に比例し、currentsの配列は1回だけ作り直す。上限のある近道として、満杯（128件）での退去の候補を探すのは素朴な線形の走査でよい（台帳47の例外、上限は件数の上限で保持と復元の両方で効く）。nextDeadlineの最小値も配列に結び付けたcacheで持つ。受信1回でstate全体・intent全体を直列化しない（AGENTS.md「受信経路の計算量」、台帳47）",
@@ -651,7 +651,7 @@
     "nonPersistedFields": [
       "contentRevision、persistence（RuntimeState側のmetadata）",
       "記録・intentごとのencode byteの加算値、検索用のMap（容量判定と検索用。復元時に作り直す）",
-      "DecodedMaterial/XML tree、区域の名前（Area/Name、採用時のoutcomeのfactsだけ）、Kind/LastKind・Property（危険度・CriteriaPeriod）・ChangeStatus、市町村等以外のWarningの層、Head/Headline/Text（通知のbodyだけ）、Body/Comment、UnitView、PublishedOutcome"
+      "DecodedMaterial/XML tree、区域の名前（Area/Name）、Kind/LastKind・Property（危険度・CriteriaPeriod）・ChangeStatus、市町村等以外のWarningの層、Head/Headline/Text（通知のbodyだけ）、Body/Comment、UnitView、PublishedOutcome"
     ],
     "outOfScope": [
       "U-W（VPWS50の全国の土砂の区域）との表示の合成・重複の解消（P4、P3-C10-HANDOFF）",

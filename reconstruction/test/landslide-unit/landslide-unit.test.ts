@@ -5,6 +5,7 @@ import { withLongestMarks } from "../unreadable-mark/longest-mark";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type { LandslideCurrent, LandslideIntent, LandslideUnitState, LandslideUnitStep } from "../../contracts/p3-landslide-unit.types";
+import { areaName } from "../../src/display/screen/area-names";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
@@ -119,8 +120,10 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       retainUntil: T0 + 48 * HOUR });
     expect(groups(record)).toEqual([["49", 4, 1], ["09", 3, 1], ["29", 2, 8]]);
     expect(record.effective === "active" && record.kinds.flatMap((group) => group.areas)).toEqual([SOYA[0], SOYA[1], ...SOYA.slice(2)]);
-    // 区域の名前は採用時の outcome の facts だけ（保存しない）。
-    expect(first.outcomes[0]).toMatchObject({ kind: "accepted", subjects: [{ facts: { areaNames: { [SOYA[0]]: "稚内市", [SOYA[1]]: "猿払村" } } }] });
+    // P4-TLT-AC07: 区域の名前は受信の結果にも載せない。画面の値は code だけで、名前は画面の表がその code から引く。
+    expect(toLandslideView(first.state).currents[0].kinds.slice(0, 2).map((group) => group.areas.map((code) => areaName("weatherCity", code)))).toEqual([["稚内市"], ["猿払村"]]);
+    expect(first.outcomes).toMatchObject([{ kind: "accepted", subjects: [{ subject: SUBJECT }] }]);
+    expect(first.outcomes[0].subjects[0].facts).toEqual({ office: "稚内地方気象台", effective: "active" });
     expect("areaNames" in JSON.parse(JSON.stringify(landslideUnitCodec.encode(first.state))).currents[0]).toBe(false);
 
     // 猿払村の引下げ（semantic）、事実の同じ新しい報（revisionOnly）。新しい報は官署の事実を全部置き換える。
@@ -175,7 +178,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     for (const name of [F.soya, F.correction]) expect(shape(send(cancelled.state, name))).toEqual([[SUBJECT, "unchanged", "stale"]]);
     const again = follow(cancelled.state, soya(ORIGINAL));
     expect([shape(again), recordOf(again.state)?.effective, again.intents.map((item) => item.transition)]).toEqual([
-      [[SUBJECT, "changed", "semantic"]], "active", ["activated"]]);
+      [[SUBJECT, "changed", "semantic"]], "active", ["activated", "activated"]]);
     // 記録の無い官署への取消は記憶だけで鳴らない。
     const memory = send(emptyState(), F.cancel);
     expect([recordOf(memory.state)?.effective, memory.intents]).toEqual(["cancelled", []]);
@@ -451,11 +454,10 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
   // acceptance: Q-NOTICE の土砂分（AC07）。
   it("P3-C10-T06 acceptance / AC07: opportunities, the NOTICE-LEVELS=B table, replacement, title/body, intentUpdate, training and restart", () => {
     const first = send(emptyState(), F.soya);
-    // P3-WN-AC08（H11）: 上がった区域の最大がレベル 4（49）なので desktop だけ（Q-WN-EXISTING-TESTS (2)）。
-    expect([levels(first), first.intents.map((item) => item.transition)]).toEqual([["desktop:warning"], ["activated"]]);
+    expect([levels(first), first.intents.map((item) => item.transition)]).toEqual([["desktop:warning", "sound:warning"], ["activated", "activated"]]);
     expect([first.intents[0].payload.title, first.intents[0].payload.body]).toEqual(["宗谷地方土砂災害警報・注意報",
       "レベル４土砂災害危険警報 1地域 / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域 / 宗谷地方にレベル４土砂災害危険警報を発表しています。土砂災害に厳重に警戒をしてください。"]);
-    expect(first.intents.map((item) => [item.payload.domain, item.expiresAt - item.createdAt])).toEqual([["weather", 180_000]]);
+    expect(first.intents.map((item) => [item.payload.domain, item.expiresAt - item.createdAt])).toEqual([["weather", 180_000], ["weather", 60_000]]);
     // 上がった区域の最大（P3-WN-AC08）: レベル5 critical・4 warning・表に無い code（十の位 5）は warning、レベル 3・2 と上がった区域の無い報（引下げ）は作らない。
     const raised = (kinds: readonly string[]) => levels(follow(first.state, soya(kinds)))[0];
     expect([raised(["49", "09", "39", ...Array(7).fill("29")]), raised(["49", "09", "49", ...Array(7).fill("29")]),
@@ -473,21 +475,22 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     expect([levels(kagawa), kagawa.intents]).toEqual([[], []]);
     expect(levels(follow(send(emptyState(), F.cancel).state, released()))).toEqual([]);
     expect(follow(ended.state, released(), "2020-06-22T23:50:00+09:00").intents).toEqual([]);
-    // 事実の同じ訂正は作らない（P3-WN-AC08 (2)、作者裁定 2026-11-01 の問い 2=A）。記憶だけの取消では作らない。取消は cancel（レベル 4 だけの記録は desktop だけ）。
+    // 事実の同じ訂正は作らない（P3-WN-AC08 (2)、作者裁定 2026-11-01 の問い 2=A）。記憶だけの取消では作らない。取消は cancel。
     const corrected = send(first.state, F.correction);
     expect(corrected.intents).toEqual([]);
     expect(send(emptyState(), F.cancel).intents).toEqual([]);
     const cancel = send(first.state, F.cancel);
     expect(cancel.intents.map((item) => [item.transition, item.payload.level, item.payload.title, item.payload.body])).toEqual([
+      ["cancelled", "cancel", "[取消] 宗谷地方土砂災害警報・注意報（23:00 発表）", "23:00 発表の宗谷地方土砂災害警報・注意報を取り消しました"],
       ["cancelled", "cancel", "[取消] 宗谷地方土砂災害警報・注意報（23:00 発表）", "23:00 発表の宗谷地方土砂災害警報・注意報を取り消しました"]]);
     // 置換（P3-C10-REPLACEMENT=A）: 同じ subject・channel の新しい intent は古い pending を、取消は対象 subject の全 pending を置き換える。
-    // 39 への引上げ（P3-WN-AC08: critical の desktop＋sound、sound は 60,000 ms、spec:973）が :first の desktop を置き換える。
+    // 39 への引上げ（P3-WN-AC08: critical の desktop＋sound、sound は 60,000 ms、spec:973）が :first の 2 件を置き換える。
     const raisedStep = follow(first.state, soya(["39", ...Array(9).fill("29")]), "2020-06-22T23:00:30+09:00"), replaced = raisedStep.state;
     // P3-NL-AC05 (1): 置き換えた pending は intents から外れる。
     expect([replaced.intents.map((item) => [item.channel, item.disposition, item.id === first.intents[0].id]), raisedStep.intents.map((item) => item.expiresAt - item.createdAt)])
       .toEqual([[["desktop", "pending", false], ["sound", "pending", false]], [180_000, 60_000]]);
     expect(pending(send(replaced, F.cancel, retime("2020-06-22T23:00:40+09:00")).state).map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
-    expect(send(first.state, F.soya, office("旭川地方気象台")).state.intents.slice(0, 1)).toEqual(first.state.intents);
+    expect(send(first.state, F.soya, office("旭川地方気象台")).state.intents.slice(0, 2)).toEqual(first.state.intents);
     // intentUpdate: 既存 id だけを一括で更新し、保存世代を 1 つ進める。未知 id・同値は no-op。
     const [desktop] = first.intents;
     const updated = reduceLandslideUnit(first.state, { kind: "intentUpdate", clock: clock(desktop.createdAt), intentUpdate: [{ ...desktop,
@@ -513,7 +516,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const live = receive(state, decodeXml(raise(fixtureXml(F.soya))), clock(T0 + 30 * 60_000));
     const recovery = receive(state, decodeXml(raise(fixtureXml(F.soya)), "recovered", "recovery"), clock(T0 + 30 * 60_000));
     expect([shape(recovery), groups(recordOf(recovery.state)), state.intents.length, live.intents.length, recovery.intents, recovery.state.intents])
-      .toEqual([shape(live), groups(recordOf(live.state)), 1, 2, [], []]); // P3-WN-AC08: 初報のレベル 4 は desktop だけ
+      .toEqual([shape(live), groups(recordOf(live.state)), 2, 2, [], []]);
     const unsure = receive(state, decodeXml(areas(soya(["49", ...Array(9).fill("29")]))(fixtureXml(F.soya)), "unsure", "recovery"), clock(T0));
     expect([unsure.state === state, shape(unsure), unsure.diagnostics, unsure.displayChanges]).toEqual([true, [[SUBJECT, "unchanged", "noChange"]], [], []]);
   });
@@ -592,25 +595,30 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       (state, key) => receive(restarting ? restart(state) : state, reports[key as keyof typeof reports], clock(T0)).state, first)));
     expect(finals.map((state) => [recordOf(state)?.effective, recordOf(state)?.source.serialRaw, recordOf(state)?.source.infoTypeRaw,
       pending(state).map((item) => [item.channel, item.transition]), roundTrip(state).kind]))
-      .toEqual(Array(12).fill(["cancelled", "1", "取消", [["desktop", "cancelled"]], "restored"])); // P3-WN-AC08 (3): レベル 4 だけの記録の取消は desktop だけ
+      .toEqual(Array(12).fill(["cancelled", "1", "取消", [["desktop", "cancelled"], ["sound", "cancelled"]], "restored"]));
   });
 
   // contractBoundary（P3-VM-AC03 が P3-ORDER-AC01・AC03 を置き換えた）: 同じ時刻（Head と Control/DateTime が同じ）の 2 報は Serial と InfoType の
   // 順位で決めず、到着順によらない。取消は取消でない報に勝ち、中身（InfoType と事実）が同じなら duplicate、違えば先着を保って未確認の印を付ける。
-  // acceptance: P3-WEATHER-NOTICE-001 の P3-WN-T08（AC08、H11 を U-L に当てる。P3-WN-D-H11-SCOPE=B・CANCEL-HEARD=A・H27-L4=A）。
-  it("P3-WN-T08 acceptance / P3-WN-AC08: level 4 is desktop, level 5 rings, levels 2-3, same-fact corrections and releases are silent", () => {
+  // acceptance: P3-WEATHER-NOTICE-001 の P3-WN-T08（AC08、H11 を U-L に当てる。H27-L4=A）と P4-NTS-T06（P4-NTS-AC08: レベル 4 の引上げと取消の音）。
+  it("P3-WN-T08・P4-NTS-T06 acceptance / P3-WN-AC08・P4-NTS-AC08: levels 4 and 5 and every told cancel ring, levels 2-3, same-fact corrections and releases are silent", () => {
     const level = (kinds: readonly string[]) => areas(soya(kinds));
     const sent = (step: LandslideUnitStep) => step.intents.map((item) => `${item.channel}:${item.payload.level}`);
     const first = send(emptyState(), F.soya);
-    expect(sent(first)).toEqual(["desktop:warning"]);
+    expect(sent(first)).toEqual(["desktop:warning", "sound:warning"]);
     expect(sent(send(emptyState(), F.soya, level(["39", ...ORIGINAL.slice(1)])))).toEqual(["desktop:critical", "sound:critical"]);
     // レベル 3・2 だけの引上げ・事実の同じ訂正・全区域の解除・記録の無い官署への解除は作らない。
     expect([follow(first.state, soya(["49", "09", "09", ...Array(7).fill("29")])), send(first.state, F.correction), follow(first.state, released()),
       send(emptyState(), F.kagawa)].map(sent)).toEqual([[], [], [], []]);
-    // 取消の channel は取消の前の記録の段（レベル 4 だけなら desktop、レベル 5 があれば desktop＋sound、レベル 3 だけで印が unattempted なら作らない）。
+    // 取消は知らせる時はいつも desktop＋sound（レベル 3 だけで印が unattempted なら作らない）。
     expect([send(first.state, F.cancel), send(send(emptyState(), F.soya, level(["39", ...ORIGINAL.slice(1)])).state, F.cancel),
-      send(send(emptyState(), F.soya, level(["09", ...Array(9).fill("29")])).state, F.cancel)].map(sent)).toEqual([["desktop:cancel"],
+      send(send(emptyState(), F.soya, level(["09", ...Array(9).fill("29")])).state, F.cancel)].map(sent)).toEqual([["desktop:cancel", "sound:cancel"],
       ["desktop:cancel", "sound:cancel"], []]);
+    // レベル 4 の音を届けた後にレベル 3 へ下がり、それから取り消された時も同じ。
+    const heard = reduceLandslideUnit(first.state, { kind: "intentUpdate", clock: clock(T0 + 1_000), intentUpdate: first.intents.map((item) => ({ ...item,
+      attempts: 1, disposition: "delivered", lossReason: null })) }).state;
+    const lowered = follow(heard, soya(["09", ...Array(9).fill("29")]));
+    expect([lowered, send(lowered.state, F.cancel, retime("2020-06-22T23:50:00+09:00"))].map(sent)).toEqual([[], ["desktop:cancel", "sound:cancel"]]);
     // 取り直しの H27 はレベル 4 も 5 も info の desktop＋sound、レベル 3 は作らない。
     const now = clock(T0), recovered = (kinds: readonly string[], id: string) => receive(emptyState(), decodeXml(level(kinds)(fixtureXml(F.soya)), id, "recovery"), now).state;
     const infos = (state: LandslideUnitState) => recoveryNotices(emptyState(), state, now).intents.map((item) => `${item.channel}:${item.payload.level}`);
@@ -621,7 +629,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     // 続報は音の 60 秒より前に届ける（P4-L48-AC05 (3)。遅いと期限の回収が先に外し、何も確かめない）。
     const soon = (state: LandslideUnitState, items: readonly Area[]) => follow(state, items, "2020-06-22T23:00:30+09:00").state;
     expect([pending(loud).length, pending(soon(loud, released())), pending(soon(loud, soya(ORIGINAL)))]).toEqual([2, [], []]);
-    expect([pending(first.state).length, pending(soon(first.state, released()))]).toEqual([1, []]);
+    expect([pending(first.state).length, pending(soon(first.state, released()))]).toEqual([2, []]);
     // 取り直しの知らせは、レベル 4 のままの続報の後も 2 件残り、60 秒ちょうどでは音だけが外れる。
     const told = soon(recoveryNotices(emptyState(), recovered(ORIGINAL, "r4-kept"), now), soya(ORIGINAL));
     expect([told, tick(told, T0 + 60_000).state].map((state) => pending(state).map((item) => `${item.channel}:${item.payload.level}`)))
@@ -826,9 +834,9 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when anoth
   const queued = (state: LandslideUnitState) => pending(state).map((item) => `${item.channel}:${item.payload.level}`);
   const first = send(emptyState(), F.soya, areas(soya(["39", ...ORIGINAL.slice(1)]))).state;
   const other = follow(first, soya(["39", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:20+09:00").state;
-  expect(queued(other)).toEqual(["desktop:critical", "sound:critical", "desktop:warning"]);
+  expect(queued(other)).toEqual(["desktop:critical", "sound:critical", "desktop:warning", "sound:warning"]);
   expect(roundTrip(other)).toMatchObject({ kind: "restored", state: { intents: other.intents } });
-  expect(queued(follow(other, soya(["49", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:40+09:00").state)).toEqual(["desktop:warning"]);
+  expect(queued(follow(other, soya(["49", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:40+09:00").state)).toEqual(["desktop:warning", "sound:warning"]);
   // 記録の期限の 10 秒前に届いたレベル 5 は、記録の期限切れで両方とも外れる。
   const late = send(emptyState(), F.soya, areas(soya(["39", ...ORIGINAL.slice(1)])), T0 + 48 * HOUR - 10_000).state;
   expect([queued(late), queued(tick(late, T0 + 48 * HOUR).state)]).toEqual([["desktop:critical", "sound:critical"], []]);
@@ -851,6 +859,6 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when anoth
   const back = recoveryNotices(gone, receive(gone, decodeXml(older(fixtureXml(F.soya)), "rec-older", "recovery"), clock(T0 + 40_000)).state, clock(T0 + 40_000));
   const again = send(back, F.soya, newer, T0 + 50_000);
   expect([queued(back), again.intents, queued(again.state)]).toEqual([["desktop:critical", "sound:critical", "desktop:info", "sound:info"], [],
-    ["desktop:critical", "sound:critical", "sound:info"]]);
+    ["desktop:critical", "sound:critical"]]);
   expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: again.state.intents } });
 });

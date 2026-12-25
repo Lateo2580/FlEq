@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "69876477f0c01a6077c1625f3fd5e1707febc9ec",
-    "sha256": "7a011437f42aa231243706d0418244c4f7276efe30e8ccf40744ed8efbfd6c23",
+    "sha256": "3471bf440c17ab9f52640a2fdd535e8dd02129502ce1775c6ea918c41e3f09cb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -288,7 +288,7 @@
       },
       {
         "id": "P3-FRF-AC03",
-        "requirement": "閉じる行（帳簿 inputid-ledger.md の実害の行）: AC02 の後は、新しい入力の番号が保存から戻ったどの番号よりも大きいので、今の入力と同じ inputId を持つ戻った持ち手が無い。行ごとの閉じ方と根拠: | 行 | 所 | 今起きること | 閉じた確かめ | U1 | weather-current-unit.ts の decode・encode の履歴 1 系列の inputId の一意（重なると encode が投げ、:642 で U-W の保存が止まり続ける、R2） | 同じ系列の履歴に前の起動と今の起動の同じ番号の 2 版が並ばない | P3-FRF-T02（番号が続く）と読み | S1 | owner-runtime.ts:728（U-T の取り直しのカード） | 前の起動の読めないカードを取り直しのカードに選び、『津波の情報（読めない報）を受信』が重ねて鳴る（R4） | 読み | S2 | output.ts:625（端末の U-M のカード、台帳 140） | 前の起動のカードを今の入力のカードとして出す | P3-FRF-T02（直す前は前の起動のカードの 2 行が出た） | S3 | owner-runtime.ts:749 の P3-BT-D-KEY の残存（U-N の 64 件を復元した後の退去を挟む列） | 旧 input-2 と新 input-2 が同じ鍵になる | 読み | S4 | weather-current-unit.ts:471〜:472（U-W の unavailable を今の入力のものと読む） | 前の起動の記録で容量の退去を飛ばす | 読み | S5 | output.ts:93（端末の rang） | 再起動から 3 分以内の全国の報を 1 行余分に出す | 読み | S6 | output.ts:518（端末の U-B の own） | 他の記録を自分の記録と読む | 読み | S7 | eew-unit.ts:351・:108（U-E の読めない報の intent の id） | 15 秒の内に同じ番号で来ると id が 2 件になり U-E の保存が止まる | 読み | S8 | tsunami-unit.ts:1234・:1199（U-T の intent の id） | 次の起動の decode で U-T の世代が invalid になる | 読み |。S9〜S17 は今も影響が無い（帳簿の行のまま）。読みの根拠はどの行も同じ 1 つの事実（新しい番号は戻った番号と等しくならない）で、P3-FRF-T02 がその境界を、電文の原文に input-N の字がある 3 回の起動の列（Q-FRF-INPUTID (3) の r0 の NO-GO の場面）で確かめる。閉じない隣の族（tsunami-unit.ts:1005 の取り直しの音の intent の id、recoveryId の epoch は起動ごとに 0 から、composition-root.ts:2193・shared-runtime.ts:223）は outOfScope",
+        "requirement": "閉じる行（帳簿 inputid-ledger.md の実害の行）: AC02 の後は、新しい入力の番号が保存から戻ったどの番号よりも大きいので、今の入力と同じ inputId を持つ戻った持ち手が無い。行ごとの閉じ方と根拠: | 行 | 所 | 今起きること | 閉じた確かめ | U1 | weather-current-unit.ts の decode・encode の履歴 1 系列の inputId の一意（重なると encode が投げ、:642 で U-W の保存が止まり続ける、R2） | 同じ系列の履歴に前の起動と今の起動の同じ番号の 2 版が並ばない | P3-FRF-T02（番号が続く）と読み | S1 | owner-runtime.ts:728（U-T の取り直しのカード） | 前の起動の読めないカードを取り直しのカードに選び、『津波の情報（読めない報）を受信』が重ねて鳴る（R4） | 読み | S2 | output.ts:625（端末の U-M のカード、台帳 140） | 前の起動のカードを今の入力のカードとして出す | P3-FRF-T02（直す前は前の起動のカードの 2 行が出た） | S3 | owner-runtime.ts:749 の P3-BT-D-KEY の残存（U-N の 64 件を復元した後の退去を挟む列） | 旧 input-2 と新 input-2 が同じ鍵になる | 読み | S4 | weather-current-unit.ts:471〜:472（U-W の unavailable を今の入力のものと読む） | 前の起動の記録で容量の退去を飛ばす | 読み | S5 | output.ts:93（端末の rang） | 再起動から 3 分以内の全国の報を 1 行余分に出す | 読み | S6 | output.ts:518（端末の U-B の own） | 他の記録を自分の記録と読む | 読み | S7 | eew-unit.ts:351・:108（U-E の読めない報の intent の id） | 15 秒の内に同じ番号で来ると id が 2 件になり U-E の保存が止まる | 読み | S8 | tsunami-unit.ts:1234・:1199（U-T の intent の id） | 次の起動の decode で U-T の世代が invalid になる | 読み |。S9〜S17 は今も影響が無い（帳簿の行のまま）。読みの根拠はどの行も同じ 1 つの事実（新しい番号は戻った番号と等しくならない）で、P3-FRF-T02 がその境界を、電文の原文に input-N の字がある 3 回の起動の列（Q-FRF-INPUTID (3) の r0 の NO-GO の場面）で確かめる。閉じない隣の族（tsunami-unit.ts:1005 の取り直しの音の intent の id、recoveryId の epoch は起動ごとに 0 から、composition-root.ts:2193・shared-runtime.ts:223）は outOfScope（P4-NOTICE-TEXT-SOUND-001 発注 2 で改訂: 津波の題は「津波の情報（処理できなかった情報）を受信」、本文の末尾は「内容を処理できませんでした」（P4-NTS-D-TEXT の R9））",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts",
           "reconstruction/src/runtime/owner-runtime.ts",

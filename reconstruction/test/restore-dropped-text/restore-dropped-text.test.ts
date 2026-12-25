@@ -152,7 +152,7 @@ describe("P3-RESTORE-DROPPED-TEXT-001 flood", () => {
     expect(change(next)).toEqual(["semantic"]);
     expect([next.displayChanges.length, next.state.contentRevision, next.intents]).toEqual([1, first.state.contentRevision + 1, []]);
     expect(toFloodView(next.state).currents[0].inundation![0].areas[0].subCities).toContain("別の校区");
-    expect(R.send(first.state, L4, (xml) => corrected(renamed(later(xml)))).intents.length).toBeGreaterThan(0);
+    expect(R.send(first.state, L4, (xml) => corrected(renamed(later(xml)))).intents).toEqual([]); // 段の上がらない訂正（P4-NTS-AC07 (3)）
     expect(toFloodView(R.send(first.state, L4, (xml) => later(xml).replace(ITEM, "")).state).currents[0]).not.toHaveProperty("inundation");
     const unknown = R.send(first.state, L4, (xml) => later(xml).replace(/<Information type="指定河川洪水予報（(?:河川|予報区域)）">[\s\S]*?<\/Information>/g, "")).state;
     expect(groupsOf(unknown)).toEqual(groupsOf(first.state));

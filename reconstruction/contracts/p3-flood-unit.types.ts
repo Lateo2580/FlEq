@@ -95,6 +95,7 @@ type FloodCurrentFacts = Readonly<{
   truncated: boolean;
   expiryPending?: true; // P3-EF-AC05 (1): 時計を確かめる前に表示の期限が来た印（view から外し、事実と通知の印は残す）
   unreadable?: UnreadableMark; // P3-UM-AC01: 読めなかった所の印（site は FloodUnreadableSite）。印の無い記録は欄を書かない
+  overflow?: true; // P4-NTS-AC15: 「氾濫発生」の印（浸水想定地区の Kind の字で付く）。続報と再起動の後の続報でもう一度鳴らさないために保存し、画面へは送らない
   observedCompare?: number; // P3-UM-AC05: 現況の観測レベルの最大を確定できない版の比べの観測の最大（-1〜5）。確定できた版は欄を書かない
 }>;
 

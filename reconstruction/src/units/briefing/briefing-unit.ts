@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
   SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -38,7 +38,7 @@ const SHORT_MS = 7_200_000, LONG_MS = 10_800_000, HOLD_MS = 60_000;
 const EXPIRED_MS = 32_400_000;
 const TTL = { desktop: 180_000, sound: 60_000 } as const;
 const NOTICE_BOUNDS = { title: 160, body: 512 } as const;
-const UNCONFIRMED = "（対応電文未確認）";
+const UNCONFIRMED = "（新しい形式の電文とは照合していません）";
 
 type Level = BriefingNotificationPayload["level"];
 type InternalStep = Omit<BriefingUnitStep, "displayChanges" | "confirmationEvidence">;
@@ -244,9 +244,9 @@ function nextOf(candidate: BriefingCandidate, found: ReturnType<typeof recordAt>
 // ---- 通知（questionResolutions[Q-NOTICE]） ----
 
 const PREFIX: Readonly<Record<Operation, string>> = { normal: "", training: "【訓練】", test: "【試験】" };
-// 題は operationPrefix＋訂正・取消の前置き＋Head/Title、VPOA50 は末尾に「（対応電文未確認）」。本文は Headline、無ければ item ごとの
+// 題は operationPrefix＋訂正・取消の前置き＋Head/Title、VPOA50 は末尾に「（新しい形式の電文とは照合していません）」。本文は Headline、無ければ item ごとの
 // 種別と区域、それも無ければ題。接頭辞・接尾辞は切る範囲の外に置き、本体だけを上限から引いた長さで切る（Q-NOTICE.payload、K5 の F15 の型）。
-// 取消は取り消した記録の ReportDateTime（cancelledAt）を書き、「（対応電文未確認）」を付けない（P3-NL-AC10 (3)）。
+// 取消は取り消した記録の ReportDateTime（cancelledAt）を書き、「（新しい形式の電文とは照合していません）」を付けない（P3-NL-AC10 (3)）。
 function payloadOf(operation: Operation, headType: "VPBS50" | "VPOA50", level: Level, title: string, body: string,
   mark: "plain" | "correction" | "cancel", cancelledAt: string | null = null): BriefingNotificationPayload {
   if (mark === "cancel") {
@@ -299,24 +299,16 @@ function admit(current: readonly BriefingIntent[], fresh: readonly BriefingInten
 
 // ---- outcome と view ----
 
-function factsOf(value: BriefingCurrent): Readonly<Record<string, JsonValue>> {
-  if (value.effective === "active") return { series: value.series, effective: value.effective, title: value.title, headline: value.headline,
-    editorialOffice: value.editorialOffice, items: value.items, observations: value.observations, truncated: value.truncated };
-  if (value.effective === "released" || value.effective === "aliased" || value.effective === "held")
-    return { series: value.series, effective: value.effective, title: value.title, headline: value.headline, editorialOffice: value.editorialOffice,
-      areas: value.areas, truncated: value.truncated };
-  return { series: value.series, effective: value.effective };
-}
+// facts は受信の結果も view の subject も識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-L・U-R の先例。P4-TLT-AC07）。
 function outcomeOf(value: BriefingCurrent, changedFields: readonly string[]): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: factsOf(value), changedFields };
+    severity: null, source: value.source, facts: { series: value.series, effective: value.effective }, changedFields };
 }
-// view の subject は識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-L・U-R の先例）。
 const outcomeCache = new WeakMap<BriefingCurrent, SubjectOutcome>();
 function shownOutcome(value: BriefingCurrent): SubjectOutcome {
   let found = outcomeCache.get(value);
   if (found == null) {
-    found = { ...outcomeOf(value, []), facts: { series: value.series, effective: value.effective } };
+    found = outcomeOf(value, []);
     outcomeCache.set(value, found);
   }
   return found;

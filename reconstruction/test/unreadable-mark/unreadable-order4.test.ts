@@ -92,7 +92,7 @@ describe("P3-UNREADABLE-MARK-001 order 4", () => {
     const broken43 = xmlOf("37_01_01_240613_VXSE43").replace("</Head>", "</Hed>");
     const first = receive(owner("urgent", T), input(broken43, "VXSE43", T), T);
     expect(unreadableIntents(first.state, "U-E").map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title, item.payload.body]))
-      .toEqual(["desktop", "sound"].map((channel) => [channel, "critical", "normalEew", "緊急地震速報（読めない報）を受信", "受信 12:00。内容を読めませんでした"]));
+      .toEqual(["desktop", "sound"].map((channel) => [channel, "critical", "normalEew", "緊急地震速報（処理できなかった情報）を受信", "受信 12:00。内容を処理できませんでした"]));
     expect([first.state.units["U-E"]!.persistence.currentGeneration, first.generationInputIds["U-E"]]).toEqual([1, [first.state.unreadable["U-E"]![0].inputId]]);
     // 3 秒後の 2 通目は窓の内で鳴らない（カードは 2 枚）。
     const second = receive(first.state, input(broken43, "VXSE43", T + 3_000), T + 3_000);
@@ -112,14 +112,14 @@ describe("P3-UNREADABLE-MARK-001 order 4", () => {
     const training = xmlOf("37_01_01_240613_VXSE43").replace("<Status>通常</Status>", "<Status>訓練</Status>").replace(/<EventID>[^<]*<\/EventID>/, "");
     const trained = receive(owner("urgent", T), input(training, "VXSE43", T), T);
     expect([trained.state.unreadable["U-E"]?.[0].kind, unreadableIntents(trained.state, "U-E").map((item) => [item.channel, item.operation, item.payload.title])])
-      .toEqual(["unreadable", [["desktop", "training", "【訓練】緊急地震速報（読めない報）を受信"]]]);
+      .toEqual(["unreadable", [["desktop", "training", "【訓練】緊急地震速報（処理できなかった情報）を受信"]]]);
 
     // 読めない VTSE41（Kind の Name の無い予報区、U-T が断る）: warning・normalTsunamiEmergency。
     const vtse41 = xmlOf("32-39_11_02_250206_VTSE41").replace(/(<Body[\s\S]*?<Category>\s*<Kind>)<Name>[^<]*<\/Name>/, "$1");
     const tAt = Date.parse("2011-03-11T14:49:01+09:00");
     const tsunami = receive(owner("urgent", tAt), input(vtse41, "VTSE41", tAt), tAt);
     expect(unreadableIntents(tsunami.state, "U-T").map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title]))
-      .toEqual(["desktop", "sound"].map((channel) => [channel, "warning", "normalTsunamiEmergency", "津波の情報（読めない報）を受信"]));
+      .toEqual(["desktop", "sound"].map((channel) => [channel, "warning", "normalTsunamiEmergency", "津波の情報（処理できなかった情報）を受信"]));
     expect([tsunami.state.unreadable["U-T"]?.[0].kind, tsunami.state.units["U-T"]!.persistence.currentGeneration]).toEqual(["unreadable", 1]);
     const restored = tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(tsunami.state.units["U-T"]!))));
     expect(restored.kind === "restored" && restored.state.unreadableNotices).toEqual([{ operation: "normal", level: "warning", until: tAt + 180_000 }]);

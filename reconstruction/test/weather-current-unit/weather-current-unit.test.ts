@@ -543,13 +543,13 @@ describe("P2 weather-current unit", () => {
     const unavailable = (value: WeatherCurrentUnitState) => [value.partials, value.unavailable.map((item) => [item.subject, item.reason, item.lastKnown?.source.inputId])];
     expect(unavailable(cancelled.state)).toEqual([[], [[secondSnapshot.subject, "historyUnavailable", "second"]]]);
     expect(cancelled.state.tombstones[0].source.inputId).toBe("cancel");
-    expect(cancelled.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"]]); // P3-WN-AC06 (2): 取消は pending を系列では外さない。L4 の版との取消は desktop だけ（P3-WN-D-CANCEL-HEARD=A）
+    expect(cancelled.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"], ["cancelled", "sound"]]); // P3-WN-AC06 (2): 取消は pending を系列では外さない。L4 の版の取消にも音が付く（P4-NTS-T06、P4-NTS-AC08 (2)）
     expect(JSON.stringify(cancelled.outcomes)).not.toMatch(/"code":"4[58]"/);
     expect(receive(cancelled.state, second).decisions[0]).toMatchObject({ decision: "unchanged", reason: "stale" });
     const again = receive(cancelled.state, decodeFixture("15_16_02_251222_VPWW57", "VPWW57",
       (xml) => cancellation(xml, "2020-06-22T23:03:00+09:00"), "cancel-again"));
     expect(again.state.unavailable[0]?.reason).toBe("historyUnavailable");
-    expect(again.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"]]); // 今の値の無い系列の 2 回目の取消は知らせない
+    expect(again.state.intents.map((item) => [item.id === "weather-intent" ? "seeded" : item.transition, item.channel])).toEqual([["seeded", "desktop"], ["cancelled", "desktop"], ["cancelled", "sound"]]); // 今の値の無い系列の 2 回目の取消は知らせない
 
     // R6: cancellation identity does not alias the operation's national slot.
     const national = receive(emptyState(), decodeFixture("weather-alert-kind-area/synthetic-vpws50-change-density-before",

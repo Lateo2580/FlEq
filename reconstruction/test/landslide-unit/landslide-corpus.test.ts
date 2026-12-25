@@ -15,13 +15,13 @@ describe("P3-UNIT-L-001 U-L corpus history", () => {
   // corpusHistory: expectedDecisions の 10 step と制御 step、E13（AC09）。
   it("P3-C10-T08 corpusHistory / AC09: the 10 expected steps, O01:80, O03:25, O07:45-53 and the E13 population", () => {
     const o01 = replay("O01", 80, 85);
-    // P3-WEATHER-NOTICE-001 の P3-WN-AC08（Q-WN-EXISTING-TESTS (2)）: :81 はレベル 4 で desktop だけ、:82 の事実の同じ訂正は作らず :81 の pending を残し、
-    // :83 の取消（レベル 4 だけの記録）は desktop だけで :81 の pending を置き換える。:26（記録の無い官署への解除）は作らない。
+    // P3-WEATHER-NOTICE-001 の P3-WN-AC08（Q-WN-EXISTING-TESTS (2)）: レベル 4 の :81 は desktop＋音（P4-NTS-AC08）、:82 の事実の同じ訂正は作らず :81 の pending を残し、
+    // :83 の取消は :81 の pending を置き換える。:26（記録の無い官署への解除）は作らない。
     expect(o01[2].intents).toEqual([]);
     expect(o01[2].state.intents).toEqual(o01[1].state.intents);
     expect(o01[3].state.intents.filter((item) => item.disposition === "pending").map((item) => item.payload.level))
-      .toEqual(["cancel"]);
-    expect(o01[1].intents.map((item) => item.payload.level)).toEqual(["warning"]);
+      .toEqual(["cancel", "cancel"]);
+    expect(o01[1].intents.map((item) => item.payload.level)).toEqual(["warning", "warning"]);
     const o03 = replay("O03", 25, 26);
     expect([toLandslideView(o03[1].state).currents, o03[1].intents.map((item) => item.payload.level)]).toEqual([[], []]);
     const o07 = replay("O07", 45, 53);

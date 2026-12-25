@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9fb230402caee69eb4939f439b503ce6dfbb0145",
-    "sha256": "befb7102aab8712f695d240471f08fae0d951a7326fc3f39773a8c9d3330c353",
+    "sha256": "163a26b9f45b49634beba441bf98a5de77bd8f4c68f5ef2adbeb11b1051cc335",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -48,7 +48,7 @@
         "provisional": "A",
         "status": "確定（統合担当、2026-11-13 起草）",
         "ruling": "A（統合担当、r1 で O03:8・10・11・14 を足した〔起草レビュー r0 のヘルツ P2・Opus P3-5〕。どれも P2-WEATHER-CURRENT-UNIT-001 と P3-WEATHER-NOTICE-001 の条文から読め、試しの値も同じ。O03:7 の true は B の base を弾く T01 の欄でもある）",
-        "reason": "O03:7: 空の U-W（O03:6 の restart の後）に福井の区域の L5 を持つ全国報を受けるので、L5 に上がった区域があり desktop＋音の 1 組（p3-weather-notice.json:602・:617。試しで intent 2 件）。親の福井以外の区域に L4・L5 の行は無い（試しで福井以外の 3x・4x の行 0。時刻だけ替えた親〔P3-WOO-D-BASE-FORM の B〕では O03:7 の intent 0）。試しの intent は desktop と sound の 2 件で level critical、title「大雨特別警報（福井県）」、body「大雨特別警報 福井県嶺北 / 大雨危険警報 福井県坂井市、福井県永平寺町」。O03:9: 全国 base の京都の行（親の 2019-10-12）より上がった高潮危険警報（48、L4）で desktop だけの 1 件（試しで 1 件、level warning、title「高潮危険警報（京都府）」、body「高潮危険警報 京都府北部」）。後ろの step: O03:8 の福井 L5 は全国報が同じ段を先に載せたので上がらず false（:617 の (2)「全国報の後に府県の報が同じ段を載せても上がらない」）。O03:10 の VPNO50（Code 33 の報知）は P2-A5 の VPNO50 の行（p2-weather-current-unit.json:139「非終了枝は既存P2対象外で意味更新しない」）で unchanged、reason は意味を変えない報の noChange（P2-A5-T01 が同じ fixture で確かめる、weather-current-unit.test.ts:184）。採用ではないので通知の機会が無く false（p3-weather-notice.json:629 の (1)）。O03:11 の VPNO50 の終了は「作らない: VPNO50 の採用と Code 00 の終了」（:629 の (3)）で false。O03:14 の解除は「解除・なし」の報で上がった区域が無く false（:617 の (3)）。O03:13 は今の false のまま。O03:12 は条文の読みが分かれるので作者に聞く（Q-WOO-O03-12）。画面・通知・音は変えない（corpus に今の製品の出方を固定するだけ）"
+        "reason": "O03:7: 空の U-W（O03:6 の restart の後）に福井の区域の L5 を持つ全国報を受けるので、L5 に上がった区域があり desktop＋音の 1 組（p3-weather-notice.json:602・:617。試しで intent 2 件）。親の福井以外の区域に L4・L5 の行は無い（試しで福井以外の 3x・4x の行 0。時刻だけ替えた親〔P3-WOO-D-BASE-FORM の B〕では O03:7 の intent 0）。試しの intent は desktop と sound の 2 件で level critical、title「大雨特別警報（福井県）」、body「大雨特別警報 福井県嶺北 / 大雨危険警報 福井県坂井市、福井県永平寺町」。O03:9: 全国 base の京都の行（親の 2019-10-12）より上がった高潮危険警報（48、L4）で desktop だけの 1 件（試しで 1 件、level warning、title「高潮危険警報（京都府）」、body「高潮危険警報 京都府北部」）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: レベル 4 も音を作るので desktop＋音の 1 組（P4-NTS-AC08））。後ろの step: O03:8 の福井 L5 は全国報が同じ段を先に載せたので上がらず false（:617 の (2)「全国報の後に府県の報が同じ段を載せても上がらない」）。O03:10 の VPNO50（Code 33 の報知）は P2-A5 の VPNO50 の行（p2-weather-current-unit.json:139「非終了枝は既存P2対象外で意味更新しない」）で unchanged、reason は意味を変えない報の noChange（P2-A5-T01 が同じ fixture で確かめる、weather-current-unit.test.ts:184）。採用ではないので通知の機会が無く false（p3-weather-notice.json:629 の (1)）。O03:11 の VPNO50 の終了は「作らない: VPNO50 の採用と Code 00 の終了」（:629 の (3)）で false。O03:14 の解除は「解除・なし」の報で上がった区域が無く false（:617 の (3)）。O03:13 は今の false のまま。O03:12 は条文の読みが分かれるので作者に聞く（Q-WOO-O03-12）。画面・通知・音は変えない（corpus に今の製品の出方を固定するだけ）"
       }
     ],
     "questionResolutions": [

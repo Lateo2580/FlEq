@@ -3,7 +3,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
   SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -264,24 +264,15 @@ function admit(current: readonly LocalBulletinsIntent[], fresh: readonly LocalBu
 
 // ---- outcome と view ----
 
-function factsOf(value: Rec): Readonly<Record<string, JsonValue>> {
-  if (value.effective !== "active") return { effective: value.effective };
-  if ("sighted" in value) return { effective: value.effective, title: value.title, headline: value.headline, editorialOffice: value.editorialOffice,
-    sighted: value.sighted, areas: value.areas, activeUntil: value.activeUntil, truncated: value.truncated };
-  if ("targetDate" in value) return { effective: value.effective, title: value.title, headline: value.headline, editorialOffice: value.editorialOffice,
-    targetDate: value.targetDate, areaName: value.areaName, activeUntil: value.activeUntil, truncated: value.truncated };
-  return { effective: value.effective, title: value.title, headline: value.headline, editorialOffice: value.editorialOffice, areas: value.areas,
-    tags: value.tags, truncated: value.truncated };
-}
+// facts は受信の結果も view の subject も識別だけを持つ（事実は slice にあり、二重に載せると snapshot の予算を食う。U-L・U-R・U-B の先例。P4-TLT-AC07）。
 function outcomeOf(value: Rec, changedFields: readonly string[]): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: factsOf(value), changedFields };
+    severity: null, source: value.source, facts: { effective: value.effective }, changedFields };
 }
-// view の subject は識別だけを持つ（事実は slice にあり、二重に載せると snapshot の予算を食う。U-L・U-R・U-B の先例）。
 const outcomeCache = new WeakMap<Rec, SubjectOutcome>();
 function shownOutcome(value: Rec): SubjectOutcome {
   let found = outcomeCache.get(value);
-  if (found == null) { found = { ...outcomeOf(value, []), facts: { effective: value.effective } }; outcomeCache.set(value, found); }
+  if (found == null) { found = outcomeOf(value, []); outcomeCache.set(value, found); }
   return found;
 }
 function displaySubject(value: Rec): Extract<RuntimeDisplaySubject, Readonly<{ unit: "U-M" }>> {

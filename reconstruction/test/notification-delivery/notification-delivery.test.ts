@@ -303,7 +303,7 @@ describe("P2-A7 notification delivery", () => {
         expect(resolveSoundAsset({ domain, level })).toBe(`reconstruction/assets/sounds/${domain}-${level}.wav`);
         const chord = domain === "tsunami" ? [0, 1, 6] : [0, 3, 7];
         const notes = level === "normal" ? [0] : level === "info" ? [-3] : level === "cancel" ? [7]
-          : level === "critical" ? chord.map(n => n + 12) : chord;
+          : level === "critical" ? chord.map(n => n + (domain === "weather" ? 13 : 12)) : chord;
         const gain = { normal: .8, info: .5, warning: .9, critical: 1, cancel: .6 }[level];
         const decay = level === "critical" ? 14 : level === "cancel" ? 8 : 9;
         const t = 400 / 44100;

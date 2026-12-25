@@ -349,7 +349,7 @@ it("P3-CC-T01 regression / AC01・AC08(1): an observation refused by the station
   expect(before).not.toHaveProperty("unavailable");
   expect(r.h.root.state.confirmation.units["U-T"].normal.whole).toBe("capacityExceeded");
   expect([pendingOf(r.h.unit("U-T"), observed, "desktop").payload.title, pendingOf(r.h.unit("U-T"), observed, "sound").payload.title])
-    .toEqual(["【14:55 発表】津波観測に関する情報", "津波観測に関する情報"]);
+    .toEqual(["【14:55 発表・遅れて通知】津波観測に関する情報", "津波観測に関する情報"]);
   // 同じ event の大津波警報は view・A8・chrome-eew に出て、その critical の音は A7 の緊急群で選ばれる。
   await submit(r.h, ccEnvelope(r.now, "VTSE41", readFileSync("test/fixtures/32-39_11_11_250206_VTSE41.xml", "utf8")));
   const tsunami = lastTsunami(r.published);
@@ -412,20 +412,20 @@ it("P3-CC-T06 acceptance / AC04(4)・AC08(3): a reservation chosen before the re
   await r.crowd();
   // C の続報（300 区域、段階は normal）は先に容量で入らず、C の desktop は時刻付きになる。
   await submit(r.h, forecastEnvelope(r.now, "20990101000003", 4, "62", 300));
-  expect(pendingOf(r.h.unit("U-T"), c, "desktop").payload.title).toBe(`【09:02 発表】${before.c.payload.title}`);
+  expect(pendingOf(r.h.unit("U-T"), c, "desktop").payload.title).toBe(`【09:02 発表・遅れて通知】${before.c.payload.title}`);
   // B の続報が owner へ向かった後に A の試行が終わり、main は B を元の文面で選ぶ。owner は書き換えの後に予約を採り、試行は選んだ時の
   // 文面・同じ id・元の期限で始まる。
   await reserveBehind(r, forecastEnvelope(r.now, "20990101000002", 3, "62", 300), running, before.b.id);
   const chosen = r.fake.attempts.at(-1)!;
   expect([chosen.intentId, chosen.expiresAt, chosen.payload.title]).toEqual([before.b.id, before.b.expiresAt, before.b.payload.title]);
   expect(pendingOf(r.h.unit("U-T"), b, "desktop")).toMatchObject({ id: before.b.id, attempts: 1, expiresAt: before.b.expiresAt,
-    payload: { title: `【09:01 発表】${before.b.payload.title}` } });
+    payload: { title: `【09:01 発表・遅れて通知】${before.b.payload.title}` } });
   // 書き換えの後に選ばれる C は時刻付きの文面で始まる。
   r.fake.complete.get(chosen.attemptId)!({ kind: "delivered", attemptId: chosen.attemptId, intentId: chosen.intentId,
     channel: "desktop", completedAt: r.now });
   await r.h.settle();
   const next = r.fake.attempts.at(-1)!;
-  expect([next.intentId, next.expiresAt, next.payload.title]).toEqual([before.c.id, before.c.expiresAt, `【09:02 発表】${before.c.payload.title}`]);
+  expect([next.intentId, next.expiresAt, next.payload.title]).toEqual([before.c.id, before.c.expiresAt, `【09:02 発表・遅れて通知】${before.c.payload.title}`]);
   await r.h.root.diagnostics.flush();
 });
 
@@ -475,7 +475,7 @@ it("P3-CC-T07 acceptance / AC05・AC08(4): after the saved rejection the mark an
     source: { reportDateTimeRaw: ccRaw(2) } });
   const desktop = pendingOf(original, CC_SUBJECT, "desktop");
   expect(pendingOf(unit, CC_SUBJECT, "desktop")).toMatchObject({ id: desktop.id, expiresAt: desktop.expiresAt, payload: { title: desktop.payload.title } });
-  expect(desktop.payload.title.startsWith("【09:00 発表】")).toBe(true);
+  expect(desktop.payload.title.startsWith("【09:00 発表・遅れて通知】")).toBe(true);
   expect(next.h.root.state.confirmation.units["U-T"].normal.whole).toBe("startup");
   const tsunami = lastTsunami(next.published);
   expect(tsunami.items[0].unavailable).toEqual({ capacityExceeded: 1 });
@@ -505,7 +505,7 @@ it("P3-CC-T12 acceptance / AC04・AC08(6): an undelivered warning keeps its stam
   await r.crowd();
   await submit(r.h, forecastEnvelope(r.now, "20990101000001", 3, "51", 300));
   expect(pendingOf(r.h.unit("U-T"), CC_SUBJECT, "desktop")).toMatchObject({ id: issued.desktop.id, expiresAt: issued.desktop.expiresAt,
-    payload: { level: "warning", title: `【09:00 発表】${issued.desktop.payload.title}` } });
+    payload: { level: "warning", title: `【09:00 発表・遅れて通知】${issued.desktop.payload.title}` } });
   expect(pendingOf(r.h.unit("U-T"), CC_SUBJECT, "sound")).toBe(issued.sound);
   const tsunami = lastTsunami(r.published);
   if (tsunami.delivery !== "full") throw new Error("tsunami is not delivered in full");
@@ -525,7 +525,7 @@ it("P3-CC-T15 contractBoundary / AC04(2)・AC08(10): a stamped desktop keeps its
   await r.crowd();
   await submit(r.h, forecastEnvelope(r.now, "20990101000002", 3, "62", 300));
   expect(pendingOf(r.h.unit("U-T"), b, "desktop")).toMatchObject({ id: waiting.desktop.id, expiresAt: waiting.desktop.expiresAt,
-    payload: { title: `【09:01 発表】${waiting.desktop.payload.title}` } });
+    payload: { title: `【09:01 発表・遅れて通知】${waiting.desktop.payload.title}` } });
   expect(pendingOf(r.h.unit("U-T"), b, "sound")).toBe(waiting.sound);
   expect(r.h.root.state.notificationDeadlines.desktop[key]).toEqual(deadline);
   r.set({ wallTimeMs: r.now.wallTimeMs - 30_000, monotonicMs: deadline.expiresAtMonotonicMs });
@@ -547,7 +547,7 @@ it("P3-CC-T16 acceptance / AC10・AC08(11): a refused upgrade to a major warning
   await submit(r.h, forecastEnvelope(r.now, "20990101000001", 3, "52", 300));
   const notices = r.h.unit("U-T").intents.filter((item) => item.subject === "normal/capacityRejected");
   expect(notices.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([
-    ["desktop", "critical", "【処理できていません】大津波警報（09:03 発表）"], ["sound", "critical", "【処理できていません】大津波警報（09:03 発表）"]]);
+    ["desktop", "critical", "【処理できず】大津波警報（09:03 発表）"], ["sound", "critical", "【処理できず】大津波警報（09:03 発表）"]]);
   expect(pendingOf(r.h.unit("U-T"), CC_SUBJECT, "desktop")).toMatchObject({ id: issued.id, disposition: "pending" });
   // 走っている同じ群の音が終わると、次は失敗警報の音が緊急群で選ばれる。
   r.fake.complete.get(running.attemptId)!({ kind: "delivered", attemptId: running.attemptId, intentId: running.intentId,

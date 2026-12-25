@@ -19,13 +19,14 @@ import {
 import type { Group, StationSpec } from "./flood-fixture";
 
 const HOUR = 3_600_000, RETAIN = 36 * HOUR;
-const F = { sample: "16_02_01_220728_VXKO50", discharge: "16_03_01_220728_VXKO50", vxsu: "91_01_01_241031_VXSU50",
+const F = { sample: "16_02_01_220728_VXKO50", level4: "16_06_01_220728_VXKO50", discharge: "16_03_01_220728_VXKO50", vxsu: "91_01_01_241031_VXSU50",
   correction: "synthetic_VXKO50_correction", code31: "synthetic_VXKO50_code31", cancel: "synthetic_VXKO50_cancel" } as const;
 const SUBJECT = "normal/VXKO50/123456789012";
 const at = (iso: string) => Date.parse(iso);
 const iso = (ms: number) => new Date(ms + 32_400_000).toISOString().replace(".000Z", "+09:00");
 const T0 = at("2019-05-27T09:00:00+09:00");
 const HEADLINE = "【警戒レベル３相当情報［洪水］】○○川上流では、今後、氾濫危険水位に到達する見込み";
+const HEADLINE4 = "【警戒レベル４相当情報［洪水］】○○川では、氾濫危険水位に到達し、氾濫のおそれあり";
 const shape = (step: FloodUnitStep) => step.decisions.map((item) => [item.subject, item.decision,
   item.decision === "changed" ? item.change : item.decision === "unchanged" || item.decision === "rejected" ? item.reason : null]);
 const levels = (step: FloodUnitStep) => step.intents.map((item) => `${item.channel}:${item.payload.level}`);
@@ -135,8 +136,10 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
       { level1: 142, level2: 142.5, level3: 144.6, level4: 144.9, level4Plan: 145.1 }]);
     // 未計算の点（値なし・レベル 9）は null（欠測を 0 や正常に読み替えない、spec:1468）。
     expect([station(1).values, station(1).levels]).toEqual([[46.6, null, null, null, null, null, null], [2, null, null, null, null, null, null]]);
-    // 採用時の outcome の facts には Head/Headline/Text を載せる（保存しない）。
-    expect(first.outcomes[0]).toMatchObject({ kind: "accepted", subjects: [{ facts: { headline: HEADLINE } }] });
+    // P4-TLT-AC07: Head/Headline/Text は受信の結果にも載せない（保存もしない）。この報は通知を作らないので、読んだ値で見る（通知の本文になる事は T06）。
+    expect(parseFlood(decodeFixture(F.sample))).toMatchObject({ kind: "accepted", candidate: { headline: HEADLINE } });
+    expect(first.outcomes).toMatchObject([{ kind: "accepted", subjects: [{ subject: SUBJECT }] }]);
+    expect(first.outcomes[0].subjects[0].facts).toEqual({ eventId: "123456789012", effective: "active" });
     expect("headline" in JSON.parse(JSON.stringify(floodUnitCodec.encode(first.state))).currents[0]).toBe(false);
     // 流量の観測所は discharge。VXSU は series を持たず times・values が空、基準水位は旧称の段で引く。
     expect(active(recordOf(send(emptyState(), F.discharge).state))!.stations.map((item) => item.measurement)).toEqual(["discharge", "discharge", "discharge"]);
@@ -188,28 +191,28 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
 
   // acceptance: 版・取消・期限（AC03）。
   it("P3-C11-T03 acceptance / AC03: revisions, subject-scoped cancel, the 36 h expiry with its desktop notice and late reports", () => {
-    const first = send(emptyState(), F.sample);
+    const first = send(emptyState(), F.level4);
     // 同じ版の重複と食い違い（先着を保ち WARN、subject に後着の報の未確認の印、P3-VM-AC03・AC04）。
-    const duplicate = send(first.state, F.sample);
+    const duplicate = send(first.state, F.level4);
     expect([shape(duplicate), duplicate.diagnostics]).toEqual([[[SUBJECT, "unchanged", "duplicate"]], []]);
     expect(duplicate.state).toBe(first.state);
-    const conflict = send(first.state, F.sample, rivers([group("40")]));
+    const conflict = send(first.state, F.level4, rivers([group("30")]));
     expect([shape(conflict), conflict.diagnostics]).toEqual([[[SUBJECT, "unchanged", "stale"]],
       [{ level: "WARN", component: "flood", reason: "floodRevisionConflict", inputId: expect.any(String), unit: "U-R" }]]);
     const { unconfirmed: mark, ...held } = recordOf(conflict.state)!;
     expect([held, mark?.inputId, roundTrip(conflict.state).kind]).toEqual([recordOf(first.state), conflict.diagnostics[0]?.inputId, "restored"]);
     // 新旧は Control/DateTime で決め、Serial は使わない（09:30 の Serial 2 の訂正、10:00 の Serial 1 の発表を採用）。
     expect(shape(send(first.state, F.correction))).toEqual([[SUBJECT, "changed", "semantic"]]);
-    expect(shape(send(first.state, F.sample, (xml) => serial("1")(retime("2019-05-27T10:00:00+09:00")(xml))))).toEqual([[SUBJECT, "changed", "revisionOnly"]]);
+    expect(shape(send(first.state, F.level4, (xml) => serial("1")(retime("2019-05-27T10:00:00+09:00")(xml))))).toEqual([[SUBJECT, "changed", "revisionOnly"]]);
     // 取消は subject だけを cancelled にし、前の事実を戻さない。
-    const cancelled = send(send(first.state, F.code31).state, F.cancel);
+    const cancelled = send(send(first.state, F.code31, rivers([group("40")])).state, F.cancel);
     expect([shape(cancelled), recordOf(cancelled.state)]).toEqual([[[SUBJECT, "changed", "semantic"]], { subject: SUBJECT, operation: "normal",
       headType: "VXKO50", eventId: "123456789012", source: expect.objectContaining({ infoTypeRaw: "取消" }), retainUntil: T0 + 3 * HOUR + RETAIN,
       effective: "cancelled", notice: expect.objectContaining({ kinds: ["cancel"] }) }]); // P3-NL-AC02 (2)
     expect(recordOf(cancelled.state, "normal/VXKO50/123456789013")?.effective).toBe("active");
     // 取消以前の版は stale で復活しない。取消より新しい発表は新しい報として採用し active に戻す（activated）。
-    for (const name of [F.sample, F.correction]) expect(shape(send(cancelled.state, name))).toEqual([[SUBJECT, "unchanged", "stale"]]);
-    const again = send(cancelled.state, F.sample, (xml) => serial("5")(retime("2019-05-27T12:30:00+09:00")(xml)));
+    for (const name of [F.level4, F.correction]) expect(shape(send(cancelled.state, name))).toEqual([[SUBJECT, "unchanged", "stale"]]);
+    const again = send(cancelled.state, F.level4, (xml) => serial("5")(retime("2019-05-27T12:30:00+09:00")(xml)));
     expect([shape(again), recordOf(again.state)?.effective, again.intents.map((item) => item.transition)]).toEqual([
       [[SUBJECT, "changed", "semantic"]], "active", ["activated", "activated"]]);
     // 記録の無い subject への取消は記憶だけで鳴らない。
@@ -229,13 +232,13 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
       item.payload.body]);
     expect([expired.state.currents.map((item) => [item.subject, item.effective, item.retainUntil]), notice(expired),
       expired.displayChanges.map((item) => [item.subject, item.after])]).toEqual([[[SUBJECT, "expired", T0 + RETAIN + 6 * HOUR]],
-      [["desktop", "expired", "info", "[期限切れ] ○○川上流氾濫警戒情報", "○○川上流の洪水予報は36時間続報がなく、現況を確認できません"]], [[SUBJECT, null]]]);
+      [["desktop", "expired", "info", "[続報なし] ○○川上流氾濫危険情報", "○○川上流の洪水予報は36時間続報がなく、現況を確認できません"]], [[SUBJECT, null]]]);
     expect(pending(expired.state)).toEqual(expired.intents);
     // areaName が空の本文、training/test の前置き、復元の後の期限切れの回収。
-    const blank = send(emptyState(), F.sample, withoutZone).state;
+    const blank = send(emptyState(), F.level4, withoutZone).state;
     expect(notice(tick(blank, T0 + RETAIN))[0][4]).toBe("この洪水予報は36時間続報がなく、現況を確認できません");
-    expect(["訓練", "試験"].map((mark) => notice(tick(send(emptyState(), F.sample, status(mark)).state, T0 + RETAIN))[0].slice(0, 4))).toEqual([
-      ["desktop", "expired", "info", "【訓練】[期限切れ] ○○川上流氾濫警戒情報"], ["desktop", "expired", "info", "【試験】[期限切れ] ○○川上流氾濫警戒情報"]]);
+    expect(["訓練", "試験"].map((mark) => notice(tick(send(emptyState(), F.level4, status(mark)).state, T0 + RETAIN))[0].slice(0, 4))).toEqual([
+      ["desktop", "expired", "info", "【訓練】[続報なし] ○○川上流氾濫危険情報"], ["desktop", "expired", "info", "【試験】[続報なし] ○○川上流氾濫危険情報"]]);
     const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(first.state), clock: clock(T0 + RETAIN + 1) });
     expect([restored.intents, recordOf(restored.state)?.effective]).toEqual([[], "active"]);
     expect(notice(tick(restored.state, T0 + RETAIN + 2)).map((item) => item[1])).toEqual(["expired"]);
@@ -246,11 +249,11 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     expect([forgotten.state.currents.map((item) => [item.subject, item.effective]), forgotten.intents.map((item) => item.subject)])
       .toEqual([[["normal/VXKO50/123456789013", "expired"]], ["normal/VXKO50/123456789013"]]);
     // 解除・取消の記憶が 36 時間で消えた後に遅れて届いた古い発表（受理の時点で ReportDateTime+39 時間）は stale で鳴らない。
-    const late = send(forgotten.state, F.sample, undefined, T0 + 3 * HOUR + RETAIN + 60_000);
+    const late = send(forgotten.state, F.level4, undefined, T0 + 3 * HOUR + RETAIN + 60_000);
     expect([shape(late), late.intents, late.displayChanges]).toEqual([[[SUBJECT, "unchanged", "stale"]], [], []]);
     expect(late.state).toBe(forgotten.state);
     // 記録があっても、受理の時点で +36 時間を過ぎた新しい版は state を変えない（ちょうど 36 時間も遅着）。
-    const overdue = send(first.state, F.sample, (xml) => serial("4")(retime("2019-05-27T10:00:00+09:00")(xml)), T0 + HOUR + RETAIN);
+    const overdue = send(first.state, F.level4, (xml) => serial("4")(retime("2019-05-27T10:00:00+09:00")(xml)), T0 + HOUR + RETAIN);
     expect(shape(overdue)).toEqual([[SUBJECT, "unchanged", "stale"]]);
     expect(overdue.state).toBe(first.state);
   });
@@ -266,7 +269,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
       const base = { subject, operation, headType: "VXKO50", eventId: id, source, retainUntil: patch.retainUntil ?? reported + RETAIN };
       return patch.inactive ? { ...base, effective: "ended" } : { ...seed, ...base };
     };
-    const report = (id: string, mark = "通常") => decodeFixture(F.sample, (xml) => status(mark)(eventId(id)(retime(iso(now))(xml))));
+    const report = (id: string, mark = "通常") => decodeFixture(F.level4, (xml) => status(mark)(eventId(id)(retime(iso(now))(xml))));
     const filled = (values: readonly FloodCurrent[]): FloodUnitState => ({ ...emptyState(), currents: values });
     const evictedDiagnostic = { level: "INFO", component: "flood", reason: "floodCapacityEvicted", unit: "U-R", count: 1 };
     expect(receive(filled(Array.from({ length: 511 }, (_, index) => subjectRecord(index))), report("N1"), clock(now)).diagnostics).toEqual([]);
@@ -361,27 +364,27 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     expect([kindNamed(33)?.kinds[0].name, kindNamed(33)?.truncated, kindNamed(32)?.truncated]).toEqual(["名".repeat(32), true, false]);
 
     // pending 128/129 件と 131,072/131,073 byte（予約は delivery-growth.ts の deliveryGrowth、式を写さない）。
-    const template = send(emptyState(), F.sample).intents[0];
+    const template = send(emptyState(), F.level4).intents[0];
     const seeded = (count: number, pad = 0): FloodIntent[] => Array.from({ length: count }, (_, index) => ({ ...template, id: `seed-${index}`,
       subject: `normal/VXKO50/S${index}`, source: { ...template.source, subject: `normal/VXKO50/S${index}` },
       payload: { ...template.payload, body: index === 0 ? "x".repeat(1 + pad) : "x" }, createdAt: T0 - 1000, expiresAt: T0 + 179_000 }));
-    const fits = send({ ...emptyState(), intents: seeded(126) }, F.sample);
+    const fits = send({ ...emptyState(), intents: seeded(126) }, F.level4);
     expect([fits.intents.length, pending(fits.state).length, fits.diagnostics]).toEqual([2, 128, []]);
-    const over = send({ ...emptyState(), intents: seeded(127) }, F.sample);
+    const over = send({ ...emptyState(), intents: seeded(127) }, F.level4);
     expect([over.intents.map((item) => item.channel), over.diagnostics]).toMatchObject([["sound"], [{ reason: "notificationCapacityEvicted", count: 1 }]]);
     const bytesOf = (values: readonly FloodIntent[]) => Buffer.byteLength(JSON.stringify(values));
-    const fresh = send(emptyState(), F.sample).intents;
+    const fresh = send(emptyState(), F.level4).intents;
     const pad = 131_072 - bytesOf([...seeded(10), ...fresh]) - [...seeded(10), ...fresh].reduce((sum, item) => sum + deliveryGrowth(item), 0);
-    expect(pending(send({ ...emptyState(), intents: seeded(10, pad) }, F.sample).state)).toHaveLength(12);
-    expect(send({ ...emptyState(), intents: seeded(10, pad + 1) }, F.sample).intents.map((item) => item.channel)).toEqual(["sound"]);
+    expect(pending(send({ ...emptyState(), intents: seeded(10, pad) }, F.level4).state)).toHaveLength(12);
+    expect(send({ ...emptyState(), intents: seeded(10, pad + 1) }, F.level4).intents.map((item) => item.channel)).toEqual(["sound"]);
     // 新しい intent が容量で外れただけなら intent の配列を変えない（C9 の Q-C9-IMPL-AMEND(9)(e)）。
     const busy: FloodUnitState = { ...emptyState(), intents: seeded(128) };
-    const dropped = send(busy, F.sample, status("訓練"));
+    const dropped = send(busy, F.level4, status("訓練"));
     expect([dropped.intents, dropped.diagnostics]).toEqual([[], [{ level: "INFO", component: "flood", reason: "notificationCapacityEvicted",
       unit: "U-R", count: 1 }]]);
     expect(dropped.state.intents).toBe(busy.intents);
     // 配送の更新で attempts が 1 桁から 5 桁・nextAttemptAt の桁が増えても、予約の内側で decode が受ける。
-    const budget = send({ ...emptyState(), intents: seeded(10, pad) }, F.sample).state;
+    const budget = send({ ...emptyState(), intents: seeded(10, pad) }, F.level4).state;
     const grown = reduceFloodUnit(budget, { kind: "intentUpdate", clock: clock(T0), intentUpdate: pending(budget).map((item) => ({ ...item,
       attempts: 12_345, nextAttemptAt: T0 + 0.123456, disposition: "pending" as const, lossReason: null })) });
     expect(roundTrip(grown.state).kind).toBe("restored");
@@ -400,7 +403,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     expect(Math.max(...sizes)).toBeLessThanOrEqual(floodUnitCodec.maxEnvelopeBytes!);
     // P3-UM-AC03 (6)・RES-09: 全部の記録に読み戻しの上限いっぱいの印と予算いっぱいの原文を足した上界も、広げた器の内で decode が受ける。
     // P3-UM-AC05: 比べの観測の最大（JSON で最長の -1）も全部の active の記録に持たせる（器は据え置き、Q-UM-PRECHECK-2 (5)）。
-    const compared: FloodUnitState = { ...bound, currents: bound.currents.map((item) => item.effective === "active" ? { ...item, observedCompare: -1 } : item) };
+    const compared: FloodUnitState = { ...bound, currents: bound.currents.map((item) => item.effective === "active" ? { ...item, observedCompare: -1, overflow: true } : item) }; // P4-NTS-AC15 (6): 「氾濫発生」の印も全部に持たせる
     expect(roundTrip({ ...compared, currents: withLongestMarks(compared.currents, "riverName", [], 131_072, (item) => item.effective === "active") }).kind)
       .toBe("restored");
     // P3-VM-AC08（作者裁定 2026-10-21 夜）: 器を広げた量は印の分だけ。印を外した上界は 16 MiB の内側で、印 1 つは広げた量の 1/512 以下。
@@ -420,7 +423,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
 
   // contractBoundary: I-U-R.persisted・I-U-R.decode、復元で intent を作らない（AC05）。
   it("P3-C11-T05 contractBoundary / AC05: one codec, persisted fields only, every decode check and restore without new intents", () => {
-    let state = send(emptyState(), F.sample).state;
+    let state = send(emptyState(), F.level4).state;
     state = send(state, F.sample, (xml) => eventId("123456789013")(rivers([group("10")])(xml)), T0 + 1_000).state;
     state = send(state, F.cancel, eventId("123456789014"), T0 + 2_000).state;
     const payload = JSON.parse(JSON.stringify(floodUnitCodec.encode(state))) as JsonValue;
@@ -460,7 +463,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
       ["ended keeps facts", { ...value, currents: [{ ...ended, title: "x" }] }],
       ["ended retainUntil", { ...value, currents: [{ ...ended, retainUntil: Number(ended.retainUntil) + 1 }] }],
       ["active retainUntil", withActive({ retainUntil: Number(record.retainUntil) + 1 })],
-      ["level and code", withActive({ kinds: [{ ...kinds[0], level: 4 }] })],
+      ["level and code", withActive({ kinds: [{ ...kinds[0], level: 3 }] })],
       ["duplicate group code", withActive({ kinds: [kinds[0], { ...kinds[0], rivers: [{ code: "1", name: "x" }] }] })],
       ["duplicate river code", withActive({ kinds: [{ ...kinds[0], rivers: [rivers0[0], rivers0[0]] }] })],
       ["groups over 16", withActive({ kinds: many(17, (index) => ({ code: String(60 + index), name: "x", level: null, rivers: [{ code: String(index), name: "x" }] })),
@@ -517,75 +520,55 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-R"], coverage: [SUBJECT] }]);
   });
 
-  // acceptance: Q-NOTICE の洪水分（AC07）。
-  it("P3-C11-T06 acceptance / AC07: opportunities, the NOTICE-LEVELS=E table, replacement, title/body, intentUpdate, training and restart", () => {
-    const first = send(emptyState(), F.sample);
+  // acceptance: Q-NOTICE の洪水分（AC07）。知らせる段の表は P4-NTS-T05。
+  it("P3-C11-T06 acceptance / AC07: title/body, correction, replacement, intentUpdate, training and restart", () => {
+    const first = send(emptyState(), F.level4), third = send(emptyState(), F.sample).state;
     expect([levels(first), first.intents.map((item) => item.transition)]).toEqual([["desktop:warning", "sound:warning"], ["activated", "activated"]]);
     expect(first.intents.map((item) => [item.payload.domain, item.payload.title, item.payload.body, item.expiresAt - item.createdAt])).toEqual([
-      ["weather", "○○川上流氾濫警戒情報", HEADLINE, 180_000], ["weather", "○○川上流氾濫警戒情報", HEADLINE, 60_000]]);
-    // 上がった河川の最大: レベル5 critical・4 warning・表に無い code（3 と同じ順位）は上がらない。段階が下がった・河川が減った報は normal。
-    const raised = (edit: (xml: string) => string) => levels(follow(first.state, edit))[0] ?? null;
-    expect([raised(rivers([group("51")])), raised(rivers([group("40")])), raised(rivers([group("59")])), raised(rivers([group("21")])),
-      raised(rivers([group("30", [SAMPLE_RIVERS[0]])])), raised(rivers([group("30", [...SAMPLE_RIVERS, { code: "5555555555" }])]))]).toEqual([
-      "desktop:critical", "desktop:warning", "desktop:normal", "desktop:normal", "desktop:normal", "desktop:warning"]);
-    // 河川の段階が変わらない報（code 30→31 の言い換え、series の点・基準水位だけの変化）では作らない。
-    expect([raised(rivers([group("31")])), raised(seriesPart((part) => part.replace(">144.80<", ">144.70<"))),
-      raised(additionPart((part) => part.replace(">142.00<", ">141.00<")))]).toEqual([null, null, null]);
-    // 観測所の現況レベルの最大が 2 以上へ上がった報は鳴る（3・4 warning、5 critical）。河川も上がれば大きい方。下がっても鳴らない。
-    expect([raised(observed("3")), raised(observed("5")), raised((xml) => observed("5")(rivers([group("40")])(xml))), raised(observed("1"))])
-      .toEqual(["desktop:warning", "desktop:critical", "desktop:critical", null]);
-    // kinds 空の新しい active は warning、basis を保った報では作らない。レベル5 の新しい subject は critical。
-    expect([levels(send(emptyState(), F.sample, withoutLevels)), raised((xml) => observed("5")(withoutLevels(xml))),
-      levels(send(emptyState(), F.sample, rivers([group("53")])))]).toEqual([["desktop:warning", "sound:warning"], null, ["desktop:critical", "sound:critical"]]);
-    // 全解除は released・normal。記録の無い subject・記憶だけの取消の subject への解除（inactiveAdoption）も作る。ended への解除では作らない。
-    const ended = follow(first.state, rivers([group("10")]));
-    expect([levels(ended), ended.intents[0].transition]).toEqual([["desktop:normal", "sound:normal"], "released"]);
-    expect(levels(send(emptyState(), F.sample, rivers([group("10")])))).toEqual(["desktop:normal", "sound:normal"]);
-    expect(levels(follow(send(emptyState(), F.cancel).state, rivers([group("10")]), "2019-05-27T12:30:00+09:00"))).toEqual(["desktop:normal", "sound:normal"]);
-    expect(follow(ended.state, rivers([group("10")]), "2019-05-27T09:40:00+09:00").intents).toEqual([]);
-    // 訂正は事実が同じでも作る（normal、[訂正]・「訂正: 」）。記憶だけの取消では作らない。取消は cancel。訂正は後の Control/DateTime（P3-VM-AC03）。
-    const corrected = send(first.state, F.sample, (xml) => replaceTag("InfoType", "訂正")(retime("2019-05-27T09:00:30+09:00")(xml)));
+      ["weather", "○○川上流氾濫危険情報", HEADLINE4, 180_000], ["weather", "○○川上流氾濫危険情報", HEADLINE4, 60_000]]);
+    // レベル 4 への引上げを含む訂正は作る（[訂正]・「訂正: 」）。記憶だけの取消では作らない。取消は cancel。訂正は後の Control/DateTime（P3-VM-AC03）。
+    const corrected = send(third, F.level4, (xml) => replaceTag("InfoType", "訂正")(retime("2019-05-27T09:00:30+09:00")(xml)));
     expect([shape(corrected), corrected.intents.map((item) => [item.transition, item.payload.level, item.payload.title, item.payload.body])]).toEqual([
-      [[SUBJECT, "changed", "revisionOnly"]], [["updated", "normal", "[訂正] ○○川上流氾濫警戒情報", `訂正: ${HEADLINE}`],
-        ["updated", "normal", "[訂正] ○○川上流氾濫警戒情報", `訂正: ${HEADLINE}`]]]);
+      [[SUBJECT, "changed", "semantic"]], [["updated", "warning", "[訂正] ○○川上流氾濫危険情報", `訂正: ${HEADLINE4}`],
+        ["updated", "warning", "[訂正] ○○川上流氾濫危険情報", `訂正: ${HEADLINE4}`]]]);
     expect(send(emptyState(), F.cancel).intents).toEqual([]);
     expect(send(first.state, F.cancel).intents.map((item) => [item.transition, item.payload.level])).toEqual([["cancelled", "cancel"], ["cancelled", "cancel"]]);
     // Headline の無い報の本文は group ごとの河川名。
-    const plain = send(emptyState(), F.sample, (xml) => xml.replace(`<Text>${HEADLINE}</Text>`, ""));
-    expect(plain.intents[0].payload.body).toBe("氾濫警戒情報 ○○川・△△川");
+    const plain = send(emptyState(), F.level4, (xml) => xml.replace(`<Text>${HEADLINE4}</Text>`, ""));
+    expect(plain.intents[0].payload.body).toBe("氾濫危険情報 ○○川・△△川");
     // 置換（P3-C11-REPLACEMENT=A）: 同じ subject・channel の新しい intent は古い pending を、取消は対象 subject の全 pending を置き換える。
-    const replaced = follow(first.state, rivers([group("40")]), "2019-05-27T09:00:30+09:00").state;
+    const replaced = follow(first.state, rivers([group("51")]), "2019-05-27T09:00:30+09:00").state;
     // P3-NL-AC05 (1): 置き換えた pending は intents から外れる。
-    expect(replaced.intents.map((item) => item.disposition)).toEqual(["pending", "pending"]);
+    expect(replaced.intents.map((item) => item.payload.level)).toEqual(["critical", "critical"]);
     expect(pending(send(replaced, F.cancel, retime("2019-05-27T09:00:40+09:00")).state).map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
-    expect(send(first.state, F.sample, eventId("123456789099")).state.intents.slice(0, 2)).toEqual(first.state.intents);
+    expect(send(first.state, F.level4, eventId("123456789099")).state.intents.slice(0, 2)).toEqual(first.state.intents);
     // intentUpdate: 既存 id だけを一括で更新し、保存世代を 1 つ進める。未知 id・同値は no-op。
     const [desktop] = first.intents;
     const updated = reduceFloodUnit(first.state, { kind: "intentUpdate", clock: clock(desktop.createdAt), intentUpdate: [{ ...desktop,
       attempts: 1, nextAttemptAt: desktop.createdAt + 1_000, disposition: "pending", lossReason: null }, { id: "unknown", attempts: 1, nextAttemptAt: 0,
       disposition: "delivered", lastAttempt: null, replayed: false, expiresAt: 0, lossReason: null }] });
-    expect([updated.state.persistence.currentGeneration, updated.decisions]).toMatchObject([first.state.persistence.currentGeneration + 1,
-      [{ decision: "changed", change: "deliveryOnly" }]]);
+    expect([updated.state.persistence.currentGeneration, updated.decisions, updated.outcomes]).toMatchObject([first.state.persistence.currentGeneration + 1,
+      [{ decision: "changed", change: "deliveryOnly" }], [{ subjects: [{ facts: { intentId: desktop.id, channel: "desktop" } }] }]]);
     expect(reduceFloodUnit(updated.state, { kind: "intentUpdate", clock: clock(desktop.createdAt), intentUpdate: { ...desktop, attempts: 1,
       nextAttemptAt: desktop.createdAt + 1_000, disposition: "pending", lossReason: null } }).state).toBe(updated.state);
     // 復元直後の続報は復元した記録との差で決める（同じ報は duplicate で鳴らさない、観測の最大の上昇は鳴る）。訓練は desktop だけ。
     const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(first.state),
       clock: clock(desktop.createdAt + 1) }).state;
-    expect(send(restored, F.sample).intents).toEqual([]);
+    expect(send(restored, F.level4).intents).toEqual([]);
     expect(levels(follow(restored, observed("4")))).toEqual(["desktop:warning", "sound:warning"]);
-    expect(send(emptyState(), F.sample, status("訓練")).intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([
-      ["desktop", "warning", "【訓練】○○川上流氾濫警戒情報"]]);
+    expect(send(emptyState(), F.level4, status("訓練")).intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([
+      ["desktop", "warning", "【訓練】○○川上流氾濫危険情報"]]);
   });
 
   // contractBoundary: origin=recovery の入口（C16 発注 4b-1、P3-REC-AC12・P3-C11-N2・UNIT-ENTRANCE=A）。live と同じ意味を当てて intent を作らず、live なら
   // 新しい intent が置き換える古い pending は外す。版が決まらない本文は印も WARN も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。
   it("P3-C11-T10 contractBoundary / AC13: origin=recovery applies the meaning without intents and returns an undecided version untouched", () => {
-    const state = send(emptyState(), F.sample).state, raise = (xml: string) => rivers([group("40")])(retime("2019-05-27T09:30:00+09:00")(xml));
-    const live = receive(state, decodeXml(raise(fixtureXml(F.sample))), clock(T0 + 30 * 60_000));
-    const recovery = receive(state, decodeXml(raise(fixtureXml(F.sample)), "VXKO50", "recovered", "recovery"), clock(T0 + 30 * 60_000));
+    const state = send(emptyState(), F.level4).state, raise = (xml: string) => rivers([group("51")])(retime("2019-05-27T09:30:00+09:00")(xml));
+    const live = receive(state, decodeXml(raise(fixtureXml(F.level4))), clock(T0 + 30 * 60_000));
+    const recovery = receive(state, decodeXml(raise(fixtureXml(F.level4)), "VXKO50", "recovered", "recovery"), clock(T0 + 30 * 60_000));
     expect([shape(recovery), kindsOf(recordOf(recovery.state)), state.intents.length, live.intents.length, recovery.intents, recovery.state.intents])
       .toEqual([shape(live), kindsOf(recordOf(live.state)), 2, 2, [], []]);
-    const unsure = receive(state, decodeXml(rivers([group("40")])(fixtureXml(F.sample)), "VXKO50", "unsure", "recovery"), clock(T0));
+    const unsure = receive(state, decodeXml(rivers([group("30")])(fixtureXml(F.level4)), "VXKO50", "unsure", "recovery"), clock(T0));
     expect([unsure.state === state, shape(unsure), unsure.diagnostics, unsure.displayChanges]).toEqual([true, [[SUBJECT, "unchanged", "noChange"]], [], []]);
   });
 
@@ -604,7 +587,8 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
   // 実不具合の再発防止（C16 発注 4b-1 の品質レビュー r0〜r2 の P2）: 候補の受信の前の回収は、shadow の基点（recoveryBase）で見えていなかった
   // 記録の期限切れの intent を作らない。採用の後の live の期限は、拾った記録（source が origin=recovery）でも live で受けた報と同じく desktop の期限切れを作る。
   it("P3-REC-T19 regression (U-R): the reclaim before a recovered body makes no expiry intent; a live deadline on a recovered record does", () => {
-    const recovered = receive(emptyState(), decodeXml(fixtureXml(F.sample), "VXKO50", "rec", "recovery"), clock(T0)).state;
+    const taken = receive(emptyState(), decodeXml(fixtureXml(F.level4), "VXKO50", "rec", "recovery"), clock(T0)).state;
+    const recovered = recoveryNotices(emptyState(), taken, clock(T0));
     const inCandidate = reduceFloodUnit(recovered, { kind: "deadline", clock: clock(T0 + RETAIN), recoveryBase: emptyState() }), live = tick(recovered, T0 + RETAIN);
     expect([recordOf(inCandidate.state)?.effective, inCandidate.intents, inCandidate.state.intents, recordOf(live.state)?.effective,
       live.intents.map((item) => [item.channel, item.transition])]).toEqual(["expired", [], [], "expired", [["desktop", "expired"]]]);
@@ -613,7 +597,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
   // 実不具合の再発防止の型（C8 の Q-C8-IMPL-AMEND(1)(2) を U-R で）: owner を通した更新・保存・復元。
   // 終端記録の予算は無くなった（P3-NL-AC05 (2)）ので、終端の更新は intent を外して owner が採る。
   it("P3-C11-T04 contractBoundary / AC04: an owner terminal update removes its intent and pending at its budget survives save and restore", () => {
-    const template = send(emptyState(), F.sample).intents[0];
+    const template = send(emptyState(), F.level4).intents[0];
     const old: FloodIntent = { ...template, id: "old-pending", createdAt: T0 - 100_000, expiresAt: T0 + 80_000 };
     const now = clock(T0 + 1_000);
     const empty = restoreOwner({ runId: "run", place: "deferred", clock: now, restored: { "U-F": { kind: "empty" }, "U-L": { kind: "empty" },
@@ -627,7 +611,7 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     // 予算いっぱいに受理した pending が、最長の配送の更新（attempts 16 桁・nextAttemptAt 25 文字）の後も保存・復元できる。
     let full = emptyState();
     for (let index = 0; index < 200; index++)
-      full = send(full, F.sample, (xml) => eventId(`E${index}`)(xml).replace(`<Text>${HEADLINE}</Text>`, `<Text>${"洪".repeat(250)}</Text>`), T0 + index).state;
+      full = send(full, F.level4, (xml) => eventId(`E${index}`)(xml).replace(`<Text>${HEADLINE4}</Text>`, `<Text>${"洪".repeat(250)}</Text>`), T0 + index).state;
     expect(pending(full).length).toBeLessThan(128);
     const first = roundTrip(full);
     if (first.kind !== "restored") throw new Error("the admitted state does not decode");
@@ -676,7 +660,7 @@ function budgetState(bounded: boolean): FloodUnitState {
     return { ...base, effective: "active", title: wide(128), areaName: kanji(64), kinds, times: Array.from({ length: 40 }, () => "2019-05-27T09:00:00+09:00"),
       stations, basisReportDateTimeRaw: reportDateTimeRaw, truncated: true, expiryPending: true }; // P3-EF-AC10 (2): 期限切れの保留の印も持つ
   });
-  const intentBase = send(emptyState(), F.sample).intents[0];
+  const intentBase = send(emptyState(), F.level4).intents[0];
   const sized = (index: number, disposition: FloodIntent["disposition"]): FloodIntent => ({ ...intentBase, id: `${intentBase.id}:${index}`,
     disposition, createdAt: T0, expiresAt: T0 + 180_000 });
   const bytes = (item: FloodIntent) => Buffer.byteLength(JSON.stringify(item));
@@ -702,7 +686,7 @@ function reserveOver(intent: Record<string, unknown>): Record<string, unknown>[]
 }
 // P3-NL-AC08 (1)(4)・AC15 (4): started の pending は復元で外れ、failed・null の pending は欄ごと戻る。
 it("P3-NL-T07 contractBoundary / AC08・AC15 (4): U-R restores failed and null pending with their fields and drops a started one", () => {
-  const issued = send(emptyState(), F.sample);
+  const issued = send(emptyState(), F.level4);
   expect(issued.intents.length).toBeGreaterThanOrEqual(2);
   expectRestoreStarted({ intents: [issued.intents[0], issued.intents[1]], make: (intents) => ({ ...issued.state, intents }),
     restore: (state, at) => reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(state), clock: at }),
@@ -787,7 +771,7 @@ it.each([["the heading is unknown", renamedRivers, true], ["the section is absen
 
 // 実不具合の再発防止 P4-URS-T03（P4-URS-AC03 (2)、起動で再現した発見 E）: 河川の無い組は truncated を立てないと、次の起動で洪水の保存の全部が invalid になる。
 it("P4-URS-T03 regression / P4-URS-AC03: a zone-only record, another record and the pending notices survive save and restore", () => {
-  const other = send(emptyState(), F.sample, eventId("123456789099")).state;
+  const other = send(emptyState(), F.level4, eventId("123456789099")).state;
   const { state } = send(other, F.sample, (xml) => zoneCode("40")(renamedRivers(xml)));
   expect([state.currents.length, kindsOf(recordOf(state)), pending(state).length]).toEqual([2, [["40", 4, []]], 4]);
   const { currents, intents } = floodUnitCodec.encode(state);
@@ -802,7 +786,7 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays while a ri
   const other = follow(first, rivers([group("51", [a]), group("40", [b])]), "2019-05-27T09:00:20+09:00").state;
   expect([queued(first), queued(other)]).toEqual([LOUD, [...LOUD, "desktop:warning", "sound:warning"]]);
   expect(roundTrip(other)).toMatchObject({ kind: "restored", state: { intents: other.intents } });
-  expect(queued(follow(other, rivers([group("10")]), "2019-05-27T09:00:40+09:00").state)).toEqual(["desktop:normal", "sound:normal"]);
+  expect(queued(follow(other, rivers([group("10")]), "2019-05-27T09:00:40+09:00").state)).toEqual([]);
   // 観測所だけのレベル 5: 現況の時刻を読めない報では、比べるために保っている値で見る。読めて下がった報は、通知を作らなくても外す。
   const station = send(emptyState(), F.sample, observed("5")).state;
   const unread = seriesPart((part) => part.replace(/(<TimeDefine timeId="1">\s*<DateTime>)[^<]*/, "$1x"));
@@ -826,4 +810,104 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays while a ri
   const again = send(back, F.sample, newer, T0 + 50_000);
   expect([queued(back), again.intents, queued(again.state)]).toEqual([[...LOUD, "desktop:info", "sound:info"], [], LOUD]);
   expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: loud.intents } });
+});
+
+// 受入条件 P4-NTS-T05（P4-NTS-AC07 (2)〜(4)）。○○川・△△川がレベル 3、観測所の現況が 2 の記録から見る。
+it("P4-NTS-T05 acceptance / P4-NTS-AC07: only a rise to level 4 or 5 or to an unlisted code notifies, once per report, and a release takes a waiting one away", () => {
+  const WARNING = ["desktop:warning", "sound:warning"], CRITICAL = ["desktop:critical", "sound:critical"];
+  const third = send(emptyState(), F.sample).state, second = send(emptyState(), F.sample, rivers([group("21")])).state, fourth = send(emptyState(), F.level4).state;
+  const correct = replaceTag("InfoType", "訂正");
+  const rows: [string, FloodUnitStep, string[]][] = [
+    ["level 5", follow(third, rivers([group("51")])), CRITICAL],
+    ["level 4", follow(third, rivers([group("40")])), WARNING],
+    ["station level 4", follow(third, observed("4")), WARNING],
+    ["station level 5 with rivers at level 4", follow(third, (xml) => observed("5")(rivers([group("40")])(xml))), CRITICAL],
+    ["a first unread report with a station at level 4", send(emptyState(), F.sample, (xml) => observed("4")(withoutLevels(xml))), WARNING],
+    ["an unlisted code", follow(second, rivers([group("59")])), WARNING],
+    ["a correction to level 4", follow(third, (xml) => correct(rivers([group("40")])(xml))), WARNING],
+    ["a first level 3", send(emptyState(), F.sample), []],
+    ["level 2 to 3", follow(second, (xml) => xml), []],
+    ["station level 3", follow(third, observed("3")), []],
+    ["level 4 to 3", follow(fourth, (xml) => xml), []],
+    ["one river fewer", follow(fourth, rivers([group("41", [SAMPLE_RIVERS[0]])])), []],
+    ["a release", follow(fourth, rivers([group("10")])), []],
+    ["a correction without a rise", follow(fourth, (xml) => correct(rivers([group("41")])(xml))), []],
+    ["a first report without any level", send(emptyState(), F.sample, withoutLevels), []],
+  ];
+  expect(rows.map(([name, step]) => [name, levels(step)])).toEqual(rows.map(([name, , expected]) => [name, expected]));
+  expect([pending(fourth).length, pending(follow(fourth, rivers([group("10")]), "2019-05-27T09:00:20+09:00").state).length]).toEqual([2, 0]);
+  // 取消の知らせが待つ間に同じ予報の新しい報が来て、また画面に出たら外す。解除の報では画面に戻らないので残す。
+  const cancelled = send(fourth, F.cancel).state, back = [(xml: string) => xml, withoutLevels, rivers([group("10")])].map((edit) => follow(cancelled, edit, "2019-05-27T12:00:20+09:00"));
+  expect(back.map((step) => [recordOf(step.state)?.effective, step.intents, pending(step.state).map((item) => item.payload.level)]))
+    .toEqual([["active", [], []], ["active", [], []], ["ended", [], ["cancel", "cancel"]]]);
+});
+
+// 実不具合の再発防止 P4-NTS-T08（P4-NTS-AC13、P6-発見4）: レベル 3 と 4 を同じ重さに数え、並びが先の方を知らせていた。
+it("P4-NTS-T08 regression / P4-NTS-AC13: the recovery notice picks level 5, then level 4, in either order, and never level 3 or an unlisted code", () => {
+  const reports = { third: ["16_02_02_220728_VXKO50"], fourth: ["16_10_01_260312_VXKO50"], fifth: ["16_11_01_260312_VXKO50"],
+    unlisted: [F.sample, rivers([group("59")])] } as const;
+  // 実際の取り直しと同じに、どの報も 36 時間の中に置く（日付だけをそろえる）。
+  const now = clock(at("2019-05-27T16:00:00+09:00")), sameDay = (xml: string) => retime(/<ReportDateTime>([^<]*)/.exec(xml)![1].replace(/^[^T]*/, "2019-05-27"))(xml);
+  const told = (...names: (keyof typeof reports)[]) => {
+    const taken = names.reduce((state, name) => {
+      const [fixture, edit = (xml: string) => xml] = reports[name];
+      return receive(state, decodeXml(sameDay(edit(fixtureXml(fixture))), "VXKO50", name, "recovery"), now).state;
+    }, emptyState());
+    expect(taken.currents).toHaveLength(names.length);
+    return recoveryNotices(emptyState(), taken, now).intents.map((item) => `${item.channel}:${item.payload.level} ${item.payload.title}`);
+  };
+  const info = (title: string) => ["desktop", "sound"].map((channel) => `${channel}:info ${title}`);
+  const midorikawa = info("緑川水系レベル４氾濫危険警報（02:50 発表）"), mogamigawa = info("最上川中流レベル５氾濫特別警報（03:20 発表）");
+  expect([told("third", "fourth"), told("fourth", "third"), told("fourth", "fifth"), told("fifth", "fourth"), told("unlisted", "fourth"), told("fourth", "unlisted"),
+    told("third"), told("unlisted")]).toEqual([midorikawa, midorikawa, mogamigawa, mogamigawa, midorikawa, midorikawa, [], []]);
+});
+
+// 受入条件 P4-NTS-T09（P4-NTS-AC14）。
+it("P4-NTS-T09 acceptance / P4-NTS-AC14: a cancel and the 36 h expiry notify only for a forecast that has made a notice", () => {
+  const CANCEL = ["desktop:cancel", "sound:cancel"], third = send(emptyState(), F.sample).state, fourth = send(emptyState(), F.level4).state;
+  const lowered = follow(fourth, (xml) => xml).state;
+  const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(fourth), clock: clock(T0 + 1) }).state;
+  expect([levels(send(third, F.cancel)), levels(tick(third, T0 + RETAIN))]).toEqual([[], []]);
+  expect([...[fourth, lowered, restored].map((state) => levels(send(state, F.cancel))), levels(tick(fourth, T0 + RETAIN))])
+    .toEqual([CANCEL, CANCEL, CANCEL, ["desktop:info"]]);
+});
+
+// 受入条件 P4-NTS-T10（P4-NTS-AC15・AC07 (4)）。
+it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once more, survives a restore and stays out of the view", () => {
+  const CRITICAL = ["desktop:critical", "sound:critical"], IMMINENT = "16_11_01_260312_VXKO50", OVERFLOW = "16_11_02_260312_VXKO50", RAGING = "16_04_01_220728_VXKO50";
+  const before = send(emptyState(), IMMINENT).state, overflow = send(before, OVERFLOW);
+  expect([levels(overflow), overflow.intents.every((item) => item.payload.body.includes("蔵岡地区"))]).toEqual([CRITICAL, true]);
+  const again = (state: FloodUnitState, at: string, edit = (xml: string) => xml) => send(state, OVERFLOW, (xml) => edit(retime(at)(xml)));
+  const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(overflow.state), clock: clock(T0) }).state;
+  expect([overflow.state, restored].map((state) => levels(again(state, "2024-07-26T05:20:00+09:00")))).toEqual([[], []]);
+  // 「浸水想定地区」だけの報を挟むと、もう一度知らせる。どちらの字も無い報は印を保つ。
+  const plain = send(overflow.state, IMMINENT, retime("2024-07-26T05:20:00+09:00")).state;
+  const silent = again(overflow.state, "2024-07-26T05:20:00+09:00", (xml) => xml.replaceAll("浸水想定地区（氾濫発生情報）", "")).state;
+  expect([plain, silent].map((state) => levels(again(state, "2024-07-26T06:20:00+09:00")))).toEqual([CRITICAL, []]);
+  // 一覧が上限で切れ、「氾濫発生」の組が入らない報。
+  const crowded = send(before, OVERFLOW, (xml) => {
+    const item = /<Item>(?:(?!<\/Item>)[\s\S])*浸水想定地区（氾濫発生情報）[\s\S]*?<\/Item>/.exec(xml)![0];
+    return xml.replace(item, item.replaceAll("浸水想定地区（氾濫発生情報）", "浸水想定地区").replace(/<Area>[\s\S]*?<\/Area>/, (area) => area.repeat(400)) + item);
+  });
+  expect([active(crowded.state.currents[0])?.inundation?.map((item) => item.kindName), levels(crowded)]).toEqual([["浸水想定地区"], CRITICAL]);
+  // 水位周知河川は Kind/Property/Type だけに字を持つ。
+  const small = (edit: (xml: string) => string) => (xml: string) => edit(xml.replaceAll("<Code>21</Code>", "<Code>51</Code>"));
+  const known = send(emptyState(), F.vxsu, small((xml) => xml));
+  expect([levels(known), levels(send(known.state, F.vxsu, small((xml) => retime("2023-07-10T17:30:00+09:00")(xml)
+    .replaceAll("<Type>浸水想定地区</Type>", "<Type>浸水想定地区（氾濫発生情報）</Type>"))))]).toEqual([CRITICAL, CRITICAL]);
+  // 1 つの Kind に両方の Property があり、「浸水想定地区」が先の報。
+  const paired = send(known.state, F.vxsu, small((xml) => retime("2023-07-10T17:30:00+09:00")(xml)
+    .replace(/<Property>\s*<Type>浸水想定地区<\/Type>[\s\S]*?<\/Property>/, (property) => property + property.replace("浸水想定地区", "浸水想定地区（氾濫発生情報）"))));
+  expect([active(paired.state.currents[0])?.inundation?.map((item) => item.kindName), levels(paired)]).toEqual([["浸水想定地区"], CRITICAL]);
+  // 段を読めない報: 前の段を引き継いでも、その段の名は本文に書かない。待つ間に来た時刻だけ新しい同じ報では、待ちを外さない。
+  const TITLE = "○○川上流氾濫発生情報（氾濫水の予報）", noHeadline = (xml: string) => xml.replace(/<Headline>[\s\S]*?<\/Headline>/, "");
+  const kept = send(send(emptyState(), F.sample).state, RAGING, (xml) => noHeadline(retime("2019-05-27T09:30:00+09:00")(xml)));
+  expect([levels(kept), kept.intents.map((item) => [item.payload.title, item.payload.body])]).toEqual([CRITICAL, [[TITLE, TITLE], [TITLE, TITLE]]]);
+  const unread = (state: FloodUnitState, at: string) => send(state, RAGING, (xml) => withoutLevels(retime(at)(xml)));
+  const waiting = unread(emptyState(), "2019-05-27T09:00:00+09:00"), later = unread(waiting.state, "2019-05-27T09:00:20+09:00");
+  expect([levels(waiting), shape(later).map((item) => item[1]), levels(later), later.state.intents]).toEqual([CRITICAL, ["changed"], [], waiting.state.intents]);
+  // 印は記録と保存だけに持つ。
+  const record = overflow.state.currents[0];
+  expect([record, floodUnitCodec.encode(overflow.state).currents[0]]).toEqual([expect.objectContaining({ overflow: true }), expect.objectContaining({ overflow: true })]);
+  expect([toFloodView(overflow.state).currents[0], overflow.displayChanges[0].after?.current].map((value) => value != null && "overflow" in value)).toEqual([false, false]);
 });

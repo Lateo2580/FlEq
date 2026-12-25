@@ -515,10 +515,10 @@ describe("P4-PERSONA-WALK-TOOLS-001 order 1", () => {
     soundAsset: channel === "sound" ? `reconstruction/assets/sounds/weather-${level}.wav` : null });
 
   it("P4-PWT-T01 the default CLI gate stops the categories that are off by default", () => {
-    // 契約の境界（Q2=A）: 既定で off の分野（洪水予報・竜巻・解説の briefing）は止まり、weather（記録的短時間大雨の VPBS50 を含む）・EEW は通る。
+    // 契約の境界（Q2=A）: 既定で off の分野（竜巻・解説の briefing）は止まり、洪水予報（P4-NTS-AC07 (1)）・weather（記録的短時間大雨の VPBS50 を含む）・EEW は通る。
     const stages = [attempt(0, "U-R", "normal/VXKO50/x", "warning"), attempt(0, "U-M", "normal/tornado/x", "warning"), attempt(0, "U-B", "normal/VPBS50/X1", "normal"),
       attempt(0, "U-B", "normal/VPBS50/K1", "warning"), attempt(0, "U-W", "normal/VPWW55/x", "warning"), attempt(0, "U-E", "normal/VXSE45/x", "critical", "sound")].map(stoppedAt);
-    expect(stages).toEqual(["category", "category", "category", null, null, null]);
+    expect(stages).toEqual([null, "category", "category", null, null, null]);
   });
 
   it("P4-PWT-T02 the actor keeps the heaviest then newest 20 notifications in time order", () => {
