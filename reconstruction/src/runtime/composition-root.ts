@@ -761,7 +761,8 @@ class RuntimeCompositionRoot {
     if (this.state.shutdown.stage !== "running") return false;
     const place = placeOfHeadType(headType);
     const monitor = this.monitors[place];
-    if (!monitor.stopped && monitor.unresponsive == null) return false;
+    // 知らせのための monitor.unresponsive は正常に戻るまで残るので使わない。無いと、返信が 1 つ来て動き出した場所あての緊急地震速報まで捨てる（取り直しでは戻らない）。
+    if (!monitor.stopped && monitor.judged !== "unresponsive" && (monitor.refused == null || monitor.judged === "healthy")) return false;
     if (monitor.refused != null) monitor.refused += 1;
     else {
       monitor.refused = 0;

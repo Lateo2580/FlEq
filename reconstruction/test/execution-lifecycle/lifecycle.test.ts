@@ -184,14 +184,14 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
       expect(notices).toEqual([hung(1)]);
       await run(32, 60);
       expect(notices).toEqual([hung(1)]);
-      // 期限の返信だけが来て滞留に下がる: 無応答の間に断った入力が無くても、次の入力をまだ断り、戻ったとは知らせない。
+      // 期限の返信だけが来て滞留に下がる: 戻ったとは知らせない。無応答の間に断った入力が無ければ、次の入力は受ける（配送 5 の総合レビューの P2。緊急地震速報は取り直しでは戻らない）。
       stop();
       const input = l.h.hold((place, reply) => quiet(place) && reply.kind === "inputDone");
       l.h.release((_place, reply) => reply.kind !== "inputDone");
       await l.h.settle();
       await run(60, 62);
       expect(l.shown.at(-1)?.state).toBe("stalled");
-      expect([l.root.refuseInput("refused", "VPWW57", l.now), notices, responded()]).toEqual([true, [hung(1)], []]);
+      expect([l.root.refuseInput("taken-early", "VPWW57", l.now), notices, responded()]).toEqual([false, [hung(1)], []]);
       input();
       l.h.release();
       await l.h.settle();
