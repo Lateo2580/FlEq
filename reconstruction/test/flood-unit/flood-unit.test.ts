@@ -793,3 +793,37 @@ it("P4-URS-T03 regression / P4-URS-AC03: a zone-only record, another record and 
   const { currents, intents } = floodUnitCodec.encode(state);
   expect(roundTrip(state)).toMatchObject({ kind: "restored", state: { currents, intents } });
 });
+
+// 受入条件 P4-NQ-T02（P4-NQ-AC02、U-R）。続報は最初の報の受信から 60 秒より前に受ける（音の期限）。
+it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays while a river or a station is at level 5 and goes on the release or the expiry", () => {
+  const queued = (state: FloodUnitState) => pending(state).map((item) => `${item.channel}:${item.payload.level}`);
+  const LOUD = ["desktop:critical", "sound:critical"], [a, b] = SAMPLE_RIVERS;
+  const first = send(emptyState(), F.sample, rivers([group("51", [a]), group("30", [b])])).state;
+  const other = follow(first, rivers([group("51", [a]), group("40", [b])]), "2019-05-27T09:00:20+09:00").state;
+  expect([queued(first), queued(other)]).toEqual([LOUD, [...LOUD, "desktop:warning", "sound:warning"]]);
+  expect(roundTrip(other)).toMatchObject({ kind: "restored", state: { intents: other.intents } });
+  expect(queued(follow(other, rivers([group("10")]), "2019-05-27T09:00:40+09:00").state)).toEqual(["desktop:normal", "sound:normal"]);
+  // 観測所だけのレベル 5: 現況の時刻を読めない報では、比べるために保っている値で見る。読めて下がった報は、通知を作らなくても外す。
+  const station = send(emptyState(), F.sample, observed("5")).state;
+  const unread = seriesPart((part) => part.replace(/(<TimeDefine timeId="1">\s*<DateTime>)[^<]*/, "$1x"));
+  const lowered = follow(station, observed("4"), "2019-05-27T09:00:20+09:00");
+  expect([queued(station), queued(follow(station, unread, "2019-05-27T09:00:20+09:00").state), lowered.intents, queued(lowered.state)]).toEqual([LOUD, LOUD, [], []]);
+  // 記録の期限の 10 秒前に届いたレベル 5 は、期限切れで両方とも外れる。
+  const late = send(emptyState(), F.sample, rivers([group("51")]), T0 + RETAIN - 10_000).state;
+  expect([queued(late), queued(tick(late, T0 + RETAIN).state)]).toEqual([LOUD, ["desktop:info"]]);
+  // 退去した記録（currents から外れ、待ちは残る）の同じ版を取り直しても、待っている重い通知だけが残り、保存を読み戻せる。
+  const raise = (xml: string) => rivers([group("51")])(retime("2019-05-27T09:00:20+09:00")(xml));
+  const raised = send(send(emptyState(), F.sample).state, F.sample, raise).state, evicted: FloodUnitState = { ...raised, currents: [] };
+  const taken = receive(evicted, decodeXml(raise(fixtureXml(F.sample)), "VXKO50", "rec-raise", "recovery"), clock(T0 + 40_000)).state;
+  const adopted = recoveryNotices(evicted, taken, clock(T0 + 40_000));
+  expect([adopted.currents.length, queued(adopted)]).toEqual([1, LOUD]);
+  expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
+  // 1 つ前の版を取り直した後に、待っている重い通知を作った報をもう一度受けると、上がった川がレベル 4 だけでも同じ ID の通知を足さない。
+  const older = (xml: string) => rivers([group("51", [a]), group("30", [b])])(retime("2019-05-27T09:00:10+09:00")(xml));
+  const newer = (xml: string) => rivers([group("51", [a]), group("40", [b])])(retime("2019-05-27T09:00:20+09:00")(xml));
+  const loud = send(send(emptyState(), F.sample).state, F.sample, newer).state, gone: FloodUnitState = { ...loud, currents: [] };
+  const back = recoveryNotices(gone, receive(gone, decodeXml(older(fixtureXml(F.sample)), "VXKO50", "rec-older", "recovery"), clock(T0 + 40_000)).state, clock(T0 + 40_000));
+  const again = send(back, F.sample, newer, T0 + 50_000);
+  expect([queued(back), again.intents, queued(again.state)]).toEqual([[...LOUD, "desktop:info", "sound:info"], [], LOUD]);
+  expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: loud.intents } });
+});

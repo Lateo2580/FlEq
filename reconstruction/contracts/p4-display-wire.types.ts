@@ -183,7 +183,7 @@ export type VocabCell = string | number | boolean | null | DisplayCutText;
 export type VocabList<Role extends string, Col extends string = never, Fact extends string = never> = Readonly<{ role: Role; label: string | null;
   sys: DisplayAreaSystem | null; cols: readonly Col[]; facts: readonly VocabFact<Fact>[]; rows: readonly (readonly VocabCell[])[]; omitted: number }>;
 type MarkList<Role extends "unreadable" | "marineUnreadable"> = VocabList<Role, "scope" | "raw", "headline" | "addition" | "rawDropped" | "partsCut">;
-// 詳細を開く参照（表 §5.2）。ほかの 12 種と、localBulletins.transient の family が seismicText でない項目は null。
+// 詳細を開く参照（表 §5.2）。ほかの 11 種と、localBulletins.transient の family が seismicText でない項目は null。
 export type VocabRef = Readonly<{ part: "areas" | "current" | "text"; id: string; rev: string }>;
 type Source = "source.family" | "source.infoType";
 type Shape<Fact extends string, List, Text extends string, Special> = Readonly<{ fact: Fact; list: List; text: Text; special: Special }>;
@@ -202,12 +202,12 @@ type VocabShapes = {
     | "marineUnconfirmed" | "volcanoName" | "kind.code" | "kind.name" | "kind.condition" | "lastKind.code" | "lastKind.name" | "level" | "coordinate"
     | "truncated" | "marineUnread", Codes<"municipalities"> | Codes<"marineAreas"> | Unread | MarkList<"marineUnreadable">, "headline" | "prevention", null>;
   "volcano.eruption": Shape<Source | "volcanoCode" | "eventId" | "retainUntil" | "volcanoName" | "flash" | "phenomenon.code" | "phenomenon.name"
-    | "eventDateTimeRaw" | "craterName" | "plumeAboveCrater" | "plumeAboveSeaLevel" | "plumeDirection" | "truncated" | "validUntil",
+    | "eventDateTimeRaw" | "eventDateTimeDubious" | "craterName" | "plumeAboveCrater" | "plumeAboveCrater.condition" | "plumeAboveSeaLevel"
+    | "plumeAboveSeaLevel.condition" | "plumeDirection" | "truncated" | "validUntil",
     Codes<"municipalities"> | Unread, "headline", null>;
   "volcano.ashfall": Shape<Source | "volcanoCode" | "eventId" | "retainUntil" | "volcanoName" | "variant" | "forecastStartsAt" | "forecastEndsAt"
     | "omittedGroupCount" | "truncated", VocabList<"ashGroup", "firstForecastEndAt", "hazardClass" | "ashCode" | "areaCount"> | Unread, "headline", null>;
   "volcano.bulletin": Shape<Source | "family" | "eventId" | "retainUntil" | "extraordinary" | "truncated", Codes<"volcanoCodes"> | Unread, "headline", null>;
-  "volcano.shortfall": Shape<"id" | "slice" | "scope" | "volcanoCode" | "lastKnown.reportDateTimeRaw" | "lastKnown.serialRaw" | "reason", never, never, null>;
   "landslide.office": Shape<Source | "office" | "retainUntil" | "truncated", VocabList<"kinds", never, "code" | "level"> | Unread, never, null>;
   "flood.event": Shape<Source | "headType" | "eventId" | "retainUntil" | "areaName" | "inundation" | "basisReportDateTimeRaw" | "truncated",
     VocabList<"kinds", never, "code" | "level"> | VocabList<"inundation", "stationCode" | "prefecture" | "city" | "subCities", "text"> | Unread, never,
@@ -229,7 +229,7 @@ type VocabShapes = {
 export type VocabKind = keyof VocabShapes;
 export type VocabUnitKinds = {
   "U-W": "weatherCurrent.area"; "U-F": "weatherTimeseries.subject"; "U-N": "nankai.current" | "nankai.information";
-  "U-V": "volcano.alert" | "volcano.eruption" | "volcano.ashfall" | "volcano.bulletin" | "volcano.shortfall"; "U-L": "landslide.office"; "U-R": "flood.event";
+  "U-V": "volcano.alert" | "volcano.eruption" | "volcano.ashfall" | "volcano.bulletin"; "U-L": "landslide.office"; "U-R": "flood.event";
   "U-B": "briefing.current"; "U-M": "localBulletins.tornado" | "localBulletins.heat" | "localBulletins.transient"; "U-Y": "typhoon.analysis" | "typhoon.probability";
 };
 // 語彙の項目（表 §1.2）。id は sha256([unit, operation, subject])、rev は view の object の JSON の sha256（U-W・U-F は公開形の revision）。
@@ -239,7 +239,7 @@ export type VocabItemOf<K extends VocabKind> = K extends VocabKind ? Readonly<{
   texts: readonly (readonly [role: VocabShapes[K]["text"], text: string])[]; special: VocabShapes[K]["special"];
 }> : never;
 export type VocabItem = VocabItemOf<VocabKind>;
-// 索引に出る 15 種（unit ごとの種類は VocabUnitKinds で縛る）。
+// 索引に出る 14 種（unit ごとの種類は VocabUnitKinds で縛る）。
 export type VocabIndexUnit = Exclude<VocabUnit, "U-W" | "U-F">;
 export type VocabIndexItem<Unit extends VocabIndexUnit = VocabIndexUnit> = VocabItemOf<VocabUnitKinds[Unit]>;
 // items は id の昇順。facts は分野に 1 つの値（U-W の freshnessSuspectCount だけ）。

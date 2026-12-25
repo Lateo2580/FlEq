@@ -237,13 +237,16 @@ function originOf(event: EarthquakeEvent): string | null {
   return newest(event, ["VXSE61", "VXSE53", "VXSE52"], (item) => item.hypocenter?.originTimeRaw != null)?.hypocenter?.originTimeRaw
     ?? newest(event, ["VXSE51"], (item) => item.targetDateTimeRaw != null)?.targetDateTimeRaw ?? null;
 }
+// P4-NQ-AC05 (3): 行の震度は、発表の時刻によらず VXSE53 の値、無ければ VXSE51 の値（後から来た VXSE51 は別の地震の値の事がある）。
+const intensityOf = (event: EarthquakeEvent, family: "VXSE51" | "VXSE53") => newest(event, [family], (item) => item.intensity != null);
+const rowIntensity = (event: EarthquakeEvent) => intensityOf(event, "VXSE53") ?? intensityOf(event, "VXSE51");
 const factsCache = new WeakMap<EarthquakeEvent, EarthquakeEventView>();
 // 公開事実の全部（観測点まで）。事実の変化・当日履歴はこれで決める。
 function factsOf(event: EarthquakeEvent): EarthquakeEventView {
   let view = factsCache.get(event);
   if (view != null) return view;
   const hypocenter = newest(event, ["VXSE61", "VXSE53", "VXSE52"], (item) => item.hypocenter != null)?.hypocenter ?? null;
-  const intensity = newest(event, ["VXSE53", "VXSE51"], (item) => item.intensity != null)?.intensity ?? null;
+  const intensity = rowIntensity(event)?.intensity ?? null;
   // 津波の有無は VXSE52/53 の新しい方、どちらも無いときだけ VXSE51（評価ではない）。VXSE61 からは取らない。
   const comment = newest(event, ["VXSE53", "VXSE52"], () => true) ?? newest(event, ["VXSE51"], () => true);
   const tsunamiFamily = comment?.tsunamiComment == null ? null : comment.family === "VXSE61" ? null : comment.family;
@@ -473,6 +476,7 @@ function magnitudeLabel(value: MaterialValue, description: string | null): strin
   return `M${value.kind === "number" ? value.value.toFixed(1) : value.raw.trim()}`;
 }
 // P3-C7-NOTICE-LEVELS=A: その報自身の全体 MaxInt（長周期は全体 MaxLgInt）で決める。P3-QC-AC06（H08）: 5 弱以上か長周期階級 2 以上は critical。
+// 地震の続報の通知の段は、この値を repeats で軽くした物（P4-NQ-AC04）。
 function levelOf(candidate: SeismicCandidate): Level {
   if (candidate.cancelled) return "cancel";
   if (candidate.kind === "longPeriod") {
@@ -485,9 +489,20 @@ function levelOf(candidate: SeismicCandidate): Level {
   if (intensity?.maxInt.kind === "unknown") return "info";
   return rank != null && rank >= 4 ? "warning" : "normal";
 }
+// P4-NQ-AC05 (1): 報の前後は送信の時刻、無い報は発表の時刻で比べる。
+const sentMs = (source: ReportRef): number => { const at = Date.parse(source.controlDateTimeRaw); return Number.isFinite(at) ? at : reportMs(source); };
+const strongAreas = (value: SeismicIntensityObservation) => value.items.filter((item) => item.level === "area" && (safetyRank(item.maxInt) ?? 0) >= 5).map((item) => item.code);
+// P4-NQ-AC04 (1)(2): 最大震度も 5 弱以上の区域も row（採る前の行の震度を持つ寄与）から増えていない報。番号の無い区域は前と同じ区域か分からないので、増えたとみなす。取り直しで採った値は通知を作っていないので比べない。
+function repeats(intensity: SeismicIntensityObservation | null, row: EarthquakeContribution | null): boolean {
+  const rank = intensity == null ? null : safetyRank(intensity.maxInt), before = row?.intensity == null || row.source.origin === "recovery" ? null : row.intensity;
+  const prior = before == null ? null : safetyRank(before.maxInt);
+  if (intensity == null || before == null || rank == null || prior == null || rank < 5 || rank > prior) return false;
+  const known = new Set(strongAreas(before));
+  return strongAreas(intensity).every((code) => code != null && known.has(code));
+}
 // cancelled は取り消した記録の ReportDateTime と震源名（P3-NL-AC10、P3-NL-D-CANCEL-EPICENTER=A）。
 type Cancelled = Readonly<{ at: string; name: string | null }>;
-function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null): SeismicNotificationPayload {
+function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null, level: Level): SeismicNotificationPayload {
   const prefix = PREFIX[candidate.operation];
   if (candidate.cancelled) {
     const text = cancelText(candidate.title, cancelled?.at ?? null, cancelled?.name ?? null);
@@ -505,16 +520,16 @@ function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null): Se
   // 部品が無ければ地震は Headline、それも無ければ Head/Title。長周期は旧築どおり Head/Title に落ちる。
   const body = joined || (candidate.kind === "earthquake" ? candidate.headline : null) || candidate.title;
   const correction = candidate.infoRank === 2;
-  return { domain: "earthquake-eew", level: levelOf(candidate), title: prefix + (correction ? `[訂正] ${candidate.title}` : candidate.title),
+  return { domain: "earthquake-eew", level, title: prefix + (correction ? `[訂正] ${candidate.title}` : candidate.title),
     body: correction ? `訂正: ${body}` : body };
 }
 // P3-NL-AC01: ID は世代番号を含まない。family の系列の印に同じ版の鍵と種類があれば作らない。
 function intentsFor(candidate: SeismicCandidate, transition: SeismicIntent["transition"], now: number,
-  notice: Readonly<{ mark: NoticeMark | undefined; version: string }>, cancelled: Cancelled | null = null): SeismicIntent[] {
+  notice: Readonly<{ mark: NoticeMark | undefined; version: string }>, cancelled: Cancelled | null = null, level = levelOf(candidate)): SeismicIntent[] {
   if (noticed(notice.mark, notice.version, noticeKind(transition))) return [];
   // P3-C7-TRAINING=A: training/test は desktop だけ。
   const channels = candidate.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  const payload = payloadOf(candidate, cancelled);
+  const payload = payloadOf(candidate, cancelled, level);
   return channels.map((channel) => ({ id: noticeId("U-Q", candidate.subject, "", candidate.source, transition, channel), unit: "U-Q",
     subject: candidate.subject, operation: candidate.operation, source: candidate.source, transition, channel, payload, createdAt: now,
     expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
@@ -527,14 +542,28 @@ function lineOf(subject: string): string {
   return `${operation}/${family === "VXSE62" ? "long" : "quake"}/${rest.join("/")}`;
 }
 
+// P4-NQ-AC02 (2): 下がった報は、最大震度（長周期の報は階級）を読めて、その報自身の値が最も重い段でない報。前の値とは比べない。
+function lowers(candidate: SeismicCandidate): boolean {
+  if (candidate.cancelled || levelOf(candidate) === "critical") return false;
+  const intensity = candidate.kind === "longPeriod" ? candidate.intensity : candidate.contribution.intensity;
+  return intensity != null && (candidate.kind === "longPeriod" ? lgRank(intensity.maxLgInt) : safetyRank(intensity.maxInt)) != null;
+}
 // Q-NOTICE.capacity と P3-C7-REPLACEMENT=A。新しい intent は同じ系統・channel の pending を、取消は同じ family subject の全 pending を置き換える。
-function admit(current: readonly SeismicIntent[], replacing: readonly SeismicIntent[], cancelSubject: string | null, fresh = replacing.filter((item) => item.source.origin !== "recovery")):
+// P4-NQ-AC02 (1)(3): 待っている critical を外すのは、同じ種類の報（VXSE53 は VXSE51 の待ちも）が下がった時、critical を作った時、desktop を作った時
+// （古い字の desktop だけ。音は残す）。取り直しは通知を作らないので、下がった時だけ（(4)）。VXSE51 は別の地震の値の事があるので VXSE53 の待ちを外さない（(5)）。
+function admit(current: readonly SeismicIntent[], candidate: SeismicCandidate, replacing: readonly SeismicIntent[], fresh = replacing.filter((item) => item.source.origin !== "recovery")):
   Readonly<{ intents: readonly SeismicIntent[]; admitted: readonly SeismicIntent[]; dropped: number }> {
   const superseded = new Set<SeismicIntent>();
-  for (const item of current) {
-    if (item.subject === cancelSubject || replacing.some((intent) => intent.subject !== cancelSubject
-      && lineOf(intent.subject) === lineOf(item.subject) && intent.channel === item.channel)) superseded.add(item);
-  }
+  const line = lineOf(candidate.subject), { family } = candidate.source, lowered = lowers(candidate);
+  const replaces = (item: SeismicIntent): boolean => {
+    const own = item.subject === candidate.subject;
+    if (candidate.cancelled) return own;
+    if (lineOf(item.subject) !== line || family === "VXSE51" && item.source.family === "VXSE53") return false;
+    if (item.payload.level !== "critical") return replacing.some((intent) => intent.channel === item.channel);
+    return (own || family === "VXSE53" && item.source.family === "VXSE51")
+      && (lowered || fresh.some((intent) => intent.channel === item.channel && (item.channel === "desktop" || intent.payload.level === "critical")));
+  };
+  for (const item of current) if (replaces(item)) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -843,10 +872,14 @@ function receiveEarthquake(state: SeismicUnitState, candidate: EarthquakeCandida
   const due = next.retainUntil <= now && !(wasPending && candidate.cancelled);
   // Q-NOTICE.generationTable: 公開事実の変わった採用・訂正・取消の前に active だったか印に通知の証拠のある family の取消（P3-NL-AC09）。
   // 期限で回収される報では作らない。
-  const notify = !due && (candidate.cancelled ? wasActive || heard(prior?.notice) : candidate.infoRank === 2 || fields.length !== 0);
+  // P4-NQ-AC05 (1)(2)(4): 震度を持つ VXSE53 のある地震の VXSE51 は、後に送信された報だけが通知を作る（事実の変化と訂正によらない）。
+  const detail = candidate.family === "VXSE51" && existing != null && onScreen(existing) ? intensityOf(existing, "VXSE53") : null;
+  const late = detail != null && sentMs(candidate.source) > sentMs(detail.source);
+  const notify = !due && (candidate.cancelled ? wasActive || heard(prior?.notice) : detail != null ? late : candidate.infoRank === 2 || fields.length !== 0);
+  const own = levelOf(candidate), row = existing != null && onScreen(existing) ? rowIntensity(existing) : null;
   const fresh = notify ? intentsFor(candidate, candidate.cancelled ? "cancelled" : wasActive ? "updated" : "activated", now, notice,
     candidate.cancelled && prior != null && existing != null ? { at: prior.source.reportDateTimeRaw, name: factsOf(existing).hypocenter?.name ?? null }
-      : null) : [];
+      : null, own === "critical" && !late && repeats(candidate.contribution.intensity, row) ? "normal" : own) : [];
   const history = nextHistory(state.daily[candidate.operation], candidate, existing, next, now, basis === "verified");
   const daily = history === state.daily[candidate.operation] ? state.daily : { ...state.daily, [candidate.operation]: history };
   const result = adopt(state, candidate, clock, basis, { earthquakes: replaceAt(state.earthquakes, index, next), longPeriods: state.longPeriods, daily,
@@ -916,7 +949,7 @@ function adopt(state: SeismicUnitState, candidate: SeismicCandidate, clock: Cloc
   earthquakes: readonly EarthquakeEvent[]; longPeriods: readonly LongPeriodSubject[]; daily: Daily; fresh: readonly SeismicIntent[];
   semantic: boolean; changes: readonly Change[]; target: Shown; outcome: SubjectOutcome; missing: boolean; version: string;
 }>): Result {
-  const notices = admit(state.intents, proposal.fresh, candidate.cancelled ? candidate.subject : null);
+  const notices = admit(state.intents, candidate, proposal.fresh);
   // P3-NL-AC02 (3): admit を通った版と種類を系列（event なら受けた family の寄与）の印に足す（全 channel が断られた版は入れない）。
   let { earthquakes, longPeriods, changes, target } = proposal;
   if (notices.admitted.length !== 0) {
@@ -1049,13 +1082,14 @@ function refuse(state: SeismicUnitState, candidate: SeismicCandidate, clock: Clo
       && generationBytes(earthquakes, longPeriods, state.daily, values, marks) <= GENERATION_LIMIT;
   let intents = state.intents, failureMarks = state.failureMarks;
   // D-FAILNOTICE=A: unit×operation の固定の subject。段階は上げるだけで、失敗の印の until まで同じか軽ければ鳴らさない（P3-NL-AC02 (6)）。
-  const level = fresh[0]?.payload.level, failSubject = `${operation}/capacityRejected`;
+  // P4-NQ-AC04 (3): 段は続報として軽くする前の、その報自身の段。
+  const level = fresh.length === 0 ? null : levelOf(candidate), failSubject = `${operation}/capacityRejected`;
   // P3-EF-AC04: until を過ぎた印も、確かめた時計でなければ有効として扱う（失敗警報を重ねない）。
   const failed = state.failureMarks.find((item) => item.operation === operation && (!verified || item.until > now));
   if ((level === "warning" || level === "critical") && (failed == null || LEVEL_ORDER.indexOf(level) > LEVEL_ORDER.indexOf(failed.level))) {
     const at = jstClock(candidate.source.reportDateTimeRaw);
     const notices = fresh.map((item): SeismicIntent => ({ ...item, id: failureNoticeId("U-Q", failSubject, candidate.source, item.channel, now),
-      subject: failSubject, payload: { ...item.payload, body: FAIL_BODY,
+      subject: failSubject, payload: { ...item.payload, level, body: FAIL_BODY,
         title: `${PREFIX[operation]}【処理できていません】${item.payload.title.slice(PREFIX[operation].length)}（${at} 発表）` } }));
     const next = [...intents.filter((item) => item.subject !== failSubject), ...notices];
     const marks = [...state.failureMarks.filter((item) => item.operation !== operation),
@@ -1111,6 +1145,12 @@ function expireLongPeriod(item: LongPeriodSubject): LongPeriodSubject {
     ...item.notice == null ? {} : { notice: item.notice }, ...asleep(item.guard) };
 }
 
+// P4-NQ-AC02 (1)(う): 期限の切れた地震・長周期の、待っている critical も外す（保留の印だけの間は intent に触れない、P3-SEV-AC01）。
+function withoutLapsed(intents: readonly SeismicIntent[], changes: readonly Change[]): readonly SeismicIntent[] {
+  const lines = new Set(changes.flatMap(([before, , removal]) => before != null && removal === "expired" ? [lineOf(keyOf(before))] : []));
+  const stale = (item: SeismicIntent) => item.payload.level === "critical" && lines.has(lineOf(item.subject));
+  return lines.size !== 0 && intents.some(stale) ? intents.filter((item) => !stale(item)) : intents;
+}
 // P3-SEV-AC01: unverified は表示の期限の来た見える記録に印を付けるだけ。事実・守り・当日の履歴に触れず、outcome も通知も作らない。
 function markPending(state: SeismicUnitState, clock: ClockReading): Readonly<{ state: SeismicUnitState; changes: readonly Change[] }> {
   const now = clock.wallTimeMs, changes: Change[] = [];
@@ -1172,8 +1212,8 @@ function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis,
   victims.forEach((item) => changes.push([item, null, "evicted"]));
   const earthquakes = victims.size === 0 ? aged : aged.filter((item) => !victims.has(item));
   const longPeriods = victims.size === 0 ? kept : kept.filter((item) => !victims.has(item));
-  const intents = minOf(state.intents, (item) => item.expiresAt) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
-  const expiredIntents = state.intents.length - intents.length;
+  const remaining = minOf(state.intents, (item) => item.expiresAt) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
+  const expiredIntents = state.intents.length - remaining.length, intents = withoutLapsed(remaining, changes);
   // P3-NL-AC02 (6): until を過ぎた失敗の印は期限の入力で外す。
   const failureMarks = minOf(state.failureMarks, (item) => item.until) > now ? state.failureMarks
     : state.failureMarks.filter((item) => item.until > now);

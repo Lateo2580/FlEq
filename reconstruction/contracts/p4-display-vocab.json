@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "10b80de808830b1791e5e5037b880c17db7143212bc2df1d62d48cb38f3c66dd",
+    "sha256": "636c2f1f3568370ec3b9ee4d77bf74d086cdbc0f1833c862bc96caef52f4e964",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -398,7 +398,7 @@
       },
       {
         "id": "P4-DV-AC02",
-        "requirement": "行き先と写し方（表 §1.3・§1.5・§2）: 全部の項目に id＝sha256(JSON.stringify([unit, operation, subject]))（volcano.shortfall の subject は unit が使う形 ${operation}/shortfall/${id}、volcano-unit.ts:1280。shortfall の id をそのまま使うと通常の記録の subject と同じ hash の入力になりうる）と rev（view の object の JSON の sha256、U-W・U-F は公開形の revision）を持たせ、wire の項目の並びは id の昇順。表示の期限の欄は表 §1.5 のとおり全部写す。表 1 の ✕ 26 欄は表 §2.1・§2.2（snapshot の一覧 23・専用部品 3・詳細だけ 0）、共通の 3 種は表 §2.4、U-W の表示差分の unavailable・freshness・currentActive・currentScope は載せない。辞書は鍵の昇順の一覧 1 つ: U-W は codes を基準に一覧 phenomena の rows [Kind/Code, Kind/Name か null, 区域の数]（names は codes の部分集合なので名前の無い Code は null）。構造の列は group ごとの一覧（group の単値は一覧の facts）。VocabList は { role, label, sys, cols, facts, rows, omitted }（sys は鍵が DisplayAreaSystem の区域 Code のときだけ）。MaterialValue は表 §1.3 の sv の表（kind ごとに value・bound・raw）。副の ReportRef は unconfirmed が印・marineUnconfirmed が真偽・marineSource が主の source と同じ規則の事実の行。unit が上限を持つ字は素の字、§3.2 で切る欄だけ DisplayCutText。今の view の欄を落とさない（載せない欄は表 §1.3 の列挙だけ）・足さない（id は足す。U-W の areas の行の kinds 列は、view に無い表示差分の areaKinds から足す、P4-UW-AREA-KIND-001 の P4-UAK-AC02）",
+        "requirement": "行き先と写し方（表 §1.3・§1.5・§2）: 全部の項目に id＝sha256(JSON.stringify([unit, operation, subject]))（volcano.shortfall〔P4-VOLCANO-RECORD-001 で外した〕の subject は unit が使う形 ${operation}/shortfall/${id}、volcano-unit.ts:1280。shortfall の id をそのまま使うと通常の記録の subject と同じ hash の入力になりうる）と rev（view の object の JSON の sha256、U-W・U-F は公開形の revision）を持たせ、wire の項目の並びは id の昇順。表示の期限の欄は表 §1.5 のとおり全部写す。表 1 の ✕ 26 欄は表 §2.1・§2.2（snapshot の一覧 23・専用部品 3・詳細だけ 0）、共通の 3 種は表 §2.4、U-W の表示差分の unavailable・freshness・currentActive・currentScope は載せない。辞書は鍵の昇順の一覧 1 つ: U-W は codes を基準に一覧 phenomena の rows [Kind/Code, Kind/Name か null, 区域の数]（names は codes の部分集合なので名前の無い Code は null）。構造の列は group ごとの一覧（group の単値は一覧の facts）。VocabList は { role, label, sys, cols, facts, rows, omitted }（sys は鍵が DisplayAreaSystem の区域 Code のときだけ）。MaterialValue は表 §1.3 の sv の表（kind ごとに value・bound・raw）。副の ReportRef は unconfirmed が印・marineUnconfirmed が真偽・marineSource が主の source と同じ規則の事実の行。unit が上限を持つ字は素の字、§3.2 で切る欄だけ DisplayCutText。今の view の欄を落とさない（載せない欄は表 §1.3 の列挙だけ）・足さない（id は足す。U-W の areas の行の kinds 列は、view に無い表示差分の areaKinds から足す、P4-UW-AREA-KIND-001 の P4-UAK-AC02）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-vocab-tables.md",
           "reconstruction/src/domains/weather-current/weather-current.ts",
@@ -434,7 +434,7 @@
       },
       {
         "id": "P4-DV-AC06",
-        "requirement": "受信経路の計算量（AGENTS.md、表 §6）: 受信 1 回で、9 分野の項目を作り直して直列化するのはその step の表示差分の subject だけ（K 件）。並びは変わった K 件を id で並べて前の並び（N 件）と 1 度だけ併合し（O(N ＋ K log K)、1 件ごとの splice の O(KN) にしない）、分野の byte は変わった項目の byte の差を足し引きする。全件×全件の走査と、分野・view・snapshot の全体の直列化（JSON.stringify での byte 計量・変更検出を含む）をしない。表示差分に来ない view の固定の部分（U-V の shortfalls、U-W の freshnessSuspectCount）だけは、view の object が前の step と違うときに読み直す。削除の候補は前の view の shortfalls から求める（P4-DISPLAY-VOCAB-002）。12 分野の items は projectDomain を差分だけで回す（変わった subject の数 K に比例する分のほか、変わった分野ごとに索引の Map の写しと時刻の走査が索引の大きさ N に比例する。旧の射影と同じ O(N) で、全件×全件ではない）。変わらない分野は前の wire の object を使い、公開の比べは参照で比べる。全部の view を読むのは最初の射影の 1 回だけ（P2-A8-COST）。移行中（本契約の配送から T0 まで）は 12 分野の projectDomain が旧の射影と新しい経路で 1 step に 2 回走る（P4-DV-D-DOUBLE-PROJECTION、どちらも差分だけで回す）。計数（作り直した項目の数・直列化した項目の数・併合で動かした要素の数）を試験から読める形にする",
+        "requirement": "受信経路の計算量（AGENTS.md、表 §6）: 受信 1 回で、9 分野の項目を作り直して直列化するのはその step の表示差分の subject だけ（K 件）。並びは変わった K 件を id で並べて前の並び（N 件）と 1 度だけ併合し（O(N ＋ K log K)、1 件ごとの splice の O(KN) にしない）、分野の byte は変わった項目の byte の差を足し引きする。全件×全件の走査と、分野・view・snapshot の全体の直列化（JSON.stringify での byte 計量・変更検出を含む）をしない。表示差分に来ない view の固定の部分（U-V の shortfalls〔P4-VOLCANO-RECORD-001 で外した〕、U-W の freshnessSuspectCount）だけは、view の object が前の step と違うときに読み直す。削除の候補は前の view の shortfalls から求める（P4-DISPLAY-VOCAB-002。P4-VOLCANO-RECORD-001 で不要になった）。12 分野の items は projectDomain を差分だけで回す（変わった subject の数 K に比例する分のほか、変わった分野ごとに索引の Map の写しと時刻の走査が索引の大きさ N に比例する。旧の射影と同じ O(N) で、全件×全件ではない）。変わらない分野は前の wire の object を使い、公開の比べは参照で比べる。全部の view を読むのは最初の射影の 1 回だけ（P2-A8-COST）。移行中（本契約の配送から T0 まで）は 12 分野の projectDomain が旧の射影と新しい経路で 1 step に 2 回走る（P4-DV-D-DOUBLE-PROJECTION、どちらも差分だけで回す）。計数（作り直した項目の数・直列化した項目の数・併合で動かした要素の数）を試験から読める形にする",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-vocab-tables.md",
           "reconstruction/src/view-projector/view-projector.ts",
@@ -504,7 +504,7 @@
           "P4-DV-AC08",
           "P4-DV-AC09"
         ],
-        "behavior": "受入条件。fixtureIds の 9 分野の電文を受けた後の新しい経路の snapshot で、schemaVersion が p4-display-wire-v2、current の鍵が表 §1.1 の 12 の並び、semanticRevision が同じ順、どの包みにも view が無い。9 分野の各項目について、id が sha256([unit, operation, subject])（volcano.shortfall は subject を ${operation}/shortfall/${id} にし、shortfall の id を通常の記録の subject と同じ字にした手製の形でも id が重ならない）、rev が view の object の JSON の sha256（U-W・U-F は公開形の revision）、wire の項目が id の昇順、view の要素の欄（表 §1.3 の載せない欄を除く）が facts・lists・texts・special・見出しのどこかに全部現れ（view の要素から欄の名を数えて照らす）、表 §1.5 の期限の欄が全部ある。U-W の phenomena の rows が codes の鍵と同じ数で names に無い Code の名前が null、U-V の噴煙の sv が表 §1.3 の kind ごとの形。facts の label と一覧の role が k ごとの閉じた union 型の外に出ないことを型の試験（@ts-expect-error）で示す。読めない印のある項目は unread が真で一覧 unreadable の rows が parts と同じ数"
+        "behavior": "受入条件。fixtureIds の 9 分野の電文を受けた後の新しい経路の snapshot で、schemaVersion が p4-display-wire-v2、current の鍵が表 §1.1 の 12 の並び、semanticRevision が同じ順、どの包みにも view が無い。9 分野の各項目について、id が sha256([unit, operation, subject])（volcano.shortfall〔P4-VOLCANO-RECORD-001 で外した〕は subject を ${operation}/shortfall/${id} にし、shortfall の id を通常の記録の subject と同じ字にした手製の形でも id が重ならない）、rev が view の object の JSON の sha256（U-W・U-F は公開形の revision）、wire の項目が id の昇順、view の要素の欄（表 §1.3 の載せない欄を除く）が facts・lists・texts・special・見出しのどこかに全部現れ（view の要素から欄の名を数えて照らす）、表 §1.5 の期限の欄が全部ある。U-W の phenomena の rows が codes の鍵と同じ数で names に無い Code の名前が null、U-V の噴煙の sv が表 §1.3 の kind ごとの形。facts の label と一覧の role が k ごとの閉じた union 型の外に出ないことを型の試験（@ts-expect-error）で示す。読めない印のある項目は unread が真で一覧 unreadable の rows が parts と同じ数"
       },
       {
         "testId": "P4-DV-T02",

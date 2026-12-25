@@ -20,7 +20,7 @@ const isMarine = (family: string): boolean => family.startsWith("VFSV");
 // I-U-V.bounds（UTF-16 の長さ）。
 const BOUNDS = { volcanoName: 32, kindName: 32, condition: 8, headline: 256, areaKind: 32, phenomenon: 16, crater: 32,
   direction: 16, value: 32, ashName: 32, areaName: 32, title: 128, text: 4_096, nextAdvisory: 512, activity: 4_096,
-  prevention: 1_024 } as const;
+  prevention: 1_024, plumeCondition: 16, dubious: 8 } as const;
 // I-U-V.bounds の件数と ASCII の上限、Q-ENUM.identity の ReportRef の長さ。
 const LIMITS = { reportDateTime: 40, controlDateTime: 40, infoType: 8, volcanoCode: 16, areaCode: 16, code: 8, coordinate: 40,
   eventDateTime: 40, municipalityGroups: 8, municipalityCodes: 128, marineGroups: 4, marineCodes: 32, eruptionAreas: 128,
@@ -90,7 +90,8 @@ type AlertFacts = Readonly<{ volcanoName: string; kind: VolcanoKind; lastKind: R
   coordinate: string | null; marineCodes: readonly string[]; activity: string | null; prevention: string | null }>;
 type EruptionFacts = Readonly<{ volcanoName: string; phenomenon: Readonly<{ code: string; name: string }>;
   eventDateTimeRaw: string | null; craterName: string | null; plumeAboveCrater: MaterialValue; plumeAboveSeaLevel: MaterialValue;
-  plumeDirection: string | null; headline: string | null; municipalities: readonly string[] }>;
+  plumeDirection: string | null; headline: string | null; municipalities: readonly string[];
+  plumeAboveCraterCondition?: string; plumeAboveSeaLevelCondition?: string; eventDateTimeDubious?: string }>;
 type AshfallFacts = Readonly<{ volcanoName: string; headline: string | null; forecastStartsAt: number; forecastEndsAt: number;
   groups: readonly VolcanoAshfallGroup[]; omittedGroupCount: number }>;
 type BulletinFacts = Readonly<{ title: string; headline: string | null; volcanoCodes: readonly string[]; extraordinary: boolean;
@@ -368,6 +369,13 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
         const node = first(plume, name);
         return node == null || values == null ? { kind: "missing" } : boundValue(values.get(node) ?? { kind: "unknown", raw: "" }, bound);
       };
+      // P4-VREC-AC06: 電文の状態の字。範囲・不明と読めた高さは値の種類がもう言っているので持たない。切った字で truncated を立てると、欄の無い
+      // 古い保存との比べで同じ報が食い違いになるので、字の末尾で見せる（防災事項と同じ、AC06 (7)）。
+      const conditionOf = (name: string, value: MaterialValue) => value.kind === "range" || value.kind === "unknown" ? null
+        : ellipsis(blank(attribute(first(plume, name), "condition")), BOUNDS.plumeCondition);
+      const plumeAboveCrater = valueOf("PlumeHeightAboveCrater"), plumeAboveSeaLevel = valueOf("PlumeHeightAboveSeaLevel");
+      const crater = conditionOf("PlumeHeightAboveCrater", plumeAboveCrater), seaLevel = conditionOf("PlumeHeightAboveSeaLevel", plumeAboveSeaLevel);
+      const dubious = ellipsis(blank(attribute(first(first(item, "EventTime"), "EventDateTime"), "dubious")), BOUNDS.dubious);
       const municipalities = typed(body, "VolcanoInfo", "対象市町村等").flatMap((info) => children(info, "Item"))
         .flatMap((entry) => children(entry, "Areas")).flatMap((areas) => children(areas, "Area"))
         .flatMap((entry) => {
@@ -380,8 +388,9 @@ function parseVolcano(material: DecodedMaterial): ParseResult {
       const direction = blank(text(plume, "PlumeDirection"));
       const facts: EruptionFacts = { volcanoName: bound(softLeaf(area, "Name", warn, "name", "volcano") ?? "", BOUNDS.volcanoName)!,
         phenomenon: { code: kind.code, name: bound(kind.name, BOUNDS.phenomenon)! }, eventDateTimeRaw: eventTime,
-        craterName: bound(blank(text(area, "CraterName")), BOUNDS.crater), plumeAboveCrater: valueOf("PlumeHeightAboveCrater"),
-        plumeAboveSeaLevel: valueOf("PlumeHeightAboveSeaLevel"), plumeDirection: bound(direction, BOUNDS.direction),
+        craterName: bound(blank(text(area, "CraterName")), BOUNDS.crater), plumeAboveCrater, plumeAboveSeaLevel,
+        ...crater == null ? {} : { plumeAboveCraterCondition: crater }, ...seaLevel == null ? {} : { plumeAboveSeaLevelCondition: seaLevel },
+        ...dubious == null ? {} : { eventDateTimeDubious: dubious }, plumeDirection: bound(direction, BOUNDS.direction),
         headline: headline(), municipalities: municipalities.slice(0, LIMITS.eruptionAreas) };
       return accepted({ ...base(volcanoCode), truncated, slice: "eruption", facts });
     }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "9dddba174d026e4e184d3120a88b4d71458e585bb195f6ad0411789549c8301f",
+    "sha256": "8bc45e280f352628640da91cdec3e17ad56665bf6f465059055de027531be570",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -438,8 +438,8 @@
           "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/contracts/p3-tsunami-unit.json:207 «f57c130108d70252»",
           "reconstruction/contracts/p3-seismic-unit.json",
-          "reconstruction/contracts/p3-seismic-unit.json:181 «a5f7bf09ac193a27»",
-          "reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b»"
+          "reconstruction/contracts/p3-seismic-unit.json:181 «47a07e52ef699275»",
+          "reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b»"
         ]
       },
       {
@@ -517,7 +517,7 @@
           "reconstruction/contracts/p3-tsunami-unit.json",
           "reconstruction/contracts/p3-tsunami-unit.json:207 «f57c130108d70252»",
           "reconstruction/contracts/p3-seismic-unit.json",
-          "reconstruction/contracts/p3-seismic-unit.json:219 «76d82ded54e3861b»",
+          "reconstruction/contracts/p3-seismic-unit.json:219 «ba6f1f15e5f1ad4b»",
           "reconstruction/src/runtime/owner-runtime.ts",
           "reconstruction/src/runtime/composition-root.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",

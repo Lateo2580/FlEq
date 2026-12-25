@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e0d3f0f1201414533b87ab91ededa7bf8bbf5459",
-    "sha256": "41d80b98efbd99a3f3eb210dffb234db7d25d0f8c310d69f674bd037d1730560",
+    "sha256": "43f60320d5e450ddbe190e618a64be15fa9c99a5907f362ac906959adf754160",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -276,7 +276,7 @@
         "evidenceRefs": [
           "reconstruction/src/units/volcano/volcano-unit.ts",
           "reconstruction/contracts/p3-volcano-unit.json",
-          "reconstruction/contracts/p3-volcano-unit.json:246 «782a63e4c50a5c02»",
+          "reconstruction/contracts/p3-volcano-unit.json:246 «476b3d3b23ad7b48»",
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/units/nankai/nankai-unit.ts",
           "reconstruction/contracts/p3-order-plan.md"
@@ -302,7 +302,7 @@
           "reconstruction/contracts/p3-seismic-unit.json:308 «349934f6ae9588ef»",
           "reconstruction/contracts/p3-nankai-unit.json",
           "reconstruction/contracts/p3-volcano-unit.json",
-          "reconstruction/contracts/p3-volcano-unit.json:246 «782a63e4c50a5c02»",
+          "reconstruction/contracts/p3-volcano-unit.json:246 «476b3d3b23ad7b48»",
           "reconstruction/contracts/p3-authority-evidence.json"
         ]
       },
@@ -449,7 +449,7 @@
       "F05・F06・F16の監査の再現が正式試験で反転したこと、F12（U-L）の今の意味が試験で固定されたことを報告する。",
       "規模の見積もり（起草時の試作から）: 製品のTSは3 file・約100〜130行の変更（Q約25、N約30、V約65）、試験は4 file・約80〜100行（T01〜T05、既存試験の期待値の変更1件・入力の変更1件）。計画の見積もり140〜280行・1.5〜2.5人日に対し、合計170〜220行・1〜1.5人日。実績と差があれば理由を書く。",
       "本契約ファイルの実装時の編集権はevidenceRefのanchorと自己digestの同期だけに限り、受入条件・裁定値を実装後に変えない。",
-      "残存リスク（作者承認済み（2026-10-10））: (1) D-VANISHED=Aでは、最終の状態に記録の無いsubjectのcurrentEstablishedがnullなので、同じsubjectの古い報の容量拒否の記録（admission、U-Qなど）は、遅れて届いた失効済みの報では解除されず、そのrunの間、新しい有効な報が来るまで未充足の表示が残る（今は偶然に解除していた。安全側の残り方）。(2) AC01で足さない報はwatermarkを残さないので、同じ報の再送は毎回changed/revisionOnly（state・通知は変わらない）になり、duplicateにならない。U-Vの満杯のsliceへのactiveの期限だけを過ぎた報も同じ。(3) 前のactiveのpendingを撤回しない遅着: U-Lは、記録のある官署へactiveの続報を受けてから180秒の内に48時間を過ぎた新しい解除が届くと、記録は消えpendingが残る（時刻の境界の条件なし。D-L-OUTCOME=CならK4の配送まで、Aなら続く）。U-Q・U-Nの取消でない遅着は、前の報をactiveのまま受けた直後に期限の境界をまたぐ180秒の窓だけ。(4) D-L-OUTCOME=A・Cでは（CはK4の配送まで）、U-Lは同じreduceで回収した記録をaccepted（ended・cancelled）とcurrentEstablishedで返し続ける（U-Lはadmissionを作らないので解除の材料にはならない）。(5) trainingの自己退去（U-V・U-L・U-R）の結果（acceptedに残らない記録・currentEstablished）はK4で揃うまで今のまま。(6) U-T・U-E・U-W・U-F・U-B（未配送）は同型の検査をしていない（U-Rは36時間を過ぎた報をstaleで返し、到着の時点で期限を過ぎた採用が無い）。(7) 回収のある受信では保存の世代が2つ進むことがある（F12の1→3。+1に揃えない、計画）。(8) 起草時の試作のゲートはNode v26.8.1で走らせた。対応のNode 20/22/24での実行はこの環境では未実施（blocked）。(9) 遅着・到着の時点で期限を過ぎた報の実配信の頻度は未集計。(10) U-VでAC01により足さなかった報でも、復旧不足の照合（liveShortfalls、volcano-unit.ts:569など）は今どおり走り、新しい報なら不足を消して保存世代を進めうる。(1)のadmissionの「解除しない」とは向きが逆（不足の表示は失効済みの報で消える）。"
+      "残存リスク（作者承認済み（2026-10-10））: (1) D-VANISHED=Aでは、最終の状態に記録の無いsubjectのcurrentEstablishedがnullなので、同じsubjectの古い報の容量拒否の記録（admission、U-Qなど）は、遅れて届いた失効済みの報では解除されず、そのrunの間、新しい有効な報が来るまで未充足の表示が残る（今は偶然に解除していた。安全側の残り方）。(2) AC01で足さない報はwatermarkを残さないので、同じ報の再送は毎回changed/revisionOnly（state・通知は変わらない）になり、duplicateにならない。U-Vの満杯のsliceへのactiveの期限だけを過ぎた報も同じ。(3) 前のactiveのpendingを撤回しない遅着: U-Lは、記録のある官署へactiveの続報を受けてから180秒の内に48時間を過ぎた新しい解除が届くと、記録は消えpendingが残る（時刻の境界の条件なし。D-L-OUTCOME=CならK4の配送まで、Aなら続く）。U-Q・U-Nの取消でない遅着は、前の報をactiveのまま受けた直後に期限の境界をまたぐ180秒の窓だけ。(4) D-L-OUTCOME=A・Cでは（CはK4の配送まで）、U-Lは同じreduceで回収した記録をaccepted（ended・cancelled）とcurrentEstablishedで返し続ける（U-Lはadmissionを作らないので解除の材料にはならない）。(5) trainingの自己退去（U-V・U-L・U-R）の結果（acceptedに残らない記録・currentEstablished）はK4で揃うまで今のまま。(6) U-T・U-E・U-W・U-F・U-B（未配送）は同型の検査をしていない（U-Rは36時間を過ぎた報をstaleで返し、到着の時点で期限を過ぎた採用が無い）。(7) 回収のある受信では保存の世代が2つ進むことがある（F12の1→3。+1に揃えない、計画）。(8) 起草時の試作のゲートはNode v26.8.1で走らせた。対応のNode 20/22/24での実行はこの環境では未実施（blocked）。(9) 遅着・到着の時点で期限を過ぎた報の実配信の頻度は未集計。(10) U-VでAC01により足さなかった報でも、復旧不足の照合（liveShortfalls、volcano-unit.ts:569など）は今どおり走り（P4-VOLCANO-RECORD-001 で外した）、新しい報なら不足を消して保存世代を進めうる。(1)のadmissionの「解除しない」とは向きが逆（不足の表示は失効済みの報で消える）。"
     ],
     "unresolvedQuestions": [
       {

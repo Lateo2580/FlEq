@@ -83,6 +83,9 @@ export type VolcanoAlert = Readonly<{
   landEventId: string | null;
   marineEventId: string | null;
   landKind: VolcanoKind | null; marineKind: VolcanoKind | null;
+  // P4-VREC-AC04 (2)(6): 陸の警報の本文の下限（Control/DateTime）。source が VFVO51 なら、この記録で受けた VFVO50 と、今の陸の区分と違う VFVO51 のうち
+  // いちばん新しい時刻。source が VFVO50 の取消なら、当たる記録より先に届いた取消の覚え。表示と outcome の事実には出さない
+  bodyDateTime?: string;
   retainUntil: number; unconfirmed?: ReportRef; marineUnconfirmed?: ReportRef; // P3-VM-AC04: 陸上・海上の系列ごとの未確認の印
   notice?: NoticeMark; marineNotice?: NoticeMark; // P3-NL-AC02: 陸上・海上の系列ごとの通知の印（その側の版がある側だけ）。表示には出さない
 }> & (
@@ -102,6 +105,10 @@ type VolcanoEruptionFacts = Readonly<{
   craterName: string | null;
   plumeAboveCrater: MaterialValue;
   plumeAboveSeaLevel: MaterialValue;
+  // P4-VREC-AC06: 電文の状態の字（「雲に入る」など）と、噴火の時刻の「頃」。字のある記録だけが欄を持つ
+  plumeAboveCraterCondition?: string;
+  plumeAboveSeaLevelCondition?: string;
+  eventDateTimeDubious?: string;
   plumeDirection: string | null;
   headline: string | null;
   municipalities: readonly string[];
@@ -190,18 +197,6 @@ export type VolcanoBulletin = VolcanoBulletinBase & (
 // view・snapshot には見出しだけを載せる（本文を外す、P3-C9-SNAPSHOT）。
 export type VolcanoBulletinView = MarkViewed<VolcanoBulletinBase & VolcanoBulletinHeading>;
 
-// 復旧不足（D、spec:484「取消・復旧不足」、P3-C9-SHORTFALL）。作るのは移行（C15）だけで、live の受理では作らない。
-export type VolcanoShortfall = Readonly<{
-  id: string;
-  operation: Operation;
-  slice: "alert" | "eruption" | "ashfall";
-  // volcano は火山 1 つ、domain は slice 全体の不足。volcanoCode は volcano のときだけ非 null。
-  scope: "volcano" | "domain";
-  volcanoCode: string | null;
-  lastKnown: Readonly<{ reportDateTimeRaw: string; serialRaw: string }> | null;
-  reason: "provenanceMissing" | "sliceCorrupt" | "gateCorrupt" | "operationUnknown" | "terminalQuarantine";
-}>;
-
 // 火山の音（sound-design-system.md の分野別根音表、G4）。
 type VolcanoPayloadBase = Readonly<{
   domain: "volcano";
@@ -218,7 +213,6 @@ export type VolcanoUnitState = Readonly<{
   alerts: readonly VolcanoAlert[];
   eruptions: readonly VolcanoEruption[];
   ashfalls: readonly VolcanoAshfall[];
-  shortfalls: readonly VolcanoShortfall[];
   // N: 保存しない。復元の後は空から始まる（spec:484、:504）。
   scheduledAshfalls: readonly VolcanoScheduledAshfall[];
   batch: VolcanoAshfallBatch | null;
@@ -233,18 +227,17 @@ export type PersistedVolcanoUnit = Readonly<{
   alerts: readonly VolcanoAlert[];
   eruptions: readonly VolcanoEruption[];
   ashfalls: readonly VolcanoAshfall[];
-  shortfalls: readonly VolcanoShortfall[];
+  shortfalls: readonly []; // P4-VREC-AC02 (3): 空の一覧だけを書く。無いと、直す前の製品がこの保存を読めず、もう片方の古い保存を選ぶ
   intents: readonly VolcanoIntent[];
 }>;
 
-// active の三 slice、解説の見出し、復旧不足を載せる。unavailable・復旧不足を「警報なし」に読み替えない。
+// active の三 slice と解説の見出しを載せる。unavailable を「警報なし」に読み替えない。
 export type VolcanoUnitView = SharedUnitView & Readonly<{
   unit: "U-V";
   alerts: readonly MarkViewed<Extract<VolcanoAlert, Readonly<{ effective: "active" }>>>[];
   eruptions: readonly MarkViewed<Extract<VolcanoEruption, Readonly<{ effective: "active" }>>>[];
   ashfalls: readonly MarkViewed<Extract<VolcanoAshfall, Readonly<{ effective: "active" }>>>[];
   bulletins: readonly VolcanoBulletinView[];
-  shortfalls: readonly VolcanoShortfall[];
 }>;
 
 export type VolcanoInput =
@@ -253,8 +246,6 @@ export type VolcanoInput =
   | Readonly<{ kind: "restore"; persisted: PersistedVolcanoUnit; clock: ClockReading; basis?: WallBasis }>
   // A1-correlated updates; batch ids are distinct, with the same per-item semantics as a single update.
   | Readonly<{ kind: "intentUpdate"; intentUpdate: NotificationIntentUpdate | readonly NotificationIntentUpdate[]; clock: ClockReading }>
-  // 復旧不足の明示解決（P3-C9-SHORTFALL）。CLI の volcanorepair からの結線は C18。
-  | Readonly<{ kind: "shortfallResolution"; id: string; action: "acceptCurrent" | "clearCurrent" | "acknowledgeDomainLoss"; clock: ClockReading }>
   | Readonly<{ kind: "shutdown"; clock: ClockReading; basis?: WallBasis }>;
 
 export type VolcanoUnitStep = Readonly<{

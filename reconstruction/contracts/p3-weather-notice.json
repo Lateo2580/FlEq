@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "b3412b50acb9bb224c2e0e92577964cb08083b518838d28055bab8baf1b683a8",
+    "sha256": "363d21920dda2a4cba3d29e700551451a959c3bfbd8deabd3557dc7e5db28c36",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -665,7 +665,7 @@
       },
       {
         "id": "P3-WN-AC08",
-        "requirement": "U-L に H11（P3-WN-D-H11-SCOPE=B、P3-C10-NOTICE-LEVELS を置き換える）。landslide-unit.ts で: (1) 段: レベル 5（39）は critical で normal は desktop＋sound、レベル 4（49）は warning で desktop だけ。レベル 3・2 は作らない。表に無い code（level null）は Code の十の位が 3 なら 5、4 なら 4 と読み、ほかは今の fail-bright（P3-C10-NOTICE-LEVELS の「表に無い code は warning」、比べの順位 3）のまま、上がれば warning の desktop＋sound で作る（気象庁の code の追加で土砂の警報級を黙らせない。契約適合 r0 の P3(e)） (2) 上がった区域（採用前の記録より新しい区域か順位の上がった区域）がレベル 4・5 のときだけ作る。上がった区域の無い報・事実の同じ訂正・解除（release）・記録の無い官署への解除（inactiveAdoption）は作らない (3) 取消は、取消の直前の記録が active でレベル 4・5 の区域を持っていたか、系列の印の evidence が possible か unknown のとき（P3-WN-D-CANCEL=A と同じ）。channel は取消の前の記録の段で読む（U-L は取消で前の事実を戻さないので取消の後の記録が無い、P3-C10-CANCEL-SCOPE=A）: レベル 5 の区域があれば desktop＋sound（cancel）、レベル 4 だけか印だけなら desktop だけ（P3-WN-D-CANCEL-HEARD=A） (4) training・test は desktop だけ（P3-C10-TRAINING=A のまま） (5) 文面・置換・容量・印は今のまま (6) 取り直しの H27（recoveryNotices と raisedRank）は、レベル 4・5（表に無い code の (1) の読みを含む）に上がった区域だけを数え、レベル 4 も 5 も info の desktop＋sound を 1 組（P3-WN-D-H27-L4=A）。ほかにも上がった官署があれば、本文の最後に「 / ほか n 府県」（P4-ARN-AC04）。保存の形は変えない（p3-landslide-unit-v8 のまま）。比べの基準は P3-UNIT-L-002 で取り直しを始めた時の state から採用の直前の live（at.live）に改めた",
+        "requirement": "U-L に H11（P3-WN-D-H11-SCOPE=B、P3-C10-NOTICE-LEVELS を置き換える）。landslide-unit.ts で: (1) 段: レベル 5（39）は critical で normal は desktop＋sound、レベル 4（49）は warning で desktop だけ。レベル 3・2 は作らない。表に無い code（level null）は Code の十の位が 3 なら 5、4 なら 4 と読み、ほかは今の fail-bright（P3-C10-NOTICE-LEVELS の「表に無い code は warning」、比べの順位 3）のまま、上がれば warning の desktop＋sound で作る（気象庁の code の追加で土砂の警報級を黙らせない。契約適合 r0 の P3(e)） (2) 上がった区域（採用前の記録より新しい区域か順位の上がった区域）がレベル 4・5 のときだけ作る。上がった区域の無い報・事実の同じ訂正・解除（release）・記録の無い官署への解除（inactiveAdoption）は作らない (3) 取消は、取消の直前の記録が active でレベル 4・5 の区域を持っていたか、系列の印の evidence が possible か unknown のとき（P3-WN-D-CANCEL=A と同じ）。channel は取消の前の記録の段で読む（U-L は取消で前の事実を戻さないので取消の後の記録が無い、P3-C10-CANCEL-SCOPE=A）: レベル 5 の区域があれば desktop＋sound（cancel）、レベル 4 だけか印だけなら desktop だけ（P3-WN-D-CANCEL-HEARD=A） (4) training・test は desktop だけ（P3-C10-TRAINING=A のまま） (5) 文面・容量・印は今のまま。置換は、待っている critical だけ P4-NQ-AC02 (6) 取り直しの H27（recoveryNotices と raisedRank）は、レベル 4・5（表に無い code の (1) の読みを含む）に上がった区域だけを数え、レベル 4 も 5 も info の desktop＋sound を 1 組（P3-WN-D-H27-L4=A）。ほかにも上がった官署があれば、本文の最後に「 / ほか n 府県」（P4-ARN-AC04）。保存の形は変えない（p3-landslide-unit-v8 のまま）。比べの基準は P3-UNIT-L-002 で取り直しを始めた時の state から採用の直前の live（at.live）に改めた",
         "evidenceRefs": [
           "reconstruction/src/units/landslide/landslide-unit.ts",
           "reconstruction/contracts/p3-landslide-unit.json:216 «d0840e9122c8992d»"

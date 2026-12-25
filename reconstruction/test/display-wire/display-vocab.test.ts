@@ -81,7 +81,7 @@ const itemsOf = (snapshot: DisplayWireSnapshot, unit: VocabUnit): readonly Vocab
   const domain = domainOf(snapshot, unit);
   return domain.delivery === "full" ? domain.wire.items : [];
 };
-// view の要素（k、subject、object）。U-V の不足の subject は unit の形（volcano-unit.ts の resolveShortfall）。
+// view の要素（k、subject、object）。
 type Element = Readonly<{ k: VocabKind; unit: VocabUnit; operation: string; subject: string; value: Readonly<Record<string, unknown>>; id?: string; revision?: string }>;
 function elementsOf(view: RuntimeUnitView): readonly Element[] {
   const of = (k: VocabKind, unit: VocabUnit, value: Readonly<{ operation: string; subject: string }>): Element => ({ k, unit, operation: value.operation, subject: value.subject, value });
@@ -90,8 +90,7 @@ function elementsOf(view: RuntimeUnitView): readonly Element[] {
     case "U-F": return view.series.map((item) => ({ ...of("weatherTimeseries.subject", "U-F", item), id: item.id, revision: item.revision }));
     case "U-N": return [...view.currents.map((item) => of("nankai.current", "U-N", item)), ...view.information.map((item) => of("nankai.information", "U-N", item))];
     case "U-V": return [...view.alerts.map((item) => of("volcano.alert", "U-V", item)), ...view.eruptions.map((item) => of("volcano.eruption", "U-V", item)),
-      ...view.ashfalls.map((item) => of("volcano.ashfall", "U-V", item)), ...view.bulletins.map((item) => of("volcano.bulletin", "U-V", item)),
-      ...view.shortfalls.map((item) => ({ k: "volcano.shortfall" as const, unit: "U-V" as const, operation: item.operation, subject: `${item.operation}/shortfall/${item.id}`, value: item }))];
+      ...view.ashfalls.map((item) => of("volcano.ashfall", "U-V", item)), ...view.bulletins.map((item) => of("volcano.bulletin", "U-V", item))];
     case "U-L": return view.currents.map((item) => of("landslide.office", "U-L", item));
     case "U-R": return view.currents.map((item) => of("flood.event", "U-R", item));
     case "U-B": return view.currents.map((item) => of("briefing.current", "U-B", item));
@@ -131,7 +130,7 @@ function uncovered(element: Element, item: VocabItem): readonly string[] {
 const EXPIRY: Readonly<Record<VocabKind, readonly string[]>> = {
   "weatherCurrent.area": [], "weatherTimeseries.subject": ["validUntil"], "nankai.current": ["validUntil", "warningUntil", "retainUntil"],
   "nankai.information": ["validUntil", "retainUntil"], "volcano.alert": ["retainUntil"], "volcano.eruption": ["validUntil", "retainUntil"],
-  "volcano.ashfall": ["forecastStartsAt", "forecastEndsAt", "retainUntil"], "volcano.bulletin": ["retainUntil"], "volcano.shortfall": [], "landslide.office": ["retainUntil"],
+  "volcano.ashfall": ["forecastStartsAt", "forecastEndsAt", "retainUntil"], "volcano.bulletin": ["retainUntil"], "landslide.office": ["retainUntil"],
   "flood.event": ["retainUntil"], "briefing.current": ["retainUntil"], "localBulletins.tornado": ["activeUntil", "retainUntil"],
   "localBulletins.heat": ["activeUntil", "retainUntil"], "localBulletins.transient": ["visibleUntil", "retainUntil"], "typhoon.analysis": ["activeUntil", "retainUntil"],
   "typhoon.probability": ["activeUntil", "retainUntil"],
@@ -217,21 +216,7 @@ describe("P4-DV-T01 acceptance: the vocabulary of the nine domains", () => {
     expect(special.snapshot.current.landslide.items[0]).toMatchObject({ activeCount: 1, highestSeverity: "specialWarning", areaCounts: { municipality: 10 } });
   });
 
-  it("keeps a shortfall's id apart from a record whose subject is the shortfall id, and fixes labels and roles per kind", async () => {
-    const { views } = await onePublication("test__fixtures__45_01_01_200522_VFVO50");
-    const volcano = views.find((view) => view.unit === "U-V");
-    if (volcano?.unit !== "U-V") throw new Error("no volcano");
-    const alert = volcano.alerts[0];
-    // 不足の id を通常の記録の subject と同じ字にした手製の形。
-    const view = { ...volcano, shortfalls: [{ id: alert.subject, operation: alert.operation, slice: "alert" as const, scope: "volcano" as const, volcanoCode: alert.volcanoCode,
-      lastKnown: null, reason: "provenanceMissing" as const }] };
-    const changes: RuntimeDisplayChange[] = [{ unit: "U-V", operation: alert.operation, subject: alert.subject, before: null,
-      after: { unit: "U-V", operation: alert.operation, subject: alert.subject, office: null, current: alert, subjects: volcano.subjects } }];
-    const snapshot = projected(await publish(withView(await baseViews(), view), changes)).snapshot;
-    const items = itemsOf(snapshot, "U-V");
-    expect(items.map((item) => item.k).sort()).toEqual(["volcano.alert", "volcano.shortfall"]);
-    expect(new Set(items.map((item) => item.id)).size).toBe(2);
-    expect(items.find((item) => item.k === "volcano.shortfall")?.id).toBe(sha(["U-V", alert.operation, `${alert.operation}/shortfall/${alert.subject}`]));
+  it("fixes labels and roles per kind", () => {
     // 型に無い label・role は作れない（spec:1268）。
     // @ts-expect-error U-N の現況は区域の一覧の label を持たない
     const label: VocabItemOf<"nankai.current">["facts"][number] = ["areas", 1];
@@ -628,37 +613,24 @@ function countReads<K, V>(map: Map<K, V>): { read: number } {
     forEach((value, key, all) => { counter.read++; callback.call(self, value, key, all); }) });
   return counter;
 }
-describe("P4-DV2-T01 contractBoundary: re-reading the fixed part of U-V reads only the shortfalls", () => {
-  it("reads no entry when only the view object changes or a shortfall goes, with 512 or 256 alerts", async () => {
+describe("P4-DV2-T01 contractBoundary: a changed U-V view object re-reads no entry", () => {
+  it("reads no entry when only the view object changes, with 512 alerts", async () => {
     const { views: received } = await onePublication("test__fixtures__45_01_01_200522_VFVO50");
     const volcano = received.find((view) => view.unit === "U-V");
     if (volcano?.unit !== "U-V") throw new Error("no volcano");
     const alert = volcano.alerts[0];
-    const shortfall = (id: string) => ({ id, operation: alert.operation, slice: "alert" as const, scope: "volcano" as const, volcanoCode: alert.volcanoCode, lastKnown: null,
-      reason: "provenanceMissing" as const });
-    const filled = async (count: number) => {
-      const alerts = Array.from({ length: count }, (_, index) => ({ ...alert, subject: `${alert.subject}/${index}` }));
-      const view = { ...volcano, subjects: [], alerts, shortfalls: [shortfall("s0"), shortfall("s1")] };
-      const changes = alerts.map((item): RuntimeDisplayChange => ({ unit: "U-V", operation: item.operation, subject: item.subject, before: null,
-        after: { unit: "U-V", operation: item.operation, subject: item.subject, office: null, current: item, subjects: [] } }));
-      const base = await baseViews(), first = await publish(withView(base, view), changes), map = first.state.vocab?.volcano.entries;
-      if (map == null) throw new Error("no entries");
-      return { base, view, first, map, counter: countReads(map) };
-    };
-    // (a) 512 件（U-V の包みは要約。数えるのは entries の読みなので delivery に依らない）: 表示差分 0 件・view だけ別の object。
-    const big = await filled(512);
-    expect(projected(big.first).snapshot.current.volcano.delivery).toBe("summary");
-    const same = await publish(withView(big.base, { ...big.view }), [], big.first.state);
-    expect(same.state.vocab?.volcano.entries).toBe(big.map);
-    expect([big.counter.read, same.vocabCounts.volcano]).toEqual([0, { rebuilt: 0, serialized: 0, moved: 0 }]);
-    // (b) 256 件（full）: shortfalls を 1 件にすると、消えた不足の項目だけが wire から消える。
-    const small = await filled(256);
-    const gone = sha(["U-V", alert.operation, `${alert.operation}/shortfall/s1`]);
-    expect(itemsOf(projected(small.first).snapshot, "U-V").map((item) => item.id)).toContain(gone);
-    const fewer = await publish(withView(small.base, { ...small.view, shortfalls: [shortfall("s0")] }), [], small.first.state);
-    expect(fewer.state.vocab?.volcano.entries).toBe(small.map);
-    const items = itemsOf(projected(fewer).snapshot, "U-V");
-    expect([small.counter.read, items.length, items.some((item) => item.id === gone)]).toEqual([0, 257, false]);
+    const alerts = Array.from({ length: 512 }, (_, index) => ({ ...alert, subject: `${alert.subject}/${index}` }));
+    const view = { ...volcano, subjects: [], alerts };
+    const changes = alerts.map((item): RuntimeDisplayChange => ({ unit: "U-V", operation: item.operation, subject: item.subject, before: null,
+      after: { unit: "U-V", operation: item.operation, subject: item.subject, office: null, current: item, subjects: [] } }));
+    const base = await baseViews(), first = await publish(withView(base, view), changes), map = first.state.vocab?.volcano.entries;
+    if (map == null) throw new Error("no entries");
+    const counter = countReads(map);
+    // 512 件（U-V の包みは要約。数えるのは entries の読みなので delivery に依らない）: 表示差分 0 件・view だけ別の object。
+    expect(projected(first).snapshot.current.volcano.delivery).toBe("summary");
+    const same = await publish(withView(base, { ...view }), [], first.state);
+    expect(same.state.vocab?.volcano.entries).toBe(map);
+    expect([counter.read, same.vocabCounts.volcano]).toEqual([0, { rebuilt: 0, serialized: 0, moved: 0 }]);
   });
 });
 

@@ -84,7 +84,7 @@ const initialUnits: RuntimeUnitStates = {
   "U-Q": { schemaVersion: "p3-seismic-unit-v14", contentRevision: 0, earthquakes: [], longPeriods: [],
     daily: { normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [], persistence: cleanPersistence },
   "U-N": { schemaVersion: "p3-nankai-unit-v8", contentRevision: 0, currents: [], information: [], intents: [], persistence: cleanPersistence },
-  "U-V": { schemaVersion: "p3-volcano-unit-v9", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [], shortfalls: [],
+  "U-V": { schemaVersion: "p3-volcano-unit-v9", contentRevision: 0, alerts: [], eruptions: [], ashfalls: [],
     scheduledAshfalls: [], batch: null, bulletins: [], intents: [], persistence: cleanPersistence },
   "U-L": { schemaVersion: "p3-landslide-unit-v9", contentRevision: 0, currents: [], intents: [], persistence: cleanPersistence },
   "U-R": { schemaVersion: "p3-flood-unit-v9", contentRevision: 0, currents: [], intents: [], persistence: cleanPersistence },
@@ -815,7 +815,7 @@ const VIEW_LEVELS: ReadonlySet<SeismicIntensityItem["level"]> = new Set(["pref",
 // seismic-unit の factsOf と eventView を合わせた形（欄の順も同じ）。
 function quakeView(event: EarthquakeEvent): EarthquakeEventView {
   const hypocenter = newestOf(event, ["VXSE61", "VXSE53", "VXSE52"], (item) => item.hypocenter != null)?.hypocenter ?? null;
-  const facts = newestOf(event, ["VXSE53", "VXSE51"], (item) => item.intensity != null)?.intensity ?? null;
+  const facts = (newestOf(event, ["VXSE53"], (item) => item.intensity != null) ?? newestOf(event, ["VXSE51"], (item) => item.intensity != null))?.intensity ?? null;
   const comment = newestOf(event, ["VXSE53", "VXSE52"], () => true) ?? newestOf(event, ["VXSE51"], () => true);
   const tsunamiFamily = comment?.tsunamiComment == null ? null : comment.family === "VXSE61" ? null : comment.family;
   const originTimeRaw = newestOf(event, ["VXSE61", "VXSE53", "VXSE52"], (item) => item.hypocenter?.originTimeRaw != null)?.hypocenter?.originTimeRaw
@@ -915,9 +915,7 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
         ...value.eruptions.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "volcano.eruption", value: shown(item) }, item, item.operation, item.subject)] : []),
         ...value.ashfalls.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "volcano.ashfall", value: shown(item) }, item, item.operation, item.subject)] : []),
         ...value.bulletins.flatMap((item) => item.effective === "active" && item.expiryPending !== true
-          ? [of({ k: "volcano.bulletin", value: volcanoHeading(item) }, item, item.operation, item.subject)] : []),
-        // 不足の subject は unit が使う形（volcano-unit.ts の resolveShortfall、P4-DV-AC02）。
-        ...value.shortfalls.map((item) => of({ k: "volcano.shortfall", value: item }, {}, item.operation, `${item.operation}/shortfall/${item.id}`))]; }
+          ? [of({ k: "volcano.bulletin", value: volcanoHeading(item) }, item, item.operation, item.subject)] : [])]; }
     case "U-L": { const value = units["U-L"]; if (value == null) return null;
       return value.currents.flatMap((item) => item.effective === "active" && item.expiryPending !== true ? [of({ k: "landslide.office", value: shown(item) }, item, item.operation, item.subject)] : []); }
     case "U-R": { const value = units["U-R"]; if (value == null) return null;
@@ -941,12 +939,12 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
           ? [of({ k: "typhoon.probability", value: shown(item) }, item, item.operation, item.subject)] : [])]; }
   }
 }
-// 詳細の項目は切らない（P4-DV-D-UNBOUNDED-TEXT=A）。索引に出るのは 15 種（U-W・U-F は既存の索引の口）。
+// 詳細の項目は切らない（P4-DV-D-UNBOUNDED-TEXT=A）。索引に出るのは 14 種（U-W・U-F は既存の索引の口）。
 const detailItem = (element: WireElement): VocabItem => vocabItem(element.source, { id: element.id, rev: element.revision }, true);
 // unit ごとに item.k で絞る表。別の分野の種類を書くとコンパイルが止まる（P4-DV2-AC03）。unit の種類を全部書く。VocabIndexUnit の 7 unit の VocabUnitKinds に足して表に書き忘れると、偽の枝の outside がその unit の行でコンパイルを止める（P4-DV3-AC01）。
 const indexItem: { readonly [U in VocabIndexUnit]: (item: VocabItem) => VocabIndexItem<U> | null } = {
   "U-N": (item) => item.k === "nankai.current" || item.k === "nankai.information" ? item : outside<"U-N">(item.k),
-  "U-V": (item) => item.k === "volcano.alert" || item.k === "volcano.eruption" || item.k === "volcano.ashfall" || item.k === "volcano.bulletin" || item.k === "volcano.shortfall" ? item : outside<"U-V">(item.k),
+  "U-V": (item) => item.k === "volcano.alert" || item.k === "volcano.eruption" || item.k === "volcano.ashfall" || item.k === "volcano.bulletin" ? item : outside<"U-V">(item.k),
   "U-L": (item) => item.k === "landslide.office" ? item : outside<"U-L">(item.k),
   "U-R": (item) => item.k === "flood.event" ? item : outside<"U-R">(item.k),
   "U-B": (item) => item.k === "briefing.current" ? item : outside<"U-B">(item.k),

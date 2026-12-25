@@ -10,13 +10,13 @@ import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue, ReportRef } from "../../contracts/p2-shared-runtime.types";
 import type {
-  VolcanoAlert, VolcanoAreaGroup, VolcanoBulletin, VolcanoEruption, VolcanoInput, VolcanoIntent, VolcanoShortfall, VolcanoUnitState, VolcanoUnitStep,
+  VolcanoAlert, VolcanoAreaGroup, VolcanoBulletin, VolcanoEruption, VolcanoInput, VolcanoIntent, VolcanoUnitState, VolcanoUnitStep,
 } from "../../contracts/p3-volcano-unit.types";
 import { CheckpointCoordinator, INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
-import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { detailOwner, intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
 import { recoveryNotices, reduceVolcanoUnit, toVolcanoView, volcanoUnitCodec } from "../../src/units/volcano/volcano-unit";
 import { vocabItem } from "../../src/view-projector/display-vocab";
@@ -143,7 +143,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     const kept = send(raised, F.b350);
     expect(shape(kept)).toEqual([["normal/VFVO51/350", "changed", "semantic"], ["normal/volcano:alert/350", "changed", "revisionOnly"]]);
     expect(alertOf(kept.state, "350")).toEqual({ ...alertOf(raised, "350"), source: expect.objectContaining({ family: "VFVO51" }),
-      landKind: { code: "12", name: "レベル２（火口周辺規制）", condition: "継続" }, retainUntil: expect.any(Number) });
+      landKind: { code: "12", name: "レベル２（火口周辺規制）", condition: "継続" }, retainUntil: expect.any(Number),
+      bodyDateTime: alertOf(raised, "350")!.source!.controlDateTimeRaw });
     expect(kept.intents.map((item) => item.subject)).toEqual(["normal/VFVO51/350", "normal/VFVO51/350"]);
     // 解除・引下げ（45_03_01 のレベル 1 引下げ）で ended。記録の無い火山へは ended の記録と通知（inactiveAdoption）。
     const lowered = send(raised, F.a350);
@@ -152,13 +153,28 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     const lone = send(emptyState(), F.a350);
     expect([shape(lone), effective(alertOf(lone.state, "350")), levels(lone)]).toEqual([[["normal/volcano:alert/350", "changed", "revisionOnly"]],
       "ended", ["desktop:normal", "sound:normal"]]);
-    // VFVO51 の entry の一つが stale なら警報の entry を一つも適用せず WARN、解説は採用する。
-    const later = send(emptyState(), F.a306).state;
-    const stale = send(later, F.national);
-    expect(stale.state.alerts).toBe(later.alerts);
-    expect(stale.decisions.slice(1).every((item) => item.decision === "unchanged" && item.reason === "stale")).toBe(true);
-    expect(stale.diagnostics).toMatchObject([{ level: "WARN", reason: "volcanoRevisionConflict", count: 112 }]);
-    expect(shape(stale)[0]).toEqual(["normal/VFVO51/900", "changed", "semantic"]);
+    // P4-VREC-T05（P4-VREC-AC03）: 火山ごとに新旧を決める。桜島の警報（合成: 45_01_01 の火山コードと時刻を替えた写し）が全国の解説より新しくても、
+    // ほかの 13 火山の区分は当てる。同じ秒で区分の違う時は、その火山だけに印と、count 1 の WARN。
+    const sakurajima = (iso: string, control: string) => send(emptyState(), F.a306, (xml) => retime(iso)(xml).replaceAll("306", "506")
+      .replace(/<DateTime>[^<]*/, `<DateTime>${control}`)).state;
+    const later = sakurajima("2015-10-08T16:01:00+09:00", "2015-10-08T07:01:13Z"), stale = send(later, F.national);
+    expect([stale.state.alerts.length, stale.state.alerts[0] === later.alerts[0], stale.diagnostics]).toEqual([14, true, []]);
+    expect(stale.decisions.filter((item) => item.decision === "unchanged" && item.reason === "stale").map((item) => item.subject)).toEqual(["normal/volcano:alert/506"]);
+    const level4 = (xml: string) => xml.replaceAll("<Code>13</Code>", "<Code>14</Code>");
+    const tied = send(emptyState(), F.a306, (xml) => level4(retime("2015-10-08T16:00:00+09:00")(xml).replaceAll("306", "506").replace(/<DateTime>[^<]*/, "<DateTime>2015-10-08T07:00:13Z"))).state;
+    const conflict = send(tied, F.national), [marked, ...others] = conflict.state.alerts;
+    expect([marked.unconfirmed?.family, marked.source, others.map((item) => item.unconfirmed ?? null), conflict.displayChanges.length]).toEqual(["VFVO51",
+      tied.alerts[0].source, Array(13).fill(null), 15]);
+    expect(conflict.diagnostics).toMatchObject([{ level: "WARN", reason: "volcanoRevisionConflict", count: 1 }]);
+    // 満杯の時、同じ解説に載っている火山の記録は、記録の無い火山のために落とさない。
+    const crowd = Array.from({ length: 128 }, (_, index): VolcanoAlert => {
+      const code = index === 0 ? "506" : `9${String(index).padStart(3, "0")}`, subject = `normal/volcano:alert/${code}`, time = at("2015-10-09T00:00:00+09:00") + index * 60_000;
+      return { ...later.alerts[0], subject, volcanoCode: code, source: { ...later.alerts[0].source!, subject, reportDateTimeRaw: iso(time), controlDateTimeRaw: iso(time) },
+        retainUntil: time + 30 * DAY };
+    });
+    const packed = send({ ...emptyState(), alerts: crowd }, F.national, undefined, at("2015-10-09T03:00:00+09:00")).state.alerts;
+    expect([packed.length, packed[0] === crowd[0], crowd.filter((item) => !packed.includes(item)).map((item) => item.volcanoCode)])
+      .toEqual([128, true, crowd.slice(1, 14).map((item) => item.volcanoCode)]);
     // 1 火山の区分だけを替えた新しい版の全国の解説: 表示が変わるのはその火山だけで、ほかの 13 火山は land 側の版（source）だけが進む。
     const next = send(national.state, F.national, (xml) => retime("2015-10-08T17:00:00+09:00")(replaceTag("Serial", "14")(xml))
       .replace("<Name>レベル５（避難）</Name>\n<Code>15</Code>", "<Name>レベル４（高齢者等避難）</Name>\n<Code>14</Code>"));
@@ -477,7 +493,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       realFlash: one(send(emptyState(), F.e1).state.eruptions[0]), realAshfall: one(send(emptyState(), F.rapid).state.ashfalls[0]),
       realDetail: one(send(emptyState(), F.detail).state.ashfalls[0]), realIntent: one(send(emptyState(), F.a306).intents[0]),
       boundAlert: one(bound.alerts[0]), boundEruption: one(bound.eruptions[0]), boundAshfall: one(bound.ashfalls[0]), unmarkedPayload: Buffer.byteLength(JSON.stringify(volcanoUnitCodec.encode(unmarked))),
-      boundShortfall: one(bound.shortfalls[0]), counts: [real.intents.length, bound.intents.length] }));
+      counts: [real.intents.length, bound.intents.length] }));
     for (const item of [real, bound]) expect(roundTrip(item).kind).toBe("restored");
     expect(Math.max(...sizes)).toBeLessThanOrEqual(4_194_304);
 
@@ -519,13 +535,15 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     state = send(state, F.detail, (xml) => xml.replaceAll("2021-05-14", "2020-05-21"), at15).state;
     expect([alertOf(state, "315"), state.eruptions.map(effective), state.ashfalls.map(effective)])
       .toMatchObject([{ effective: "active", level: 5 }, ["active", "expired"], ["active", "expired"]]);
-    state = { ...state, shortfalls: [shortfall("s1", "volcano", "306"), shortfall("s2", "domain", null)] };
     const payload = JSON.parse(JSON.stringify(volcanoUnitCodec.encode(state))) as JsonValue;
     expect(Object.keys(payload as object).sort()).toEqual(["alerts", "ashfalls", "eruptions", "intents", "schemaVersion", "shortfalls"]);
     expect(volcanoUnitCodec.decode(payload)).toEqual({ kind: "restored", state: { ...state, contentRevision: 0, scheduledAshfalls: [], batch: null,
       bulletins: [], persistence: { kind: "saved", currentGeneration: 0, savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } } });
     type Row = Record<string, unknown>;
     const value = payload as { alerts: Row[]; eruptions: Row[]; ashfalls: Row[]; shortfalls: Row[]; intents: Row[] };
+    // P4-VREC-T04: 直す前の製品が読むのに要る空の一覧を書き、読む時は中を見ない。上で同じ値で戻った保存は、足した欄の無い直す前の形。
+    expect([value.shortfalls, /bodyDateTime|plume\w+Condition|eventDateTimeDubious/.test(JSON.stringify(payload))]).toEqual([[], false]);
+    expect(volcanoUnitCodec.decode({ ...value, shortfalls: [{ id: "s1" }] } as JsonValue)).toEqual(volcanoUnitCodec.decode(payload));
     const [alert] = value.alerts, [eruption] = value.eruptions, [ashfall] = value.ashfalls, [intent] = value.intents;
     const source = alert.source as Row;
     const many = <T>(length: number, make: (index: number) => T): T[] => Array.from({ length }, (_, index) => make(index));
@@ -561,9 +579,6 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       ["ashfall span", { ...value, ashfalls: [{ ...ashfall, forecastEndsAt: Number(ashfall.forecastStartsAt) + 49 * 3_600_000 }] }],
       ["ashfall top areas", { ...value, ashfalls: [{ ...ashfall, groups: [{ ...group, areaCount: Number(group.areaCount) + 1 }] }] }],
       ["ashfall groups over 8", { ...value, ashfalls: [{ ...ashfall, groups: many(9, () => group) }] }],
-      ["shortfalls > 128", { ...value, shortfalls: many(129, (index) => ({ ...value.shortfalls[0], id: `s${index}` })) }],
-      ["shortfall domain with code", { ...value, shortfalls: [{ ...value.shortfalls[1], volcanoCode: "306" }] }],
-      ["shortfall volcano without code", { ...value, shortfalls: [{ ...value.shortfalls[0], volcanoCode: null }] }],
       ["pending > 128", { ...value, intents: many(129, (index) => ({ ...intent, id: `pending-${index}`, disposition: "pending" })) }],
       ["pending + delivery reserve > 131072 bytes", { ...value, intents: reserveOver(intent) }],
       ["attempts negative", { ...value, intents: [{ ...intent, attempts: -1 }] }],
@@ -606,7 +621,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     const payload = (step: VolcanoUnitStep) => [step.intents[0].payload.title, step.intents[0].payload.body];
     expect([payload(send(emptyState(), F.a306)), payload(send(emptyState(), F.e1)), payload(send(emptyState(), F.plume)),
       payload(send(emptyState(), F.rapid)), payload(send(emptyState(), F.flow)), payload(send(emptyState(), F.notice))]).toEqual([
-      ["噴火警報（火口周辺）", "浅間山 / Lv3 / レベル３（入山規制）"], ["噴火速報", "御嶽山 / 噴火"], ["噴火に関する火山観測報", "浅間山 / 噴火 / 噴煙3000m"],
+      ["噴火警報（火口周辺）", "浅間山 / Lv3 / レベル３（入山規制）"], ["噴火速報", "御嶽山 / 噴火"], ["噴火に関する火山観測報", "浅間山 / 噴火 / 噴煙3000m（以上）"],
       ["降灰予報（速報）", "桜島 / 降灰予報（速報） / 小さな噴石の落下"], ["桜島　推定噴煙流向報", "桜島 推定噴煙流向報"],
       ["火山に関するお知らせ", "噴火警報及び噴火予報の発表開始のお知らせ"]]);
     // P4-VREC-T03: 噴煙 3,000m 未満の「噴火」（43_04_01、1,500m）は info で知らせる。
@@ -749,36 +764,6 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     expect(alertOf(send(continued, F.marine, marine("306", "2020-05-22T13:20:00+09:00", true)).state, "306")).toMatchObject({ effective: "active" });
   });
 
-  // acceptance: 復旧不足（P3-C9-SHORTFALL=A、AC16）。
-  it("P3-C9-T12 acceptance / AC16: restored shortfalls in the view, live removal and the three explicit resolutions", () => {
-    const base = send(send(emptyState(), F.a306).state, F.o1).state;
-    const restoredAt = at("2020-05-22T14:50:00+09:00");
-    const withShortfalls = { ...base, shortfalls: [shortfall("old", "volcano", "306", "2020-05-22T15:00:00+09:00"),
-      shortfall("new", "volcano", "306", "2020-05-22T12:00:00+09:00"), shortfall("domain", "domain", null), shortfall("erupt", "volcano", "306", null,
-        "eruption")] };
-    const restored = reduceVolcanoUnit(emptyState(), { kind: "restore", persisted: volcanoUnitCodec.encode(withShortfalls), clock: clock(restoredAt) });
-    expect(toVolcanoView(restored.state).shortfalls.map((item) => item.id)).toEqual(["old", "new", "domain", "erupt"]);
-    // live の新しい報で volcano scope の不足が消え、古い報（lastKnown より前）と domain scope は消えない。
-    const live = send(restored.state, F.continuation);
-    expect(live.state.shortfalls.map((item) => item.id)).toEqual(["old", "domain", "erupt"]);
-    expect(live.state.contentRevision).toBe(restored.state.contentRevision + 1);
-    const resolve = (state: VolcanoUnitState, id: string, action: "acceptCurrent" | "clearCurrent" | "acknowledgeDomainLoss") =>
-      reduceVolcanoUnit(state, { kind: "shortfallResolution", id, action, clock: clock(restoredAt + 1) });
-    const accepted = resolve(live.state, "old", "acceptCurrent");
-    expect([accepted.state.shortfalls.map((item) => item.id), accepted.state.alerts, shape(accepted)]).toEqual([["domain", "erupt"], live.state.alerts,
-      [["normal/shortfall/old", "changed", "semantic"]]]);
-    const cleared = resolve(live.state, "erupt", "clearCurrent");
-    expect([cleared.state.eruptions.map((item) => item.effective), cleared.state.alerts, cleared.intents]).toEqual([["expired"], live.state.alerts, []]);
-    const clearedAlert = resolve(restored.state, "old", "clearCurrent");
-    expect(clearedAlert.state.alerts.map((item) => item.effective)).toEqual(["ended"]);
-    expect(resolve(live.state, "domain", "acknowledgeDomainLoss").state.shortfalls.map((item) => item.id)).toEqual(["old", "erupt"]);
-    // 合わない id・action は noChange（同じ state 参照）、通知を作らない。
-    for (const [id, action] of [["missing", "acceptCurrent"], ["domain", "acceptCurrent"], ["old", "acknowledgeDomainLoss"]] as const) {
-      const step = resolve(live.state, id, action);
-      expect([step.state, shape(step)[0].slice(1), step.intents]).toEqual([live.state, ["unchanged", "noChange"], []]);
-    }
-  });
-
   // 実不具合の再発防止の型（C8 の Q-C8-IMPL-AMEND(1)(2) を U-V で）: owner を通した更新・保存・復元。終端記録の予算は無くなった
   // （P3-NL-AC05 (2)）ので、終端の更新は intent を外して owner が採る。
   it("P3-C9-T05 contractBoundary / AC06: an owner terminal update removes its intent and pending at its budget survives save and restore", () => {
@@ -812,7 +797,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
   it("P3-CODEC-T01 regression / AC01,AC02: F08 — a state saved under 4 MiB restores, takes one VFVO50 and saves and restores within 5 MiB", () => {
     // 開始の件数は K2 の identity の鍵で 109 から 108 へ、K7 の Control/DateTime で 101 へ、終端記録（98,304 byte）を外し通知の印を足して 107 へ
     // （開始 ≤ 4 MiB・1 報後 > 4 MiB の意味は同じ、P3-AUTH-AC08(5)・P3-VM-AC08・P3-NL-AC05）。警報の marineKind で 99 へ（P3-UV2-RES-01）。
-    const start = f08State(99, true);
+    // 復旧不足 128 件を外し、本文の下限と噴煙の字を足して 97 へ（P4-VREC-RES-01）。
+    const start = f08State(97, true);
     const now = clock(at(F08_AT));
     const restored = reduceVolcanoUnit(emptyState(), { kind: "restore", persisted: volcanoUnitCodec.encode(start), clock: now });
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-V"] }]);
@@ -854,8 +840,9 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     expect(updates.every((update) => state.intents.some((item) => item.id === update.id) === (update.disposition === "pending"))).toBe(true);
     console.info("P3-CODEC RES-04 maximum (reserved bytes)", JSON.stringify(sizes));
     // K2 の family ごとの identity（64 字×2）を足した上界（P3-AUTH-RES-02）4,774,476 に、K7 の Control/DateTime と系列ごとの未確認の印
-    // （decoder の最大で印 512 件 364,416 byte、印の外の Control/DateTime 41,700 byte）を足した 5,180,592（P3-VM-AC08）に、警報の marineKind 128 件（1 件 306 byte、39,168 byte）を足した 5,219,760（P3-UV2-RES-01、5 MiB まで 23,120）。
-    expect(Math.max(...sizes)).toBeLessThanOrEqual(5_219_760);
+    // （decoder の最大で印 512 件 364,416 byte、印の外の Control/DateTime 41,700 byte）を足した 5,180,592（P3-VM-AC08）に、警報の marineKind 128 件（1 件 306 byte、39,168 byte）を足した 5,219,760（P3-UV2-RES-01、5 MiB まで 23,120）だった。
+    // 終端記録と復旧不足が無くなり、足した欄を最大で埋めた形で数え直した最大（P4-VREC-RES-01）。
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(4_714_211);
     // P3-UM-AC03 (6)・RES-09: decoder の形の最大の全部の記録に読み戻しの上限いっぱいの印（警報は陸と海の 2 つで一覧の欄 2 つ、噴火は 1 つ、
     // 降灰は 0）と予算いっぱいの原文を足した上界も、広げた器の内で decode が受ける。
     const max = f08State(128, false, true), active = (item: { effective: string }) => item.effective === "active";
@@ -880,8 +867,6 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       ["receive", emptyState(), { kind: "receive", material, clock: clock(reported) }],
       ["deadline batch flush", batch, { kind: "deadline", clock: clock(t0 + 8_000, 8_000) }],
       ["shutdown", eruption, { kind: "shutdown", clock: clock(reported + DAY_MS) }],
-      ["shortfallResolution", { ...emptyState(), shortfalls: [shortfall("s1", "volcano", "306")] }, { kind: "shortfallResolution", id: "s1",
-        action: "acceptCurrent", clock: clock(reported) }],
       ["intentUpdate", eruption, { kind: "intentUpdate", clock: clock(reported), intentUpdate: { ...eruption.intents[0], attempts: 1,
         nextAttemptAt: reported + 1_000, disposition: "pending", lossReason: null } }],
     ];
@@ -944,8 +929,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       const stats = (values: readonly number[]) => { const sorted = [...values].sort((left, right) => left - right);
         return { median: Number(sorted[Math.floor(sorted.length / 2)].toFixed(3)), max: Number(sorted.at(-1)!.toFixed(3)) }; };
       console.info("P3-CODEC AC07", JSON.stringify({ node: process.version, platform: `${process.platform} ${process.arch}`, trials, warmup,
-        serializedEnvelope: encodedBytes, generationBytes: generation(state), reserved: reserved(state), staticBound: 5_219_760,
-        boundMinusReserved: 5_219_760 - reserved(state), encodeMs: stats(encode), captureMs: stats(captureTotal), writeToDirectorySyncMs: stats(durable),
+        serializedEnvelope: encodedBytes, generationBytes: generation(state), reserved: reserved(state), staticBound: 4_714_211,
+        boundMinusReserved: 4_714_211 - reserved(state), encodeMs: stats(encode), captureMs: stats(captureTotal), writeToDirectorySyncMs: stats(durable),
         reduceVfvo50FirstMs: Number(reduceMs[0].toFixed(3)), reduceVfvo50WarmMs: stats(reduceMs.slice(warmup)),
         beforeRename, afterRename, rssBefore, rssAfter: process.memoryUsage().rss, maxRssKiB: process.resourceUsage().maxRSS }));
     } finally { rmSync(directory, { recursive: true, force: true }); }
@@ -1001,7 +986,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
         .toEqual([[lateWins ? "changed" : differs ? "stale" : "duplicate"], held ? ["volcanoRevisionConflict"] : [], lateWins ? late : early,
           held ? lateMaterial.inputId : undefined]);
     }
-    // 同じ時刻の VFVO50（Serial 空）と VFVO51（Serial 13）を火山 306 に当てると、両順とも先着を保つ（VFVO51 の警報の entry は一括で stale）。
+    // 同じ時刻の VFVO50（Serial 空）と VFVO51（Serial 13）を火山 306 に当てると、両順とも先着を保つ（VFVO51 は 306 の entry だけが stale、P4-VREC-AC03）。
     const alertAt = at("2020-05-22T13:03:00+09:00");
     // 同じ時刻は同じ Control/DateTime（P3-VM-AC03）。
     const pair = [decodeFixture(F.a306), decodeFixture(F.national, (xml) => retime("2020-05-22T13:03:00+09:00")(xml)
@@ -1009,8 +994,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     for (const [early, late] of [pair, [...pair].reverse()]) {
       const step = receive(receive(emptyState(), early, clock(alertAt)).state, late, clock(alertAt));
       expect(alertOf(step.state, "306")?.source?.family, late.headType).toBe(early.headType);
-      expect(step.decisions.filter((item) => item.subject.startsWith("normal/volcano:alert/")).every((item) =>
-        item.decision === "unchanged" && item.reason === "stale"), late.headType).toBe(true);
+      expect(step.decisions.filter((item) => item.decision === "unchanged" && item.reason === "stale").map((item) => item.subject), late.headType)
+        .toEqual(["normal/volcano:alert/306"]);
       expect(step.diagnostics, late.headType).toMatchObject([{ level: "WARN", reason: "volcanoRevisionConflict" }]);
     }
     // 降灰: 同じ時刻・同じ InfoType の VFVO54（Serial 5）と VFVO55（Serial 1）は別の記録で、両順とも両方を採る（P4-VCS-D-ASH-PAIR=A）。
@@ -1123,13 +1108,7 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
   });
 });
 
-function shortfall(id: string, scope: "volcano" | "domain", volcanoCode: string | null, lastKnownAt: string | null = null,
-  slice: VolcanoShortfall["slice"] = "alert"): VolcanoShortfall {
-  return { id, operation: "normal", slice, scope, volcanoCode, lastKnown: lastKnownAt == null ? null : { reportDateTimeRaw: lastKnownAt, serialRaw: "" },
-    reason: "provenanceMissing" };
-}
-
-// I-U-V.capacityMeasurement の同時最大状態: 三 slice 各 128 件と復旧不足 128 件に、pending と終端記録を byte の上限まで詰める。
+// I-U-V.capacityMeasurement の同時最大状態: 三 slice 各 128 件に、pending と終端記録を byte の上限まで詰める。
 // 実例の最大は 45_03_01 相当の警報・synthetic_phase5c_plume の噴火・66_01_02 の降灰、上界（I-U-V.capacityReserve）は上限の長さの記録。
 function budgetState(bounded: boolean): VolcanoUnitState {
   const reported = at("2020-05-22T15:00:00+09:00");
@@ -1149,13 +1128,13 @@ function budgetState(bounded: boolean): VolcanoUnitState {
   const alerts = Array.from({ length: 128 }, (_, index): VolcanoAlert => {
     const subject = `${operation(index)}/volcano:alert/${code(index)}`;
     const base = { ...real.alert, subject, operation: operation(index), volcanoCode: code(index), eventId: eventId(index),
-      source: ref(subject, "VFVO50", operation(index)), marineSource: bounded ? ref(subject, "VFSV50", operation(index)) : null,
+      source: ref(subject, bounded ? "VFVO51" : "VFVO50", operation(index)), marineSource: bounded ? ref(subject, "VFSV50", operation(index)) : null,
       retainUntil: reported + 30 * DAY };
     if (!bounded) return base;
     const groups = (count: number, codes: number) => Array.from({ length: count }, (_, at) => ({ kindName: wide(32),
       codes: Array.from({ length: at === 0 ? codes : 0 }, (_, item) => `${"8".repeat(12)}${String(item).padStart(4, "0")}`) }));
     // P3-NL-AC15 (2): 上界は陸上・海上の系列の最長の通知の印も持つ。
-    return { ...base, notice: LONGEST_NOTICE, marineNotice: LONGEST_NOTICE, volcanoName: wide(32), kind: { code: "12345678", name: wide(32), condition: wide(8) },
+    return { ...base, bodyDateTime: "2020-05-22T15:00:00.00000000000000+09:00", notice: LONGEST_NOTICE, marineNotice: LONGEST_NOTICE, volcanoName: wide(32), kind: { code: "12345678", name: wide(32), condition: wide(8) },
       lastKind: { code: "12345678", name: wide(32) },
       landKind: { code: "12345678", name: wide(32), condition: wide(8) }, marineKind: { code: "12345678", name: wide(32), condition: wide(8) },
       level: null, headline: wide(256), municipalities: groups(8, 128), marineAreas: groups(4, 32), coordinate: "+".repeat(40), truncated: false };
@@ -1166,6 +1145,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
       source: ref(subject, "VFVO56", operation(index)), retainUntil: reported + 2 * DAY, validUntil: reported + DAY, flash: true };
     return bounded ? { ...base, notice: LONGEST_NOTICE, volcanoName: wide(32), phenomenon: { code: "12345678", name: wide(16) }, eventDateTimeRaw: "+".repeat(40),
       craterName: wide(32), plumeAboveCrater: value(wide(32)), plumeAboveSeaLevel: value(wide(32)), plumeDirection: wide(16), headline: wide(256),
+      plumeAboveCraterCondition: wide(16), plumeAboveSeaLevelCondition: wide(16), eventDateTimeDubious: wide(8),
       municipalities: Array.from({ length: 128 }, (_, item) => `${"7".repeat(12)}${String(item).padStart(4, "0")}`) } : base;
   });
   // 実例の降灰は元報の時刻のまま（予報の期間を元報の時刻から確かめる）。上界は表に無い 8 byte の区分で 8 group を満たす。
@@ -1179,10 +1159,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
         areaCount: 2_048, omittedAreaCount: 2_045, topAreas: Array.from({ length: 3 }, (_, area) => ({ code: `${"6".repeat(12)}${group}${area}00`,
           name: wide(32), firstForecastEndAt: reported + 3_600_000 })) })), omittedGroupCount: 2_040 } : base;
   });
-  const shortfalls = bounded ? Array.from({ length: 128 }, (_, index): VolcanoShortfall => ({ id: `${"S".repeat(60)}${String(index).padStart(4, "0")}`,
-    operation: "training", slice: "eruption", scope: "volcano", volcanoCode: code(index), lastKnown: { reportDateTimeRaw: "2020-05-22T15:00:00.00000000000000+09:00",
-      serialRaw: "1234567890" }, reason: "terminalQuarantine" })) : [];
-  return { ...emptyState(), alerts, eruptions, ashfalls, shortfalls, intents: fillIntents(send(emptyState(), F.a306).intents[0]) };
+  return { ...emptyState(), alerts, eruptions, ashfalls, intents: fillIntents(send(emptyState(), F.a306).intents[0]) };
 }
 // pending（実 byte＋配送予約で 131,072 まで、128 件）を seed の複製で詰める（終端記録は P3-NL-AC05 で無くなった）。
 // exact は先頭の pending の body を ASCII で伸ばし、予算をちょうど使い切る（AC07 の decoder の最大）。
@@ -1252,10 +1229,7 @@ function decoderMax(state: VolcanoUnitState): VolcanoUnitState {
     phenomenon: { ...item.phenomenon, code }, eventDateTimeRaw: text, unconfirmed: mark(item.source) });
   const ashfalls = state.ashfalls.map((item) => item.effective !== "active" ? item : { ...item, source: ref(item.source),
     groups: item.groups.map((group) => ({ ...group, ashCode: code })), unconfirmed: mark(item.source) });
-  // shortfall.id は 64 字を全部エスケープの 2 byte にし、末尾 7 字の引用符とバックスラッシュの並びで 128 件を区別する。
-  const shortfalls = state.shortfalls.map((item, index) => ({ ...item, id: "\\".repeat(57)
-    + Array.from({ length: 7 }, (_, bit) => (index >> bit) & 1 ? '"' : "\\").join("") }));
-  return { ...state, alerts, eruptions, ashfalls, shortfalls };
+  return { ...state, alerts, eruptions, ashfalls };
 }
 // AC01 の VFVO50 1 報: 45_01_01 を先頭の警報（火山コード・EventID）の訓練の報にし、Headline「山」256 字と市町村 128 件で上限まで埋める。
 function f08Report(): DecodedMaterial {
@@ -1591,4 +1565,238 @@ it("P4-VREC-T09 acceptance / P4-VREC-AC07: an area without a code leaves a mark 
   }
   const sea = send(emptyState(), F.marine, areas((section) => section.replace("<Code>5200</Code>", "")));
   expect([codesOf(sea.state), unread(sea.state), warns(sea)]).toEqual([[], [[false, true]], ["WARN:requiredStructureMissing"]]);
+});
+
+// 受入条件 P4-NQ-T02（P4-NQ-AC02、U-V）。続報は最初の報の受信から 60 秒より前に受ける（音の期限）。
+// P4-VREC-T08（見本と、実配信 2021-05-15 09:09 諏訪之瀬島の condition の字を 43_04_01 に写した合成）。
+it("P4-VREC-T08 acceptance / P4-VREC-AC06: the words beside the plume heights and the eruption time stay with the values", () => {
+  const cloud = (xml: string) => xml.replace(/(<jmx_eb:PlumeHeightAbove(?:Crater|SeaLevel) )/g, '$1condition="雲に入る" ');
+  const words = ({ eruptions: [item] }: VolcanoUnitState) => item.effective !== "active" ? null
+    : [item.plumeAboveCraterCondition, item.plumeAboveSeaLevelCondition, item.eventDateTimeDubious];
+  const wired = (state: VolcanoUnitState) => vocabItem({ k: "volcano.eruption", value: toVolcanoView(state).eruptions[0] }, { id: "x", rev: "x" }, false).facts
+    .filter(([label]) => /condition|Dubious/.test(label));
+  const plain = send(emptyState(), F.s1), cloudy = send(emptyState(), F.s1, cloud), flash = send(emptyState(), F.e1);
+  expect([words(plain.state), words(cloudy.state), words(flash.state)]).toEqual([[undefined, undefined, undefined], ["雲に入る", "雲に入る", undefined],
+    [undefined, undefined, "頃"]]);
+  expect([wired(plain.state), wired(cloudy.state), wired(flash.state)]).toEqual([[null, null, null], [null, "雲に入る", "雲に入る"], ["頃", null, null]]
+    .map(([time, crater, sea]) => [["eventDateTimeDubious", time], ["plumeAboveCrater.condition", crater], ["plumeAboveSeaLevel.condition", sea]]));
+  expect([cloudy.intents[0].payload.body, levels(cloudy)]).toEqual(["桜島 / 噴火 / 噴煙1500m（雲に入る）", ["desktop:info", "sound:info"]]);
+  // 43_01_01 の高さは condition「不明」。値の種類が言っているので欄を持たず、本文は今のまま。
+  const unknown = send(emptyState(), F.o1);
+  expect([words(unknown.state), unknown.intents[0].payload.body]).toEqual([[undefined, undefined, undefined], "浅間山 / 噴火 / 噴煙高度不明"]);
+  // 状態の字だけが違う新しい版は値だけを替えて知らせない。同じ報の再送は、欄の無い古い保存の記録にも印を付けない。
+  const later = send(plain.state, F.s1, (xml) => sentLater(cloud(xml)));
+  expect([words(later.state), later.displayChanges.length, later.intents]).toEqual([["雲に入る", "雲に入る", undefined], 1, []]);
+  const again = send(plain.state, F.s1, cloud);
+  expect([shape(again)[0].slice(1), again.state.eruptions, again.diagnostics]).toEqual([["unchanged", "duplicate"], plain.state.eruptions, []]);
+  // 上限を越える字は末尾を「…」にする。truncated は立てないので、欄の無い古い保存の後の同じ報にも印を付けない。
+  const longer = (xml: string) => cloud(xml).replaceAll("雲に入る", "雲".repeat(17)), long = send(emptyState(), F.s1, longer).state, resent = send(plain.state, F.s1, longer);
+  expect([words(long), long.eruptions[0], shape(resent)[0].slice(1), resent.diagnostics]).toMatchObject([[`${"雲".repeat(15)}…`, `${"雲".repeat(15)}…`, undefined],
+    { truncated: false }, ["unchanged", "duplicate"], []]);
+  for (const { state } of [cloudy, flash]) {
+    const saved = volcanoUnitCodec.encode(state), [record] = saved.eruptions;
+    expect(roundTrip(state)).toMatchObject({ kind: "restored", state: { eruptions: state.eruptions } });
+    for (const patch of [{ plumeAboveCraterCondition: "雲".repeat(17) }, { plumeAboveSeaLevelCondition: "" }, { eventDateTimeDubious: 1 }])
+      expect(volcanoUnitCodec.decode(JSON.parse(JSON.stringify({ ...saved, eruptions: [{ ...record, ...patch }] })) as JsonValue).kind).toBe("invalid");
+  }
+});
+
+// P4-VREC-T06・T07（合成: 45_02_01・44_03_01・46_01_01・synthetic_VFVO50_cancel の時刻・火山・区分・EventID を替えた列）。
+describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alerts and cancels arrive out of order", () => {
+  type Sent = Readonly<{ headType: string; xml: string }>;
+  const RECEIVED = at("2026-01-01T11:30:00+09:00");
+  const timed = (xml: string, minute: number) => { const ms = at("2026-01-01T10:00:00+09:00") + minute * 60_000;
+    return xml.replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${iso(ms)}`).replace(/<DateTime>[^<]*/, `<DateTime>${iso(ms)}`); };
+  const land = (minute: number, code: string, condition = "引上げ"): Sent => ({ headType: "VFVO50", xml: timed(fixtureXml(F.a315), minute)
+    .replaceAll("<Code>15</Code>", `<Code>${code}</Code>`).replaceAll("<Condition>引上げ</Condition>", `<Condition>${condition}</Condition>`) });
+  // 解説の EventID の既定は、全国の解説の 900。
+  const word = (minute: number, code: string, eventId = "900"): Sent => ({ headType: "VFVO51", xml: replaceTag("EventID", eventId)(timed(fixtureXml(F.b350x), minute)
+    .replaceAll(">350<", ">315<").replaceAll("<Code>12</Code>", `<Code>${code}</Code>`)) });
+  const sea = (minute: number, code = "36", condition = "引上げ", infoType = "発表"): Sent => ({ headType: "VFSV50", xml: replaceTag("InfoType", infoType)(timed(fixtureXml(F.marine), minute)
+    .replaceAll("506", "315").replaceAll("<Code>36</Code>", `<Code>${code}</Code>`).replaceAll("<Condition>引上げ</Condition>", `<Condition>${condition}</Condition>`)) });
+  const cancel = (minute: number): Sent => ({ headType: "VFVO50", xml: replaceTag("EventID", "315")(timed(fixtureXml(F.alertCancel), minute)) });
+  const alerting = (values: readonly VolcanoIntent[]) => values.filter((item) => item.channel === "sound" && item.subject === "normal/volcano:alert/315");
+  // 最後の記録（区分・見出しの有無・市町村の数・防災事項の有無・海上の区域の数）、報ごとの警報の新しい通知の段、残った待ちの種類と段。
+  function play(reports: readonly Sent[], origin: "replay" | "recovery" = "replay", saving = false) {
+    let state = emptyState();
+    const sounds: string[] = [], steps: VolcanoUnitStep[] = [];
+    reports.forEach(({ headType, xml }, index) => {
+      if (saving) state = restarted(state, RECEIVED + index);
+      const step = receive(state, decodeXml(xml, headType, undefined, headType === "VFVO50" ? origin : "replay"), clock(RECEIVED + index));
+      sounds.push(alerting(step.intents).map((item) => item.payload.level).join() || "-");
+      state = step.state;
+      steps.push(step);
+    });
+    const alert = alertOf(state, "315");
+    return { state, steps, last: alert == null ? "none" : alert.effective !== "active" ? alert.effective
+      : [alert.kind.code, alert.headline == null ? "-" : "見", alert.municipalities.length, alert.prevention == null ? "-" : "避", alert.marineAreas.length].join(" "),
+    sounds: sounds.join(" "), waiting: alerting(state.intents).map((item) => `${item.source.family}:${item.payload.level}`).join() };
+  }
+  const restarted = (state: VolcanoUnitState, now: number) => {
+    const decoded = roundTrip(state);
+    if (decoded.kind !== "restored") throw new Error("the saved state does not decode");
+    return reduceVolcanoUnit(emptyState(), { kind: "restore", persisted: volcanoUnitCodec.encode(decoded.state), clock: clock(now) }).state;
+  };
+  const FULL = "15 見 1 避 0", BARE = "15 - 0 - 0";
+  const rows: readonly (readonly [name: string, reports: readonly Sent[], last: string, sounds: string, waiting: string])[] = [
+    // AC04 (8)
+    ["レベル5 → レベル3 → 解説 → 1 回目の再送", [land(0, "15"), land(10, "13", "引下げ"), word(20, "15"), land(0, "15")], BARE, "critical normal - -", "VFVO50:normal"],
+    ["続けてレベル3 の再送", [land(0, "15"), land(10, "13", "引下げ"), word(20, "15"), land(0, "15"), land(10, "13", "引下げ")], BARE, "critical normal - - -", "VFVO50:normal"],
+    ["その後に 2 回目のレベル5", [land(0, "15"), land(10, "13", "引下げ"), word(20, "15"), land(0, "15"), land(10, "13", "引下げ"), land(15, "15")], FULL,
+      "critical normal - - - critical", "VFVO50:critical"],
+    ["レベル5 → 解説 → 間のレベル3", [land(0, "15"), word(30, "15"), land(10, "13", "引下げ")], FULL, "critical - -", "VFVO50:critical"],
+    ["36 の解除 → 海上の 36 → 解説の 36 → 海上の取消", [land(0, "36", "解除"), sea(1), word(2, "36"), sea(3, "36", "引上げ", "取消")], "36 - 0 - 0", "normal warning - cancel",
+      "VFSV50:cancel"],
+    ["同じ列の最後が海上の 35 の解除", [land(0, "36", "解除"), sea(1), word(2, "36"), sea(3, "35", "解除")], "36 - 0 - 0", "normal warning - warning", "VFSV50:warning"],
+    ["解説（EventID が火山の番号）→ 新しい取消 → 取り消された警報", [word(20, "15", "315"), cancel(30), land(0, "15")], "cancelled", "- cancel -", "VFVO50:cancel"],
+    ["全国の解説 → 新しい取消 → 取り消された警報", [word(20, "15"), cancel(30), land(0, "15")], BARE, "- - -", ""],
+    ["問い 21: 取消 → 解説 → 取り消された警報", [cancel(10), word(20, "15"), land(0, "15")], BARE, "- - -", ""],
+    ["取消 → 取消より古い解説", [cancel(10), word(5, "15")], BARE, "- -", ""],
+    ["取消 → 取消より古い海上の警報", [cancel(10), sea(5)], "36 - 0 - 1", "- warning", "VFSV50:warning"],
+    ["海上の警報 → 取消 → 取り消された警報", [sea(0), cancel(10), land(5, "15")], "36 - 0 - 1", "warning - -", "VFSV50:warning"],
+    ["取消 → 古い海上の警報 → 取り消された警報", [cancel(10), sea(5), land(0, "15")], "36 - 0 - 1", "- warning -", "VFSV50:warning"],
+    ["海上の警報 → 取消 → 海上の取消（番号が本文に無い）→ 取り消された警報", [sea(0), cancel(10), { ...cancel(12), headType: "VFSV50" }, land(5, "15")], "cancelled",
+      "warning - cancel -", "VFSV50:cancel"],
+    ["海上の警報 → 取消 → 取消より古い解説 → 取り消された警報", [sea(0), cancel(10), word(5, "15"), land(3, "15")], "15 - 0 - 1", "warning - - -", "VFSV50:warning"],
+    ["解説 → 海上の警報 → 解説と同じ秒の別の解説（海上と同じ区分）→ 前の回の警報", [word(20, "15"), sea(25), word(20, "36", "315"), land(0, "15")], "36 - 0 - 1", "- warning - -", "VFSV50:warning"],
+    ["解説 → 警報 → 間の取消", [word(20, "15"), land(0, "15"), cancel(10)], BARE, "- critical -", ""],
+    ["解説 → 警報 → 警報と同じ秒の取消", [word(20, "15"), land(0, "15"), cancel(0)], BARE, "- critical -", ""],
+    ["警報 → 解説 → 間の取消", [land(0, "15"), word(20, "15"), cancel(10)], BARE, "critical - -", ""],
+    ["レベル3 の解説 → レベル5 の解説 → 前の回の警報", [word(10, "13"), word(20, "15"), land(0, "15")], BARE, "- - -", ""],
+    ["レベル5 の解説 → レベル3 の解説 → 前の回の警報", [word(20, "15"), word(10, "13"), land(0, "15")], BARE, "- - -", ""],
+    // AC04 (3)(4)(6)(7)
+    ["解説 → 警報", [word(20, "15"), land(0, "15")], FULL, "- critical", "VFVO50:critical"],
+    ["解説 → 同じ秒の警報", [word(20, "15"), land(20, "15")], FULL, "- critical", "VFVO50:critical"],
+    ["解説 → 海上の警報 → 古い陸の警報（継続）", [word(20, "15"), sea(25), land(0, "15", "継続")], "36 見 1 避 1", "- warning info", "VFSV50:warning,VFVO50:info"],
+    ["2 通の取消 → 間の警報", [cancel(10), cancel(20), land(15, "15")], "cancelled", "- - -", ""],
+    ["逆の順の 2 通の取消 → 間の警報", [cancel(20), cancel(10), land(15, "15")], "cancelled", "- - -", ""],
+    ["取消 → それより新しい警報", [cancel(10), land(20, "15")], FULL, "- critical", "VFVO50:critical"],
+    ["取消 → 全国の解説 → 新しい取消", [cancel(0), word(10, "15"), cancel(20)], BARE, "- - -", ""],
+    ["取消 → 古い解説（EventID が火山の番号）→ 間の取消 → 初めの取消より古い警報", [cancel(30), word(10, "15", "315"), cancel(15), land(20, "15")], BARE, "- - - -", ""],
+    ["同じ列の間の取消が解説と同じ秒", [cancel(30), word(10, "15", "315"), cancel(10), land(20, "15")], BARE, "- - - -", ""],
+    // T07（AC05）
+    ["レベル5 → 海上の警報 → 解説（レベル5）", [land(0, "15"), sea(10), word(20, "15")], "15 見 1 避 1", "critical warning -", "VFVO50:critical,VFSV50:warning"],
+    ["同じ列の解説がレベル4", [land(0, "15"), sea(10), word(20, "14")], "14 - 0 - 1", "critical warning -", "VFSV50:warning"],
+    ["レベル5 → 海上の警報 → 間の解説（レベル3）", [land(0, "15"), sea(20), word(10, "13")], "36 - 0 - 1", "critical warning -", "VFSV50:warning"],
+    ["続けて新しい解説（レベル3）", [land(0, "15"), sea(20), word(10, "13"), word(40, "13")], "13 - 0 - 1", "critical warning - -", "VFSV50:warning"],
+  ];
+  it.each(rows)("P4-VREC-T06・T07 acceptance: %s", (_name, reports, last, sounds, waiting) => {
+    for (const saving of [false, true]) expect(play(reports, "replay", saving), `saving=${saving}`).toMatchObject({ last, sounds, waiting });
+  });
+
+  it("P4-VREC-T06 acceptance / P4-VREC-AC04 (3)(4): only the body, the names and the identity come from the late alert, and recovery stays silent", () => {
+    const reports = [word(20, "15"), land(0, "15")], live = play(reports), before = alertOf(live.steps[0].state, "315")!, after = alertOf(live.state, "315")!;
+    expect([after.source, after.landKind, after.retainUntil, after.eventId, after.landEventId, after.bodyDateTime]).toEqual([before.source, before.landKind, before.retainUntil,
+      "315", "315", "2026-01-01T10:00:00+09:00"]);
+    const recovered = play(reports, "recovery");
+    expect([recovered.last, recovered.sounds, recovered.state.intents.filter((item) => item.subject === after.subject)]).toEqual([FULL, "- -", []]);
+    // 読めない所の印は、本文と一緒に入り、遅れた取消で一緒に消える。
+    const unread = { ...reports[1], xml: reports[1].xml.replaceAll("<Code>1438200</Code>", "") }, marked = play([reports[0], unread, cancel(10)]);
+    expect([1, 2].map((index) => { const item = alertOf(marked.steps[index].state, "315")!; return item.effective === "active" && item.unreadable?.parts.map((part) => part.site); }))
+      .toEqual([["対象市町村等"], undefined]);
+    // 同じ秒で区分の違う警報は、今のまま先着を残して印と WARN。
+    const tied = play([word(20, "15"), land(20, "13")]), held = tied.steps[1];
+    expect([tied.last, alertOf(tied.state, "315")!.unconfirmed?.family, held.diagnostics.map((item) => item.reason), tied.sounds]).toEqual([BARE, "VFVO50", ["volcanoRevisionConflict"], "- -"]);
+    // 2 回目も同じ。取り直しでは noChange（確認済みにしない）で印を置かないが、下限は live と同じに進み、その後の古いレベル5 の本文は出ない。
+    const resent = (origin: "replay" | "recovery") => receive(tied.state, decodeXml(land(20, "13").xml, "VFVO50", undefined, origin), clock(RECEIVED + 9));
+    expect([resent("replay"), resent("recovery")].map((step) => [shape(step)[0].slice(1), step.diagnostics.map((item) => item.reason), alertOf(step.state, "315")!.unconfirmed?.family]))
+      .toEqual([[["unchanged", "stale"], ["volcanoRevisionConflict"], "VFVO50"], [["unchanged", "noChange"], [], "VFVO50"]]);
+    const quiet = play([word(20, "15"), land(20, "13")], "recovery"), late = receive(quiet.state, decodeXml(land(0, "15").xml, "VFVO50"), clock(RECEIVED + 9));
+    expect([shape(quiet.steps[1])[0].slice(1), alertOf(quiet.state, "315")!.unconfirmed, alertOf(late.state, "315"), late.intents])
+      .toEqual([["unchanged", "noChange"], undefined, alertOf(quiet.state, "315"), []]);
+    // 海上の警報が表示の区分でも、同じ秒の解説は陸の区分で比べる（P4-VREC-AC03 (3)）。
+    const rival = play([word(20, "15"), sea(25), word(20, "36", "315")]);
+    expect([alertOf(rival.state, "315")!.unconfirmed?.family, rival.steps[2].diagnostics.map((item) => [item.reason, item.count])]).toEqual(["VFVO51", [["volcanoRevisionConflict", 1]]]);
+  });
+
+  it("P4-VREC-T07 acceptance / P4-VREC-AC05 (1): a commentary of another kind drops the marks of the body and keeps the mark of the volcano name", () => {
+    const twice = (xml: string, part: string) => xml.replace(new RegExp(`<VolcanoInfo type="[^"]*（${part}）">[\\s\\S]*?</VolcanoInfo>`), (section) =>
+      section.replace(part === "対象火山" ? /(<Area>\s*)(<Name>[^<]*<\/Name>)/ : /(<Kind>\s*)(<Name>[^<]*<\/Name>)/, "$1$2$2"));
+    const alert = land(0, "15"), broken = { ...alert, xml: twice(twice(alert.xml, "対象火山"), "対象市町村等") };
+    const marks = (reports: readonly Sent[]) => { const item = alertOf(play(reports).state, "315")!;
+      return item.effective === "active" && [item.unreadable?.parts.map((part) => `${part.site} ${part.scope?.split(":")[0]}`), item.unreadable?.headline != null]; };
+    expect([marks([broken]), marks([broken, word(20, "15")]), marks([broken, word(20, "13")]), marks([broken, sea(30), word(20, "13")])])
+      .toEqual([[["name area", "name volcano"], true], [["name area", "name volcano"], true], [["name volcano"], false], [["name volcano"], false]]);
+  });
+
+  it("P4-VREC-T06 acceptance / P4-VREC-AC04 (2)(5)(6): the view and the detail index are the same before and after a remembered cancel or a floor", () => {
+    const sent = (state: VolcanoUnitState) => { const owner = emptyOwner(clock(RECEIVED)), { contentRevision } = state;
+      return JSON.stringify([toVolcanoView(state), detailOwner({ ...owner, units: { ...owner.units, "U-V": state } }, { unit: "U-V", part: "index", revision: String(contentRevision), page: 0 })]); };
+    for (const [first, second] of [[sea(0), cancel(10)], [word(20, "15"), land(10, "13", "引下げ")]]) {
+      const { steps: [before, after] } = play([first, second]);
+      expect(sent(before.state)).toContain('"kind":"ok"');
+      expect([alertOf(after.state, "315")!.bodyDateTime, sent(after.state), after.displayChanges, after.intents, after.diagnostics])
+        .toEqual(["2026-01-01T10:10:00+09:00", sent(before.state), [], [], []]);
+    }
+    // 覚えの上に海上の警報を当てた記録も、覚えが無い時と同じ値になる。
+    const bare = (state: VolcanoUnitState) => JSON.stringify({ ...toVolcanoView(state), contentRevision: "" }).replaceAll(/input-\d+/g, "");
+    expect(bare(play([cancel(10), sea(5)]).state)).toBe(bare(play([sea(5)]).state));
+  });
+
+  it("P4-VREC-T06 acceptance / P4-VREC-AC04 (6)(ハ): a cancel remembered beside an active marine alert is forgotten thirty days after the cancel, silently", () => {
+    const held = play([sea(0), cancel(10)]), due = at("2026-01-01T10:10:00+09:00") + 30 * 86_400_000;
+    const { xml } = land(5, "15"), again = (state: VolcanoUnitState, now: number) => receive(state, decodeXml(xml, "VFVO50"), clock(now));
+    const pass = (state: VolcanoUnitState, now: number) => reduceVolcanoUnit(state, { kind: "deadline", clock: clock(now) });
+    expect(shape(again(pass(held.state, due - 1).state, due - 1))[0].slice(1)).toEqual(["unchanged", "stale"]);
+    // 待っている通知の期限（受信から 30 日より前）を先に過ぎさせる。残るのは覚えの期限だけ。
+    const quiet = pass(held.state, due - 1), gone = pass(quiet.state, due);
+    expect([quiet.nextDeadline?.wallTimeMs, gone.nextDeadline]).toEqual([due, null]);
+    expect([gone.displayChanges, gone.outcomes, gone.intents, gone.diagnostics]).toEqual([[], [], [], []]);
+    expect(alertOf(gone.state, "315")).toEqual(alertOf(held.steps[0].state, "315"));
+    expect(gone.state.persistence.currentGeneration).toBe(quiet.state.persistence.currentGeneration + 1);
+    for (const state of [gone.state, restarted(quiet.state, due)]) {
+      const step = again(state, due);
+      expect([alertOf(step.state, "315")!.source?.family, alerting(step.intents).map((item) => item.payload.level)]).toEqual(["VFVO50", ["critical"]]);
+    }
+  });
+
+  it("P4-VREC-T06 acceptance / P4-VREC-AC04 (5)(6)(9): a remembered cancel adds one silent record, and the floor decodes only beside a commentary or a cancel", () => {
+    const { state, steps: [first, second] } = play([cancel(10), cancel(20)]);
+    expect([state.alerts.length, first.state.alerts.length, toVolcanoView(state).alerts, state.intents, [...first.diagnostics, ...second.diagnostics], first.displayChanges])
+      .toEqual([1, 1, [], [], [], []]);
+    // 番号が 3 桁でない取消と、時刻の読めない取消は、今のまま WARN だけで記録を作らない。
+    for (const xml of [replaceTag("EventID", "315_1")(cancel(10).xml), cancel(10).xml.replace(/<DateTime>[^<]*/, "<DateTime>")])
+      expect(play([{ headType: "VFVO50", xml }]).steps.map((step) => [step.state.alerts, step.diagnostics.map((item) => item.reason)])).toEqual([[[], ["requiredStructureMissing"]]]);
+    const { state: known } = play([word(20, "15"), land(0, "15")]), { state: plain } = play([land(0, "15")]);
+    const decodes = (value: VolcanoUnitState, bodyDateTime: string) => volcanoUnitCodec.decode(JSON.parse(JSON.stringify(volcanoUnitCodec.encode({ ...value,
+      alerts: value.alerts.map((item) => ({ ...item, bodyDateTime })) }))) as JsonValue).kind;
+    const time = "2026-01-01T10:00:00+09:00";
+    expect([decodes(known, time), decodes(state, time), decodes(plain, time), decodes(known, "昼"), decodes(known, `${time}${" ".repeat(20)}`)])
+      .toEqual(["restored", "restored", "invalid", "invalid", "invalid"]);
+  });
+});
+
+it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays through a continuation and the marine side, and goes when the land level falls", () => {
+  const queued = (state: VolcanoUnitState) => pending(state).map((item) => `${item.channel}:${item.payload.level}`);
+  const T = at("2020-05-22T13:26:00+09:00"), next = retime("2020-05-22T13:26:20+09:00"), LOUD = ["desktop:critical", "sound:critical"];
+  const first = send(emptyState(), F.a315).state;
+  expect(queued(first)).toEqual(LOUD);
+  const kept = send(first, F.a315, (xml) => next(xml).replaceAll("<Condition>引上げ</Condition>", "<Condition>継続</Condition>"), T + 20_000).state;
+  expect(queued(kept)).toEqual([...LOUD, "desktop:info", "sound:info"]);
+  expect(roundTrip(kept)).toMatchObject({ kind: "restored", state: { intents: kept.intents } });
+  const sea = send(first, F.marine, (xml) => replaceTag("EventID", "315")(next(xml)).replaceAll("<Code>506</Code>", "<Code>315</Code>"), T + 20_000).state;
+  expect(queued(sea)).toEqual([...LOUD, "desktop:warning", "sound:warning"]);
+  // 引下げは、警報の報でも、警報の通知を作らない解説（VFVO51）の entry でも外す。
+  const lowered = send(first, F.a315, (xml) => next(xml).replaceAll("<Code>15</Code>", "<Code>13</Code>").replaceAll("<Condition>引上げ</Condition>", "<Condition>引下げ</Condition>"), T + 20_000).state;
+  expect(queued(lowered)).toEqual(["desktop:normal", "sound:normal"]);
+  const entry = send(first, F.b350, (xml) => next(xml).replaceAll(">350<", ">315<").replaceAll("<Code>12</Code>", "<Code>13</Code>")
+    .replaceAll("<Condition>継続</Condition>", "<Condition>引下げ</Condition>"), T + 20_000).state;
+  expect([alertOf(entry, "315"), queued(entry)]).toMatchObject([{ effective: "active", level: 3 }, ["desktop:info", "sound:info"]]);
+  const cancelled = send(first, F.alertCancel, (xml) => replaceTag("EventID", "315")(next(xml)), T + 20_000).state;
+  expect(queued(cancelled)).toEqual(["desktop:cancel", "sound:cancel"]);
+  // 噴火速報: 記録の表示の期限の 10 秒前に届いた重い通知は、記録の期限切れで両方とも外れる。
+  const flash = decodeFixture(F.e1), until = Date.parse(flash.reportDateTimeRaw) + DAY, late = receive(emptyState(), flash, clock(until - 10_000)).state;
+  expect([queued(late), queued(tick(late, until).state)]).toEqual([LOUD, []]);
+  // 退去した記録（alerts から外れ、待ちは残る）の同じ版を取り直しても、待っている重い通知だけが残り、保存を読み戻せる。
+  const base = send(emptyState(), F.a315, (xml) => xml.replaceAll("<Code>15</Code>", "<Code>12</Code>")).state;
+  const raised = send(base, F.a315, next, T + 20_000).state, evicted: VolcanoUnitState = { ...raised, alerts: [] };
+  const taken = receive(evicted, decodeXml(followHead(fixtureXml(F.a315), next(fixtureXml(F.a315))), "VFVO50", "rec-raise", "recovery"), clock(T + 40_000)).state;
+  const adopted = recoveryNotices(evicted, taken, clock(T + 40_000));
+  expect([adopted.alerts.length, queued(adopted)]).toEqual([1, LOUD]);
+  expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
+  // 退去の後に、同じ版で「継続」と書いた報を受けても、同じ ID の普通の通知を足さない（失った件数にも数えない）。
+  const gone: VolcanoUnitState = { ...first, alerts: [] };
+  const again = send(gone, F.a315, (xml) => xml.replaceAll("<Condition>引上げ</Condition>", "<Condition>継続</Condition>"), T + 40_000);
+  expect([again.state.alerts.length, again.intents, again.diagnostics, queued(again.state)]).toEqual([1, [], [], LOUD]);
+  expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: first.intents } });
 });

@@ -820,3 +820,37 @@ it("P4-RL-AC02 (3) contractBoundary: a late same-time cancel under an unverified
   expect([recordOf(late.state)?.effective, late.displayChanges.map((change) => [change.subject, change.after == null ? change.removal : "shown"])])
     .toEqual(["cancelled", [[SUBJECT, "cancelled"]]]);
 });
+
+// 受入条件 P4-NQ-T02（P4-NQ-AC02、U-L）。続報は最初の報の受信から 60 秒より前に受ける（音の期限）。
+it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when another area rises to level 4 and goes when level 5 ends", () => {
+  const queued = (state: LandslideUnitState) => pending(state).map((item) => `${item.channel}:${item.payload.level}`);
+  const first = send(emptyState(), F.soya, areas(soya(["39", ...ORIGINAL.slice(1)]))).state;
+  const other = follow(first, soya(["39", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:20+09:00").state;
+  expect(queued(other)).toEqual(["desktop:critical", "sound:critical", "desktop:warning"]);
+  expect(roundTrip(other)).toMatchObject({ kind: "restored", state: { intents: other.intents } });
+  expect(queued(follow(other, soya(["49", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:40+09:00").state)).toEqual(["desktop:warning"]);
+  // 記録の期限の 10 秒前に届いたレベル 5 は、記録の期限切れで両方とも外れる。
+  const late = send(emptyState(), F.soya, areas(soya(["39", ...ORIGINAL.slice(1)])), T0 + 48 * HOUR - 10_000).state;
+  expect([queued(late), queued(tick(late, T0 + 48 * HOUR).state)]).toEqual([["desktop:critical", "sound:critical"], []]);
+  // 満杯で退去した官署の同じ版を取り直しても、待っている重い通知だけが残り、保存を読み戻せる。
+  const raise = (xml: string) => retime("2020-06-22T23:00:20+09:00")(areas(soya(["39", ...ORIGINAL.slice(1)]))(xml));
+  const raised = send(send(emptyState(), F.soya).state, F.soya, raise).state, seed = recordOf(raised)!;
+  const others = Array.from({ length: 127 }, (_, index): LandslideCurrent => {
+    const name = `官署${String(index).padStart(3, "0")}`, subject = `normal/VPWW56/${name}`, reported = T0 + 30_000;
+    return { ...seed, subject, office: name, source: { ...seed.source, subject, reportDateTimeRaw: iso(reported) }, retainUntil: reported + 48 * HOUR };
+  });
+  const live = receive({ ...raised, currents: [seed, ...others] }, decodeFixture(F.cancel, (xml) => office("N1")(retime(iso(T0 + 30_000))(xml))), clock(T0 + 30_000)).state;
+  const taken = receive(live, decodeXml(raise(fixtureXml(F.soya)), "rec-raise", "recovery"), clock(T0 + 40_000)).state;
+  const adopted = recoveryNotices(live, taken, clock(T0 + 40_000));
+  expect([recordOf(live), recordOf(adopted)?.effective, queued(adopted)]).toEqual([undefined, "active", ["desktop:critical", "sound:critical"]]);
+  expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
+  // 1 つ前の版を取り直した後に、待っている重い通知を作った報をもう一度受けると、上がった区域がレベル 4 だけでも同じ ID の通知を足さない。
+  const older = (xml: string) => retime("2020-06-22T23:00:10+09:00")(areas(soya(["39", ...ORIGINAL.slice(1)]))(xml));
+  const newer = (xml: string) => retime("2020-06-22T23:00:20+09:00")(areas(soya(["39", "49", ...ORIGINAL.slice(2)]))(xml));
+  const loud = send(send(emptyState(), F.soya).state, F.soya, newer).state, gone: LandslideUnitState = { ...loud, currents: others };
+  const back = recoveryNotices(gone, receive(gone, decodeXml(older(fixtureXml(F.soya)), "rec-older", "recovery"), clock(T0 + 40_000)).state, clock(T0 + 40_000));
+  const again = send(back, F.soya, newer, T0 + 50_000);
+  expect([queued(back), again.intents, queued(again.state)]).toEqual([["desktop:critical", "sound:critical", "desktop:info", "sound:info"], [],
+    ["desktop:critical", "sound:critical", "sound:info"]]);
+  expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: again.state.intents } });
+});
