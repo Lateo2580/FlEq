@@ -1186,7 +1186,7 @@ EEW は §7.5 の測定プロトコルを使う。開始値を達成実績とし
 
 | 観測対象 | 持つ値 | 故障判定・動作 |
 |---|---|---|
-| SSE 到達 | 最終有効 snapshot／名前付き heartbeat の受信単調時刻 | 45 秒無受信で stale、最大 15 秒周期の検査で検知。接続を閉じて最新 snapshot を再取得 |
+| SSE 到達 | 最終有効 snapshot／名前付き heartbeat の受信単調時刻（P4 の画面は、latestVersion が null の heartbeat を数えず、snapshot は読めるかを問わず数える。P4-SR-AC01 (1)） | 45 秒無受信で stale、最大 15 秒周期の検査で検知。接続を閉じて最新 snapshot を再取得 |
 | main→worker | 最古の未完了入力時刻、入力・完了件数、処理中 ID、次期限、最後の進捗時刻 | 未完了仕事または期限超過があり、5 秒進捗なしで stalled |
 | worker 生存 | idle 時も返す小さい進捗応答 | 1 秒周期を開始値とし、5 秒応答なしで unresponsive |
 | 意味対象の受理 | `operation／family／subject／影響範囲` ごとの最新候補出典、decision・reason、現在の受理出典・意味 revision | 公開 revision 比較で現在より新しい候補が `unchanged/stale` 等で不採用なら、その対象に `freshnessSuspect` を記録する。新旧不明は不明とする。解除は疑っている同じ対象・範囲を確認する正常採用、または coverage 確認だけで行う。別官署・別 subject・別区分の受理や heartbeat では解除しない。部分的新報で単位全体を確認済みにしない §5.6 の規則を通常稼働にも適用し、current を自動補修しない |

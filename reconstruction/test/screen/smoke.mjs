@@ -1,9 +1,10 @@
-// P4-DS-T10 実 Chrome の smoke（P4-DS-AC03・AC04・AC06・AC09・AC11・AC12・AC13）。node reconstruction/test/screen/smoke.mjs
+// P4-DS-T10 実 Chrome の smoke（P4-DS-AC03・AC04・AC06・AC09・AC11・AC12・AC13。終わりに P4-SR-T03・T04）。node reconstruction/test/screen/smoke.mjs
 // 統合担当が開発機で走らせる（子の sandbox は listen できない）。先に tsc の 4 本（reconstruction/dist と dist/screen を作る）が要る。
 // S0 は登録が 0 本でカードが出ないので、dist/screen の module を一時の dir へ写し、試験用のカードの登録（cards.js）と、
 // 押した点・ページの番号・描き直しの入口を読む 3 行だけを差し替える（製品の module は変えない）。
 import { spawn } from "node:child_process";
 import { cpSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createServer } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import WebSocket from "ws";
@@ -61,6 +62,8 @@ patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, 
 patch(/const page = \{ left: 0, right: 0 \};/, "const page = window.__page = { left: 0, right: 0 };");
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
+// P4-SR-T03: 描いた札の記録
+patch(/drawStatus\(next\.status\);/, (call) => `(window.__statuses ??= []).push(next.status); ${call}`);
 // P4-DS4-T03 の計器（写しの module だけ、製品は変えない）: render() の入口の数と、計算・描画の関数の入口の数
 patch(/function render\(\) \{/, "function render() { window.__renders = (window.__renders ?? 0) + 1;");
 const tally = (name) => (head) => `${head} window.__calls = window.__calls ?? {}; window.__calls.${name} = (window.__calls.${name} ?? 0) + 1;`;
@@ -143,7 +146,11 @@ async function run() {
     window.requestAnimationFrame = (fn) => { const id = raf((t) => { frames.delete(id); fn(t); }); frames.add(id); return id; };
     window.cancelAnimationFrame = (id) => { frames.delete(id); caf(id); };
     const ES = window.EventSource;
-    window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); } close() { sources.delete(this); super.close(); } };
+    // P4-SR-T03: 届いた heartbeat の数。画面が heartbeat を聞かない版でも数えるように、接続の側で数える（元の add で張り、listeners の数に入れない）
+    window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); window.__link = this; window.__opened++; add.call(this, "heartbeat", () => { window.__beats++; }); } close() { sources.delete(this); super.close(); } };
+    // P4-SR-T03: 張った接続の数、ブラウザが閉じた接続があるか、画面の単調な時計に足す ms
+    window.__opened = 0; window.__beats = 0; window.__closed = () => [...sources].some((source) => source.readyState === ES.CLOSED);
+    window.__skew = 0; const monotonic = performance.now; performance.now = () => monotonic.call(performance) + window.__skew;
     const count = () => { if (!window.__quiet) layoutCalls++; };
     for (const name of ["getBoundingClientRect", "getClientRects"]) { const original = Element.prototype[name]; Element.prototype[name] = function (...a) { count(); return original.apply(this, a); }; }
     for (const name of ["offsetTop", "offsetLeft", "offsetWidth", "offsetHeight", "offsetParent", "clientTop", "clientLeft", "clientWidth", "clientHeight", "scrollTop", "scrollLeft", "scrollWidth", "scrollHeight"]) {
@@ -570,10 +577,128 @@ async function run() {
   await sleep(100);
   const press = await evaluate(`window.__press ?? null`);
   check("T10-f 押した点が 1920×1080 の座標へ戻る", press != null && Math.abs(press.x - 960) < 1 && Math.abs(press.y - 540) < 1, JSON.stringify(press));
+
+  // P4-SR-T03（P4-SR-AC01・AC02・AC03）: 無受信の札と張り直し。画面の単調な時計を進めて 45 秒を待たずに見る
+  await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await sleep(300);
+  const LOST = "画面の更新が止まっています";
+  const statusText = `(document.getElementById("status")?.textContent ?? "")`;
+  // 時計を ms 進めてその場で tick を 1 回実行し、進める前の接続の数を返す（1 つの evaluate にして、間に本物の heartbeat が届いて無受信が消えるのを防ぐ）
+  const skip = (ms) => evaluate(`(() => { const n = window.__opened; window.__skew += ${ms}; window.__statuses = []; window.__lastTimeout.run(); return n; })()`);
+  const opened = () => evaluate(`window.__opened`);
+  const paintedT05 = (n) => until(`performance.getEntriesByName("fleq:s0:painted:smoke-t05:${n}", "mark").length === 1`, 10000);
+  const raisedStays = async () => (await rightAt()) === "cards-top" && (await evaluate(parentOf("緊急 0"))) === "cards-middle";
+  // (a) 上げたカードがある時に 46 秒進める。描く前に次の 1 通が届くと札が描かれないので、この間だけ rAF を次の microtask で呼ぶ
+  server.publishWire(t05(10, ""), true);
+  const srA = { painted: await paintedT05(10), pressed: await pressGap() };
+  Object.assign(srA, { raised: await until(`(${parentOf("見出し")}) === "cards-top"`, 3000),
+    soon: await until(`window.__count().frames === 0 && (() => { window.__raf = window.requestAnimationFrame; window.requestAnimationFrame = (fn) => { queueMicrotask(() => fn(performance.now())); return -1; }; return true; })()`, 3000), before: await skip(46_000) });
+  Object.assign(srA, { cleared: await until(`window.__opened > ${srA.before} && window.__statuses.length > 0 && ${statusText} === ""`, 5000) });
+  await sleep(1200);
+  Object.assign(srA, { after: await opened(), statuses: await evaluate(`window.__statuses`), stays: await raisedStays() });
+  await evaluate(`window.requestAnimationFrame = window.__raf; window.__raf = null; true`);
+  check("P4-SR-T03 (a) 46 秒の無受信で札が出て、1 回の張り直しで消え、上げたカードはそのまま", srA.painted && srA.raised && srA.soon && srA.cleared && srA.after === srA.before + 1
+    && JSON.stringify(srA.statuses[0]) === JSON.stringify([LOST]) && srA.statuses.at(-1).length === 0 && srA.stays, JSON.stringify(srA));
+
+  // (d) 時計の処理を止めたまま visibilitychange を送ると、その場で確かめる
+  await evaluate(`window.__st = window.setTimeout; window.__stopped = null; window.setTimeout = (fn) => { window.__stopped = fn; return -1; }; true`);
+  const srD = { stopped: await until(`window.__stopped != null`, 3000),
+    opened: await evaluate(`(() => { const n = window.__opened; window.__skew += 46000; document.dispatchEvent(new Event("visibilitychange")); return window.__opened - n; })()`) };
+  await evaluate(`window.setTimeout = window.__st; window.__stopped(); true`);
+  check("P4-SR-T03 (d) 時計が止まっていても、前に出た時にその場で張り直す", srD.stopped && srD.opened === 1, JSON.stringify(srD));
+
+  // (e) 5 回張り直した後の数が最初と同じ
+  const quiet = () => until(`${statusText} === "" && window.__count().frames === 0`, 5000);
+  const relink = async () => { const n = await skip(46_000); return await until(`window.__opened === ${n} + 1`, 3000) && await quiet(); };
+  const srE = { first: await relink(), base: await evaluate(`window.__count()`), rounds: [] };
+  for (let i = 0; i < 5; i++) srE.rounds.push(await relink());
+  srE.end = await evaluate(`window.__count()`);
+  check("P4-SR-T03 (e) 5 回張り直した後の listener・timer・EventSource の数が最初と同じで、生きている接続は 1 本", srE.first && srE.rounds.every(Boolean) && srE.end.sources === 1
+    && ["listeners", "timers", "sources"].every((name) => srE.end[name] === srE.base[name]), JSON.stringify(srE));
+
+  // 数える heartbeat（latestVersion が在る）が届いていれば、最後の snapshot から 45 秒を過ぎても張り直さない（P4-SR-AC01 (4)）。heartbeat は 15 秒の実時間を待たず、生きている接続へ直に送る
+  const beaten = await evaluate(`(() => { const n = window.__opened, step = () => { window.__skew += 28000; window.__lastTimeout.run(); };
+    step(); window.__link.dispatchEvent(new MessageEvent("heartbeat", { data: JSON.stringify({ latestVersion: { sequence: 1 } }) })); step(); return window.__opened - n; })()`);
+  check("P4-SR-T03 数える heartbeat が届いていれば、snapshot が 56 秒来なくても張り直さない", beaten === 0, `張り直し ${beaten}`);
+
+  // (b) まだ 1 通も公開していないサーバー（heartbeat の latestVersion が null。15 秒ごとに実時間で来る）
+  await server.close();
+  server = await serve(serverPort);
+  await skip(46_000);
+  const srB = { beats: await evaluate(`window.__beats`) };
+  Object.assign(srB, { beaten: await until(`window.__beats > ${srB.beats}`, 40000) });
+  await sleep(300);
+  Object.assign(srB, { text: await evaluate(statusText), stays: await raisedStays(), rounds: [] });
+  await skip(15_000); // 実時間の 15 秒の張り直しと数えが重ならないように、張り直した直後にそろえる
+  await sleep(1500);
+  for (let i = 0; i < 3; i++) { const n = await skip(15_000); await sleep(2500); srB.rounds.push(await opened() - n); }
+  Object.assign(srB, { textAfter: await evaluate(statusText) });
+  server.publishWire(t05(11, ""), true);
+  Object.assign(srB, { painted: await paintedT05(11), cleared: await quiet() });
+  check("P4-SR-T03 (b) latestVersion が null の heartbeat では札と前のカードが残り、15 秒ごとに要求が 1 本、次の 1 通で消える", srB.beaten && srB.text === LOST && srB.stays
+    && JSON.stringify(srB.rounds) === "[1,1,1]" && srB.textAfter === LOST && srB.painted && srB.cleared, JSON.stringify(srB));
+
+  // (c) 503 で閉じられた接続は、札が出る前に張り直す。(b) の終わりに張り直してから 15 秒たたないうちに 503 を返す
+  await server.close();
+  const busy = createServer((_request, response) => { response.writeHead(503, { connection: "close" }).end(); });
+  await new Promise((done, fail) => { busy.once("error", fail); busy.listen(serverPort, "127.0.0.1", done); });
+  const srC = { closed: await until(`window.__closed()`, 10000) };
+  busy.closeAllConnections();
+  await new Promise((done) => busy.close(done));
+  server = await serve(serverPort);
+  server.publishWire(t05(12, ""), true);
+  Object.assign(srC, { before: await skip(15_000), painted: await paintedT05(12), after: await opened(), statuses: await evaluate(`window.__statuses`) });
+  check("P4-SR-T03 (c) 503 の後、15 秒で張り直して次の 1 通が出る。札は 1 度も出ない", srC.closed && srC.painted && srC.after === srC.before + 1 && srC.statuses.every((status) => status.length === 0), JSON.stringify(srC));
+
   // P4-DS4-T03 (v): pagehide の teardown で timer が 0。tick が発火した自分の登録を外してから張り直すので、生きていない id を外す呼びが無い
   await evaluate(`window.__staleClears = 0; window.dispatchEvent(new Event("pagehide")); true`);
   const torn = await evaluate(`({ timers: window.__count().timers, stale: window.__staleClears })`);
   check("P4-DS4-T03 (v) pagehide の後の timer が 0、発火済みの登録が残らない", torn.timers === 0 && torn.stale === 0, JSON.stringify(torn));
+  const gone = { before: await skip(60_000) };
+  await sleep(1500);
+  Object.assign(gone, { after: await evaluate(`document.dispatchEvent(new Event("visibilitychange")); window.__opened`), count: await evaluate(`window.__count()`) });
+  check("P4-SR-T03 (e) pagehide の後は張り直さず、接続と timer が 0", gone.after === gone.before && gone.count.sources === 0 && gone.count.timers === 0, JSON.stringify(gone));
+
+  // P4-SR-T04（P4-SR-AC04）: 値の形の版が違う時の読み直し。書体は入れ直さないので、字の幅の場面はこの後ろに置かない。
+  // 画面のプログラムの版は、配る client.js の WIRE_VERSION を書き替えて替える（host は要求ごとに file を読む）
+  const clientPath = join(modules, "client.js"), program = readFileSync(clientPath, "utf8");
+  if (!program.includes(`"p4-display-wire-v3"`)) throw new Error("client.js に版の字が無い（smoke の差し替え）");
+  const ship = (version) => writeFileSync(clientPath, program.replace(`"p4-display-wire-v3"`, JSON.stringify(version)));
+  let loads = 0, turn = 0;
+  socket.on("message", (raw) => { if (JSON.parse(raw.toString()).method === "Page.loadEventFired") loads += 1; });
+  // 読み直しの途中は evaluate が断られるので、断られた回は偽と読む
+  const sees = async (expression, ms = 8000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (await evaluate(expression).catch(() => false)) return true; await sleep(50); } return false; };
+  const say = (version) => { turn += 1; server.publishWire({ ...snapshot(turn, [`版 ${turn}`], 0, "smoke-t04"), schemaVersion: version }, true); };
+  const cardOf = () => sees(`document.querySelector(".card .row:nth-child(2) span")?.textContent === "版 ${turn}" && document.getElementById("status") == null`);
+  const refused = () => sees(`${statusText} === "受け取った情報を表示できません"`);
+  await server.close();
+  server = await serve(serverPort);
+  say("p4-display-wire-v3");
+  await send("Page.navigate", { url: `http://127.0.0.1:${serverPort}/display` });
+  const srT = { first: await cardOf() && await sees(`document.readyState === "complete"`) };
+  await sleep(300);
+  // 版の違う値を送る前後の読み直しの数。余分な読み直しが無いことを見るため、落ち着いてから数える
+  const reloads = async (steps) => { const n = loads; await steps(); await sleep(2000); return loads - n; };
+  srT.a = await reloads(async () => { ship("smoke-v4"); say("smoke-v4"); srT.aCard = await cardOf(); });
+  check("P4-SR-T04 (a) 画面のプログラムも新しい版なら、1 回の読み直しでカードが出る", srT.first && srT.a === 1 && srT.aCard, JSON.stringify(srT));
+  const srSame = {};
+  srSame.reloads = await reloads(async () => { for (let i = 0; i < 4; i++) { say("smoke-v5"); await sleep(1000); } srSame.refused = await refused(); });
+  srSame.cards = await evaluate(`document.querySelectorAll(".card").length`);
+  check("P4-SR-T04 (b) プログラムが古いまま版の違う値が続いても、読み直しは 1 回で札が残る", srSame.reloads === 1 && srSame.refused && srSame.cards === 0, JSON.stringify(srSame));
+  const srAgain = {};
+  srAgain.still = await reloads(async () => { say("smoke-v4"); srAgain.card = await cardOf(); });
+  srAgain.reloads = await reloads(async () => { for (const n of [6, 8, 10]) { ship(`smoke-v${n}`); say(`smoke-v${n + 1}`); await sleep(1500); } srAgain.refused = await refused(); });
+  check("P4-SR-T04 (b)(c) 読める値を採った後は、もう 1 回だけ読み直す。プログラムの版と値の版が合わないまま替わり続けても増えない", srAgain.still === 0 && srAgain.card && srAgain.reloads === 1 && srAgain.refused, JSON.stringify(srAgain));
+  // (d) 印を持てないブラウザ。いま動いているプログラムは (b)(c) の読み直しで読んだ smoke-v6
+  const srNone = {};
+  srNone.reloads = await reloads(async () => {
+    await evaluate(`Object.defineProperty(window, "sessionStorage", { configurable: true, get() { throw new DOMException("blocked", "SecurityError"); } }); true`);
+    say("smoke-v6"); srNone.card = await cardOf();
+    say("smoke-v7"); srNone.refused = await refused();
+    srNone.sec = await evaluate(`document.getElementById("clock-sec").textContent`);
+    srNone.ticks = await sees(`document.getElementById("clock-sec").textContent !== ${JSON.stringify(srNone.sec)}`, 3000);
+  });
+  check("P4-SR-T04 (d) sessionStorage が例外を投げる時は読み直さず、札が出て時計が進む", srNone.reloads === 0 && srNone.card && srNone.refused && srNone.ticks, JSON.stringify(srNone));
 }
 
 try {

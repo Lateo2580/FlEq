@@ -1,0 +1,304 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "906286d8db5af9791c873b808d2fa39b88d356584abc347ca5972ae0a9a9c7e8",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SR-D-ADOPT",
+        "kind": "作者",
+        "question": "見直しパート 1 の候補 2（画面が、人の操作なしで元に戻るようにする）を含む 5 件を採るか",
+        "ruling": "「5件とも採るようにしてください。」",
+        "status": "確定（作者、2026-12-22）",
+        "reason": "見せた形は、45 秒の無受信で表示と張り直し、版が違う時だけ 1 回読み直し。見せた残る差は、版が同じ配送は開いたままの画面に出ない事。AC01〜AC04、AC05 (4)"
+      },
+      {
+        "id": "P4-SR-D-ONE-MESSAGE",
+        "kind": "統合担当の決め",
+        "A": "今のまま、毎回全部の分野を 1 通で送る",
+        "B": "変わった分野だけを送る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "見直しパート 3 の比べで順位 1。繋ぎ直した直後に 1 通で全部そろうので、張り直しに番号の照合や取り寄せが要らない。B に替える時は、この契約の AC02 (4) も改める"
+      },
+      {
+        "id": "P4-SR-D-WORD",
+        "kind": "作者",
+        "A": "「画面の更新が止まっています」",
+        "B": "「更新未確認の最終情報」（今の / の画面の字のまま）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "問いに見せた違い: A は、出ているカードが最後に届いた時の物だとは読めない（AC05 (3)）。B は、カードが 1 枚も無くても「最終情報」と出る。形と、最後に受けた時刻を足すかは C2 が決める。今の / の画面の字は変えない",
+        "question": "45 秒なにも届かない時に、上端の中央に出す字",
+        "ruling": "A。直しの契約の問い 25 の 23 の答え「全部、案の字にする」"
+      },
+      {
+        "id": "P4-SR-D-CLOSED",
+        "kind": "統合担当の決め",
+        "A": "ブラウザが接続を閉じた時は、45 秒を待たずに 15 秒おきに張り直す",
+        "B": "閉じていても 45 秒を待つ（今の / の画面の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "閉じた接続からは何も届かない事が分かっている。待つと、最初の張り直しが 30 秒ほど遅くなり、その間の緊急地震速報が画面に出ない"
+      },
+      {
+        "id": "P4-SR-D-RELOAD-MEMORY",
+        "kind": "統合担当の決め",
+        "A": "読み直したという印を sessionStorage に 1 つ持ち、読める値を採ったら消す",
+        "B": "読み直した時の画面のプログラムの版を持ち、版が変わっていればもう 1 回読み直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "B は、最初の 1 通を採る前に FlEq の版が替わり続けると、読み直しの回数に上限が無い。A で戻らないのは AC05 (14) の時だけ。何も持たない形は採らない: 1 度でも描けたページだけが読み直す形では、最初の 1 通の前に FlEq が新しい版に替わったページが戻らず、毎回読み直す形では、版が合わない間ずっと読み直し続ける"
+      },
+      {
+        "id": "P4-SR-D-SENT-TIME",
+        "kind": "統合担当の決め",
+        "A": "FlEq が書いた送った時刻は、無受信の判定に使わない",
+        "B": "送った時刻と画面の時計の差で古いと見なす",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "画面を別の PC で開くと時計が違いうる。45 秒以上ずれた PC では、届いているのに札が出続ける。札に時刻を書く時に使うかは C2"
+      },
+      {
+        "id": "P4-SR-D-ARRIVED",
+        "kind": "統合担当の決め",
+        "A": "latestVersion が null の heartbeat は、届いたと数えない。snapshot は中身を問わず数える",
+        "B": "heartbeat は全部数え、snapshot は読める物だけを数える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "reason": "画面の配信は、FlEq が保存を読み戻す前に始まる。B は、読み戻しが 15 秒を越えると、前の起動の速報のカードが、札の無い正常な見た目に戻る。A は、P0 spec §7.8 の「名前付き heartbeat」を狭める。snapshot を読めるかで分けると、同じ番号の再送と区別するために、最大 1 MiB の字をもう 1 度読むか、採否を返す形を足す事になる。足しても、見える差はほとんど無い: snapshot を 1 通送った FlEq の heartbeat は latestVersion を持つので、次の heartbeat（最長 15 秒後）で札は同じように消える"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SCREEN-RECONNECT-001",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）が、人の操作なしで元に戻る。直すのは 2 つ。(P1-2) FlEq から 45 秒なにも届かなければ、その事を画面に出して接続を張り直す。値の形の版が違う FlEq に替わったら、画面が自分で 1 回読み直す。(無番-7) 画面への送り方は「毎回、全部の分野を 1 通で送る」で固定し、その上に 45 秒の見分けを作る。だから張り直した後は、最初の 1 通で全部の分野がそろい、抜けた分を取りに行く処理は要らない。前提: カード 1 枚の例外の契約 P4-SCREEN-CARD-FAULT-001 が先に入った後の形に足す（上の中央の札に「作れなかったカードの 1 行」がある）。画面へ送る値の版（p4-display-wire-v3）を上げる契約（土砂の統合 P4-WARNING-UNION-001、津波のカード T0、地域設定 R0）と、/ を新しい画面へ切り替える配送より先に入れる。後に入れると、その版上げの時に開いていた画面は、人が読み直すまで戻らない。画面へ送る値、保存の形、通知、音は変えない。今の / の画面（chrome-eew）は変えない。発注は 1 つ。",
+    "baseOid": "2ef592c05c0855a526b81b9e79c9b8eb2b2f8de6",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell-004.json",
+      "reconstruction/contracts/p4-shell-types-tables.md",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-screen-card-fault.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p2-snapshot-sse.types.ts",
+      "reconstruction/src/display/screen/**",
+      "reconstruction/src/display/chrome-eew/main.ts",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/test/screen/**",
+      "reconstruction/contracts/p4-screen-reconnect.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/main.ts（購読・時計の tick・読み直し）",
+      "reconstruction/src/display/screen/client.ts（無受信と張り直しの判定、heartbeat を数えるかの判定）",
+      "reconstruction/src/display/screen/frame.ts（状態の札の字の並び）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellFrameInput に欄 silent を 1 つ。ShellFrame の status の注の字）",
+      "reconstruction/test/screen/client.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts・shell-types.test.ts・card-fault.test.ts（ShellFrameInput を組む所に silent: false を足すだけ。card-fault.test.ts は P4-SCREEN-CARD-FAULT-001 が作る）",
+      "reconstruction/test/screen/smoke.mjs",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約・契約の表（*-tables.md）・p4-order-plan.md・P0 spec の字の改め、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D02",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-004",
+      "P4-SHELL-TYPES-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-EEW-FRONT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellClientState"
+    ],
+    "publicFunctions": [
+      "frame.ts の screenFrame・receiveShell: 引数の型 ShellFrameInput に silent: boolean が増える。返す型は変えない",
+      "client.ts の acceptSnapshot: 引数・返す値・決まりを変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__77_01_01_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SR-RES-01",
+        "target": "無受信と見なすまで",
+        "limit": 45,
+        "unit": "秒（AC01 (1) の物が最後に届いてから。画面に出るのは 46 秒まで）",
+        "source": "P0 spec §7.8 の SSE 到達の行。heartbeat 15 秒の 3 回分"
+      },
+      {
+        "id": "P4-SR-RES-02",
+        "target": "張り直しの間隔",
+        "limit": 15,
+        "unit": "秒に 1 回まで",
+        "source": "P0 spec §7.8 の「最大 15 秒周期の検査」"
+      },
+      {
+        "id": "P4-SR-RES-03",
+        "target": "版違いの読み直し",
+        "limit": 1,
+        "unit": "回（読める値を 1 通採るまでに。採ったら数え直す）",
+        "source": "見直しパート 1 の候補 2"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "ページの中の値: 最後に届いた時刻・最後に接続を張った時刻（どちらもブラウザの単調な時計）・無受信の印",
+      "ブラウザの sessionStorage に 1 つ: 版違いで読み直したという印。タブを閉じると消える。FlEq の保存ではない"
+    ],
+    "outOfScope": [
+      "札の形・色・大きさ、ほかの状態の札との並びと畳み方、最後に受けた時刻を札に書く事（C2 の契約）。この契約は今ある札の置き場に字を 1 つ足すだけ",
+      "dmdata と FlEq の間の切断・処理の場所の停止・通知の手段の失敗の表示（C2）。知らせていない切断が 30 分続いた時の通知（P6-13）は、P4-CONNECTION-STATE-001 の P4-CS-AC06 が全部持つ。FlEq の側で数え、画面の無受信からは通知も音も出さない",
+      "版が同じ配送の後に、開いたままの画面を読み直す事。FlEq を起動し直すたびに読み直す形は、反証で退けた",
+      "画面へ送る値と送り方（1 通の中身、heartbeat 15 秒、画面 8 つまで、遅い画面の切断）、版の字の値",
+      "今の / の画面（chrome-eew）。45 秒の判定と張り直しは、もうある",
+      "読み直しの途中で FlEq が止まり、画面のプログラムが読めなかった時の自動の読み直し（AC05 (5)・(6)）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SR-AC01",
+        "requirement": "45 秒なにも届かなければ、画面に出す。場面: 23:14:59 に愛媛県の緊急地震速報（見本 37_01_01）のカードが出て、最後の heartbeat が 23:15:10 に届いた後、切れた知らせの無いまま、なにも届かなくなる。今: 時計は進み、第 1 報のカードが残り、古いとは分からない。後: 23:15:55 から 1 秒以内に、上端の中央の札に「画面の更新が止まっています」が出る（作者が選んだ字。P4-SR-D-WORD）。(1) 届いたと数えるのは 2 つ。snapshot（中身を問わない。版が違う物も、同じ番号の再送も数える）と、FlEq に送れる snapshot がもう在ると書いた heartbeat（latestVersion が null でない物）。latestVersion が null の heartbeat は数えない。FlEq が起き直して、保存を読み戻している間に来る物で、これを数えると、前の起動のカードが残ったまま札が消える (2) 45 秒ちょうどから無受信。44.999 秒はまだ (3) 1 度も届いていない画面は、ページを開いた時から数える。同じ字を出し、時刻は書かない (4) 次に (1) の物が届いたら、次の描画で札が消える。電文が何時間も来なくても、(1) の heartbeat が届いていれば出ない (5) 無受信の間も、最後のカード・地図・時計・開いた状態・上げた状態は変えない (6) ほかの札と同時なら、版違い、無受信、作れなかったカードの 1 行（P4-SCREEN-CARD-FAULT-001）、詳細の失敗の順に並べる (7) 描くのは screenFrame の返す値だけ、という決まりは変えない。無受信の印は ShellFrameInput の silent で渡す",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/src/http-sse/http-sse.ts"
+        ]
+      },
+      {
+        "id": "P4-SR-AC02",
+        "requirement": "接続を張り直す。場面（合成）: 23:20:00 に、画面を 8 つ開いている所へ 9 つ目を開き、FlEq が 503 を返す。23:20:10 に 1 つ閉じる。今: ブラウザは 503 の後は自分で繋ぎ直さないので、9 つ目は人が読み直すまで空のまま。後: 23:20:16 までに張り直し、その時点の全部の情報が出る。(1) 張り直すのは、無受信の間か、接続がブラウザに閉じられている（CLOSED）間。どちらも、最後に張ってから 15 秒以上たった時に 1 回。閉じられた時は 45 秒を待たない (2) 45 秒より短い切断で、ブラウザが自分で繋ぎ直している間は、手を出さない (3) 隠れていたタブが前に出た時は、次の 1 秒を待たずに (1) と AC01 を確かめる (4) 張り直した後は、FlEq が送る最初の 1 通で全部の分野を置き換える。抜けた報を別に取りに行かない。同じ起動の同じ番号の 1 通なら、カードも開いた状態も動かさず、札だけを消す (5) 判定は時刻 2 つと「閉じているか」だけから決まる純粋な関数に置き、試験から境界の値を渡せる",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/src/display/chrome-eew/main.ts",
+          "reconstruction/src/http-sse/http-sse.ts"
+        ]
+      },
+      {
+        "id": "P4-SR-AC03",
+        "requirement": "張り直しを何回しても、資源が増えない。(1) 生きている接続はいつも 1 本。前の接続を閉じて、その listener と破棄の表の登録を外してから、新しい接続を張る。前の接続から遅れて届いた物は、何も変えない (2) 張り直しを繰り返した後の listener・timer・EventSource・破棄の表の登録の数は、最初と同じ。ページを離れた後（pagehide）は、接続も timer も 0 で、張り直しも読み直しも起きない (3) timer は足さない。確かめは、今ある 1 秒ごとの時計の処理の中で行う。1 回の費用は一定で、snapshot の中身を読まない。無受信の確かめを理由に全体を描き直すのは、無受信かどうかが変わった時だけ。年月日か時分が変わる秒の描き直しは、今のまま (4) FlEq が 1 晩止まっていても、張り直しは 15 秒に 1 回まで",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell-004.json"
+        ]
+      },
+      {
+        "id": "P4-SR-AC04",
+        "requirement": "値の形の版が違う時は、画面が自分で 1 回読み直す。場面（合成。版を上げる配送はまだ無い）: /display を開いたまま、06:00:00 に FlEq を止めて新しい版に替え、06:00:40 に起こす。06:05:00 に緊急地震速報（見本 77_01_01）が届く。今: 06:00:43 ごろから「受け取った情報を表示できません」のままで、06:05:00 の速報も出ない。後: 06:00:43 ごろにページが 1 回読み直され、新しい画面になって、06:05:00 の速報が出る。(1) 読み直すのは、字の schemaVersion が画面のプログラムの版と違う snapshot を受けた時だけ。FlEq の起動し直し・無受信・読めない値では読み直さない (2) 読み直しは、読める値を 1 通採るまでに 1 回だけ。読み直した後も値の版が違えば、2 回目は読み直さず、今と同じ札を出して待つ。その間に FlEq の版が何度替わっても、画面のプログラムの版が変わっていても、同じ (3) 読める値を 1 通採ったら、読み直した記録を消す。何か月か後の次の版上げでも、また 1 回読み直す (4) 記録の読み書きができないブラウザでは、読み直さない（今と同じ札）。例外で画面を止めない (5) 読み直すまでの間も、版の違う値からカードを描かない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/http-sse/http-sse.ts"
+        ]
+      },
+      {
+        "id": "P4-SR-AC05",
+        "requirement": "残る差の全部（見えなくなる・遅れる・違って見える物。配送の後も残る）。(1) 届かなくなってから札が出るまでの最長 46 秒は、古いカードが今の情報に見える。45 秒より短い切断は、画面のどこにも出ない (2) 届かない間に出た緊急地震速報は、画面に出ない。戻った時にもう終わっていれば、1 度も出ない。通知と音は FlEq の側が今どおり出す (3) 無受信の間は、FlEq の側で期限が来て消えるはずのカードも残る。札は画面の更新が止まった事だけを言い、出ているカードが最後に届いた時の物だとは書かない (4) 版が同じ配送で画面のプログラムだけが新しくなっても、開いたままの画面は古いプログラムのまま。人が読み直すと替わる (5) 読み直しの途中、HTML が届いてから画面のプログラムを読み終わるまでに FlEq が止まると、時計もカードも無い画面のまま、人が読み直すまで戻らない（見直しの反証で、要求を止めて作った。MacBook で 7 ミリ秒の間） (6) 読み直しの HTML が届く前に FlEq が止まると、ブラウザの失敗の画面になる。戻るのはブラウザの自動の読み直しの時で、反証の 1 回では、止まってから 36 秒後だった。Pi の Chromium では確かめていない (7) 読み直すと、開いたカード・上げたカード・ページの番号は最初に戻る (8) この契約より前に開いた画面には、この仕組みが無い。配送の後に 1 回、人が読み直す (9) 札は「画面に届いていない」事だけを言う。FlEq が動いていて dmdata の側だけが切れている時、処理の場所が止まっている時は、heartbeat が届くので出ない（C2 まで、画面に何も出ない） (10) 別の PC で画面を開いていて PC が眠ると、眠っていた時間を 45 秒に数えないブラウザがある。起きてから最長 46 秒は、古いカードに札が付かない（読みだけ。動かしていない） (11) 1 度も届いていない画面にも、同じ字の札が出る。カードは 1 枚も無い (12) 張り直しの時刻がブラウザの自動の繋ぎ直しと重なると、FlEq が戻ってから繋がるまでが、今より最長で約 3 秒遅れる (13) 固まっていた FlEq が動き出した時や、別の PC の回線が切れた時は、FlEq が前の接続の終わりを知るまで、その接続も画面 8 つの上限に数える。上限が埋まっている間の張り直しは 503 になり、15 秒おきに繰り返して、空いた後の 1 回で繋がる。空くまでの長さは確かめていない（読みだけ。動かしていない） (14) 1 回読み直しても値の版が合わない画面は、「受け取った情報を表示できません」のまま、緊急地震速報のカードも出ない。後で画面のプログラムが新しくなっても、人が読み直すまで戻らない。読み直してから 1 通を採る前に、FlEq の版がもう 1 度替わった時も同じ (15) 読み直した記録を持てないブラウザ（sessionStorage が使えない）では、値の版が上がるたびに、人の読み直しが要る (16) ページを開いた時か読み直した時に、画面のプログラムを読み終わってから地図の形の file 3 つが届くまでに FlEq が止まると、繋がり直してもカードと時計だけが戻り、地図は海の色のまま、人が読み直すまで残る（形の file を取るのは起動の時の 1 回だけ、という P4-MAP-AC03 (5) は変えない。読みだけ。動かしていない） (17) FlEq が起き直してから最初の 1 通を作るまで（保存の読み戻しの間）は、heartbeat が届いていても無受信に数える。最後に届いてから 45 秒を越えれば札が出て、15 秒おきに張り直し続ける。最初の 1 通で消える（読みだけ。動かしていない） (18) 版は同じで外形の崩れた snapshot が届くと、採らないので前のカードが残り、札は消える。FlEq がその形を送る経路は見つけていない（合成だけ）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SR-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SR-AC01",
+          "P4-SR-AC02"
+        ],
+        "behavior": "契約境界。client.test.ts。無受信と張り直しの判定に、最後に届いてから 44,999ms・45,000ms、最後に張ってから 14,999ms・15,000ms、開いている・閉じている、の組を渡す。heartbeat は、latestVersion に値がある物だけを数え、null の物と読めない物は数えない。閉じている時は 45 秒の前でも張り直し、無受信の印は立たない。開いていて 45 秒の前なら、どちらもしない"
+      },
+      {
+        "testId": "P4-SR-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SR-AC01"
+        ],
+        "behavior": "受入条件。frame.test.ts。silent の時の札が AC01 の字の 1 つで、カードと時計と shell は silent でない時と同じ。snapshot が無い時も同じ字。版違い・無受信・詳細の失敗が同時なら、この順の 3 つ。無受信・作れなかったカードの 1 行・詳細の失敗が同時なら、この順の 3 つ。silent でない平常の札は空"
+      },
+      {
+        "testId": "P4-SR-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SR-AC01",
+          "P4-SR-AC02",
+          "P4-SR-AC03"
+        ],
+        "behavior": "受入条件（実 Chrome）。smoke.mjs。performance.now に足す量を進めて、45 秒を待たずに見る。(a) 46 秒進めると札が出て、動いているサーバーへの張り直しで消え、上げたカードはそのまま（出てすぐ消えうるので、札が出た事は、描いた札の記録で見る） (b) 繋がるが、latestVersion が null の heartbeat しか送らないサーバーでは、その heartbeat を画面が 1 通以上受けた後も、前のカードと札が残り、15 秒進めるごとに要求が 1 本。その後 snapshot を 1 通送ると消える (c) 503 の後、15 秒進めると、札が出る前に張り直す (d) 時計の処理を止めたまま visibilitychange を送ると、その場で確かめる (e) 5 回張り直した後の listener・timer・EventSource の数が最初と同じで、pagehide の後は張り直さない"
+      },
+      {
+        "testId": "P4-SR-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SR-AC04"
+        ],
+        "behavior": "受入条件（実 Chrome）。smoke.mjs の最後に置く（書体はページを開いた時に 1 回だけ入れるので、読み直しの後に字の幅の場面を置かない）。(a) 版の違う値を送り、配る画面のプログラムも同じ版に替えておくと、読み直しは 1 回で、カードが出る (b) プログラムを替えずに版の違う値を送り続けても、読み直すたびに配るプログラムの版と値の版を入れ替えて合わないままにしても、読み直しは 1 回だけで、「受け取った情報を表示できません」が残る (c) 続けて読める値を送るとカードが出て、もう 1 度版の違う値を送ると、また 1 回だけ読み直す (d) sessionStorage が例外を投げる時は 1 回も読み直さず、札が出て時計が進む"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": []
+  }
+}

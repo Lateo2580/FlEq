@@ -14,7 +14,7 @@ const snapshot = { schemaVersion: "p4-display-wire-v3", streamId: "a", sequence:
 const live: ShellClientState = { snapshot, unsupported: false, changed: [], detail: null };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const NOW = Date.UTC(2026, 10, 25, 12, 34);
-const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, ...extra });
+const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
 const from = (source: (snapshot: DisplayWireSnapshot) => readonly ShellCard[], max: number): ShellCardEntry => ({ source: (snap) => source(snap).map((item) => () => item), max, title: "試験" }); const cards = (list: readonly ShellCard[], max = list.length): ShellCardEntry => from(() => list, max);
 const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id);
@@ -131,6 +131,26 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     expect(screenFrame(input({ ...live, detail: detail("failed") })).status).toEqual(["詳細を表示できません"]);
     expect(screenFrame(input({ ...live, unsupported: true, detail: detail("failed") })).status).toEqual(["受け取った情報を表示できません", "詳細を表示できません"]);
     for (const status of ["loading", "refetch"] as const) expect(screenFrame(input({ ...live, detail: detail(status) })).status).toEqual([]);
+  });
+});
+
+// P4-SR-T02 受入条件（P4-SR-AC01 (3)(5)(6)）: 無受信の札
+describe("P4-SR-T02 the line for a silent screen", () => {
+  const SILENT = "画面の更新が止まっています";
+  const failed: ShellDetail = { request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status: "failed", response: null };
+
+  it("札だけが増え、ほかの frame の値は変わらない。snapshot が無い時も同じ字", () => {
+    use(cards([card("c", "right", { forms: [form(90, rows(1))] })]));
+    const usual = screenFrame(input(live));
+    expect(usual).toMatchObject({ status: [], cards: [{ id: "c" }] });
+    expect(screenFrame(input(live, { silent: true }))).toEqual({ ...usual, status: [SILENT] });
+    expect(screenFrame(input({ ...live, snapshot: null }, { silent: true }))).toMatchObject({ status: [SILENT], cards: [] });
+  });
+
+  it("並びは、版違い・無受信・作れなかったカードの 1 行・詳細の失敗", () => {
+    use(from(() => { throw new Error("fault"); }, 1));
+    expect(screenFrame(input({ ...live, unsupported: true, detail: failed }, { silent: true })).status).toEqual(["受け取った情報を表示できません", SILENT, "詳細を表示できません"]);
+    expect(screenFrame(input({ ...live, detail: failed }, { silent: true })).status).toEqual([SILENT, "表示できない情報があります（試験）", "詳細を表示できません"]);
   });
 });
 

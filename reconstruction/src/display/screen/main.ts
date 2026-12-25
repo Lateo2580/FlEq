@@ -3,7 +3,7 @@
 
 import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
-import { acceptSnapshot } from "./client.js";
+import { acceptSnapshot, checkLink, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame } from "./frame.js";
 import { reduceShell } from "./layout.js";
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
@@ -14,9 +14,12 @@ function track(release: () => void): () => void {
   live.add(release);
   return () => { live.delete(release); };
 }
-function listen(target: EventTarget, type: string, handler: (event: Event) => void): void {
+// 返す関数は、ページを離れる前に外すとき（接続の張り直し）に使う
+function listen(target: EventTarget, type: string, handler: (event: Event) => void): () => void {
   target.addEventListener(type, handler);
-  track(() => target.removeEventListener(type, handler));
+  const remove = () => target.removeEventListener(type, handler);
+  const drop = track(remove);
+  return () => { drop(); remove(); };
 }
 function teardown(): void {
   for (const release of [...live]) { live.delete(release); release(); }
@@ -62,6 +65,9 @@ const page: Record<ShellColumn, number> = { left: 0, right: 0 };
 // カードの中のページの番号（カードの id → 番号）を替えるのも S1。今は空で、全部のカードが 1 ページ目（P4-ST-AC04 (1)）
 const innerPage: Readonly<Partial<Record<string, number>>> = {};
 let frame: ShellFrame | null = null;
+// 接続（P4-SCREEN-RECONNECT-001）。時刻はブラウザの単調な時計で、heardAt の 0 はページを開いた時（P4-SR-AC01 (3)）
+let link: Readonly<{ source: EventSource; end: () => void }> | null = null;
+let heardAt = 0, linkedAt = 0, silent = false;
 // E04 の印は版ごとに 2 つ増えるので、直近 MARK_KEEP 版だけ残す（72 時間の稼働で印が増え続けるのを防ぐ）
 const MARK_KEEP = 64;
 // 版の名前は streamId と sequence の両方で作る（host の起動し直しで streamId が替わり、sequence は 1 から振り直されるため。掃除が新しい stream の印を消さない）
@@ -187,7 +193,7 @@ function drawStatus(status: readonly string[]): void {
 
 function render(): void {
   const now = Date.now();
-  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell });
+  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell, silent });
   clipMiddle(next.cover);
   drawCards(next.cards);
   const { rect } = next.clock;
@@ -426,6 +432,7 @@ function armClock(now: number): void {
     drop();
     const at = Date.now();
     armClock(at);
+    checkNow();
     if (frame == null) return;
     const clock = clockText(at, frame.clock.rect.w === LAYOUT.clock.sixW);
     const changed = clock.date !== clockDate.textContent || clock.time !== ownText(clockTime);
@@ -446,27 +453,67 @@ function boot(): void {
     if (next !== shell) { shell = next; requestFrame(); }
   });
   listen(window, "pagehide", teardown);
-  // 再接続はブラウザの自動の再接続に任せ、listener は 1 度だけ張る（P4-DS-AC11 (1)）
+  // 隠れた tab の時計は遅れるので、前に出た時は次の 1 秒を待たない（P4-SR-AC02 (3)）
+  listen(document, "visibilitychange", () => { if (document.visibilityState === "visible") checkNow(); });
+  connect();
+  armClock(Date.now());
+  void loadMap();
+  requestFrame();
+}
+
+function heard(at: number): void {
+  heardAt = at;
+  if (silent) { silent = false; requestFrame(); }
+}
+
+// 短い切断の再接続はブラウザに任せ、無受信か、ブラウザが諦めて閉じた時だけ張り直す（P4-SR-AC02）
+function checkNow(): void {
+  const now = performance.now();
+  const next = checkLink(now - heardAt, now - linkedAt, link?.source.readyState === EventSource.CLOSED);
+  if (next.relink) connect();
+  if (next.silent !== silent) { silent = next.silent; requestFrame(); }
+}
+
+// 版違いの読み直し（P4-SR-AC04）。印は、読める値を採る前の 2 回目を止める。印を持てないブラウザでは、止められないので読み直さない
+const RELOADED = "fleq:reloaded";
+function reloadOnce(): void {
+  try {
+    if (sessionStorage.getItem(RELOADED) != null) return;
+    sessionStorage.setItem(RELOADED, "1");
+  } catch { return; }
+  location.reload();
+}
+function forgetReload(): void {
+  try { sessionStorage.removeItem(RELOADED); } catch { /* 印を持てないブラウザ */ }
+}
+
+function connect(): void {
+  link?.end();
+  linkedAt = performance.now();
   const source = new EventSource("/api/display/wire/events");
-  track(() => source.close());
-  listen(source, "snapshot", (event) => {
+  const close = () => source.close();
+  const dropClose = track(close);
+  const offHeartbeat = listen(source, "heartbeat", (event) => {
+    if (event instanceof MessageEvent && heartbeatCounts(event.data)) heard(performance.now());
+  });
+  const offSnapshot = listen(source, "snapshot", (event) => {
     const receivedAt = performance.now();
+    heard(receivedAt); // 読めない値と同じ番号の再送も、届いた事には数える（P4-SR-AC01 (1)）
     if (!(event instanceof MessageEvent) || typeof event.data !== "string") return;
     const next = acceptSnapshot(client, event.data);
     if (next === client) return;
+    if (next.unsupported && !client.unsupported) reloadOnce();
     const accepted = next.snapshot != null && next.snapshot !== client.snapshot ? `${next.snapshot.streamId}:${next.snapshot.sequence}` : null;
     client = next;
-    if (accepted != null) { performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
+    if (accepted != null) { forgetReload(); performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
     // 描画の止まる間（隠れた tab）も印を溜めない
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）。client が変わった受信は shell を新しい object にし、次に描くまで押下を止める（P4-EFR-AC02、DS-LAYER-23）
-    shell = { ...receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell }) };
+    shell = { ...receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell, silent }) };
     requestFrame();
   });
-  armClock(Date.now());
-  void loadMap();
-  requestFrame();
+  link = { source, end: () => { dropClose(); close(); offHeartbeat(); offSnapshot(); } };
 }
 
 // 時計の上の件数の箱（P4-EEW2-AC08 (2)）。出さない間は外す

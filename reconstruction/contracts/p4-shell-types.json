@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d89a98fcf536aedb4b41231c2374498105bc4ab",
-    "sha256": "c7f89e39b9f24f80d275f928bd539c2081d61eb422cdb04e8ecae9bb6185a4c0",
+    "sha256": "7972586e9ebba26208f64b9fa2058695d0c252be45c02d30c2000e2d99a7eddf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -97,7 +97,7 @@
         "provisional": "A",
         "status": "確定（統合担当の決め 2026-11-26。r0 へのレビュー 2 本〔品質・契約適合〕の後の裁き。作者の裁定ではない）",
         "ruling": "A",
-        "reason": "表 §5。C2 は 45 秒の無受信で main.ts の購読と timer を足す（S0 の AC11 の改訂）ので、S0 の file を改める回は C2 にどちらにしても 1 回ある。地域の値は wire に載る形なら型が変わらず、別の形かは R0 の T2"
+        "reason": "表 §5。45 秒の無受信の判定と張り直しは P4-SCREEN-RECONNECT-001 が main.ts に入れる（timer は足さない）。札の形は C2。地域の値は wire に載る形なら型が変わらず、別の形かは R0 の T2"
       }
     ],
     "questionResolutions": [

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "e919b49a1316535e9af8505e86553f2df47e997bb36c5959a1f24300fdb5b743",
+    "sha256": "2203ed47ddbb213c536b07af0da7bb786b36c93ed0b63916ff0e3f2337ebcd5c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -238,7 +238,7 @@
           "reconstruction/contracts/p4-persona-walk-tools.json:317 «c313f376f5164a59»",
           "reconstruction/contracts/p4-display-shell-002-tables.md:312 «6108cda032b25025»",
           "reconstruction/contracts/p4-display-shell.types.ts:74 «4a7dcc1507ea4f93»",
-          "reconstruction/contracts/p4-display-shell.types.ts:87 «f8bd2e97a20ec4a3»",
+          "reconstruction/contracts/p4-display-shell.types.ts:87 «cb99245437b0a217»",
           "reconstruction/test/disaster/runner.ts:392 «1df95ae4ab29d48f»",
           "reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»",
           "reconstruction/src/runtime/composition-root.ts:986 «3e5312191be08784»",
@@ -249,11 +249,11 @@
           "reconstruction/test/display-wire/display-capacity-sse.test.ts:88 «dff3e360f8e59a27»",
           "reconstruction/test/disaster/runner.ts:401 «530cfdfd8636cbff»",
           "reconstruction/test/disaster/runner.ts:456 «0e2d24a71469892c»",
-          "reconstruction/src/display/screen/main.ts:139 «590e548c379ec224»",
+          "reconstruction/src/display/screen/main.ts:145 «590e548c379ec224»",
           "reconstruction/src/display/screen/layout.ts:89 «762f1f9b494d54c5»",
           "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»",
-          "reconstruction/test/screen/smoke.mjs:332 «e164af5332ae77bd»",
+          "reconstruction/test/screen/smoke.mjs:339 «e164af5332ae77bd»",
           "reconstruction/test/final-gate/persona-scenes.test.ts:575 «0c168c8c2b9809c6»"
         ]
       },
