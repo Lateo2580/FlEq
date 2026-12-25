@@ -18,7 +18,7 @@ import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-del
 import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { FAULT_ADVICE, faultTitle, intensityLabel, intensityRank, jsonRecord, jsonString, localClock, width } from "./format";
+import { FAULT_ADVICE, faultTitle, jsonRecord, jsonString, localClock, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -62,8 +62,8 @@ type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest は publishDisplay が snapshot ごとに渡す（AC14 (1)）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
 type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
-// AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。
-type TerminalWriter = (batch: TerminalBatch, done: () => void) => void;
+// AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。failed は整形に失敗した単位の、batch の中の位置（P4-TOUT-AC03 (2)）。
+type TerminalWriter = (batch: TerminalBatch, done: (failed?: readonly number[]) => void) => void;
 type TerminalOutput = Readonly<{
   sink: TerminalSink;
   // readline の output（AC02 (4)）。write は readline の echo と prompt で、D-DROP で数えない。
@@ -172,11 +172,18 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   const tty = process.stdout.isTTY === true;
   const clock = options.clock ?? (() => ({ wallTimeMs: Date.now(), monotonicMs: performance.now() }));
   const level = colorLevel(process.env.NO_COLOR, tty, chalk.level);
+  // P4-TOUT-AC05: 列は落とす順の組ごとに 1 本ずつ持ち、どちらも頭からだけ落とす。送る時は積んだ番号（order）の小さい頭から取るので、出る順は届いた順のまま。1 本だと途中の物を落とすたびに列を走査する。
   // 送った・落とした枠は undefined にして単位の参照を残さない（残すと送り終えた材料が列の配列に溜まる）。
-  const queue: ({ unit: TerminalUnit; bytes: number } | undefined)[] = [];
-  let head = 0, bytes = 0, dropped = 0, inFlight = false, failed = false;
+  type Queue = { items: ({ unit: TerminalUnit; bytes: number; order: number } | undefined)[]; head: number; bytes: number };
+  const others: Queue = { items: [], head: 0, bytes: 0 }, kept: Queue = { items: [], head: 0, bytes: 0 };
+  let order = 0, dropped = 0, inFlight = false, failed = false;
+  const first = (): Queue | null => {
+    const left = others.items[others.head], right = kept.items[kept.head];
+    return left == null ? right == null ? null : kept : right == null || left.order < right.order ? others : kept;
+  };
+  const empty = (queue: Queue) => { queue.items.length = 0; queue.head = 0; queue.bytes = 0; };
   let readline: Interface | null = null, idle: (() => void) | null = null, closing: Promise<void> | null = null;
-  let pending: (() => void) | null = null;
+  let pending: ((failed?: readonly number[]) => void) | null = null;
   let worker: Worker | null = null, child: ChildProcess | null = null;
   let post: (batch: TerminalBatch) => void = () => {};
   let lastOutputMs = clock().monotonicMs;
@@ -195,13 +202,14 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     failed = true;
     inFlight = false;
     pending = null;
-    for (let index = head; index < queue.length; index += 1) if (counted(queue[index]!.unit)) dropped += 1;
-    queue.length = 0;
-    head = 0;
-    bytes = 0;
+    for (const queue of [others, kept]) {
+      for (const item of queue.items) if (item != null && counted(item.unit)) dropped += 1;
+      empty(queue);
+    }
     idle?.();
   };
-  const reply = () => { const done = pending; pending = null; done?.(); };
+  // 書き手の返事は "done" か、整形に失敗した単位の位置の並び。
+  const reply = (answer: unknown) => { const done = pending; pending = null; done?.(Array.isArray(answer) ? answer : []); };
   // 標準エラーへの知らせを main が書くと、字の選択の WriteConsoleW で受信が止まり、切れた pipe の error で main が落ちるので、1 回限りの別の子に書かせる。
   // 返す Promise は子の終わりで、起動できない時も終わる。書けなければ諦める（知らせなしになる、P3-TW-D-FAIL）。
   const tellApart = (text: string): Promise<void> => new Promise((resolve) => {
@@ -212,7 +220,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     } catch { done(); }
   });
   let closeTold: Promise<void> = Promise.resolve();
-  // P3-TW-AC04: 起動の失敗・途中の消滅・IPC の切断をここに集める。
+  // P3-TW-AC04・P4-TOUT-AC04: 起動の失敗・途中の消滅・IPC の切断をここに集める。
   const lostChild = () => {
     if (failed) return;
     fail();
@@ -234,60 +242,66 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       post = (batch) => { started.send(batch, (error) => { if (error != null) lostChild(); }); };
     } catch { lostChild(); }
   } else if (options.write == null) {
-    const started = new Worker(resolveRepoPath("reconstruction/dist/src/terminal/writer-worker.js"),
-      { workerData: { level } });
-    worker = started;
-    started.unref();
-    started.on("message", reply);
-    started.on("error", fail);
-    started.on("exit", fail);
-    post = (batch) => { started.postMessage(batch); };
+    try {
+      const started = new Worker(resolveRepoPath("reconstruction/dist/src/terminal/writer-worker.js"),
+        { workerData: { level } });
+      worker = started;
+      started.unref();
+      started.on("message", reply);
+      started.on("error", lostChild);
+      started.on("exit", lostChild);
+      post = (batch) => { started.postMessage(batch); };
+    } catch { lostChild(); }
   }
   const write: TerminalWriter = options.write ?? ((batch, done) => { pending = done; post(batch); });
   // 頭の index で読み、半分を越えて読んだら詰める（落とす・送るたびに配列の先頭を消すと全件の移し替えになる）。
-  const compact = () => {
-    if (head > 1024 && head * 2 > queue.length) { queue.splice(0, head); head = 0; }
-  };
-  const take = (): { unit: TerminalUnit; bytes: number } => {
-    const item = queue[head]!;
-    queue[head] = undefined;
-    head += 1;
-    bytes -= item.bytes;
-    if (head === queue.length) { queue.length = 0; head = 0; }
+  const take = (queue: Queue): { unit: TerminalUnit; bytes: number } => {
+    const item = queue.items[queue.head]!;
+    queue.items[queue.head] = undefined;
+    queue.head += 1;
+    queue.bytes -= item.bytes;
+    if (queue.head === queue.items.length) empty(queue);
+    else if (queue.head > 1024 && queue.head * 2 > queue.items.length) { queue.items.splice(0, queue.head); queue.head = 0; }
     return item;
   };
+  // 数える単位なら件数に足す。P3-TL8-AC04 (6)・P4-TOUT-AC05 (4): 覚えた全国の集約通報の単位なら覚えを消す（参照の比べ 1 回）。無いと画面に無い報と比べて次の同じ報を出さない。
+  const drop = (unit: TerminalUnit): void => {
+    if (counted(unit)) dropped += 1;
+    forget(unit);
+  };
+  const forget = (unit: TerminalUnit): void => { if (unit.kind === "report" && unit.report === national) national = null; };
   const kick = (): void => {
     if (inFlight) return;
-    if (failed || (head === queue.length && dropped === 0)) { idle?.(); return; }
+    if (failed || (first() == null && dropped === 0)) { idle?.(); return; }
     const units: TerminalUnit[] = [];
     // P3-TOV-AC01 (1)(5): 列が空でも省いた件数は次の出力を待たずに出す。入力の行は echo で書き直し、1 MiB を越えるなら載せない（push を通らない単位も列の限りに合わせる）。
     const echo: TerminalUnit = { kind: "echo", text: promptOf() ?? "" };
-    if (head === queue.length && estimate(echo) <= QUEUE_BYTES) units.push(echo);
+    if (first() == null && estimate(echo) <= QUEUE_BYTES) units.push(echo);
     let size = 0;
-    while (head < queue.length && (units.length === 0 || size + queue[head]!.bytes <= SEND_BYTES)) {
-      const item = take();
+    for (let queue = first(); queue != null && (units.length === 0 || size + queue.items[queue.head]!.bytes <= SEND_BYTES); queue = first()) {
+      const item = take(queue);
       units.push(item.unit);
       size += item.bytes;
     }
-    compact();
     // AC04 (1): 桁数は送る時に読む（無ければ 80）。途中で端末の大きさが変われば次の送りから合う。
     const batch: TerminalBatch = { columns: process.stdout.columns || 80, dropped, units };
     dropped = 0;
     inFlight = true;
-    write(batch, () => { inFlight = false; kick(); });
+    // P4-TOUT-AC03 (2): 整形に失敗した全国の集約通報が今の覚えなら消す。送っている間に積んだ新しい報の覚えは残す。
+    write(batch, (lost = []) => { inFlight = false; for (const index of lost) forget(units[index]); kick(); });
   };
-  // D-DROP: 越えたら種類によらず古い単位から丸ごと落とす。上限より大きい 1 単位は積まずに落とす。echo と prompt は数えない。
-  const push = (unit: TerminalUnit): void => {
+  // P4-TOUT-AC05 (1)(2): 越えたら「ほか」（others）の古い単位から丸ごと落とし、足りなければ緊急地震速報・地震・津波（kept）の古い単位を落とす。
+  // 上限より大きい 1 単位と、kept だけで入る所の無い「ほか」の 1 単位は、積まずに落とす。echo と prompt は数えない。from は処理できなかった電文のカードを出した分野。
+  const push = (unit: TerminalUnit, from: RuntimeUnitId | null = null): void => {
     // P3-CLI-AC27 (2)・P3-TDT-AC01: tips の待ちの起点は数える単位だけが動かす（入力の echo・入力の行の書き直し・--debug の行は「何かを出した」に数えない。観察用の行が画面の出方を変えないため）。
     if (counted(unit) && !(unit.kind === "notice" && unit.notice.kind === "debug")) lastOutputMs = clock().monotonicMs;
     const size = failed ? 0 : estimate(unit);
-    // P3-TL8-AC04 (6): 覚えた全国の集約通報の単位を落としたら覚えを消す（参照の比べ 1 回）。無いと画面に無い報と比べて次の同じ報を出さない。
+    const queue = unit.kind === "eew" || (unit.kind === "report" && unit.report.kind !== "short") || from === "U-E" || from === "U-Q" || from === "U-T" ? kept : others;
     // P3-TOV-AC01 (2): 省いた件数を出す書き出しを作る（返事待ちなら kick は何もせず、次の書き出しの頭に載る）。
-    if (failed || size > QUEUE_BYTES) { if (counted(unit)) dropped += 1; if (unit.kind === "report" && unit.report === national) national = null; kick(); return; }
-    while (bytes + size > QUEUE_BYTES) { const old = take().unit; if (counted(old)) dropped += 1; if (old.kind === "report" && old.report === national) national = null; }
-    queue.push({ unit, bytes: size });
-    bytes += size;
-    compact();
+    if (failed || (queue === kept ? 0 : kept.bytes) + size > QUEUE_BYTES) { drop(unit); kick(); return; }
+    while (others.bytes + kept.bytes + size > QUEUE_BYTES) drop(take(others.bytes > 0 ? others : kept).unit);
+    queue.items.push({ unit, bytes: size, order: order += 1 });
+    queue.bytes += size;
     kick();
   };
   const promptOf = (): string | null => tty && readline != null ? readline.getPrompt() + readline.line : null;
@@ -301,15 +315,15 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   process.stdout.on("resize", resize);
   const notice = (item: TerminalNotice) => { push({ kind: "notice", notice: item, prompt: promptOf() }); };
 
-  // ---- 定期要約（AC11、P3-TO-D-SUMMARY）: 分野ごとの件数と最大震度の 7 つの数だけを持つ（受信 1 回で O(1)） ----
+  // ---- 定期要約（AC11、P3-TO-D-SUMMARY）: 分野ごとの件数の 6 つの数だけを持つ（受信 1 回で O(1)） ----
   const created = clock();
-  let counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null as string | null };
+  let counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
   let summaryMinutes = options.summaryInterval ?? 0, nextSummaryMinutes = summaryMinutes, periodStart = created.wallTimeMs;
   let boundary: number | null = summaryMinutes > 0 ? nextBoundary(periodStart, summaryMinutes) : null;
   const summarize = (toMs: number) => {
     const done: SummaryCounts = { ...counts };
     notice({ kind: "summary", fromWallMs: periodStart, toWallMs: toMs, counts: done });
-    counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null };
+    counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
     periodStart = toMs;
   };
   // 区切りを過ぎていたら前の時間の要約を出して区切りを進める（tick と数える前の両方で見る）。
@@ -322,11 +336,9 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     boundary = summaryMinutes > 0 ? nextBoundary(Math.max(ended, nowMs), summaryMinutes) : null;
   };
   // nowMs は受信 1 回で 1 回だけ読んだ時刻（読み直すと区切りの直前の受信が、報の後に区切りを越えて次の時間に数えられる）。
-  const count = (unit: RuntimeUnitId, headType: string, maxInt: string | null, nowMs: number) => {
+  const count = (unit: RuntimeUnitId, headType: string, nowMs: number) => {
     roll(nowMs);
     counts[summaryKind(unit, headType)] += 1;
-    const label = maxInt == null || maxInt === "" ? null : intensityLabel(maxInt);
-    if (unit === "U-Q" && label != null && intensityRank(label) > (counts.maxInt == null ? -1 : intensityRank(counts.maxInt))) counts.maxInt = label;
   };
 
   // ---- まとめて出す・待って出す（P3-TL10-AC01・AC03） ----
@@ -466,13 +478,13 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (minutes === 0) {
         summaryMinutes = 0;
         boundary = null;
-        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null };
+        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
         periodStart = clock().wallTimeMs;
         return;
       }
       if (boundary == null && minutes > 0) {
         const now = clock().wallTimeMs;
-        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0, maxInt: null };
+        counts = { eew: 0, quake: 0, tsunami: 0, nankai: 0, volcano: 0, weather: 0 };
         summaryMinutes = minutes;
         periodStart = now;
         boundary = nextBoundary(now, minutes);
@@ -642,7 +654,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           push({ kind: "report", report, prompt, ...cancelled == null ? {} : { cancelled }, ...unrecorded ? { unrecorded: true as const } : {} });
           shown = taken;
         }
-        count(taken.unit, taken.headType, report.kind === "seismic" ? report.maxInt ?? report.maxIntCondition : null, nowMs);
+        count(taken.unit, taken.headType, nowMs);
       }
       for (const { unit, outcome } of reply.output.outcomes) {
         if (unit !== "U-E" || outcome.kind !== "accepted" || outcome.change === "deliveryOnly") continue;
@@ -650,7 +662,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (subject.facts.report == null) continue;
           push({ kind: "eew", subject, prompt, nowMs });
           shown = { unit, headType: typeof subject.facts.family === "string" ? subject.facts.family : subject.source?.family ?? "VXSE" };
-          count(unit, shown.headType, null, nowMs);
+          count(unit, shown.headType, nowMs);
           eewLog?.record(subject);
         }
       }
@@ -659,7 +671,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (shown == null && repeated == null && held == null) {
         for (const delta of reply.output.units) {
           const found = delta.view?.unreadableCards?.find((item) => item.inputId === inputId && item.kind !== "unknownType");
-          if (found != null) { push({ kind: "unreadable", card: found, prompt }); card = { unit: delta.unit, headType: found.headType }; break; }
+          if (found != null) { push({ kind: "unreadable", card: found, prompt }, delta.unit); card = { unit: delta.unit, headType: found.headType }; break; }
         }
       }
       if (shown != null) lastReportWallMs = nowMs;
@@ -709,9 +721,9 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     output,
     control,
     line: (text) => { push({ kind: "line", text }); },
-    held: () => queue.filter((item) => item != null).length,
+    held: () => [...others.items, ...kept.items].filter((item) => item != null).length,
     seriesBytes: () => series == null ? 0 : [...series.reports.values()].reduce((total, report) => total + estimate(report), 0),
-    drained: () => !inFlight && head === queue.length,
+    drained: () => !inFlight && first() == null,
     bind(next) {
       readline = next;
       next.once("close", () => { if (readline === next) readline = null; });
@@ -748,13 +760,12 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           ended = true;
           clearTimeout(deadline);
           idle = null;
-          queue.length = 0;
-          head = 0;
-          bytes = 0;
+          empty(others);
+          empty(kept);
           // P3-TW-D-CLOSE: 子の消滅を待たない（Windows の仕様が時刻を保証しない）。
           if (child != null) { child.kill(); resolve(); return; }
           if (worker == null) { resolve(); return; }
-          worker.off("exit", fail);
+          worker.off("exit", lostChild);
           if (finished) { worker.terminate().then(() => resolve(), () => resolve()); return; }
           worker.unref();
           worker.terminate().catch(() => {});
@@ -765,7 +776,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         // P4-TOUT-AC09 (3): 接続を閉じられなかった 1 行を書く子も同じ 1 秒の中で待つ。待たないと Windows では書く前に一緒に終わる。
         void Promise.all([logs, closeTold]).then(() => { logged = true; settle(); });
         idle = () => { drained = true; settle(); };
-        if (failed || (!inFlight && head === queue.length)) { drained = true; settle(); }
+        if (failed || (!inFlight && first() == null)) { drained = true; settle(); }
       });
       return closing;
     },

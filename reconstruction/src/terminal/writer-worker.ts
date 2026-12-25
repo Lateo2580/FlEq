@@ -61,13 +61,12 @@ function write(fd: number, text: string): void {
 }
 
 parentPort!.on("message", (batch: TerminalBatch) => {
+  const failed: number[] = [];
   if (!broken && fd != null) {
-    let text = "";
-    // 整形の例外で worker を落とさない（その 1 回分は出さない）。
-    try { text = renderer.render(batch); } catch { text = ""; }
+    const text = renderer.render(batch, failed);
     if (text !== "") write(fd, text);
   }
-  parentPort!.postMessage("done");
+  parentPort!.postMessage(failed.length === 0 ? "done" : failed);
 });
 // 返事の口を作った後に出す（警告の失敗で返事が止まらないように）。
 if (fd == null) warnWithoutWaiting("この端末を書き込み用に開き直せないため、この端末には電文や返事を表示しません（受信と通知は続けます）\n");

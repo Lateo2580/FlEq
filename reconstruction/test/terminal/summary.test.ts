@@ -6,7 +6,7 @@ beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(at(21, 20, 0)); });
 afterEach(() => { vi.useRealTimers(); });
 
 describe("P3-TO-T12 定期要約（spec §6.2、AC11）", () => {
-  it("区切りの時刻に分野ごとの件数と最大震度の 1 行を出し、何も無い区切りは「受信なし」", async () => {
+  it("区切りの時刻に分野ごとの件数の 1 行を出し、何も無い区切りは「受信なし」", async () => {
     const h = harness({ summaryInterval: 10 });
     h.attach();
     const [eew] = eewUnits(["37_01_01_240613_VXSE43.xml"]).flat();
@@ -21,7 +21,7 @@ describe("P3-TO-T12 定期要約（spec §6.2、AC11）", () => {
     // 80 桁で折り返した続きの行（2 字下げ）を繋いでから要約の行を拾う。
     const summaries = () => h.lines.join("\n").replace(/\n {2}/g, "").split("\n").filter((line) => line.startsWith("── ") && line.includes(" の受信 ── "));
     vi.advanceTimersByTime(at(21, 30, 0) - Date.now());
-    expect(summaries()).toEqual(["── 21:20〜21:30 の受信 ── EEW 1件 ・ 地震 3件（最大震度 5弱） ・ 津波 1件 ・ 気象 12件"]);
+    expect(summaries()).toEqual(["── 21:20〜21:30 の受信 ── EEW 1件 ・ 地震 3件 ・ 津波 1件 ・ 気象 12件"]);
     vi.advanceTimersByTime(10 * 60_000);
     expect(summaries().slice(1)).toEqual(["── 21:30〜21:40 の受信 ── 受信なし"]);
     await h.output.close();

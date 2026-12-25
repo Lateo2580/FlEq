@@ -28,8 +28,8 @@ type TerminalUnit =
     risks: NonNullable<Extract<TerminalReport, { kind: "short" }>["risks"]>; prompt: string | null }>
   // P3-TL10-AC01 (5): 2 報以上の降灰予報（定時）のまとまり（並びの順、20 まで）。1 報だけのまとまりは kind report で積む。
   | Readonly<{ kind: "ashfall"; reports: readonly Extract<TerminalReport, { kind: "short" }>[]; prompt: string | null }>;
-// 定期要約の数（AC11 (3)）。maxInt は地震の報の最大震度の字（無ければ null）。
-type SummaryCounts = Readonly<{ eew: number; quake: number; maxInt: string | null; tsunami: number; nankai: number; volcano: number; weather: number }>;
+// 定期要約の数（AC11 (3)）。
+type SummaryCounts = Readonly<{ eew: number; quake: number; tsunami: number; nankai: number; volcano: number; weather: number }>;
 type TerminalNotice =
   | Readonly<{ kind: "lost"; fromWallMs: number | null; noticedWallMs: number }>
   | Readonly<{ kind: "restored"; fromWallMs: number | null; toWallMs: number }>
@@ -898,9 +898,9 @@ const span = (fromMs: number | null, toMs: number): string => {
   return `${Math.floor(seconds / 60)} 分 ${seconds % 60} 秒`;
 };
 function summary(fromMs: number, toMs: number, counts: SummaryCounts): string {
-  const parts = [["EEW", counts.eew, ""], ["地震", counts.quake, counts.maxInt == null ? "" : `（最大震度 ${counts.maxInt}）`], ["津波", counts.tsunami, ""],
-    ["南海トラフ", counts.nankai, ""], ["火山", counts.volcano, ""], ["気象", counts.weather, ""]] as const;
-  const shown = parts.filter(([, count]) => count > 0).map(([name, count, extra]) => `${name} ${count}件${extra}`);
+  const parts = [["EEW", counts.eew], ["地震", counts.quake], ["津波", counts.tsunami],
+    ["南海トラフ", counts.nankai], ["火山", counts.volcano], ["気象", counts.weather]] as const;
+  const shown = parts.filter(([, count]) => count > 0).map(([name, count]) => `${name} ${count}件`);
   return `── ${localClock(fromMs).slice(0, 5)}〜${localClock(toMs).slice(0, 5)} の受信 ── ${shown.length === 0 ? "受信なし" : shown.join(" ・ ")}`;
 }
 // P4-RF-AC05 (1): 場所の名前と、続いている間に人がする事。帯・通知・status で同じ字を使う。
@@ -1125,60 +1125,76 @@ function paintBlock(block: Rendered, ctx: Ctx, paint: Paint): string {
 }
 
 // 1 つの端末の整形。EventID ごとの覚え（AC05 (3)(4)）は worker の中だけに持つ。
-function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBatch): string }> {
+// render は整形に失敗した単位の、batch の中の位置を failed に足す（P4-TOUT-AC03）。
+function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBatch, failed?: number[]): string }> {
   const paint = painter(level);
   // 畳んだ EEW の直後の debug の行は「出した」でなく「出さない・畳んだ」と書く。debug は次のバッチに回ることがあるので render をまたいで持つ。
   let folded = false;
-  const memory: Memory = { follow: new Map(), events: new Map(), tsunami: new Map() };
+  let memory: Memory = { follow: new Map(), events: new Map(), tsunami: new Map() };
   // prompt があれば、電文を書く前に入力の行を消し、書いた後に書き直す。
   const emit = (text: string, prompt: string | null): string => `${prompt == null ? "" : "\r\x1b[K"}${text}\n${prompt ?? ""}`;
   return {
-    render(batch) {
+    render(batch, failed = []) {
       // 線と本文の右端は端末の幅、100 桁で止める。縦線は色のある 60 桁以上だけ（P3-TL-AC02 (2)(6)、AC03 (4)）。
       const total = Math.min(Math.max(1, batch.columns), RULE_LIMIT), bar = level > 0 && total >= BAR_MIN;
       const ctx: Ctx = { total, body: bar ? total - 2 : total, bar, color: level > 0 };
       let out = batch.dropped === 0 ? "" : `${paint("dim", `（表示が間に合わなかったため、${batch.dropped} 件の表示を省きました）`)}\n`;
       // 落とした単位があるとき、畳んだ報の debug の行は落ちている（旗は別の入力のものになる）。
       if (batch.dropped > 0) folded = false;
-      for (const unit of batch.units) {
+      // 続けて失敗した単位の数と、最後の 1 つの入力の行。
+      let lost = 0, lostPrompt: string | null = null;
+      const tellLost = () => { if (lost > 0) out += emit(paint("dim", `（表示できなかった情報が ${lost} 件あります）`), lostPrompt); lost = 0; };
+      const draw = (unit: TerminalUnit): string => {
         const afterFold = folded;
         folded = false;
         switch (unit.kind) {
-          case "echo": out += unit.text; break;
-          case "line": out += emit(unit.text, unit.prompt ?? null); break;
+          case "echo": return unit.text;
+          case "line": return emit(unit.text, unit.prompt ?? null);
           case "eew": {
             const block = eew(unit.subject, memory, ctx, unit.nowMs, level === 3);
             folded = block == null;
-            if (block != null) out += emit(paintBlock(block, ctx, paint), unit.prompt);
-            break;
+            return block == null ? "" : emit(paintBlock(block, ctx, paint), unit.prompt);
           }
           case "report": {
             const { report } = unit, suffix = unit.recovered === true ? "（再取得）" : ""; // P4-TR-D-MARK・D-MARK-PLACE=A: 題名の全体の一番後ろ
             const block = report.kind === "seismic" ? seismic(report, ctx, unit.cancelled) : report.kind === "tsunami" ? tsunami(report, memory, ctx, suffix) : shortForm(report, ctx, suffix);
             // P3-TCN-AC02・D-PLACE=B: 記録に入らなかった続報だけ、末尾の行の後に 1 行。compose の後に足すので末尾の再掲の数えに入らない。
-            out += emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
-            break;
+            return emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
           }
-          case "unreadable": out += emit(paintBlock(unreadable(unit.card, ctx), ctx, paint), unit.prompt); break;
-          case "ashfall": out += emit(paintBlock(ashfall(unit.reports, ctx), ctx, paint), unit.prompt); break;
-          case "timeseries": out += emit(paintBlock(timeseries(unit, ctx), ctx, paint), unit.prompt); break;
+          case "unreadable": return emit(paintBlock(unreadable(unit.card, ctx), ctx, paint), unit.prompt);
+          case "ashfall": return emit(paintBlock(ashfall(unit.reports, ctx), ctx, paint), unit.prompt);
+          case "timeseries": return emit(paintBlock(timeseries(unit, ctx), ctx, paint), unit.prompt);
           case "notice": {
             const shown = afterFold && unit.notice.kind === "debug" ? { ...unit.notice, text: unit.notice.text.replace("、出した）", "、出さない・畳んだ）") } : unit.notice;
             // 行の無い知らせ（全部 0 件のまとめ）は空行も入力の行の書き直しも出さない。
             const lines = notice(shown, ctx);
-            if (lines.length > 0) out += emit(paintLines(lines, ctx, paint), unit.prompt);
-            break;
+            return lines.length === 0 ? "" : emit(paintLines(lines, ctx, paint), unit.prompt);
           }
           default: { const unknown: never = unit; throw new Error(`unknown terminal unit ${String(unknown)}`); }
         }
+      };
+      for (const [index, unit] of batch.units.entries()) {
+        // P4-TOUT-AC03 (2): 整形は途中で覚えを書くので、投げたら前の覚えに戻す（値は書き換えないので Map だけを写す。どれも 64 件まで）。無いと次の報の矢印が、端末に出ていない報と比べる。
+        const before = unit.kind === "eew" || unit.kind === "report" ? { follow: new Map(memory.follow), events: new Map(memory.events), tsunami: new Map(memory.tsunami) } : memory;
+        try {
+          const text = draw(unit);
+          tellLost();
+          out += text;
+        } catch {
+          memory = before;
+          failed.push(index);
+          lost += 1;
+          lostPrompt = unit.kind === "echo" ? null : unit.prompt ?? null;
+        }
       }
+      tellLost();
       return out;
     },
   };
 }
 
 export {
-  createRenderer, depthText, FAULT_ADVICE, faultTitle, intensityLabel, intensityRank, list as jsonList, localClock, magnitudeText, PLACE_NAMES, rawValue, record as jsonRecord, seismicLevel,
+  createRenderer, depthText, FAULT_ADVICE, faultTitle, list as jsonList, localClock, magnitudeText, PLACE_NAMES, rawValue, record as jsonRecord, seismicLevel,
   string as jsonString, tsunamiLevel, typeName, width,
 };
 export type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit };

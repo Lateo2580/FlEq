@@ -84,12 +84,10 @@ function tsunamiArea(item: XmlElement, stations: Budget): TerminalTsunamiArea {
 
 function tsunami(material: DecodedMaterial, body: XmlElement | null): TerminalReport {
   const root = first(body, "Tsunami");
-  // RES-02 の観測点 1,024 は、満潮時刻を持つ観測点（Forecast と Estimation の Item/Station）と観測した観測点（Observation）で分け合う
-  // （1 報の観測点の材料の合計を 1 つの上限で縛る）。区域と推定区域はそれぞれ 256。
+  // RES-02 の観測点 1,024 は、観測した観測点（Observation）と満潮時刻を持つ観測点（Forecast と Estimation の Item/Station）で分け合う
+  // （1 報の観測点の材料の合計を 1 つの上限で縛る）。観測した津波を先に残すので Observation から読む（P4-TOUT-AC08）。区域と推定区域はそれぞれ 256。
   const areaBudget: Budget = { left: AREA_LIMIT, omitted: 0 }, stationBudget: Budget = { left: STATION_LIMIT, omitted: 0 };
   const estimationBudget: Budget = { left: AREA_LIMIT, omitted: 0 };
-  const areas = children(first(root, "Forecast"), "Item").flatMap((item) => take(areaBudget) ? [tsunamiArea(item, stationBudget)] : []);
-  const estimations = children(first(root, "Estimation"), "Item").flatMap((item) => take(estimationBudget) ? [tsunamiArea(item, stationBudget)] : []);
   const stations: TerminalTsunamiStation[] = [];
   for (const item of children(first(root, "Observation"), "Item")) for (const station of children(item, "Station")) {
     if (!take(stationBudget)) continue;
@@ -98,6 +96,8 @@ function tsunami(material: DecodedMaterial, body: XmlElement | null): TerminalRe
       arrivalCondition: read(firstHeight, "Condition"), maxHeight: value(first(maxHeight, "TsunamiHeight")),
       maxHeightDateTimeRaw: read(maxHeight, "DateTime"), maxHeightCondition: read(maxHeight, "Condition") });
   }
+  const areas = children(first(root, "Forecast"), "Item").flatMap((item) => take(areaBudget) ? [tsunamiArea(item, stationBudget)] : []);
+  const estimations = children(first(root, "Estimation"), "Item").flatMap((item) => take(estimationBudget) ? [tsunamiArea(item, stationBudget)] : []);
   return { kind: "tsunami", head: head(material), hypocenter: hypocenter(first(body, "Earthquake")), areas, stations, estimations,
     warningComment: read(first(first(body, "Comments"), "WarningComment"), "Text"), text: read(body, "Text"),
     omitted: areaBudget.omitted + stationBudget.omitted + estimationBudget.omitted };

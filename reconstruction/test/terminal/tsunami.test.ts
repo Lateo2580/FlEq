@@ -207,3 +207,22 @@ describe("P4-TSR-T04 名前の無い予報区（P4-TSR-AC01 (5)）", () => {
     expect(lines).toEqual(print("32-39_11_02_250206_VTSE41.xml").map((line) => line.replace(/岩手県( {4})?/, "（読めず）")));
   });
 });
+
+// P4-TOUT-T09 acceptance / P4-TOUT-AC08（合成。見本で 1 通の最大は 77 点）
+describe("P4-TOUT-T09 観測点が 1,024 を越える報は、観測した津波を先に残す", () => {
+  it("満潮の観測点 1,000 と観測した観測点 30 の VTSE51 は、観測が 30 全部、満潮が電文の順で 994、ほかの数が 6", () => {
+    // 見本の観測点は満潮 72・観測 5。最初の区域の先頭に足して 1,000 と 30 にする。
+    const add = (xml: string, from: string, count: number, station: (index: number) => string): string => {
+      const start = xml.indexOf("<Station>", xml.indexOf(from));
+      return `${xml.slice(0, start)}${Array.from({ length: count }, (_, index) => station(index)).join("")}${xml.slice(start)}`;
+    };
+    const report = reportOf("32-39_11_10_250206_VTSE51.xml", "U-T", (xml) => add(
+      add(xml, "<Forecast>", 928, (index) => `<Station><Name>満潮${index}</Name><Code>1</Code><HighTideDateTime>2011-03-11T19:30:00+09:00</HighTideDateTime></Station>`),
+      "<Observation>", 25, (index) => `<Station><Name>観測${index}</Name><Code>1</Code><MaxHeight><Condition>観測中</Condition></MaxHeight></Station>`));
+    if (report.kind !== "tsunami") throw new Error(report.kind);
+    const whole = tsunami("32-39_11_10_250206_VTSE51.xml"), tides = report.areas.flatMap((area) => area.stations.map((station) => station.name));
+    expect(report.stations.map((station) => station.name)).toEqual([...Array.from({ length: 25 }, (_, index) => `観測${index}`), ...whole.stations.map((station) => station.name)]);
+    expect(tides).toEqual([...Array.from({ length: 928 }, (_, index) => `満潮${index}`), ...whole.areas.flatMap((area) => area.stations.map((station) => station.name))].slice(0, 994));
+    expect(report.omitted).toBe(6);
+  });
+});

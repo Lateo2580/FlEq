@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2b19e7dc1278adf410b40c1e0babb5b8e1dda5f3",
-    "sha256": "4e39ba68a83584e770e836469a12dd4e7e05df2367c2a415eb9a5197dffbe85c",
+    "sha256": "aea27f07e3bfe3228ff44dd9db5f63de376f48671dd4f074cc763299f47e4c83",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -10,7 +10,7 @@
         "kind": "統合担当",
         "A": "止まったことを出力の列の外に持ち、入力の行と status に出し続ける（下調べの案 A）。帯・デスクトップ通知・音の 1 回は今のまま",
         "B": "出力の列が単位を省いた後に、停止の帯をもう 1 回積む（下調べの案 B）。status は「接続中」のまま",
-        "C": "（退ける）停止の帯だけを列から落とさない。P3-TO-D-DROP（種類によらず古い単位から落とす）に戻り、種類で分ける規則を足すことになる",
+        "C": "（退ける）停止の帯だけを列から落とさない。P3-TO-D-DROP（種類によらず古い単位から落とす）（2026-12-11 の作者の答えで 2 つの組に分けた、P4-TOUT-AC05）に戻り、種類で分ける規則を足すことになる",
         "recommended": "A",
         "provisional": "A",
         "status": "確定（統合担当。作者の 22:27・22:29 の答えは、A の形の字を選ぶ問いへの答え）",
@@ -332,7 +332,7 @@
       },
       {
         "id": "P4-OSS-AC06",
-        "requirement": "今のまま変えないこと: 帯・デスクトップ通知・音は止まったときの 1 回だけ（P3-OSN-AC02。ミュートを解いても出し直さない）。止まった後に断った緊急地震速報を 1 報ずつ端末に出さない（--debug の行だけ。本文の「1 報ずつ端末に出すことはしない（リーベの決め）」）。出力の列の上限と落とし方（P3-TO-D-DROP）。終了の段と code。受信 1 回ごとの仕事は増えない（停止の時刻を読むのは、端末の 1 秒ごとの読みと status を打ったときだけ）",
+        "requirement": "今のまま変えないこと: 帯・デスクトップ通知・音は止まったときの 1 回だけ（P3-OSN-AC02。ミュートを解いても出し直さない）。止まった後に断った緊急地震速報を 1 報ずつ端末に出さない（--debug の行だけ。本文の「1 報ずつ端末に出すことはしない（リーベの決め）」）。出力の列の上限と落とし方（P3-TO-D-DROP）（落とす順は P4-TOUT-AC05 が替えた。帯は「ほか」の組で先に落ちる。止まった事は入力の行と status に残る）。終了の段と code。受信 1 回ごとの仕事は増えない（停止の時刻を読むのは、端末の 1 秒ごとの読みと status を打ったときだけ）",
         "evidenceRefs": [
           "reconstruction/src/terminal/output.ts",
           "reconstruction/contracts/p3-owner-stop-notice.json"

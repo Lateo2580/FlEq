@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "560a2d7708e895733eb23416d64d25c7a6268272",
-    "sha256": "14a76150e8af31a7d51cc3bcb72863585af469d416e9ff79a489a48d44c017cd",
+    "sha256": "5e78644fc26444b27dc989ccf4b430f4e8956ba7d566b5e9e2f3dc9abb5f000c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -234,7 +234,7 @@
       },
       {
         "id": "P3-TW-AC02",
-        "requirement": "子（reconstruction/src/terminal/writer-child.ts、P3-TW-D-WRITER・D-SIGINT）: (1) 親から受けた TerminalBatch を argv の色の水準の createRenderer で整形し、process.stdout.write(text, callback) で書き、callback の中で process.send(\"done\") を返す。write の戻り値や drain で返事をしない (2) 文字が空か整形の例外のときは書かずに返事だけを返す（worker と同じ） (3) SIGINT に空の listener を付ける (4) process.stdout の error event と callback の error は process.exit(1) にする（AC04 の exit に畳む） (5) 親が消えて IPC が切れたら、disconnect を処理できた子は終わる。書き込みの中で止まった子は JS を実行できないので、親の死亡の時は libuv の Job Object（KILL_ON_JOB_CLOSE。detached を付けないので子が入る）が終わらせる (6) 標準入力を読まず、標準エラーへ書かない",
+        "requirement": "子（reconstruction/src/terminal/writer-child.ts、P3-TW-D-WRITER・D-SIGINT）: (1) 親から受けた TerminalBatch を argv の色の水準の createRenderer で整形し、process.stdout.write(text, callback) で書き、callback の中で process.send(\"done\") を返す。write の戻り値や drain で返事をしない (2) 文字が空のときは書かずに返事だけを返す。整形の例外は、投げた 1 つだけを省く（P4-TOUT-AC03） (3) SIGINT に空の listener を付ける (4) process.stdout の error event と callback の error は process.exit(1) にする（AC04 の exit に畳む） (5) 親が消えて IPC が切れたら、disconnect を処理できた子は終わる。書き込みの中で止まった子は JS を実行できないので、親の死亡の時は libuv の Job Object（KILL_ON_JOB_CLOSE。detached を付けないので子が入る）が終わらせる (6) 標準入力を読まず、標準エラーへ書かない",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "reconstruction/src/cli/cli.ts"
@@ -242,7 +242,7 @@
       },
       {
         "id": "P3-TW-AC03",
-        "requirement": "列（P3-TO-AC02 (3)(5)、D-DROP、RES-01 を win32 でも変えない）: (1) writer の既定を child.send(batch, callback) にする。列の頭からまとめて 1 回送り、\"done\" を受けて次を送る (2) 子が書き込みの中で止まっている間、main は積むだけで、上限を越えたら種類によらず古い単位から落とし、進み始めた最初に省いた件数の行を出す (3) 受信 1 回の main の仕事は増やさない。直列化は送り 1 回につき 1 回で、その大きさは RES-01 の範囲 (4) 桁数は今と同じく main が送る時に読む",
+        "requirement": "列（P3-TO-AC02 (3)(5)、D-DROP、RES-01 を win32 でも変えない）: (1) writer の既定を child.send(batch, callback) にする。列の頭からまとめて 1 回送り、\"done\" を受けて次を送る (2) 子が書き込みの中で止まっている間、main は積むだけで、上限を越えたら軽い組から古い順に落とし（P4-TOUT-AC05）、進み始めた最初に省いた件数の行を出す (3) 受信 1 回の main の仕事は増やさない。直列化は送り 1 回につき 1 回で、その大きさは RES-01 の範囲 (4) 桁数は今と同じく main が送る時に読む",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]
