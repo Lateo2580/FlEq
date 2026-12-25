@@ -1016,14 +1016,14 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
         payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
         ...freshState("U-T", operation) });
   }
-  if (lowered != null) fresh.push(...lowered.intents); if (fresh.length === 0) return candidate; // N4 は H27 と読めない報の後に収容する（枠の境で、先に足した N4 が H27 を拒ませない。r1）
-  const notices = admit(candidate.intents, fresh, null, true);
-  if (notices.admitted.length === 0) return candidate;
-  // P3-NL-AC02 (3): 引上げと今の段の音の版と種類を系列の印に足す（読めない報は系列の印を持たない）。
-  const marks = new Map(notices.admitted.map((item) => [item.subject, item.transition] as const)); // 引上げ（H27）と今の段の音（N4）の版と種類
-  const forecasts = candidate.forecasts.map((item) => { const transition = item === raisedRecord || item === lowered?.subject ? marks.get(item.subject) : undefined;
-    return transition == null ? item : { ...item, notice: markNotice(item.notice, versionDigest(item.source), noticeKind(transition)) }; });
-  return generationBytes(forecasts, candidate.observations, notices.intents, candidate) > GENERATION_LIMIT ? candidate : { ...candidate, forecasts, intents: notices.intents }; // P4-TSR-AC03 (1): 器に収まらなければ鳴らさない（受信の読めない報の通知と同じ。無いと、読み戻せない世代を保存する）
+  if (lowered != null) fresh.push(...lowered.intents); let adopted = candidate; const taken: TsunamiIntent[] = []; // N4 は H27 と読めない報の後に収容する（枠の境で、先に足した N4 が H27 を拒ませない。r1）
+  // P4-TSR-AC03 (5)・AC06 (13): 先の物（引上げ・読めない報・今の段の順）から 1 件ずつ量り、世代の上限を越える物だけを外す。まとめて外すと、軽い通知のせいで大津波警報の引上げが鳴らない。量らないと、読み戻せない世代を保存する。
+  for (const item of fresh) { const notices = admit(candidate.intents, [...taken, item], null, true);
+    const marks = new Map(notices.admitted.map((entry) => [entry.subject, entry.transition] as const)); // P3-NL-AC02 (3): 引上げ（H27）と今の段の音（N4）の版と種類を系列の印に足す（読めない報は系列の印を持たない）
+    const forecasts = candidate.forecasts.map((value) => { const transition = value === raisedRecord || value === lowered?.subject ? marks.get(value.subject) : undefined;
+      return transition == null ? value : { ...value, notice: markNotice(value.notice, versionDigest(value.source), noticeKind(transition)) }; });
+    if (notices.admitted.length > taken.length && generationBytes(forecasts, candidate.observations, notices.intents, candidate) <= GENERATION_LIMIT) { adopted = { ...candidate, forecasts, intents: notices.intents }; taken.push(item); }
+  } return adopted;
 }
 
 // ---- codec（I-U-T.persisted・I-U-T.decode、唯一の TsunamiUnitCodec） ----

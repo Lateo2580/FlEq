@@ -1573,12 +1573,21 @@ it("P4-TSR-T01 acceptance / P4-TSR-AC01・AC03: a report with one unnamed area k
   expect(recovered(expected.state, lowered)).toEqual([["normal", true], ["normal", true]]);
   // AC03 (1)・AC06 (13): 候補が世代の上限ちょうどなら引上げの通知を足さず、採用した世代は読み戻せる。字は通知の本文に出ない最後の区域に足す。
   const candidate = taken(before, nameless(whole), "recovery").state, [record] = candidate.forecasts;
-  const padded = (pad: number): TsunamiUnitState => ({ ...candidate, forecasts: [{ ...record, areas: record.areas.map((item, at) => at === record.areas.length - 1 ? { ...item, name: item.name + "x".repeat(pad) } : item) }] });
+  const stretched = (item: TsunamiUnitState["forecasts"][number], pad: number) => ({ ...item, areas: item.areas.map((area, at) => at === item.areas.length - 1 ? { ...area, name: area.name + "x".repeat(pad) } : area) });
+  const padded = (pad: number): TsunamiUnitState => ({ ...candidate, forecasts: [stretched(record, pad)] });
   const decoded = (state: TsunamiUnitState) => tsunamiUnitCodec.decode(tsunamiUnitCodec.encode(state) as unknown as JsonValue).kind;
-  const room = GENERATION - (serializedEnvelope({ schemaVersion: tsunamiUnitCodec.schemaVersion, unit: "U-T", generation: 0, capturedAt: 0, payload: withoutArrivals(tsunamiUnitCodec.encode(candidate)), sha256: "0".repeat(64) }).byteLength
-    + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + candidate.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0));
-  const full = padded(room), raised = adopted(before, full, "2011-03-11T14:49:45+09:00");
+  const roomOf = (state: TsunamiUnitState) => GENERATION - (serializedEnvelope({ schemaVersion: tsunamiUnitCodec.schemaVersion, unit: "U-T", generation: 0, capturedAt: 0, payload: withoutArrivals(tsunamiUnitCodec.encode(state)), sha256: "0".repeat(64) }).byteLength
+    + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + state.intents.reduce((sum, item) => sum + deliveryGrowth(item), 0));
+  const room = roomOf(candidate), full = padded(room), raised = adopted(before, full, "2011-03-11T14:49:45+09:00");
   expect([decoded(padded(room + 1)), decoded(full), decoded(raised), raised.intents]).toEqual(["invalid", "restored", "restored", full.intents]);
+  // AC03 (5)・AC06 (13): 津波 A の引下げと別の津波 B の大津波警報を一緒に取り直し、上限の余りが B の通知の分だけなら、外すのは A の軽い通知だけで、B は鳴る。1 byte 足りなければ B の音から外れる。
+  const other = shifted(whole, 0.5).replaceAll(/<EventID>[^<]*</g, "<EventID>20110311999999<");
+  const both = taken(taken(expected.state, lowered, "recovery").state, other, "recovery").state, last = both.forecasts.length - 1;
+  const told = (pad: number, live = expected.state) => adopted(live, { ...both, forecasts: both.forecasts.map((item, at) => at === last ? stretched(item, pad) : item) }, "2011-03-11T14:49:45+09:00");
+  const levels = (state: TsunamiUnitState) => [decoded(state), ...state.intents.map((item) => [item.subject === both.forecasts[last].subject, item.channel, item.payload.level])];
+  const B = [[true, "desktop", "critical"], [true, "sound", "critical"]], exact = roomOf(told(0, { ...expected.state, intents: [] })); // live に待ちの通知が無ければ、足すのは B の 2 件だけ
+  expect([told(0), told(exact)].map(levels)).toEqual([["restored", ...B, [false, "desktop", "normal"], [false, "sound", "normal"]], ["restored", ...B]]);
+  expect(levels(told(exact + 1)).filter((item) => item === "restored" || item[0] === true)).toEqual(["restored", B[0]]);
 });
 
 it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is read from the kind name, and no notice has an empty title", async () => {
