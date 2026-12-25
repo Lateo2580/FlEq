@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "a4866db0cbab1117a42127369af95e7e6d1ccfbe6faec316adebb9a7cacd2302",
+    "sha256": "2c0ace298692e6ea8ac6ed3e39dac3430a193e1add0d140bac06a222cb207d08",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -81,7 +81,7 @@
     "contractId": "P4-DECODE-PATH-001",
     "mode": "implementation",
     "objective": "電文の XML を読む所を 1 本にし、使われていない部品を 2 つ外す。(1) 変わった形の報だけが通る古い読み方（fast-xml-parser の XMLParser で木を作り直す所）を外し、今の速い読み方だけで全部の報を読む (2) 葉の値だけのために電文の分類の全部を作っている関数 classifyMaterial を外す (3) 読む所の無い、メモリの中の診断の記録を外す。無いと何が続くか: 処理命令（<?…?>）が 1 つ入った報は木に余分な要素が付き、値が読めずに断ったり、一部が欠けたまま受けたりする（合成だけ）。同じ字の読み方が 2 通りあるので、直しと確かめが 2 通り要る。実の配信で変わる報は無い見込み: 手元の電文 18,284 本（実配信 17,532・試験 206・見本 546）で、試作の木も葉の値も今と同じだった。fast-xml-parser は、整った XML かを見る XMLValidator のために残す。画面へ送る値の型・保存の形・通知の作り方は変えない。発注は 2 つ: 発注 1 は (2)(3)（AC04・AC05）、発注 2 は (1)（AC01〜AC03）。発注 1 は main に入った。残る発注 2 が触る file は decode-material.ts・p1-parser-boundary.test.ts・report.mjs・tree-diff.mjs の 4 つだけで、先に入れる契約は無い。",
-    "baseOid": "unassigned",
+    "baseOid": "22817153f81f5ce45c5b8d36a6e4f9ef66cf2690",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
