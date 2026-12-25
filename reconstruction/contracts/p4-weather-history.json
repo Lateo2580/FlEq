@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "a56f179e3803efd1843cd5312603054e762063816bd878a7c1b74431450cc395",
+    "sha256": "644306065f22a038c28e3d35fe1e08d79d19e5ae85f5f6a501fb66560d7f3475",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -137,7 +137,7 @@
     "contractId": "P4-WEATHER-HISTORY-001",
     "mode": "implementation",
     "objective": "気象の警報（U-W）の記録から、取消に備えた前の版（histories）と、誰も読まない表（ownership）をやめる。気象庁は気象の警報に取消を使わない。あわせて、1 通の中に同じ区域が 2 回出る報で特別警報が消える不具合を直し、読まれない値 2 つと、作る所の無い入力 1 つ・理由 1 つを消し、足りない試験を 2 つ足す。前提: 先に main に入っているのは P4-CHECKPOINT-UNREADABLE-001 の実装（無いと、前の版の保存が残る間、気象が 1 回も保存されない）。全国と府県の合わせを変える契約と、取り直しの確認を変える契約は、この契約の後の形の上に入る。発注は 2 つ: 発注 1 は AC01・AC02（実装済み。保存の形は変えない）、発注 2 は AC03〜AC06。2 つを一緒に main へ入れる。残る差は AC07 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "f6d675e74e4afca9c6f8e1c7d2a031693ef356e7",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
