@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "1906286a25f6e803770292524bf405e0eafa97cb44b4669331a1bca48e8afd23",
+    "sha256": "bdcb5f0409e65635d53836d86ada9f3ef29d1b72efedd957e850c129e4e17847",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -204,14 +204,14 @@
       "噴火警報・予報（VFVO50）と火山の状況に関する解説情報（VFVO51）・海上警報（VFSV）の組（Title が違うのに警報の同じ記録を進める。照合の資料の残りの 3 つ目、本契約では見ない）",
       "定時の降灰予報（VFVO53）と、VFVO53 と VFVO54・55 の組",
       "同じ噴火の噴火速報と噴火観測報（違う分の EventID）を 1 枚にまとめる表示（P3-C9-ERUPTION-SUBJECT の代償 (1)、P4 の表示の側）",
-      "火山コードの無い降灰の取消が、結び付く記録より先に届いたときの記憶（表 §2 の S6'。P3-C9-CANCEL-SCOPE (3) のまま、記憶を作らない。live で取り消された元の報が遅れて届くと採られる。EventID が 3 桁の時は P4-VOLCANO-RECORD-001 の AC08 で覚える）",
+      "火山コードの無い降灰の取消が、結び付く記録より先に届いたときの記憶（表 §2 の S6'。P3-C9-CANCEL-SCOPE (3) のまま、記憶を作らない。live で取り消された元の報が遅れて届くと採られる。P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は除く）",
       "旧築（src/）",
       "spec 本体の編集"
     ],
     "acceptanceChecks": [
       {
         "id": "P4-VCS-AC01",
-        "requirement": "記録と取消の範囲（P4-VCS-D-SCOPE=A・P4-VCS-D-RECORD=A）: (1) 噴火速報・噴火観測報・降灰予報の速報・詳細は、表 §1 の subject の記録に入る。1 通の報が変えるのは自分の種類の subject の記録だけ (2) 取消は自分の種類の記録だけを cancelled にし、撤回する pending は自分の種類の subject の分だけ。違う種類の記録の事実・effective・通知の印・pending は変わらない（期限と容量による退去は本項の外、表 §4） (3) 新しい報の intent が置き換える pending も自分の種類の subject の分だけで、違う種類の未配送の intent は両方とも配る（S5。未配送の intent の件数と byte の上限〔admit〕は種類をまたいで共有するので、満杯なら片方が外れる。表 §4 と同じく本項の外） (4) 火山コードの無い降灰の取消は、同じ運用区分・同じ種類の降灰の記録のうち eventId の一致が 1 件のときその記録に結び付く。0 件・2 件以上は今の P3-EF-AC13 (6)・P3-REC-AC05 (a) の形（S6。0 件で EventID が 3 桁の時は覚える、P4-VOLCANO-RECORD-001 の AC08） (5) 同じ種類の報どうしの比べは今のまま、違う種類の報どうしは比べない（表 §3） (6) 噴火観測報の記録は噴火の記録として扱う: 同じ EventID の別の種類の記録が無い state で噴火観測報を受けたとき、その報の decision・change・currentEstablished・通知・表示の変化（displayChanges の before・after）は、subject の字のほかは今の main の同じ入力と同じ (7) 表 §2 の S1〜S6・S3'・S6' の「本契約の後」の列のとおりになる。無いと: 片方の種類の取消で、もう片方の身を守る情報（降灰の詳細の予報・噴火観測報）が画面から消える",
+        "requirement": "記録と取消の範囲（P4-VCS-D-SCOPE=A・P4-VCS-D-RECORD=A）: (1) 噴火速報・噴火観測報・降灰予報の速報・詳細は、表 §1 の subject の記録に入る。1 通の報が変えるのは自分の種類の subject の記録だけ (2) 取消は自分の種類の記録だけを cancelled にし、撤回する pending は自分の種類の subject の分だけ。違う種類の記録の事実・effective・通知の印・pending は変わらない（期限と容量による退去は本項の外、表 §4） (3) 新しい報の intent が置き換える pending も自分の種類の subject の分だけで、違う種類の未配送の intent は両方とも配る（S5。未配送の intent の件数と byte の上限〔admit〕は種類をまたいで共有するので、満杯なら片方が外れる。表 §4 と同じく本項の外） (4) 火山コードの無い降灰の取消は、同じ運用区分・同じ種類の降灰の記録のうち eventId の一致が 1 件のときその記録に結び付く。0 件・2 件以上は今の P3-EF-AC13 (6)・P3-REC-AC05 (a) の形（S6。P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は除く） (5) 同じ種類の報どうしの比べは今のまま、違う種類の報どうしは比べない（表 §3） (6) 噴火観測報の記録は噴火の記録として扱う: 同じ EventID の別の種類の記録が無い state で噴火観測報を受けたとき、その報の decision・change・currentEstablished・通知・表示の変化（displayChanges の before・after）は、subject の字のほかは今の main の同じ入力と同じ (7) 表 §2 の S1〜S6・S3'・S6' の「本契約の後」の列のとおりになる。無いと: 片方の種類の取消で、もう片方の身を守る情報（降灰の詳細の予報・噴火観測報）が画面から消える",
         "evidenceRefs": [
           "reconstruction/contracts/p4-volcano-cancel-scope-tables.md",
           "reconstruction/src/units/volcano/volcano-unit.ts",
