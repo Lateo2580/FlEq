@@ -1380,8 +1380,12 @@ function closedView(observations: readonly TsunamiObservationSubject[]): Tsunami
 function arrivalsBytes(value: TsunamiForecastSubject): number {
   return value.arrivals == null ? 0 : ',"arrivals":'.length + bytes(value.arrivals);
 }
+// P4-TSW-RES-03: 上限に数える量。取消は残した時刻を書き換えるので、時刻は Date.parse の値の最長 17 桁で数える（実の桁で数えると、上限ちょうどの記録が取消で伸びて読み戻せない）。
+function arrivalsReserved(value: TsunamiForecastSubject): number {
+  return (value.arrivals ?? []).reduce((sum, item) => sum + 17 - String(item.controlDateTimeMs).length, arrivalsBytes(value));
+}
 function arrivalsTotal(forecasts: readonly TsunamiForecastSubject[], operation: Operation): number {
-  return forecasts.reduce((sum, item) => item.operation === operation ? sum + arrivalsBytes(item) : sum, 0);
+  return forecasts.reduce((sum, item) => item.operation === operation ? sum + arrivalsReserved(item) : sum, 0);
 }
 // 採った VTSE41 より新しい VTSE51 の字だけを引き継ぐ（同じ時刻なら VTSE41 の字、AC04 (1)）。区域の集まりは問わない（後の VTSE41 にまた出うる）。
 function keptArrivals(existing: TsunamiForecastSubject | null, source: ReportRef): Pick<TsunamiForecastSubject, "arrivals"> {
@@ -1405,5 +1409,5 @@ function receiveArrivals(forecasts: readonly TsunamiForecastSubject[], forecast:
   if (next.size === 0 || held.length === next.size && held.every((item) => next.get(item.code) === item)) return undefined;
   const informed = { ...forecast, arrivals: [...next.values()] };
   // AC04 (8): 越える VTSE51 からは 1 区域も受けない（前に受けた字は残る）。
-  return arrivalsTotal(forecasts, forecast.operation) - arrivalsBytes(forecast) + arrivalsBytes(informed) > ARRIVALS_LIMIT ? undefined : informed;
+  return arrivalsTotal(forecasts, forecast.operation) - arrivalsReserved(forecast) + arrivalsReserved(informed) > ARRIVALS_LIMIT ? undefined : informed;
 }

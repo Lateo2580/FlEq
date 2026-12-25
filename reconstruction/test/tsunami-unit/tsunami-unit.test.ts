@@ -787,13 +787,26 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
     expect(generation(receive(crowd(full, growth), next, clock(wall)).state)).toBe(GENERATION);
 
     // (h) 到達の字は運用区分ごとに 65,536 byte まで。越える VTSE51 からは字を受けず、観測と通知は今どおり。訓練の字は通常の字の場所を使わない。
-    const sizeOf = (state: TsunamiUnitState) => state.forecasts.reduce((sum, item) => sum + (item.arrivals == null ? 0 : Buffer.byteLength(`,"arrivals":${JSON.stringify(item.arrivals)}`)), 0);
+    const sizeOf = (state: TsunamiUnitState) => state.forecasts.reduce((sum, item) => sum + (item.arrivals == null ? 0 : Buffer.byteLength(`,"arrivals":${JSON.stringify(item.arrivals).replace(/(?<="controlDateTimeMs":)\d+/g, "9".repeat(17))}`)), 0); // 時刻は 17 桁で数える
     const filled = (operation: "normal" | "training", target: number): TsunamiUnitState => {
       const base = all([f09]), { notice: _notice, ...template } = base.forecasts[0], eventId = "20990101009999", subject = `${operation}/VTSE41/${eventId}`;
       const fill = (length: number): TsunamiUnitState => ({ ...base, forecasts: [...base.forecasts, { ...template, eventId, operation, subject, source: { ...template.source, operation, subject },
         arrivals: [{ code: "201", controlDateTimeMs: wall, firstHeight: { arrivalTimeRaw: null, condition: "x".repeat(length) } }] }] });
       return fill(target - sizeOf(fill(0)));
     };
+    // 取消で残した時刻が 12 桁から 13 桁へ伸びても、保存を読み戻せる（合成。実の byte で 65,536 ちょうどになる津波情報を、別の津波警報へ受けさせる）。
+    const EARLY = "2001-09-09T01:00:00Z", OTHER = "20990101009999", other = (xml: string) => xml.replaceAll(EVENT, OTHER);
+    const early = all([vtse41Of("32-39_11_09_250206_VTSE41", sentAt(EARLY)), vtse51Of("32-39_11_10_250206_VTSE51", sentAt("2001-09-09T01:46:00Z")), cancelAt("2001-09-09T01:46:39Z"),
+      vtse41Of("32-39_11_09_250206_VTSE41", (xml) => other(sentAt(EARLY)(xml)))]);
+    const stuffed = (lengths: readonly number[]) => receive(early, vtse51Of("32-39_11_10_250206_VTSE51", (xml) => other(["201", "210", "220", "250"].reduce(
+      (text, code, index) => forecastFirst(code, `<Condition>${"x".repeat(lengths[index])}</Condition>`)(text), xml))), clock(wall)).state;
+    const actual = (state: TsunamiUnitState) => state.forecasts.reduce((sum, item) => sum + (item.arrivals == null ? 0 : Buffer.byteLength(`,"arrivals":${JSON.stringify(item.arrivals)}`)), 0);
+    const spare = (size: (state: TsunamiUnitState) => number) => { const rest = 65_536 - size(stuffed([1, 1, 1, 1])); return [1, 1, 1, 1].map((one, index) => one + Math.floor((rest + index) / 4)); };
+    for (const [size, accepted] of [[sizeOf, true], [actual, false]] as const) {
+      const state = stuffed(spare(size));
+      expect(reopen(take(state, cancelAt("2001-09-09T01:46:40Z"))).forecasts).toHaveLength(2);
+      expect([sizeOf(state) === 65_536, forecast(state, `normal/VTSE41/${OTHER}`)?.arrivals != null]).toEqual([accepted, accepted]);
+    }
     const own = sizeOf(informed), plain = receive(all([f09]), o10, clock(wall));
     for (const [operation, target, expected] of [["normal", 65_536 - own, [seen, seen]], ["normal", 65_536 - own + 1, [due, guessed]], ["training", 65_536, [seen, seen]]] as const) {
       const step = receive(filled(operation, target), o10, clock(wall));
