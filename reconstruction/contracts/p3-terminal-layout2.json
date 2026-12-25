@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "39844d4d94050974f9ad08ad4951d8ea4a193696",
-    "sha256": "fee8779b6b214ed1c80ebc5e5a274a0e86a53bb3b1d029df5293bcc5d5b3db50",
+    "sha256": "df7cdf422e51ffaaa9d066b1dc351c0d3209ff6424d0a464565d2f1314a6d86c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -405,7 +405,7 @@
         "referenceIds": [
           "P3-TL2-AC07"
         ],
-        "behavior": "受入条件。続報の矢印の後ろが空白 2 つ。77_01_26 の発表より前の到達予想時刻が警報の字"
+        "behavior": "受入条件。続報の矢印の後ろが空白 2 つ。77_01_26 の種別の番号の下の桁の 9 を 0 に替えた合成で、発表より前の到達予想時刻が警報の字（PLUM 法の区域は時刻を出さない、P4-TLT-AC02）"
       },
       {
         "testId": "P3-TL2-T08",

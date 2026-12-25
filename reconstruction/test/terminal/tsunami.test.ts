@@ -4,7 +4,7 @@ import type { TerminalUnit } from "../../src/terminal/format";
 import { tsunamiLevel } from "../../src/terminal/format";
 import { inputTerminal } from "../../src/terminal/material";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
-import { placeUnits, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { band, decodeFixture, harness, inputDoneOf, reportOf, reportUnit, rule, terminal } from "./terminal-fixture";
 
 const tsunami = (path: string) => {
@@ -238,7 +238,8 @@ describe("P4-TLT-T01 電文が書く前の区分からの動き", () => {
   });
   it("前か今の区分が読めない区域だけが行に入らず、解除とも書かない", () => {
     const without = ["津波注意報を解除  千葉県内房　東京湾内湾　相模湾・三浦半島　静岡県"];
-    for (const [tag, name, code] of [["Kind", "", ""], ["Kind", "新しい区分", "60"], ["LastKind", "", ""], ["LastKind", "新しい区分", "62"]] as const)
+    for (const [tag, name, code] of [["Kind", "", ""], ["Kind", "新しい区分", "60"], ["Kind", "津波なし：未確認", "99"],
+      ["LastKind", "", ""], ["LastKind", "新しい区分", "62"], ["LastKind", "津波注意報：未確認", "99"]] as const)
       expect(moved(RELEASE, itemOf("伊豆諸島", kind(tag, name, code))), `${tag} ${name}`).toEqual(without);
     expect(moved(RELEASE, itemOf("伊豆諸島", (item) => item.replace(/<LastKind>[\s\S]*?<\/LastKind>/, "")))).toEqual(without);
   });
@@ -256,10 +257,13 @@ describe("P4-TLT-T01 電文が書く前の区分からの動き", () => {
 // 受入条件 P4-TLT-AC01 (2)〜(4)（見本と合成）
 describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地震", () => {
   const PAIR = "38-39_02_03_250206_VTSE51.xml", OFFSHORE = "32-39_12_05_250206_VTSE52.xml";
-  it("到達予想時刻と文を並べ、欄の全部を時刻の無い文と同じ警報の字にする", () => {
+  it("到達予想時刻と文を並べ、欄の全部を時刻の無い文と同じ警報の字にする。「重要」は出さず、色も付けない", () => {
     expect(print("32-39_12_02_250206_VTSE41.xml").filter((line) => line.includes("津波来襲と予測"))[0]).toBe("大津波警報  香川県                巨大            07:20 ただちに津波来襲と予測");
     const row = terminal(80, 3)([unitOf("32-39_12_02_250206_VTSE41.xml")]).find((line) => line.includes("香川県") && line.includes("巨大"))!;
     expect(row).toContain("\x1b[38;2;229;105;16m07:20 ただちに津波来襲と予測");
+    const withCondition = (condition: string) => terminal(80, 3)([unitOf("32-39_12_02_250206_VTSE41.xml", (xml) => xml.replaceAll("<Condition>ただちに津波来襲と予測</Condition>", condition))]);
+    expect(withCondition("<Condition>重要</Condition>")).toEqual(withCondition(""));
+    expect(withCondition("<Condition>重要　ただちに津波来襲と予測</Condition>")).toEqual(withCondition("<Condition>ただちに津波来襲と予測</Condition>"));
   });
   it("沿岸の推定の高さの「推定中」と、最大波の高さの後ろの「欠測」が出て、「重要」は出ない", () => {
     const estimating = terminal()([unitOf(OFFSHORE, (xml) => xml.replace(/(<Name>静岡県<\/Name>[\s\S]*?<MaxHeight>)[\s\S]*?(<\/MaxHeight>)/, "$1<Condition>推定中</Condition>$2")
@@ -279,12 +283,12 @@ describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地
     expect(five).toContain("ほか 1 件");
     expect(five.filter((line) => line.startsWith("津波注意報  "))).toHaveLength(3);
   });
-  it("取消は、前の発表を受けた後だけ、その発表の時刻の行が電文の文の下に出る。日が違えば日を添える", async () => {
+  it("取消は、前の発表を受けた後だけ、その発表の時刻の行が電文の文の下に出る。日が違えば日を添え、時差の書き方が違う発表も日本時間で出る", async () => {
     // 実の owner に順に受けさせ、その返信を端末に渡す。
     const received = async (...inputs: readonly (readonly [string, (xml: string) => string])[]) => {
       const now = { wallTimeMs: Date.parse("2021-08-05T12:57:00+09:00"), monotonicMs: 0 }, h = harness();
       let { state } = restoreOwner({ runId: "run", place: "urgent", clock: now,
-        restored: Object.fromEntries(placeUnits("urgent").map((unit) => [unit, { kind: "empty" }])) as never }, linkedUnitTable, linkedUnitCodecs);
+        restored: { "U-E": { kind: "empty" }, "U-T": { kind: "empty" }, "U-Q": { kind: "empty" }, "U-N": { kind: "empty" }, "U-V": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs);
       for (const [path, transform] of inputs) {
         const material = decodeFixture(path, "live", transform), result = { kind: "decoded", material } as const;
         const step = receiveOwner(state, { runId: "run", inputId: material.inputId, result }, now, linkedUnitTable);
@@ -300,6 +304,7 @@ describe("P4-TLT-T02 時刻と一緒の文・取り消した発表・2 つの地
     const block = (...row: string[]) => ["津波注意報を取り消します。", ...row, "VTSE41 ・ ID 20210805103531"];
     expect((await received(issued("2021-08-05T10:36:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 10:36 発表の情報です"));
     expect((await received(issued("2021-08-04T23:50:00+09:00"), cancel)).slice(1)).toEqual(block("取り消したのは 4日 23:50 発表の情報です"));
+    expect((await received(issued("2021-08-04T16:00:00Z"), cancel)).slice(1)).toEqual(block("取り消したのは 01:00 発表の情報です"));
     expect((await received(cancel)).slice(1)).toEqual(block());
   });
 });

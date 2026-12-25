@@ -433,10 +433,11 @@ function seismic(report: Extract<TerminalReport, { kind: "seismic" }>, ctx: Ctx,
 }
 
 // ---- 津波（AC07） ----
-const kindOf = (area: TerminalTsunamiArea): string => (area.kindName || area.uncounted.kindName || "").split("：")[0];
+const kindNameOf = (area: TerminalTsunamiArea): string => area.kindName || area.uncounted.kindName || "";
+const kindOf = (area: TerminalTsunamiArea): string => kindNameOf(area).split("：")[0];
 const TSUNAMI_KINDS = [["大津波警報", 3], ["津波警報", 2], ["津波注意報", 1]] as const;
-// 区分の重さ（P4-TLT-AC01 (1)）。表に無い名前は決められない（0 にすると、読めない区分を「解除」と書く）。
-const KIND_RANKS: ReadonlyMap<string, number> = new Map([...TSUNAMI_KINDS, ["津波予報（若干の海面変動）", 0], ["津波注意報解除", 0], ["警報解除", 0], ["津波なし", 0]]);
+// 区分の重さ（P4-TLT-AC01 (1)）。電文の名前の全部で引く。表に無い名前は決められない（0 にしたり「：」の前だけで引いたりすると、読めない区分を「解除」と書く）。
+const KIND_RANKS: ReadonlyMap<string, number> = new Map([...TSUNAMI_KINDS, ["大津波警報：発表", 3], ["津波予報（若干の海面変動）", 0], ["津波注意報解除", 0], ["警報解除", 0], ["津波なし", 0]]);
 // 文ごとの行（VTSE51 の行動の文、複数の文は文ごと、P3-TL2-AC04 (3)）。
 const sentenceLines = (text: string | null): Line[] => text == null ? [] : text.split(/\n+/).flatMap((part) => part.split(/(?<=。)/))
   .map((piece) => piece.trim()).filter((piece) => piece !== "").map((piece) => line(seg(piece, null, true)));
@@ -465,8 +466,9 @@ function movedLines(areas: readonly TerminalTsunamiArea[], room: number): Line[]
   if (areas.every(({ uncounted }) => uncounted.lastKindName == null || uncounted.lastKindName === "津波なし")) return [];
   const moves = new Map<string, { order: number; names: string[] }>();
   for (const area of areas) {
-    const now = kindOf(area), last = (area.uncounted.lastKindName ?? "").split("：")[0], to = KIND_RANKS.get(now), from = KIND_RANKS.get(last);
+    const lastName = area.uncounted.lastKindName ?? "", to = KIND_RANKS.get(kindNameOf(area)), from = KIND_RANKS.get(lastName);
     if (to == null || from == null || to === from) continue;
+    const now = kindOf(area), last = lastName.split("：")[0];
     const [label, order] = to > from ? [`${now}に引き上げ`, 100 + to] : [to > 0 ? `${last}から${now}に引き下げ` : `${last}を解除`, 10 * from + to];
     const move = moves.get(label);
     if (move == null) moves.set(label, { order, names: [area.name] }); else move.names.push(area.name);
@@ -479,10 +481,12 @@ function movedLines(areas: readonly TerminalTsunamiArea[], room: number): Line[]
 function forecastTable(areas: readonly TerminalTsunamiArea[], reportRaw: string | null, cols: number, kinds: boolean): Line[] {
   const rows = areas.map((area): Cell[] => {
     const kind = kindOf(area);
+    // 「重要」はどの欄にも出さない（P4-TLT-AC01 (2)）。
+    const said = area.arrivalCondition?.replace(/(^|\s)重要(?=\s|$)/g, "").trim() ?? "";
     const height = heightText(area.height) ?? (!kinds && area.uncounted.estimating ? "推定中" : null);
-    const arrival = [arrivalText(area.arrivalTimeRaw, reportRaw), area.arrivalCondition].filter((part) => part != null && part !== "").join(" ");
+    const arrival = [arrivalText(area.arrivalTimeRaw, reportRaw), said].filter((part) => part != null && part !== "").join(" ");
     return [...kinds ? [seg(kind, kind.includes("大津波警報") ? "rulePurple" : kind.startsWith("津波警報") ? "ruleWarning" : "ruleCaution")] : [],
-      seg(area.name), height == null ? null : seg(height), arrival === "" ? null : seg(arrival, area.arrivalCondition ? "arrived" : null)];
+      seg(area.name), height == null ? null : seg(height), arrival === "" ? null : seg(arrival, said === "" ? null : "arrived")];
   });
   const columns: Column[] = [{ header: "地域", min: 22 }, { header: "予想される高さ", short: "予想", min: 16 }, { header: "到達予想時刻", short: "到達", min: 0 }];
   return kinds ? rowTable([{ header: "区分", min: 12 }, ...columns], rows, 1, cols) : rowTable(columns, rows, 0, cols);
@@ -495,7 +499,8 @@ function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, ctx: Ctx,
   const title = `${base ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}${suffix}`;
   const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   if (cancel) {
-    const at = arrivalText(cancelledAt, reportRaw);
+    // 通知（cancelText）と同じ日本時間にそろえる。字のまま出すと、時差の書き方が違う発表で通知と違う時刻になる。
+    const at = cancelledAt == null || reportRaw == null ? null : arrivalText(jst(cancelledAt), jst(reportRaw));
     return compose(bandLines, roles, { summary: [...textLines(head.headline, ctx.body), ...at == null ? [] : [line(seg(`取り消したのは ${at} 発表の情報です`))]],
       tables: [], supplement: [], tail, recap: [] }, ctx);
   }

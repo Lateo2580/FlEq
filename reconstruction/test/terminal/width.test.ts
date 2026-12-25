@@ -8,8 +8,9 @@ import { width } from "../../src/terminal/format";
 import type { TerminalUnit } from "../../src/terminal/format";
 import { decodeFixture, eewUnits, plain, reportOf, reportUnit, terminal } from "./terminal-fixture";
 
-// test/fixtures の全部を端末の単位にする（decode できない fixture は読み飛ばす）。名前は電文の地域名・観測点名（表に出るもの）。joinedRows は到達予想時刻と文の両方がある津波の区域の、並べた字（空白なし）。
-type Sample = Readonly<{ path: string; units: TerminalUnit[]; names: string[]; hasEllipsis: boolean; tsunami: boolean; joinedRows: string[] }>;
+// test/fixtures の全部を端末の単位にする（decode できない fixture は読み飛ばす）。名前は電文の地域名・観測点名（表に出るもの）。joinedRows は到達予想時刻と文の両方がある津波の区域の、並べた字（空白なし）。joinedTables はその区域のある表。
+type Sample = Readonly<{ path: string; units: TerminalUnit[]; names: string[]; hasEllipsis: boolean; tsunami: boolean; joinedRows: string[]; joinedTables: Table[] }>;
+type Table = "予報区" | "沿岸の推定" | "観測点";
 function samples(): Sample[] {
   const root = "test/fixtures";
   const paths = (readdirSync(root, { recursive: true }) as string[]).filter((path) => path.endsWith(".xml")).sort();
@@ -23,15 +24,15 @@ function samples(): Sample[] {
     if (route.unit === "U-E") {
       const units = eewUnits([path]).flat();
       const names = units.flatMap((unit) => unit.kind !== "eew" ? [] : (unit.subject.facts.report as { areas?: { name: string }[] } | null)?.areas?.map((area) => area.name) ?? []);
-      return [{ path, units, names, hasEllipsis, tsunami: false, joinedRows: [] }];
+      return [{ path, units, names, hasEllipsis, tsunami: false, joinedRows: [], joinedTables: [] }];
     }
     const report = terminalReport(decodeFixture(path), route.unit);
     if (report == null) return [];
     const names = report.kind === "seismic" ? report.areas.map((area) => area.name)
       : report.kind === "tsunami" ? [...report.areas.filter((area) => !/^津波なし/.test(area.kindName ?? "")), ...report.estimations].map((area) => area.name) : [];
-    const joinedRows = report.kind !== "tsunami" ? [] : [...report.areas, ...report.estimations].flatMap(({ arrivalTimeRaw, arrivalCondition }) =>
-      arrivalTimeRaw == null || arrivalCondition == null ? [] : [`${arrivalTimeRaw.slice(11, 16)}${arrivalCondition}`]);
-    return [{ path, units: [reportUnit(report)], names, hasEllipsis, tsunami: report.kind === "tsunami", joinedRows }];
+    const joined = report.kind !== "tsunami" ? [] : ([["予報区", report.areas], ["沿岸の推定", report.estimations]] as const).flatMap(([table, areas]) => areas.flatMap(({ arrivalTimeRaw, arrivalCondition }) =>
+      arrivalTimeRaw == null || arrivalCondition == null ? [] : [{ table, row: `${arrivalTimeRaw.slice(11, 16)}${arrivalCondition}` }]));
+    return [{ path, units: [reportUnit(report)], names, hasEllipsis, tsunami: report.kind === "tsunami", joinedRows: joined.map(({ row }) => row), joinedTables: joined.map(({ table }) => table) }];
   });
 }
 const SAMPLES = samples();
@@ -62,14 +63,15 @@ describe("P3-TL-T05 全 fixture を 8 つの桁数・色 0 と 3 に通す（契
   it("60 桁以上は、時刻と文を並べる表のほかは、津波の fixture の全部で表が地域の行と値の行の 2 行の形に落ちない。80 桁以上は 1 つも落ちない。56 桁でも 32-39_11_11 は 1 地域 1 行", () => {
     const tsunami = SAMPLES.filter((sample) => sample.tsunami);
     expect(tsunami.length).toBeGreaterThanOrEqual(20);
+    // 2 行の形に落ちた表の名前（見出しの 1 行目が地域か観測点の欄だけになる）。
     const twoRow = (columns: number, level: 0 | 3, sample: Sample) => terminal(columns, level)(sample.units).map((line) => plain(line).trim())
-      .filter((line) => line === "地域" || line === "観測点" || line === "沖合の観測点");
+      .flatMap((line, index, lines): Table[] => line === "地域" ? [lines[index - 1] === "沿岸で推定される津波" ? "沿岸の推定" : "予報区"] : line === "観測点" || line === "沖合の観測点" ? ["観測点"] : []);
     for (const level of [0, 3] as const) for (const columns of [60, 61, 80, 100, 120]) {
-      for (const sample of tsunami) if (columns >= 80 || sample.joinedRows.length === 0) expect(twoRow(columns, level, sample), `${sample.path} ${columns}/${level}`).toEqual([]);
+      for (const sample of tsunami) expect(twoRow(columns, level, sample).filter((table) => columns >= 80 || !sample.joinedTables.includes(table)), `${sample.path} ${columns}/${level}`).toEqual([]);
     }
-    for (const [name, level, columns] of [["32-39_12_02", 0, 64], ["32-39_12_02", 3, 66], ["61_11_02", 0, 59], ["61_11_02", 3, 61]] as const) {
+    for (const [name, table, level, columns] of [["32-39_12_02", "予報区", 0, 64], ["32-39_12_02", "予報区", 3, 66], ["61_11_02", "沿岸の推定", 0, 59], ["61_11_02", "沿岸の推定", 3, 61]] as const) {
       const sample = SAMPLES.find((item) => item.path.includes(name))!;
-      expect([twoRow(columns, level, sample), twoRow(columns + 1, level, sample)], `${name} ${level}`).toEqual([["地域"], []]);
+      expect([twoRow(columns, level, sample), twoRow(columns + 1, level, sample)], `${name} ${level}`).toEqual([[table], []]);
       const narrow = squash(terminal(columns, level)(sample.units).map(plain));
       for (const row of sample.joinedRows) expect(narrow, name).toContain(row);
     }
