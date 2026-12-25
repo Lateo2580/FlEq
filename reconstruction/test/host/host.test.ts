@@ -78,7 +78,7 @@ vi.mock("../../src/runtime/composition-root", async (importOriginal) => {
   return { ...actual, RuntimeCompositionRoot };
 });
 // 配送の完了を数える（restart の試験が両 channel の配送の世代を待つ）。
-const deliveries = vi.hoisted(() => ({ delivered: 0 }));
+const deliveries = vi.hoisted(() => ({ delivered: 0, channels: [] as string[] }));
 // AC12: the publisher thread must not decode; every call made in this thread is counted.
 const decodes = vi.hoisted(() => ({ count: 0 }));
 vi.mock("../../src/decode-material/decode-material", async (importOriginal) => {
@@ -94,7 +94,7 @@ vi.mock("../../src/notification-delivery/adapter", async (importOriginal) => ({
   probeDesktopBackend: () => hook.channelsDown ? { kind: "unavailable", reason: "backendMissing" } : { kind: "idle" },
   probeSoundBackend: async () => { await hook.probeGate; return { kind: hook.channelsDown ? "failed" : "delivered" }; },
   runNotificationAttempt: async (attempt: { attemptId: string; intentId: string; channel: string }, clock: () => unknown) =>
-    (deliveries.delivered += 1, { kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: clock() }),
+    (deliveries.delivered += 1, deliveries.channels.push(attempt.channel), { kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: clock() }),
   abortNotificationAttempt: async () => ({ stopped: true }),
 }));
 
@@ -125,6 +125,7 @@ afterEach(async () => {
   owners.held.length = 0;
   owners.restored.length = 0;
   deliveries.delivered = 0;
+  deliveries.channels.length = 0;
   skew.ms = 0;
   vi.useRealTimers();
   for (const cleanup of cleanups.splice(0).reverse()) await cleanup();
@@ -2820,6 +2821,6 @@ describe("P4-CLOCK-MUTE-001 host が dmdata の時刻を渡す（P4-CM-T02 accep
     server.sockets[0].send(dataFrame("VTSE41", text("synthetic_VTSE41_e01_311warning")));
     await until(() => deliveries.delivered === 2);
     await pause(300);
-    expect(deliveries.delivered).toBe(2);
+    expect([...deliveries.channels].sort()).toEqual(["desktop", "sound"]);
   });
 });

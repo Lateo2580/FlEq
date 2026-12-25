@@ -880,7 +880,8 @@ describe("P4-CLOCK-MUTE-001 dmdata の時刻で数えるミュートの終わり
 
   it("P4-CM-T01 この起動で打った mute 1h と時間なしのミュートは変わらず、条件つきは終わりだけが変わる", async () => {
     let pc = machine(HOUR), settings = settingsOf();
-    await typed(settings, pc.clock, "mute 1h");
+    pc.ask(settings); // S を知っている時だけ、保存に dmdataUntil が入る
+    expect(await typed(settings, pc.clock, "mute 1h")).toHaveProperty("dmdataUntil");
     receiveDmdataTime(settings, pc.clock(), pc.clock(), pc.at.truthMs + 5 * HOUR);
     expectLeft(pc, settings, HOUR);
     pc = machine(HOUR);

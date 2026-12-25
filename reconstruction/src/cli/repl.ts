@@ -564,8 +564,8 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     generation += 1;
     options.onClose();
   });
-  // 起動のときに終わりを過ぎていた mute は、起動の後に欄を消す（AC15 (1)）。
-  if (options.savedMute != null && settings.mute == null) { changed.mute = null; saver.request(); }
+  // 起動のときに終わりを過ぎていた mute は、起動の後に欄を消す（AC15 (1)）。host の起動の途中の計り直しで終わった物も、timer を待つとその前の quit で欄が残るので、ここで消す（P4-CM-AC04 (2)）。
+  if (options.savedMute != null && !muteActive(settings, clock().monotonicMs)) { settings.mute = null; changed.mute = null; saver.request(); }
   arm();
   prompt();
   return {
