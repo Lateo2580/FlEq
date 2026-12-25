@@ -26,7 +26,7 @@ import type {
 // level は公式の警戒レベル（Q-ENUM.codeTable: 29→2、09→3、49→4、39→5）。表に無い code は null で、active に残す（fail-bright）。
 // name はその code の電文順で最初の Kind/Name（32 文字で切る、I-U-L.bounds）。areas は市町村等の Area/Code（数字だけ、16 byte 以下）を電文順に持つ
 // （Item の Kind は 1 個なので区域は 1 つの group にだけ入る）。
-// 区域の名前は持たない（U-W と同じく code だけ。名前は P4 の GIS と、採用時の outcome の facts から）。
+// 区域の名前は持たない（U-W と同じく code だけ。名前は画面が code から引く）。
 export type LandslideKindGroup = Readonly<{
   code: string;
   name: string;

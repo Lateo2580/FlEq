@@ -18,7 +18,7 @@ const LEVELS: ReadonlyMap<string, 2 | 3 | 4 | 5> = new Map([["29", 2], ["09", 3]
 const MUNICIPALITY = "気象警報・注意報（市町村等）";
 
 // I-U-L.bounds（UTF-16 の長さ）と件数・ASCII の上限、Q-ENUM.identity の ReportRef の長さ。
-const BOUNDS = { title: 128, kindName: 32, areaName: 32, headline: 256, office: 64 } as const;
+const BOUNDS = { title: 128, kindName: 32, headline: 256, office: 64 } as const;
 const LIMITS = { reportDateTime: 40, controlDateTime: 40, infoType: 8, areaCode: 16, items: 256, kinds: 8 } as const;
 
 // Serial は空を合法とし、あれば 10 桁以下の数字列（比較は数として、Q-ENUM.identity）。
@@ -50,11 +50,11 @@ function cut(value: string, limit: number): string {
 // ---- 候補 ----
 
 // kinds は active の Kind/Code ごとの group（types.ts の順）。
-// areaNames は採用時の outcome の facts だけに載せる区域の名前（保存しない、P3-C10-AREAS=A）。unreadable は読めなかった所の印（P3-UM-AC01）。
+// unreadable は読めなかった所の印（P3-UM-AC01）。
 type LandslideCandidate = Readonly<{
   operation: Operation; office: string; subject: string; source: ReportRef; reportDateTimeMs: number; infoRank: number;
   cancelled: boolean; title: string; headline: string | null; kinds: readonly LandslideKindGroup[];
-  truncated: boolean; areaNames: Readonly<Record<string, string>>; unreadable: UnreadableMark | null;
+  truncated: boolean; unreadable: UnreadableMark | null;
 }>;
 // diagnostics は受けた報の読めなかった所（P3-EF-AC13、H51 の B）。
 type ParseResult = Readonly<{ kind: "accepted"; candidate: LandslideCandidate; diagnostics: readonly DiagnosticDetails[] }>
@@ -107,7 +107,6 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
   const cancelled = infoRank === 3;
 
   const groups = new Map<string, { name: string; areas: string[] }>();
-  const areaNames: Record<string, string> = {};
   let truncated = false;
   const bound = (value: string, limit: number): string => {
     if (value.length > limit) truncated = true;
@@ -154,9 +153,6 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
       const label = names.length === 1 && name != null ? name : "";
       // P3-C10-ACTIVE-STATUS=A: 「解除」「発表警報・注意報はなし」と code 00 は inactive。
       if (status === RELEASED || kindCode === "00" || code == null) continue;
-      const nameNode = children(areas[0], "Name")[0];
-      const areaName = nameNode == null ? null : scalar(nameNode);
-      if (areaName != null && areaName !== "") areaNames[code] = cut(areaName, BOUNDS.areaName);
       const group = groups.get(kindCode);
       if (group == null) groups.set(kindCode, { name: bound(label, BOUNDS.kindName), areas: [code] });
       else group.areas.push(code);
@@ -173,7 +169,7 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
     source: { inputId: material.inputId, origin: material.origin, operation: material.operation, family: FAMILY, subject,
       reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw, LIMITS.controlDateTime), serialRaw, infoTypeRaw },
     reportDateTimeMs: common.envelope.reportDateTimeMs, infoRank, cancelled, title: bound(titleText, BOUNDS.title),
-    headline: headline == null || headline === "" ? null : cut(headline, BOUNDS.headline), kinds, truncated, areaNames,
+    headline: headline == null || headline === "" ? null : cut(headline, BOUNDS.headline), kinds, truncated,
     unreadable: notes.mark(material.xml) } };
 }
 
