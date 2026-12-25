@@ -1774,6 +1774,10 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     for (const step of steps) saved(step.state);
     for (const minute of [10, 60]) saved(tick(state, at("2026-01-31T10:00:00+09:00") + minute * 60_000).state);
   });
+  // 書く側と読む側が同じ誤った式でも上の表は通るので、期限の値そのものを 1 列だけ見る（契約境界）。
+  it("P4-VREC-T06 contractBoundary / P4-VREC-AC04 (6): the retention is thirty days after the newest report the record holds", () => {
+    expect(alertOf(play(crossed[0][1]).state, "315")!.retainUntil).toBe(at("2026-01-31T10:15:00+09:00"));
+  });
   // 保存の境界（合成。受信では作れない形）: 陸の通知の印がある記録の取消に、覚えの下限を足した保存。
   it("P4-VREC-T06 contractBoundary / P4-VREC-AC04 (6): forgetting a cancel leaves no land mark behind", () => {
     const { state } = play([land(0, "15"), sea(10), cancel(20)]), alerts = state.alerts.map((item) => ({ ...item, bodyDateTime: "2026-01-01T10:20:00+09:00" }));
