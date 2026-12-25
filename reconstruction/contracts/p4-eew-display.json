@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "5424fb03302e49a5cf80b354150be149dfcd575641f842ce340da71a9efecf9f",
+    "sha256": "bf486b4e9928ce20af02ce19eaa6051ab2d86da7652201a71aa87316b860f319",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -1099,7 +1099,7 @@
           "reconstruction/contracts/p4-eew-display-tables.md:89 «d84e9fab84a6a163»",
           "reconstruction/contracts/p4-eew-display-tables.md:314 «f633f753a11b0cc1»",
           "reconstruction/contracts/p4-eew-display-tables.md:320 «e1e39c309daadfd5»",
-          "reconstruction/contracts/p4-eew-display-tables.md:321 «ce82d4f3f4bdcfc1»",
+          "reconstruction/contracts/p4-eew-display-tables.md:321 «f90e53b4388b1eff»",
           "reconstruction/contracts/p4-eew-display-tables.md:322 «299bfab0b4125170»"
         ]
       },
@@ -1160,7 +1160,7 @@
           "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:27 «2c223bbb66635b53»",
           "reconstruction/contracts/p4-eew-display-tables.md:162 «de5a269480f3863c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:321 «ce82d4f3f4bdcfc1»"
+          "reconstruction/contracts/p4-eew-display-tables.md:321 «f90e53b4388b1eff»"
         ]
       }
     ],

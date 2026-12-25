@@ -1551,8 +1551,11 @@ describe("P4-ER-T04 contractBoundary / P4-ER-AC04・AC03: several reports in one
     }
   });
 
-  it("reads no waiting entry when one of six warnings gets an update while a warning waits", async () => {
-    const result = await play([...[1, 2, 3, 4, 5, 6, 7].map((index) => warn(index, index)), warn(3, 20, 2)], true);
+  it.each<readonly [name: string, scenes: readonly Scene[]]>([
+    ["one of six warnings gets an update", [...[1, 2, 3, 4, 5, 6, 7].map((index) => warn(index, index)), warn(3, 20, 2)]],
+    ["a final taken off its card closes", [...forecasts, fcFinal(1, 4), ...[2, 3, 4, 5, 6].map((index) => warn(index, 5, 2)), warn(7, 6), warn(8, 7), closing(1, 20)]],
+  ])("reads no waiting entry while a warning waits behind six warnings: %s", async (_name, scenes) => {
+    const result = await play(scenes, true);
     expect([result.state.eew?.costs.waitReads, result.snapshot.current.eew.wire.omitted]).toEqual([0, 1]);
   });
 });

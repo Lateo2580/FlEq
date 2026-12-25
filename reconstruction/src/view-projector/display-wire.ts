@@ -303,14 +303,14 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
   // 段 1〜4 の昇格を差分の列の所で当てるのは、公開の始まりが予報か無し（閉じていた鍵を含む）で終わりが続いている警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない。P4-ER-AC04 (1)）。
   // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19。公開の前か途中で閉じた鍵は除く、r20）、
   // ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
-  // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別が変わった公開だけ（P4-ER-AC04 (5)）。
+  // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別が変わった公開だけ。閉じる・消えるだけの地震は並びを崩さず、空いた段は枚数で分かる（P4-ER-AC04 (5)）。
   const sortOf = (item: EewLite | null) => item?.kind === "live" && item.warning ? "warning" : item?.kind;
   let resorted = false;
   const warnFinals: string[] = [];
   for (const [key, touch] of touched) {
     const { start } = touch, end = state.closed.has(key) ? null : winnerOf(key);
     if (sortOf(end) !== "warning" || start != null && (start.kind !== "live" || start.warning)) touch.warnAt = -1;
-    if (sortOf(start) !== sortOf(end)) resorted = true;
+    if (end != null && sortOf(start) !== sortOf(end)) resorted = true;
     if (end != null && !isTrainingKey(key) && !state.letters.has(key)) {
       // 取消から始まった鍵は、元の報が警報でも警報でなかったと数える（P4-ER-AC03 (1)）。
       const warnFinal = end.kind === "final" && end.warning && !(start?.warning === true && start.kind !== "cancel");
