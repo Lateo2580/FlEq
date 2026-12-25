@@ -394,8 +394,8 @@ describe("P2 shared runtime", () => {
     const after = { unit: "U-W" as const, operation: "normal" as const, subject: source.subject, office: "office", currentActive: false, currentScope: [],
       current: null, areaKinds: null, unavailable: [], subjects: [], freshness: [{ target: { operation: "normal" as const, family: "VPWW57",
         subject: source.subject, affectedScope: [token] }, candidateSource: source, currentSource: null,
-        currentSemanticRevision: null, decision: "rejected", reason: "reportDateTimeMissing", revisionOrder: "unknown" as const,
-        freshnessSuspect: false, suspectedSource: null, confirmedScope: [],
+        decision: "rejected", reason: "reportDateTimeMissing", revisionOrder: "unknown" as const,
+        freshnessSuspect: false, suspectedSource: null,
         clearCondition: "sameTargetScopeAcceptedOrCoverageConfirmed" as const }] };
     const r = await runtime({ ...unitCalls, reduceWeatherCurrentUnit: (unit: WeatherCurrentUnitState, input: WeatherCurrentInput) =>
       ({ ...unitReply(unit, input), displayChanges: input.kind !== "receive" ? [] : [{ unit: "U-W" as const, operation: "normal" as const,
@@ -1332,7 +1332,7 @@ describe("P4-TEST-UPKEEP-001", () => {
   const noHistory = { counted: [], recent: [] };
   it.each(Object.entries({
     "U-E": { schemaVersion: "p2-eew-unit-v5", current: [], gates: [], intents: [], notices: [], unreadableNotices: [] },
-    "U-W": { schemaVersion: "p2-weather-current-unit-v8", national: {}, partials: [], histories: [], ownership: {}, notices: [],
+    "U-W": { schemaVersion: "p2-weather-current-unit-v9", national: {}, partials: [], notices: [],
       tombstones: [], freshness: [], unavailable: [], intents: [], unconfirmed: [] },
     "U-F": { schemaVersion: "p2-weather-timeseries-unit-v9", subjects: [], intents: [] },
     "U-T": { schemaVersion: "p3-tsunami-unit-v9", forecasts: [], observations: [], intents: [], failureMarks: [], unreadableNotices: [] },

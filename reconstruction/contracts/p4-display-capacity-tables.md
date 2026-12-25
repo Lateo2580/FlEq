@@ -102,7 +102,7 @@ U-W の府県の行の [層, Code] の集合の差は、統合担当の決め 3 
 | 全分野の after が null の差分で removal が cancelled か ended | 待たない | `removal` の語 |
 | U-W の府県の行で、before の `current.areas` にあって after の `current.areas` に無い [層, Code] がある差分 | 待たない | 区域の件数ではなく [層, Code] の集合の差（`p3-uw-canon.types.ts` の areas は active の区域の [層, Code] の重複なし・昇順）。同じ数の A→B の置き換えも待たない。after が null のときは上の行（removal の語）で判定する |
 | U-W の府県の行で、区域を保ったまま Kind/Code だけ減った・区域が増えただけの差分 | 待つ | [層, Code] の集合から消えた要素が無い |
-| そのほかの 9 分野の差分（追加・更新・expired・evicted・replaced・retentionEnded・markCleared・mixed・unknown） | 待つ | — |
+| そのほかの 9 分野の差分（追加・更新・expired・evicted・replaced・retentionEnded・mixed・unknown） | 待つ | — |
 | U-B の解除で表示に残る記録、U-F の取消で残る記録 | 待つ（最大 1 秒） | removal を持たないので判定しない（Q-DC-URGENT-REMAINING、統合担当が受け入れて閉じた 2026-11-22） |
 | 消えた理由の一覧・H39 の欄・notices だけの変化（通知の期限・hidden） | 待つ | — |
 | 共通部（connection・worker・persistence・recovery・channels） | 待つ | 停止の完了だけは §4.3 の root の stopped で待たない |

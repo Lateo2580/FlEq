@@ -6,7 +6,7 @@
 - 範囲外: 区域名（Q-DV-UW-AREA-NAMES）、カードの描画、区分・重い順・名前の縮め、設定した地域の値、U-Q。
 
 ## 0. 結論
-- U-W の state は、区域ごとの種別を今すでに持っている。報の行は区域の token ごとに種別の列で（reconstruction/contracts/p2-weather-current-unit.types.ts:37 «94bc445bbab1692e»、受理の組み立ては reconstruction/src/domains/weather-current/weather-current.ts:292 «aefa1b8cd4a97c62»）、全国報と partial を合わせた後の府県ごとの勝った行（型 Cell: 層・区域の Code・Kind/Code・Status・復元の印）が公開形を作る時に手元にある（reconstruction/src/units/weather-current/weather-current-public.ts:118 «d4f7cb4e885c6b5a»）。だから写すだけで、保存の形・合わせの規則・差分の条件は変えない。
+- U-W の state は、区域ごとの種別を今すでに持っている。報の行は区域の token ごとに種別の列で（reconstruction/contracts/p2-weather-current-unit.types.ts:35 «94bc445bbab1692e»、受理の組み立ては reconstruction/src/domains/weather-current/weather-current.ts:291 «aefa1b8cd4a97c62»）、全国報と partial を合わせた後の府県ごとの勝った行（型 Cell: 層・区域の Code・Kind/Code・Status・復元の印）が公開形を作る時に手元にある（reconstruction/src/units/weather-current/weather-current-public.ts:118 «d4f7cb4e885c6b5a»）。だから写すだけで、保存の形・合わせの規則・差分の条件は変えない。
 - 載せる形（統合担当の案、D-FORM・D-LAYER）: 語彙 weatherCurrent.area の今の一覧 areas の行に、その区域の種別を 1 列足す（`[区域 Code, null, "03 14"]`、列の名 kinds）。4 層と高潮予報区間の全部の行に入れる。
 - 置き場（統合担当の案、D-PLACE）: 公開形（view）は変えず、表示差分の府県の行に areaKinds を添える。旧の経路 /events の view と要約の計量は 1 byte も変わらない。
 - 全国の VPWS50 1 通で ＋24,593 byte（同じ日の通常と訓練で ＋49,186）。市町村等の層だけを別の一覧にする案（下調べの推奨）の ＋48,985 より小さく、上の層の値も落ちない。
@@ -16,9 +16,9 @@
 |---|---|---|---|
 | 府県の合わせ（勝った行）と公開形 | reconstruction/src/units/weather-current/weather-current-public.ts:118 «d4f7cb4e885c6b5a»・reconstruction/src/units/weather-current/weather-current-public.ts:125 «008936da62e2a054» | 勝った行 → areas・codes・names | 行の中に種別の組を作る 1 か所だけ足す |
 | 勝った行が動いたかの比べ | reconstruction/src/units/weather-current/weather-current-public.ts:111 «f67ad638eb296f86» | 層・区域・Code・Status・名前・報時刻・復元の印。公開形の欄が同じでも、この列が違えば版が進む | 変えない（§3） |
-| owner の view | reconstruction/contracts/p2-weather-current-unit.types.ts:85 «ecc2d5c29310daae»・reconstruction/src/units/weather-current/weather-current-public.ts:199 «bb5093a4fb1617b0» | areas（公開形） | 変えない |
-| 表示差分の府県の行 | reconstruction/src/units/weather-current/weather-current-unit.ts:734 «43965e35fc0c4113» | current に公開形 | areaKinds を添える |
-| 表示差分の監視の行 | reconstruction/src/units/weather-current/weather-current-unit.ts:728 «476aeb92eb05feef» | current は null | areaKinds は null |
+| owner の view | reconstruction/contracts/p2-weather-current-unit.types.ts:73 «ecc2d5c29310daae»・reconstruction/src/units/weather-current/weather-current-public.ts:199 «bb5093a4fb1617b0» | areas（公開形） | 変えない |
+| 表示差分の府県の行 | reconstruction/src/units/weather-current/weather-current-unit.ts:579 «43965e35fc0c4113» | current に公開形 | areaKinds を添える |
+| 表示差分の監視の行 | reconstruction/src/units/weather-current/weather-current-unit.ts:573 «476aeb92eb05feef» | current は null | areaKinds は null |
 | 取り直しの採用の差分 | reconstruction/src/units/weather-current/weather-current-unit.ts:863 «200a8d3e0af8aa54» | displaySubjects を前後で比べる | 変えない（同じ行を通る） |
 | 旧の要約と計量 | reconstruction/src/view-projector/view-projector.ts:225 «df632f347d770f91»・reconstruction/src/view-projector/view-projector.ts:214 «09afc2f0651a8562»・view-projector.ts:456〜:458 | areas・codes・view の byte | 変えない |
 | 旧の Current（view）を読む端末 | prompt-current.ts:69 | codes・names | 変えない |
@@ -37,7 +37,7 @@
 | 案 | 中身 | 旧の経路 | 触る所 |
 |---|---|---|---|
 | A 表示差分の府県の行の areaKinds（推奨） | `RuntimeDisplaySubject` の U-W の行に `areaKinds: WeatherCurrentAreaKinds または null`（府県の行だけ値、監視の行は null）。公開形と勝った行を一緒に持つ所（Entry、weather-current-public.ts:29）に派生値を添える形を推すが、手段は決めない。公開形を使い回すときは同じ値を使う | 変わらない（view・要約・計量・/events の byte が今のまま。T05 の公開形の鍵の期待もそのまま） | p2-shared-runtime.types.ts :214、uw の unit と public、display-wire の入力、owner-runtime の part=item、display-vocab |
-| B 公開形（WeatherCurrentPublicArea）に欄を足す | 公開形 1 か所。新しい経路・詳細はそのまま届く | view と要約の計量の byte が増える（全国 1 通で ＋35,879、区域の組に種別の列を足した数、script）。1 MiB の判定は経路ごとなので、旧の総量が増え、旧の要約（65,536 を超えた分野）の組が変わりうる。旧の full は P2-A8・C4・C6 の manifest と runner の合否（計画:69）が読む | 同上から owner-runtime・unit を除く。p3-uw-canon.json の P3-UWC-AC05 (1)(3) と型の行 :24（p4-display-capacity が引く）、T05 の鍵の期待（reconstruction/test/uw-canon/uw-canon-unit.test.ts:193 «02a86cd62190aa94»）を改める |
+| B 公開形（WeatherCurrentPublicArea）に欄を足す | 公開形 1 か所。新しい経路・詳細はそのまま届く | view と要約の計量の byte が増える（全国 1 通で ＋35,879、区域の組に種別の列を足した数、script）。1 MiB の判定は経路ごとなので、旧の総量が増え、旧の要約（65,536 を超えた分野）の組が変わりうる。旧の full は P2-A8・C4・C6 の manifest と runner の合否（計画:69）が読む | 同上から owner-runtime・unit を除く。p3-uw-canon.json の P3-UWC-AC05 (1)(3) と型の行 :24（p4-display-capacity が引く）、T05 の鍵の期待（reconstruction/test/uw-canon/uw-canon-unit.test.ts:208 «02a86cd62190aa94»）を改める |
 
 - A の根拠: 旧の経路の出力は T0 まで今のまま（P4-DW-D-LEGACY=A、p4-display-wire.json の P4-DW-AC01）。B は B0 の AC16 のように「足した欄が旧にも出る」形で、U-W は既に 65,536 を越えているので影響が他より大きい。
 - 無いと何が壊れるか: 区分ごとのカード（DS-WARN-09）と設定した地域のカード（DS-WARN-12）が、どの市町村にどの種別が出ているかを作れない。
@@ -55,7 +55,7 @@
 ### 2.3 行の形（D-FORM）
 | 案 | 形 | 全国 1 通 | 備考 |
 |---|---|---|---|
-| A 行の 3 列目に、半角の空白で区切った種別の字（推奨） | `["0820200", null, "07 10 14 15 19 49"]`、cols は ["kinds"] | 24,593 | Kind/Code は 2 桁の数字に限る（reconstruction/src/domains/weather-current/weather-current.ts:292 «aefa1b8cd4a97c62» の直前の検査、weather-current.ts:284）ので、空白で割って読める。VocabCell（reconstruction/contracts/p4-display-wire.types.ts:181 «ff0a05ccd9ad1af3»）は広げない |
+| A 行の 3 列目に、半角の空白で区切った種別の字（推奨） | `["0820200", null, "07 10 14 15 19 49"]`、cols は ["kinds"] | 24,593 | Kind/Code は 2 桁の数字に限る（reconstruction/src/domains/weather-current/weather-current.ts:291 «aefa1b8cd4a97c62» の直前の検査、weather-current.ts:284）ので、空白で割って読める。VocabCell（reconstruction/contracts/p4-display-wire.types.ts:181 «ff0a05ccd9ad1af3»）は広げない |
 | B 行の 3 列目に字の配列 | `["0820200", null, ["07","10"]]` | 37,195 | VocabCell に `readonly string[]` を足し、17 種の一覧の読み手が配列を考える |
 | C special に専用部品 | special kind weatherAreaKinds | 48,985（市町村等だけ）・80,023（4 層を種別ごと） | special は今 null で、台風・洪水だけが使う |
 

@@ -1182,7 +1182,7 @@ describe("P4-URC-T02 regression: the U-W cut through the root and the owner (AC0
     await uwLive(t, "VPWS50", uwCancel(NATIONAL, at(13)));
     release();
     await t.drive();
-    expect([t.fetched, ...covered(t)]).toEqual([["a", "p"], "recovered", null, [at(5)], at(0)]);
+    expect([t.fetched, ...covered(t)]).toEqual([["a", "p"], "recovered", null, [at(5)], undefined]); // P4-WH-AC03 (6): 全国の報の取消の後は、全国の値が無い
   });
 
   it("(c) a partial whose report time is not a calendar date (2月30日) is not cut; its body is unreadable and U-W is not confirmed", async () => {
@@ -1209,7 +1209,7 @@ describe("P3-REC-T25 acceptance: a cancel after the U-W recovery (AC12, AC17, P3
     expect([t.h.unit("U-W").national, t.h.unit("U-W").unavailable.map((item) => [item.subject, item.reason])]).toEqual([{},
       [["normal/VPWW57/京都地方気象台", "historyUnavailable"], ["normal/VPWS50/気象庁", "historyUnavailable"]]]);
   });
-  // 保存に X2（23:10）と履歴の X1（23:00）を置いて閉じ、同じ file から起動する。
+  // X1（23:00）と X2（23:10）を受けて保存して閉じ、同じ file から起動する。
   async function restoredBase() {
     const files = new MemoryFiles();
     const saved = await setup(files);
@@ -1220,7 +1220,7 @@ describe("P3-REC-T25 acceptance: a cancel after the U-W recovery (AC12, AC17, P3
   // 公開の view の partials（官署と報時刻）と normal の active の件数。
   const shown = (t: Awaited<ReturnType<typeof setup>>) => { const domain = t.snapshots.at(-1)!.current.weatherCurrent;
     return [domain.delivery === "full" ? domain.view.areas.filter((item) => item.cellCount > item.restoredCellCount).map((item) => [item.source.subject.split("/")[2], item.source.reportDateTimeRaw]) : null, domain.items[0].activeCount]; };
-  for (const rebased of [false, true]) it(`(c) the latest of the key is a cancel: a restored base goes back to X1 and keeps it restored${rebased ? " (re-applied)" : ""}`, async () => {
+  for (const rebased of [false, true]) it(`(c) the latest of the key is a cancel: a restored base does not go back to X1 and is historyUnavailable${rebased ? " (re-applied)" : ""}`, async () => {
     const t = await restoredBase();
     expect(kyotoRow(t)).toEqual([["2020-06-22T23:10:00+09:00"], []]);
     let release!: () => void;
@@ -1231,8 +1231,8 @@ describe("P3-REC-T25 acceptance: a cancel after the U-W recovery (AC12, AC17, P3
     release();
     await t.drive();
     expect([uwResults(t), t.progress("U-W")?.state, t.whole("U-W"), kyotoRow(t)])
-      .toEqual([[["adopted"]], "recovered", null, [["2020-06-22T23:00:00+09:00"], []]]);
-    // 戻った X1 は復元の印のまま公開に出ない（当て直しで基点に入った稚内の live の報だけが出る）。
+      .toEqual([[["adopted"]], "recovered", null, [[], [["normal/VPWW57/京都地方気象台", "historyUnavailable"]]]]);
+    // 公開に出るのは、当て直しで基点に入った稚内の live の報だけ。
     const wakkanai = [["稚内地方気象台", "2020-06-22T23:00:00+09:00"]];
     expect(shown(t)).toEqual([rebased ? wakkanai : [], rebased ? 1 : 0]);
     await uwLive(t, "VPWW57", kyoto(30));
@@ -1747,7 +1747,7 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
     // 暴風の報を福井の官署と区域に書き換える。石川の報は福井の危険警報の報から作る。
     const storm = timed(uwText("15_16_04_251222_VPWW58"), day("07:00")).replaceAll("稚内地方気象台", "福井地方気象台").replace(/(<Area>\s*<Name>[^<]*<\/Name>\s*<Code>)01/g, "$118");
     const ishikawa = timed(LOWER, day("07:05")).replaceAll("福井地方気象台", "金沢地方気象台").replace(/(<Area>\s*<Name>[^<]*<\/Name>\s*<Code>)18/g, "$117");
-    type Row = Readonly<{ name: string; live?: readonly string[]; texts: readonly string[]; at?: number; titles: readonly string[] }>;
+    type Row = Readonly<{ name: string; live?: readonly string[]; texts: readonly string[]; at?: number; titles: readonly string[]; notices?: readonly (readonly string[])[] }>;
     const WEATHER = "福井県大雨警報・注意報", NATIONWIDE = "気象警報・注意報（集約通報） 全国（再取得）";
     const rows: readonly Row[] = [
       // 記録なしで 1
@@ -1762,7 +1762,10 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       { name: "洪水 5 → 3", live: [flood], texts: [uwText("16_11_02_260312_VXKO50").replace(/<Code>51<\/Code>/g, "<Code>31</Code>")], titles: ["指定河川洪水予報 最上川（再取得）"] },
       { name: "噴火 5 → 3", live: [volcano], texts: [timed(volcano.replaceAll("<Code>15</Code>", "<Code>13</Code>"), "2020-05-22T14:26:00+09:00")], titles: ["噴火警報・予報 箱根山（再取得）"] },
       { name: "全国の報が下げる（端末の最後の表と同じ）", live: [lowered("06:40"), L5], texts: [lowered("07:00")], titles: [NATIONWIDE] },
-      { name: "取消で特別警報に戻る", live: [L5, LOWER], texts: [timed(uwCancel(LOWER, day("11:50")), day("11:50"))], titles: [`${WEATHER} 取消（再取得）`] },
+      // P4-WH-T03 (c)（P4-WH-AC07 (7)）: 解除済みの特別警報が、全国の報の値から戻って 1 回知らせる。
+      { name: "解除の報の取消で、全国の報の特別警報が出る", live: [timed(BASE, day("06:50")), timed(BASE, day("07:00")), timed(clear, day("07:01")), timed(clear, day("07:02"))],
+        texts: [timed(uwCancel(clear, day("07:03")), day("07:03"))], titles: [`${WEATHER} 取消（再取得）`],
+        notices: ["desktop", "sound"].map((channel) => [channel, "info", "大雨特別警報（07:00 発表）"]) },
       { name: "全国の報と府県の報がどちらも下げる", live: [L5], texts: [lowered("07:00"), LOWER], titles: [NATIONWIDE] },
       { name: "終了の報知が先に特別警報を消し、後の危険警報の報が続く", live: [L5], texts: [uwText("18_00_01_260830_VPNO50_switch"), timed(LOWER, day("11:50"))], titles: [`${WEATHER}（再取得）`] },
       { name: "レベル 5 の後に海上警報を live で受けた火山", live: [marine], texts: [volcano], titles: ["噴火警報・予報 箱根山（再取得）"] },
@@ -1770,6 +1773,7 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       { name: "記録なしで、前の区分がレベル 5 の土砂", texts: [lastKind(uwText("15_16_01_241031_VPWW56"), "39")], titles: ["宗谷地方土砂災害警報・注意報（再取得）"] },
       { name: "暴風警報も載る全国の報", texts: [stormy], titles: [NATIONWIDE] },
       // 0
+      { name: "危険警報の報の取消（前の特別警報の報へ戻らない）", live: [L5, LOWER], texts: [timed(uwCancel(LOWER, day("11:50")), day("11:50"))], titles: [] },
       { name: "府県の解除の後の、暴風警報も載る古い全国の報", live: [clear], texts: [stormy], titles: [] },
       { name: "津波注意報だけ", texts: [uwText("38-39_02_01_250206_VTSE41")], titles: [] },
       { name: "噴火警戒レベル 3", texts: [uwText("45_01_01_200522_VFVO50")], titles: [] },
@@ -1792,6 +1796,7 @@ describe("P4-TERMINAL-RECOVERED-WARNING-001 の受入条件", () => {
       w.moveTo(row.at ?? Math.max(...row.texts.map(atOf)) + MINUTE);
       const lines = await w.recover(row.texts);
       results.push([row.name, row.titles.length === 0 ? lines : recoveredTitles(lines), w.last]);
+      if (row.notices != null) expect([row.name, w.t.h.unit("U-W").intents.map((item) => [item.channel, item.payload.level, item.payload.title])]).toEqual([row.name, row.notices]);
       await closeTerminals();
     }
     expect(results).toEqual(rows.map((row) => [row.name, row.titles, "adopted"]));
@@ -2028,7 +2033,7 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
     await held(g2, () => g2.t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: g2.t.sequence, clock: g2.t.now }));
     await g2.again();
     results.g2 = [uwResults(g2.t), lost(g2), codes(g2.t, "18")];
-    // (h) 一覧に官署の欄が無く、府県の報とその取消を両方取る。全国の報には無い高潮予報区間の行で、取消で戻った 06:30 の報を見る。
+    // (h) 一覧に官署の欄が無く、府県の報とその取消を両方取る。全国の報には無い高潮予報区間の行で、06:30 の報へ戻らない事を見る。
     const late: Sent = { ...sent("k0649", "06:49", KYOTO), at: Date.parse(day("06:51")), office: null }, undo = "2026-08-30T06:49:30+09:00";
     const kyotoSaved = await stored([sent("k0630", "06:30", KYOTO), national, late]);
     const h = await restarted(kyotoSaved, [national, late, { id: "undo", text: timed(uwCancel(KYOTO, undo), undo), at: Date.parse(day("06:54")), office: null }]);
@@ -2037,6 +2042,6 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
     results.h = [h.t.fetched, uwResults(h.t), kyotoRow(h.t)[0], codes(h.t, "18").includes("33"), kyotoArea?.areas.filter(([system]) => system === "stormSurge"), (kyotoArea?.restoredCellCount ?? 0) > 0];
     expect(results).toEqual({ a: [["n0650", "cancel"], 1, []], b: [["n0650", "unreadable"], 1, []], c: [0, []], c2: ["33", "43"], d: [1, []], d2: ["33", "43"], e: [1, []], f: [[], 1, []],
       g: [[["adopted", "adopted"]], ["capacityExceeded"], []], g2: [[["adopted", "adopted"], ["adopted", "adopted"]], ["capacityExceeded"], []],
-      h: [["n0650", "k0649", "undo"], [["adopted", "adopted", "adopted"]], [day("06:30")], true, [], true] });
+      h: [["n0650", "k0649", "undo"], [["adopted", "adopted", "adopted"]], [], true, [], false] });
   }, 120_000);
 });

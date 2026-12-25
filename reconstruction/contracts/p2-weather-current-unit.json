@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "f39315bd072cb6bf44bcd19719ff0349ff7d5af39b118f835e17cfb47d0b0e36",
+    "sha256": "bd1d790560117ebc94ae376f5a1dcacc315a84af23db79daa7d845d12d295424",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -16,7 +16,7 @@
       },
       {
         "id": "P2-A5-FRESHNESS",
-        "A": "FreshnessRecordをoperation/family/subject/affectedScopeへ束縛し同じ対象の採用かcoverageだけで解除する",
+        "A": "FreshnessRecordをoperation/family/subject/affectedScopeへ束縛し同じ対象の採用だけで解除する",
         "B": "同じunitの任意の正常受理で解除する",
         "recommended": "A",
         "provisional": "A",
@@ -25,12 +25,12 @@
       },
       {
         "id": "P2-A5-Q13",
-        "A": "全国base、partial、所有現象、履歴、取消記憶、intentをU-W一つへ同居する",
+        "A": "全国base、partial、取消記憶、intentをU-W一つへ同居する",
         "B": "base/partialを別保存単位へ分ける",
         "recommended": "A",
         "provisional": "A",
         "ruling": "作者裁定D1とspec§4.4によりA",
-        "reason": "取消復元と所有現象を一世代で確定する"
+        "reason": "取消と全国・partialの値を一世代で確定する"
       },
       {
         "id": "P2-A5-R11",
@@ -38,7 +38,7 @@
         "B": "全国baseの単一slotまたはoperation別に拡大した履歴・partial上限を使う",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "作者裁定R11=A（Issue #21）。再レビュー指摘3: 統合担当判断でbyte境界にも適用。履歴上限を深さとして押し出す規則と、training/testがnormalだけの満杯履歴に当たったら前版を積まずに受理する規則は2026-09-30 作者裁定A（統合担当案、A10実走で発見したE13違反の修正）",
+        "ruling": "作者裁定R11=A（Issue #21）。再レビュー指摘3: 統合担当判断でbyte境界にも適用。履歴上限を深さとして押し出す規則と、training/testがnormalだけの満杯履歴に当たったら前版を積まずに受理する規則は2026-09-30 作者裁定A（統合担当案、A10実走で発見したE13違反の修正）。履歴の上限と押し出しは、2026-12-23 の作者の答え「やめる」で置き換え（P4-WEATHER-HISTORY-001）。normalを守る順は残る",
         "reason": "全国baseのoperation間置換を防ぎ、全国履歴2（三区分合算）・partialのnormal 384とtraining/test合算64の別の上限・partial履歴2（官署×familyごとの三区分合算）とnormal優先を両立する（partialの上限と履歴はP3-UW-CANON-001で改訂）。全国base不変の例外はnormal受理に必要な16MiB容量退去に限定する"
       },
       {
@@ -79,7 +79,7 @@
         "reasonTable": [
           {
             "reason": "capacityExceeded",
-            "trigger": "AC11のnormal保護admission後も、正当なnewer報の同一scopeを16MiBまたはnormalのpartial subject上限384内に保存できない（training/testは合算64の中の最古を退去して受ける、P3-UW-CANON-001）。履歴深さ（全国2/partial2）の上限は押し出しで受理し、capacityExceededにしない",
+            "trigger": "AC11のnormal保護admission後も、正当なnewer報の同一scopeを16MiBまたはnormalのpartial subject上限384内に保存できない（training/testは合算64の中の最古を退去して受ける、P3-UW-CANON-001）",
             "scope": "operation/family/subjectとnationalまたはpartial、partialではofficeも含む",
             "source": "容量超過を起こしたnewer ReportRef（null禁止）",
             "lastKnown": "同じscopeの直前WeatherCurrentSnapshot。無ければnull。AC11の16MiB縮退でnullへ落とす場合を除く。currentや通知根拠として再利用しない",
@@ -87,22 +87,14 @@
           },
           {
             "reason": "historyUnavailable",
-            "trigger": "正当なnewer取消・復元要求の対象版が全国2/partial2の保持履歴外で復元不能",
-            "scope": "取消・復元対象のoperation/family/subjectとnationalまたはpartial/office",
-            "source": "対象外履歴を要求したnewer ReportRef（null禁止）",
-            "lastKnown": "要求前に同scopeで最後に確認できたWeatherCurrentSnapshot。無ければnull",
-            "affectedScope": "履歴不足で復元不能なoffice/area識別子。scopeEncodingのcanonical tokenで保存し、不明な区域を推測できない場合は同じ束縛のall tokenで対象全体の未確認を明示する"
-          },
-          {
-            "reason": "coverageIncomplete",
-            "trigger": "正当なnewer報または復元coverage評価が対象scope全体を確認できず、未確認部分をactive/inactiveへ確定できない",
-            "scope": "確認対象のoperation/family/subjectとnationalまたはpartial/office",
-            "source": "原因が報告入力ならそのReportRef、単一報に結び付かない復元coverage評価だけnull",
-            "lastKnown": "同じscopeの直前WeatherCurrentSnapshot。無ければnull",
-            "affectedScope": "未確認のoffice/area識別子だけ。確認済み範囲を含めない。scopeEncodingのcanonical tokenで保存し、不明な区域を推測できない場合は同じ束縛のall tokenで対象全体の未確認を明示する"
+            "trigger": "正当なnewer取消を受けた（前の版は持たない）",
+            "scope": "取消対象のoperation/family/subjectとnationalまたはpartial/office",
+            "source": "その取消の ReportRef（null禁止）",
+            "lastKnown": "取消の前に同scopeで最後に確認できたWeatherCurrentSnapshot。無ければnull",
+            "affectedScope": "取り消されたoffice/area識別子。scopeEncodingのcanonical tokenで保存し、不明な区域を推測できない場合は同じ束縛のall tokenで対象全体の未確認を明示する"
           }
         ],
-        "transitionRule": "rejectedはnational/partials/histories/ownership/tombstones/unavailable/intentsとgate/watermarkを不変にする。FreshnessRecordは§7.8監視例外としてfreshnessRuleに従い更新できる。報告入力によるunavailableは一世代のchangedとして同scopeのgate/watermarkを進め、古いcurrentを除き、source/lastKnown/affectedScopeをStateとPersistedへ保存する。復元coverage評価は入力watermarkを捏造しない。同じscopeの後続正常採用または包含coverageConfirmedだけが解除し、別office/subject/operationでは解除しない",
+        "transitionRule": "rejectedはnational/partials/tombstones/unavailable/intentsとgate/watermarkを不変にする。FreshnessRecordは§7.8監視例外としてfreshnessRuleに従い更新できる。報告入力によるunavailableは一世代のchangedとして同scopeのgate/watermarkを進め、古いcurrentを除き、source/lastKnown/affectedScopeをStateとPersistedへ保存する。同じscopeの後続正常採用だけが解除し、別office/subject/operationでは解除しない",
         "xmlBoundary": "DecodedMaterial.xmlのXmlElement.children/attributesを直接調べる。P1は要素名・属性・空要素・繰返し・文書順を保持し、欠落したnodeは無い。scalarはelement子を持たない直下text連結のtrim値とし、空要素と欠落は別に判定する。必須scalar空はMissing、複数の単一必須node・非scalar・不正値はInvalid。壊れた親nodeから子の欠落を捏造しない。EventID/Serialの欠落・空文字は全対象familyで合法、官署・subjectの代わりに使わない",
         "identityRule": "officeはControl/EditorialOfficeの非空scalar（PublishingOfficeにはVPWW57の共同発表官署があるため代用しない）。familyは検証済みheadType。scopeはVPWS50=national、VPWW55/57/58/59/60/61および対象VPNO50=partial。subjectは採用・取消・復元を通して同一family/officeの既存subjectを完全一致で照合し、文字列を分割して官署を推測しない。Area/Codeはbody項目のidentityであり存在するItemでの欠落・空はidentityMissing、非scalar/重複Code/非数字はidentityInvalid。codeは数字文字列のまま保存し先頭0を落とさない",
         "familyTable": [
@@ -126,7 +118,7 @@
             "family": "VPWS50/VPWW55/57/58/59/60/61",
             "infoType": "取消",
             "required": "検証済み共通Head/ReportDateTime、office、InfoType=取消、Report/Body",
-            "legalMissingOrEmpty": "Bodyは空またはTextだけで合法。Warning自体の欠落、WarningのItem 0件、Kind/Property/Area/Code欠落を許し、family/officeの報単位を取消対象にする。存在するItemは発表行と同じidentity/構造検証を通す。取消は正常emptyではなく取消記憶・履歴復元の経路へ進む",
+            "legalMissingOrEmpty": "Bodyは空またはTextだけで合法。Warning自体の欠落、WarningのItem 0件、Kind/Property/Area/Code欠落を許し、family/officeの報単位を取消対象にする。存在するItemは発表行と同じidentity/構造検証を通す。取消は正常emptyではなく、取消記憶を残して今の値を外す（前の版へは戻さない、P4-WEATHER-HISTORY-001）",
             "missing": "Body欠落はrequiredStructureMissing。存在するItemの必須nodeは発表行の対応",
             "invalid": "InfoTypeは共通rowの許可値のみ。存在するItemの不正は発表行と同じ。空Warningに不正@typeが存在すればrequiredStructureInvalid"
           },
@@ -156,17 +148,17 @@
         ],
         "infoTypeRule": "Head/InfoTypeは1個の非空scalarで発表/訂正/取消のみ。欠落・空はrequiredStructureMissing、重複・非scalar・他値はrequiredStructureInvalid。InfoTypeの不正・欠落時は取消の合法省略規則を使わず、追加の下位Missingを作らずInfoType自身を拒否する。非取消Kind/Statusは発表、継続、解除、発表警報・注意報はなし、警報から注意報、危険警報から注意報、危険警報から警報、特別警報から警報、特別警報から注意報、特別警報から危険警報を許可し、それ以外はrequiredStructureInvalid。R39（2026-09-24 作者裁定、外部要件照合 I-02）: 危険警報から注意報は危険警報から2段階、危険警報から警報は1段階の降格。現況段階はKind/Codeで表し、Statusは既存の降格と同じく受理して保持する",
         "scopeEncoding": {
-          "format": "unavailable.affectedScope、FreshnessRecord.target.affectedScope/confirmedScope、coverageConfirmed.affectedScopeは各要素をJSON.stringify([family,scope,office,areaType,areaCode])で作る。5要素は全て文字列、scopeはnational/partial、familyは本契約対象headType、officeはidentityRuleのtrim済み値。全scopeはareaType=all、areaCode=空文字、区域はareaType=Warning@type（VPNO50はInformation@type）、areaCode=検証済みCode。all以外の空Codeを許さない",
-          "restore": "affectedScopeは非空、重複なしのUTF-16辞書順配列。同一recordの全要素は同じfamily/scope/officeを持つ。JSON.parse後に5要素と許可値を検証しJSON.stringifyの完全一致を要求する。先頭要素の先頭3値からfamily/scope/officeを復元するため、sourceとlastKnownが両方nullでも束縛を失わない。subject/operationはrecord自身から復元し、source/lastKnownがあればsource.operation/subject/familyとlastKnown.operation/subject/lastKnown.source.family、lastKnown.scope/officeとの一致を検証する",
+          "format": "unavailable.affectedScope、FreshnessRecord.target.affectedScopeは各要素をJSON.stringify([family,scope,office,areaType,areaCode])で作る。5要素は全て文字列、scopeはnational/partial、familyは本契約対象headType、officeはidentityRuleのtrim済み値。全scopeはareaType=all、areaCode=空文字、区域はareaType=Warning@type（VPNO50はInformation@type）、areaCode=検証済みCode。all以外の空Codeを許さない",
+          "restore": "affectedScopeは非空、重複なしのUTF-16辞書順配列。同一recordの全要素は同じfamily/scope/officeを持つ。JSON.parse後に5要素と許可値を検証しJSON.stringifyの完全一致を要求する。先頭要素の先頭3値からfamily/scope/officeを復元するため、lastKnownがnullでも束縛を失わない。subject/operationはrecord自身から復元し、lastKnownがあればsource.operation/subject/familyとlastKnown.operation/subject/lastKnown.source.family、lastKnown.scope/officeとの一致を検証する",
           "contains": "解除はoperation/family/subject完全一致に加え、各未確認tokenに対して先頭3値が同じ確認tokenが存在し、後ろ2値が完全一致または確認tokenがall/空文字の場合だけ許す。allは同じfamily/scope/office全体を確認した証拠がある時だけ発行する。部分区域token集合からallを推測しない。別官署tokenは包含しない。空確認配列は何も解除しない",
           "invalid": "codecは不正JSON、非canonical文字列、長さ不一致、未知family/scope、空office、混在tuple、空affectedScope、出典との不整合をinvalidとする。areaTypeはallまたはwarningTypesの値（VPNO50は気象特別警報報知（府県予報区等））だけ、部分areaCodeは数字文字列、allのareaCodeは空文字だけを許す。scopeはVPWS50=national、それ以外=partialと一致必須。旧曖昧文字列を推測変換しない。全scope tokenと部分tokenが併存する場合はallだけへ正規化して保存する",
-          "example": "subject=s、operation=normal、source=null、lastKnown=nullでも、JSON.stringify([VPWW55,partial,福井地方気象台,all,空文字])相当のtokenから3束縛を復元できる。同じfamily/subject/operationでもoffice=松江地方気象台の確認tokenは包含せず解除0。引数は全て文字列とする"
+          "example": "subject=s、operation=normal、lastKnown=nullでも、JSON.stringify([VPWW55,partial,福井地方気象台,all,空文字])相当のtokenから3束縛を復元できる。同じfamily/subject/operationでもoffice=松江地方気象台の確認tokenは包含せず解除0。引数は全て文字列とする"
         },
         "freshnessRule": {
           "path": "A1共通検証→A5 receive/reduceWeatherCurrentUnit内のfamily検証→decision確定→同reducer内の§7.8監視更新→一回のstate参照交換。共通rejectedを受けてもA5はXMLの検証済み部分だけで監視対象を確定できるか調べる。入力の意味適用・拒否reason選び直しは行わず、新しい公開口やI/O経路は作らない",
           "eligible": "operation/family/office/subjectとaffectedScopeを不正部分に依存せず一意に検証できる場合のみ既存FreshnessRecordを同じ対象キーで更新する。壊れたAreaから全scopeへ拡大しない。一入力内に不正subjectがあっても検証できた対象の監視だけは許す。対象が確認不能なら既存freshnessを維持しdiagnosticだけを返す",
-          "record": "candidateSourceは候補のReportRef、decision/reasonは実際のrejectedまたはunchanged/stale。currentSource/currentSemanticRevisionは採用済み状態を維持する。公開revision比較でnewerを確認できる非採用はrevisionOrder=newer、freshnessSuspect=true、suspectedSource=候補とする。日時不正や比較不能はrevisionOrder=unknownを記録し、既存suspect/suspectedSource/confirmedScopeを解除・上書きしない。older/sameの不採用も既存の疑いを解除しない。Q-REVの未決比較を独自裁定しない〔P3-VERSION-MATERIAL-001で改めた（P3-VM-AC03・AC04、P3-VM-AC09(14)により統合担当が改訂）: 新旧は系列（subject・operation）の版（current・墓標・unavailableのsourceのうちcompareVersionで最も新しいもの）とcompareVersion（VPWW55〜61・VPWS50・VPNO50はHead/ReportDateTimeを先に比べ、同じならControl/DateTime）で比べる。同じ比べる時刻の後着は、同じ報（InfoType・Serialと、currentの報なら現象、墓標・unavailableの報なら範囲が同じ）ならduplicate、取消かどうかが食い違えば取消を採り（作者裁定2026-10-21昼）、ほかの食い違いと比べる時刻の欠けは先着を保ってunchanged/staleとし、今どおりrevisionOrder=unknownを記録したうえで系列に未確認の印（PersistedWeatherCurrentUnitのunconfirmed、系列ごとに1つ）を付ける。疑いの上限の更新と解除もcompareVersionで比べる（P3-AUTH-AC05）〕",
-          "persistence": "例外的にfreshness配列とそれを含むstateの参照交換を許す。national/partials/histories/ownership/tombstones/unavailable/intents、gate/watermarkと意味revisionは不変、intents/outcomesは空。freshnessが変わった場合だけ保存対象の変更として既存A1/A3世代管理でdirty世代を一つ進める。decisionはrejectedのまま、semantic changedや正常採用に偽装しない。復元後も同scopeEncodingと解除規則を適用する"
+          "record": "candidateSourceは候補のReportRef、decision/reasonは実際のrejectedまたはunchanged/stale。currentSourceは採用済み状態を維持する。公開revision比較でnewerを確認できる非採用はrevisionOrder=newer、freshnessSuspect=true、suspectedSource=候補とする。日時不正や比較不能はrevisionOrder=unknownを記録し、既存suspect/suspectedSourceを解除・上書きしない。older/sameの不採用も既存の疑いを解除しない。Q-REVの未決比較を独自裁定しない〔P3-VERSION-MATERIAL-001で改めた（P3-VM-AC03・AC04、P3-VM-AC09(14)により統合担当が改訂）: 新旧は系列（subject・operation）の版（current・墓標・unavailableのsourceのうちcompareVersionで最も新しいもの）とcompareVersion（VPWW55〜61・VPWS50・VPNO50はHead/ReportDateTimeを先に比べ、同じならControl/DateTime）で比べる。同じ比べる時刻の後着は、同じ報（InfoType・Serialと、currentの報なら現象、墓標・unavailableの報なら範囲が同じ）ならduplicate、取消かどうかが食い違えば取消を採り（作者裁定2026-10-21昼）、ほかの食い違いと比べる時刻の欠けは先着を保ってunchanged/staleとし、今どおりrevisionOrder=unknownを記録したうえで系列に未確認の印（PersistedWeatherCurrentUnitのunconfirmed、系列ごとに1つ）を付ける。疑いの上限の更新と解除もcompareVersionで比べる（P3-AUTH-AC05）〕",
+          "persistence": "例外的にfreshness配列とそれを含むstateの参照交換を許す。national/partials/tombstones/unavailable/intents、gate/watermarkと意味revisionは不変、intents/outcomesは空。freshnessが変わった場合だけ保存対象の変更として既存A1/A3世代管理でdirty世代を一つ進める。decisionはrejectedのまま、semantic changedや正常採用に偽装しない。復元後も同scopeEncodingと解除規則を適用する"
         },
         "evidence": [
           "test/fixtures/15_18_01_250630_VPWS50.xml",
@@ -183,13 +175,13 @@
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "全国/partial/所有現象/履歴/tombstone/freshness/intentをoperation別に保持し、別区分の受理で更新・取消・freshness解除しない。保存単位・ファイルを区分ごとに増やさず、件数・byte上限はnormal/training/testの合計に適用する。nationalはOperation keyのmapで各区分1・合算3までとする。履歴深さ上限での同一scope最古reportの押し出し（非normal優先、normalの押し出しはnormal候補だけ）、normalによるtraining/testの履歴・partial容量退去と、RES-01超過時に限る全国base容量退去だけを後述admission規則で許可し、意味上の更新・取消と区別する"
+      "rule": "全国/partial/tombstone/freshness/intentをoperation別に保持し、別区分の受理で更新・取消・freshness解除しない。保存単位・ファイルを区分ごとに増やさず、件数・byte上限はnormal/training/testの合計に適用する。nationalはOperation keyのmapで各区分1・合算3までとする。normalによるtraining/testのpartial容量退去と、RES-01超過時に限る全国base容量退去だけを後述admission規則で許可し、意味上の更新・取消と区別する"
     }
   },
   "contract": {
     "contractId": "P2-WEATHER-CURRENT-UNIT-001",
     "mode": "implementation",
-    "objective": "M06をI-U-Wとして閉じ、全国baseはoperation別1（合算3）/履歴は合算2、partialはnormal 384・training/test合算64/履歴2（P3-UW-CANON-001で改訂）、所有現象、freshness target、取消復元、16MiBを復元・保存障害・構造oracleまで固定する。（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+    "objective": "M06をI-U-Wとして閉じ、全国baseはoperation別1（合算3）、partialはnormal 384・training/test合算64（P3-UW-CANON-001で改訂）、freshness target、取消、16MiBを復元・保存障害・構造oracleまで固定する。（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
     "baseOid": "5b964cafb38c1f78493e1d693d3003c6637d6da5",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -237,7 +229,6 @@
     "publicTypes": [
       "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentUnavailableReason",
       "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentSnapshot",
-      "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentHistory",
       "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentTombstone",
       "reconstruction/contracts/p2-weather-current-unit.types.ts#WeatherCurrentUnitState",
       "reconstruction/contracts/p2-weather-current-unit.types.ts#PersistedWeatherCurrentUnit",
@@ -278,7 +269,7 @@
       {
         "id": "P2-A5-SEM-01",
         "target": "freshnessSuspect",
-        "rule": "record on a newer rejected/stale candidate and clear only by same operation/family/subject/affectedScope acceptance or coverage",
+        "rule": "record on a newer rejected/stale candidate and clear only by same operation/family/subject/affectedScope acceptance",
         "source": "§7.8/IR08"
       }
     ],
@@ -292,24 +283,10 @@
         "source": "§4.5"
       },
       {
-        "id": "P2-A5-RET-02",
-        "target": "national history",
-        "limit": 2,
-        "unit": "reports, normal/training/test combined",
-        "source": "§4.5"
-      },
-      {
         "id": "P2-A5-RET-03",
         "target": "partial subjects",
         "limit": 384,
         "unit": "normal subjects; training/test subjects have a separate combined limit of 64, and neither counts toward the other (P3-UW-CANON-001 P3-UWC-RES-01・RES-02)",
-        "source": "§4.5"
-      },
-      {
-        "id": "P2-A5-RET-04",
-        "target": "partial history",
-        "limit": 2,
-        "unit": "reports per office×family stream, normal/training/test combined (P3-UW-CANON-001 P3-UWC-RES-03)",
         "source": "§4.5"
       }
     ],
@@ -328,8 +305,8 @@
       "U-W"
     ],
     "persistedFields": [
-      "operation別の全国base（national: Readonly<Partial<Record<Operation, WeatherCurrentSnapshot>>>）・partial・各履歴",
-      "現象所有情報・watermark・区域終了tombstone・取消記憶",
+      "operation別の全国base（national: Readonly<Partial<Record<Operation, WeatherCurrentSnapshot>>>）・partial",
+      "watermark・区域終了tombstone・取消記憶",
       "FreshnessRecordのtarget/candidate/current/revision/affectedScope",
       "unavailableのoperation/subject/reason/source/lastKnown/affectedScopeとNotificationIntent"
     ],
@@ -358,21 +335,21 @@
       },
       {
         "id": "P2-A5-AC02",
-        "requirement": "M06個別意味関数は全国base、官署partial、code00、所有現象、VPNO50終了を区別し、終了済み特別警報を取消復元で再露出させない",
+        "requirement": "M06個別意味関数は全国base、官署partial、code00、VPNO50終了を区別し、終了済み特別警報を再露出させない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A5-AC03",
-        "requirement": "reduceWeatherCurrentUnitでbase/partial/ownership/history/tombstone/freshnessを一世代へ組み立て、reducerだけの配送を完了としない",
+        "requirement": "reduceWeatherCurrentUnitでbase/partial/tombstone/freshnessを一世代へ組み立て、reducerだけの配送を完了としない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A5-AC04",
-        "requirement": "PersistedWeatherCurrentUnitとschemaVersion=p2-weather-current-unit-v8（P3-WEATHER-NOTICE-001 で系列ごとの通知の印 notices を足した版。v7 は P3-UW-CANON-001 で上げた版。欄はv6と同じで件数と深さの上限だけを変え、新築の保存は初期化する、P3-UWC-AC08）の唯一のcodecを用い、全国baseはoperation別1（合算3）、全国履歴2は三区分合算、partialはnormal 384とtraining/test合算64の別の上限、partial履歴2は官署×familyごとの三区分合算（P3-UW-CANON-001）、16MiBを維持する。decodeはnationalのkeyがnormal/training/testのいずれかで、各WeatherCurrentSnapshot.operationがkeyと一致することを検証し、不一致・未知key・旧単一slot/nullはinvalidとして正常stateへ昇格しない。容量超過はAC11のadmission判定後に理由付きunavailableにする P2-A7-AC04のpending上限128件/131072 UTF-8 byteはcodecのencode/decodeでも検証する。intent idは一意、dispositionはpending/delivered/expired/supersededに限る。終端Tに固定件数上限を追加せず保存世代byte予算に含め、全dispositionのexpiresAtをnextDeadlineへ予約し、期限・restoreで回収する（P3-NOTICE-LEDGER-001の後は終端のintentを残さず、保存するのはpendingだけ、P3-NL-AC05）。（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "PersistedWeatherCurrentUnitとschemaVersion=p2-weather-current-unit-v9（P4-WEATHER-HISTORY-001 で histories・ownership と freshness の confirmedScope・currentSemanticRevision を外した版。v8 は P3-WEATHER-NOTICE-001 で系列ごとの通知の印 notices を足した版。v7 は P3-UW-CANON-001 で上げた版。欄はv6と同じで件数と深さの上限だけを変え、新築の保存は初期化する、P3-UWC-AC08）の唯一のcodecを用い、全国baseはoperation別1（合算3）、partialはnormal 384とtraining/test合算64の別の上限（P3-UW-CANON-001）、16MiBを維持する。decodeはnationalのkeyがnormal/training/testのいずれかで、各WeatherCurrentSnapshot.operationがkeyと一致することを検証し、不一致・未知key・旧単一slot/nullはinvalidとして正常stateへ昇格しない。容量超過はAC11のadmission判定後に理由付きunavailableにする P2-A7-AC04のpending上限128件/131072 UTF-8 byteはcodecのencode/decodeでも検証する。intent idは一意、dispositionはpending/delivered/expired/supersededに限る。終端Tに固定件数上限を追加せず保存世代byte予算に含め、全dispositionのexpiresAtをnextDeadlineへ予約し、期限・restoreで回収する（P3-NOTICE-LEDGER-001の後は終端のintentを残さず、保存するのはpendingだけ、P3-NL-AC05）。（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-order-plan.md"
@@ -388,7 +365,7 @@
       },
       {
         "id": "P2-A5-AC06",
-        "requirement": "O04 P2 subsetでstale lockを新築初期stateから脱出し、別官署・別subject・別operationでfreshnessSuspect解除0。同対象採用またはcoverageだけで解除する newer rejected/stale候補は検証済み対象へfreshnessRuleどおり記録し、対象不明では記録を作らず、新旧不明はunknownとして既存の疑いを維持する。監視だけの更新ではcurrent/gate/watermark/intent・意味revisionを変えず、保存変更だけを既存世代管理へ渡す",
+        "requirement": "O04 P2 subsetでstale lockを新築初期stateから脱出し、別官署・別subject・別operationでfreshnessSuspect解除0。同対象採用だけで解除する newer rejected/stale候補は検証済み対象へfreshnessRuleどおり記録し、対象不明では記録を作らず、新旧不明はunknownとして既存の疑いを維持する。監視だけの更新ではcurrent/gate/watermark/intent・意味revisionを変えず、保存変更だけを既存世代管理へ渡す",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-order-plan.md",
@@ -397,7 +374,7 @@
       },
       {
         "id": "P2-A5-AC07",
-        "requirement": "O06 P2 subsetで履歴内復元、履歴不足unavailable、連続取消、取消watermark非巻戻しを確認し、保存障害・通常終了をA3結線後に再検収する。E10で他単位更新時U-W encode 0",
+        "requirement": "O06 P2 subsetで取消で今の値が外れて unavailable になる事、連続取消、取消watermark非巻戻しを確認し、保存障害・通常終了をA3結線後に再検収する。E10で他単位更新時U-W encode 0",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/tools/corpus/sequences.json#expected:O06:31"
@@ -405,7 +382,7 @@
       },
       {
         "id": "P2-A5-AC08",
-        "requirement": "復元直後の訂正・取消・正常報は保存済みoperation/出典/履歴を基点に通常reducerへ通し、期限延長・別範囲の確認済み化・中間公開をしない",
+        "requirement": "復元直後の訂正・取消・正常報は保存済みoperation/出典を基点に通常reducerへ通し、期限延長・別範囲の確認済み化・中間公開をしない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -428,7 +405,7 @@
       },
       {
         "id": "P2-A5-AC11",
-        "requirement": "normalの受理はtraining/testの占有で失敗しない。RET-02/04の履歴上限は深さの上限とし、上限に達した同一scope（全国は全国、partialは同一官署×family）の履歴へ前版を積むときは、最古reportをまず非normalから、無ければnormal候補に限りnormalから押し出して受理し、capacityExceededにしない。training/testの候補がnormalだけで満杯の履歴に当たった場合はnormalを押し出さず、その候補の前版を履歴に積まずに受理する（後でその版への取消が来ればQ-ENUM.reasonTableのhistoryUnavailable）。RET-03のpartial subject上限に達しているとき、normalの新規受理はtraining/testの最古partial subjectを先に容量退去させてから判定し、normal同士でだけcapacityExceededを返す。training/testの受理はnormalのpartial subjectを退去させない。容量退去はunavailableでも取消でもなく、DiagnosticDetails.reason=weatherCurrentCapacityEvictedと既存のunit/count等だけで記録し、§7.9にfieldを追加しない。RES-01の16MiB超過時もnormal保護を適用し、training/testの履歴→partial subject→全国baseの順で、各種別内の最古entryから必要な分だけ容量退去させて再判定する。全国baseの退去はnormal受理に必要なこのbyte容量退去だけをAC10の唯一の例外とする。training/testの受理はnormalを退去させない。normalだけで16MiBを超える場合は従来どおりreason=capacityExceededのunavailableとし、unavailable record用の事前予約枠は設けない（世代・時刻のbyte予約はAC13に従う）。unavailable record自体が16MiBに収まらない場合はlastKnownをnullにして保存し、それでも収まらなければ既存stateを変更せずdecision=capacityExceededの決定とDiagnosticDetails.reason=capacityRejectedのWARN（P3-CURRENCY-COVERAGE-001でcheckpointEncodeFailedから替えた。件数とbyteの印の受信にも同じ1行を出す、P3-CC-AC07、配送のcommitでP3-CC-AC09により統合担当が改訂）で拒否し、例外を投げない（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "normalの受理はtraining/testの占有で失敗しない。RET-03のpartial subject上限に達しているとき、normalの新規受理はtraining/testの最古partial subjectを先に容量退去させてから判定し、normal同士でだけcapacityExceededを返す。training/testの受理はnormalのpartial subjectを退去させない。容量退去はunavailableでも取消でもなく、DiagnosticDetails.reason=weatherCurrentCapacityEvictedと既存のunit/count等だけで記録し、§7.9にfieldを追加しない。RES-01の16MiB超過時もnormal保護を適用し、training/testのpartial subject→全国baseの順で、各種別内の最古entryから必要な分だけ容量退去させて再判定する。全国baseの退去はnormal受理に必要なこのbyte容量退去だけをAC10の唯一の例外とする。training/testの受理はnormalを退去させない。normalだけで16MiBを超える場合は従来どおりreason=capacityExceededのunavailableとし、unavailable record用の事前予約枠は設けない（世代・時刻のbyte予約はAC13に従う）。unavailable record自体が16MiBに収まらない場合はlastKnownをnullにして保存し、それでも収まらなければ既存stateを変更せずdecision=capacityExceededの決定とDiagnosticDetails.reason=capacityRejectedのWARN（P3-CURRENCY-COVERAGE-001でcheckpointEncodeFailedから替えた。件数とbyteの印の受信にも同じ1行を出す、P3-CC-AC07、配送のcommitでP3-CC-AC09により統合担当が改訂）で拒否し、例外を投げない（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-weather-current-unit.json",
           "docs/specs/reconstruction-p0-contracts.md"
@@ -436,21 +413,21 @@
       },
       {
         "id": "P2-A5-AC12",
-        "requirement": "capacityExceeded/historyUnavailable/coverageIncompleteをquestionResolutions[Q-ENUM].reasonTableどおりの同一scopeに束縛し、source/lastKnown/affectedScopeをState/Persistedで無損失にroundtripする。報告入力のunavailableはchangedとしてgate/watermarkを進め古いcurrentを除くが、rejectedは業務state（current/gate/watermark/intent）を不変にし、FreshnessRecordだけを§7.8監視例外として許す。解除は同scopeの正常採用または包含coverageConfirmedだけとする source/lastKnownが両方nullのrecordもscopeEncodingでfamily/scope/officeを無損失に復元し、別官署tokenでは解除しない。不正tupleはcodec invalid",
+        "requirement": "capacityExceeded/historyUnavailableをquestionResolutions[Q-ENUM].reasonTableどおりの同一scopeに束縛し、source/lastKnown/affectedScopeをState/Persistedで無損失にroundtripする。報告入力のunavailableはchangedとしてgate/watermarkを進め古いcurrentを除くが、rejectedは業務state（current/gate/watermark/intent）を不変にし、FreshnessRecordだけを§7.8監視例外として許す。解除は同scopeの正常採用だけとする lastKnownがnullのrecordもscopeEncodingでfamily/scope/officeを無損失に復元し、別官署tokenでは解除しない。不正tupleはcodec invalid",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A5-AC13",
-        "requirement": "R46: U-W受信時のRES-01容量判定はreconstruction/contracts/p2-weather-timeseries-unit.jsonのQ-ENUM.capacityRule.byteAccountingを計量原則の正本とし、U-Wのschema/payloadへ適用した予約込み計量Bで行う。U-W固有のnational/partials/histories/ownership/tombstones/freshness/unavailable/intentsの変更recordを実codecのJSON.stringify/UTF-8で計量し、固定payload/envelope、mapのkey・区切り、配列の区切りを漏れなく加算する。generation/capturedAtの予約と数値検証は同正本のenvelopeAllowanceに従い、予約をRES-01上限の内側へ含める。Bと同じ候補・schemaの実checkpoint byteとの差はこの二数値の予約未使用分だけで、実byte<=Bとなる。別の推定余裕や未計上fieldを含めない。変更した不変recordだけ再計量し、unit全体のJSON直列化を受信ごとに行わない。候補の退去・置換・lastKnown=nullを差分に反映する。AC11のnormal優先、退去順、段階縮退、最終capacityExceededと原子性は維持し、各段階の容量比較をB<=RES-01に統一する",
+        "requirement": "R46: U-W受信時のRES-01容量判定はreconstruction/contracts/p2-weather-timeseries-unit.jsonのQ-ENUM.capacityRule.byteAccountingを計量原則の正本とし、U-Wのschema/payloadへ適用した予約込み計量Bで行う。U-W固有のnational/partials/tombstones/freshness/unavailable/intentsの変更recordを実codecのJSON.stringify/UTF-8で計量し、固定payload/envelope、mapのkey・区切り、配列の区切りを漏れなく加算する。generation/capturedAtの予約と数値検証は同正本のenvelopeAllowanceに従い、予約をRES-01上限の内側へ含める。Bと同じ候補・schemaの実checkpoint byteとの差はこの二数値の予約未使用分だけで、実byte<=Bとなる。別の推定余裕や未計上fieldを含めない。変更した不変recordだけ再計量し、unit全体のJSON直列化を受信ごとに行わない。候補の退去・置換・lastKnown=nullを差分に反映する。AC11のnormal優先、退去順、段階縮退、最終capacityExceededと原子性は維持し、各段階の容量比較をB<=RES-01に統一する",
         "evidenceRefs": [
           "reconstruction/contracts/p2-weather-timeseries-unit.json"
         ]
       },
       {
         "id": "P2-A5-AC14",
-        "requirement": "R20: A1 Q-R20-CLEARへ渡す根拠は既存decisionの枝に載せる（Q-R20-CLEARの記録・解除と最終capacityExceededのrejectionはP3-CURRENCY-COVERAGE-001で廃止し、最終の拒否はunitの負の証拠source=capacityExceededを返す、P3-CC-AC02(1)、配送のcommitでP3-CC-AC09により統合担当が改訂）。currentEstablishedは取消以外の今回報を正常採用して現在状態を確立した範囲だけとし、解除・なしを正常採用する場合も根拠のある範囲に限る。全byte/件数判定と段階縮退の確定後に作り、保存可能unavailableへ縮退したchanged、intentUpdate、期限、restore、coverageConfirmed、freshnessだけの変更はnullとする。取消は履歴復元に成功してもnull。family/subject/operationと官署・scopeの検証、合併正規化・包含はQ-ENUM.scopeEncodingを唯一の正本とし既存のnormalizeScopes/scopeContainsを再利用する。allは全範囲を確認した証拠がある場合だけ、部分token集合から作らない。本文や保持した前報の日時で代用せず、A1でXMLを再解析させない",
+        "requirement": "R20: A1 Q-R20-CLEARへ渡す根拠は既存decisionの枝に載せる（Q-R20-CLEARの記録・解除と最終capacityExceededのrejectionはP3-CURRENCY-COVERAGE-001で廃止し、最終の拒否はunitの負の証拠source=capacityExceededを返す、P3-CC-AC02(1)、配送のcommitでP3-CC-AC09により統合担当が改訂）。currentEstablishedは取消以外の今回報を正常採用して現在状態を確立した範囲だけとし、解除・なしを正常採用する場合も根拠のある範囲に限る。全byte/件数判定と段階縮退の確定後に作り、保存可能unavailableへ縮退したchanged、intentUpdate、期限、restore、freshnessだけの変更はnullとする。取消はnull。family/subject/operationと官署・scopeの検証、合併正規化・包含はQ-ENUM.scopeEncodingを唯一の正本とし既存のnormalizeScopes/scopeContainsを再利用する。allは全範囲を確認した証拠がある場合だけ、部分token集合から作らない。本文や保持した前報の日時で代用せず、A1でXMLを再解析させない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-shared-runtime.json",
           "reconstruction/contracts/p2-weather-current-unit.types.ts"
@@ -473,7 +450,7 @@
           "P2-A5-AC02",
           "P2-A5-AC03"
         ],
-        "behavior": "base/partial/所有現象/終了を一単位で組立て"
+        "behavior": "base/partial/終了を一単位で組立て"
       },
       {
         "testId": "P2-A5-T03",
@@ -481,7 +458,7 @@
         "referenceIds": [
           "P2-A5-AC04"
         ],
-        "behavior": "codecと全国base区分別1（合算3）/全国履歴合算2/partialのnormal 384・training/test合算64/partial履歴合算2/RES-01が定める予約込み計量Bの16MiB境界（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
+        "behavior": "codecと全国base区分別1（合算3）/partialのnormal 384・training/test合算64/RES-01が定める予約込み計量Bの16MiB境界（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
       },
       {
         "testId": "P2-A5-T04",
@@ -500,7 +477,7 @@
           "P2-A5-AC08",
           "P2-A5-AC09"
         ],
-        "behavior": "O06履歴・連続取消・復元・E10/E13"
+        "behavior": "O06取消・連続取消・復元・E10/E13"
       },
       {
         "testId": "P2-A5-T06",
@@ -533,7 +510,7 @@
         "referenceIds": [
           "P2-A5-AC11"
         ],
-        "behavior": "全byte境界はRES-01の予約込み計量Bを使う。全国履歴2・partial履歴2の各深さ上限でnormal受理が同一scopeの最古非normal report、無ければ最古normal reportを押し出して成功する。training/test受理はnormalだけで満杯の履歴からnormalを押し出さず、前版を積まずに受理し、その版への取消はhistoryUnavailableとなる。partialはnormal 384・training/test合算64の別の上限で（P3-UW-CANON-001）、normalの新規受理はnormalが384件なら何も退去させずcapacityExceeded（容量のunavailable）、training/testの新規受理は合算64件ならtraining/testの最古subjectを容量退去させて成功し、どちらも相手の件数に数えず、normalを退去させない。退去診断reason=weatherCurrentCapacityEvictedを確認し、unavailable/取消を生成しない。件数に余裕があってもtraining/test占有で16MiBを超える場合、履歴→partial subject→全国baseの最古順に退去してnormalを受理する。training/test全国baseだけが超過原因の例でAC10の唯一の例外を確認する。退去後16MiB-1/一致は成功、normalだけで16MiB+1はcapacityExceededとし、training/test入力はbyte境界でもnormalを退去させない。unavailable自体が収まらなければlastKnownを落として保存し、なお収まらなければstate不変のdecision=capacityExceededで拒否する（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
+        "behavior": "全byte境界はRES-01の予約込み計量Bを使う。partialはnormal 384・training/test合算64の別の上限で（P3-UW-CANON-001）、normalの新規受理はnormalが384件なら何も退去させずcapacityExceeded（容量のunavailable）、training/testの新規受理は合算64件ならtraining/testの最古subjectを容量退去させて成功し、どちらも相手の件数に数えず、normalを退去させない。退去診断reason=weatherCurrentCapacityEvictedを確認し、unavailable/取消を生成しない。件数に余裕があってもtraining/test占有で16MiBを超える場合、partial subject→全国baseの最古順に退去してnormalを受理する。training/test全国baseだけが超過原因の例でAC10の唯一の例外を確認する。退去後16MiB-1/一致は成功、normalだけで16MiB+1はcapacityExceededとし、training/test入力はbyte境界でもnormalを退去させない。unavailable自体が収まらなければlastKnownを落として保存し、なお収まらなければstate不変のdecision=capacityExceededで拒否する（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
       },
       {
         "testId": "P2-A5-T10",
@@ -541,7 +518,7 @@
         "referenceIds": [
           "P2-A5-AC12"
         ],
-        "behavior": "各確定unavailableのsource/lastKnown/affectedScopeをroundtripし、両出典nullでもfamily/scope/officeが復元される。canonical tupleの完全一致・all包含・別官署非包含と不正tupleのcodec invalidを確認する。rejectedは業務state不変、freshnessはT04の監視例外"
+        "behavior": "各確定unavailableのsource/lastKnown/affectedScopeをroundtripし、lastKnownがnullでもfamily/scope/officeが復元される。canonical tupleの完全一致・all包含・別官署非包含と不正tupleのcodec invalidを確認する。rejectedは業務state不変、freshnessはT04の監視例外"
       },
       {
         "testId": "P2-A5-T11",
@@ -558,7 +535,7 @@
         "referenceIds": [
           "P2-A5-AC14"
         ],
-        "behavior": "同じchangedでも通常採用（解除/なしを含む）の確認済みscopeだけcurrentEstablishedを返し、unavailable/intentUpdate/期限/restore/coverageConfirmed/取消の履歴復元はnullとする。（AC11最終拒否のrejectionはP3-CURRENCY-COVERAGE-001で廃止。）正常候補が容量縮退した場合に途中のcurrentEstablishedを残さない。（A1 T09の結線はP3-CURRENCY-COVERAGE-001で廃止）"
+        "behavior": "同じchangedでも通常採用（解除/なしを含む）の確認済みscopeだけcurrentEstablishedを返し、unavailable/intentUpdate/期限/restore/取消はnullとする。（AC11最終拒否のrejectionはP3-CURRENCY-COVERAGE-001で廃止。）正常候補が容量縮退した場合に途中のcurrentEstablishedを残さない。（A1 T09の結線はP3-CURRENCY-COVERAGE-001で廃止）"
       },
       {
         "testId": "P2-A5-T13",
@@ -566,7 +543,7 @@
         "referenceIds": [
           "P2-A5-AC01"
         ],
-        "behavior": "R39（2026-09-24 作者裁定、外部要件照合 I-02）: 公開福井VPWW55のKindを試験内で危険警報から注意報または危険警報から警報へ置換し、両Statusを合法な降格として受理する。現況Code=10/03を保持し所有現象へ反映する"
+        "behavior": "R39（2026-09-24 作者裁定、外部要件照合 I-02）: 公開福井VPWW55のKindを試験内で危険警報から注意報または危険警報から警報へ置換し、両Statusを合法な降格として受理する。現況Code=10/03を保持する"
       }
     ],
     "requiredCommands": [
@@ -627,13 +604,13 @@
       "1実装interface、factory、registry、journal、将来用extension pointを追加しない",
       "allowed_paths限定patch、変更一覧、build/test/shuffle結果、未実行検証、残存リスク",
       "純粋な意味関数とreduceUnitはDiagnosticDetailsだけを返し、runtimeがtimestamp/runIdを付与する。各subjectのdecisionsを系列oracleのdecision/reason/changeと照合し、duplicate/stale/noChangeを区別する。識別不能な拒否ではsubjectを空文字にし、架空の業務identityを作らない。",
-      "OperationはP1共有型をimportし、nationalのOperation mapをState/Persisted/View/codec/reducerの全経路で使う。無いと別区分の全国baseが単一slotを置換しcheckpointから複数区分を復元できない。履歴・partialの合算上限と単一保存単位は変えない",
-      "normalの受理はtraining/testの占有で失敗しない。RET-02/04の履歴上限は深さの上限とし、上限に達した同一scope（全国は全国、partialは同一官署×family）の履歴へ前版を積むときは、最古reportをまず非normalから、無ければnormal候補に限りnormalから押し出して受理し、capacityExceededにしない。training/testの候補がnormalだけで満杯の履歴に当たった場合はnormalを押し出さず、その候補の前版を履歴に積まずに受理する（後でその版への取消が来ればQ-ENUM.reasonTableのhistoryUnavailable）。RET-03のpartial subject上限に達しているとき、normalの新規受理はtraining/testの最古partial subjectを先に容量退去させてから判定し、normal同士でだけcapacityExceededを返す。training/testの受理はnormalのpartial subjectを退去させない。容量退去はunavailableでも取消でもなく、DiagnosticDetails.reason=weatherCurrentCapacityEvictedと既存のunit/count等だけで記録し、§7.9にfieldを追加しない。このadmission規則がないと訓練・試験の占有でnormalを拒否し、履歴深さの押し出しがないとnormalだけの連続報が上限到達後にcapacityExceededと採用の交互へ落ちてE13の恒常的unavailable 0を破る。最古の順序はmeta.decisionBranches[P2-A5-R11]に従い、退去と採用を原子的に適用する。受理不能なら退去をcommitせず、正常currentの取消・復元・freshness解除として扱わない。RES-01の16MiB超過時もnormal保護を適用し、training/testの履歴→partial subject→全国baseの順で、各種別内の最古entryから必要な分だけ容量退去させて再判定する。全国baseの退去はnormal受理に必要なこのbyte容量退去だけをAC10の唯一の例外とする。training/testの受理はnormalを退去させない。normalだけで16MiBを超える場合は従来どおりreason=capacityExceededのunavailableとし、unavailable record用の事前予約枠は設けない（世代・時刻のbyte予約はAC13に従う）",
-      "既存affectedScopeにscopeEncodingの5文字列tupleを保存する。無いとsource/lastKnownが両方nullのunavailableのfamily/scope/officeを復元できず別官署で解除できてしまう。追加field・共有unionは不要。codec/view/coverageConfirmed/FreshnessRecordで同じ表現を使う",
+      "OperationはP1共有型をimportし、nationalのOperation mapをState/Persisted/View/codec/reducerの全経路で使う。無いと別区分の全国baseが単一slotを置換しcheckpointから複数区分を復元できない。partialの合算上限と単一保存単位は変えない",
+      "normalの受理はtraining/testの占有で失敗しない。RET-03のpartial subject上限に達しているとき、normalの新規受理はtraining/testの最古partial subjectを先に容量退去させてから判定し、normal同士でだけcapacityExceededを返す。training/testの受理はnormalのpartial subjectを退去させない。容量退去はunavailableでも取消でもなく、DiagnosticDetails.reason=weatherCurrentCapacityEvictedと既存のunit/count等だけで記録し、§7.9にfieldを追加しない。このadmission規則がないと訓練・試験の占有でnormalを拒否し、E13の恒常的unavailable 0を破る。最古の順序はmeta.decisionBranches[P2-A5-R11]に従い、退去と採用を原子的に適用する。受理不能なら退去をcommitせず、正常currentの取消・復元・freshness解除として扱わない。RES-01の16MiB超過時もnormal保護を適用し、training/testのpartial subject→全国baseの順で、各種別内の最古entryから必要な分だけ容量退去させて再判定する。全国baseの退去はnormal受理に必要なこのbyte容量退去だけをAC10の唯一の例外とする。training/testの受理はnormalを退去させない。normalだけで16MiBを超える場合は従来どおりreason=capacityExceededのunavailableとし、unavailable record用の事前予約枠は設けない（世代・時刻のbyte予約はAC13に従う）",
+      "既存affectedScopeにscopeEncodingの5文字列tupleを保存する。無いとlastKnownがnullのunavailableのfamily/scope/officeを復元できず別官署で解除できてしまう。追加field・共有unionは不要。codec/view/FreshnessRecordで同じ表現を使う",
       "B2: 全WeatherCurrentInputでClockReadingを受け、WeatherCurrentUnitStep.nextDeadlineのwallTimeMs/monotonicMsを独立のnumber|nullとして返す。有効期限のいずれかが到来すれば配送、両方なしなら外側のnull。無いと片方の時計だけの期限を表現できずA1が当該unitへ同じ呼出しでdeadlineを配送できない",
       "追実装で閉じる項目(A5): reducer/codec/viewの既存責務を変えずClockReading/nextDeadlineと既存shutdown入力を実装し、期限前は同じWeatherCurrentUnitState参照と空のdecisions/intents/outcomes/diagnosticsを返す。旧notificationResultは3 unit共通intentUpdate入力へ置換する。NotificationIntentUpdateのid/attempts/nextAttemptAt/dispositionとclockを受け、選択時は完了結果なしでattempts/nextAttemptAtを更新しdispositionを維持、完了時もA1内部のA7が照合した更新を同じ入口で採用する。無いとU-E以外で試行回数と再試行日時を保存できない。既存idだけを更新し同値・未知idはno-op、変更時だけdeliveryOnlyで保存世代を進める。timer・配送済み入力slot・RuntimeState更新は追加しない intentUpdateの単件/一括配列の条件と採用意味はP2-A1のB4を正本とする。所有配列は一括で索引化・反映し、更新件数分の全配列再走査をしない。",
       "P2-A5-AC13/R46: subject別byte加算がないとU-W受信ごとの全unit直列化がEEW処理を塞ぐ。既存codecとAC11縮退を再利用し派生計量だけ替える",
-      "P2-A5-AC14/R20: currentEstablishedがないとunavailableや取消履歴復元を正常現在状態と誤認する（拒否報の日時・scopeによる解除はP3-CURRENCY-COVERAGE-001で廃止）。A5が既存候補から根拠を返し、枠と解除はA1へ一任する"
+      "P2-A5-AC14/R20: currentEstablishedがないとunavailableや取消を正常現在状態と誤認する（拒否報の日時・scopeによる解除はP3-CURRENCY-COVERAGE-001で廃止）。A5が既存候補から根拠を返し、枠と解除はA1へ一任する"
     ],
     "unresolvedQuestions": [
       {
@@ -677,9 +654,9 @@
         "resolveBy": "U-W容量fixture作成前",
         "requiredEvidence": [
           "新fixture仕様: route=telegram.weather、headType=VPWS50/VPWW55,57-61、EventID/Serialは原報の合法値、ReportDateTime/receivedAtと官署を固定、期待はadmission後16MiB-1と一致で受理・normalだけで+1はcapacityExceededのunavailable（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
-          "最大VPWS50とpartialのnormal 384・training/test 64/履歴2の生成条件。syntheticは作らない",
+          "最大VPWS50とpartialのnormal 384・training/test 64の生成条件。syntheticは作らない",
           "RES-01の予約込み計量Bの三境界と実checkpoint byteとの差と超過時に古いcurrentを正常扱いしない期待",
-          "byte境界fixtureはtraining/test占有を含み、件数上限未満でも総量16MiB超過となる状態を用いる。履歴→partial subject→全国baseの最古順の退去と、training/test全国baseだけの退去でnormal受理が成功する例、normalだけで16MiB+1となる拒否例、training/test受理ではnormalを退去しない例を固定する。退去後16MiB-1/一致とweatherCurrentCapacityEvictedを確認する",
+          "byte境界fixtureはtraining/test占有を含み、件数上限未満でも総量16MiB超過となる状態を用いる。partial subject→全国baseの最古順の退去と、training/test全国baseだけの退去でnormal受理が成功する例、normalだけで16MiB+1となる拒否例、training/test受理ではnormalを退去しない例を固定する。退去後16MiB-1/一致とweatherCurrentCapacityEvictedを確認する",
           "既存のbyte境界期待は実byteからRES-01のBへ変更する。capture時のgeneration/capturedAtの桁増加を上限内で予約するためで、旧stateが実byte<=16MiBでもB>16MiBなら縮退対象となる。新しい枠・上限を足さず、計量規則はAC13と参照先を正本とする"
         ]
       },

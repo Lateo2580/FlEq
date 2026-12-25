@@ -39,13 +39,11 @@ expectTypeOf<FreshnessRecord>().toEqualTypeOf<Readonly<{
   target: Readonly<{ operation: Operation; family: string; subject: string; affectedScope: readonly string[] }>;
   candidateSource: ReportRef;
   currentSource: ReportRef | null;
-  currentSemanticRevision: string | null;
   decision: string;
   reason: string;
   revisionOrder: "newer" | "same" | "older" | "unknown";
   freshnessSuspect: boolean;
   suspectedSource: ReportRef | null;
-  confirmedScope: readonly string[];
   clearCondition: "sameTargetScopeAcceptedOrCoverageConfirmed";
 }>>();
 declare const freshness: FreshnessRecord;

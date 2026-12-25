@@ -269,7 +269,7 @@ function eewReport(eventId: string, operation: Operation = "normal", file = "37_
 
 // Synthetic owner deltas for notice rules (contract-shaped RuntimeDisplayChange + accepted outcome).
 function unavailableChange(state: RuntimeState, office: string | null,
-  reason: "capacityExceeded" | "historyUnavailable" | "coverageIncomplete" = "historyUnavailable"):
+  reason: "capacityExceeded" | "historyUnavailable" = "historyUnavailable"):
   Readonly<{ change: RuntimeDisplayChange; outcome: RuntimePublishedOutcome }> {
   const row = [...displaySubjects(state.units["U-W"]).values()].find((item) => item.current == null)!; // 報の subject の監視の行（P3-UWC-AC05 (2)）
   const current = state.units["U-W"].partials.find((item) => item.subject === row.subject)!, subject = { subject: row.subject, operation: row.operation, informationType: current.source.infoTypeRaw, transition: "unavailable", severity: null, source: current.source, facts: { reason }, changedFields: [] };

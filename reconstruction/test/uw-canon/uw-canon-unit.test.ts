@@ -4,18 +4,15 @@ import { describe, expect, it, vi } from "vitest";
 import type { DecodedMaterial, Operation } from "../../contracts/p1-parser-boundary.types";
 import type { WeatherCurrentSnapshot, WeatherCurrentUnitState } from "../../contracts/p2-weather-current-unit.types";
 import type { WeatherCurrentDetailResponse } from "../../contracts/p3-uw-canon.types";
-import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../src/checkpoint/checkpoint";
 import { decodeMaterial } from "../../src/decode-material/decode-material";
 import { VPNO_TYPE, reduceWeatherCurrentMeaning } from "../../src/domains/weather-current/weather-current";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { initialUnits } from "../../src/runtime/owner-runtime";
-import { weatherCurrentAreas, weatherCurrentDetail } from "../../src/units/weather-current/weather-current-public";
+import { weatherCurrentAreas, weatherCurrentDetail, weatherCurrentVocabSources } from "../../src/units/weather-current/weather-current-public";
 import { reduceWeatherCurrentUnit, toWeatherCurrentView, weatherCurrentUnitCodec } from "../../src/units/weather-current/weather-current-unit";
-import { noticeReserve } from "../../src/units/weather-current/weather-current-notice";
 
-// P3-UW-CANON-001 の unit の側（件数・深さ・byte の縮退・合わせ・公開形・詳細の 1 ページ・受信経路の計算量）。
+// P3-UW-CANON-001 の unit の側（件数・取消・合わせ・公開形・詳細の 1 ページ・受信経路の計算量）。
 const NOW = 1_800_000_000_000;
-const LIMIT = weatherCurrentUnitCodec.maxEnvelopeBytes!;
 const empty = (): WeatherCurrentUnitState => initialUnits["U-W"];
 const clock = (monotonicMs = 0) => ({ wallTimeMs: NOW, monotonicMs });
 const KYOTO = "15_16_02_251222_VPWW57", MATSUE = "15_17_01_251222_VPWW55", NATIONAL = "15_18_01_250630_VPWS50";
@@ -86,20 +83,40 @@ describe("P3-UWC-T01 acceptance (AC01): normal partials up to 384 without evicti
   }, 60_000);
 });
 
-describe("P3-UWC-T02 acceptance (AC02): a partial keeps two earlier versions", () => {
-  it("rolls back twice and marks the third cancel historyUnavailable", () => {
-    let state = empty();
-    for (const minute of ["00", "10", "20", "30"]) state = receive(state, decode(KYOTO, "VPWW57", at(`2020-06-22T23:${minute}:00+09:00`), `v${minute}`)).state;
-    expect(state.histories.flatMap((item) => item.reports).map((item) => item.source.inputId)).toEqual(["v10", "v20"]);
-    state = receive(state, decode(KYOTO, "VPWW57", cancel("2020-06-22T23:40:00+09:00"), "c1")).state;
-    state = receive(state, decode(KYOTO, "VPWW57", cancel("2020-06-22T23:41:00+09:00"), "c2")).state;
-    expect([state.partials[0].source.inputId, state.histories]).toEqual(["v10", []]);
-    const third = receive(state, decode(KYOTO, "VPWW57", cancel("2020-06-22T23:42:00+09:00"), "c3"));
-    expect(third.state.unavailable).toMatchObject([{ reason: "historyUnavailable" }]);
+describe("P4-WH-T03 acceptance (P4-WH-AC03): a cancel removes the current value and never goes back to an earlier version", () => {
+  const BASE = "synthetic_VPWS50_fukui_base";
+  // 福井にだけ特別警報がある全国の報の、栃木県宇都宮市の行を特別警報に替える（福井は府県の報も同じ特別警報を持つので、全国の報だけが持つ区域が要る）。
+  const utsunomiya = (xml: string) => xml.replace(/<Item>(?:(?!<\/Item>)[\s\S])*<Code>0920100<\/Code>[\s\S]*?<\/Item>/g, (item) => item.replace("<Code>10</Code>", "<Code>33</Code>"));
+  const national = (time: string, inputId: string) => decode(BASE, "VPWS50", compose(at(`2026-08-30T${time}:00+09:00`), utsunomiya), inputId);
+  const fukui = (time: string, inputId: string) => decode(FUKUI, "VPWW55", at(`2026-08-30T${time}:00+09:00`), inputId);
+  const special = (state: WeatherCurrentUnitState, prefecture: string) => [...new Set((rows(state, prefecture) ?? []).filter((row) => row[2] === "33").map((row) => String(row[1])))].sort();
+  const received = [national("06:50", "n1"), fukui("06:51", "p1"), fukui("06:52", "p2"), national("07:00", "n2")]
+    .reduce((state, material) => receive(state, material).state, empty());
+  it("(a) a national cancel leaves Fukui to its own report, removes the other rows as cancelled, and the next national report returns and rings once for Tochigi", () => {
+    expect([special(received, "18").length, special(received, "09")]).toEqual([7, ["0920100"]]);
+    const step = receive(received, decode(BASE, "VPWS50", cancel("2026-08-30T07:05:00+09:00"), "n-cancel"));
+    expect([step.state.national, special(step.state, "18"), weatherCurrentAreas(step.state).map((item) => item.prefecture)]).toEqual([{}, special(received, "18"), ["18"]]);
+    const gone = step.displayChanges.filter((change) => change.subject.startsWith("normal/area/") && change.after == null);
+    expect([gone.length, gone.every((change) => change.removal === "cancelled")]).toEqual([weatherCurrentAreas(received).length - 1, true]);
+    expect(step.state.unavailable.map((item) => [item.subject, item.reason, item.lastKnown?.source.inputId])).toEqual([["normal/VPWS50/気象庁本庁", "historyUnavailable", "n2"]]);
+    const next = receive(step.state, national("07:10", "n3"));
+    expect([next.state.national.normal?.source.inputId, next.state.unavailable, special(next.state, "09")]).toEqual(["n3", [], ["0920100"]]);
+    // P4-WH-AC07 (8): 今の値が無い所からの特別警報なので、もう 1 回鳴る。府県の報が同じ特別警報を持つ福井は数えない。
+    expect(next.intents.map((item) => [item.channel, item.payload.level, (Array.isArray(item.payload.targets) ? item.payload.targets : []).map((target) => Array.isArray(target) ? target[2] : null)]))
+      .toEqual([["desktop", "critical", ["0920100"]], ["sound", "critical", ["0920100"]]]);
+  });
+  it("(b) a prefectural cancel shows the last national report again, even a special warning released since, and an older report stays out", () => {
+    const released = receive(received, decode(RELEASE, "VPWW55", at("2026-08-30T07:02:00+09:00"), "release")).state;
+    expect(special(released, "18")).toEqual([]);
+    const step = receive(released, decode(RELEASE, "VPWW55", cancel("2026-08-30T07:03:00+09:00"), "p-cancel"));
+    expect([step.state.partials, special(step.state, "18")]).toEqual([[], special(received, "18")]);
+    expect(step.state.unavailable.map((item) => [item.subject, item.reason, item.lastKnown?.source.inputId])).toEqual([["normal/VPWW55/福井地方気象台", "historyUnavailable", "release"]]);
+    const late = receive(step.state, fukui("06:55", "late"));
+    expect([late.decisions[0], late.state.partials]).toMatchObject([{ decision: "unchanged", reason: "stale" }, []]);
   });
 });
 
-describe("P3-UWC-T03 contractBoundary (AC08): a v7 save restores the same merge", () => {
+describe("P3-UWC-T03 contractBoundary (AC08): a save restores the same merge", () => {
   it("keeps the public forms, the detail rows and a same-version winner across encode, decode and restore", () => {
     const kyoto = receive(empty(), decode(KYOTO, "VPWW57")).state.partials[0];
     const clone = (index: number, operationValue: Operation): WeatherCurrentSnapshot => {
@@ -112,11 +129,9 @@ describe("P3-UWC-T03 contractBoundary (AC08): a v7 save restores the same merge"
     state = receive(state, decode(FUKUI, "VPWW55", compose(office("福井B"), inBody((body) => body.replace(/<Status>継続<\/Status>/g, "<Status>発表</Status>"))), "tie-b")).state;
     state = { ...state, partials: [...state.partials, ...Array.from({ length: 382 }, (_, index) => clone(index, "normal")),
       ...Array.from({ length: 64 }, (_, index) => clone(index, index % 2 ? "test" : "training"))] };
-    state = { ...state, histories: [{ subject: kyoto.subject, operation: "normal", reports: [clone(1000, "normal"), clone(1001, "normal")]
-      .map((item) => ({ ...item, subject: kyoto.subject, source: { ...item.source, subject: kyoto.subject } })) }] };
     const encoded = weatherCurrentUnitCodec.encode(state);
     const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: encoded, clock: clock() }).state;
-    expect(weatherCurrentUnitCodec.decode(encoded)).toMatchObject({ kind: "restored", state: { partials: state.partials, histories: state.histories } });
+    expect(weatherCurrentUnitCodec.decode(encoded)).toMatchObject({ kind: "restored", state: { partials: state.partials } });
     expect(comparable(restored).map(({ areas: _areas, codes: _codes, ...rest }) => rest)).toEqual(comparable(state).map(({ areas: _areas, codes: _codes, ...rest }) => rest));
     // 復元の印の行は active に数えないので、復元した直後は areas・codes が空。採用し直せば元と同じ。
     expect(weatherCurrentAreas(restored).every((item) => item.areas.length === 0 && item.restoredCellCount === item.cellCount)).toBe(true);
@@ -249,72 +264,6 @@ describe("P3-UWC-T06 contractBoundary (AC06): one detail page", () => {
   });
 });
 
-describe("P3-UWC-T08 acceptance (AC03・AC02): the byte budget drops the oldest normal history versions before refusing", () => {
-  const unused = (generation: number) => 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES
-    - (JSON.stringify(generation).length - 1) - (JSON.stringify(NOW).length - 1);
-  const reserved = (value: WeatherCurrentUnitState) => serializedEnvelope({ schemaVersion: value.schemaVersion, unit: "U-W", generation: value.persistence.currentGeneration,
-    capturedAt: NOW, payload: weatherCurrentUnitCodec.encode(value), sha256: "0".repeat(64) }).byteLength + unused(value.persistence.currentGeneration);
-  // 外せない normal の partial を伸ばして、受理の後の予約込みの大きさを器＋over にする（ASCII の詰め物なので byte は線形）。
-  const padded = (state: WeatherCurrentUnitState, length: number): WeatherCurrentUnitState => ({ ...state,
-    partials: [...state.partials.filter((item) => item.office !== "詰め物"), { ...state.partials[0], subject: "normal/VPWW55/詰め物", office: "詰め物",
-      source: { ...state.partials[0].source, subject: "normal/VPWW55/詰め物", inputId: "pad" }, phenomena: { padding: "x".repeat(length) } }] });
-  const sized = (state: WeatherCurrentUnitState, material: DecodedMaterial, over: number) => {
-    const probe = receive(padded(state, 0), material);
-    expect(probe.diagnostics).toEqual([]);
-    // P3-WN-AC06 (3)（Q-WN-EXISTING-TESTS (5)）: 受理の器の判定は通知を足す前の state で、intents を 131,072 byte と数え、受けた報の系列の印 1 件の上界を足す。
-    return padded(state, LIMIT - reserved({ ...probe.state, intents: [], notices: state.notices }) - 131_072 - noticeReserve(probe.decisions[0]) + over);
-  };
-  it("adopts by dropping the oldest version, keeps every normal current, and a later cancel goes back to what is left", () => {
-    let state = empty();
-    for (const minute of ["00", "10", "20"]) state = receive(state, decode(KYOTO, "VPWW57", at(`2020-06-22T23:${minute}:00+09:00`), `v${minute}`)).state;
-    state = receive(state, decode(FUKUI, "VPWW55")).state;
-    const candidate = decode(KYOTO, "VPWW57", at("2020-06-22T23:30:00+09:00"), "v30");
-    const accepted = receive(sized(state, candidate, 1), candidate);
-    expect(accepted.diagnostics).toEqual([{ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 }]);
-    expect(accepted.state.histories.flatMap((item) => item.reports).map((item) => item.source.inputId)).toEqual(["v20"]);
-    expect(accepted.state.partials.map((item) => item.source.inputId).sort()).toEqual([FUKUI, "pad", "v30"].sort());
-    const back = receive(accepted.state, decode(KYOTO, "VPWW57", cancel("2020-06-22T23:40:00+09:00"), "c1"));
-    expect(back.state.partials.find((item) => item.office === "京都地方気象台")?.source.inputId).toBe("v20");
-    expect(receive(back.state, decode(KYOTO, "VPWW57", cancel("2020-06-22T23:41:00+09:00"), "c2")).state.unavailable).toMatchObject([{ reason: "historyUnavailable" }]);
-  });
-  it("counts the orphaned series mark so that it drops only A's version, and B's cancel still goes back", () => {
-    let state = receive(receive(empty(), decode(KYOTO, "VPWW57", at("2020-06-22T23:00:00+09:00"), "b1")).state, decode(KYOTO, "VPWW57", at("2020-06-22T23:10:00+09:00"), "b2")).state;
-    const b = state.partials[0];
-    const a1 = { ...b, subject: "normal/VPWW57/A", office: "A", source: { ...b.source, subject: "normal/VPWW57/A", inputId: "a1", reportDateTimeRaw: "2020-06-22T22:00:00+09:00" } };
-    state = { ...state, histories: [{ subject: a1.subject, operation: "normal", reports: [a1] }, ...state.histories], unconfirmed: [{ ...a1.source, inputId: "a-mark" }] };
-    expect(weatherCurrentUnitCodec.decode(weatherCurrentUnitCodec.encode(state)).kind).toBe("restored");
-    const entry = Buffer.byteLength(JSON.stringify(state.histories[0])) + 1;
-    const candidate = decode(FUKUI, "VPWW55");
-    const accepted = receive(sized(state, candidate, entry + 1), candidate);
-    expect([accepted.state.histories.map((item) => item.subject), accepted.state.unconfirmed]).toEqual([[b.subject], []]);
-    expect(accepted.diagnostics).toContainEqual({ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count: 1 });
-    const back = receive(accepted.state, decode(KYOTO, "VPWW57", cancel("2020-06-22T23:20:00+09:00"), "b-cancel"));
-    expect(back.state.partials.find((item) => item.office === "京都地方気象台")?.source.inputId).toBe("b1");
-  });
-  it("measures the budget the same number of times whether it drops 1 or 100 versions", () => {
-    const kyoto = receive(empty(), decode(KYOTO, "VPWW57")).state.partials[0];
-    const subjects = Array.from({ length: 100 }, (_, index) => `normal/VPWW57/履歴${index}`);
-    const version = (subject: string, index: number) => ({ ...kyoto, subject, office: subject.split("/")[2],
-      source: { ...kyoto.source, subject, inputId: `h${index}`, reportDateTimeRaw: `2019-01-01T00:${String(index % 60).padStart(2, "0")}:${String(Math.floor(index / 60)).padStart(2, "0")}+09:00` } });
-    const base: WeatherCurrentUnitState = { ...empty(), partials: subjects.map((subject, index) => ({ ...version(subject, index), source: { ...version(subject, index).source, inputId: `c${index}`, reportDateTimeRaw: "2020-06-22T23:00:00+09:00" } })),
-      histories: subjects.map((subject, index) => ({ subject, operation: "normal" as const, reports: [version(subject, index)] })) };
-    const order = [...base.histories].sort((left, right) => Date.parse(left.reports[0].source.reportDateTimeRaw) - Date.parse(right.reports[0].source.reportDateTimeRaw));
-    const freed = (count: number) => order.slice(0, count).reduce((sum, entry, index) => sum + Buffer.byteLength(JSON.stringify(entry)) + (base.histories.length - index >= 2 ? 1 : 0), 0);
-    const candidate = decode(FUKUI, "VPWW55");
-    const run = (count: number) => {
-      const state = sized(base, candidate, freed(count));
-      const stringify = vi.spyOn(JSON, "stringify");
-      try {
-        const step = receive(state, candidate);
-        expect(step.diagnostics).toContainEqual({ level: "INFO", component: "weather-current", reason: "weatherCurrentCapacityEvicted", unit: "U-W", count });
-        // reservedGenerationBytes は呼ぶたびに capturedAt（受信の壁時計）を 1 回 JSON にする。
-        return stringify.mock.calls.filter(([value]) => value === NOW).length;
-      } finally { stringify.mockRestore(); }
-    };
-    expect(run(1)).toBe(run(100));
-  });
-});
-
 describe("P3-UWC-T09 contractBoundary (AC09・AC04 (5)): only the touched prefectures are rebuilt", () => {
   it("a partial changes one prefecture row and its monitor row; a national report leaves a partial-only prefecture out", () => {
     const kyoto = receive(empty(), decode(KYOTO, "VPWW57"));
@@ -342,7 +291,7 @@ describe("P3-UWC-T09 contractBoundary (AC09・AC04 (5)): only the touched prefec
 });
 
 describe("P3-UWC-T15 contractBoundary (AC09 (5)): ending and tombstone scans do not multiply", () => {
-  it("(a) N VPNO50 tombstones mask an older national report like one at a time, reading a history version the same number of times", () => {
+  it("(a) N VPNO50 tombstones mask an older national report like one at a time, reading another held report the same number of times", () => {
     const national = decode(NATIONAL, "VPWS50");
     const nationalState = receive(empty(), national).state.national.normal!;
     const read = (count: number) => {
@@ -351,12 +300,11 @@ describe("P3-UWC-T15 contractBoundary (AC09 (5)): ending and tombstone scans do 
         return { subject, operation: "normal" as const, source: { ...nationalState.source, family: "VPNO50", subject, inputId: `t${index}`, reportDateTimeRaw: "2020-01-01T00:00:00+09:00" },
           affectedScope: [JSON.stringify(["VPNO50", "partial", `官署${index}`, VPNO_TYPE, code])] };
       });
-      // 履歴の版の object を Proxy にして operation の読みを数える（配列でなく版を見るので、履歴を写し直しても数えられる）。
+      // ほかの運用区分の報の object を Proxy にして operation の読みを数える。
       let reads = 0;
-      const version = new Proxy({ ...nationalState, operation: "training" as const }, {
+      const held = new Proxy({ ...nationalState, operation: "training" as const }, {
         get(target, key, receiver) { if (key === "operation") reads++; return Reflect.get(target, key, receiver); } });
-      const histories = [{ subject: "training/VPWS50/気象庁", operation: "training" as const, reports: [version] }];
-      const step = reduceWeatherCurrentMeaning({ ...empty(), tombstones, histories }, { kind: "receive", material: national, clock: clock() });
+      const step = reduceWeatherCurrentMeaning({ ...empty(), national: { training: held }, tombstones }, { kind: "receive", material: national, clock: clock() });
       const reference = Object.fromEntries(Object.entries(nationalState.phenomena).map(([token, value]) => {
         const ended = tombstones.some((item) => codeOf(item.affectedScope[0]).slice(0, 2) === codeOf(token).slice(0, 2));
         return [token, ended && Array.isArray(value) ? value.filter((row) => !(row != null && typeof row === "object" && !Array.isArray(row)
@@ -389,5 +337,45 @@ describe("P3-UWC-T15 contractBoundary (AC09 (5)): ending and tombstone scans do 
       return [built, spread];
     };
     expect(counts(16)).toEqual(counts(1_024));
+  });
+});
+
+describe("P4-WH-T01 acceptance (P4-WH-AC01): an area that appears twice in one report keeps its active warnings", () => {
+  // 福井市（1820100）の Item を items（Item ごとの [Code, Status] の並び。Code が null は『なし』の行）に置き換える。
+  type Kinds = readonly (readonly [string | null, string])[];
+  const NONE = [null, "発表警報・注意報はなし"] as const;
+  const city = (items: readonly Kinds[]) => inBody((body) => {
+    let found = 0;
+    const next = body.replace(/<Item>(?:(?!<\/Item>)[\s\S])*<Code>1820100<\/Code>[\s\S]*?<\/Item>/g, () => { found++; return items.map((kinds) => `<Item>${kinds.map(([code, status]) =>
+      `<Kind>${code == null ? "" : `<Code>${code}</Code>`}<Status>${status}</Status></Kind>`).join("")}<Area><Name>福井市</Name><Code>1820100</Code></Area></Item>`).join(""); });
+    if (found !== 1) throw new Error(`福井市の Item が ${found}`);
+    return next;
+  });
+  const active = (state: WeatherCurrentUnitState) => rows(state, "18")!.filter((row) => row[1] === "1820100" && row[2] != null && row[3] !== "解除").map((row) => row[2]);
+  const kinds = (state: WeatherCurrentUnitState) => weatherCurrentVocabSources(state).find((item) => item.prefecture === "18")!.areaKinds
+    .filter((item) => item[0] === "municipality" && item[1] === "1820100").map((item) => item[2]);
+  const targets = (step: ReturnType<typeof receive>) => step.intents.map((item) => [item.channel, item.payload.level, (Array.isArray(item.payload.targets) ? item.payload.targets : [])
+    .flatMap((target) => Array.isArray(target) && target[2] === "1820100" ? [target[4]] : [])]);
+  const cases: readonly (readonly [string, string, string, readonly Kinds[], readonly string[]])[] = [
+    ["33 発表 / 15 発表", FUKUI, "VPWW55", [[["33", "発表"]], [["15", "発表"]]], ["15", "33"]],
+    ["15 発表 / 33 発表", FUKUI, "VPWW55", [[["15", "発表"]], [["33", "発表"]]], ["15", "33"]],
+    ["33 解除 / 33 発表", FUKUI, "VPWW55", [[["33", "解除"]], [["33", "発表"]]], ["33"]],
+    ["33 発表 / 33 解除", FUKUI, "VPWW55", [[["33", "発表"]], [["33", "解除"]]], ["33"]],
+    ["33 発表 / なし", FUKUI, "VPWW55", [[["33", "発表"]], [NONE]], ["33"]],
+    ["なし / 33 発表", FUKUI, "VPWW55", [[NONE], [["33", "発表"]]], ["33"]],
+    ["1 つの Item の中の 33 解除・33 発表", FUKUI, "VPWW55", [[["33", "解除"], ["33", "発表"]]], ["33"]],
+    ["全国の報の 1 つの Item の中の 33 解除・33 発表", "synthetic_VPWS50_fukui_base", "VPWS50", [[["33", "解除"], ["33", "発表"]]], ["33"]],
+  ];
+  it("shows the same active codes in the merge, the public kinds, the notice targets and after a restore", () => {
+    // P4-WH-D-DUP-TIE: 1 つの Item の中で両方が発表中なら先の行。後の行（引下げ）を残すと、危険警報の通知から福井市が落ちる（P3-USD-AC01）。
+    const lowered = receive(empty(), decode(FUKUI, "VPWW55", compose((xml) => xml.replace(/<Code>33<\/Code>/g, "<Code>03</Code>"),
+      city([[["43", "発表"], ["43", "特別警報から危険警報"]]]))));
+    expect(targets(lowered)).toEqual([["desktop", "warning", [4]]]);
+    const seen = cases.map(([name, file, headType, items]) => {
+      const step = receive(empty(), decode(file, headType, city(items)));
+      const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: JSON.parse(JSON.stringify(weatherCurrentUnitCodec.encode(step.state))), clock: clock() }).state;
+      return [name, active(step.state), kinds(step.state), active(restored), targets(step)];
+    });
+    expect(seen).toEqual(cases.map(([name, , , , codes]) => [name, codes, [codes], codes, [["desktop", "critical", [5]], ["sound", "critical", [5]]]]));
   });
 });

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "199eb07d2fcaf4f111e40ae10ac0fee329a04b181491de05c0d60402d318fc23",
+    "sha256": "33125889e2591f2e60a2b8a974a0cbd8315ac2c8fd11fb7c65f22b5a61409619",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -88,7 +88,7 @@
         "B": "取消で戻った版との差で引上げを数え、L5 に戻れば最も重い音も鳴らす。取消の音は P3-NL-AC09 の (4) のとおりいつも cancel",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者裁定、2026-11-01 朝）",
+        "status": "確定（作者裁定、2026-11-01 朝）。「取消の後の版（戻した版）」を読む所だけ、2026-12-23 の作者の答え「やめる」で置き換え（P4-WEATHER-HISTORY-001）",
         "ruling": "統合担当の決めの 3（取消で L5 を鳴らし直さない）と作者裁定（2026-11-01 朝、「取消の音は元に合わせる」、Q-WN-AUTHOR-2）。取消の条件の前半は起草で P3-NL-AC09 の「取消の直前に active」を H11 の段に読み替えた",
         "reason": "H19（元の報を通知したものは取消も通知する）と通知の出し直しの B（P3-NL）。L2・L3 だけの記録は通知していないので、その取消も作らない（作者裁定の問い 1 の「L2・L3 は通知を作らない」）。場面: 14:00 に大雨危険警報（デスクトップ通知だけ）、14:20 にその報の取消 → デスクトップ通知だけで取消の音は鳴らない。14:00 が大雨特別警報（音あり）なら 14:20 の取消は取消の音も鳴る。P3-NL-AC09 の (4)（取消の音は今どおり cancel）は U-W・U-L ではこの規則に読み替える（原文は P3-WN-AC15 の (17) で改める）。取消の実配信は W1 ほか 7 日の VPWW・VPWS50・VPNO50 の 10,073 通で 0 通（Q-UWC-CANCEL-REAL）",
         "kind": "作者"
@@ -99,7 +99,7 @@
         "B": "取消の直前の版の段だけで読み、印の evidence だけのときは鳴らした可能性のある側に倒して desktop＋取消の音",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（作者裁定、2026-11-01 朝）",
+        "status": "確定（作者裁定、2026-11-01 朝）。「取消の後の版（戻した版）」を読む所だけ、2026-12-23 の作者の答え「やめる」で置き換え（P4-WEATHER-HISTORY-001）",
         "ruling": "作者裁定 A（2026-11-01 朝、ご主人「Aでお願いします」、Q-WN-AUTHOR-3。A の中身は統合担当が作者に示した規則で、起草の暫定 A〔直前の版だけで読み、evidence だけなら desktop〕を置き換えた）",
         "reason": "印は版と種類と evidence だけを持ち、元の通知の channel を持たない（P3-NL-AC02 の (1)）ので、版の段で読む。場面（作者に示した）: 06:51 に大雨特別警報（音あり）→ 11:40 に注意報へ引下げ（何も出ない）→ 12:00 に 11:40 の報の取消で特別警報に戻る → 取消の音 1 回＋デスクトップ通知。14:00 に大雨危険警報（通知だけ）→ 14:20 にその取消 → デスクトップ通知だけ。残存: 版の段は元の通知の近似で、ある版に L5 の行があってもその系列が音を鳴らしていないことがある（全国報が先に同じ L5 を出し、府県の報では上がらなかった版。P3-WN-D-MERGED=A）。その版の取消では取消の音が鳴る。channel を印に足せば正確に合わせられるが、共有の NoticeMark の形と全 unit の codec を変えることになる（足さない）",
         "kind": "作者"
@@ -139,7 +139,7 @@
       },
       {
         "id": "P3-WN-D-MARKS",
-        "A": "U-W の系列（報の subject・operation）ごとに通知の印を 1 件、state の notices（WeatherCurrentNotice）に持つ。生死は未確認の印 unconfirmed と同じ系列の集合（seriesExists）で、同じ所（removeSubjects・dropOrphanMark・normal の履歴の退去の孤児の印・codec の確かめ）で消える。件数の上限は足さず、byte の器が最後の網",
+        "A": "U-W の系列（報の subject・operation）ごとに通知の印を 1 件、state の notices（WeatherCurrentNotice）に持つ。生死は未確認の印 unconfirmed と同じ系列の集合（seriesExists）で、同じ所（removeSubjects・dropOrphanMark・codec の確かめ）で消える。件数の上限は足さず、byte の器が最後の網",
         "B": "印を WeatherCurrentSnapshot に置く",
         "recommended": "A",
         "provisional": "A",
@@ -237,7 +237,7 @@
         "status": "closed",
         "source": "作者裁定（2026-11-01 朝、ご主人「Aでお願いします」。統合担当が作者に示した規則への裁定）",
         "closed": "P3-WN-D-CANCEL-HEARD=A: 取消の前と後、どちらかの版に特別警報（L5、土砂を除く）の行があれば、取消の通知は desktop＋取消の音。どちらにも L5 が無く、前か後に L4 があるか印の evidence（possible／unknown）だけなら desktop だけ。特別警報の音（critical）は鳴らし直さない（取消の音 1 回、統合担当の決めの 3）。取消の後の版は U-W の履歴（深さ 2）で分かる。作者に示した場面: 06:51 大雨特別警報（音）→ 11:40 注意報へ引下げ（何も出ない）→ 12:00 11:40 の報の取消で特別警報に戻る → 取消の音 1 回＋desktop。U-L は取消で前の報の事実を戻さず cancelled にする（P3-C10-CANCEL-SCOPE=A）ので取消の後に戻る記録が無く、取消の前の記録だけで読む",
-        "remaining": "残存（記録だけ）: ある版に L5 の行があってもその系列が音を鳴らしていない場合（全国報が先に同じ L5、府県の報では上がらない）の取消で取消の音が鳴る",
+        "remaining": "残存（記録だけ）: ある版に L5 の行があってもその系列が音を鳴らしていない場合（全国報が先に同じ L5、府県の報では上がらない）の取消で取消の音が鳴る。「取消の後の版（戻した版）」を読む所は、2026-12-23 の作者の答え「やめる」で無くなった（P4-WEATHER-HISTORY-001）",
         "reason": "P3-WN-D-CANCEL・P3-WN-D-CANCEL-HEARD"
       },
       {
@@ -282,7 +282,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消の採用（前の版に戻すか、履歴が無く historyUnavailable の unavailable にする）で、取消の前か後の版に L4・L5 の行があるか、系列の印の evidence が possible か unknown（P3-WN-D-CANCEL=A）。sound は取消の前か後の版に L5 の行があるときだけ（P3-WN-D-CANCEL-HEARD=A。L5 が無ければ desktop だけ）",
+            "condition": "取消の採用（今の値を外し、historyUnavailable の unavailable にする）で、取消の直前の版に L4・L5 の行があるか、系列の印の evidence が possible か unknown（P3-WN-D-CANCEL=A）。sound は取消の直前の版に L5 の行があるときだけ（P3-WN-D-CANCEL-HEARD=A。L5 が無ければ desktop だけ）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -407,7 +407,7 @@
   "contract": {
     "contractId": "P3-WEATHER-NOTICE-001",
     "mode": "implementation",
-    "objective": "気象の通知 intent を作る（C20、H11・H19・H16）。(1) U-W（全国の気象警報）: 全国報と府県の報を府県×区域×現象で合わせた結果の受理の前後の差で、危険警報（L4）に上がった区域があれば desktop、特別警報（L5、段の境界の無い暴風・暴風雪・大雪・波浪の特別警報を含む）に上がった区域があれば desktop＋音（critical）を 1 組作る。土砂の code は外し（U-L が出す）、引下げ・解除・変化の無い続報は作らず、取消は元の報を通知した系列か L4・L5 を持っていた版だけ 1 回（取消の前か後の版に特別警報があれば取消の音、無ければ desktop だけ） (2) U-L（土砂災害警戒情報）にも H11 を当て、P3-C10-NOTICE-LEVELS を置き換える (3) 記録的短時間大雨情報（U-B の VPOA50）と記録雨だけの VPBS50 の音を normal に下げる（作者の足し） (4) U-W に系列ごとの通知の印を持たせ、保存の版を p2-weather-current-unit-v8 に上げて初期化する (5) C20 の配送で weather の分野の既定を on にする（C18 から移された仕事）。画面のお知らせは作らない（作者裁定の問い 3=B）。U-F（VPWP50）は作らない（P3-WN-D-UF=A）。U-W の取り直しの引上げ（H27）を info で 1 回知らせ（P3-WN-D-UW-H27=A）、記録的短時間大雨の対応報（K の VPBS50）を分野 weather に入れる（P3-WN-D-RECORD-RAIN-CATEGORY=A）",
+    "objective": "気象の通知 intent を作る（C20、H11・H19・H16）。(1) U-W（全国の気象警報）: 全国報と府県の報を府県×区域×現象で合わせた結果の受理の前後の差で、危険警報（L4）に上がった区域があれば desktop、特別警報（L5、段の境界の無い暴風・暴風雪・大雪・波浪の特別警報を含む）に上がった区域があれば desktop＋音（critical）を 1 組作る。土砂の code は外し（U-L が出す）、引下げ・解除・変化の無い続報は作らず、取消は元の報を通知した系列か L4・L5 を持っていた版だけ 1 回（取消の直前の版に特別警報があれば取消の音、無ければ desktop だけ） (2) U-L（土砂災害警戒情報）にも H11 を当て、P3-C10-NOTICE-LEVELS を置き換える (3) 記録的短時間大雨情報（U-B の VPOA50）と記録雨だけの VPBS50 の音を normal に下げる（作者の足し） (4) U-W に系列ごとの通知の印を持たせ、保存の版を p2-weather-current-unit-v8 に上げて初期化する (5) C20 の配送で weather の分野の既定を on にする（C18 から移された仕事）。画面のお知らせは作らない（作者裁定の問い 3=B）。U-F（VPWP50）は作らない（P3-WN-D-UF=A）。U-W の取り直しの引上げ（H27）を info で 1 回知らせ（P3-WN-D-UW-H27=A）、記録的短時間大雨の対応報（K の VPBS50）を分野 weather に入れる（P3-WN-D-RECORD-RAIN-CATEGORY=A）",
     "baseOid": "e1f129cd9e27e5013bb7960a204ba20f14f9f084",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -580,7 +580,7 @@
       "U-W"
     ],
     "persistedFields": [
-      "PersistedWeatherCurrentUnit（schemaVersion p2-weather-current-unit-v8）: v7 の欄に notices（系列ごとの通知の印、WeatherCurrentNotice）を足す。intents は pending だけ（P3-NL-AC05）"
+      "PersistedWeatherCurrentUnit（schemaVersion p2-weather-current-unit-v8。今は v9、P4-WEATHER-HISTORY-001）: v7 の欄に notices（系列ごとの通知の印、WeatherCurrentNotice）を足す。intents は pending だけ（P3-NL-AC05）"
     ],
     "nonPersistedFields": [
       "上がった区域の Map、区域名・府県名（受けた報の Body から通知の文面を作るときだけ）、合わせの前後の勝った行（weather-current-public.ts の cache）"
@@ -616,7 +616,7 @@
       },
       {
         "id": "P3-WN-AC03",
-        "requirement": "通知を作る機会（Q-NOTICE.generationTable）。(1) 作るのは、発表・訂正の報の採用で上がった区域があるとき（AC02）と、取消の採用で取消の前か後の版（(2) の読み方）に L4・L5 の行があるか、系列の印（AC05）の evidence が possible か unknown のとき（H19、P3-WN-D-CANCEL=A）だけ (2) 取消の intent は level cancel。取消の channel は取消の前と後の版の段で読む（P3-WN-D-CANCEL-HEARD=A）: 取消の前の版（前の版に戻した取消は戻す前の current、historyUnavailable にした取消は lastKnown）と取消の後の版（前の版に戻した取消は戻した版。historyUnavailable なら無い）のどちらかに L5 の行（土砂を除く）があれば desktop＋取消の音（cancel、critical は鳴らし直さない）、どちらにも L5 が無く、前か後に L4 の行があるか印の evidence（possible か unknown）だけなら desktop だけ。U-L は取消で前の事実を戻さない（P3-C10-CANCEL-SCOPE=A）ので取消の前の記録だけで読む。training・test は desktop。取消で前の版の特別警報に戻っても L5 を鳴らし直さない。取消は pending を置き換えない（外すのは P3-WN-AC06 の (2) の規則だけ） (3) 作らない: VPNO50 の採用と Code 00 の終了、容量の unavailable、training/test の退去、origin=recovery の候補の作成（P3-REC-D-UNIT-ENTRANCE=A）、復元、期限・intentUpdate・coverageConfirmed・shutdown の入力 (4) 照合: intent を作る前に系列の印に同じ版の鍵と同じ種類があれば作らない（P3-NL-AC01 の (2)、notice-mark.ts の noticed）。ID は noticeId（unit・subject・系列 \"\"・版の鍵・遷移・channel）",
+        "requirement": "通知を作る機会（Q-NOTICE.generationTable）。(1) 作るのは、発表・訂正の報の採用で上がった区域があるとき（AC02）と、取消の採用で取消の直前の版に L4・L5 の行があるか、系列の印（AC05）の evidence が possible か unknown のとき（H19、P3-WN-D-CANCEL=A）だけ (2) 取消の intent は level cancel。取消の channel は取消の直前の版の段で読む（P3-WN-D-CANCEL-HEARD=A、P4-WEATHER-HISTORY-001）: 直前の版に L5 の行（土砂を除く）があれば desktop＋取消の音（cancel、critical は鳴らし直さない）、L5 が無く、L4 の行があるか印の evidence（possible か unknown）だけなら desktop だけ。U-L は取消で前の事実を戻さない（P3-C10-CANCEL-SCOPE=A）ので取消の前の記録だけで読む。training・test は desktop。取消は pending を置き換えない（外すのは P3-WN-AC06 の (2) の規則だけ） (3) 作らない: VPNO50 の採用と Code 00 の終了、容量の unavailable、training/test の退去、origin=recovery の候補の作成（P3-REC-D-UNIT-ENTRANCE=A）、復元、期限・intentUpdate・shutdown の入力 (4) 照合: intent を作る前に系列の印に同じ版の鍵と同じ種類があれば作らない（P3-NL-AC01 の (2)、notice-mark.ts の noticed）。ID は noticeId（unit・subject・系列 \"\"・版の鍵・遷移・channel）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/units/notice-mark.ts"
@@ -634,7 +634,7 @@
       },
       {
         "id": "P3-WN-AC05",
-        "requirement": "通知の印（P3-WN-D-MARKS=A、P3-NL-AC02）。(1) state と Persisted に notices: readonly WeatherCurrentNotice[]（p3-weather-notice.types.ts）を足す。系列（subject・operation）ごとに 1 件 (2) admit を通った intent の版と種類を受けた報の系列の印に足す（markNotice。全 channel が断られた版は入れない） (3) intentUpdate の試行の開始（lastAttempt started）と delivered の採用で evidence を possible に上げる（下げない） (4) 復元で started の pending を外したら、その系列の印を unknown にする (5) 生死は unconfirmed と同じ: domain の removeSubjects・dropOrphanMark、unit の removeSubject（weather-current-unit.ts:408〜:417。byte の縮退 fitNormalByByte の training・test の退去が呼ぶ）、normal の履歴の退去（fitNormalHistories の孤児の印）・codec の確かめ（seriesExists）で、系列が state から消えたら印も消す (6) codec は印を項目ごとに確かめて組み立てる（readNoticeMark、系列の重複なし・系列が存在する）。形の外は invalid (7) 系列（と印）が消えた後も残る pending（P3-WN-AC06 の (2) で別の報に支えられたもの）への intentUpdate（started・結果）と復元の started は、印を作らず変えない（U-L の raiseNotices が記録の無い subject を飛ばすのと同じ、landslide-unit.ts:435）",
+        "requirement": "通知の印（P3-WN-D-MARKS=A、P3-NL-AC02）。(1) state と Persisted に notices: readonly WeatherCurrentNotice[]（p3-weather-notice.types.ts）を足す。系列（subject・operation）ごとに 1 件 (2) admit を通った intent の版と種類を受けた報の系列の印に足す（markNotice。全 channel が断られた版は入れない） (3) intentUpdate の試行の開始（lastAttempt started）と delivered の採用で evidence を possible に上げる（下げない） (4) 復元で started の pending を外したら、その系列の印を unknown にする (5) 生死は unconfirmed と同じ: domain の removeSubjects・dropOrphanMark、unit の removeSubject（weather-current-unit.ts:408〜:417。byte の縮退 fitNormalByByte の training・test の退去が呼ぶ）・codec の確かめ（seriesExists）で、系列が state から消えたら印も消す (6) codec は印を項目ごとに確かめて組み立てる（readNoticeMark、系列の重複なし・系列が存在する）。形の外は invalid (7) 系列（と印）が消えた後も残る pending（P3-WN-AC06 の (2) で別の報に支えられたもの）への intentUpdate（started・結果）と復元の started は、印を作らず変えない（U-L の raiseNotices が記録の無い subject を飛ばすのと同じ、landslide-unit.ts:435）",
         "evidenceRefs": [
           "reconstruction/src/units/notice-mark.ts",
           "reconstruction/src/domains/weather-current/weather-current.ts",
@@ -655,7 +655,7 @@
       },
       {
         "id": "P3-WN-AC07",
-        "requirement": "保存の版（P3-WN-D-SCHEMA=A）。(1) schemaVersion を p2-weather-current-unit-v8 にする（weather-current-unit.ts:42、p2-weather-current-unit.types.ts の 3 か所、owner-runtime.ts:80 の初期 state）。保存の欄は v7 に notices を足したもの (2) v7 の保存は invalid として読まず、新築の保存は初期化する（discardable の一覧に足さない、P3-MIG-AC01・AC02） (3) codec の encode・decode は pending の上限（128 件・131,072 byte）と印を確かめ、intent()（weather-current-unit.ts:190〜:201）で payload を項目ごとに確かめる: domain は weather、level は info・warning・critical・cancel、title・body は空でない文字列、reportDateTime・recovered は notice-mark.ts の recoveredPayload で対（契約適合 r0 の P2-7）、targets は transition が cancelled でない intent だけが持ち、各項目を確かめて組み立てる（府県は 2 桁の数字、層は 0〜4、区域の Code は数字、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上） (4) 新しい形の保存→復元の試験を残す（印・started の pending の復元を含む、P3-NL-AC15 の (4)） (5) 起草で確かめた: codec の系列の確かめ（orphanMarks、weather-current-unit.ts:233〜:237）は unconfirmed だけを見て、intents の側には系列の確かめが無い（intent()〔:190〜:201〕は source.subject と subject の一致だけ）。系列の無い引上げの pending は今の codec のまま encode・restore できる。notices の確かめ（P3-WN-AC05 の (6)）を intents に広げない",
+        "requirement": "保存の版（P3-WN-D-SCHEMA=A）。(1) schemaVersion を p2-weather-current-unit-v8 にする〔今は v9、P4-WEATHER-HISTORY-001〕（weather-current-unit.ts:42、p2-weather-current-unit.types.ts の 3 か所、owner-runtime.ts:80 の初期 state）。保存の欄は v7 に notices を足したもの (2) v7 の保存は invalid として読まず、新築の保存は初期化する（discardable の一覧に足さない、P3-MIG-AC01・AC02） (3) codec の encode・decode は pending の上限（128 件・131,072 byte）と印を確かめ、intent()（weather-current-unit.ts:190〜:201）で payload を項目ごとに確かめる: domain は weather、level は info・warning・critical・cancel、title・body は空でない文字列、reportDateTime・recovered は notice-mark.ts の recoveredPayload で対（契約適合 r0 の P2-7）、targets は transition が cancelled でない intent だけが持ち、各項目を確かめて組み立てる（府県は 2 桁の数字、層は 0〜4、区域の Code は数字、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上） (4) 新しい形の保存→復元の試験を残す（印・started の pending の復元を含む、P3-NL-AC15 の (4)） (5) 起草で確かめた: codec の系列の確かめ（orphanMarks、weather-current-unit.ts:233〜:237）は unconfirmed だけを見て、intents の側には系列の確かめが無い（intent()〔:190〜:201〕は source.subject と subject の一致だけ）。系列の無い引上げの pending は今の codec のまま encode・restore できる。notices の確かめ（P3-WN-AC05 の (6)）を intents に広げない",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts",
           "reconstruction/src/runtime/owner-runtime.ts",
@@ -804,7 +804,7 @@
           "P3-WN-AC03",
           "P3-WN-AC04"
         ],
-        "behavior": "fukui_L5 → fukui_downgrade → InfoType を取消に書き換えた fukui_downgrade の取消で、取消の step の intent は level cancel の desktop＋sound の 2 件だけ（取消の前の版は L4 だけだが後の版が L5 なので取消の音あり、critical は作らない、title「[取消] 福井県大雨警報・注意報（11:40 発表）」）。大雨危険警報だけの版（fukui_downgrade）を通知した系列で fukui_L5 を経ずに fukui_downgrade の取消を受けると desktop だけ（取消の音なし）。L4・L5 の行を持たない系列（15_17_01_251222_VPWW55）の取消は、印の evidence が unattempted なら intent 0、possible にした後なら cancel を desktop だけで作る（P3-WN-D-CANCEL-HEARD=A）"
+        "behavior": "fukui_L5 → fukui_downgrade → InfoType を取消に書き換えた fukui_downgrade の取消で、府県の報の値は外れ、取消の step の intent は level cancel の desktop の 1 件だけ（読むのは直前の版の L4 だけ、title「[取消] 福井県大雨警報・注意報（11:40 発表）」）。大雨危険警報だけの版（fukui_downgrade）を通知した系列で fukui_L5 を経ずに fukui_downgrade の取消を受けると desktop だけ（取消の音なし）。L4・L5 の行を持たない系列（15_17_01_251222_VPWW55）の取消は、印の evidence が unattempted なら intent 0、possible にした後なら cancel を desktop だけで作る（P3-WN-D-CANCEL-HEARD=A）"
       },
       {
         "testId": "P3-WN-T05",
@@ -829,7 +829,7 @@
         "referenceIds": [
           "P3-WN-AC06"
         ],
-        "behavior": "器ちょうどの境界（P3-UWC-T08 の形）で、intents を 131,072 byte として数えた計量で normal の履歴の縮退が起き、L5 の報の採用の後の encode が器の内に収まる"
+        "behavior": "器ちょうどの境界で、intents を 131,072 byte として数えた計量で 訓練の府県の報の退去が起き、L5 の報の採用の後の encode が器の内に収まる"
       },
       {
         "testId": "P3-WN-T08",

@@ -44,7 +44,7 @@ function padded(timeseriesPad: number, weatherPad: number): Step {
   const subject: WeatherTimeseriesSubject = { ...wakkanai, strings };
   const source = wakkanai.source!;
   const weather: WeatherCurrentUnitState = { ...base.units["U-W"], unavailable: [{ subject: "normal/VPWW57/京都地方気象台",
-    operation: "normal", reason: "coverageIncomplete", lastKnown: null,
+    operation: "normal", reason: "historyUnavailable", lastKnown: null,
     source: { ...source, family: "VPWW57", subject: "normal/VPWW57/京都地方気象台", inputId: "y".repeat(weatherPad) },
     affectedScope: [JSON.stringify(["VPWW57", "partial", "京都地方気象台", "all", ""])] }] };
   const units = { ...base.units, "U-W": weather, "U-F": { ...base.units["U-F"], subjects: [subject] } };
@@ -87,7 +87,7 @@ describe("P2-A8-T07 contractBoundary (AC08/AC12)", () => {
       expect(result.snapshot.current.eew.delivery).toBe("full");
       // Summary rows keep training/test and the fault reasons of the full rows.
       expect(result.snapshot.current.weatherCurrent.items).toBe(result.state.domains.weatherCurrent.full.items);
-      expect(result.snapshot.current.weatherCurrent.items[0].unavailable).toEqual({ coverageIncomplete: 1 });
+      expect(result.snapshot.current.weatherCurrent.items[0].unavailable).toEqual({ historyUnavailable: 1 });
       expect(result.snapshot.current.weatherCurrent.items.map((item) => item.operation)).toEqual(["normal", "training", "test"]);
     }
   });

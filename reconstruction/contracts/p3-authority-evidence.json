@@ -1,13 +1,13 @@
 {
   "meta": {
     "draftedFromOid": "e4e8e3ab8b58b7cbf8fe7c653767d6633cb51fe2",
-    "sha256": "08d691f003af8add71af25b6fe97558c7fbe291fe4f0b1d85ed6115764a48e9d",
+    "sha256": "5c18323de853c26a19bcd7190041736f8a4e29ac592231a654490844a55d3e3d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-AUTH-D-EVIDENCE",
-        "A": "U-Nは受理に必要な最小の版・取消の証拠（情報subjectごとのReportDateTime・InfoType・Serial）を保存する。U-Vは警報の記録にfamilyごとの取消のidentity（landEventId・marineEventId）を版（source・marineSource）と組で持つ。U-Wは疑義の上限（suspectedSource）を同じtarget・scopeで単調に保ち、上限以上の版の受理かcoverageConfirmedだけで解除する。表示本文全体の永続化は要件にしない（H30 で情報系列を全文で保存する形に替えた、P3-UNIT-N-SERIES-001）。証拠には件数と期限を持たせ、全EventIDを無期限に蓄積しない。失効後の保証はP3-LIFE-D-HORIZON=Aに従う。移行はA1: 旧保存も読むが、旧保存に無いU-Nの取消・版の証拠と、上書き済みかもしれないU-Vのfamilyごとのidentityは復元できず、既知の証拠だけを移す。存在しないidentityを火山名などから推測しない。",
+        "A": "U-Nは受理に必要な最小の版・取消の証拠（情報subjectごとのReportDateTime・InfoType・Serial）を保存する。U-Vは警報の記録にfamilyごとの取消のidentity（landEventId・marineEventId）を版（source・marineSource）と組で持つ。U-Wは疑義の上限（suspectedSource）を同じtarget・scopeで単調に保ち、上限以上の版の受理だけで解除する。表示本文全体の永続化は要件にしない（H30 で情報系列を全文で保存する形に替えた、P3-UNIT-N-SERIES-001）。証拠には件数と期限を持たせ、全EventIDを無期限に蓄積しない。失効後の保証はP3-LIFE-D-HORIZON=Aに従う。移行はA1: 旧保存も読むが、旧保存に無いU-Nの取消・版の証拠と、上書き済みかもしれないU-Vのfamilyごとのidentityは復元できず、既知の証拠だけを移す。存在しないidentityを火山名などから推測しない。",
         "B": "U-Nの復元後は取消先着の保証を弱め、古報を新規に受理しうることを仕様にする（U-VのidentityとU-Wの単調性は別に直す）。",
         "recommended": "A",
         "provisional": "A",
@@ -240,7 +240,7 @@
     "outOfScope": [
       "U-Nの情報の本文・見出しの保存と、復元の後の情報のview（作者裁定で要件にしない）",
       "U-Vの降灰（VFVO54・VFVO55は1つの版の系列）・定時の降灰の火山コードの無い取消のidentity（1記録1 identityのまま）（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）",
-      "U-Wのunavailableの解除の規則、coverageConfirmedによる疑義の解除（既存の包含coverageの規則のまま）、U-Wのcodec・予算（形を変えないので変更なし）",
+      "U-Wのunavailableの解除の規則、U-Wのcodec・予算（形を変えないので変更なし）",
       "checkpoint.ts・owner-runtime.ts・p2-shared-runtime.types.tsの変更（P3-AUTH-D-SCHEMA=Aにより不要）",
       "K3〜K6（最終採用・退去の適格性・寿命）、Vの陸の取消の効き方の変更（P3-AUTH-D-LAND-CANCEL=Aにより変えない。P3-UNIT-V-002 で変えた）",
       "C12（U-B）のC4/2MiBの閉包の確認（C12の再開条件で扱う。K2/K5の方式を使う）",
@@ -284,7 +284,7 @@
       },
       {
         "id": "P3-AUTH-AC05",
-        "requirement": "U-Wの疑義の上限の単調性（D-EVIDENCE=A）とF09の閉鎖: (1) monitorはrevisionOrderがnewerのとき、同じtarget（operation・family・subject・affectedScope）の既存のsuspectedSourceより新しい（ReportDateTimeが大きい）候補だけでsuspectedSourceを置き換え、同じか古ければ既存を保つ。freshnessSuspectは今どおり立てたまま。candidateSource・decision・reason・revisionOrderは今どおり候補の値。(2) clearMonitoring（通常の採用とVPNO50の終了の両方が通る）は、同じ対象・包含scopeの記録のうち、suspectedSourceがnullか、ReportDateTimeが採用した報のReportDateTime以下のものだけを消す。上限より古い採用では疑義を残す。coverageConfirmedによる解除とunavailableの解除は変えない。(3) F09の入力（audit-verify/core.cjsのF09: 15_16_02_251222_VPWW57をT0＝2026-01-01T10:00:00+09:00で採用、T2＝10:02のBodyのStatusを「未知」にした報をrejected、T1＝10:01の同じく不正な報、またはT1の正常な報）で、T1の不正の後もsuspectedSourceはT2、T1の正常報はchangedで採用されるがT2の疑義のfreshnessが1件残り、T2以上（10:02以上）の正常報の採用で初めて消える。疑義の後にencode→decodeで復元を挟んでもT2が残る。修正前の観測（afterBad 10:01、afterGood 0件）の反転を正式試験で示す。(4) FreshnessRecordの形・decodeは変えない（旧保存はそのまま読める。すでに後退した保存物は直せない、A1）。〔K7 P3-VERSION-MATERIAL-001の発注2bで、(1)の「新しい（ReportDateTimeが大きい）」と(2)の「ReportDateTimeが採用した報のReportDateTime以下」をcompareVersion（P3-VM-AC02・AC03。VPWW57はHead/ReportDateTimeを先に比べ、同じならControl/DateTime）で読み替えた: (1)は候補がsuspectedSourceに対してnewer、(2)は採用した報がsuspectedSourceに対してnewerかsameのときに消す（順の決まらない報の採用では残す）。P3-VM-AC09(14)により統合担当が改訂〕",
+        "requirement": "U-Wの疑義の上限の単調性（D-EVIDENCE=A）とF09の閉鎖: (1) monitorはrevisionOrderがnewerのとき、同じtarget（operation・family・subject・affectedScope）の既存のsuspectedSourceより新しい（ReportDateTimeが大きい）候補だけでsuspectedSourceを置き換え、同じか古ければ既存を保つ。freshnessSuspectは今どおり立てたまま。candidateSource・decision・reason・revisionOrderは今どおり候補の値。(2) clearMonitoring（通常の採用とVPNO50の終了の両方が通る）は、同じ対象・包含scopeの記録のうち、suspectedSourceがnullか、ReportDateTimeが採用した報のReportDateTime以下のものだけを消す。上限より古い採用では疑義を残す。unavailableの解除は変えない。(3) F09の入力（audit-verify/core.cjsのF09: 15_16_02_251222_VPWW57をT0＝2026-01-01T10:00:00+09:00で採用、T2＝10:02のBodyのStatusを「未知」にした報をrejected、T1＝10:01の同じく不正な報、またはT1の正常な報）で、T1の不正の後もsuspectedSourceはT2、T1の正常報はchangedで採用されるがT2の疑義のfreshnessが1件残り、T2以上（10:02以上）の正常報の採用で初めて消える。疑義の後にencode→decodeで復元を挟んでもT2が残る。修正前の観測（afterBad 10:01、afterGood 0件）の反転を正式試験で示す。(4) FreshnessRecordの形・decodeは変えない（旧保存はそのまま読める。すでに後退した保存物は直せない、A1）。〔K7 P3-VERSION-MATERIAL-001の発注2bで、(1)の「新しい（ReportDateTimeが大きい）」と(2)の「ReportDateTimeが採用した報のReportDateTime以下」をcompareVersion（P3-VM-AC02・AC03。VPWW57はHead/ReportDateTimeを先に比べ、同じならControl/DateTime）で読み替えた: (1)は候補がsuspectedSourceに対してnewer、(2)は採用した報がsuspectedSourceに対してnewerかsameのときに消す（順の決まらない報の採用では残す）。P3-VM-AC09(14)により統合担当が改訂〕",
         "evidenceRefs": [
           "reconstruction/src/domains/weather-current/weather-current.ts",
           "reconstruction/contracts/p2-weather-current-unit.json",
@@ -337,7 +337,7 @@
       },
       {
         "id": "P3-AUTH-AC09",
-        "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C1（取消・版の証拠とfamilyごとのidentityを表示から分け、未解決の新報の証拠（疑義の上限）を後退させない）、P3-X-C3のうち証拠の射影が変われば保存対象・同じなら不要なdirtyを作らないこと、P3-X-C4（形・上界・復元試験。移行A1は版の初期化に置き換えた、P3-VM-AC09(6)）。P3-X-C2は証拠の件数・期限をP3-C8の情報系列のものに揃え、失効・退去の後はP3-LIFE-D-HORIZON=Aに従う（新しい寿命を作らない）。C5・C6は扱わない（K4・K3）。パラメータ表: Identity / Revision — U-Nの情報subjectは(operation, family, EventID)、比較tupleはP3-ORDER-AC08のまま（証拠でも同じ）。U-Vの警報はland＝(landEventId, source)・marine＝(marineEventId, marineSource)の2組。U-Wの疑義はtarget（operation, family, subject, affectedScope）ごとの上限ReportDateTime。Lifetime — RET-01・RET-02、U-Wの疑義は上限以上の採用かcoverageConfirmedまで。Persistence — persistedFields・AC06（移行A1はP3-VERSION-MATERIAL-001で版の初期化に置き換えた）、U-Nの情報の変化はdirty。Acceptance — T01〜T06。",
+        "requirement": "横断不変条件とパラメータ表: この契約が満たすのはP3-X-C1（取消・版の証拠とfamilyごとのidentityを表示から分け、未解決の新報の証拠（疑義の上限）を後退させない）、P3-X-C3のうち証拠の射影が変われば保存対象・同じなら不要なdirtyを作らないこと、P3-X-C4（形・上界・復元試験。移行A1は版の初期化に置き換えた、P3-VM-AC09(6)）。P3-X-C2は証拠の件数・期限をP3-C8の情報系列のものに揃え、失効・退去の後はP3-LIFE-D-HORIZON=Aに従う（新しい寿命を作らない）。C5・C6は扱わない（K4・K3）。パラメータ表: Identity / Revision — U-Nの情報subjectは(operation, family, EventID)、比較tupleはP3-ORDER-AC08のまま（証拠でも同じ）。U-Vの警報はland＝(landEventId, source)・marine＝(marineEventId, marineSource)の2組。U-Wの疑義はtarget（operation, family, subject, affectedScope）ごとの上限ReportDateTime。Lifetime — RET-01・RET-02、U-Wの疑義は上限以上の採用まで。Persistence — persistedFields・AC06（移行A1はP3-VERSION-MATERIAL-001で版の初期化に置き換えた）、U-Nの情報の変化はdirty。Acceptance — T01〜T06。",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-lifetime-and-eew-gate.json"
@@ -467,7 +467,7 @@
       "規模の見積もり（起草時の試作から）: 製品のTSは5 file・約120〜160行（N約90〜110、V約30、W約6、型約15）、試験は4 file・約150〜220行（T01〜T05、既存試験の書き換えAC08の6群、型の絞り込み3箇所）。計画の見積もり180〜360行・2〜3人日に対し、合計270〜380行・1.5〜2.5人日。実績と差があれば理由を書く。",
       "本契約ファイルの実装時の編集権はevidenceRefのanchorと自己digestの同期だけに限り、受入条件・裁定値を実装後に変えない。",
       "spec §4.2のU-Nの行（spec:477）の予算は、統合担当が起草のcommitで「288 KiB（2026-10-10 作者裁定 P3-AUTH-D-N-BUDGET=A、K2。当初 256 KiB）」へ改訂した（K5のspec:484、C11のspec:485と同じ形）。同じcommitで、spec:477を引くp3-nankai-unit.jsonの3参照・sequences.jsonの4参照・本契約の参照を新anchorへ、sequences.jsonの自己digestとそれを引く全契約のsequencesSha256・自己digestを機械同期した（期待値・旧契約の本文は変えていない）。実装担当はspecを変えず、定数（GENERATION_LIMIT）とdecodeの世代検査を294,912に揃える。",
-      "残存リスク（作者承認済み（2026-10-10））: (1) A1の移行: K2より前の保存物ではU-Nの証拠が0件で、旧保存からの最初の復元ではF03が閉じない（新しい報で証拠ができるまで）。U-Vの両側のある警報はfamilyごとのidentityが分からず、そのfamilyの新しい報が来るまで火山コードの無い取消がidentityMissingのまま。U-Wのすでに後退した疑義は直らない。(2) 証拠は64件・7日（情報系列と同じ）で、退去・期限の後の古報はP3-LIFE-D-HORIZON=Aの保証外で新規に受理しうる。(3) 復元した証拠は事実を持たないので、復元の後の同じ版の再送は事実を比べずduplicate（食い違いのWARNが出ない、expiredと同じ）。復元の後の情報のviewは空のまま（本文を保存しない裁定）。(4) U-Nの保存の回数が増える（情報だけの報・情報の期限の回収で保存世代が進む）。(5) D-LAND-CANCEL=Aでは、VFVO50の取消で警報全体がcancelledになり、海上の警報がまだ有効でも新しいVFSVが来るまで表示から消える（P3-C9-MARINE=Aの既存の挙動。P3-UNIT-V-002 で解消）。(6) U-Wの疑義は上限以上の正常報の採用かcoverageConfirmedまで残るので、不正報の後に配信元が上限以上の正常報を出さないと疑義の表示が続く（単調にした代償）。clearMonitoringはVPNO50の終了でも通る（weather-current.ts:580）ので、上限より古い終了でも疑義の表示が残る。(7) 取消先着・land/marineの混在・不正報の後の古い正常報の実配信の頻度は未集計。(8) D-SCHEMA=Aでは、schemaVersionの文字列が保存の形を区別せず、新しい鍵の有無が旧保存の印になる（U-Nはevidenceの鍵、U-Vはpayloadの警報の全部が鍵を持つか全部持たないかで見分け、混在は拒否する）。"
+      "残存リスク（作者承認済み（2026-10-10））: (1) A1の移行: K2より前の保存物ではU-Nの証拠が0件で、旧保存からの最初の復元ではF03が閉じない（新しい報で証拠ができるまで）。U-Vの両側のある警報はfamilyごとのidentityが分からず、そのfamilyの新しい報が来るまで火山コードの無い取消がidentityMissingのまま。U-Wのすでに後退した疑義は直らない。(2) 証拠は64件・7日（情報系列と同じ）で、退去・期限の後の古報はP3-LIFE-D-HORIZON=Aの保証外で新規に受理しうる。(3) 復元した証拠は事実を持たないので、復元の後の同じ版の再送は事実を比べずduplicate（食い違いのWARNが出ない、expiredと同じ）。復元の後の情報のviewは空のまま（本文を保存しない裁定）。(4) U-Nの保存の回数が増える（情報だけの報・情報の期限の回収で保存世代が進む）。(5) D-LAND-CANCEL=Aでは、VFVO50の取消で警報全体がcancelledになり、海上の警報がまだ有効でも新しいVFSVが来るまで表示から消える（P3-C9-MARINE=Aの既存の挙動。P3-UNIT-V-002 で解消）。(6) U-Wの疑義は上限以上の正常報の採用まで残るので、不正報の後に配信元が上限以上の正常報を出さないと疑義の表示が続く（単調にした代償）。clearMonitoringはVPNO50の終了でも通る（weather-current.ts:580）ので、上限より古い終了でも疑義の表示が残る。(7) 取消先着・land/marineの混在・不正報の後の古い正常報の実配信の頻度は未集計。(8) D-SCHEMA=Aでは、schemaVersionの文字列が保存の形を区別せず、新しい鍵の有無が旧保存の印になる（U-Nはevidenceの鍵、U-Vはpayloadの警報の全部が鍵を持つか全部持たないかで見分け、混在は拒否する）。"
     ],
     "unresolvedQuestions": [
       {

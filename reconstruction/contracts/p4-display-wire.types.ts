@@ -250,11 +250,11 @@ export type DisplayVocabDomain<Unit extends VocabUnit> = Readonly<{ unit: Unit; 
   | Readonly<{ delivery: "summary"; reason: "snapshotBudget"; originalBytes: number; budgetBytes: number }>);
 
 // ---- 消えた理由の一覧と H39 の欄（P4-REMOVAL-LOSS-001、表 §3） ----
-// 一覧の 1 件（P4-RL-AC08 (2)）。id は B0 の ref と同じ sha256([unit, operation, subject])、at は射影した時の publisher の wall。markCleared と
+// 一覧の 1 件（P4-RL-AC08 (2)）。id は B0 の ref と同じ sha256([unit, operation, subject])、at は射影した時の publisher の wall。
 // expiredWhileStopped は一覧に載らない。期限切れだけが消える前の記録の最終更新（報時刻、無ければ null）を運ぶ（C2 が H23 を出す）。
 export type DisplayRemovalItem = Readonly<{ unit: UnitId; operation: Operation; at: number; ref: Readonly<{ id: string }> }> & (
   | Readonly<{ reason: "expired"; updatedAt: number | null }>
-  | Readonly<{ reason: Exclude<DisplayRemoval, "expired" | "markCleared" | "expiredWhileStopped"> }>);
+  | Readonly<{ reason: Exclude<DisplayRemoval, "expired" | "expiredWhileStopped"> }>);
 // 分野ごとに新しい順の 4 件と、落とした件数（P4-RL-D-WIRE-CAP=B、RL-RET-01）。消えたことの無い分野は欄を持たない。stream ごとに空から始まる。
 export type DisplayRemovalWire = Readonly<Partial<Record<UnitId, Readonly<{ items: readonly DisplayRemovalItem[]; omitted: number }>>>>;
 // H28 の 10 分で外した EEW の未確認の区間（publisher の手元、P4-RL-AC07）。区間が無ければ count 0 と null。

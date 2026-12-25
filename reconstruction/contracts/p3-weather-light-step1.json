@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e02a413fc240931f1830e966ac94dde1e27aa5f5",
-    "sha256": "c4c521e16e446906ce1edf76ec7974c61a7df43bb41e854401b7a28a7365358c",
+    "sha256": "7153c502a0424c5c070d408efaad6b18b576c448b889a78991287da38c312a1c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -16,7 +16,7 @@
       },
       {
         "id": "D-WL1-ENCODE-BOUND",
-        "A": "encodeのbyteの守りは、payloadのJSONのUTF-8 byteを受理時と同じ要素ごとのcache（recordByteCache・mapByteCache・ownershipの差分）から正確に足し、16MiB以下でなければ今と同じ文言で投げる。受理する集合は今と同じ",
+        "A": "encodeのbyteの守りは、payloadのJSONのUTF-8 byteを受理時と同じ要素ごとのcache（recordByteCache・mapByteCache）から正確に足し、16MiB以下でなければ今と同じ文言で投げる。受理する集合は今と同じ",
         "B": "encodeの守りを予約込みの計量B（envelopeと数値の予約を含む）≤16MiBにする",
         "C": "encodeのbyteの守りを外し、受理時のadmissionだけに頼る",
         "recommended": "A",
@@ -216,7 +216,7 @@
       "なし（PersistedWeatherCurrentUnit・schemaVersion p2-weather-current-unit-v4（P3-VERSION-MATERIAL-001で上げた版、P3-VM-AC09(17)）・CheckpointEnvelope・slotの形式とbyteは変えない）"
     ],
     "nonPersistedFields": [
-      "U-Wのbyteの計量cache（既存のrecordByteCache・mapByteCacheとownershipの差分。新しいcacheの種類は足さない）"
+      "U-Wのbyteの計量cache（既存のrecordByteCache・mapByteCache。新しいcacheの種類は足さない）"
     ],
     "outOfScope": [
       "段2（後続の契約。台帳66の木2本の除去、E05-Pの再検収を引き受ける見込み、D-WL1-E05P）: 木を作らないparse。A3（イベントparserからXmlNodeを1本だけ作る）とA4（全体を検証し必要な気象値へ直接組み立てる）を、整形式の検査・上限・Node 22とPi・保守状況を満たすparserの候補で、同じ合法最大の入力で比べる。P1のDecodedMaterial.xml・XML境界・拒否の優先順位・freshnessの監視の対象・計測marks（fullXmlParseMsの位置）を変えるので、契約を先に固定する。withinXmlLimitsとxmlNodeでxmlValueを2回かける重複、xmlNodeのObject.entries・flatMapもここで扱う",
@@ -257,7 +257,7 @@
       },
       {
         "id": "P3-WL1-AC04",
-        "requirement": "S1（受理時の容量の見積り）: historyのbyteは、外側 {...history, reports: []} のJSONのUTF-8 byteと、reportsの各snapshotのrecordBytes（既存のrecordByteCache）と区切りの和で数える。予約込みの計量Bの値は、全ての状態で旧のJSON.stringify(history)による値と同じ（P2-A5-AC13の実byte≤B・差は数値の予約の未使用分だけ、を保つ）。受理1回で、前の状態のhistoryにあったsnapshotをJSON.stringifyしない（P3-WL1-RES-01）。無いと: 最大VPWS50の受理ごとに、前の報告2本を含むhistory（JSONで約1.33MB）を文字列にし直す（Macで約5.4ms、Piでその数倍）。AC13の「変更した不変recordだけ再計量」とも食い違ったまま",
+        "requirement": "〔historyの計量は P4-WEATHER-HISTORY-001 で廃止〕S1（受理時の容量の見積り）: historyのbyteは、外側 {...history, reports: []} のJSONのUTF-8 byteと、reportsの各snapshotのrecordBytes（既存のrecordByteCache）と区切りの和で数える。予約込みの計量Bの値は、全ての状態で旧のJSON.stringify(history)による値と同じ（P2-A5-AC13の実byte≤B・差は数値の予約の未使用分だけ、を保つ）。受理1回で、前の状態のhistoryにあったsnapshotをJSON.stringifyしない（P3-WL1-RES-01）。無いと: 最大VPWS50の受理ごとに、前の報告2本を含むhistory（JSONで約1.33MB）を文字列にし直す（Macで約5.4ms、Piでその数倍）。AC13の「変更した不変recordだけ再計量」とも食い違ったまま",
         "evidenceRefs": [
           "reconstruction/contracts/p2-weather-current-unit.json",
           "AGENTS.md"
@@ -265,7 +265,7 @@
       },
       {
         "id": "P3-WL1-AC05",
-        "requirement": "S1（encode）: weatherCurrentUnitCodec.encodeから、payload全体のJSON.stringifyによるbyteの計量だけを除く（D-WL1-ENCODE-CHECKS=A、D-WL1-ENCODE-BOUND=A）。persistedValue（decodeと共用）は変えず、encode用の関数を別に置く。その関数は、persistedValueと同じ確かめを同じ順で残す: (1) 項目ごとの型の判定（既存のsnapshot・history・tombstone・freshness・unavailable・intent・nationalのkeyとoperationの一致。判定の関数は写さずに呼ぶ） (2) scopeの正規化（tombstone・freshness・unavailableのaffectedScopeとconfirmedScope）。出るpayloadのJSONは旧と同じにし、既に正規形のrecordは作り直さない（cacheのkeyを保つ） (3) P2-A5-AC04の件数・一意性の上限と、P2-A7-AC04のpending 128件・131072 byte (4) payloadのJSONのUTF-8 byteが16MiB以下であること。値は受理時と同じ要素ごとのcacheの和で正確に求め、旧のencoder.encode(JSON.stringify(result)).byteLengthと全ての状態で一致させる。(1)〜(4)のどれかに反すれば今と同じ文言（U-W checkpoint exceeds or violates its persisted boundary）で投げ、投げる条件の集合は旧と同じ（AC06(3)で比べる）。無いと: 保存のたびに（P3-UNIT-WRITE-RIGHT-001の後は受理のたびに）、payload全体（最大VPWS50を3回受けた状態で約3MB、16MiB付近で約16MB）をJSON化してUTF-8にする仕事が、sealEnvelopeの直列化とは別にもう1回走る（Macでencode 1回の約7割、Q-WL1-ENCODE-COST）（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "requirement": "S1（encode）: weatherCurrentUnitCodec.encodeから、payload全体のJSON.stringifyによるbyteの計量だけを除く（D-WL1-ENCODE-CHECKS=A、D-WL1-ENCODE-BOUND=A）。persistedValue（decodeと共用）は変えず、encode用の関数を別に置く。その関数は、persistedValueと同じ確かめを同じ順で残す: (1) 項目ごとの型の判定（既存のsnapshot・tombstone・freshness・unavailable・intent・nationalのkeyとoperationの一致。判定の関数は写さずに呼ぶ） (2) scopeの正規化（tombstone・freshness・unavailableのaffectedScope。confirmedScopeはP4-WEATHER-HISTORY-001で外した）。出るpayloadのJSONは旧と同じにし、既に正規形のrecordは作り直さない（cacheのkeyを保つ） (3) P2-A5-AC04の件数・一意性の上限と、P2-A7-AC04のpending 128件・131072 byte (4) payloadのJSONのUTF-8 byteが16MiB以下であること。値は受理時と同じ要素ごとのcacheの和で正確に求め、旧のencoder.encode(JSON.stringify(result)).byteLengthと全ての状態で一致させる。(1)〜(4)のどれかに反すれば今と同じ文言（U-W checkpoint exceeds or violates its persisted boundary）で投げ、投げる条件の集合は旧と同じ（AC06(3)で比べる）。無いと: 保存のたびに（P3-UNIT-WRITE-RIGHT-001の後は受理のたびに）、payload全体（最大VPWS50を3回受けた状態で約3MB、16MiB付近で約16MB）をJSON化してUTF-8にする仕事が、sealEnvelopeの直列化とは別にもう1回走る（Macでencode 1回の約7割、Q-WL1-ENCODE-COST）（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-weather-current-unit.json"
@@ -319,7 +319,7 @@
         "referenceIds": [
           "P3-WL1-AC04"
         ],
-        "behavior": "全国のVPWS50（synthetic-vpws50-change-density-afterを既存のP2-A5-AC09の回帰試験と同じく書き換え、時刻だけ新しくした続報）を3回受理してhistoryが全国の深さ2に達した状態から、もう1回受理するとき、JSON.stringifyの呼出しの引数に、reportsを持つobject（history）が無く、かつ前の状態のhistoryのreportsにあったsnapshotを参照で含む引数が無い（既存のP2-A5-T11のstringifyのspyと同じ形）。この試験はbaseOidでは赤になる（artifactで示す）"
+        "behavior": "〔P4-WEATHER-HISTORY-001 で廃止〕全国のVPWS50（synthetic-vpws50-change-density-afterを既存のP2-A5-AC09の回帰試験と同じく書き換え、時刻だけ新しくした続報）を3回受理してhistoryが全国の深さ2に達した状態から、もう1回受理するとき、JSON.stringifyの呼出しの引数に、reportsを持つobject（history）が無く、かつ前の状態のhistoryのreportsにあったsnapshotを参照で含む引数が無い（既存のP2-A5-T11のstringifyのspyと同じ形）。この試験はbaseOidでは赤になる（artifactで示す）"
       },
       {
         "testId": "P3-WL1-T05",
@@ -327,7 +327,7 @@
         "referenceIds": [
           "P3-WL1-AC04"
         ],
-        "behavior": "既存のP2-A5-T11（AC13）の境界を、historyを含む状態で確かめる: 全国のnormalのcurrentを持つ状態に最大VPWS50を受理させてhistoryが1件できるとき、partialのpadding（escape文字を含む）で実checkpoint byte＋数値の予約の未使用分を16MiBちょうどにすると受理され、+1では採用されない（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
+        "behavior": "〔P4-WEATHER-HISTORY-001 で廃止〕既存のP2-A5-T11（AC13）の境界を、historyを含む状態で確かめる: 全国のnormalのcurrentを持つ状態に最大VPWS50を受理させてhistoryが1件できるとき、partialのpadding（escape文字を含む）で実checkpoint byte＋数値の予約の未使用分を16MiBちょうどにすると受理され、+1では採用されない（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
       },
       {
         "testId": "P3-WL1-T06",
@@ -343,7 +343,7 @@
         "referenceIds": [
           "P3-WL1-AC05"
         ],
-        "behavior": "全国のVPWS50（T04と同じ入力）を2回受理してhistoryを持つ状態でencodeを呼ぶと、JSON.stringifyの呼出しの引数に、形で判定して \"national\" in value のobject（payload）と、reportsを持つobject（history）が無く、受理で測ったsnapshotを参照で含む引数も無い（受理で測ったrecordはcacheから足す）。出力はdecodeでrestoredになる。この試験はbaseOidでは赤になる（artifactで示す）"
+        "behavior": "全国のVPWS50（synthetic-vpws50-change-density-afterの、時刻だけ新しくした続報）を2回受理した状態でencodeを呼ぶと、JSON.stringifyの呼出しの引数に、形で判定して \"national\" in value のobject（payload）が無く、受理で測ったsnapshotを参照で含む引数も無い（受理で測ったrecordはcacheから足す）。出力はdecodeでrestoredになる。この試験はbaseOidでは赤になる（artifactで示す）"
       },
       {
         "testId": "P3-WL1-T08",

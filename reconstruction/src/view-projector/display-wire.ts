@@ -355,7 +355,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     const [operation] = key.split("/");
     if (closedBy != null && (state.events.get(key)?.size ?? 0) !== 0)
       removals.push({ operation: operation as Operation, subject: closedBy, reason: "ended", updatedAt: null });
-    else if (touch.lost != null && touch.lost.removal !== "markCleared" && touch.lost.removal !== "expiredWhileStopped")
+    else if (touch.lost != null && touch.lost.removal !== "expiredWhileStopped")
       removals.push({ operation: operation as Operation, subject: touch.lost.subject, reason: touch.lost.removal,
         updatedAt: touch.lost.removal === "expired" && touch.lost.before != null ? updatedAtOf(touch.lost.before) : null });
   });
@@ -1138,7 +1138,7 @@ function updatedAtOf(before: RuntimeDisplaySubject): number | null {
   return latest;
 }
 // 一覧は mergedByUnit の後の差分から作る（同じ公開で消えて戻った subject は載らない、P4-RL-AC01 (3)）。載せるのは before.current のある消失だけで、
-// markCleared と expiredWhileStopped と restored の返信の差分は載せない（AC04 (2)(4)）。分野ごとに新しい 4 件を残し、落とした数を数える（1 件 O(1)）。
+// expiredWhileStopped と restored の返信の差分は載せない（AC04 (2)(4)）。分野ごとに新しい 4 件を残し、落とした数を数える（1 件 O(1)）。
 function projectRemovals(previous: DisplayRemovalWire, byUnit: ReadonlyMap<RuntimeUnitId, readonly RuntimeDisplayChange[]>, source: RemovalLossSource,
   eew: readonly EewRemoval[]): DisplayRemovalWire {
   if (source.restored) return previous;
@@ -1153,7 +1153,7 @@ function projectRemovals(previous: DisplayRemovalWire, byUnit: ReadonlyMap<Runti
     add("U-E", item.reason === "expired" ? { ...base, reason: "expired", updatedAt: item.updatedAt } : { ...base, reason: item.reason });
   }
   for (const [unit, changes] of byUnit) for (const change of changes) {
-    if (unit === "U-E" || change.after != null || change.before?.current == null || change.removal === "markCleared" || change.removal === "expiredWhileStopped") continue;
+    if (unit === "U-E" || change.after != null || change.before?.current == null || change.removal === "expiredWhileStopped") continue;
     const base = { unit, operation: change.operation, at: source.at, ref: { id: sha256([unit, change.operation, change.subject]) } };
     add(unit, change.removal === "expired" ? { ...base, reason: "expired", updatedAt: updatedAtOf(change.before) } : { ...base, reason: change.removal });
   }

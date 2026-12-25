@@ -101,19 +101,19 @@ describe("P2-A8-T01 contractBoundary (AC01/AC02/AC10/AC11)", () => {
       expect(item.confirmation.state).toBe("unconfirmed");
   });
 
-  it("P2-A8-T01: active, all three unavailable reasons, unknown Code, freshness and unconfirmed coexist in one row", async () => {
+  it("P2-A8-T01: active, both unavailable reasons, unknown Code, freshness and unconfirmed coexist in one row", async () => {
     const real = await adopt([["15_16_02_251222_VPWW57", "VPWW57"], ["81_03_01_260605_VPWP50_unknown_code", "VPWP50"],
       ["81_09_01_260605_VPWP50", "VPWP50"], ["81_09_01_260605_VPWP50", "VPWP50", training]]);
     const kyoto = real.units["U-W"].partials[0];
     const token = (office: string) => JSON.stringify(["VPWW57", "partial", office, "all", ""]);
     const weather: WeatherCurrentUnitState = { ...real.units["U-W"],
-      unavailable: (["capacityExceeded", "historyUnavailable", "coverageIncomplete"] as const).map((reason, index) => ({
-        subject: `normal/VPWW57/官署${index}`, operation: "normal" as const, reason, source: null, lastKnown: null,
+      unavailable: (["capacityExceeded", "historyUnavailable"] as const).map((reason, index) => ({
+        subject: `normal/VPWW57/官署${index}`, operation: "normal" as const, reason, source: { ...kyoto.source, subject: `normal/VPWW57/官署${index}` }, lastKnown: null,
         affectedScope: [token(`官署${index}`)] })),
       freshness: [{ target: { operation: "normal", family: "VPWW57", subject: kyoto.subject, affectedScope: [token(kyoto.office)] },
-        candidateSource: { ...kyoto.source, inputId: "late" }, currentSource: kyoto.source, currentSemanticRevision: null,
+        candidateSource: { ...kyoto.source, inputId: "late" }, currentSource: kyoto.source,
         decision: "unchanged", reason: "stale", revisionOrder: "newer", freshnessSuspect: true,
-        suspectedSource: { ...kyoto.source, inputId: "late" }, confirmedScope: [],
+        suspectedSource: { ...kyoto.source, inputId: "late" },
         clearCondition: "sameTargetScopeAcceptedOrCoverageConfirmed" }] };
     const wakkanai = real.units["U-F"].subjects[0];
     const timeseries: WeatherTimeseriesUnitState = { ...real.units["U-F"], subjects: [...real.units["U-F"].subjects,
@@ -127,7 +127,7 @@ describe("P2-A8-T01 contractBoundary (AC01/AC02/AC10/AC11)", () => {
     expectConsistent(result.state, result.snapshot, result.utf8Bytes);
     const weatherRow = result.snapshot.current.weatherCurrent.items[0];
     expect(weatherRow).toMatchObject({ activeCount: 1, highestSeverity: "danger",
-      unavailable: { capacityExceeded: 1, historyUnavailable: 1, coverageIncomplete: 1 },
+      unavailable: { capacityExceeded: 1, historyUnavailable: 1 },
       freshness: { stale: 1 }, unconfirmed: { startup: 1 } });
     // 公開形式は period を持たないので、出典 1 つの 600,000 文字の inputId で U-F を 1 MiB 超にする。U-F だけが要約になり、行は変わらない。
     const summary = result.snapshot.current.weatherTimeseries;

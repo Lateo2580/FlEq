@@ -6,7 +6,7 @@
 //     EEW・U-W の区間で自 unit の要素が上限超え／checkpoint 区間の外の自 unit の要素の配列で 2 件を超えるもの（集合の全量）／
 //     保持量 full と half で checkpoint 区間外の直列化の回数が保持 1 件あたり 0.5 回を超えて増える（compareRetention）
 //   未確認: U-F の区間で自 unit の要素が上限超え／要素数の分からない自 unit の要素の配列／checkpoint 区間の外の ambiguous の配列で
-//     2 件を超えるもの／指紋表の取りこぼしの疑い（U-W の履歴 entry が無いなど）
+//     2 件を超えるもの
 //   報告: checkpoint 区間の中の payload・要素（持ち越しの保存を含む）・envelope・配送 snapshot・その他（台帳 49 の例外を含む）
 // 指紋表は充填後に保存された各 unit の checkpoint と配送 snapshot の view から実行時に作る（固定の key 一覧を持たない）。
 import { readFileSync, readdirSync } from "node:fs";
@@ -35,8 +35,6 @@ const FAILING = ["runtimeState", "unitState", "unitCollection", "foreignElement"
 // 未確認に倒す形: 要素数の分からない自 unit の要素の配列と、checkpoint 区間の外の ambiguous の配列で 2 件を超えるもの・要素数の分からないもの
 // （unit を決められない集合の全量。intents の上限計量 eew-unit.ts:90 も同じ形になりうるので Fail にしない）。
 const UNSURE = ["ownElementLengthUnknown", "ambiguousCollection", "otherArrayLengthUnknown"];
-// 指紋表を作る時点で要素が 1 つも無いと、その形を分類できない payload の field。無いと、U-W の履歴 entry の直列化が「その他」に落ちる。
-const REQUIRED_ELEMENT_FIELDS = [["U-W", "histories"]];
 // 保持量の対照（compareRetention）で比べる、checkpoint 区間の外の入力 1 件あたりの回数。
 const RETENTION_MEASURES = ["outsideOtherPerInput", "outsidePrimitivePerInput", "outsideOwnElementPerInput", "outsideAmbiguousPerInput"];
 
@@ -102,11 +100,9 @@ export function fingerprintTable(envelopes, snapshots) {
     if (units.size === 1) elements[fp] = [...units][0];
     else ambiguous.push(fp);
   }
-  const emptyRequiredFields = REQUIRED_ELEMENT_FIELDS.filter(([unit, field]) => !fields.payload.some(([u, key, value]) => u === unit && key === field
-    && childFingerprints(value).length > 0)).map(([unit, field]) => `${unit}.${field}`);
   return { unitState, runtimeState: canon(RUNTIME_STATE_KEYS), unitCollection: canon(UNITS), payload,
     envelope: envelopes.length === 0 ? null : canon(Object.keys(envelopes[0])), snapshot: canon(Object.keys(list[0])),
-    viewUnits: [...viewUnits].sort(), elements, ambiguous, emptyRequiredFields };
+    viewUnits: [...viewUnits].sort(), elements, ambiguous };
 }
 
 // 生の指紋 → { category, unit, fp, array, length }。配列は probe が "[<要素数>]" ＋ 先頭要素の key で書く。要素数の無い "[" は
@@ -352,7 +348,6 @@ export function judgeAc15(probeRecords, intervals, table, { checkpointWindows: w
   }
   if (unconfirmed.some((u) => u.category === "ownElementExcess")) missing.push("ownElementExcess:U-F(evictionsUnobservable)");
   for (const category of UNSURE) if (unconfirmed.some((u) => u.category === category)) missing.push(category);
-  for (const field of table.emptyRequiredFields) missing.push(`fingerprintTableLacksElements:${field}`);
   const gaps = windows.filter((w) => w.kind === "gap").map((w) => w.toMs - w.fromMs);
   const status = violations.length > 0 ? "Fail" : missing.length > 0 ? "未確認" : "Pass";
   return { status, violations, unconfirmed, missing, scenarios, checkpointGapMaxMs: gaps.length === 0 ? null : Math.max(...gaps),

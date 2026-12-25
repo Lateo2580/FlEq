@@ -1,13 +1,13 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "b4a88259176901959afd576d0b2103b46badeb8eb780b43663dc572c451e049f",
+    "sha256": "9dddba174d026e4e184d3120a88b4d71458e585bb195f6ad0411789549c8301f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
       {
         "id": "P3-CC-D-CLEAR",
-        "A": "印（AC03。U-T の VTSE41 の記録と U-Q の event・長周期の記録に付ける unavailable）は、同じ subject（U-Q の event は印と同じ family）の報を採用し、その報の版が印の source の版以上のときだけ消える。版が印より古い報の採用では新しい記録へ印を引き継ぎ、引き継いだ記録が view に出ない（U-T の解除・取消、U-Q の取消記憶だけの記録）ときは印を外して unit/operation の未確認へ移す。unit/operation の未確認（AC02。確認状態の whole=capacityExceeded）は、unit を覆う回復の証拠（RuntimeInput.coverageVerified の unit scope）だけで消える。時間・再起動・heartbeat・接続の回復・別 subject の採用では、どちらも消さない。期限のある情報は既存の寿命で view から外れ（前回情報の側へ移り）、記録が回収されれば印も一緒に消える。U-W・U-F の既存の印の解除は今どおり（同じ scope の後続の正常採用か coverageConfirmed）",
+        "A": "印（AC03。U-T の VTSE41 の記録と U-Q の event・長周期の記録に付ける unavailable）は、同じ subject（U-Q の event は印と同じ family）の報を採用し、その報の版が印の source の版以上のときだけ消える。版が印より古い報の採用では新しい記録へ印を引き継ぎ、引き継いだ記録が view に出ない（U-T の解除・取消、U-Q の取消記憶だけの記録）ときは印を外して unit/operation の未確認へ移す。unit/operation の未確認（AC02。確認状態の whole=capacityExceeded）は、unit を覆う回復の証拠（RuntimeInput.coverageVerified の unit scope）だけで消える。時間・再起動・heartbeat・接続の回復・別 subject の採用では、どちらも消さない。期限のある情報は既存の寿命で view から外れ（前回情報の側へ移り）、記録が回収されれば印も一緒に消える。U-W・U-F の既存の印の解除は今どおり（同じ scope の後続の正常採用）",
         "B": "A に加え、unit/operation の未確認を、拒否した報が採用されていたら current が終わっていた時刻（U-E は報時刻＋600,000 ms など unit の寿命の式）を過ぎたら『前回の欠け』の表示へ移す。slot に時刻を 1 つ持ち、owner と publisher の期限に入れる",
         "recommended": "A",
         "provisional": "A",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "ba6d3973378bc1466763306085b853483d7a604050d830a9982a8dff3c099e7f",
+    "sha256": "a86fb4d15137627177e98624b6ad7411d6ad4dc3be9fbb74314ecda79378a24c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -352,7 +352,7 @@
       {
         "id": "P2-A8-RES-07",
         "target": "upstream legal state boundary used for capacity acceptance",
-        "limit": "U-E 512 (operation,subject) per family; U-W 1 national current per operation + 2 national history, 384 normal partial subjects + 64 training/test partial subjects (combined) + 2 history per office×family stream (P3-UW-CANON-001), encoded B<=16777216; U-F 512 operation/subjects and encoded B<=33554432（今の器は U-W 16,870,999・U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
+        "limit": "U-E 512 (operation,subject) per family; U-W 1 national current per operation, 384 normal partial subjects + 64 training/test partial subjects (combined) (P3-UW-CANON-001、P4-WEATHER-HISTORY-001), encoded B<=16777216; U-F 512 operation/subjects and encoded B<=33554432（今の器は U-W 16,870,999・U-F 36,851,287 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
         "unit": "upper input retention, not full-view JSON bytes",
         "scope": "U-Eは2family×512=1024 current/gateまで、U-Wの現行はnational3+partial(normal 384+training/test 64)=451件(別のunavailable/freshnessも16MiB保持予算に従う)、U-Fは512 subject。U-Eのdurable262144はintent/deliveryだけでfull viewの上限ではない。保存Bをfull JSONと同一視しない。これらの合法最大からP2-A8-SUMMARYの固定3行へ集約するためsummaryはU-E1799/U-W3695/U-F2471 byte以下（P3-UNREADABLE-MARK-001の発注3で測り直した、P2-A8-SUMMARY.domainBounds）。fullはsubject/要素byteの加算で計量しRES-01/06の超過条件でだけ縮退する。",
         "source": "reconstruction/contracts/p2-eew-unit.json:332,355; reconstruction/contracts/p2-weather-current-unit.json:290,297,304,311,320; reconstruction/contracts/p2-weather-timeseries-unit.json:348,364"

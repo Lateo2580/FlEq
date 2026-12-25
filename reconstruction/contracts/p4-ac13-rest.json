@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "912e951aae9835dd0bf2f44a7424e3fe920481e9",
-    "sha256": "8af3b16331d5cc06763d0bffcb070db324a02604714280cc6ccc2a0c7902acb8",
+    "sha256": "853c020303593859669a20175ea2ce7587386a86eec92008656ce772e68354c7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -21,7 +21,7 @@
       {
         "id": "P4-AC13R-D-EXTRA",
         "kind": "統合担当",
-        "A": "R6 で読み戻しを組み立てに替えた結果、保存の national・partials・histories の報と unconfirmed の印に型の外の欄があっても、読み戻しで落とす（intent() と同じ。拒否はしない）。16 MiB の容量の判定は落とす前の確かめた元の値で測り（直す前と同じ値）、上限の内なら組み立てた値を返す（AC01 (6)）",
+        "A": "R6 で読み戻しを組み立てに替えた結果、保存の national・partials の報と unconfirmed の印に型の外の欄があっても、読み戻しで落とす（intent() と同じ。拒否はしない）。16 MiB の容量の判定は落とす前の確かめた元の値で測り（直す前と同じ値）、上限の内なら組み立てた値を返す（AC01 (6)）",
         "B": "型の外の欄があれば invalid にする",
         "recommended": "A",
         "provisional": "A",
@@ -34,7 +34,7 @@
       {
         "id": "P4-AC13R-D-SCOPE",
         "kind": "統合担当",
-        "A": "R6 の組み立ては発注の 4 欄（national・partials・histories・unconfirmed）に限る。同じ persistedValue の tombstones・freshness・unavailable（lastKnown を含む）の { ...item, … } は残し、構造的欠陥台帳とバックログに送る",
+        "A": "R6 の組み立ては発注の欄（national・partials・unconfirmed。histories は P4-WEATHER-HISTORY-001 で外した）に限る。同じ persistedValue の tombstones・freshness・unavailable（lastKnown を含む）の { ...item, … } は残し、構造的欠陥台帳とバックログに送る",
         "B": "同じ関数の 3 欄も、確かめた欄から組み立てる reader に替える（AGENTS.md の「触った関数の中だけ直す」を字どおりに当てる）",
         "recommended": "A",
         "provisional": "A",
@@ -145,7 +145,7 @@
     ],
     "publicFunctions": [
       "変える口: eew-log.ts の EewLog 型から dropped(): number を外す（製品に読む所が無い。AC02）",
-      "変えない口: weatherCurrentUnitCodec の encode・decode の型・投げる文言・maxEnvelopeBytes、weather-current-unit.ts と eew-log.ts の export の一覧、createEewLog の引数、PersistedWeatherCurrentUnit・WeatherCurrentSnapshot・WeatherCurrentHistory・ReportRef の型。ほかの export・型・設定・定数を足さない"
+      "変えない口: weatherCurrentUnitCodec の encode・decode の型・投げる文言・maxEnvelopeBytes、weather-current-unit.ts と eew-log.ts の export の一覧、createEewLog の引数、PersistedWeatherCurrentUnit・WeatherCurrentSnapshot・ReportRef の型。ほかの export・型・設定・定数を足さない"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない"
@@ -169,7 +169,7 @@
     "workDeadline": null,
     "persistenceUnits": [],
     "persistedFields": [
-      "なし（保存の形・schema の版 p2-weather-current-unit-v8 を変えない。読み戻しで型の外の欄を落とすのは P4-AC13R-D-EXTRA=A）"
+      "なし（保存の形・schema の版 p2-weather-current-unit-v8 を変えない〔今は v9、P4-WEATHER-HISTORY-001〕。読み戻しで型の外の欄を落とすのは P4-AC13R-D-EXTRA=A）"
     ],
     "nonPersistedFields": [
       "なし（深さの helper の中の Map だけ。EEW ログの捨てた数は消す）"
@@ -184,7 +184,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-AC13R-AC01",
-        "requirement": "発注 1（weather-current-unit.ts、R5・R6）: (1) 深さの確かめ（R5）: persistedValue と encodedValue の今の 3 行の式（:296〜:298 と :361〜:363。同じ字が 2 か所にあるので «» を付けない）を、helper 1 つ（例 partialDepthOver(histories): boolean）の呼び出し 1 行に替え、2 か所とも同じ位置（inputId の一意の確かめの次、intent の id の一意の前）に置く（P3-WL1-AC05 の同じ確かめを同じ順で）。helper は partial の報ごとに『family と官署の組』の数を Map に 1 回の走査で積み、partial を 1 つでも持つ履歴について reports[0] の組の数だけを引いて 2 を越えたら断る（直す前の式と同じ意味。どれかの組が 2 を越えたら断る形にはしない、1 つの履歴に官署の違う報が混ざると拒否の集合が変わる）。運用区分は鍵に入れない（合算）。鍵は family を先にして官署と \\u0000 でつなぐ（family は確かめ済みの固定の集合で官署の字と衝突しない） (2) byte: 実の報で組んだ state の保存を JSON にして読み戻し、encode し直した byte が元と同じ（:331 の cache の key と、読み戻しで欄の順が変わらないこと。P4-AC13R-T01） (3) 拒否の集合: 府県の報の履歴の境目（運用区分をまたいで 2 件・3 件、1 つの履歴に 3 件、官署が違う、family が違う、先頭の報の組で引く混ざった履歴、先頭が全国の報）で、decode と encode の受理と拒否が直す前と同じ（P4-AC13R-T02。7 組とも直す前の製品で同じ値になることを起草で確かめた） (4) 組み立て（R6）: 報の reader（例 readSnapshot）・履歴の reader（例 readHistory）・印の reader（例 readMarks）を、確かめた欄から項目ごとに組み立てる形にする（intent() と同じ。確かめの後に record を写さない）。組み立ての鍵の順は domain の snapshot()（subject・operation・scope・office・source・phenomena）と historyWith（subject・operation・reports）、ReportRef は readReportRef の順に合わせる（違うと (2) の byte が変わる）。phenomena は json() で全体を確かめた値のまま通す。述語の snapshot・history は reader が null でないことで定め（確かめは 1 か所）、marks の述語は readMarks に替える（readReportRef が運用区分を確かめるので operation(item.operation) は要らない）。intentList は配列の reader 1 つ（例 readList(value, read)）に替える（無いと 4 つの配列に同じ loop を写すことになる）。persistedValue は national の各報・partials・histories・unconfirmed を reader の戻りで組む（intents の今の形と同じく、reader は関数の頭で呼んでよい）。encodedValue は record を作り直さず、今の位置の確かめを述語と readList(…) == null・readMarks(…) == null の形で保つ（戻り値が null かだけを見る。:331 の cache の key を壊さない） (5) 計算量（受信の経路ではないので上限は置かない、数字だけ）: 深さの確かめは O(H＋R)、reader は保存の大きさに比例。起草の写しで、partial 384 件・その履歴 384 本に報 768 件・全国 1 件の state の decode が中央値 5.767→1.909 ms、encode が 5.019→1.448 ms（MacBook、tsc の dist、20 回の空回しの後の 50 回の中央値。H=128・R=256 で decode 0.936→0.650、encode 0.752→0.481）。実装の後に同じ入力で測って成果物に書き、decode・encode の両方の時間が起草の値の近くまで下がっていることを見る（走査の替え忘れはここで見える） (6) 容量（P4-AC13R-D-EXTRA=A）: persistedValue の 16 MiB の判定は、組み立てる前の確かめた元の値（national は確かめた record、partials・histories・unconfirmed は元の配列。ほかの欄は今の result のまま）を直す前と同じ式で測り、上限の内なら reader の組み立てた値を返す。型の外の欄を持つ保存でも、上限ちょうどは受けて 1 byte 越えは断り、decode と encode で同じ（P4-AC13R-T03） (7) persistedValue の tombstones・freshness・unavailable を写す行（P4-AC13R-D-SCOPE=A で組み立てない）の末尾に、行を足さずに短い注記（P4-AC13R-D-SCOPE=A、組み立てず残す）を付ける〔P4-UW-READBACK-001 で 3 欄を組み立てに替え、この注記は外した〕",
+        "requirement": "〔(1)(3) の深さの確かめと、履歴の reader・histories は P4-WEATHER-HISTORY-001 で廃止〕発注 1（weather-current-unit.ts、R5・R6）: (1) 深さの確かめ（R5）: persistedValue と encodedValue の今の 3 行の式（:296〜:298 と :361〜:363。同じ字が 2 か所にあるので «» を付けない）を、helper 1 つ（例 partialDepthOver(histories): boolean）の呼び出し 1 行に替え、2 か所とも同じ位置（inputId の一意の確かめの次、intent の id の一意の前）に置く（P3-WL1-AC05 の同じ確かめを同じ順で）。helper は partial の報ごとに『family と官署の組』の数を Map に 1 回の走査で積み、partial を 1 つでも持つ履歴について reports[0] の組の数だけを引いて 2 を越えたら断る（直す前の式と同じ意味。どれかの組が 2 を越えたら断る形にはしない、1 つの履歴に官署の違う報が混ざると拒否の集合が変わる）。運用区分は鍵に入れない（合算）。鍵は family を先にして官署と \\u0000 でつなぐ（family は確かめ済みの固定の集合で官署の字と衝突しない） (2) byte: 実の報で組んだ state の保存を JSON にして読み戻し、encode し直した byte が元と同じ（:331 の cache の key と、読み戻しで欄の順が変わらないこと。P4-AC13R-T01） (3) 拒否の集合: 府県の報の履歴の境目（運用区分をまたいで 2 件・3 件、1 つの履歴に 3 件、官署が違う、family が違う、先頭の報の組で引く混ざった履歴、先頭が全国の報）で、decode と encode の受理と拒否が直す前と同じ（P4-AC13R-T02。7 組とも直す前の製品で同じ値になることを起草で確かめた） (4) 組み立て（R6）: 報の reader（例 readSnapshot）・履歴の reader（例 readHistory）・印の reader（例 readMarks）を、確かめた欄から項目ごとに組み立てる形にする（intent() と同じ。確かめの後に record を写さない）。組み立ての鍵の順は domain の snapshot()（subject・operation・scope・office・source・phenomena）と historyWith（subject・operation・reports）、ReportRef は readReportRef の順に合わせる（違うと (2) の byte が変わる）。phenomena は json() で全体を確かめた値のまま通す。述語の snapshot・history は reader が null でないことで定め（確かめは 1 か所）、marks の述語は readMarks に替える（readReportRef が運用区分を確かめるので operation(item.operation) は要らない）。intentList は配列の reader 1 つ（例 readList(value, read)）に替える（無いと 4 つの配列に同じ loop を写すことになる）。persistedValue は national の各報・partials・histories・unconfirmed を reader の戻りで組む（intents の今の形と同じく、reader は関数の頭で呼んでよい）。encodedValue は record を作り直さず、今の位置の確かめを述語と readList(…) == null・readMarks(…) == null の形で保つ（戻り値が null かだけを見る。:331 の cache の key を壊さない） (5) 計算量（受信の経路ではないので上限は置かない、数字だけ）: 深さの確かめは O(H＋R)、reader は保存の大きさに比例。起草の写しで、partial 384 件・その履歴 384 本に報 768 件・全国 1 件の state の decode が中央値 5.767→1.909 ms、encode が 5.019→1.448 ms（MacBook、tsc の dist、20 回の空回しの後の 50 回の中央値。H=128・R=256 で decode 0.936→0.650、encode 0.752→0.481）。実装の後に同じ入力で測って成果物に書き、decode・encode の両方の時間が起草の値の近くまで下がっていることを見る（走査の替え忘れはここで見える） (6) 容量（P4-AC13R-D-EXTRA=A）: persistedValue の 16 MiB の判定は、組み立てる前の確かめた元の値（national は確かめた record、partials・histories・unconfirmed は元の配列。ほかの欄は今の result のまま）を直す前と同じ式で測り、上限の内なら reader の組み立てた値を返す。型の外の欄を持つ保存でも、上限ちょうどは受けて 1 byte 越えは断り、decode と encode で同じ（P4-AC13R-T03） (7) persistedValue の tombstones・freshness・unavailable を写す行（P4-AC13R-D-SCOPE=A で組み立てない）の末尾に、行を足さずに短い注記（P4-AC13R-D-SCOPE=A、組み立てず残す）を付ける〔P4-UW-READBACK-001 で 3 欄を組み立てに替え、この注記は外した〕",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts",
           "reconstruction/contracts/p3-weather-light-step1.json",
@@ -217,7 +217,7 @@
         "referenceIds": [
           "P4-AC13R-AC01"
         ],
-        "behavior": "受入条件 AC01 (2)(4)。weather-current-unit.test.ts の末尾の自前の describe「P4-AC13R …」に it を 1 つ。実の報（synthetic-vpws50-change-density-before の normal と training、after の続報、15_16_02_251222_VPWW57 の 23:00 と 23:01、23:01 の同じ時刻の解除）を受けた state が national 2（normal・training）・partial 1・履歴 2 本・未確認の印 1（p3）を持つことを確かめ、encode の JSON に型の外の欄 note を 6 か所（全国の報・partial とその source・履歴とその報・印）足して読み戻し、encode し直した JSON が元の正規形と同じ。直す前の製品では落ちる（型の外の欄を通す）。歯: 鍵の順を変える・欄を組み立て忘れる・partials だけ元の record を返すと落ちる（Q-AC13R-REVIEW-R0 の歯 c・d・f）"
+        "behavior": "受入条件 AC01 (2)(4)。weather-current-unit.test.ts の末尾の自前の describe「P4-AC13R …」に it を 1 つ。実の報（synthetic-vpws50-change-density-before の normal と training、after の続報、15_16_02_251222_VPWW57 の 23:00 と 23:01、23:01 の同じ時刻の解除）を受けた state が national 2（normal・training）・partial 1・未確認の印 1（p3）を持つことを確かめ、encode の JSON に型の外の欄 note を 4 か所（全国の報・partial とその source・印）足して読み戻し、encode し直した JSON が元の正規形と同じ。直す前の製品では落ちる（型の外の欄を通す）。歯: 鍵の順を変える・欄を組み立て忘れる・partials だけ元の record を返すと落ちる（Q-AC13R-REVIEW-R0 の歯 c・d・f）"
       },
       {
         "testId": "P4-AC13R-T02",
@@ -225,7 +225,7 @@
         "referenceIds": [
           "P4-AC13R-AC01"
         ],
-        "behavior": "契約の境界 AC01 (3)。同じ describe に it を 1 つ。府県の報の履歴だけを持つ 7 組を、decode（空の保存に histories を差した payload）と encode（空の state に histories を差した state、投げれば refused）の両方に通し、[decode の kind, encode] が [restored, encoded]・[invalid, refused]・[invalid, refused]・[restored, encoded]・[restored, encoded]・[restored, encoded]・[restored, encoded]。組は順に、京都 VPWW57 の training 1・test 1 / training 2・test 1 / training の 1 本に 3 / 京都 2・大阪 2 / VPWW57 2・VPWW55 2 / 先頭が京都で残りが大阪 3 の混ざった 1 本 / 先頭が全国の報で残りが大阪 3 の 1 本。歯: 素直な走査・鍵に運用区分・encode の側だけ壊すと落ちる（同 a・b・e）"
+        "behavior": "〔P4-WEATHER-HISTORY-001 で廃止〕契約の境界 AC01 (3)。同じ describe に it を 1 つ。府県の報の履歴だけを持つ 7 組を、decode（空の保存に histories を差した payload）と encode（空の state に histories を差した state、投げれば refused）の両方に通し、[decode の kind, encode] が [restored, encoded]・[invalid, refused]・[invalid, refused]・[restored, encoded]・[restored, encoded]・[restored, encoded]・[restored, encoded]。組は順に、京都 VPWW57 の training 1・test 1 / training 2・test 1 / training の 1 本に 3 / 京都 2・大阪 2 / VPWW57 2・VPWW55 2 / 先頭が京都で残りが大阪 3 の混ざった 1 本 / 先頭が全国の報で残りが大阪 3 の 1 本。歯: 素直な走査・鍵に運用区分・encode の側だけ壊すと落ちる（同 a・b・e）"
       },
       {
         "testId": "P4-AC13R-T03",
