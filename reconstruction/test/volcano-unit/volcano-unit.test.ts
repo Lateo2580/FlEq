@@ -1697,6 +1697,13 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     // 同じ秒で区分の違う警報は、今のまま先着を残して印と WARN。
     const tied = play([word(20, "15"), land(20, "13")]), held = tied.steps[1];
     expect([tied.last, alertOf(tied.state, "315")!.unconfirmed?.family, held.diagnostics.map((item) => item.reason), tied.sounds]).toEqual([BARE, "VFVO50", ["volcanoRevisionConflict"], "- -"]);
+    // 2 回目も同じ。取り直しでは noChange（確認済みにしない）で印を置かないが、下限は live と同じに進み、その後の古いレベル5 の本文は出ない。
+    const resent = (origin: "replay" | "recovery") => receive(tied.state, decodeXml(land(20, "13").xml, "VFVO50", undefined, origin), clock(RECEIVED + 9));
+    expect([resent("replay"), resent("recovery")].map((step) => [shape(step)[0].slice(1), step.diagnostics.map((item) => item.reason), alertOf(step.state, "315")!.unconfirmed?.family]))
+      .toEqual([[["unchanged", "stale"], ["volcanoRevisionConflict"], "VFVO50"], [["unchanged", "noChange"], [], "VFVO50"]]);
+    const quiet = play([word(20, "15"), land(20, "13")], "recovery"), late = receive(quiet.state, decodeXml(land(0, "15").xml, "VFVO50"), clock(RECEIVED + 9));
+    expect([shape(quiet.steps[1])[0].slice(1), alertOf(quiet.state, "315")!.unconfirmed, alertOf(late.state, "315"), late.intents])
+      .toEqual([["unchanged", "noChange"], undefined, alertOf(quiet.state, "315"), []]);
     // 海上の警報が表示の区分でも、同じ秒の解説は陸の区分で比べる（P4-VREC-AC03 (3)）。
     const rival = play([word(20, "15"), sea(25), word(20, "36", "315")]);
     expect([alertOf(rival.state, "315")!.unconfirmed?.family, rival.steps[2].diagnostics.map((item) => [item.reason, item.count])]).toEqual(["VFVO51", [["volcanoRevisionConflict", 1]]]);

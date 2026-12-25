@@ -388,11 +388,11 @@ function judgeAlert(candidate: VolcanoCandidate, existing: VolcanoAlert | null, 
   // 陸の区分が同じ解説は本文を残し、違えば消す（表示の区分が海上の警報に替わっていても同じ、P4-VREC-AC05）。
   const keeps = entry != null && sameKindOf(landKind, entry.kind);
   const bulletinLand = !marine && own?.family === "VFVO51";
-  // 陸の版が解説の記録に、それより古いか同じ秒の警報の本文だけを当てる（P4-VREC-AC04 (3)）。
+  // 陸の版が解説の記録に、それより古いか同じ秒の警報の本文だけを当てる（P4-VREC-AC04 (3)）。解説と同じ秒で当てない警報は、2 回目も下限で断らず held にする（同 (7)）。
   const late = bulletinLand && facts != null && existing?.effective === "active" && (order === "older" || order === "same") && sameKindOf(landKind, facts.kind);
   if (bulletinLand) {
     const body = floor == null ? "newer" : compareVersion({ ...own, controlDateTimeRaw: floor }, ref);
-    if (entry == null && (body === "older" || body === "same" && !candidate.cancelled)) return { kind: "unchanged", reason: "stale", held: null };
+    if (entry == null && (body === "older" || body === "same" && !candidate.cancelled && (late || order !== "same"))) return { kind: "unchanged", reason: "stale", held: null };
     const untargeted = candidate.cancelled && candidate.volcanoCode == null && existing?.landEventId !== candidate.eventId;
     if (!late && (order === "older" || untargeted)) return { kind: "unchanged", reason: "stale", held: null,
       ...keeps ? {} : { floor: laterOf(floor, ref.controlDateTimeRaw) }, cleared: candidate.cancelled && floor != null };
@@ -792,10 +792,10 @@ function receiveAlert(state: VolcanoUnitState, candidate: Candidate<"alert">, no
   if (verdict.kind === "unchanged") {
     const undecidable = verdict.held != null && candidate.source.origin === "recovery";
     decide(applied, candidate, subject, undecidable ? { kind: "unchanged", reason: "noChange" } : verdict);
-    if (undecidable || record == null || existing == null) return applied;
-    if (verdict.held != null) applied.diagnostics.push(verdict.held.missing ? missingDiagnostic(candidate) : conflictDiagnostic(candidate));
+    if (record == null || existing == null) return applied;
+    if (verdict.held != null && !undecidable) applied.diagnostics.push(verdict.held.missing ? missingDiagnostic(candidate) : conflictDiagnostic(candidate));
     if (verdict.cleared === true) applied.cancelled.add(`${subject}\n${LAND_PART}`);
-    const after = noted(record, verdict, marine);
+    const after = noted(record, undecidable ? { ...verdict, held: null } : verdict, marine); // 取り直しで版が決まらない本文は、印を置かず下限だけを進める（P4-VREC-AC04 (2)）
     if (after !== record) {
       applied.state = store(replaceAt(state.alerts, indexOf(state.alerts, subject), after));
       applied.changes.push([record, after]); // P3-UM-AC19 (1): 印も表示差分に積む（無いと再起動まで view に出ない）
