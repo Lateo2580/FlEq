@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "14513cc1384859131761a35787e2372f14d9bebc9e4fbd353cd90b7f1afc337a",
+    "sha256": "cf56b53225f744f4d454ebae237d1bc4430e7cb44f7525c32ccc81c5f4b5c1dd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1195,7 +1195,7 @@
         "referenceIds": [
           "P3-C14-AC09"
         ],
-        "behavior": "A7の群の境界: U-Yのintentがotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる"
+        "behavior": "A7の群の境界: U-Yのintentがotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる（全分野の群の表は P4-NOTICE-COMMAND-001 の P4-NC-T09。この試験は本物の電文の通知で残す）"
       },
       {
         "testId": "P3-C14-T10",

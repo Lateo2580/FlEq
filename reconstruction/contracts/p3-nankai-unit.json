@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "aaa3b2d3d3cf4c6a492c475e9d78fe7e86fa181b",
-    "sha256": "5adc777b88751359e3751335e37fcc1bf9b0fa4b5f15b286ba2ee6af69a9ca3e",
+    "sha256": "664de8b7c2a4dbb19dab1a67c990baf5b3817fbefb6aa057b173f9696aa224b0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -860,7 +860,7 @@
         "referenceIds": [
           "P3-C8-AC08"
         ],
-        "behavior": "A7の群の境界: U-Nのintent（domain=earthquake-eew、level=criticalの巨大地震警戒。P3-C8-NOTICE-LEVELS=Bでもcriticalは120だけ）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる"
+        "behavior": "A7の群の境界: U-Nのintent（domain=earthquake-eew、level=criticalの巨大地震警戒。P3-C8-NOTICE-LEVELS=Bでもcriticalは120だけ）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる（人工の intent のこの試験は P4-NOTICE-COMMAND-001 の P4-NC-T09 の表 1 本に替えた）"
       },
       {
         "testId": "P3-C8-T08",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "6a5b8ad885161f1478b37649d6268e02b141e99ba28bbc19580fa13ab8e4f7bb",
+    "sha256": "d3751585e9640094b9527a5afeca1398bbfed6c9d5ae953bde776064dc1ae86e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1220,7 +1220,7 @@
         "referenceIds": [
           "P3-C12-AC08"
         ],
-        "behavior": "A7の群の境界: U-Bのintent（domain=weather）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる"
+        "behavior": "A7の群の境界: U-Bのintent（domain=weather）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる（人工の intent のこの試験は P4-NOTICE-COMMAND-001 の P4-NC-T09 の表 1 本に替えた）"
       },
       {
         "testId": "P3-C12-T09",

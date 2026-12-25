@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import type { ClockReading, NotificationIntent, RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
-import type { NotificationAttempt, NotificationDeliveryState } from "../../contracts/p2-notification-delivery.types";
+import type { ClockReading, RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
 import type { LandslideUnitState } from "../../contracts/p3-landslide-unit.types";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
-import { selectNotificationAttempt } from "../../src/notification-delivery/notification-delivery";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
 import { toLandslideView } from "../../src/units/landslide/landslide-unit";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
@@ -15,7 +13,6 @@ import { envelope, harnessedRoot, manualAdapter, park, startHarness, submit, uni
 import type { Harness } from "../execution-split/owner-harness";
 import { projected, projectionInput, received, startup, step } from "../snapshot-sse/projection-fixture";
 import { SOYA, areas, clock, decodeXml, emptyState, office, receive, retime } from "./landslide-fixture";
-import { freshState } from "../../src/units/notice-mark";
 
 // TEST-PATH (2): 製品の publisher と in-process の owner（composition root の一経路）で U-L を通す。
 
@@ -71,39 +68,6 @@ function report(h: Harness, xml: string, now: ClockReading, headType = "VPWW56")
 const text = (file: string) => readFileSync(`test/fixtures/${file}.xml`, "utf8");
 
 describe("P3-UNIT-L-001 U-L through the composition root", () => {
-  // contractBoundary: A7 の群（P3-C10-NOTICE-GROUP=A）。U-L の critical（レベル5）は other で、津波緊急を中断せず EEW・津波緊急の後に選ばれる。
-  it("P3-C10-T07 contractBoundary / AC08: U-L intents are other; they neither abort tsunami emergency nor pass EEW", () => {
-    const now = { wallTimeMs: 1_000, monotonicMs: 1 };
-    const notice = (unit: NotificationIntent["unit"], domain: string, level: string, createdAt: number): NotificationIntent => ({
-      id: unit, unit, subject: unit, operation: "normal", source: { inputId: unit, origin: "live", operation: "normal", family: unit,
-        subject: unit, reportDateTimeRaw: "2020-06-22T23:00:00+09:00", controlDateTimeRaw: "2020-06-22T23:00:00+09:00", serialRaw: "", infoTypeRaw: "発表" }, transition: "activated",
-      channel: "desktop", payload: { domain, level, title: unit, body: unit }, createdAt, expiresAt: createdAt + 180_000,
-      nextAttemptAt: createdAt, attempts: 0, configRevision: "t07", disposition: "pending",
-      ...freshState(unit, "normal", level === "warning" || level === "critical") });
-    // U-L を最も古く作る（同じ群なら先に選ばれる位置）。
-    const landslide = notice("U-L", "weather", "critical", -10), tsunami = notice("U-T", "tsunami", "critical", 0);
-    const eew = notice("U-E", "earthquake-eew", "warning", 5);
-    const deadlines = (intents: readonly NotificationIntent[]) => ({ desktop: Object.fromEntries(intents.map((item) =>
-      [JSON.stringify([item.unit, item.id]), { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e9 }])), sound: {} });
-    const running: NotificationAttempt = { attemptId: "U-T:1", intentId: tsunami.id, unit: "U-T", subject: tsunami.subject, operation: "normal",
-      channel: "desktop", priorityGroup: "normalTsunamiEmergency", payload: tsunami.payload, soundAsset: null, selectedAtMonotonicMs: 0,
-      timeoutAtMonotonicMs: 5_000, expiresAt: tsunami.expiresAt };
-    const trial: NotificationDeliveryState = { intents: [tsunami, landslide], channels: { desktop: { kind: "running", attempt: running },
-      sound: { kind: "idle" } }, deadlines: deadlines([tsunami, landslide]) };
-    expect(selectNotificationAttempt(trial, now).abortRequests).toEqual([]);
-    let state: NotificationDeliveryState = { intents: [landslide, tsunami, eew], channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } },
-      deadlines: deadlines([landslide, tsunami, eew]) };
-    const order: string[] = [];
-    for (let round = 0; round < 3; round++) {
-      const selection = selectNotificationAttempt(state, now);
-      const [attempt] = selection.attempts;
-      order.push(`${attempt.unit}:${attempt.priorityGroup}`);
-      state = { ...selection.state, intents: selection.state.intents.filter((item) => item.id !== attempt.intentId),
-        channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } } };
-    }
-    expect(order).toEqual(["U-E:normalEew", "U-T:normalTsunamiEmergency", "U-L:other"]);
-  });
-
   // acceptance: P3-C10-SNAPSHOT=A。domain landslide は active の記録だけを載せ、重大度は WEATHER_SEVERITY、区域は municipality で数え、
   // U-L だけの変化で出し直す。同時最大状態（64 官署・1,772 区域）の domain landslide の byte と full/summary を記録する（AC06）。
   it("P3-C10-T09 acceptance / AC06: the snapshot landslide domain, a U-L-only change, inactive records and the maximum view", async () => {

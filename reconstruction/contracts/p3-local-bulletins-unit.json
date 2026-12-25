@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "bb818982ea7e8bbb09e0af1b4068638813075db9a320fbc8940256bc3a72e36b",
+    "sha256": "17034f0d589ffe699e3974b0b6ac29f97694fbf8dedc0d2905aced596064ba53",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1263,7 +1263,7 @@
         "referenceIds": [
           "P3-C13-AC09"
         ],
-        "behavior": "A7の群の境界: U-Mのintent（weather・earthquake-eew、VZSE40を含む）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる"
+        "behavior": "A7の群の境界: U-Mのintent（weather・earthquake-eew、VZSE40を含む）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる（全分野の群の表は P4-NOTICE-COMMAND-001 の P4-NC-T09。この試験は本物の電文の通知で残す）"
       },
       {
         "testId": "P3-C13-T10",

@@ -1,12 +1,10 @@
 import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
-import type { ClockReading, NotificationIntent, WallBasis } from "../../contracts/p2-shared-runtime.types";
-import type { NotificationAttempt, NotificationDeliveryState } from "../../contracts/p2-notification-delivery.types";
+import type { ClockReading, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import { CheckpointCoordinator } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
-import { selectNotificationAttempt } from "../../src/notification-delivery/notification-delivery";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
 import { initialUnits } from "../../src/runtime/owner-runtime";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
@@ -14,7 +12,6 @@ import { recordingNotificationAdapter } from "../checkpoint-shutdown/runtime-fix
 import { envelope, harnessedRoot, manualAdapter, park, startHarness, submit } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
 import { decode, projected, projectionInput, received, startup, step } from "../snapshot-sse/projection-fixture";
-import { freshState } from "../../src/units/notice-mark";
 
 // TEST-PATH (2): 製品の publisher と in-process の owner（composition root の一経路）で U-Q を通す。
 
@@ -125,41 +122,6 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 through the seismic owner", () => {
 });
 
 describe("P3-UNIT-Q-001 U-Q through the composition root", () => {
-  // contractBoundary: A7 の群（P3-C7-NOTICE-GROUP=A）。U-Q の critical は other で、津波緊急を中断せず EEW・津波緊急の後に選ばれる。
-  // 実不具合の再発防止: 変更前の group() は domain=earthquake-eew の U-Q の intent を normalEew にし、試行中の津波緊急を止めていた。
-  it("P3-C7-T08 contractBoundary / AC09: U-Q intents are other; they neither abort tsunami emergency nor pass EEW", () => {
-    const now = { wallTimeMs: 1_000, monotonicMs: 1 };
-    const notice = (unit: NotificationIntent["unit"], domain: string, level: string, createdAt: number): NotificationIntent => ({
-      id: unit, unit, subject: unit, operation: "normal", source: { inputId: unit, origin: "live", operation: "normal", family: unit,
-        subject: unit, reportDateTimeRaw: "2026-07-28T16:31:00+09:00", controlDateTimeRaw: "2026-07-28T16:31:00+09:00", serialRaw: "", infoTypeRaw: "発表" }, transition: "activated",
-      channel: "desktop", payload: { domain, level, title: unit, body: unit }, createdAt, expiresAt: createdAt + 180_000,
-      nextAttemptAt: createdAt, attempts: 0, configRevision: "t08", disposition: "pending",
-      ...freshState(unit, "normal", level === "warning" || level === "critical") });
-    // U-Q を最も古く作る（同じ群なら先に選ばれる位置）。
-    const quake = notice("U-Q", "earthquake-eew", "critical", -10), tsunami = notice("U-T", "tsunami", "critical", 0);
-    const eew = notice("U-E", "earthquake-eew", "warning", 5);
-    const deadlines = (intents: readonly NotificationIntent[]) => ({ desktop: Object.fromEntries(intents.map((item) =>
-      [JSON.stringify([item.unit, item.id]), { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e9 }])), sound: {} });
-    const running: NotificationAttempt = { attemptId: "U-T:1", intentId: tsunami.id, unit: "U-T", subject: tsunami.subject, operation: "normal",
-      channel: "desktop", priorityGroup: "normalTsunamiEmergency", payload: tsunami.payload, soundAsset: null, selectedAtMonotonicMs: 0,
-      timeoutAtMonotonicMs: 5_000, expiresAt: tsunami.expiresAt };
-    const trial: NotificationDeliveryState = { intents: [tsunami, quake], channels: { desktop: { kind: "running", attempt: running },
-      sound: { kind: "idle" } }, deadlines: deadlines([tsunami, quake]) };
-    expect(selectNotificationAttempt(trial, now).abortRequests).toEqual([]);
-    // 同時に pending: EEW → 津波緊急 → U-Q の順。U-E は normalEew のまま。
-    let state: NotificationDeliveryState = { intents: [quake, tsunami, eew], channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } },
-      deadlines: deadlines([quake, tsunami, eew]) };
-    const order: string[] = [];
-    for (let round = 0; round < 3; round++) {
-      const selection = selectNotificationAttempt(state, now);
-      const [attempt] = selection.attempts;
-      order.push(`${attempt.unit}:${attempt.priorityGroup}`);
-      state = { ...selection.state, intents: selection.state.intents.filter((item) => item.id !== attempt.intentId),
-        channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } } };
-    }
-    expect(order).toEqual(["U-E:normalEew", "U-T:normalTsunamiEmergency", "U-Q:other"]);
-  });
-
   // acceptance: P3-C7-SNAPSHOT=A。snapshot の domain earthquake は event で数え、重大度を持たず、取消で載らなくなる（AC07）。
   it("P3-C7-T02 acceptance / AC07: the snapshot earthquake domain counts events and areas, no severity, cancel leaves it", async () => {
     const at = (iso: string, monotonicMs: number) => ({ wallTimeMs: Date.parse(iso), monotonicMs });

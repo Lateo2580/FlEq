@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "125afbdcddc7edfeaca17feda514f196338e4dc952952a8515a22d04059ef1b6",
+    "sha256": "6544db499e5f64d5f794d9d9951e697590b1d935b8156c353fc1e429f6d9f225",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1187,7 +1187,7 @@
         "referenceIds": [
           "P3-C9-AC10"
         ],
-        "behavior": "A7の群の境界: U-Vのintent（domain=volcano、level=criticalの噴火速報）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる"
+        "behavior": "A7の群の境界: U-Vのintent（domain=volcano、level=criticalの噴火速報）がotherに入り、試行中の津波緊急を中断せず、同時にpendingのEEW・津波緊急より後に選ばれる（人工の intent のこの試験は P4-NOTICE-COMMAND-001 の P4-NC-T09 の表 1 本に替えた）"
       },
       {
         "testId": "P3-C9-T09",

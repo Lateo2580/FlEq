@@ -88,6 +88,36 @@ it("T02 regression #2 / R31: argv remains literal and completion samples the act
   expect(await run).toMatchObject({ kind: "delivered", completedAt: now });
 });
 
+// P4-NC-T08 契約境界（P4-NC-AC07 (1)）: デスクトップ通知と回線の切断の通知は、macOS と Linux のどちらでも同じ道具と引数で起こす。
+// 試験の機械に道具が無くても切断の通知が起きるよう、existsSync だけを差し替える。
+it("P4-NC-T08 contractBoundary / AC07 (1): the desktop attempt and desktopNotice start the same backend on macOS and Linux", async () => {
+  const platform = vi.spyOn(process, "platform", "get");
+  vi.doMock("node:fs", async (importOriginal) => {
+    const actual = await importOriginal<typeof import("node:fs")>();
+    return { ...actual, existsSync: (path: string) => path === "/usr/bin/osascript" || path === "/usr/bin/notify-send" || actual.existsSync(path) };
+  });
+  try {
+    const { desktopNotice, runNotificationAttempt } = await import("../../src/notification-delivery/adapter");
+    const title = "-title", body = "\"body\"\n$(unchanged)", now = { wallTimeMs: 0, monotonicMs: 0 };
+    for (const [os, file, argv] of [
+      ["darwin", "/usr/bin/osascript", ["-e", "on run argv", "-e", "display notification (item 2 of argv) with title (item 1 of argv)", "-e", "end run", "--", title, body]],
+      ["linux", "/usr/bin/notify-send", ["--expire-time=10000", "--", title, body]]] as const) {
+      platform.mockReturnValue(os);
+      const handle = child();
+      const spawn = vi.mocked(childProcess.spawn).mockReset().mockReturnValue(handle);
+      const execFile = vi.mocked(childProcess.execFile).mockReset().mockReturnValue(Object.assign(child(), { unref: vi.fn() }));
+      const run = runNotificationAttempt({ ...attempt, attemptId: os, payload: { title, body } }, () => now);
+      handle.emit("close", 0);
+      expect(await run).toMatchObject({ kind: "delivered" });
+      const sent = desktopNotice(title, body);
+      execFile.mock.calls[0]?.[3]?.(null, "", "");
+      await sent;
+      expect([spawn.mock.calls, execFile.mock.calls.map((call) => call.slice(0, 3))])
+        .toEqual([[[file, argv, { shell: false, stdio: "ignore" }]], [[file, argv, { timeout: 10_000 }]]]);
+    }
+  } finally { vi.doUnmock("node:fs"); }
+});
+
 it("T02 regression #4: fallback waits for close, survives synchronous spawn failure, and obeys the original deadline", async () => {
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
   const { runNotificationAttempt } = await import("../../src/notification-delivery/adapter");
@@ -117,7 +147,7 @@ it("T02 regression #4: fallback waits for close, survives synchronous spawn fail
 // probe は無音なので起動した後の失敗の次を試し、鳴った backend の位置を残す。起動した後に失敗した試行の次は列の次の backend から始まる。
 it("P3-NL-T08 contractBoundary / AC06: notStarted, no fallback after a launch, probe fallback and the sound backend position", async () => {
   vi.spyOn(process, "platform", "get").mockReturnValue("linux");
-  const { probeSoundBackend, runNotificationAttempt } = await import("../../src/notification-delivery/adapter");
+  const { abortNotificationAttempt, probeSoundBackend, runNotificationAttempt } = await import("../../src/notification-delivery/adapter");
   const now = { wallTimeMs: 0, monotonicMs: 0 };
   const sound = { ...attempt, channel: "sound" as const, soundAsset: "reconstruction/assets/sounds/weather-info.wav" as const };
   const spawn = vi.mocked(childProcess.spawn).mockReset().mockImplementation(() => { throw new Error("ENOENT"); });
@@ -130,6 +160,8 @@ it("P3-NL-T08 contractBoundary / AC06: notStarted, no fallback after a launch, p
   const first = child(), second = child();
   spawn.mockReset().mockReturnValueOnce(first).mockReturnValueOnce(second);
   const probe = probeSoundBackend("silent.wav", () => now, backend);
+  await vi.advanceTimersByTimeAsync(1_000); // P4-NC-T08: 確かめの期限は 5 秒で、1 秒では止めない
+  expect(first.kill).not.toHaveBeenCalled();
   first.emit("close", 1);
   second.emit("close", 0);
   expect([await probe, backend.index]).toMatchObject([{ kind: "delivered" }, 1]);
@@ -145,6 +177,18 @@ it("P3-NL-T08 contractBoundary / AC06: notStarted, no fallback after a launch, p
   last.emit("close", 1);
   await wrap;
   expect([spawn.mock.calls.map(([exe]) => exe), backend.index]).toEqual([["/usr/bin/aplay"], 0]);
+  // P4-NC-T08（P4-NC-AC07 (1)）: 音を止める合図は音の道具へ 1 回だけ届き、時間切れの後の試行は次の道具から始まる。
+  const cut = child(), after = child();
+  spawn.mockReset().mockReturnValueOnce(cut).mockReturnValueOnce(after);
+  const timedOut = runNotificationAttempt({ ...sound, attemptId: "d" }, () => now, backend);
+  const stop = abortNotificationAttempt({ attemptId: "d", cause: "timeout" }, 1_000, () => now);
+  expect(cut.kill).toHaveBeenCalledExactlyOnceWith("SIGTERM");
+  cut.emit("close", null);
+  expect([await timedOut, await stop]).toMatchObject([{ kind: "timeout", stopped: true }, { stopped: true }]);
+  const resumed = runNotificationAttempt({ ...sound, attemptId: "e" }, () => now, backend);
+  after.emit("close", 0);
+  await resumed;
+  expect(spawn.mock.calls.map(([exe]) => exe)).toEqual(["/usr/bin/ffplay", "/usr/bin/paplay"]);
 });
 
 // P3-NW-AC01 (2)・AC02 (2) の文字列を契約から写した期待（adapter の定数を import しない）。

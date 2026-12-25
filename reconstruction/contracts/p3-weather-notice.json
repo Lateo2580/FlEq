@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "5b3a95af80de7411679165b6fe7eebf66958813c11c4b9388e7844b6962090a4",
+    "sha256": "4ad8584f4bb21f10fabd007e4ed0de792fb028fa4ccb537479e21299040dc782",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -691,7 +691,7 @@
       },
       {
         "id": "P3-WN-AC11",
-        "requirement": "E21 の気象分（P2-A7-E21-LOAD-v1 の人工の U-W intent の置き換え）。本物の電文（18_00_01_260830_VPWW55_fukui_L5）を U-W の reduce に通して作った desktop と sound の intent を、通常運用の EEW と津波緊急の intent と同じ A7 の選択に入れ、選ばれる順が U-E（normalEew）→ U-T（normalTsunamiEmergency）→ U-W（other）で、走っている津波緊急の試行を U-W の critical が中断しない（先例 landslide-runtime.test.ts:74 の P3-C10-T07）。試験は公開の CI で回す（test/fixtures の公開の電文だけを使う。private corpus は使わない）。凍結した E21 の harness・証拠は変えない",
+        "requirement": "E21 の気象分（P2-A7-E21-LOAD-v1 の人工の U-W intent の置き換え）。本物の電文（18_00_01_260830_VPWW55_fukui_L5）を U-W の reduce に通して作った desktop と sound の intent を、通常運用の EEW と津波緊急の intent と同じ A7 の選択に入れ、選ばれる順が U-E（normalEew）→ U-T（normalTsunamiEmergency）→ U-W（other）で、走っている津波緊急の試行を U-W の critical が中断しない（先例の P3-C10-T07 は P4-NOTICE-COMMAND-001 の T09 の表に替えた）。試験は公開の CI で回す（test/fixtures の公開の電文だけを使う。private corpus は使わない）。凍結した E21 の harness・証拠は変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-notification-delivery.json",
           "reconstruction/test/landslide-unit/landslide-runtime.test.ts",
@@ -869,7 +869,7 @@
         "referenceIds": [
           "P3-WN-AC11"
         ],
-        "behavior": "fukui_L5 から U-W が作った critical の desktop を、EEW（normalEew）と津波緊急（normalTsunamiEmergency）の intent と同じ A7 の選択に入れると、選ばれる順が U-E → U-T → U-W で、走っている津波緊急の desktop の試行を中断しない（landslide-runtime.test.ts の P3-C10-T07 と同じ形、U-L の人工の intent の代わりに本物の電文から作った U-W の intent）"
+        "behavior": "fukui_L5 から U-W が作った critical の desktop を、EEW（normalEew）と津波緊急（normalTsunamiEmergency）の intent と同じ A7 の選択に入れると、選ばれる順が U-E → U-T → U-W で、走っている津波緊急の desktop の試行を中断しない（本物の電文から作った U-W の intent。人工の intent の形は P4-NOTICE-COMMAND-001 の T09 の表に替えた）"
       },
       {
         "testId": "P3-WN-T13",
