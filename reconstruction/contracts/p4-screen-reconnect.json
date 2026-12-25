@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "4d2598470b9efd46216398ac44242481413d95160d84550032dc3805e76be418",
+    "sha256": "906286d8db5af9791c873b808d2fa39b88d356584abc347ca5972ae0a9a9c7e8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -86,7 +86,7 @@
     "contractId": "P4-SCREEN-RECONNECT-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）が、人の操作なしで元に戻る。直すのは 2 つ。(P1-2) FlEq から 45 秒なにも届かなければ、その事を画面に出して接続を張り直す。値の形の版が違う FlEq に替わったら、画面が自分で 1 回読み直す。(無番-7) 画面への送り方は「毎回、全部の分野を 1 通で送る」で固定し、その上に 45 秒の見分けを作る。だから張り直した後は、最初の 1 通で全部の分野がそろい、抜けた分を取りに行く処理は要らない。前提: カード 1 枚の例外の契約 P4-SCREEN-CARD-FAULT-001 が先に入った後の形に足す（上の中央の札に「作れなかったカードの 1 行」がある）。画面へ送る値の版（p4-display-wire-v3）を上げる契約（土砂の統合 P4-WARNING-UNION-001、津波のカード T0、地域設定 R0）と、/ を新しい画面へ切り替える配送より先に入れる。後に入れると、その版上げの時に開いていた画面は、人が読み直すまで戻らない。画面へ送る値、保存の形、通知、音は変えない。今の / の画面（chrome-eew）は変えない。発注は 1 つ。",
-    "baseOid": "unassigned",
+    "baseOid": "2ef592c05c0855a526b81b9e79c9b8eb2b2f8de6",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
