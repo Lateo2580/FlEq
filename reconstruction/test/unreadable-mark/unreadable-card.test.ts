@@ -48,9 +48,9 @@ const unknownXml = (title: string, fill = 16_000) => `<?xml version="1.0" encodi
   + `<DateTime>2026-10-28T01:00:00Z</DateTime><Status>通常</Status></Control><Head><Title>${title}</Title>`
   + `<ReportDateTime>2026-10-28T10:00:00+09:00</ReportDateTime><Headline><Text>見出し</Text></Headline></Head>`
   + `<Body><A>${"a".repeat(fill)}</A><B>${"b".repeat(fill)}</B></Body></Report>`;
-// VTSE41（32-39_11_02）の最初の予報区の Kind の Code を消す（K10 の (f)、U-T が断る。tsunami-unit.test.ts の拒否の表と同じ壊し方）。
+// VTSE41（32-39_11_02）の最初の予報区の Kind の Name を消す（K10 の (f)、U-T が断る。tsunami-unit.test.ts の拒否の表と同じ壊し方）。
 const vtse41 = xmlOf("32-39_11_02_250206_VTSE41");
-const kindless = vtse41.replace(/(<Body[\s\S]*?<Category>\s*<Kind><Name>[^<]*<\/Name>)<Code>\d+<\/Code>/, "$1");
+const kindless = vtse41.replace(/(<Body[\s\S]*?<Category>\s*<Kind>)<Name>[^<]*<\/Name>/, "$1");
 const VTSE41_AT = at(Date.parse("2011-03-11T14:49:01+09:00"));
 
 const temporary: string[] = [];

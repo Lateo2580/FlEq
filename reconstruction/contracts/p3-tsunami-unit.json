@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "9cbe6ea38cf4d35cb080335d3c458df81ad30fff440dfbfaa6ef8a41e42008be",
+    "sha256": "720c5cf977b504ca958eb9abef4336e2ae149a2d660c2e2afaae55d7db2ae02c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -30,7 +30,7 @@
         "B": "表外のKind Codeの区域はareaClass=unknown（順位は警報と同じ3、表示はKind/Name）として採用する。Area/Codeが欠けた区域はArea/Nameをkeyにせず、subjectのunkeyedAreas（名前とKindだけ）として保存・表示し、effectiveと残った区分の段階には数えるが、区分の変化・§7.5の系列の判定には使わない。報の残りは通常どおり採用する",
         "recommended": "B",
         "provisional": "B",
-        "ruling": "作者裁定B（2026-10-06、推奨どおり）",
+        "ruling": "作者裁定B（2026-10-06、推奨どおり）。番号が空の時は名前で決め直す（作者 2026-12-23「まとめて採る」）。番号が欄ごと無い時も名前で受ける（作者 2026-12-25「名前で受ける」）",
         "reason": "見え方の違い: Aでは気象庁のコード表の改定や区域コードの欠落が実際に来たとき、その報の警報の表示も通知も丸ごと出ない（出ないのが大津波警報になりうる。診断だけが残る）。Bでは表外の区分の区域をKind/Nameと重大度warningで表示し、警報と同じ重さで数える（上がればwarningで緊急群）。Area/Codeの無い区域は名前で表示し、その区分の重さでactiveと残った区分の段階に数えるが、区分の変化には使わないので、その区域だけの警報の発令は緊急群に入らずnormalで鳴る（旧築はcritical）。旧築は未知のKindを名前のまま表示し（normalizeTsunamiKindの前方一致）、Area/Codeの無い区域も表示だけ通していた（tsunami-state.ts:244〜253）ので、Bが旧築に近い。推奨はB: 生命に関わる警報で、形の崩れた報を黙って捨てる損失の方が、不明の区分を明示して出す損失より大きい。Bの費用は区分の値1つ（unknown）とfield 1つ（unkeyedAreas）。subjectのidentity（EventID）は確定しているので、名前から擬似subjectを作る禁止（spec:534）には当たらない。Aを選ぶならspec:616（一部不正なら残りも変えない）がそのまま根拠になる"
       },
       {
@@ -201,7 +201,7 @@
         "timing": "createdAt=nextAttemptAt=採用したClockReading.wallTimeMs。expiresAtはsound=createdAt+60000、desktop=createdAt+180000（spec §6.4。津波緊急もTTLと初回待ちを別に判定、spec:973）。再試行・停止・timeoutはA7の既存規則のまま。期限は再起動・再試行で延ばさない（soundの1回の鳴らし直しを除く、P3-NOTICE-LEDGER-001のP3-NL-AC06の(2)）",
         "replacement": "P3-C5-REPLACEMENT=A（2026-10-29の作者の裁定で引き下げの置換を足した: 区分の最大が直前の記録より下がった報は、同じsubjectの緊急群（channelによらない）の終端でないpendingを新しいintentの収容によらず先に外す。ruling）。置換の単位はoperation＋subject＋channel（VTSE41と観測は別subjectなので互いを置き換えない）。容量の拒否（P3-CURRENCY-COVERAGE-001、P3-CC-AC03・AC04・AC10、配送のcommitでP3-CC-AC09により統合担当が改訂）: VTSE41の採用でfitがnullを返し、拒否した報のsubjectの記録がactiveなら印〔SubjectUnavailable〕を付けてchanged。失敗した系列〔拒否した報のsubject〕のまだ鳴っていないdesktopのpendingはtitleだけを『【HH:MM 発表】』付きに替え〔同じid・元の期限、soundは変えない〕、拒否した報のfreshのlevelの最大がwarning以上なら固定のsubject『operation/capacityRejected』の失敗警報をその段階で足す〔subjectのpendingは置き換えない、失敗警報どうしは重い方だけを残す〕。どれも追加の退去なしで収まるときだけ。印を付けない拒否〔観測を含む〕はunitの負の証拠と診断capacityRejected（置き換えの段の例外は P4-TSUNAMI-REPLACE-LEVEL-001 の P4-TRL-AC04 (1)(2)。live で受けた報の緊急群どうしの置き換えだけで、取り直しの採用で足す音には当てない）",
         "intentUpdate": "A1が照合済みのNotificationIntentUpdateを受け、既存idだけを更新する。未知id・同値の更新はno-op、変更があればdeliveryOnlyで保存世代を進める。所有配列は一括で索引化して反映し、更新件数分の全配列の再走査をしない（P2-A4の先例）",
-        "payload": "typeRef reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiNotificationPayload。titleはoperationPrefix（normalは空、trainingは【訓練】、testは【試験】）＋本体。本体は到達後の最高区分の名（大津波警報・津波警報・津波注意報・津波予報。区分が無ければ「津波警報・注意報の解除」。effective=releasedの報で、直前の採用状態がactiveだったもの（intentのtransition=released）は、予報区域が残っていても「津波警報・注意報の解除」とする。直前がactiveでないreleasedの報（予報だけの初報、解除の後の予報だけの続報）は、予報区域があれば「津波予報」、無ければ「津波警報・注意報の解除」とする。最高区分がunknownならその区域のKind/Name）、取消は「[取消] 津波警報・注意報・予報」、訂正は「[訂正] 」＋本体、観測は「津波観測に関する情報」（VTSE52は「沖合の津波観測に関する情報」）。bodyは旧築notifier.ts:459〜471と同じく区分の和集合を「・」連結 / 先頭3区域名を「, 」連結 / Headline本文で組み、escalationでは上がった区域を先に並べる。取消は「この情報は取り消されました」。訂正はbody冒頭に「訂正: 」。training/testはbody冒頭に区分の注記行（P2-A4と同じ文）。title/bodyは空にしない",
+        "payload": "typeRef reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiNotificationPayload。titleはoperationPrefix（normalは空、trainingは【訓練】、testは【試験】）＋本体。本体は到達後の最高区分の名（大津波警報・津波警報・津波注意報・津波予報。区分が無ければ「津波警報・注意報の解除」。effective=releasedの報で、直前の採用状態がactiveだったもの（intentのtransition=released）は、予報区域が残っていても「津波警報・注意報の解除」とする。直前がactiveでないreleasedの報（予報だけの初報、解除の後の予報だけの続報）は、予報区域があれば「津波予報」、無ければ「津波警報・注意報の解除」とする。最高区分がunknownならその区域のKind/Name、空なら「（読めず）」、P4-TSUNAMI-RECORD-001）、取消は「[取消] 津波警報・注意報・予報」、訂正は「[訂正] 」＋本体、観測は「津波観測に関する情報」（VTSE52は「沖合の津波観測に関する情報」）。bodyは旧築notifier.ts:459〜471と同じく区分の和集合を「・」連結 / 先頭3区域名（空の名前は「（読めず）」、P4-TSUNAMI-RECORD-001）を「, 」連結 / Headline本文で組み、escalationでは上がった区域を先に並べる。取消は「この情報は取り消されました」。訂正はbody冒頭に「訂正: 」。training/testはbody冒頭に区分の注記行（P2-A4と同じ文）。title/bodyは空にしない",
         "capacity": "採用前に新intent集合と置換を合わせた候補を作り、三区分・両channelのpendingを128件/131072 byte（JSON UTF-8、intent単位の加算）以内にする。満杯ならexpiresAtを過ぎた終端記録を先に回収し、なお足りなければ下位群をA7の選択順の逆で必要数だけ退去する。同群以上は退去しない。収容できない機会はchannelごとに全採用か未採用で、未採用なら既存pendingを保ち、診断notificationCapacityEvicted（count）を返す。終端記録は件数の上限を別に置かず、expiresAtで回収し、保存世代のbyte予算（RES-01）に含める（P2の各unitと同じ）（P3-NOTICE-LEDGER-001で改訂: 終端のintentは残さない。pendingでなくなったintentはintentsから外し、結果は系列の印に残す〔P3-NL-AC05〕。終端記録とその回収・予算と、終端記録を足した和の検査は無くなった）",
         "recovery": "origin=recoveryの入力はC16（P3-RECOVERY-001）の候補採用までstate全体に適用しない。意味検証の後にstate同一参照、decision=unchanged/reason=noChange、intents/outcomes空を返す（P2-A4 Q-NOTICE.generationRuleと同じ）",
         "restart": "復元でintentを新しく作らない。pendingは元のcreatedAt/expiresAtで再試行対象に戻る。復元直後の続報の区分の差は復元したstateとの差で決める（同じ発令を再起動のたびに鳴らさない）（P3-NOTICE-LEDGER-001: lastAttemptがstartedのpendingは復元でintentsから外して通知したか不明にし、系列の印をunknownにしてnotificationOutcomeUnknownを出す。再試行しない、P3-NL-AC08）",
@@ -232,9 +232,9 @@
           {
             "family": "VTSE41",
             "legalMissing": "取消はBodyがTextだけでよい（38-39_03_01）。Serialは空でよく、順序に使わない。FirstHeight・MaxHeightは区域ごとに欠落可。LastKindは読まない。P3-C5-KIND-ENUM=Bにより表外のKind CodeとArea/Codeの欠落を合法とする（unknown・unkeyedAreas）",
-            "required": "非取消ではBody/Tsunami/Forecast/Itemが1件以上、各ItemにArea/Name・Category/Kind/Code・Kind/Name。Area/Codeがあれば3桁の数字で報の中で重複しない",
-            "invalid": "Area/Codeの重複・3桁でない値。存在するTsunamiHeightの値が数値・NaN・範囲表記に射影できない・FirstHeight/MaxHeightが2個以上・高さ・時刻・Conditionが文字列として読めない報は、その値をnullにしてWARNを1件出して受け取る（P3-EF-AC13、H51のB）。Category/Kind/Code・Kind/Nameの欠けは拒否のまま（H51のC）",
-            "kindTable": "52・53→majorWarning、51→warning、62→advisory、71・72・73→forecast、50・60→released、00→none。表外はunknown（P3-C5-KIND-ENUM=B）"
+            "required": "非取消ではBody/Tsunami/Forecast/Itemが1件以上、各ItemにArea・Category/Kind/Name（Area/Name の欠けと空は受けて印 areaName。Kind/Code の欠けと空は名前から引いて印 kindCode、P4-TSUNAMI-RECORD-001）。Area/Codeがあれば3桁の数字で報の中で重複しない",
+            "invalid": "Area/Codeの重複・3桁でない値。存在するTsunamiHeightの値が数値・NaN・範囲表記に射影できない・FirstHeight/MaxHeightが2個以上・高さ・時刻・Conditionが文字列として読めない報は、その値をnullにしてWARNを1件出して受け取る（P3-EF-AC13、H51のB）。Kind/Nameの欠けと、Kind/Codeが無くKind/Nameも表に無い報は拒否のまま（H51のC、P4-TSUNAMI-RECORD-001 で改めた）",
+            "kindTable": "52・53→majorWarning、51→warning、62→advisory、71・72・73→forecast、50・60→released、00→none。表外はunknown（P3-C5-KIND-ENUM=B）。番号が空か無ければ Kind/Name から引く。名前も表に無い時、番号が空なら unknown、無ければ拒否（P4-TSUNAMI-RECORD-001）"
           },
           {
             "family": "VTSE51",
@@ -345,7 +345,7 @@
         "status": "closed",
         "source": "統合担当の決定（2026-10-08、実装レビュー 2 本の後。契約適合 F1〜F6・品質 1〜6）",
         "closed": "(1) 観測の無いVTSE51（32-39_11_03・38-39_02_02）を合法にした: Q-ENUMのVTSE51.legalMissing・required、AC10のE13、P3-C5-LEGACY-DIFFに1行 (2) 題の規則の矛盾を解いた: 直前がactiveのreleasedは解除、直前がactiveでないreleasedは予報区域があれば津波予報（Q-NOTICE.payload） (3) AC14のR45一覧にowner-runtime.ts:308〜:323のretiredEventsの組み直しを足した (4) host.tsのanchorをVTSE41のtsunamiCandidateの行（:295）に付け替え、AC09の本文を:291〜:295にした",
-        "remaining": "記録だけにするもの: leafValuesの写し（tsunami.tsとeew.ts）とgroupRankの写し（A7）。空のKindのCodeがunknownになるのは契約の読みどおりとして残す",
+        "remaining": "記録だけにするもの: leafValuesの写し（tsunami.tsとeew.ts）とgroupRankの写し（A7）。空のKindのCodeがunknownになるのは契約の読みどおりとして残す（P4-TSUNAMI-RECORD-001 で、名前から引く形に改めた）",
         "reason": "実装レビューの指摘のうち契約の矛盾・抜けを契約側で閉じる"
       },
       {
@@ -987,7 +987,7 @@
         "referenceIds": [
           "P3-C5-AC05"
         ],
-        "behavior": "codecの往復で保存fieldだけが残る。I-U-T.decodeの各検査に外れる保存物はunavailable。復元でintentを作らず、pendingの期限を延ばさない"
+        "behavior": "codecの往復で保存fieldだけが残る。元の状態に、推定の付いた VTSE52（61_11_01）を含む。I-U-T.decodeの各検査に外れる保存物はunavailable。復元でintentを作らず、pendingの期限を延ばさない"
       },
       {
         "testId": "P3-C5-T06",

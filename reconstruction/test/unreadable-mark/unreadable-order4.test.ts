@@ -114,8 +114,8 @@ describe("P3-UNREADABLE-MARK-001 order 4", () => {
     expect([trained.state.unreadable["U-E"]?.[0].kind, unreadableIntents(trained.state, "U-E").map((item) => [item.channel, item.operation, item.payload.title])])
       .toEqual(["unreadable", [["desktop", "training", "【訓練】緊急地震速報（読めない報）を受信"]]]);
 
-    // 読めない VTSE41（Kind の Code の無い予報区、U-T が断る）: warning・normalTsunamiEmergency。
-    const vtse41 = xmlOf("32-39_11_02_250206_VTSE41").replace(/(<Body[\s\S]*?<Category>\s*<Kind><Name>[^<]*<\/Name>)<Code>\d+<\/Code>/, "$1");
+    // 読めない VTSE41（Kind の Name の無い予報区、U-T が断る）: warning・normalTsunamiEmergency。
+    const vtse41 = xmlOf("32-39_11_02_250206_VTSE41").replace(/(<Body[\s\S]*?<Category>\s*<Kind>)<Name>[^<]*<\/Name>/, "$1");
     const tAt = Date.parse("2011-03-11T14:49:01+09:00");
     const tsunami = receive(owner("urgent", tAt), input(vtse41, "VTSE41", tAt), tAt);
     expect(unreadableIntents(tsunami.state, "U-T").map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title]))

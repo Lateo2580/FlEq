@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "235457ea9b1dcc379c7a2fcc71a33bdb4778d38e",
-    "sha256": "65b3a658750c1ec4d6082bc224b8a47bf17996b717a2e97b3edd5cdcfe175563",
+    "sha256": "a17b2bc1e36b4a9198b0e2c680b317e42d7e452657d457dbe8d5221bdc42d2d6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -690,7 +690,7 @@
       },
       {
         "id": "P3-UM-AC09",
-        "requirement": "【発注 3・4】K10 の残存リスク (f) を消す（U-T の予報区の Kind/Code・Name が読めない VTSE41、作者裁定 ①）。場面: 03:10 に津波警報の VTSE41 が届き、予報区の Kind が読めない。今は報を丸ごと断り、津波の表示は前の報のまま、診断の 1 行だけ。直した後も報は断る（津波の表示は前の報のまま。読めない区分を unknown で受けると、次の正しい報を引上げと読み critical で鳴らすため、K10 r3）が、U-T の envelope に H43 のカード（kind unreadable、headType VTSE41、題・見出し文・受信時刻・原文）ができ、P3-UM-D-CARD-SOUND の段で 1 回鳴り、H39 の unreadableReport に 1 件数える。発注の分け方（Q-UM-PRECHECK-3 の (0)）: U-T の envelope にカードを作り H39 の unreadableReport に数えるところは発注 3（AC11 の形）、P3-UM-D-CARD-SOUND の段で 1 回鳴らすところは発注 4（AC12）。発注 3 の配送から発注 4 の配送までは、カードと件数だけで鳴らない",
+        "requirement": "【発注 3・4】K10 の残存リスク (f) を消す（U-T の予報区の Kind/Code・Name が読めない VTSE41、作者裁定 ①）。場面: 03:10 に津波警報の VTSE41 が届き、予報区の Kind が読めない。今は報を丸ごと断り、津波の表示は前の報のまま、診断の 1 行だけ。直した後も報は断る（津波の表示は前の報のまま。読めない区分を unknown で受けると、次の正しい報を引上げと読み critical で鳴らすため、K10 r3）が、U-T の envelope に H43 のカード（kind unreadable、headType VTSE41、題・見出し文・受信時刻・原文）ができ、P3-UM-D-CARD-SOUND の段で 1 回鳴り、H39 の unreadableReport に 1 件数える。発注の分け方（Q-UM-PRECHECK-3 の (0)）: U-T の envelope にカードを作り H39 の unreadableReport に数えるところは発注 3（AC11 の形）、P3-UM-D-CARD-SOUND の段で 1 回鳴らすところは発注 4（AC12）。発注 3 の配送から発注 4 の配送までは、カードと件数だけで鳴らない。区域の Name だけの欠けと、Kind の Code の空・欠けは P4-TSUNAMI-RECORD-001 で受ける形に改めた（番号は名前から決める）。Kind の Name の要素の欠けと、Code が無く Name も表に無い報は断るまま",
         "evidenceRefs": [
           "reconstruction/contracts/p3-expiry-form.json",
           "docs/specs/reconstruction-p0-contracts.md"

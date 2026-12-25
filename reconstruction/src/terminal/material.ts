@@ -4,9 +4,9 @@ import type {
   TerminalBandLevel, TerminalGist, TerminalHead, TerminalHypocenter, TerminalIntensityArea, TerminalReport, TerminalTsunamiArea, TerminalTsunamiStation, TerminalValue,
 } from "../../contracts/p3-terminal-output.types"; import type { TsunamiAreaClass } from "../../contracts/p3-tsunami-unit.types";
 import { attribute, children, first, localName, scalar, text } from "../decode-material/xml-read"; import { decodeMaterial } from "../decode-material/decode-material";
-import { cut, levelOf as floodLevel, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
+import { cut, levelOf as floodLevel, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS, kindCodeOf } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
 import { levelOf as landslideLevel } from "../domains/landslide/landslide"; import { BOUNDS, LIMITS, halfWidth } from "../domains/typhoon/typhoon";
-import { kindOf } from "../domains/briefing/briefing"; import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public";
+import { kindOf } from "../domains/briefing/briefing"; import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public"; import { UNREAD_TEXT } from "../units/unreadable";
 
 // P3-TO-AC01 (3)・RES-02: 端末の材料を owner の worker で 1 報に 1 回だけ作る。XML の生の文字を写すだけで、整形は端末の側。
 // 件数の上限は細分区域 188・津波予報区 66・観測点 1,024 の上に置く（RES-02）。無いと 1 報の材料が publisher の列を埋める。VPWP50 の riskRows はこの件数の上限の外で、十の位 4・5 の名前とどの段階の時間帯の帯も数で切らず（P3-TL19-D-CAP=A）、1 報の材料は電文の大きさに比例して ingress の 8 MiB で縛られ、端末の列の 1 単位の限りは QUEUE_BYTES の 1 MiB だけ（P3-TL19-AC04）。
@@ -77,7 +77,7 @@ function tsunamiArea(item: XmlElement, stations: Budget): TerminalTsunamiArea {
     const highTide = read(station, "HighTideDateTime");
     if (highTide != null && take(stations)) tides.push({ name: read(station, "Name") ?? "", highTideDateTimeRaw: highTide });
   }
-  return { kindName: read(first(first(item, "Category"), "Kind"), "Name"), name: read(first(item, "Area"), "Name") ?? "",
+  return { kindName: read(first(first(item, "Category"), "Kind"), "Name"), name: read(first(item, "Area"), "Name") || UNREAD_TEXT, // P4-TSR-AC01 (5)
     height: value(first(first(item, "MaxHeight"), "TsunamiHeight")), arrivalTimeRaw: read(firstHeight, "ArrivalTime"),
     arrivalCondition: read(firstHeight, "Condition"), stations: tides };
 }
@@ -536,8 +536,8 @@ function saidTop(unit: RuntimeUnitId, material: DecodedMaterial): boolean {
   const body = first(material.xml, "Body");
   switch (unit) {
     case "U-T": return children(first(first(body, "Tsunami"), "Forecast"), "Item").some((item) => {
-      const category = first(item, "Category"), before = lastKind(category);
-      return text(first(category, "Kind"), "Code") === "50" || before != null && AREA_RANK[KIND_CLASS.get(before) ?? "unknown"] >= AREA_RANK.warning;
+      const category = first(item, "Category"), kind = first(category, "Kind"), before = lastKind(category);
+      return kindCodeOf(text(kind, "Code"), text(kind, "Name")) === "50" || before != null && AREA_RANK[KIND_CLASS.get(before) ?? "unknown"] >= AREA_RANK.warning;
     });
     case "U-V": return children(body, "VolcanoInfo").flatMap((info) => children(info, "Item")).some((item) => volcanoTop(lastKind(item) ?? "")
       && children(item, "Areas").some((areas) => attribute(areas, "codeType") === "火山名"));

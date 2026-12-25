@@ -198,3 +198,12 @@ describe("P3-TL-T04 津波（spec §5.3 の図、末尾の再掲）", () => {
     ]);
   });
 });
+
+describe("P4-TSR-T04 名前の無い予報区（P4-TSR-AC01 (5)）", () => {
+  it("32-39_11_02 の岩手県の名前の要素が無い報は、その区域の字だけが「（読めず）」になる", () => {
+    const nameless = reportOf("32-39_11_02_250206_VTSE41.xml", "U-T", (xml) => xml.replace("<Area><Name>岩手県</Name><Code>210</Code></Area>", "<Area><Code>210</Code></Area>"));
+    const lines = terminal()([reportUnit(nameless)]);
+    expect(lines).toContain("大津波警報  （読めず）            巨大            津波到達中と推測");
+    expect(lines).toEqual(print("32-39_11_02_250206_VTSE41.xml").map((line) => line.replace(/岩手県( {4})?/, "（読めず）")));
+  });
+});

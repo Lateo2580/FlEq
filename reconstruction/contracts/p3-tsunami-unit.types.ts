@@ -83,7 +83,8 @@ export type TsunamiForecastSubject = Readonly<{
 export type TsunamiInformedArrival = Readonly<{ code: string; controlDateTimeMs: number; firstHeight: TsunamiForecastArea["firstHeight"] | null }>;
 
 // P3-UM-AC01 (2): 印の site の表（domain の warn の所の名）。codec は表の外の site を読まない。
-export type TsunamiUnreadableSite = "serial" | "forecastHeight" | "station" | "estimation";
+// areaName は予報区の名前の欠け、kindCode は種別の番号の欠け（P4-TSR-D-SITE）。
+export type TsunamiUnreadableSite = "serial" | "forecastHeight" | "station" | "estimation" | "areaName" | "kindCode";
 
 export type TsunamiObservationFamily = "VTSE51" | "VTSE52";
 

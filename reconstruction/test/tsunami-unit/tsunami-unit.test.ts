@@ -26,10 +26,10 @@ import { OwnerHost } from "../../src/runtime/owner-host";
 import { envelope } from "../execution-split/owner-harness";
 import type { NotificationAttempt } from "../../contracts/p2-notification-delivery.types";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
-import { toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
+import { recoveryNotices, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit"; import { projected, wire } from "../display-wire/display-wire-fixture";
 import { freshState } from "../../src/units/notice-mark";
 import { versionKey } from "../../src/contracts-revision/version";
-import { clock, decodeFixture, decodeXml, emptyState, fixtureXml, observation, receive, run, sentLater, vtse41 } from "./tsunami-fixture";
+import { clock, decodeFixture, decodeXml, emptyState, fixtureXml, observation, receive, run, sentLater, vtse41 } from "./tsunami-fixture"; import type { Area } from "./tsunami-fixture";
 
 const EVENT = "20110311144640";
 // P4-TSW-RES-03: 受理と読み戻しの世代の上限。maxEnvelopeBytes は 3 つの運用区分の到達の字の分（65,536 ずつ）だけ広い。計量からも到達の字を除く。
@@ -100,12 +100,12 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
       [vtse41({ eventId: "", at: "2099-01-01T09:00:00+09:00", areas: [] }), "VTSE41", "identityMissing"],
       [vtse41({ eventId: "2099010100001", at: "2099-01-01T09:00:00+09:00", areas: [area("311")] }), "VTSE41", "identityInvalid"],
       [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [] }), "VTSE41", "requiredStructureMissing"],
-      [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [area("311")] }).replace("<Code>51</Code></Kind>", "</Kind>"), "VTSE41", "requiredStructureMissing"],
+      [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [{ ...area("311"), kindName: "新しい区分" }] }).replace("<Code>51</Code></Kind>", "</Kind>"), "VTSE41", "requiredStructureMissing"],
       [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [area("31")] }), "VTSE41", "requiredStructureInvalid"],
       [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [area("311"), area("311", "62")] }), "VTSE41", "requiredStructureInvalid"],
       // 存在が妥当性より先（Q-ENUM.priorityRule）。
-      [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [area("31"), area("312")] }).replace("<Code>51</Code></Kind></Category></Item></Forecast>",
-        "</Kind></Category></Item></Forecast>"), "VTSE41", "requiredStructureMissing"],
+      [vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [area("31"), area("312")] }).replace("<Name>津波警報</Name><Code>51</Code></Kind></Category></Item></Forecast>",
+        "<Code>51</Code></Kind></Category></Item></Forecast>"), "VTSE41", "requiredStructureMissing"],
       [observation({ at: "2099-01-01T09:00:00+09:00", serial: 1, stations: [{ code: "21001" }] }).replace("<Code>21001</Code>", ""), "VTSE51",
         "requiredStructureMissing"],
       [observation({ at: "2099-01-01T09:00:00+09:00", serial: 1, stations: [{ code: "21001" }, { code: "21001" }] }), "VTSE51", "requiredStructureInvalid"],
@@ -400,7 +400,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
   // contractBoundary: I-U-T.persisted・I-U-T.decode、復元で intent を作らない（AC05）。
   it("P3-C5-T05 contractBoundary / AC05: one codec, persisted fields only, every decode check and restore without new intents", () => {
     const first = receive(emptyState(), decodeFixture("32-39_11_02_250206_VTSE41", "VTSE41"), clock(1_299_822_540_001));
-    const both = receive(first.state, decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51"), clock(1_299_823_260_000)).state;
+    const both = ([["32-39_11_10_250206_VTSE51", "VTSE51"], ["61_11_01_250206_VTSE52", "VTSE52"]] as const).reduce((state, [file, headType]) => receive(state, decodeFixture(file, headType), clock(1_299_823_260_000)).state, first.state); // P4-TSR-T03: 推定の高さが「巨大」の沖合の観測も往復する
     const payload = JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(both))) as JsonValue;
     expect(Object.keys(payload as object).sort()).toEqual(["failureMarks", "forecasts", "intents", "observations", "schemaVersion", "unreadableNotices"]);
     const decoded = tsunamiUnitCodec.decode(payload);
@@ -1307,6 +1307,13 @@ it("P3-NL-T01 acceptance / AC09・AC10・AC13: a cancel notifies while active or
     expect(cancels(owner(released, cancel)).length).toBe(notified ? 2 : 0);
   }
   expect(cancels(owner(empty, cancel))).toEqual([]);
+  // P4-TSR-T05（P4-TSR-AC05）: 取り消した発表の時刻。記録の無い取消と、取消の後の新しい取消には載せない。
+  const cancelledAt = (state: TsunamiUnitState, material: typeof warning) => facts(receive(state, material, at)).cancelledAt;
+  const next = (infoType: "発表" | "取消", minute: number) => decodeXml(observation({ at: `2026-01-01T12:0${minute}:00+09:00`, serial: minute, infoType, stations: [{ code: "21001" }] }), "VTSE51");
+  const secondCancel = decodeXml(vtse41({ eventId: "20260101115800", at: "2026-01-01T12:06:00+09:00", infoType: "取消" }), "VTSE41");
+  const issued = receive(emptyState(), warning, at).state, observed = receive(emptyState(), next("発表", 1), at).state;
+  expect([cancelledAt(issued, cancel), cancelledAt(observed, next("取消", 2))]).toEqual([warning.reportDateTimeRaw, "2026-01-01T12:01:00+09:00"]);
+  expect([cancelledAt(emptyState(), cancel), cancelledAt(receive(issued, cancel, at).state, secondCancel)]).toEqual([undefined, undefined]);
 });
 
 // P3-NL-T05（P3-NL-AC11、H09）: 津波注意報だけの報は警報の音（warning）で、群は other のまま（A7 の選択で津波緊急の群に入らない）。
@@ -1516,4 +1523,84 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-T removals are evicted, expired (also c
     [[OBSERVED, "cancelled", null], [SUBJECT, "cancelled", null]],
     [[OBSERVED, "ended", null], [SUBJECT, "ended", null]],
   ]);
+});
+
+// ---- P4-TSUNAMI-RECORD-001 ----
+const inBody = (xml: string, change: (body: string) => string): string => { const at = xml.indexOf("<Body"); return xml.slice(0, at) + change(xml.slice(at)); };
+// 発表と送信の時刻を分だけずらす（Control/DateTime と Head/ReportDateTime）。
+const shifted = (xml: string, minutes: number): string => sentLater(xml, minutes * 60).replace(/<ReportDateTime>([^<]*)</, (_, raw: string) =>
+  `<ReportDateTime>${new Date(Date.parse(raw) + minutes * 60_000 + 32_400_000).toISOString().slice(0, 19)}+09:00<`);
+const taken = (state: TsunamiUnitState, xml: string, origin: "replay" | "recovery" = "replay") => {
+  const material = decodeXml(xml, "VTSE41", undefined, origin);
+  return receive(state, material, clock(Date.parse(material.reportDateTimeRaw) + 1));
+};
+// 保存して起動で読み戻した state（期限の処理の前）。
+const reloaded = (state: TsunamiUnitState): TsunamiUnitState => {
+  const decoded = tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(state))) as JsonValue);
+  if (decoded.kind !== "restored") throw new Error(decoded.reason);
+  return decoded.state;
+};
+const saved = ({ forecasts, observations, intents }: TsunamiUnitState) => ({ forecasts, observations, intents });
+const majors = (step: TsunamiUnitStep) => [...step.state.forecasts[0].areas, ...step.state.forecasts[0].unkeyedAreas].filter((area) => ["52", "53"].includes(area.kindCode)).length;
+const parts = (step: TsunamiUnitStep) => step.state.forecasts[0].unreadable?.parts.map((part) => [part.site, part.reason, part.scope]);
+
+it("P4-TSR-T01 acceptance / P4-TSR-AC01・AC03: a report with one unnamed area keeps every warning, its sound and a mark", () => {
+  const whole = fixtureXml("32-39_11_02_250206_VTSE41"), IWATE = "<Area><Name>岩手県</Name><Code>210</Code></Area>";
+  const before = taken(emptyState(), shifted(inBody(whole, (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波注意報</Name><Code>62</Code>")), -3)).state;
+  const expected = taken(before, whole);
+  expect(before.forecasts[0].areas.filter((area) => area.areaClass === "majorWarning")).toEqual([]);
+  for (const [area, scope] of [["<Area><Code>210</Code></Area>", "210"], ["<Area><Name></Name><Code>210</Code></Area>", "210"], ["<Area></Area>", undefined]] as const) {
+    const step = taken(before, inBody(whole, (body) => body.replace(IWATE, area)));
+    expect([majors(step), step.intents.map((item) => item.payload.level), step.intents.map((item) => item.payload.title)], area)
+      .toEqual([3, expected.intents.map(() => "critical"), expected.intents.map((item) => item.payload.title)]);
+    expect([parts(step), step.diagnostics], area).toEqual([[["areaName", "requiredStructureMissing", scope]],
+      [expect.objectContaining({ level: "WARN", reason: "requiredStructureMissing" })]]);
+    if (scope != null) { // 番号の無い区域は、本文の並びで上がった区域の後ろになる（先頭の 3 つに入らない）
+      expect(step.intents[0].payload.body, area).toContain("（読めず）");
+      expect(step.state.forecasts[0].areas, area).toEqual(expected.state.forecasts[0].areas.map((item) => item.code === scope ? { ...item, name: "" } : item));
+      expect(transitionsOf(step), area).toEqual(transitionsOf(expected));
+    }
+    expect(saved(reloaded(step.state)), area).toEqual(saved(step.state));
+  }
+  // 取り直しで見つけた引上げの通知と、段が下がった時の通知も同じ字（AC01 (5)）。
+  const nameless = (xml: string) => inBody(xml, (body) => body.replace(IWATE, "<Area><Code>210</Code></Area>"));
+  const recovered = (live: TsunamiUnitState, xml: string) => recoveryNotices(live, taken(live, xml, "recovery").state, "recovery", null, clock(Date.parse("2011-03-11T14:50:00+09:00")), live)
+    .intents.filter((item) => item.payload.recovered === true).map((item) => [item.payload.level, item.payload.body.includes("（読めず）")]);
+  expect(recovered(before, nameless(whole))).toEqual([["critical", true], ["critical", true]]);
+  const lowered = inBody(shifted(nameless(whole), 5), (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波注意報</Name><Code>62</Code>"));
+  expect(recovered(expected.state, lowered)).toEqual([["normal", true], ["normal", true]]);
+});
+
+it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is read from the kind name, and no notice has an empty title", async () => {
+  const whole = fixtureXml("32-39_11_02_250206_VTSE41");
+  const first = taken(emptyState(), whole);
+  const second = taken(first.state, shifted(inBody(whole, (body) => body.replaceAll("<Code>53</Code>", "<Code></Code>")), 5));
+  const third = taken(second.state, shifted(whole, 10));
+  expect([second, third].map((step) => step.intents.map((item) => [item.payload.title, item.payload.level])))
+    .toEqual([[["大津波警報", "normal"], ["大津波警報", "normal"]], [["大津波警報", "normal"], ["大津波警報", "normal"]]]);
+  expect(parts(second)).toEqual(["210", "220", "250"].map((code) => ["kindCode", "requiredStructureMissing", code]));
+
+  const absent = taken(emptyState(), inBody(whole, (body) => body.replace("<Code>53</Code>", "")));
+  expect([majors(absent), absent.intents.map((item) => item.payload.level), parts(absent)]).toEqual([3, ["critical", "critical"], [["kindCode", "requiredStructureMissing", "210"]]]);
+  expect(saved(reloaded(absent.state))).toEqual(saved(absent.state));
+
+  const release = fixtureXml("32-39_13_07_250206_VTSE41");
+  const advisory = taken(emptyState(), shifted(inBody(release, (body) => body.replaceAll("<Name>津波注意報解除</Name>", "<Name>津波注意報</Name>").replaceAll("<Code>60</Code>", "<Code>62</Code>")), -30));
+  const released = taken(advisory.state, inBody(release, (body) => body.replaceAll("<Code>60</Code>", "<Code></Code>")));
+  expect([advisory, released].map((step) => [step.state.forecasts[0].effective, toTsunamiView(step.state).forecasts.length])).toEqual([["active", 1], ["released", 0]]);
+
+  // 番号の無い区域は区分を保存しないので、読み戻しの後と画面へ送る値は番号から引き直す。
+  const one = (...areas: readonly Area[]) => taken(emptyState(), vtse41({ at: "2099-01-01T09:00:00+09:00", areas }));
+  const unkeyed = one({ name: "名前だけの区域", kind: "", kindName: "大津波警報" });
+  const back = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(unkeyed.state), clock: clock(4_070_908_800_002) });
+  for (const step of [unkeyed, back]) {
+    expect(toTsunamiView(step.state).subjects[0].severity).toBe("majorWarning");
+    expect(projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot.current.tsunami.wire.forecasts[0].unkeyed).toMatchObject([{ k: "majorWarning" }]);
+  }
+
+  for (const step of [one({ code: "311", name: "千葉県内房", kind: "", kindName: "" }),
+    one({ code: "310", name: "千葉県九十九里・外房", kind: "62" }, { code: "311", name: "千葉県内房", kind: "99", kindName: "" })]) {
+    expect(step.intents.map((item) => item.payload.title)).toEqual(["（読めず）", "（読めず）"]);
+    expect(saved(reloaded(step.state))).toEqual(saved(step.state));
+  }
 });

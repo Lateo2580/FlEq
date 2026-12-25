@@ -22,7 +22,7 @@ import {
 } from "../notice-mark";
 import { PENDING_MARK_BYTES, cachedMin } from "../expiry";
 import {
-  RAW_BUDGET, droppedIn, fitRawBudget, fitScope, inheritMark, hasPart, rawTotal, readUnreadableMark, stripAll,
+  RAW_BUDGET, UNREAD_TEXT, droppedIn, fitRawBudget, fitScope, inheritMark, hasPart, rawTotal, readUnreadableMark, stripAll,
   unreadableMarkBytes,
 } from "../unreadable";
 
@@ -364,7 +364,7 @@ function forecastTitle(next: TsunamiForecastSubject, wasActive: boolean): string
   const named: readonly [TsunamiAreaClass, string][] = [["majorWarning", "大津波警報"], ["warning", "津波警報"]];
   for (const [value, name] of named) if (areas.some((area) => classOf(area) === value)) return name;
   const unknown = areas.find((area) => classOf(area) === "unknown");
-  if (unknown != null) return unknown.kindName;
+  if (unknown != null) return readable(unknown.kindName);
   return areas.some((area) => classOf(area) === "advisory") ? "津波注意報"
     : areas.some((area) => classOf(area) === "forecast") ? "津波予報" : "津波警報・注意報の解除";
 }
@@ -461,7 +461,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     const remaining = next.effective === "active" ? "normal" : "info";
     const title = forecastTitle(next, wasActive);
     const entries = [...candidate.areas.map((area) => ({ name: area.name, kind: area.kindName, raised: rising.has(area.code) })),
-      ...candidate.unkeyedAreas.map((area) => ({ name: area.name, kind: area.kindName, raised: false }))];
+      ...candidate.unkeyedAreas.map((area) => ({ name: area.name, kind: area.kindName, raised: false }))].map((item) => ({ ...item, name: readable(item.name) }));
     // escalation では上がった区域を先に並べる（Q-NOTICE.payload）。
     const ordered = rising.size === 0 ? entries : [...entries.filter((item) => item.raised), ...entries.filter((item) => !item.raised)];
     const parts = [[...new Set(ordered.map((item) => item.kind))].join("・"), ordered.slice(0, 3).map((item) => item.name).join(", "),
@@ -475,7 +475,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
   const semantic = existing == null || existing.effective !== next.effective || observationsChanged || existing.unavailable !== next.unavailable || existing.warningComment !== next.warningComment || !isDeepStrictEqual(existing.arrivals, next.arrivals)
     || !isDeepStrictEqual(existing.areas, next.areas) || !isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
   const result = adopt(state, candidate, clock, basis, { forecasts, observations, fresh, cancelSubject: candidate.cancelled ? candidate.subject : null,
-    semantic, changes, target: next, facts: { areaTransitions: transitions, series }, missing: version.missing, notice,
+    semantic, changes, target: next, facts: { areaTransitions: transitions, series, ...cancelledFact(candidate, existing) }, missing: version.missing, notice,
     emergency: raisedToWarning && !recovering, lowered: !candidate.cancelled && existing != null && existing.effective !== "cancelled" && topRank(next) < topRank(existing) ? candidate.subject : null });
   // uncovered があるのは拒否の結果だけ（refuse）。採用できたときだけ、外した印を unit の未確認へ移す。
   return lost && result.uncovered == null ? { ...result, uncovered: true } : result;
@@ -604,7 +604,7 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
   const arrived = forecast != null && informed != null && !isDeepStrictEqual(shown(forecast).areas, shown(informed).areas);
   return adopt(state, candidate, clock, basis, { forecasts: informed == null ? state.forecasts : state.forecasts.map((item) => item === forecast ? informed : item), observations, fresh,
     cancelSubject: candidate.cancelled && next.source === candidate.source ? candidate.subject : null,
-    semantic: touched || existing?.effective !== next.effective || arrived, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"], ...arrived ? [[forecast, informed] as const] : []], target: next, facts: {}, missing, notice,
+    semantic: touched || existing?.effective !== next.effective || arrived, changes: [[existing, next, candidate.cancelled ? "cancelled" : late ? "expired" : "ended"], ...arrived ? [[forecast, informed] as const] : []], target: next, facts: cancelledFact(candidate, existing), missing, notice,
     emergency: false });
 }
 
@@ -988,7 +988,7 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
       const transition = transitionOf(from.get(area.code) ?? "none", area.areaClass, prior?.effective === "active");
       if (transition !== "issued" && transition !== "expanded" && transition !== "upgraded") continue;
       level = level == null ? raiseSound(area.areaClass) : maxLevel(level, raiseSound(area.areaClass));
-      names.push(area.name);
+      names.push(readable(area.name));
       if (!kinds.includes(area.kindName)) kinds.push(area.kindName);
     }
     // 通知済みの版（K8 の印）は選ぶ前に除く（除かないと、通知済みの系列が別の系列の未通知の引上げを消す）。
@@ -1086,7 +1086,7 @@ function unconfirmedOf(row: Fields, subject: string, operation: Operation): Repo
   return mark == null || mark.subject !== subject || mark.operation !== operation ? "invalid" : mark;
 }
 // P3-UM-AC01 (2)（TsunamiUnreadableSite）・(6): 印は事実を持つ記録だけが持つ（欄が無ければ {}、形の外は null）。
-const UNREADABLE_SITES: ReadonlySet<string> = new Set(["serial", "forecastHeight", "station", "estimation"] satisfies readonly TsunamiUnreadableSite[]);
+const UNREADABLE_SITES: ReadonlySet<string> = new Set(["serial", "forecastHeight", "station", "estimation", "areaName", "kindCode"] satisfies readonly TsunamiUnreadableSite[]);
 function unreadableOf(row: Fields, allowed: boolean): Readonly<{ unreadable?: UnreadableMark }> | null {
   if (!("unreadable" in row)) return {};
   const mark = allowed ? readUnreadableMark(row.unreadable, UNREADABLE_SITES) : null;
@@ -1321,7 +1321,7 @@ function loweredNotice(live: TsunamiUnitState, candidate: TsunamiUnitState, rais
   if (best == null) return null;
   const { next, transition } = best, areas = [...next.areas, ...next.unkeyedAreas];
   const title = `${forecastTitle(next, best.was.effective === "active")}（${jstClock(next.source.reportDateTimeRaw)} 発表）`;
-  const parts = [[...new Set(areas.map((area) => area.kindName))].join("・"), areas.slice(0, 3).map((area) => area.name).join(", ")].filter((part) => part !== "");
+  const parts = [[...new Set(areas.map((area) => area.kindName))].join("・"), areas.slice(0, 3).map((area) => readable(area.name)).join(", ")].filter((part) => part !== "");
   const payload = payloadOf(next.operation, next.effective === "active" ? "normal" : "info", title, parts.length === 0 ? title : parts.join(" / "), false);
   return { subject: next, intents: intentsFor(next.source, transition, { ...payload, reportDateTime: next.source.reportDateTimeRaw, recovered: true }, now,
     { mark: next.notice, version: versionDigest(next.source) }) };
@@ -1410,4 +1410,14 @@ function receiveArrivals(forecasts: readonly TsunamiForecastSubject[], forecast:
   const informed = { ...forecast, arrivals: [...next.values()] };
   // AC04 (8): 越える VTSE51 からは 1 区域も受けない（前に受けた字は残る）。
   return arrivalsTotal(forecasts, forecast.operation) - arrivalsReserved(forecast) + arrivalsReserved(informed) > ARRIVALS_LIMIT ? undefined : informed;
+}
+
+// ---- P4-TSUNAMI-RECORD-001 ----
+// P4-TSR-AC01 (5)・AC02 (6): 通知の字にだけ使う。記録の値は空のまま。印は 16 件で切れるので、印でなく空の字を見る。
+function readable(name: string): string {
+  return name === "" ? UNREAD_TEXT : name;
+}
+// P4-TSR-AC05: 取り消した発表の時刻。もう取消の記録からは載せない（前の取消の時刻を、取り消した発表と読ませない）。
+function cancelledFact(candidate: ForecastCandidate | ObservationCandidate, existing: Subject | null): Readonly<{ cancelledAt?: string }> {
+  return candidate.cancelled && existing != null && existing.effective !== "cancelled" ? { cancelledAt: existing.source.reportDateTimeRaw } : {};
 }

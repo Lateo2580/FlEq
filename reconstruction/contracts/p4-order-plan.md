@@ -950,6 +950,7 @@ P4 は板の往復と Pi の実機の確かめの比率が P3 より高く、作
 | `P4-TYPHOON-FORECAST-001` | P4-TSUNAMI-WIRE-001 の発注 1 の後。台風のカードの契約（残した予報を描く）より先に入れる |
 | `P4-SCREEN-CARD-FAULT-001` | 先に入れる契約は無い。S1（自動のページ送り）と C0（今日の地震・気象のカード）より先に入れる |
 | `P4-VOLCANO-RECORD-001` | 発注 1・3 は先に入れる契約が無い。発注 2 は P4-TSUNAMI-WIRE-001 の発注 1 と P4-WEATHER-HISTORY-001 の後。火山のカードの契約（C1。噴煙の状態の字と「頃」、後から来た海上の警報が主になる形を描く）より先に入れる |
+| `P4-TSUNAMI-RECORD-001` | P4-TSUNAMI-WIRE-001 の発注 2 の後（同じ tsunami.ts・tsunami-unit.ts）。津波の通知の字の契約（P4-NOTICE-TEXT-002）と、端末の字の契約（P4-TERMINAL-TEXT-001）の発注 1・2 より先に入れる |
 
 ## 9. 配送済みの P4 契約（2026-11-18 までに）
 
