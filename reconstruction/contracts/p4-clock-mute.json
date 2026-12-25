@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "0af263bc6d4ba74c1779064c36399e83bd63b29c6874e7e17ebfbb3d61813d92",
+    "sha256": "bef4f9152aa92b24fcbf725bc498969eac4ebae5280921c0085e2d53e5e52df3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -74,7 +74,7 @@
     "contractId": "P4-CLOCK-MUTE-001",
     "mode": "implementation",
     "objective": "手元の時計が遅れたまま起動しても、終わったミュートで通知と音を止めない（P7-B）。遅れた時計のせいで延びたミュートを、打った長さで終える（P6-15）。dmdata から受けた時刻（socket の一覧の答えの Date と、受信の開始の知らせの time）で、設定ファイルから戻したミュートの終わりを、早い方へだけ計り直す。続いているミュートを解かないように、計り直しに使う終わりは、dmdata の時刻で数えた物を until と別の欄に保存する。受けた時刻は、ミュートを打つ時まで進めて使う（作者、問い 36）。計り直しができない時は、どの場面も今と同じ動きになる。設定ファイルの mute の欄に、省略できる欄を 1 つ足す。電文の保存・画面へ送る値・門の判定・注意文の字は変えない。発注は 1 つ。前提: 必ず先に要る契約は無い。P4-REPORT-FAULT-001・P4-CONNECTION-STATE-001・P4-NOTICE-COMMAND-001 が先に入っていれば、その後の host.ts・repl.ts・cli.ts で書く。場面はどれも合成で、実際に起きた記録は無い。",
-    "baseOid": "unassigned",
+    "baseOid": "085cf11a62dfdd7edc7041d7c52f72ca9e7681d2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
