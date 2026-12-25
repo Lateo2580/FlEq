@@ -77,7 +77,7 @@ beforeEach(() => {
   mocks.exchange.mockReset();
   mocks.exchange.mockResolvedValue({ kind: "answered", status: 200, bytes: new Uint8Array(), date: null, retryAfter: null, contentType: "application/json", text: JSON.stringify({ items: ["telegram.earthquake", "eew.forecast", "eew.warning", "telegram.volcano", "telegram.weather"].map((classification) => ({ classification, isValid: true })) }) }); // P3-NC-AC05 (5): 通常起動は契約の一覧（GET /contract）を取る
   mocks.answers.length = 0;
-  writes.stall = null;
+  writes.stall = null; idles.quitAtOnce = false;
 });
 afterEach(() => {
   vi.useRealTimers();
@@ -947,7 +947,6 @@ it("P4-CM-T04: 終わりの後の dmdata の時刻を受けると同じ門が通
     const before = sigintListeners();
     const result = runCli([]);
     await vi.waitFor(() => expect(mocks.attached).toBe(true));
-    idles.quitAtOnce = false;
     if (quit) expect(await result).toBe(0);
     if (early) await vi.waitFor(() => expect(readConfig()).toEqual(base));
     else {
