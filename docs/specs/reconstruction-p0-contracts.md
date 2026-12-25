@@ -481,7 +481,7 @@ byte 予算は**開始値**だ。P1〜P3 で最大正常入力・同時最大状
 | U-B `briefing` | VPBS50/VPOA50 | 復元が必要な速報 lifecycle、予測置換・取消・alias記憶、出典、intent | 相関待ち timer、raw原文、一般 holdback queue | 2 MiB |
 | U-M `local-and-bulletins` | 竜巻・熱中症・各種短命情報 | tornado/heat の意味状態・取消・期限、通知対象の intent | 早期天候・気候・解説・raw の永続 current | 4 MiB（器は K7・K8 の作者裁定で印の分を足した 4,904,960 byte、P3-C13-RES-01） |
 | U-Y `typhoon` | 台風解析・確率 | 独立 slice、各 revision・期限・取消、連続ゼロ判定、intent | formatter 別の台風 cache | 8 MiB |
-| U-V `volcano` | 警報・噴火・降灰 | 三 slice、火山と EventID の対応、provenance、取消・復旧不足、intent | VFVO53 待機 batch、runtime `restored` | 5 MiB（2026-10-10 作者裁定 P3-CODEC-D-LIMIT=A、K5。当初 4 MiB） |
+| U-V `volcano` | 警報・噴火・降灰 | 三 slice、火山と EventID の対応、provenance、取消、intent | VFVO53 待機 batch、runtime `restored` | 5 MiB（2026-10-10 作者裁定 P3-CODEC-D-LIMIT=A、K5。当初 4 MiB） |
 | U-R `flood` | 指定河川・水位周知 | EventID lifecycle、河川・区間・station事実、gate、取消・期限、intent | 別 card current、表示用 station 複製 | 16 MiB（2026-10-10 作者裁定 P3-C11-BOUNDS=B、R20。当初 8 MiB） |
 
 設定は電文保存単位とは別の設定ファイルとする。設定変更と電文状態の複数ファイル原子性は要求しない。設定版を各 decision と intent に記録し、どの設定で判断したかを説明できるようにする。
@@ -615,7 +615,7 @@ P3 の追加実装で新しい横断不変条件を発見した場合は、Q13 �
 
 **複数 subject の既定方針は一入力内で原子的に適用する**。一部を不正として拒否すべき入力では、残りだけを変更しない。ただし、正常な重複・旧報の subject が `unchanged` となり、他の正常 subject が変化することは拒否と同一視しない。
 
-family に独立 subject の部分受理が必要な根拠がある場合だけ、統合契約に対象・根拠・拒否時の残存状態を明記する。部分受理でも、runtime の単位参照交換は一回、保存世代は一つとする。VFVO51 の複数火山報は、現行の全 subject 適用可否をまとめて判定する境界を保ち、暗黙の部分受理へ変更しない。
+family に独立 subject の部分受理が必要な根拠がある場合だけ、統合契約に対象・根拠・拒否時の残存状態を明記する。部分受理でも、runtime の単位参照交換は一回、保存世代は一つとする。VFVO51 の複数火山報は、火山ごとに新旧を決める（作者 2026-12-23、P4-VOLCANO-RECORD-001。根拠は、1 つの火山が古いだけで残る 13 火山の警報が出ない事。食い違う火山は手元の記録を残す）。
 
 個別意味モジュールは純関数として先行検証できる。ただし単位の完了は、組立て reducer・codec・取消と復元・出力まで接続した時点とする。コードの分割を別保存単位や複数 commit の根拠にしない。§4.4 の SQLite・commit journal 不要という結論は維持する。
 

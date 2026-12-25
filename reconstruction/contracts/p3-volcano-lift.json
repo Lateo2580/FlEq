@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61265374c272ef2a27fff9d5534b2e123089fb3c",
-    "sha256": "e94db2e8bc3c1ae445719a8ce271dd2d85789984f9f90dcd148eb87d6d99956b",
+    "sha256": "9f8e914bf348c5d36cc8ff3ab78f29a458e8fc330c8795f9893741c771204a95",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -253,7 +253,7 @@
           "reconstruction/test/volcano-unit/volcano-unit.test.ts",
           "reconstruction/src/units/volcano/volcano-unit.ts",
           "reconstruction/contracts/p3-volcano-unit.json:253 «7f8cc176c308ce39»",
-          "reconstruction/contracts/p3-volcano-unit.json:339 «6fb47491ac41a9d0»",
+          "reconstruction/contracts/p3-volcano-unit.json:339 «103ae777baa4bed1»",
           "reconstruction/contracts/p3-volcano-unit.json"
         ]
       },

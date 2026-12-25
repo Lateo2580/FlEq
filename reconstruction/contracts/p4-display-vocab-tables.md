@@ -35,7 +35,7 @@
 
 | 欄 | 形 | 写すもの |
 |---|---|---|
-| `id` | 64 桁の hex | sha256(JSON.stringify([unit, operation, subject]))。volcano.shortfall の subject は unit が使う形 `${operation}/shortfall/${id}`（`volcano-unit.ts:1280`）で、通常の記録の subject と同じ hash の入力にならない（復元の境界は shortfall の id を ASCII 64 字以内しか見ず、記録の subject との重なりを検査しない、`volcano-unit.ts:1610`・`:1641`） |
+| `id` | 64 桁の hex | sha256(JSON.stringify([unit, operation, subject]))。volcano.shortfall （P4-VOLCANO-RECORD-001 で外した） の subject は unit が使う形 `${operation}/shortfall/${id}`（`volcano-unit.ts:1280`）で、通常の記録の subject と同じ hash の入力にならない（復元の境界は shortfall の id を ASCII 64 字以内しか見ず、記録の subject との重なりを検査しない、`volcano-unit.ts:1610`・`:1641`） |
 | `rev` | 字 | その項目の版。view の object の JSON の sha256 の hex（B0 の DisplayDetailRef の rev と同じ式）。U-W・U-F は公開形の revision。§5.5 の part=item・unreadable の要求に使う |
 | `k` | 閉じたコード（§1.4 の 17 種） | view の配列の種類 |
 | `op` | Operation | 記録の operation |
@@ -72,7 +72,7 @@
 - 副の ReportRef: `unconfirmed` は見出しの印、U-V の `marineUnconfirmed` は事実の行 `marineUnconfirmed`（真偽）で、どちらも有無だけを載せる（B0 の marksOf と同じ）。U-V の `marineSource` は主の source と同じ規則で `marineSource.time`・`marineSource.serial`・`marineSource.family`・`marineSource.infoType` の事実の行（null なら欄ごと null）。
 - 載せない欄（理由）: view の `semanticRevision`・`subjects`（B0 と同じ、§2.4）。記録の `subject` の字そのもの（`id` の材料として載る。U-W・U-F は公開形の id が同じ式）。active だけの配列の `effective`（値が 1 つ。U-F と U-B は複数の値なので載せる）。source の inputId・origin・subject・controlDateTimeRaw（照合の材料。U-N・U-V の本文の rev は ref に作り済みで載る）。U-V の landEventId・marineEventId（型のコメントが取消の identity とする、`p3-volcano-unit.types.ts:74`〜`:75`）。`notice`・`marineNotice` と `expiryPending` は実の view に乗らない（事実の表 1.0b）。U-R の observedCompare は実の view で外す（`flood-unit.ts:309`〜`:314`）。
 
-### 1.4 項目の種類 `k`（17 種）と閉じた語
+### 1.4 項目の種類 `k`（17 種。P4-VOLCANO-RECORD-001 の後は volcano.shortfall を外した 16 種）と閉じた語
 
 `weatherCurrent.area`・`weatherTimeseries.subject`・`nankai.current`・`nankai.information`・`volcano.alert`・`volcano.eruption`・`volcano.ashfall`・`volcano.bulletin`・`volcano.shortfall`・`landslide.office`・`flood.event`・`briefing.current`・`localBulletins.tornado`・`localBulletins.heat`・`localBulletins.transient`・`typhoon.analysis`・`typhoon.probability`。
 
@@ -93,7 +93,7 @@
 | volcano.eruption | validUntil・retainUntil | validUntil | `volcano-unit.ts:105` |
 | volcano.ashfall | forecastStartsAt・forecastEndsAt・retainUntil | forecastEndsAt | `volcano-unit.ts:106` |
 | volcano.bulletin | retainUntil（解説の view に validUntil は無い、`p3-volcano-unit.types.ts:167`〜`:191`） | retainUntil（shownDeadline が validUntil・forecastEndsAt の無い記録で retainUntil に落ちる） | `volcano-unit.ts:127`〜`:128` |
-| volcano.shortfall | 無し | — | `p3-volcano-unit.types.ts:194`〜`:203` |
+| volcano.shortfall（P4-VOLCANO-RECORD-001 で外した） | 無し | — | `p3-volcano-unit.types.ts:194`〜`:203` |
 | landslide.office | retainUntil | retainUntil | `landslide-unit.ts:75`・`:408` |
 | flood.event | retainUntil | retainUntil | `flood-unit.ts:90`・`:463` |
 | briefing.current | retainUntil | retainUntil | `briefing-unit.ts:123` |
@@ -129,6 +129,9 @@
 | U-V | alerts.marineAreas | group 4・codes 32 | group ごとの一覧 role `marineAreas` | 切らない |
 | U-V | alerts.marineUnreadableView | 読めない印 | 一覧 role `marineUnreadable`＋事実 `marineUnread`（§2.4 と同じ形） | 切らない |
 | U-V | eruptions.municipalities | code の列。128 件・code 16 | 一覧 role `municipalities` | 切らない |
+| U-V | eruptions.plumeAboveCraterCondition | 電文の字、16 字まで（P4-VOLCANO-RECORD-001 の AC06） | 事実 `plumeAboveCrater.condition`（無ければ null） | 切らない |
+| U-V | eruptions.plumeAboveSeaLevelCondition | 電文の字、16 字まで（同） | 事実 `plumeAboveSeaLevel.condition`（無ければ null） | 切らない |
+| U-V | eruptions.eventDateTimeDubious | 電文の字、8 字まで（同） | 事実 `eventDateTimeDubious`（無ければ null） | 切らない |
 | U-V | ashfalls.groups | group 8。要素は hazardClass・ashCode・ashName・areaCount・topAreas 3・omittedAreaCount | group ごとの一覧 role `ashGroup`（facts に hazardClass・ashCode・areaCount、rows に topAreas、omitted に omittedAreaCount） | 切らない |
 | U-V | bulletins.volcanoCodes | code の列。128 件 | 一覧 role `volcanoCodes` | 切らない |
 | U-L | kinds | `{code, name, level, areas[]}` の列。group 8・区域の延べ 256・name 32・区域の code 16 | group ごとの一覧 role `kinds`（facts に code・level、label に name、rows に区域） | 切らない |
@@ -175,7 +178,7 @@
 | U-V ashfalls.eventId | 表 1 から落ちていた。上限 64 | 事実の行 `eventId`（切らない） |
 | U-R observedCompare | 型にあっても実の view では外す（`flood-unit.ts:309`〜`:314`） | 載せない（§1.3） |
 | U-B eventId | 上限 40（`briefing.ts:5`〜`:6`・`:68`） | 事実の行（切らない） |
-| U-V shortfalls | id 64・最終時刻 40・serial は空か 10 桁以下 | 事実の行（切らない）。id は `VocabItem.id` の材料 |
+| U-V shortfalls（P4-VOLCANO-RECORD-001 で外した） | id 64・最終時刻 40・serial は空か 10 桁以下 | 事実の行（切らない）。id は `VocabItem.id` の材料 |
 | U-W 区域 Code・U-F areaCodes | 桁数・件数の定数なし（数字だけ） | 鍵なので切らない。分野の 65,536 と要約で閉じる |
 | U-W・U-F の報鍵の官署名 | 長さの制限なし | 報鍵（subject）は字のまま載せない（`id` の材料だけ） |
 | source.reportDateTimeRaw の小数秒・serialRaw | 欄ごとの上限なし | §3.2 の生の字の欄（snapshot で 40 byte を越えたら null） |
@@ -317,7 +320,7 @@
 | 4. 要約の判定 | 12 分野の byte の和と 9 分野ごとの比べ | 定数 |
 | 5. 公開の比べ | 分野の wire は変わらなければ前の object を使い、参照で比べる（B0 の sameSnapshot） | 定数 |
 | 6. 最初の射影 | 9 分野の view を 1 回だけ全部読む（P2-A8-COST の最初の 1 回） | 起動と streamId の変わり目だけ |
-| 7. view の固定の部分 | 表示差分に来ない欄（U-V の `shortfalls`、U-W の `freshnessSuspectCount`。`view-projector.ts:452` の fixedBytes が要素の外に数える部分）だけを、view の object が前の step と違うときに読み直す（`view-projector.ts:571` の条件と同じ） | 固定の部分の大きさ（U-V の shortfalls の件数） |
+| 7. view の固定の部分 | 表示差分に来ない欄（U-V の `shortfalls`（P4-VOLCANO-RECORD-001 で外した）、U-W の `freshnessSuspectCount`。`view-projector.ts:452` の fixedBytes が要素の外に数える部分）だけを、view の object が前の step と違うときに読み直す（`view-projector.ts:571` の条件と同じ） | 固定の部分の大きさ（U-V の shortfalls の件数） |
 | 8. items（§4.3） | 12 分野の `projectDomain` を差分だけで回す（配送済みの増分の計算） | 変わった subject の数 K に比例する分と、変わった分野ごとの索引の Map の写しと時刻の走査の O(N)（`view-projector.ts:583`〜`:585`、旧の射影と同じ） |
 
 - 詳細の索引の境は要求の側（受信経路の外）で、unit の state の版ごとに 1 度だけ数える（§5.3）。

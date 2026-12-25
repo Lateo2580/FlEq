@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "a375d73e2ea84d21679aca38ceb0ccb4176b658bf18a87385eff44b78d420cf4",
+    "sha256": "f7adb927d1b5928f99150eb79834fe9eec662b382d7cd324881399ad7216a42f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -647,7 +647,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-volcano-unit.json:332 «d73f9a705a6769e4» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-volcano-unit.json:339 «6fb47491ac41a9d0» I-U-V alertSemantics",
+            "L1: reconstruction/contracts/p3-volcano-unit.json:339 «103ae777baa4bed1» I-U-V alertSemantics",
             "L1: reconstruction/contracts/p3-volcano-unit.json:191 «cc60f7acce13a3b1» Q-NOTICE semanticAdoption",
             "L1: reconstruction/contracts/p3-volcano-unit.json:251 «8810bb2a0d1db6e7» Q-NOTICE level（作者裁定 NOTICE-LEVELS=C）",
             "L2: test/fixtures/synthetic_VFVO50_continuation.xml:1 «2829d7cd59093588» 合成入力（manifest synthetic、配信原本ではない）"
@@ -4906,7 +4906,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O07:8",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:484 «da8e5e5037c64faf»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:484 «e8c346c274223999»"
           ]
         },
         {
@@ -4964,7 +4964,7 @@
           "operationExpected": null,
           "expectedRef": "expected:O07:12",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:484 «da8e5e5037c64faf»"
+            "L1: docs/specs/reconstruction-p0-contracts.md:484 «e8c346c274223999»"
           ]
         },
         {
