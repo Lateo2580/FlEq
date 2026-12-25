@@ -62,8 +62,7 @@ patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, 
 patch(/const page = \{ left: 0, right: 0 \};/, "const page = window.__page = { left: 0, right: 0 };");
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
-// P4-SR-T03: 数えない heartbeat も含めて listener に入った数と、描いた札の記録
-patch(/listen\(source, "heartbeat", \(event\) => \{/, (head) => `${head} window.__beats = (window.__beats ?? 0) + 1;`);
+// P4-SR-T03: 描いた札の記録
 patch(/drawStatus\(next\.status\);/, (call) => `(window.__statuses ??= []).push(next.status); ${call}`);
 // P4-DS4-T03 の計器（写しの module だけ、製品は変えない）: render() の入口の数と、計算・描画の関数の入口の数
 patch(/function render\(\) \{/, "function render() { window.__renders = (window.__renders ?? 0) + 1;");
@@ -147,9 +146,10 @@ async function run() {
     window.requestAnimationFrame = (fn) => { const id = raf((t) => { frames.delete(id); fn(t); }); frames.add(id); return id; };
     window.cancelAnimationFrame = (id) => { frames.delete(id); caf(id); };
     const ES = window.EventSource;
-    window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); window.__opened++; } close() { sources.delete(this); super.close(); } };
+    // P4-SR-T03: 届いた heartbeat の数。画面が heartbeat を聞かない版でも数えるように、接続の側で数える（元の add で張り、listeners の数に入れない）
+    window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); window.__opened++; add.call(this, "heartbeat", () => { window.__beats++; }); } close() { sources.delete(this); super.close(); } };
     // P4-SR-T03: 張った接続の数、ブラウザが閉じた接続があるか、画面の単調な時計に足す ms
-    window.__opened = 0; window.__closed = () => [...sources].some((source) => source.readyState === ES.CLOSED);
+    window.__opened = 0; window.__beats = 0; window.__closed = () => [...sources].some((source) => source.readyState === ES.CLOSED);
     window.__skew = 0; const monotonic = performance.now; performance.now = () => monotonic.call(performance) + window.__skew;
     const count = () => { if (!window.__quiet) layoutCalls++; };
     for (const name of ["getBoundingClientRect", "getClientRects"]) { const original = Element.prototype[name]; Element.prototype[name] = function (...a) { count(); return original.apply(this, a); }; }
@@ -620,7 +620,7 @@ async function run() {
   await server.close();
   server = await serve(serverPort);
   await skip(46_000);
-  const srB = { beats: await evaluate(`window.__beats ?? 0`) };
+  const srB = { beats: await evaluate(`window.__beats`) };
   Object.assign(srB, { beaten: await until(`window.__beats > ${srB.beats}`, 40000) });
   await sleep(300);
   Object.assign(srB, { text: await evaluate(statusText), stays: await raisedStays(), rounds: [] });
