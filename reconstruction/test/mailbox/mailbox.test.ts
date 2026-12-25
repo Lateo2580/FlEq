@@ -407,7 +407,7 @@ describe("P2 mailbox", () => {
     mailbox.cancel("absent", 18_001);
     settle(mailbox, running, completion(running, -2, -1));
     expect(mailbox.drainDiagnostics(18_001)).toEqual([]);
-    // Nothing left: no line however long no place answers (P4-RQ-AC02 (1)).
+    // new-arrival still waits, but this stop is already reported: no second line however long no place answers (P4-RQ-AC02 (1)).
     expect(mailbox.drainDiagnostics(24_000)).toEqual([]);
 
     const notStarted = new Mailbox();
