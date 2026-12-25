@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2d1696da9cea2ea624248e00c494637f5bc5846f",
-    "sha256": "5941a19e6e4fa6a3d82ac34f4ff72a9282032debbe4ec456e2dc57c0673db53c",
+    "sha256": "f6854187277b4b5a90fda18cfe0757ba800a69321797b3ac5b3eb0ecac90a5bc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -189,7 +189,7 @@
           },
           {
             "opportunity": "correction",
-            "condition": "訂正を採用した（事実が同じでも作る。spec:1777のO01「受理済み訂正は表示差分なしでも通知判定」、旧築も訂正ごとに通知）",
+            "condition": "訂正を採用した（事実が同じでも作る（VXSE53より前か同じ時刻に送信され、VXSE53の後に届いたVXSE51は除く、P4-NQ-AC05 (4)）。spec:1777のO01「受理済み訂正は表示差分なしでも通知判定」、旧築も訂正ごとに通知）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -232,7 +232,7 @@
         "id": "P3-C7-LEGACY-DIFF",
         "status": "frozen（旧築の実コードから。作者へ出す見え方の根拠。挙動はコードを読んだ範囲で、旧築を実走して確かめてはいない）",
         "items": [
-          "通知の機会: 旧築は受理した地震・長周期の報ごとにdesktop＋soundを出す（message-router.ts:521〜:529→notifier.ts:417・:511）。新築は公開事実の変わった採用・訂正・取消の前にactiveだったfamilyの取消だけ。事実の同じ新しい報（遅れて届いた古いVXSE51を含む）と、未受信・取消済みの事象の取消では鳴らさない（P3-NOTICE-LEDGER-001で改訂: と、印の証拠のある系列の取消〔解除・期限切れの後も記録を覚えている系列、H19、P3-NL-AC09〕も鳴らす）",
+          "通知の機会: 旧築は受理した地震・長周期の報ごとにdesktop＋soundを出す（message-router.ts:521〜:529→notifier.ts:417・:511）。新築は公開事実の変わった採用・訂正・取消の前にactiveだったfamilyの取消だけ。事実の同じ新しい報（遅れて届いた古いVXSE51を含む。VXSE53の後に送信されたVXSE51は、事実が同じでも鳴らす、P4-NQ-AC05）と、未受信・取消済みの事象の取消では鳴らさない（P3-NOTICE-LEDGER-001で改訂: と、印の証拠のある系列の取消〔解除・期限切れの後も記録を覚えている系列、H19、P3-NL-AC09〕も鳴らす）",
           "段階: P3-C7-NOTICE-LEVELS=Aなら旧築と同じ式（level-helpers.ts:280〜:289・:314〜:322）。音源は旧築の5段階でなく、分野別根音表の地震・EEW（sound-design-system.md:46）。P3-UNIT-Q-CAPACITY-001 で改訂（H08、Q-QC-LEGACY の (1)）: 旧築の地震の音は震度 4 以上で warning、critical は無い（level-helpers.ts:288）。新築は震度 5 弱以上と長周期階級 2 以上で critical",
           "優先: 旧築には優先群が無く、受理の順に鳴らす。新築のU-Qはotherの群で、EEWと津波緊急の後になる（P3-C7-NOTICE-GROUP）",
           "版の比較と取消の範囲（P3-C7-SUBJECT・P3-C7-CANCEL-SCOPE）: 旧築はVXSE51/52/53/61を一つのwatermarkで比べ（revision-family-registry.ts:205〜:213、includeType: false）、どのfamilyの取消もevent全体を取り消す。同じ16:31でSerialが片方だけ空（VXSE51は空、VXSE53は1）だと比べられず（telegram-revision-gate.ts:439でunordered。比較の入力はtelegram-meta.ts:254〜:258）、後から届いたVXSE53をinvalidRevisionで黙って捨てる（telegram-revision-gate.ts:829〜:841・:913、process-transient-foundation.ts:84。統合担当のレビューで確認）。新築はfamilyごとに比べるのでVXSE51とVXSE53は比べず、同じfamilyの中で片方だけSerialが空なら同じrevisionとして扱う",
@@ -768,7 +768,7 @@
       },
       {
         "id": "P3-C7-AC02",
-        "requirement": "地震の意味: I-U-Q.earthquakeSemanticsとQ-ENUM.revisionOrderを実装する。familyごとのwatermarkと取消記憶、eventへの寄与の置換、公開事実の導出（震源61>53>52、震度53>51、ReportDateTime順）、semanticとrevisionOnlyの区別、同じrevisionの訂正の採用、食い違いのstale＋seismicRevisionConflict、familyだけの取消（P3-C7-CANCEL-SCOPE）、取消以前の報のstale、取消より新しい報の再採用、normal/training/testの区分交差0。遅れて届いた古いVXSE51はeventの事実を変えない",
+        "requirement": "地震の意味: I-U-Q.earthquakeSemanticsとQ-ENUM.revisionOrderを実装する。familyごとのwatermarkと取消記憶、eventへの寄与の置換、公開事実の導出（震源はReportDateTime順で同時刻は61>53>52、震度はVXSE53、無ければVXSE51）、semanticとrevisionOnlyの区別、同じrevisionの訂正の採用、食い違いのstale＋seismicRevisionConflict、familyだけの取消（P3-C7-CANCEL-SCOPE）、取消以前の報のstale、取消より新しい報の再採用、normal/training/testの区分交差0。遅れて届いた古いVXSE51はeventの事実を変えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/messages/revision-family-registry.ts"
@@ -821,7 +821,7 @@
       },
       {
         "id": "P3-C7-AC08",
-        "requirement": "Q-NOTICE地震分: generationTable・level・overlap・payload・timing・replacement（P3-C7-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C7-TRAINING=A）。revisionOnly・duplicate・stale・期限では作らない（VXSE53の後に送信されたVXSE51は、事実が変わらなくても作る、P4-NQ-AC05）。訂正は事実が同じでも作る",
+        "requirement": "Q-NOTICE地震分: generationTable・level・overlap・payload・timing・replacement（P3-C7-REPLACEMENT=A）・intentUpdate・capacity・recovery・restartを実装する。training/testはdesktopだけ（P3-C7-TRAINING=A）。revisionOnly・duplicate・stale・期限では作らない（VXSE53の後に送信されたVXSE51は、事実が変わらなくても作る、P4-NQ-AC05）。訂正は事実が同じでも作る（VXSE53より前か同じ時刻に送信され、VXSE53の後に届いたVXSE51は除く、P4-NQ-AC05 (4)）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "src/engine/notification/notifier.ts",
@@ -937,7 +937,7 @@
         "referenceIds": [
           "P3-C7-AC08"
         ],
-        "behavior": "Q-NOTICEの各機会とlevelの式（報自身の震度で決め、eventの震度では決めない: 20:30のVXSE61はnormal。P3-UNIT-Q-CAPACITY-001 で改訂、H08: 取消cancel、全体MaxIntが5弱以上〔5弱以上未入電を含む〕か全体MaxLgIntの階級が2以上ならcritical（続報は強く・広くなった報だけ、P4-NQ-AC04）、全体unknownはinfo、震度4はwarning、3以下と震度の無いVXSE52/61はnormal、長周期は階級2以上critical・1 warning・unknownはnormal、P3-QC-AC06）、revisionOnlyで作らない、訂正は事実が同じでも作る、activeでなかった取消で作らない、置換（同じevent・系統・channel。VXSE53の取消がpendingのVXSE51の通知を消さない）、bodyが報自身の事実から組まれること、満杯での扱い、intentUpdate、training/testのdesktopだけ、recovery の入口（P3-RECOVERY-001 の発注 4a: 意味を当てて intent を作らず、置き換える古い pending は外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02）。版の決まらない本文は noChange）、復元直後の続報"
+        "behavior": "Q-NOTICEの各機会とlevelの式（報自身の震度で決め、eventの震度では決めない: 20:30のVXSE61はnormal。P3-UNIT-Q-CAPACITY-001 で改訂、H08: 取消cancel、全体MaxIntが5弱以上〔5弱以上未入電を含む〕か全体MaxLgIntの階級が2以上ならcritical（続報は強く・広くなった報だけ、P4-NQ-AC04）、全体unknownはinfo、震度4はwarning、3以下と震度の無いVXSE52/61はnormal、長周期は階級2以上critical・1 warning・unknownはnormal、P3-QC-AC06）、revisionOnlyで作らない（VXSE53の後に送信されたVXSE51は、事実が変わらなくても作る、P4-NQ-AC05）、訂正は事実が同じでも作る（VXSE53より前か同じ時刻に送信され、VXSE53の後に届いたVXSE51は除く、P4-NQ-AC05 (4)）、activeでなかった取消で作らない、置換（同じevent・系統・channel。VXSE53の取消がpendingのVXSE51の通知を消さない）、bodyが報自身の事実から組まれること、満杯での扱い、intentUpdate、training/testのdesktopだけ、recovery の入口（P3-RECOVERY-001 の発注 4a: 意味を当てて intent を作らず、置き換える古い pending は外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02）。版の決まらない本文は noChange）、復元直後の続報"
       },
       {
         "testId": "P3-C7-T08",

@@ -492,13 +492,13 @@ function levelOf(candidate: SeismicCandidate): Level {
 // P4-NQ-AC05 (1): 報の前後は送信の時刻、無い報は発表の時刻で比べる。
 const sentMs = (source: ReportRef): number => { const at = Date.parse(source.controlDateTimeRaw); return Number.isFinite(at) ? at : reportMs(source); };
 const strongAreas = (value: SeismicIntensityObservation) => value.items.filter((item) => item.level === "area" && (safetyRank(item.maxInt) ?? 0) >= 5).map((item) => item.code);
-// P4-NQ-AC04 (1)(2): 最大震度も 5 弱以上の区域も row（採る前の行の震度を持つ寄与）から増えていない報。取り直しで採った値は通知を作っていないので比べない。
+// P4-NQ-AC04 (1)(2): 最大震度も 5 弱以上の区域も row（採る前の行の震度を持つ寄与）から増えていない報。番号の無い区域は前と同じ区域か分からないので、増えたとみなす。取り直しで採った値は通知を作っていないので比べない。
 function repeats(intensity: SeismicIntensityObservation | null, row: EarthquakeContribution | null): boolean {
   const rank = intensity == null ? null : safetyRank(intensity.maxInt), before = row?.intensity == null || row.source.origin === "recovery" ? null : row.intensity;
   const prior = before == null ? null : safetyRank(before.maxInt);
   if (intensity == null || before == null || rank == null || prior == null || rank < 5 || rank > prior) return false;
   const known = new Set(strongAreas(before));
-  return strongAreas(intensity).every((code) => known.has(code));
+  return strongAreas(intensity).every((code) => code != null && known.has(code));
 }
 // cancelled は取り消した記録の ReportDateTime と震源名（P3-NL-AC10、P3-NL-D-CANCEL-EPICENTER=A）。
 type Cancelled = Readonly<{ at: string; name: string | null }>;
@@ -874,10 +874,10 @@ function receiveEarthquake(state: SeismicUnitState, candidate: EarthquakeCandida
   const due = next.retainUntil <= now && !(wasPending && candidate.cancelled);
   // Q-NOTICE.generationTable: 公開事実の変わった採用・訂正・取消の前に active だったか印に通知の証拠のある family の取消（P3-NL-AC09）。
   // 期限で回収される報では作らない。
-  // P4-NQ-AC05 (1)(2): 震度を持つ VXSE53 より後に送信された VXSE51 は、事実が変わらなくても通知を作る。
+  // P4-NQ-AC05 (1)(2)(4): 震度を持つ VXSE53 のある地震の VXSE51 は、後に送信された報だけが通知を作る（事実の変化と訂正によらない）。
   const detail = candidate.family === "VXSE51" && existing != null && onScreen(existing) ? intensityOf(existing, "VXSE53") : null;
   const late = detail != null && sentMs(candidate.source) > sentMs(detail.source);
-  const notify = !due && (candidate.cancelled ? wasActive || heard(prior?.notice) : candidate.infoRank === 2 || fields.length !== 0 || late);
+  const notify = !due && (candidate.cancelled ? wasActive || heard(prior?.notice) : detail != null ? late : candidate.infoRank === 2 || fields.length !== 0);
   const own = levelOf(candidate), row = existing != null && onScreen(existing) ? rowIntensity(existing) : null;
   const fresh = notify ? intentsFor(candidate, candidate.cancelled ? "cancelled" : wasActive ? "updated" : "activated", now, notice,
     candidate.cancelled && prior != null && existing != null ? { at: prior.source.reportDateTimeRaw, name: factsOf(existing).hypocenter?.name ?? null }

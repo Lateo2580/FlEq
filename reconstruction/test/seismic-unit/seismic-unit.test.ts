@@ -1473,6 +1473,9 @@ describe("P4-NOTICE-QUEUE-001 の発注 3（U-Q）", () => {
     expect(area740(fixtureXml(F.s53a))).not.toBe(fixtureXml(F.s53a));
     for (const lower of [replaceTag("MaxInt", "6+"), area740])
       expect(levels(send(send(emptyState(), F.s53a, lower).state, F.s53a, sentLater))).toEqual(["desktop:critical", "sound:critical"]);
+    // 番号の無い 2 つの区域: 前から 5 弱の区域と、4 から 5 弱に上がった区域を、同じ区域とみなさない。
+    const unnumbered = (level730: string) => (xml: string) => xml.replace(/<Code>740<[^>]*>(\s*<MaxInt>)5-/, "$15-").replace(/<Code>730<[^>]*>(\s*<MaxInt>)[^<]*/, `$1${level730}`);
+    expect(levels(send(send(emptyState(), F.s53a, unnumbered("4")).state, F.s53a, (xml) => sentLater(unnumbered("5-")(xml))))).toEqual(["desktop:critical", "sound:critical"]);
     // (c) 取り直しで採った値とは比べない。詳しい報だけを取り消した後は、残った速報の値と比べる。
     const missed = recovered(emptyState(), F.s51c, "VXSE51", (xml) => xml, T).state;
     expect(levels(send(missed, F.s51d))).toEqual(["desktop:critical", "sound:critical"]);
@@ -1512,11 +1515,15 @@ describe("P4-NOTICE-QUEUE-001 の発注 3（U-Q）", () => {
       expect(facts(late.state)).toEqual(facts(light));
       expect(send(late.state, F.s51a, report, T + 30_000).intents).toEqual([]);
     }
-    // (c) 同じ秒と 1 秒前に送信された速報。
-    for (const sent of ["07:31:48", "07:31:47"]) {
-      const early = send(light, F.s51a, flash(sent, "3"), T + 28_000);
+    // (c) 同じ秒と 1 秒前に送信された速報は、強い値の訂正でも知らせない。
+    for (const [sent, maxInt, more] of [["07:31:48", "3", undefined], ["07:31:47", "3", undefined], ["07:31:48", "7", correct]] as const) {
+      const early = send(light, F.s51a, flash(sent, maxInt, more), T + 28_000);
       expect([early.intents, facts(early.state)]).toEqual([[], facts(light)]);
     }
+    // 詳しい報に発生時刻が無いと、行の発生時刻は速報の対象の時刻になるが、知らせない。
+    const timeless = send(emptyState(), F.s53a, (xml) => xml.replace(/<OriginTime>[^<]*<\/OriginTime>/, ""), T).state;
+    const filled = send(timeless, F.s51a, flash("07:31:47", "3"), T + 28_000);
+    expect([viewOf(timeless)!.originTimeRaw, viewOf(filled.state)!.originTimeRaw != null, filled.intents]).toEqual([null, true, []]);
     // (d) 発表の時刻が同じ分で、送信だけが後の速報。待っていた最大 4 の詳しい報の通知も残る。
     const same = send(detail("4"), F.s51d, flash("07:32:16", "3"), T + 28_000);
     expect(queued(same)).toEqual(["desktop:warning", "sound:warning", "desktop:normal", "sound:normal"]);

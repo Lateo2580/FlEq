@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "084aaee51857b24537b4fb70898e61d07505d013c85a84de04816516492fa16f",
+    "sha256": "cbf948c58eded73d830620557fb41e5064baa8a9aad90da31061d2a9814e63ae",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -671,7 +671,7 @@
           "reconstruction/contracts/p3-seismic-unit.json",
           "reconstruction/contracts/p3-volcano-unit.json",
           "reconstruction/contracts/p3-tsunami-unit.json:217 «58a8b4101f54579a»",
-          "reconstruction/contracts/p3-seismic-unit.json:235 «821292a1c525c433»",
+          "reconstruction/contracts/p3-seismic-unit.json:235 «7dbb3205b465cdbd»",
           "reconstruction/contracts/p3-briefing-unit.json:321 «e7d36bb6aa62035b»",
           "reconstruction/contracts/p3-flood-unit.json:265 «e7397048152229aa»",
           "reconstruction/contracts/p3-landslide-unit.json:220 «e7397048152229aa»",
