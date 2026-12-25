@@ -1592,3 +1592,24 @@ it("P4-VREC-T09 acceptance / P4-VREC-AC07: an area without a code leaves a mark 
   const sea = send(emptyState(), F.marine, areas((section) => section.replace("<Code>5200</Code>", "")));
   expect([codesOf(sea.state), unread(sea.state), warns(sea)]).toEqual([[], [[false, true]], ["WARN:requiredStructureMissing"]]);
 });
+
+// 受入条件 P4-NQ-T02（P4-NQ-AC02、U-V）。続報は最初の報の受信から 60 秒より前に受ける（音の期限）。
+it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays through a continuation and the marine side, and goes when the land level falls", () => {
+  const queued = (state: VolcanoUnitState) => pending(state).map((item) => `${item.channel}:${item.payload.level}`);
+  const T = at("2020-05-22T13:26:00+09:00"), next = retime("2020-05-22T13:26:20+09:00"), LOUD = ["desktop:critical", "sound:critical"];
+  const first = send(emptyState(), F.a315).state;
+  expect(queued(first)).toEqual(LOUD);
+  const kept = send(first, F.a315, (xml) => next(xml).replaceAll("<Condition>引上げ</Condition>", "<Condition>継続</Condition>"), T + 20_000).state;
+  expect(queued(kept)).toEqual([...LOUD, "desktop:info", "sound:info"]);
+  expect(roundTrip(kept)).toMatchObject({ kind: "restored", state: { intents: kept.intents } });
+  const sea = send(first, F.marine, (xml) => replaceTag("EventID", "315")(next(xml)).replaceAll("<Code>506</Code>", "<Code>315</Code>"), T + 20_000).state;
+  expect(queued(sea)).toEqual([...LOUD, "desktop:warning", "sound:warning"]);
+  // 引下げは、警報の報でも、警報の通知を作らない解説（VFVO51）の entry でも外す。
+  const lowered = send(first, F.a315, (xml) => next(xml).replaceAll("<Code>15</Code>", "<Code>13</Code>").replaceAll("<Condition>引上げ</Condition>", "<Condition>引下げ</Condition>"), T + 20_000).state;
+  expect(queued(lowered)).toEqual(["desktop:normal", "sound:normal"]);
+  const entry = send(first, F.b350, (xml) => next(xml).replaceAll(">350<", ">315<").replaceAll("<Code>12</Code>", "<Code>13</Code>")
+    .replaceAll("<Condition>継続</Condition>", "<Condition>引下げ</Condition>"), T + 20_000).state;
+  expect([alertOf(entry, "315"), queued(entry)]).toMatchObject([{ effective: "active", level: 3 }, ["desktop:info", "sound:info"]]);
+  const cancelled = send(first, F.alertCancel, (xml) => replaceTag("EventID", "315")(next(xml)), T + 20_000).state;
+  expect(queued(cancelled)).toEqual(["desktop:cancel", "sound:cancel"]);
+});

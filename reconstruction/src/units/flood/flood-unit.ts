@@ -264,12 +264,15 @@ function intentsFor(source: Readonly<{ subject: string; operation: Operation; so
 // P3-C11-TRAINING=A: training/test は desktop だけ。
 const channelsOf = (operation: Operation) => operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
 // Q-NOTICE.capacity と P3-C11-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
-function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh):
+// P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える。
+// lowered はレベル 5 でなくなったか期限の切れた subject で、その critical は通知を作らない報でも両方の channel とも外す（(1)(う)・(2)）。
+function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, lowered: ReadonlySet<string> = new Set()):
   Readonly<{ intents: readonly FloodIntent[]; admitted: readonly FloodIntent[]; dropped: number }> {
   const superseded = new Set<FloodIntent>();
-  const replaced = new Set(replacing.map((intent) => `${intent.subject}\n${intent.channel}`));
+  const keyOf = (intent: FloodIntent) => `${intent.subject}\n${intent.channel}`;
+  const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
-    if (item.subject === cancelled || replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
+    if (item.subject === cancelled || (item.payload.level === "critical" ? loud.has(keyOf(item)) || lowered.has(item.subject) : replaced.has(keyOf(item)))) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -373,7 +376,9 @@ function receiveCandidate(state: FloodUnitState, candidate: FloodCandidate, cloc
   const fresh = notify ? intentsFor(candidate, transition, payloadOf(candidate, next, level, existing?.source.reportDateTimeRaw ?? null), now,
     channelsOf(operation), existing?.notice, digest) : [];
   // 取り直しは intent を作らず、live の新しい intent が置き換える古い pending だけを外す（P3-REC-D-UNIT-ENTRANCE=A）。
-  const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled ? subject : null, fresh);
+  // P4-NQ-AC02 (2): 河川の段と観測の段（読めない報では比べの値）の最大がまだレベル 5 か。
+  const severe = visible(next) && (compareMax(next) === 5 || next.kinds.some((group) => group.level === 5));
+  const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled ? subject : null, fresh, new Set(severe ? [] : [subject]));
   // P3-NL-AC02 (3): admit を通った版と種類を EventID の系列の印に足す（全 channel が断られた版は入れない）。
   if (notices.admitted.length !== 0) {
     const unmarked = next;
@@ -460,7 +465,7 @@ function collect(state: FloodUnitState, clock: ClockReading, basis: WallBasis, b
   const remaining = !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
   const expiredIntents = state.intents.length - remaining.length;
   const shownAtBase = (subject: string) => base == null || visible(base.currents[indexOf(base.currents, subject) ?? -1] ?? null);
-  const notices = admit(remaining, base == null ? expiry : expiry.filter((item) => shownAtBase(item.subject)), null, expiry);
+  const notices = admit(remaining, base == null ? expiry : expiry.filter((item) => shownAtBase(item.subject)), null, expiry, new Set(expiry.map((item) => item.subject)));
   const persisted = changes.length !== 0 || notices.intents !== state.intents;
   return { state: persisted ? { ...state, currents: changes.length === 0 ? state.currents : currents, intents: notices.intents,
     persistence: dirty(state.persistence, clock.monotonicMs) } : state,

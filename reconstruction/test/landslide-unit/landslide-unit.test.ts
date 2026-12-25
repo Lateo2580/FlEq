@@ -820,3 +820,13 @@ it("P4-RL-AC02 (3) contractBoundary: a late same-time cancel under an unverified
   expect([recordOf(late.state)?.effective, late.displayChanges.map((change) => [change.subject, change.after == null ? change.removal : "shown"])])
     .toEqual(["cancelled", [[SUBJECT, "cancelled"]]]);
 });
+
+// 受入条件 P4-NQ-T02（P4-NQ-AC02、U-L）。続報は最初の報の受信から 60 秒より前に受ける（音の期限）。
+it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when another area rises to level 4 and goes when level 5 ends", () => {
+  const queued = (state: LandslideUnitState) => pending(state).map((item) => `${item.channel}:${item.payload.level}`);
+  const first = send(emptyState(), F.soya, areas(soya(["39", ...ORIGINAL.slice(1)]))).state;
+  const other = follow(first, soya(["39", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:20+09:00").state;
+  expect(queued(other)).toEqual(["desktop:critical", "sound:critical", "desktop:warning"]);
+  expect(roundTrip(other)).toMatchObject({ kind: "restored", state: { intents: other.intents } });
+  expect(queued(follow(other, soya(["49", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:40+09:00").state)).toEqual(["desktop:warning"]);
+});

@@ -1292,11 +1292,12 @@ it("P3-NL-T07 contractBoundary / AC10: the VXSE53 cancel names the cancelled rep
 });
 
 // 実不具合の再発防止（C16 発注 4a の品質レビュー r0 の P2 と同じ形）: 取り直しは intent を作らないが、live なら新しい intent が置き換える古い pending は外す。
+// P4-NQ-AC02 (4): 待っている最も重い通知は、同じ強さの報では外さない（軽い待ちが外れる事は P4-NQ-T02）。
 describe("P3-REC-T19 regression (U-Q): a recovered report withdraws the pending it would replace", () => {
-  it("the pending of the same line and channel goes away and nothing new is made", () => {
-    const first53 = send(emptyState(), F.s53a).state, at = clock(Date.parse(decodeFixture(F.s53b).reportDateTimeRaw));
+  it("a critical pending stays on a report of the same strength and nothing new is made", () => {
+    const first53 = send(emptyState(), F.s53a).state, at = clock(Date.parse(decodeFixture(F.s53a).reportDateTimeRaw) + 40_000);
     const live = receive(first53, decodeXml(fixtureXml(F.s53b), "VXSE53"), at), recovery = receive(first53, decodeXml(fixtureXml(F.s53b), "VXSE53", "recovered", "recovery"), at);
-    expect([first53.intents.length, live.intents.length, recovery.state.intents, recovery.intents]).toEqual([2, 2, [], []]);
+    expect([first53.intents.length, live.intents.length, recovery.state.intents, recovery.intents]).toEqual([2, 2, first53.intents, []]);
   });
 });
 
@@ -1408,4 +1409,22 @@ describe("P4-NOTICE-TEXT-SOUND-001 P4-NTS-T01 regression / P4-NTS-AC01: U-Q の�
     expect(["33_12_01_240613_VXSE52", "synthetic_phase5a_magnitude_unknown", "synthetic_VXSE53_station_values"].map(body))
       .toEqual(["岐阜県美濃中西部 / M8を超える巨大地震", "合成海域 / M不明", "合成震央 / M3.0 / 最大震度0"]);
   });
+});
+
+// 受入条件 P4-NQ-T02（P4-NQ-AC02、U-Q）。続報は最初の報の受信から 60 秒より前に受ける（音の期限。遅いと製品では期限の回収が先に外す）。
+it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting critical quake notice stays through lighter reports and goes on a lowered report or its cancel", () => {
+  const T = Date.parse("2026-07-28T16:28:00+09:00"), queued = (step: SeismicUnitStep) => pending(step.state).map((item) => `${item.channel}:${item.payload.level}`);
+  const first = send(emptyState(), F.s51a, undefined, T).state;
+  const origin = send(first, "32-35_04_03_240613_VXSE52", (xml) => replaceTag("EventID", EVENT)(replaceTag("ReportDateTime", "2026-07-28T16:28:00+09:00")(xml)), T + 20_000);
+  expect(queued(origin)).toEqual(["desktop:critical", "sound:critical", "desktop:normal", "sound:normal"]);
+  const saved = seismicUnitCodec.decode(JSON.parse(JSON.stringify(seismicUnitCodec.encode(origin.state))) as JsonValue);
+  expect(saved).toMatchObject({ kind: "restored", state: { intents: origin.state.intents } });
+  // 詳しい報は震度速報が作った待ちも外す。震度が不明の報は下がった報でないので、重い音は残し、字の古いデスクトップ通知だけを替える。
+  expect(queued(send(origin.state, F.s53a, replaceTag("MaxInt", "4"), T + 40_000))).toEqual(["desktop:warning", "sound:warning"]);
+  expect(queued(send(origin.state, F.s53a, replaceTag("MaxInt", "不明"), T + 40_000))).toEqual(["sound:critical", "desktop:info", "sound:info"]);
+  const cancel = decodeXml(fixtureXml("synthetic_VXSE53_cancel"), "VXSE51");
+  expect(queued(receive(origin.state, cancel, clock(T + 40_000)))).toEqual(["desktop:normal", "sound:normal", "desktop:cancel", "sound:cancel"]);
+  // 取り直しは通知を作らないので、軽い待ちだけが外れる。
+  const recovered = receive(origin.state, decodeXml(fixtureXml(F.s53a), "VXSE53", "recovered", "recovery"), clock(T + 40_000));
+  expect([recovered.intents, recovered.state.intents]).toEqual([[], first.intents]);
 });

@@ -527,14 +527,28 @@ function lineOf(subject: string): string {
   return `${operation}/${family === "VXSE62" ? "long" : "quake"}/${rest.join("/")}`;
 }
 
+// P4-NQ-AC02 (2): 下がった報は、最大震度（長周期の報は階級）を読めて、その報自身の値が最も重い段でない報。前の値とは比べない。
+function lowers(candidate: SeismicCandidate): boolean {
+  if (candidate.cancelled || levelOf(candidate) === "critical") return false;
+  const intensity = candidate.kind === "longPeriod" ? candidate.intensity : candidate.contribution.intensity;
+  return intensity != null && (candidate.kind === "longPeriod" ? lgRank(intensity.maxLgInt) : safetyRank(intensity.maxInt)) != null;
+}
 // Q-NOTICE.capacity と P3-C7-REPLACEMENT=A。新しい intent は同じ系統・channel の pending を、取消は同じ family subject の全 pending を置き換える。
-function admit(current: readonly SeismicIntent[], replacing: readonly SeismicIntent[], cancelSubject: string | null, fresh = replacing.filter((item) => item.source.origin !== "recovery")):
+// P4-NQ-AC02 (1)(3): 待っている critical を外すのは、同じ種類の報（VXSE53 は VXSE51 の待ちも）が下がった時、critical を作った時、desktop を作った時
+// （古い字の desktop だけ。音は残す）。取り直しは通知を作らないので、下がった時だけ（(4)）。VXSE51 は別の地震の値の事があるので VXSE53 の待ちを外さない（(5)）。
+function admit(current: readonly SeismicIntent[], candidate: SeismicCandidate, replacing: readonly SeismicIntent[], fresh = replacing.filter((item) => item.source.origin !== "recovery")):
   Readonly<{ intents: readonly SeismicIntent[]; admitted: readonly SeismicIntent[]; dropped: number }> {
   const superseded = new Set<SeismicIntent>();
-  for (const item of current) {
-    if (item.subject === cancelSubject || replacing.some((intent) => intent.subject !== cancelSubject
-      && lineOf(intent.subject) === lineOf(item.subject) && intent.channel === item.channel)) superseded.add(item);
-  }
+  const line = lineOf(candidate.subject), { family } = candidate.source, lowered = lowers(candidate);
+  const replaces = (item: SeismicIntent): boolean => {
+    const own = item.subject === candidate.subject;
+    if (candidate.cancelled) return own;
+    if (lineOf(item.subject) !== line || family === "VXSE51" && item.source.family === "VXSE53") return false;
+    if (item.payload.level !== "critical") return replacing.some((intent) => intent.channel === item.channel);
+    return (own || family === "VXSE53" && item.source.family === "VXSE51")
+      && (lowered || fresh.some((intent) => intent.channel === item.channel && (item.channel === "desktop" || intent.payload.level === "critical")));
+  };
+  for (const item of current) if (replaces(item)) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -916,7 +930,7 @@ function adopt(state: SeismicUnitState, candidate: SeismicCandidate, clock: Cloc
   earthquakes: readonly EarthquakeEvent[]; longPeriods: readonly LongPeriodSubject[]; daily: Daily; fresh: readonly SeismicIntent[];
   semantic: boolean; changes: readonly Change[]; target: Shown; outcome: SubjectOutcome; missing: boolean; version: string;
 }>): Result {
-  const notices = admit(state.intents, proposal.fresh, candidate.cancelled ? candidate.subject : null);
+  const notices = admit(state.intents, candidate, proposal.fresh);
   // P3-NL-AC02 (3): admit を通った版と種類を系列（event なら受けた family の寄与）の印に足す（全 channel が断られた版は入れない）。
   let { earthquakes, longPeriods, changes, target } = proposal;
   if (notices.admitted.length !== 0) {

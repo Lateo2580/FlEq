@@ -225,6 +225,8 @@ function noticeLevel(code: string): number {
   const numeric = /^1[1-5]$/.test(code) ? Number(code) - 10 : null;
   return numeric ?? (code === "25" ? 5 : code === "24" ? 4 : code === "23" ? 3 : code === "21" || code === "35" ? 1 : 2);
 }
+// 陸の側（VFVO50・VFVO51）が最後に伝えた警報の段。活動していなければ 0（P4-NQ-AC02 (2)）。
+const landLevel = (value: VolcanoAlert): number => value.landKind != null && activeKind(value.landKind) ? noticeLevel(value.landKind.code) : 0;
 const ALERT_FIELDS = ["effective", "volcanoName", "kind", "lastKind", "level", "headline", "municipalities", "marineAreas", "coordinate"] as const;
 const ERUPTION_FIELDS = ["effective", "volcanoName", "flash", "phenomenon", "eventDateTimeRaw", "craterName", "plumeAboveCrater",
   "plumeAboveSeaLevel", "plumeDirection", "headline", "municipalities"] as const;
@@ -561,13 +563,18 @@ function remark(state: VolcanoUnitState, subject: string, marine: boolean,
 const MARINE_PART = "VFSV", LAND_PART = "VFVO50";
 // Q-NOTICE.capacity と P3-C9-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
 // 部分だけの取消（part）の通知は、同じ subject のその側の pending だけを置き換える（海上は Q-C9-IMPL-AMEND(9)、陸は P3-UV2-D-WITHDRAW-SIDE=A）。
-function admit(current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[], cancelled: ReadonlySet<string>, part: string | null = null, replacing: readonly VolcanoIntent[] = fresh):
+// P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える。
+// lowered は陸の警報のレベルが下がった subject で、その critical は通知を作らない報でも外す（(2)。海上の側の通知は critical にならない）。
+function admit(current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[], cancelled: ReadonlySet<string>, part: string | null = null, replacing: readonly VolcanoIntent[] = fresh,
+  lowered: ReadonlySet<string> = new Set()):
   Readonly<{ intents: readonly VolcanoIntent[]; admitted: readonly VolcanoIntent[]; dropped: number }> {
   const superseded = new Set<VolcanoIntent>();
-  const replaced = new Set(replacing.map((intent) => `${intent.subject}\n${intent.channel}`));
+  const keyOf = (intent: VolcanoIntent) => `${intent.subject}\n${intent.channel}`;
+  const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current) {
     const side = isMarine(item.source.family) ? MARINE_PART : LAND_PART;
-    if (cancelled.has(item.subject) || cancelled.has(`${item.subject}\n${side}`) || (part == null || part === side) && replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
+    if (cancelled.has(item.subject) || cancelled.has(`${item.subject}\n${side}`) || (item.payload.level === "critical" ? loud.has(keyOf(item)) || lowered.has(item.subject)
+      : (part == null || part === side) && replaced.has(keyOf(item)))) superseded.add(item);
   }
   return fitPending(current, superseded, fresh, bytes);
 }
@@ -1060,8 +1067,10 @@ function finish(state: VolcanoUnitState, applied: Applied, clock: ClockReading, 
   // 版の鍵の digest は受理 1 回に 1 回（P3-NL-AC16）。
   const version = notice == null ? "" : versionDigest(notice.source), marine = notice?.series === "marine";
   const fresh = notice == null ? [] : intentsFor(notice, now, seriesMark(applied.state, notice.subject, marine), version);
+  const lowered = new Set(applied.changes.flatMap(([before, after]) => before != null && after != null && isAlert(before) && isAlert(after)
+    && landLevel(before) > landLevel(after) ? [after.subject] : []));
   const notices = admit(applied.state.intents, recovering ? [] : fresh, applied.cancelled,
-    [...applied.cancelled].find((key) => key.includes("\n"))?.split("\n")[1] ?? null, fresh);
+    [...applied.cancelled].find((key) => key.includes("\n"))?.split("\n")[1] ?? null, fresh, lowered);
   // P3-NL-AC02 (3): admit を通った版と種類を系列の記録の印に足す（全 channel が断られた版は入れない）。
   const marked = notice == null || notices.admitted.length === 0 ? applied.state
     : remark(applied.state, notice.subject, marine, (mark) => markNotice(mark, version, noticeKind(notice.transition)));

@@ -203,12 +203,14 @@ function intentsFor(candidate: LandslideCandidate, transition: LandslideIntent["
     ...freshState("U-L", candidate.operation) }));
 }
 // Q-NOTICE.capacity と P3-C10-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
+// P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える（レベル 5 の区域が無くなった報は、呼ぶ側が先に外す）。
 function admit(current: readonly LandslideIntent[], fresh: readonly LandslideIntent[], cancelled: string | null, replacing: readonly LandslideIntent[] = fresh):
   Readonly<{ intents: readonly LandslideIntent[]; admitted: readonly LandslideIntent[]; dropped: number }> {
   const superseded = new Set<LandslideIntent>();
-  const replaced = new Set(replacing.map((intent) => `${intent.subject}\n${intent.channel}`));
+  const keyOf = (intent: LandslideIntent) => `${intent.subject}\n${intent.channel}`;
+  const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
-    if (item.subject === cancelled || replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
+    if (item.subject === cancelled || (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
