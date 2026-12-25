@@ -25,6 +25,8 @@ const RECONNECT_MS = 5_000, BACKOFF_CAP_MS = 60_000;
 const CAPPED_RETRIES = 10, LONG_RETRY_MS = 120_000, TIMEOUT_MAX_MS = 2_147_483_647, STABLE_MS = 60_000;
 // P3-C2-RES-04 / DLV-02 (provisional; legacy ws-client.ts:54): handshake limit, and the current WS is cut 90 s after its last frame.
 const HANDSHAKE_MS = 15_000;
+// P4-RCF-RES-04（仮の値、Q-RCF-PI）: 起動の一覧が最初の接続を待つ上限。無いと、WebSocket だけ繋がらない起動で、止まっていた間の警報が出ない。
+const WALK_WAIT_MS = 15_000;
 const LIVENESS_MS = 90_000;
 // P3-DC3-AC02・D-NULL-LIMIT: 上限を読めないとき（契約の一覧の失敗・connectionCounts の不正・{ wsUrl }）の上限。今と同じ 4 本で数える。
 const SOCKET_LIMIT = 4;
@@ -179,7 +181,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       notificationAdapter: config.notificationGate == null ? undefined : gatedAdapter(config.notificationGate), notificationGate: config.notificationGate, display: { publish: publishDisplay, setWorker: setDisplayWorker,
         onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire() }, // P3-TP-AC06 (2)
       onMeasurements: (measurements) => { for (const measurement of measurements) emit({ kind: "checkpoint", measurement }); },
-      onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
+      onReceiving: () => beginWalk(true), onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
         const { inputId } = reply.settlement;
         if (config.observe != null) {
           // A decoded input has its parse marks; a parser rejection has none (no processing record, as before).
@@ -222,6 +224,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-CK-AC01 (2): 応答待ちの時計の確かめの REST と、最後に尋ねた時の monotonic。
   let probing: Promise<void> | null = null;
   let probedAt: number | null = null;
+  let walkBy: number | null = null; // 接続を待たずに起動の一覧を引き始める monotonic（null は、辿らない起動か引き始めた後）
 
   const recordRejected = (diagnostic: ParserDiagnostic, wallTimeMs: number) =>
     root.enqueueDiagnostic(root.projectParserDiagnostic(diagnostic, runId, wallTimeMs).event);
@@ -473,6 +476,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       note("WARN", "connectionLivenessExpired");
       current.terminate();
     }
+    if (walkBy != null && now.monotonicMs >= walkBy) beginWalk(false);
     root.tick(now);
     // P3-C3B-AC01: the owners' own answers decide the worker state, not the tick.
     if (root.setWorker(root.monitorOwners(now))) server?.heartbeat();
@@ -549,7 +553,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-REC-AC13 (8): 鮮度の帳簿は辿りの完了を待たずに作り、mailbox に受け取らせた live の id を最初から集める。周期は辿りの後に付ける。
   if (config.dmdata != null) root.watchFreshness(config.dmdata.classifications.filter((item) => item.startsWith("telegram.")));
 
-  // P3-REC-AC15・AC02 (6): 起動時の一覧の辿り（穴 d）。接続を待たずに始める。{ wsUrl } と telegram.* の無い購読では辿らず digest は null。
+  // P3-REC-AC15・AC02 (6): 起動時の一覧の辿り（穴 d）。最初の接続で受信中になった時に始める（P4-RCF-AC06。先に引くと、一覧から接続までに出た報が一覧にも live にも無い）。{ wsUrl } と telegram.* の無い購読では辿らず digest は null。
   // 一覧の 401/403 は辿りの側だけで止まり、接続（dmdataAuthRejected）へは渡さない（P3-REC-AC03 (3)）。
   // P3-REC-AC13 (7): 取り直しの一覧の要求は run で 1 本の lane を通す（起動の辿りと H41 が待ちを共有し、引き継ぐ）。
   const lane = new ListRequestLane();
@@ -557,14 +561,17 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-REC-AC05: 取り直しの本文と範囲の終わりは受信の順の列（lastSequence）で数える。
   root.attachSequence(() => ++lastSequence, () => lastSequence);
   const walk = config.dmdata == null ? null : startupPlan(config.dmdata.classifications, root.restoredBoundaries, clock().wallTimeMs);
-  if (config.dmdata != null && walk != null && stopping == null) { // P3-CSTOP-AC02 (2): 止めた後は起動の辿りと取り直しを始めない
+  if (walk != null && stopping == null) { walkBy = now() + WALK_WAIT_MS; root.holdStartup(walk.starts); }
+  function beginWalk(confirmable: boolean): void {
+    if (config.dmdata == null || walk == null || walkBy == null || stopping != null) return; // P3-CSTOP-AC02 (2): 止めた後は起動の辿りと取り直しを始めない
+    walkBy = null;
     const { apiKey, classifications } = config.dmdata;
     // P3-REC-AC03 (9)・AC05【発注 3】: 本文の待ちは run に 1 つ。取り直しの口は apiKey と停止の signal を閉じて root へ渡し、起動の辿りがそのまま起動の取り直しになる。
     const bodyLane = new BodyRequestLane();
     const listed = walkList(lane, apiKey, walk.plan, walking.signal, now);
     root.attachRecovery({ classifications, walk: (plan) => walkList(lane, apiKey, plan, walking.signal, now),
       fetchBody: (head) => fetchBody(bodyLane, apiKey, head, walking.signal, now),
-      notBefore: () => Math.max(lane.notBeforeMonotonicMs, bodyLane.notBeforeMonotonicMs) }, walk.starts, listed);
+      notBefore: () => Math.max(lane.notBeforeMonotonicMs, bodyLane.notBeforeMonotonicMs) }, walk.starts, listed, confirmable);
     void listed.then((results) => {
       // 停止を始めた後に揃った結果は公開しない（P3-REC-AC03 (6)）。
       if (stopping != null) return;

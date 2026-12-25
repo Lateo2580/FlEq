@@ -133,14 +133,18 @@ function snapshot(port: number): Promise<DisplaySnapshot> {
   });
 }
 
-async function start(classifications: readonly DmdataClassification[]) {
+// greet: 繋がった時に送る frame（省けば形の正しい start。null は何も送らない）。
+const startFrame = (classifications: readonly DmdataClassification[]) =>
+  JSON.stringify({ type: "start", socketId: 7, classifications, time: new Date(clock().wallTimeMs).toISOString() });
+async function start(classifications: readonly DmdataClassification[], greet: (() => string | null) = () => startFrame(classifications)) {
   const wss = new WebSocketServer({ port: 0, host: "127.0.0.1" });
   await new Promise((done) => wss.once("listening", done));
   const sockets: WebSocket[] = [];
   wss.on("connection", (ws) => {
     sockets.push(ws);
     ws.on("error", () => {});
-    ws.send(JSON.stringify({ type: "start", socketId: 7, classifications, time: new Date(clock().wallTimeMs).toISOString() }));
+    const frame = greet();
+    if (frame != null) ws.send(frame);
   });
   cleanups.push(() => new Promise<void>((done) => { for (const ws of wss.clients) ws.terminate(); wss.close(() => done()); }));
   socket.url = `ws://127.0.0.1:${(wss.address() as AddressInfo).port}/`;
@@ -333,5 +337,79 @@ describe("P3-RDL-T01 acceptance: a report received live during the walk is left 
     const tsunami = (await snapshot(host.displayPort)).recovery.digest!.units.find((unit) => unit.unit === "U-T");
     expect(tsunami?.kind === "listed" ? [tsunami.heads.map((head) => head.headline), tsunami.omitted] : tsunami)
       .toEqual([["h0", "h1", "h2"], { VTSE41: 1 }]);
+  });
+});
+
+describe("P4-RCF-T06 acceptance: the startup lists begin when the first connection is receiving (P4-RCF-AC06, AC01 K1)", () => {
+  // 取り直しの一覧の要求（突き合わせの一覧は classification で引くので除く）。
+  const tsunamiLists = () => https.urls.filter((url) => url.searchParams.get("type") === "VTSE41,VTSE51,VTSE52" && !url.searchParams.has("classification")).length;
+  const whole = () => roots.root!.state.confirmation.units["U-T"].normal.whole;
+  const shown = () => roots.root!.state.mirror["U-T"].view.subjects.length;
+  // 走っている回の終わりを待ち、次の回までの 60 秒を飛ばす（間隔は recovery-adopt.test.ts が見る）。
+  const nextRound = async () => {
+    await until(() => roots.root!["runStopped"] == null && roots.root!["recoveryNotBefore"] > -Infinity);
+    roots.root!["recoveryNotBefore"] = -Infinity;
+  };
+  // 発令中の津波（見本の VTSE41）が一覧に 1 件。published を立てると載る。
+  function dmdata() {
+    const listed = { published: false };
+    const listing = item("VTSE41", clock().wallTimeMs, "津波警報");
+    const warning = { ...listing, xmlReport: { ...listing.xmlReport, head: { ...listing.xmlReport.head, eventId: "20110311144640" } } };
+    https.handle = (url) => url.hostname === "data.api.dmdata.jp" ? xmlBody(readFileSync("test/fixtures/32-39_11_02_250206_VTSE41.xml"))
+      : page(listed.published && url.searchParams.get("type") === "VTSE41,VTSE51,VTSE52" ? [warning] : []);
+    return listed;
+  }
+
+  it("no list request before the start frame; a tsunami listed just before it is in the first list, shown and confirmed", async () => {
+    hurry();
+    const listed = dmdata();
+    const { sockets } = await start(["telegram.earthquake"], () => null);
+    const waited = clock().monotonicMs + 3_000;
+    await until(() => clock().monotonicMs >= waited);
+    expect(https.paths).toEqual([]);
+    listed.published = true;
+    sockets[0].send(startFrame(["telegram.earthquake"]));
+    await until(() => whole() === null);
+    expect([tsunamiLists(), shown()]).toEqual([1, 1]);
+  });
+
+  it("15 seconds without receiving starts the lists anyway: the value is shown, not confirmed, and the first connection asks once more", async () => {
+    hurry();
+    dmdata().published = true;
+    const startedAt = clock().monotonicMs;
+    const { sockets } = await start(["telegram.earthquake"], () => null);
+    await until(() => https.paths.length > 0);
+    expect(clock().monotonicMs - startedAt).toBeGreaterThanOrEqual(15_000);
+    await until(() => roots.root!["recoveryNotBefore"] > -Infinity); // 起動の回の終わり
+    expect([shown(), whole(), roots.root!["wanted"].has("U-T")]).toEqual([1, "startup", false]);
+    sockets[0].send(startFrame(["telegram.earthquake"]));
+    await until(() => roots.root!["wanted"].has("U-T"));
+    await nextRound();
+    await until(() => whole() === null);
+    expect(tsunamiLists()).toBe(2);
+  });
+
+  it("after a malformed start the first processed report starts them once; a later start adds nothing; a reconnection uses the same signal", async () => {
+    hurry();
+    dmdata().published = true;
+    const { host, sockets } = await start(["telegram.earthquake"], () => JSON.stringify({ type: "start", socketId: "7" }));
+    await until(async () => (await snapshot(host.displayPort)).connection.state === "connected");
+    expect(https.paths).toEqual([]);
+    sockets[0].send(liveEew());
+    await until(() => whole() === null);
+    expect([tsunamiLists(), shown()]).toEqual([1, 1]);
+    // 最初の接続の 2 巡目と、10 分ごとの突き合わせも同じきっかけで始まる。
+    await nextRound();
+    await until(() => tsunamiLists() === 2 && https.urls.some((url) => url.searchParams.has("classification")));
+    sockets[0].terminate();
+    await until(() => sockets.length === 2);
+    await nextRound();
+    expect(roots.root!["wanted"].size).toBe(0);
+    sockets[1].send(liveEew());
+    await until(() => tsunamiLists() === 3);
+    // 繋ぎ直しの取り直しが始まった後（やり直しの印が空）に正しい start が来ても、もう 1 回は頼まない。
+    sockets[1].send(startFrame(["telegram.earthquake"]));
+    await until(() => host.status().classifications != null);
+    expect(roots.root!["wanted"].size).toBe(0);
   });
 });

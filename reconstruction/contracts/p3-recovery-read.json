@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "55e915879c1f96d65d66b9322fb76a5523f5249b",
-    "sha256": "625bf27a2484e00a581662665534a5a6db71c4630deafdb543a55f0aeecd03b7",
+    "sha256": "839a84cb75cf036f4f89f92802f923be2aa0bf0fcc5e10bdfbbc4431f7202560",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -15,7 +15,7 @@
         "provisional": "A",
         "status": "確定（統合担当、2026-11-08 午後）",
         "ruling": "A（統合担当、2026-11-08 午後）",
-        "reason": "起動の辿りは接続を待たずに始まり（host.ts の walkList は startAttempt より前）、unit ごとの一覧はその unit の最初の要求の時刻までしか無い。その時刻から最初の start frame までに出た報は一覧にも live にも無く、埋めるのは 2 巡目だけ（composition-root.ts の firstConnectWanted の決め、発注 3 の r0 Opus P2-1、P3-RECOVERY-001 の publicFunctions の (g)、P3-REC-T13）。H41 は辿りの後の最初の周期で位置を作るだけ（seeded）で、その前の報を突き合わせない。穴があるのは WALK_ORDER の前の方の、たいてい satisfied で終わる unit なので、C は穴のある所の 2 巡目を消し、穴の無い unsatisfied の unit にだけ残す。B は穴に合うが unit ごとの時刻を運ぶ欄が要り、省けるのは後ろの unit の 1 束 1 ページ程度（P3-RECOVERY-BOUNDARY-001 の後）。実配信の 2 巡目が約 3 分かかったのは 2 巡目そのものでなく、1 巡目の U-Q の頭 0 件の resolve が境界を null にし（checkpoint.ts の resolve、調べ② の 2）、2 巡目が now − 42 時間から辿ったため。境界が残れば 2 巡目は境界 − 60 秒から止める id までの 1 束 1 ページになる（recoveryStart、P3-REC-AC02 (2)(3)）"
+        "reason": "起動の辿りは接続を待たずに始まり（P4-RECOVERY-CONFIRM-001 の AC06 で、受信中になった時に始まるようにした。2 巡目を残す決めは変えない）（host.ts の walkList は startAttempt より前）、unit ごとの一覧はその unit の最初の要求の時刻までしか無い。その時刻から最初の start frame までに出た報は一覧にも live にも無く、埋めるのは 2 巡目だけ（composition-root.ts の firstConnectWanted の決め、発注 3 の r0 Opus P2-1、P3-RECOVERY-001 の publicFunctions の (g)、P3-REC-T13）。H41 は辿りの後の最初の周期で位置を作るだけ（seeded）で、その前の報を突き合わせない。穴があるのは WALK_ORDER の前の方の、たいてい satisfied で終わる unit なので、C は穴のある所の 2 巡目を消し、穴の無い unsatisfied の unit にだけ残す。B は穴に合うが unit ごとの時刻を運ぶ欄が要り、省けるのは後ろの unit の 1 束 1 ページ程度（P3-RECOVERY-BOUNDARY-001 の後）。実配信の 2 巡目が約 3 分かかったのは 2 巡目そのものでなく、1 巡目の U-Q の頭 0 件の resolve が境界を null にし（checkpoint.ts の resolve、調べ② の 2）、2 巡目が now − 42 時間から辿ったため。境界が残れば 2 巡目は境界 − 60 秒から止める id までの 1 束 1 ページになる（recoveryStart、P3-REC-AC02 (2)(3)）"
       },
       {
         "id": "P3-RR-D-WANTED-NOXML",
