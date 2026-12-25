@@ -1,0 +1,568 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "db66511f893e04b5e86938c02e9b0e45ae2cbc54ccd03b934a8d7243bb805297",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TLT-D-TSUNAMI-LOWER",
+        "kind": "作者",
+        "A": "端末に、区分が下がった区域と解除された区域の行を足す",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 3 の答え「端末と通知に書く」。見せた字:「津波注意報を解除  福岡県日本海沿岸　佐賀県北部」「大津波警報から津波警報に引き下げ  石川県能登」",
+        "reason": "2024-01-01 20:30 と 01-02 02:30 の報で、どの区域かが端末のどこにも出ない"
+      },
+      {
+        "id": "P4-TLT-D-TEXT-FIVE",
+        "kind": "作者",
+        "A": "PLUM 法の時刻、津波の時刻と一緒の文、竜巻と洪水の題、小笠原諸島の対象、2 つ目の地震の 5 つを直す",
+        "B": "選んで直す／今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 8-1 の答え「5 つとも直す」",
+        "reason": "目撃が無いのに「目撃情報付き」と出るなど、電文と違う字が端末だけに出る"
+      },
+      {
+        "id": "P4-TLT-D-TITLE-THREE",
+        "kind": "作者",
+        "A": "訂正の報の題に「 訂正」、津波の取消に「いつの発表の取消か」、南海トラフの題に「（調査終了）」「（第１号）」を出す。緊急地震速報の取消の題は変えない",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 8-2 の答え「訂正の印, 津波の取消, 南海トラフの題」。12-19 に見せた「地震・津波・そのほかの題名には今回は足さない」（P4-TW-D-CORRECTION）を、訂正の題について変える",
+        "reason": "実配信の訂正 6 通で、端末だけ訂正と分からない"
+      },
+      {
+        "id": "P4-TLT-D-LEVEL4-NAMES",
+        "kind": "作者",
+        "A": "端末にも、見出し文に無いレベル 4 の区域名を書く。全国の表は最も高いレベルだけのまま",
+        "B": "全国の表にも足す／通知だけに書く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 7 の答え「端末と通知に書く」。見せた差:「端末の行には、前からレベル 4 だった区域も並ぶ。」",
+        "reason": "2026-09-21 13:44 の端末の字が、12:40 の報と同じになる"
+      },
+      {
+        "id": "P4-TLT-D-COLORS",
+        "kind": "作者",
+        "A": "線状降水帯発生は警報の色、降灰予報（速報）と長周期地震動階級 1 は注意の色",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 10 の答え「線状降水帯の発生, 降灰予報（速報）, 長周期地震動階級 1」",
+        "reason": "通知は警報の音なのに、端末の帯は色なし"
+      },
+      {
+        "id": "P4-TLT-D-UNREAD-MARK",
+        "kind": "作者",
+        "A": "一部を読めなかった報に、端末でも印を出す",
+        "B": "出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 17 の答え「12 件とも入れる」（候補 35）。字は聞いていない",
+        "reason": "欠けた報が、欠けの無い報に読める"
+      },
+      {
+        "id": "P4-TLT-D-FOUR-LINES",
+        "kind": "作者",
+        "A": "熱中症・竜巻・噴火・台風の報に 1 行を足す",
+        "B": "足さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 9 の答え「熱中症の対象の日, 竜巻の有効期限, 噴火の噴煙, 台風の階級と位置」。11-01 の「短い形の報は、基本は足さない」（Q-TO-S-3）の例外。字の形は P4-TLT-D-LINE-TEXT",
+        "reason": "前の日の 17 時の熱中症の報が、いつの話か端末で読めない"
+      },
+      {
+        "id": "P4-TLT-D-LINE-TEXT",
+        "kind": "作者",
+        "A": "「対象日 8月11日」「有効期限 19:40」「噴煙 火口上1000m ・ 流向 北東」「台風(TY) ・ 強い ・ 沖縄の南」",
+        "B": "通知の本文と同じ字（「八重山地方 8月11日」「発表中 14地域 / 有効期限 19:40」「噴煙1000m」「台風(TY) 強い 沖縄の南」）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。直しの契約の問い 25（作業ノート、repo 外）の 13〜16 の答え「全部、案の字にする」。見せた差: 熱中症の行は区域名を書かない、台風は 1 日に最大 26 行ほど増える",
+        "reason": "対象の日と流れる向きが、字だけで分かる"
+      },
+      {
+        "id": "P4-TLT-D-PLUME-CLOUD",
+        "kind": "統合担当",
+        "A": "噴煙の高さに状態の字がある時は「（雲に入る）」を括弧で足す",
+        "B": "足さず、残る差に書く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）。作者に見せた 2021-05-15 03:32 の報には状態の字が無く、答えの字は 1 字も変わらない",
+        "reason": "「雲に入る」を残す事は作者の答え（2026-12-23、P4-VREC-D-CLOUD）で決まっていて、通知は P4-VREC-AC06 (4) が同じ括弧で足す。B では、雲に隠れて上が見えていない高さが、噴煙の高さの全部に読める。実配信の噴火観測報 10 報のうち 3 報にある"
+      },
+      {
+        "id": "P4-TLT-D-SAME-READ",
+        "kind": "作者",
+        "A": "種別の名前が空の津波の区域は番号で補う。記録的短時間大雨は情報タグで見分ける",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 7 の問い 13 の答え「全部入れる」（候補 9・10）",
+        "reason": "同じ報の重さが、端末・通知・判定で違う"
+      },
+      {
+        "id": "P4-TLT-D-TESTS-FACTS",
+        "kind": "作者",
+        "A": "色・並び・出し直しの試験を足す。読まれない値は、同じ所を直す時に外す",
+        "B": "足さない・外さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 5 の答え「全部足す」（候補 42）と「同じ所を直す時だけ」（候補 52）",
+        "reason": "見つからない壊し方が 8 つある"
+      },
+      {
+        "id": "P4-TLT-D-NO-MEMORY",
+        "kind": "統合担当",
+        "A": "前の区分は電文の字だけを見る。端末の 64 件の覚えを外す",
+        "B": "覚えと電文の両方を見る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "正しい現在の状態を持つ所を増やさない。実配信と見本の VTSE41 の発表は、全部が前の区分を持つ"
+      },
+      {
+        "id": "P4-TLT-D-FLOOD-RIVER",
+        "kind": "統合担当",
+        "A": "題に無い時だけ、今の対象の川を題の後ろに残す",
+        "B": "河川の一覧を全部並べる／何も残さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "「洪水 9 通の支川の名前の残し方は契約で決める」（帳簿）。実配信 185 通で、消えるはずの 9 通の川が全部残り、観測所の名前 10 通だけが消える。全部並べると、七つの川の行が毎回付く"
+      },
+      {
+        "id": "P4-TLT-D-FLOOD-REASON",
+        "kind": "統合担当",
+        "A": "洪水の理由の行は、題に同じ字があれば出さない",
+        "B": "今のとおり見出し文とだけ比べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "洪水の題は「レベル４氾濫危険警報」を含み、70 通で同じ字が 2 行続く。南海トラフの太字の行は作者の図にあり、重なる事も見せて選ばれたので残す"
+      },
+      {
+        "id": "P4-TLT-D-TAG-FALLBACK",
+        "kind": "統合担当",
+        "A": "情報タグが読めない時だけ番号の頭の K も見る",
+        "B": "タグだけを見る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "作者に見せた「見えなくなる物: 無し」を守る。タグの欠けた記録的短時間大雨が色なしになるのを防ぐ"
+      },
+      {
+        "id": "P4-TLT-D-UNREAD-WORD",
+        "kind": "統合担当",
+        "A": "字は「内容の一部を読めませんでした」、場所は末尾の行のすぐ上",
+        "B": "題に「（読めず）」を付ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "読めない津波の報の通知の「内容を読めませんでした」と同じ言い方。題の「（読めず）」は、報の全体が読めないと読める"
+      },
+      {
+        "id": "P4-TLT-D-LINE-SOURCE",
+        "kind": "統合担当",
+        "A": "足す 1 行は、端末の材料と同じく電文の本文から作る",
+        "B": "各分野の受信の結果の値を端末へ運ぶ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-25）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "取り直しの報は受信の結果を持たないので、B では同じ報の字が 2 通りになる。A なら P5-52 の条件（端末が値を使わない）も満たす"
+      },
+      {
+        "id": "P4-TLT-D-UNREAD-SOURCE",
+        "kind": "統合担当",
+        "A": "読めなかった印は、端末に出す報の本文を判定と同じ関数で読んで得る",
+        "B": "記録か画面の値の印を端末へ運ぶ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "記録の印は前の報から引き継ぐので、B では欠けの無い続報にも 1 行が出る。A は、取り直しで出す報も同じ 1 つの作り方で済み、分野ごとの処理を変えない"
+      },
+      {
+        "id": "P4-TLT-D-NARROW-TABLE",
+        "kind": "統合担当",
+        "A": "並べた字が 1 行に入らない幅では、その表を 2 行の形にする",
+        "B": "60 桁では今のとおり時刻だけを出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "作者の答えは両方を並べる事で、入るかどうかで形を決めるのは Q-TO2-W の決まり。B は狭い端末でだけ文が落ちる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TERMINAL-TEXT-001",
+    "mode": "implementation",
+    "objective": "端末の字と色を、電文の字と、画面・通知の重さにそろえる。津波は、下がった区域・解除された区域・取り消した発表の時刻・2 つ目の地震・時刻と一緒の文を出す。緊急地震速報は、揺れの届く時刻でない時刻を到達予想時刻として出さない。竜巻・洪水・南海トラフの題は電文の題にし、訂正の報に「 訂正」を付ける。レベル 5 の陰のレベル 4 の区域名と、一部を読めなかった事を出す。色を 3 か所そろえる。見出し文に要点の無い 4 種類の報に 1 行を足す。発注は 5 つ: 1 津波と緊急地震速報、2 題と短い形、3 色と試験、4 足す 1 行、5 読まれない値を外す。前提: P4-NOTICE-SHARE-001・P4-UNREADABLE-SECTION-001・P4-TYPHOON-FORECAST-001 が入った木で書き、発注 1 は P4-TSUNAMI-RECORD-001（取り消した発表の時刻を渡す）、発注 2 はそれと P4-VOLCANO-RECORD-001（どちらも読めなかった印を増やす）の後に入れる。発注 3・4 は待つ契約が無い。発注 1〜4 は同じ file を触るので 1 つずつ入れる。発注 5 は、同じ単位の file を触る P4-NOTICE-QUEUE-001 の後に入れる。",
+    "baseOid": "b7b58506eb675492e38723810cda5f608eb3b445",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/cli-terminal-output.md",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/terminal/material.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/prompt-current.ts",
+      "reconstruction/src/domains/briefing/briefing.ts",
+      "reconstruction/src/domains/tsunami/tsunami.ts",
+      "reconstruction/src/units/unreadable.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/contracts/p3-terminal-output.json",
+      "reconstruction/contracts/p3-terminal-output.types.ts",
+      "reconstruction/contracts/p3-terminal-layout2.json",
+      "reconstruction/contracts/p3-terminal-layout8.json",
+      "reconstruction/contracts/p3-terminal-layout9.json",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p4-terminal-words.json",
+      "reconstruction/contracts/p4-terminal-marks.json",
+      "reconstruction/contracts/p4-terminal-recovered-warning.json",
+      "reconstruction/contracts/p4-tsunami-multi-event.json",
+      "reconstruction/contracts/p3-terminal-layout.json",
+      "reconstruction/contracts/p4-terminal-text.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/terminal/format.ts（発注 1〜4）",
+      "reconstruction/src/terminal/material.ts（発注 1〜4）",
+      "reconstruction/src/terminal/output.ts（発注 1 の、取り消した発表の時刻と P4-TLT-RES-02 の大きさの数え方。発注 2 の、時系列のまとめの印）",
+      "reconstruction/contracts/p3-terminal-output.types.ts（発注 1・2・4 の材料の欄）",
+      "reconstruction/src/domains/briefing/briefing.ts（発注 3 の、情報タグの読みを端末と共に使う所だけ）",
+      "reconstruction/src/units/landslide/landslide-unit.ts（発注 5 の、受信の結果に載せる値だけ。P4-WARNING-UNION-001 が先に入った木には無い）",
+      "reconstruction/src/units/flood/flood-unit.ts（発注 5 の、受信の結果に載せる値だけ）",
+      "reconstruction/src/units/briefing/briefing-unit.ts（発注 5 の、受信の結果に載せる値だけ）",
+      "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts（発注 5 の、受信の結果に載せる値だけ）",
+      "reconstruction/src/units/typhoon/typhoon-unit.ts（発注 5 の、受信の結果に載せる値だけ）",
+      "reconstruction/src/units/nankai/nankai-unit.ts（発注 5 の、受信の結果に載せる値だけ）",
+      "reconstruction/test/terminal/**",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（発注 1・2。端末の行の期待だけ）",
+      "reconstruction/test/tsunami-unit/tsunami-multi-event.test.ts（発注 1。P4-TME-T04 だけ）",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/landslide-unit/landslide-unit.test.ts（発注 5。同じ）",
+      "reconstruction/test/flood-unit/flood-unit.test.ts（発注 5）",
+      "reconstruction/test/briefing-unit/briefing-unit.test.ts（発注 5）",
+      "reconstruction/test/local-bulletins-unit/local-bulletins-unit.test.ts（発注 5）",
+      "reconstruction/test/typhoon-unit/typhoon-unit.test.ts（発注 5）",
+      "reconstruction/test/nankai-unit/nankai-unit.test.ts（発注 5）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B13"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TERMINAL-OUTPUT-001",
+      "P3-UNREADABLE-MARK-001",
+      "P4-TERMINAL-MARKS-001",
+      "P4-TERMINAL-WORDS-001",
+      "P4-TERMINAL-RECOVERED-WARNING-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalReport",
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalTsunamiArea",
+      "reconstruction/contracts/p3-terminal-output.types.ts#TerminalHypocenter"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__32-39_11_11_250206_VTSE41",
+      "test__fixtures__32-39_12_02_250206_VTSE41",
+      "test__fixtures__32-39_13_07_250206_VTSE41",
+      "test__fixtures__38-39_02_01_250206_VTSE41",
+      "test__fixtures__38-39_02_03_250206_VTSE51",
+      "test__fixtures__38-39_03_01_210805_VTSE41",
+      "test__fixtures__32-39_11_10_250206_VTSE51",
+      "test__fixtures__32-39_12_05_250206_VTSE52",
+      "test__fixtures__synthetic_VTSE41_correction",
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__77_01_26_240613_VXSE45",
+      "test__fixtures__19_04_01_140425_VPHW51",
+      "test__fixtures__synthetic_VPHW50_tokyo_release",
+      "test__fixtures__16_00_01_260603_VXKO70_kozagawa_l5",
+      "test__fixtures__16_10_01_260312_VXKO50",
+      "test__fixtures__synthetic_VXKO50_cancel",
+      "test__fixtures__selected_xml__74_01_01_200512_VYSE50",
+      "test__fixtures__selected_xml__74_01_07_200512_VYSE50",
+      "test__fixtures__selected_xml__75_01_01_200512_VYSE51",
+      "test__fixtures__44_03_01_200731_VFVO51",
+      "test__fixtures__57_03_01_240401_VPFT50",
+      "test__fixtures__43_04_02_260807_VFVO52",
+      "test__fixtures__43_01_01_200522_VFVO52",
+      "test__fixtures__synthetic_VXSE53_correction",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_downgrade",
+      "test__fixtures__45_01_01_200522_VFVO50",
+      "test__fixtures__82_01_01_260324_VPBS50",
+      "test__fixtures__82_03_01_260324_VPBS50",
+      "test__fixtures__82_01_03_241031_VPBS50",
+      "test__fixtures__phase6b_VPBS50_KJPTK202608221709_202608221709",
+      "test__fixtures__66_01_02_210514_VFVO54",
+      "test__fixtures__telegram-foundation__phase7_5_VXSE62_20260728162718_f9786edc27df",
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__10_04_03_170913_VPTW60",
+      "test__fixtures__synthetic_VPTW60_TC2606_lowering",
+      "test__fixtures__synthetic_phase5c_plume_3000m_or_more"
+    ],
+    "sequenceIds": [
+      "O02",
+      "O05"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TLT-RES-01",
+        "target": "レベル 4 以上の区域名の行（1 報）",
+        "limit": 512,
+        "unit": "区域の延べ（名前は 32 字まで）",
+        "scope": "電文の順に入れる。越えた区域と、名前が 32 字を越えるか無い区域は、名前を出さずに数だけ「ほか n 区域は FlEq で処理していません」と書く。残す順は電文の順。控えの VPWW55〜61 で 1 報の市町村等は最大 81",
+        "source": "解除の行と同じ数（material.ts の RELEASE_TOTAL・RELEASE_NAME）"
+      },
+      {
+        "id": "P4-TLT-RES-02",
+        "target": "津波の報の震源（1 報）",
+        "limit": 4,
+        "unit": "地震",
+        "scope": "電文の順に 4 つまで震源の行を出し、5 つ目からは今ある「ほか n 件」に数える。この契約で津波の報に足す値（2 つ目からの震源・発生の時刻・前の区分・番号で補った区分の名前・「推定中」の字・取り消した発表の時刻・読めなかった印）は、1 つの字を 64 字まで持ち（越えた分は「…」。見本の震源の字は最大 30 字）、端末の列の 1 MiB の見積もりに数えない。だから、この値のために落ちる報は無い（その報も、列で先に待つ報も）。列が持つ量は、待っている津波の報の足した値の分だけ 1 MiB より大きくなる（全国 66 区域の報で約 3 KB、計算だけ）。取り直しで出す報も同じ。見本の最大は地震 2 つ",
+        "source": "統合担当の決め。1 MiB は P3-TO-RES-01（1 単位が越えると積まずに落とす）。足した値を数えると、名前の長い合成の報で警報のブロックが落ちる（ヘルツ、1・2 巡目）。越えた時だけ足した値を外す形は、番号で補った大津波警報まで消えるのでやめた（ヘルツ、3 巡目）"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "TerminalReport に足す欄の全部（端末の材料。保存・画面へ送る値・通知に入れない）"
+    ],
+    "outOfScope": [
+      "通知と音の字・段（津波の下がった区域、レベル 4 の区域名、火山の解説の火山名、種別の名前が空の津波）。P4-NOTICE-TEXT-002 の範囲。記録的短時間大雨の通知の分野の見分けは、後の契約",
+      "緊急地震速報の取消の題（作者が選ばなかったので「（予報） 取消」のまま）",
+      "全国の表にレベル 4 の行を足す事（作者が「端末と通知に書く」を選び、選ばれなかった）",
+      "起動の時のまとめの字、切断の間の強い地震の 1 行、整形の失敗を 1 報に留める直し",
+      "竜巻の 2 通（VPHW50・VPHW51）を 1 つにまとめる事",
+      "画面の字と、画面へ送る値",
+      "どこを読めなかったかを増やす事（洪水の節、竜巻の見出し文）。この契約は、付いている印を端末に出すだけ"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TLT-AC01",
+        "requirement": "【発注 1】津波。(1) 下がった区域・解除の区域（P6-4）。場面（実配信）: 2024-01-01 20:30 の津波警報の報に「大津波警報から津波警報に引き下げ  石川県能登」、01-02 02:30 に「津波注意報を解除  福岡県日本海沿岸　佐賀県北部」の行が、区分の数の行の下に出る。入力: 津波警報等の報（VTSE41）の区域ごとの、今の区分と、電文が書く前の区分（LastKind）。出力: 前の区分か今の区分が津波注意報以上の区域だけを並べる。今が津波注意報以上で前より重ければ「<今の区分>に引き上げ」、前より軽ければ「<前の区分>から<今の区分>に引き下げ」、今が津波注意報より下なら「<前の区分>を解除」。並びは引き上げ、引き下げ・解除の順で、それぞれ重い区分から。入らない名前は「ほか n 地域」。名前の空の区域は、津波の表と同じ「（読めず）」。端末は前の報を覚えない: 起こし直した直後でも、間の 1 通が届かなくても、電文が書いた動きだけを出す。前の区分が全部の区域で「津波なし」か無い報（その津波の最初の報）には出さない。前か今の区分を (5) の読み方で決められない区域（前の区分が無い、名前が表の区分に当たらないなど）は並べず、解除とも書かない。取り直しで出す報も、取消の後の報も同じ (2) 時刻と一緒の文（P6-10）。表の到達の欄は、時刻と文の両方があれば「07:20 ただちに津波来襲と予測」と並べ、欄の全部を、時刻の無い文と同じ警報の字にする。沿岸の推定の高さの欄は、数も説明も無い時に「推定中」を出す。観測の最大は、高さがあり「欠測」もあれば「3.5m（18:18） 欠測」。並べた字が 1 行に入らない幅では、その表だけ今ある「地域の行と値の行の 2 行」の形になり、字は落とさない（80 桁以上では、見本の全部が 1 地域 1 行のまま）。どの欄でも「重要」は今のまま出さない (3) 取消（P6-25）。「取り消したのは 16:22 発表の情報です」の 1 行を、電文の文の下に出す。発表の日が違えば日を添える。時刻は、津波の処理が渡す、取り消した記録の発表時刻。渡されない時は行を出さない (4) 地震が 2 つ以上ある報（P6-34）。震源の行を電文の順に全部出し、2 つ以上の時だけ「発生 05:51ころ」を添える。1 つの報の字は変わらない。震源の数と字の長さは P4-TLT-RES-02 (5) 種別の名前が空で番号がある区域（P7-9、合成だけ）。番号の区分の名前として扱う。帯の色、「大津波警報 3地域 …」の行、表、(1) の全部が、名前のある同じ報と同じになる。名前があれば番号を見ない。両方読めなければ今のまま",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/material.ts",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/contracts/p3-terminal-layout2.json",
+          "reconstruction/contracts/p4-terminal-recovered-warning.json",
+          "reconstruction/contracts/p3-terminal-layout.json"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC02",
+        "requirement": "【発注 1】緊急地震速報（P6-3）。場面（実配信）: 2024-04-17 23:15:07 の第 15 報の「6弱  愛媛県南予  23:15:04」が「6弱  愛媛県南予  PLUM法で推定」になる。(1) 入力: 区域の種別の番号の下の桁が 9（PLUM 法の予測）。出力: 到達予想時刻の欄に時刻を出さず、今ある字「PLUM法で推定」を普通の字の色で出す (2)「既に主要動到達」と書かれた区域は、今のとおり「到達と推測」が先 (3) ほかの区域・行の並び・長周期階級・緊急地震速報のログの字は変わらない (4) 画面が時刻の列を空ける区域と、同じ区域になる",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC03",
+        "requirement": "【発注 2】題。(1) 竜巻（VPHW50・51）・洪水（VXKO）・南海トラフ（VYSE50〜52）は、電文の題（Head/Title）を帯の題にし、対象を付けない（P6-24）。題が空なら今の形。例: 2026-06-25 18:33「竜巻注意情報（目撃情報付き） 和歌山県」→「和歌山県気象防災速報（竜巻注意）」。2026-09-21 19:30「指定河川洪水予報 白山前橋」→「善福寺川レベル２氾濫注意報解除」。「南海トラフ地震臨時情報」→「南海トラフ地震臨時情報（調査終了）」 (2) 洪水で、今の対象が電文の河川の一覧にある川で、題にも見出し文にも無い時だけ、その川を題の後ろに残す。例:「淀川水系寝屋川流域レベル３氾濫警報 恩智川」。観測所の名前は残さない (3) 洪水の段の理由の太字の行は、題か見出し文に同じ字があれば出さない。南海トラフの太字の行（「調査中」など）は、題と同じ字でも残す (4) 小笠原諸島の熱中症アラート（P6-9）。本文に「この情報は、○○を対象とした」（○○は 32 字まで）があれば、題の後ろに○○を添える:「東京都熱中症警戒アラート 小笠原諸島」。無い・読めない・取消の報は今のまま (5) 火山の解説（P6-8）。電文の題の末尾が「（臨時）」なら題に残す:「火山の状況に関する解説情報（臨時） 草津白根山（白根山（湯釜付近））」 (6) 訂正（P6-27）。地震・津波・短い形の報の電文の種別が「訂正」なら、訓練・試験の印の後ろ、対象の前に「 訂正」を付ける:「噴火に関する火山観測報 訂正 桜島」。緊急地震速報は今のまま (7) 題の字に「取消」か「訂正」が既にあれば、同じ語を足さない（合成の洪水の取消だけに在る形）",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/material.ts",
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/contracts/p3-terminal-layout9.json",
+          "reconstruction/contracts/p4-terminal-words.json"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC04",
+        "requirement": "【発注 2】短い形の行。(1) レベル 4 以上の区域名（P6-1）。場面（実配信）: 2026-09-21 13:44、大島がレベル 5 の間に品川区と大田区が土砂のレベル 4 になる。端末に「レベル４土砂災害危険警報  品川区　大田区　利島村　新島村　神津島村」が見出し文の下に出る。入力: 取消でない気象警報・注意報（VPWW55〜61）の、市町村等の層で今出ているレベル 4・5 の種類。出力: 見出し文にも、段の理由の行にも名前が無い種類ごとに 1 行。番号の昇順、区域は電文の順、折り返しと字下げは解除の行と同じ。前からレベル 4 だった区域も並ぶ。該当する種類が無い報の字は変わらない。全国の表は変えない (2) 一部を読めなかった報（P6-35、合成だけ）。端末に出す報の本文に、判定と同じ読み（各分野の domains の、本文を読む関数）が「読めなかった所」の印を付ける時、「内容の一部を読めませんでした」の 1 行を、末尾の行のすぐ上（要点・表・補足の後）に出す。地震・津波・短い形で、取り直しで出す報も同じ。不変条件: 印は、その報 1 通の本文だけで決まる。記録と画面の値の印は使わない（津波の観測の記録は、前の報の印を引き継ぐ）。欠けのある報の後の、欠けの無い続報には出ない。付加事項（時系列の Addition）だけの印では出さない。何報かを 1 つにまとめる単位（降灰予報（定時）・時系列情報）は、出す時に残っている報のどれか 1 つに印があれば 1 行出す。読めない所を見分ける決まりを端末で新しく作らない。読むのは端末に出す 1 報につき 1 回だけ。丸ごと読めなかった報の「処理できなかった電文」の形は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/units/unreadable.ts",
+          "reconstruction/contracts/p3-unreadable-mark.json"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC05",
+        "requirement": "【発注 3】色と見分け。(1) 気象防災速報の段は、電文の情報タグで決める（P6-28・P7-10）: 記録的短時間大雨（タグの字は「記録雨」と「記録的短時間大雨」）は紫、線状降水帯発生は警報の色、線状降水帯直前予測・短時間大雪は今のまま色なし。タグが 2 つ以上なら重い方。タグの読みは判定と同じ表を使う (2) タグが無いか表に無い報だけ、今の「番号の頭が K」でも紫にする。VPOA50 は今のまま紫 (3) 降灰予報（速報）（VFVO54）は注意の色、長周期地震動階級 1 は、ほかの条件で重い段にならなければ注意の色（P6-30）。取消は取消の色 (4) 色なしの端末の字は、(1)〜(3) で 1 字も変わらない (5) 今の決まりを守る試験を足す（P5-42）: 津波警報だけの報は警報の色、津波注意報だけの報は注意の色、噴火警戒レベル 4 は最も重い色、階級 2 で最大震度 4 は警報の色。全国の表は、予報区の数が同じで名前が 1 つ違う時と、名前が同じで種類だけ違う時に、もう 1 度出る。入力の行の今の警報に、洪水のレベル 3 は出ない。画面の緊急地震速報のカードは、弱い順に届いた区域を強い順に並べる",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/material.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC06",
+        "requirement": "【発注 4】見出し文に要点が無い報の 1 行（P6-26）。見出し文の下に出す。取消の報には出さない。(1) 熱中症警戒アラート:「対象日 8月11日」（電文の対象の日。2025-08-10 17:00 の八重山地方の報は翌日の日付） (2) 竜巻:「有効期限 19:40」。日が違えば日を添える。区域が全部「なし」の解除の報には出さない。発表の報で期限が無いか読めない時は「有効期限（読めず）」 (3) 噴火に関する火山観測報（VFVO52）:「噴煙 火口上1000m ・ 流向 北東」。高さが数で、電文が高さに付けた状態の字が高さの字に無い時は「噴煙 火口上800m（雲に入る） ・ 流向 北東」と括弧で足す（実配信 2021-05-15 09:09。通知と同じ形。見本の「火口上3000m以上」は、高さの字に在るので足さない）。不明の時は「噴煙 不明 ・ 流向不明」。片方だけなら在る方だけ、両方の要素が無ければ行を出さない (4) 台風解析・予報情報（VPTW60〜65）:「台風(TY) ・ 強い ・ 沖縄の南」。電文の実況の、種類・大きさ・強さ・位置を、在る物だけこの順に並べる。どれも無ければ行を出さない (5) 字は電文の字のままで、全角の英数字だけ半角にする。例外は「対象日」「有効期限」「噴煙」「流向」の見出しの語と、日と時刻の形 (6) 幅に入らない時は「 ・ 」の境で折る",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/terminal/material.ts",
+          "docs/specs/cli-terminal-output.md"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC07",
+        "requirement": "【発注 5】読まれない値を外す（P5-52）。端末の足す行は、電文の本文から作る材料を使い、受信の結果に載せた値を読まない。そこで、土砂・洪水・気象防災速報・竜巻などの地方の情報・台風・南海トラフの 6 分野（P4-WARNING-UNION-001 が先に入っていれば、土砂の単位が無いので 5 分野）で、受信の結果に載せている、製品のどこも読まない値を外す。(1) 不変条件: 端末・通知・音・画面へ送る値・保存・取り直しの判定が、外す前と同じ (2) 残す物: 通知の送りの結果の番号と経路、画面の一覧に載る識別の値、同じ報かを比べるために分野の中で使う値 (3) 地震・緊急地震速報・津波・火山・気象の 2 つは触らない。12 分野の「意味の版」も触らない (4) 最初の作業: その値を読む所を、製品・試験・測定の道具で一覧にする。製品か測定の道具に読む所があれば、その分野を外さずに止めて報告する (5) その分野の試験は、同じ中身を記録か画面の値で確かめる形に替える。確かめる中身を減らさない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-landslide-unit.json",
+          "reconstruction/src/units/landslide/landslide-unit.ts",
+          "reconstruction/src/units/flood/flood-unit.ts",
+          "reconstruction/src/units/briefing/briefing-unit.ts",
+          "reconstruction/src/units/local-bulletins/local-bulletins-unit.ts",
+          "reconstruction/src/units/typhoon/typhoon-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts"
+        ]
+      },
+      {
+        "id": "P4-TLT-AC08",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。津波と緊急地震速報: (1) 届かなかった報で上がった区域の「引き上げ」は、次の報に出ない。今の区分は表に出る (2) 前の区分を書かない報と、前か今の区分が読めない区域（どちらも合成）には、動きの行が出ない (3) 取り直しで受けた取消、手元に前の記録が無い取消には「取り消したのは…」の行が出ない (4) PLUM 法で「その震度を初めて予測した時刻」は見えなくなる (5) 時刻と文を並べる表は、狭い端末で 1 地域 2 行の形に替わる。見本 32-39_12_02 は 64 桁以下（色ありは 66 桁以下）、61_11_02 は 59 桁以下（色ありは 61 桁以下）。5 つ目からの地震は、震源の行が出ず「ほか n 件」に数える（合成だけ）。2 つ目からの震源の、64 字を越える字は「…」で切れる（合成だけ）。端末へ書き出せない間は、発注 2・4 で足した字（レベル 4 の区域名など）の分だけ、待っている古い報が今より早く省かれる事がある。訂正の報が元の報と同じ前の区分を書けば、同じ動きの行がもう 1 度出る。題: (6) 洪水の帯から観測所の名前（実配信 185 通で 10 通）と「指定河川洪水予報」の字、竜巻の帯から「竜巻注意情報」の字が消える（末尾の行の種類のコードは残る）。2026-02 までの電文は「静岡県竜巻注意情報」の題のまま (7) 洪水で題にも見出し文にも無い川は、今の対象の 1 つだけが残り、ほかの川は今と同じく出ない (8) 南海トラフの「調査中」などは、題と次の太字の行で 2 度続く (9) 竜巻は、VPHW50 と VPHW51 の、末尾の行のコードだけが違うブロックが 2 つ続く (10) 小笠原諸島は端末の題だけ。通知と画面は「東京都」のまま。文の形が違えば端末も今のまま (11) 降灰予報（定時）と時系列情報の 2 件以上のまとめ、前と同じ表で省く全国の報では、訂正の印が出ない。題が長くなる報では、狭い端末で時刻が次の行へ移って帯が 1 行増え、題が端末の幅を越えれば字の境目で折れる。例: 2026-06-03 05:35 の古座川の洪水（56 桁・色なし）は、時刻が次の行へ移る。行: (12) 見出し文か理由の行に種類の名前がある報では、レベル 4 の区域が増えても端末の字は同じ事がある（控えの VPWW55〜61 で、理由の行だけに名前がある報 273 通、行が増える報 13 通） (13) レベル 4 の区域名の行は、新しく上がった区域と前からの区域を見分けない (14) 読めなかった 1 行は、どこを読めなかったかを言わない。判定が印を付けない欠け（火山の名前が空の字など）には出ない。気象警報・注意報（VPWS50・VPWW55・57〜61。P4-WARNING-UNION-001 の後は VPWW56 も）と緊急地震速報は、判定の読みが印を持たないので、この 1 行が出る事は無い (15) 足す 1 行は、熱中症に区域名、竜巻に区域の数、噴煙に海抜の高さを書かない（区域名は帯の題か見出し文で読む）。台風の 1 行で、端末が 1 日に最大 26 行ほど増える。位置は電文の実況の時刻の物で、帯の発表時刻より前。「台風消滅（温帯低気圧化）」の字は、番号のある台風では今と同じく出ない (16) 色: 線状降水帯直前予測は通知が警報の音でも色なし、長周期階級 1 は通知が警報の音でも注意の色のまま。(17) 遅れる物: 読めなかった所を見るために、端末に出す報の本文をもう 1 回読む。時系列情報（VPWP50）の最も大きい報で 35〜50 ms（手元の Mac。Pi では測っていない）、その報と、同じ場所で処理する後の報（土砂・洪水・台風など）の、通知・画面・端末が遅れる。緊急地震速報と同じ場所で読む物は、津波 3 通と火山 1 通の見本で 0.3 ms より短い",
+        "evidenceRefs": [
+          "docs/specs/cli-terminal-output.md",
+          "reconstruction/contracts/p4-tsunami-multi-event.json",
+          "reconstruction/contracts/p3-terminal-layout.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TLT-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC01"
+        ],
+        "behavior": "受入条件（見本と合成）。tsunami.test.ts。32-39_11_11 を 1 通だけ流すと「大津波警報に引き上げ  茨城県　千葉県九十九里・外房」と、津波警報・津波注意報への引き上げが出る。32-39_13_07 は「津波注意報を解除」と 5 区域。その 1 区域の今の種別の名前と番号を空にした合成では、その区域だけが行に入らない。38-39_02_01（最初の報）には出ない。11_11 の前の区分を書き換えた合成で「大津波警報から津波警報に引き下げ」。11_11 の種別の名前を空にした合成は、帯の色と全部の行が元の報と同じ。recovery-adopt.test.ts の P4-TR-T01 (f) は、入力を変えず、「津波警報に引き上げ」が 0 行で、同じ出力に帯の題「津波警報」が 1 つある期待に替える（live の警報の電文に前の区分が無く、端末は取り直した報と比べない）。tsunami-multi-event.test.ts の P4-TME-T04 は、取消の後の同じ警報でも、電文の前の区分（津波注意報）で引き上げの行が出る期待に替える"
+      },
+      {
+        "testId": "P4-TLT-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC01"
+        ],
+        "behavior": "受入条件。tsunami.test.ts。32-39_12_02 の香川県の行が「07:20 ただちに津波来襲と予測」、32-39_12_05 の沿岸の推定に「早いところでは既に津波到達と推定」、38-39_02_03 に震源の行が 2 つ（M7.0 発生 05:51ころ、M5.1 発生 06:17ころ）。高さの要素を「推定中」に、観測の最大に「欠測」を足した合成で、その字が出る。「重要」は出ない。取消 38-39_03_01 は、前の報を受けた後だけ「取り消したのは」の行が出る。38-39_02_03 の地震を 5 つにした合成は、震源の行が 4 つと「ほか 1 件」で、区域の表が残る。oversize.test.ts。津波警報の報に、名前の長い満潮の観測点と、2 つ目からの名前が 4,096 字の地震 4 つを足し、1 区域の種別の名前を空・番号を 52 にした合成（直す前の木の見積もりで、1 MiB の手前 500 byte 以内に合わせる）は、ブロックが大津波警報の色で出て、震源の行が 4 つ。width.test.ts は、60 桁以上で 2 行の形になるのが時刻と文を並べる表だけで、80 桁以上では 0 である事を見る形に替える"
+      },
+      {
+        "testId": "P4-TLT-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC02"
+        ],
+        "behavior": "受入条件（実の地震の見本）。eew.test.ts。37_01_02 の愛媛県南予と高知県西部が「PLUM法で推定」、愛媛県中予は「到達と推測」、ほかの行は今と同じ字"
+      },
+      {
+        "testId": "P4-TLT-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC03"
+        ],
+        "behavior": "受入条件。short.test.ts・layout9.test.ts・layout15.test.ts・seismic.test.ts。19_04_01・16_00_01・74_01_01・74_01_07・75_01_01・44_03_01・43_04_02 の帯の行が、電文の題と AC03 の形。74_01_01 に「調査中」の行が残り、16_00_01 に理由の行が無い。河川の一覧にある川を対象にした合成だけ、題の後ろに川が残る。57_03_01 の本文を小笠原の文に替えた合成。synthetic_VXKO50_cancel に「取消」が 1 度だけ。訂正の VXSE53・VTSE41・訓練の訂正の並び"
+      },
+      {
+        "testId": "P4-TLT-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC04"
+        ],
+        "behavior": "受入条件（実配信の見本と合成）。short.test.ts・tsunami.test.ts・layout11.test.ts。18_00_01 の福井 L5 に「レベル４大雨危険警報  坂井市　永平寺町」が出て、福井 downgrade（理由の行に名前がある）の行は今と同じ。513 区域の合成で「ほか 1 区域は FlEq で処理していません」。45_01_01 の火山の名前の要素を 2 つにした合成（受けて印が付く形）を、受信の経路から流すと 1 行が出て、元の報には出ない。観測点 A の Sensor を読めなくした VTSE51 には出て、続けて受けた、観測点 B だけの正常な続報には出ない（記録には A の印が残る）。付加事項だけを足した VPWP50 には出ない。正常な報と、Kind を読めなくした別の官署の報を 1 つにまとめた時系列情報には 1 行出る"
+      },
+      {
+        "testId": "P4-TLT-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC05"
+        ],
+        "behavior": "受入条件。layout2.test.ts の色の表に行を足す。82_01_01 警報、82_03_01 と 82_01_03 色なし、phase6b の K の報 紫、その EventID を J に替えた報 紫、タグを消した K の報 紫、66_01_02 注意、phase7_5 の VXSE62 の震度を 2・階級を 1 にした合成 注意。直す前の木で狙った行が落ちる"
+      },
+      {
+        "testId": "P4-TLT-T07",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TLT-AC05"
+        ],
+        "behavior": "今の決まりを守る（P5-42。直す前の木でも通る。わざと壊して落ちるのを見る）。layout2.test.ts に 4 行（津波警報だけ、津波注意報だけ、噴火警戒レベル 4、階級 2 で最大震度 4）、layout8.test.ts に 2 通、prompt-current.test.ts に洪水レベル 3 の 1 行、eew-cards.test.ts に弱い順の入力 1 つ"
+      },
+      {
+        "testId": "P4-TLT-T08",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TLT-AC06"
+        ],
+        "behavior": "受入条件。short.test.ts・layout9.test.ts。57_03_01、対象の日を翌日にした合成、19_04_01、対象の日と期限を同じ瞬間の Z で、発表時刻も Z で書いた合成（記録と通知と同じ日本時間の日と時刻）、全部なしの解除（区域が 256 件で帯が警報のままの合成も）、期限を読めない字にした合成、43_04_02、その火口上の高さに「雲に入る」を付けた合成（「噴煙 火口上1500m（雲に入る） ・ 流向 西」）、見本 synthetic_phase5c_plume_3000m_or_more（「噴煙 火口上3000m以上 ・ 流向 北東」）、43_01_01（不明）、10_04_03、実況の階級か強さの要素を二重にした合成（記録と同じくその欄を出さない）、synthetic_VPTW60_TC2606_lowering の足す行と、取消の報に無い事"
+      },
+      {
+        "testId": "P4-TLT-T09",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TLT-AC07"
+        ],
+        "behavior": "契約境界。AC07 の分野の今の試験を、記録か画面の値で同じ中身を確かめる形に替える。通知の送りの結果の番号と経路が残る事は、今の試験で見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク。発注ごとに分ける",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する（P4-TLT-T07 は、書いた壊し方で落ちるのを見る）",
+      "今の試験の期待を変えてよいのは、落ちた行の差が、その発注の受入（AC01〜AC07）に書いた字・色・行の差である時だけ。変えた期待ごとに受入の番号を報告する。受入で説明できない差で落ちたら、変えずに止めて報告する。試験が守っていた約束は、期待を消さずに新しい字で残す。読んで当たると分かっている所 — 発注 1: layout2.test.ts の P3-TL2-T09（1 通だけでも出る。引き上げは青森県太平洋沿岸を含まない 2 区域）、eew.test.ts の PLUM 法の区域の行、tsunami.test.ts の 32-39_12_05 の沿岸の推定、width.test.ts の 60 桁の表、recovery-adopt.test.ts の P4-TR-T01 (f)、tsunami-multi-event.test.ts の P4-TME-T04。 発注 2: short.test.ts の図の福井・洪水・南海トラフ、layout2.test.ts の洪水の理由の行と竜巻の帯の次の行、layout15.test.ts の訂正の題 2 つ、eew.test.ts の P4-TW-T03 の地震の訂正の題、recovery-adopt.test.ts の P4-TR-T02 の洪水と南海トラフの題。 発注 3: short.test.ts の段の表の 82_01_01。発注 4: 熱中症・竜巻・噴火・台風の、行が増える報。発注 5: AC07 の分野の値を読む所",
+      "最初の作業: 期待が変わる試験を、発注ごとに名前と受入の番号で一覧にする（起草では流していない）",
+      "統合担当の確かめ: 実配信の控え（能登 2 日、2026-06-25・09-21、火山 2 日、緊急地震速報 2 組）を直す前と後で流し、端末の字の差が、この契約の行だけである事を見る。通知・音・画面の値の差は 0",
+      "統合担当の測り（Mac mini、発注 2 の前と後）: 端末の材料を作る時間を、読めなかった所を見る読みを含めて測る。P3-TO-AC08 (3) の津波・地震の見本（1 報 5 ms）と P4-TR-RES-02 の (1)・(2) を越えたら、配送の前に止めて報告する。VPWP50 は緊急地震速報と別の場所で処理するので上限を置かず、値を書く",
+      "統合担当が同じ配送で字を改める契約。発注 1: P3-TL2-AC09・T09、P3-TL-AC02 (6)・T05、P3-TO-AC05 (2)・AC07・RES-01、P4-TME-AC06・T04、P4-TMK-AC01 (3)、P4-TR-AC04 の例外と例 (i)・T01 (f)（端末が前の津波の報を覚えて比べる字を消す）。発注 2: P3-TL2-AC08 (3)、P3-TL9-AC01 (1)、P3-TO-AC09 (1)、P4-TW-AC04 (3)・T03、P4-TMK-AC04 (6)・T04。発注 3: P3-TL2-AC01 (4)、P3-TO-AC06 (2)・AC09 (2)、P4-TMK-AC04 の「変わらない所」の帯の色の段。発注 4: P4-VREC-AC10 (12)。発注 5: P3-C10-AREAS"
+    ],
+    "unresolvedQuestions": []
+  }
+}

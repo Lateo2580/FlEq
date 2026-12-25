@@ -82,6 +82,16 @@ describe("P3-TP-T02 受入条件 分野ごとの段と字", () => {
   });
 });
 
+describe("P4-TLT-T07 今の決まりを守る 洪水のレベル 3（AC05 (5)）", () => {
+  it("レベル 3 の洪水は現況にあっても項目にならない", async () => {
+    const w = await open();
+    await w.send("16_02_02_220728_VXKO50");
+    const view = unitView(w, "U-R");
+    expect(isUnit(view, "U-R") && view.currents.flatMap((current) => current.kinds.map((group) => group.level))).toEqual([3]);
+    expect(w.items()).toEqual([]);
+  });
+});
+
 describe("P3-TP-T02 受入条件 手作りの mirror の順と段", () => {
   it("分野の順、subject の昇順、同じ字のまとめ、U-N の順、unknown の段、unkeyedAreas、河川なしの areaName、両方が当たる火山、Code 14、調査中の段", async () => {
     const tsunami = unitView(await seen(TSUNAMI), "U-T"), nankai = unitView(await seen(WARNING), "U-N"), subsequent = unitView(await seen(SUBSEQUENT), "U-N");

@@ -14,6 +14,8 @@ const unitOf = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => 
   if (report == null) throw new Error(path);
   return reportUnit(report);
 };
+const VXSE62 = "telegram-foundation/phase7_5_VXSE62_20260728162718_f9786edc27df.xml", RECORD_RAIN = "phase6b_VPBS50_KJPTK202608221709_202608221709.xml";
+const longPeriod = (int: string, lg: string) => (xml: string) => xml.replace(/<MaxInt>[^<]*<\/MaxInt>/g, `<MaxInt>${int}</MaxInt>`).replace(/<MaxLgInt>[^<]*<\/MaxLgInt>/g, `<MaxLgInt>${lg}</MaxLgInt>`);
 const seven = (xml: string) => xml.replace(/<MaxInt>[^<]*<\/MaxInt>/g, "<MaxInt>7</MaxInt>");
 // 帯の地の色（色 3 の帯の行から読む）。白 255・紫 178,58,178・朱 213,94,0・地なし。
 const BG = { top: "48;2;255;255;255m", purple: "48;2;178;58;178m", warning: "48;2;213;94;0m" } as const;
@@ -40,6 +42,20 @@ describe("P3-TL2-T01 段と帯", () => {
       ["巨大地震警戒", unitOf("selected_xml/74_01_04_200512_VYSE50.xml", "U-N"), "top"],
       ["記録的短時間大雨", unitOf("phase6b_VPOA50_JPDE202608201757_202608201757.xml", "U-B"), "purple"],
       ["竜巻注意", unitOf("19_01_01_091210_VPHW50.xml", "U-M"), "warning"],
+      // P4-TLT-T06（受入条件、AC05 (1)〜(3)）
+      ["線状降水帯発生", unitOf("82_01_01_260324_VPBS50.xml", "U-B"), "warning"],
+      ["線状降水帯直前予測", unitOf("82_03_01_260324_VPBS50.xml", "U-B"), "plain"],
+      ["短時間大雪", unitOf("82_01_03_241031_VPBS50.xml", "U-B"), "plain"],
+      ["記録雨で番号が K", unitOf(RECORD_RAIN, "U-B"), "purple"],
+      ["記録雨で番号が J", unitOf(RECORD_RAIN, "U-B", (xml) => xml.replace("<EventID>K", "<EventID>")), "purple"],
+      ["タグの無い K の報", unitOf(RECORD_RAIN, "U-B", (xml) => xml.replace(/<Information type="情報タグ">[\s\S]*?<\/Information>/, "")), "purple"],
+      ["降灰予報（速報）", unitOf("66_01_02_210514_VFVO54.xml", "U-V"), "caution"],
+      ["階級 1 で最大震度 2", unitOf(VXSE62, "U-Q", longPeriod("2", "1")), "caution"],
+      // P4-TLT-T07（今の決まりを守る、AC05 (5)）
+      ["津波警報だけ", unitOf("synthetic_VTSE41_e01_311warning.xml", "U-T"), "warning"],
+      ["津波注意報だけ", unitOf("38-39_02_01_250206_VTSE41.xml", "U-T"), "caution"],
+      ["噴火警戒レベル 4", unitOf("45_01_01_200522_VFVO50.xml", "U-V", (xml) => xml.replace(/<Code>13<\/Code>/g, "<Code>14</Code>")), "top"],
+      ["階級 2 で最大震度 4", unitOf(VXSE62, "U-Q", longPeriod("4", "2")), "warning"],
     ];
     for (const [name, unit, expected] of rows) {
       expect(bandOf([unit]), name).toBe(expected);

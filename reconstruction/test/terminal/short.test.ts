@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 
 import type { RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { TerminalBandLevel } from "../../contracts/p3-terminal-output.types";
-import { band, filled, levelFive, plain, reportOf, reportUnit, terminal } from "./terminal-fixture";
+import { terminalReport } from "../../src/terminal/material";
+import { band, decodeFixture, filled, levelFive, plain, reportOf, reportUnit, terminal } from "./terminal-fixture";
 
 const short = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string) => {
   const report = reportOf(path, unit, transform);
@@ -75,11 +76,68 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     ["U-N", "selected_xml/74_01_07_200512_VYSE50.xml", "plain"],
     ["U-M", "19_01_01_091210_VPHW50.xml", "warning"], ["U-M", "29_01_01_140129_VPZI50.xml", "plain"], ["U-M", "32-35_09_02_220316_VXSE56.xml", "cancel"],
     ["U-B", "phase6b_VPOA50_JPDE202608201757_202608201757.xml", "purple"], ["U-B", "phase6b_VPBS50_KJPDE202608201757_202608201757.xml", "purple"],
-    ["U-B", "82_01_01_260324_VPBS50.xml", "plain"],
+    ["U-B", "82_01_01_260324_VPBS50.xml", "warning"],
     ["U-F", "81_01_01_260129_VPWP50.xml", "plain"], ["U-Y", "10_04_03_170913_VPTW60.xml", "plain"],
   ];
   it("AC09 (2) の表の各行の例の fixture の帯の段が表のとおり", () => {
     expect(examples.map(([unit, path, , transform]) => [unit, path, short(path, unit, transform).level])).toEqual(examples.map(([unit, path, level]) => [unit, path, level]));
+  });
+
+  // P4-TLT-T08（受入条件、AC06）。足す行は見出し文の下、末尾の行のすぐ上。
+  const gist = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string, columns = 80): readonly string[] => {
+    const report = terminalReport(decodeFixture(path, "replay", transform, /V[A-Z]{3}\d\d/.exec(path)?.[0] ?? "VFVO52"), unit)!; // 合成の噴煙の見本は名前に種類が無い
+    if (report.kind !== "short") throw new Error(report.kind);
+    const lines = terminal(columns)([reportUnit(report)]), { gist: _gist, ...rest } = report;
+    // 足す行の字で探すと頭の欠けた行を見落とすので、材料を外した同じ報の行との差を返す。
+    const without = terminal(columns)([reportUnit(rest)]), at = without.length - 1;
+    expect([...lines.slice(0, at), lines.at(-1)]).toEqual(without);
+    return lines.slice(at, -1);
+  };
+  const swap = (from: string | RegExp, to: string) => (xml: string): string => {
+    const next = xml.replace(from, to);
+    expect(next).not.toBe(xml);
+    return next;
+  };
+  const HEAT = "57_03_01_240401_VPFT50.xml", TORNADO = "19_04_01_140425_VPHW51.xml", PLUME = "43_04_02_260807_VFVO52.xml", TYPHOON = "10_04_03_170913_VPTW60.xml";
+  const expiry = (raw: string) => swap(/<ValidDateTime>[^<]*/, `<ValidDateTime>${raw}`);
+  const HEIGHT = /<jmx_eb:PlumeHeightAboveCrater[\s\S]*?<\/jmx_eb:PlumeHeightAboveCrater>/, DIRECTION = /<jmx_eb:PlumeDirection[\s\S]*?<\/jmx_eb:PlumeDirection>/;
+  it("見出し文に要点の無い 4 種類の報に 1 行が出て、取消と竜巻の解除には出ない", () => {
+    expect(print(HEAT, "U-M")).toEqual(["", band("埼玉県熱中症警戒アラート", "05:00:00"), "対象日 8月11日", "VPFT50 ・ 環境省 気象庁"]);
+    expect(gist(HEAT, "U-M", swap(/<TargetDateTime>[^<]*/, "<TargetDateTime>2024-08-12T00:00:00+09:00"))).toEqual(["対象日 8月12日"]);
+    // 同じ瞬間を Z で書いた報も、記録と通知と同じ日本時間の日と時刻になる。
+    expect(gist(HEAT, "U-M", swap(/<TargetDateTime>[^<]*/, "<TargetDateTime>2024-08-10T20:00:00Z"))).toEqual(["対象日 8月11日"]);
+
+    expect(gist(TORNADO, "U-M")).toEqual(["有効期限 14:30"]);
+    expect(gist(TORNADO, "U-M", expiry("2014-02-13T00:10:00+09:00"))).toEqual(["有効期限 13日 00:10"]);
+    expect(gist(TORNADO, "U-M", expiry("2014-02-12T05:30:00Z"))).toEqual(["有効期限 14:30"]);
+    expect(gist(TORNADO, "U-M", expiry("2014-02-12T15:10:00Z"))).toEqual(["有効期限 13日 00:10"]);
+    expect(gist(TORNADO, "U-M", (xml) => swap(/<ReportDateTime>[^<]*/, "<ReportDateTime>2014-02-11T23:19:00Z")(expiry("2014-02-12T05:30:00Z")(xml)))).toEqual(["有効期限 14:30"]);
+    // 実不具合の再発防止: 名前空間の違う、読めない発表時刻が前に在っても、1 行も同じ束の報も消えない。
+    expect(gist(TORNADO, "U-M", swap("<ReportDateTime>", '<x:ReportDateTime xmlns:x="urn:extension">不明</x:ReportDateTime><ReportDateTime>'))).toEqual(["有効期限 14:30"]);
+    for (const raw of ["不明", "2014-02-12T13:19:00+09:00"]) expect(gist(TORNADO, "U-M", expiry(raw)), raw).toEqual(["有効期限（読めず）"]);
+    expect(gist(TORNADO, "U-M", swap(/<ValidDateTime>[^<]*<\/ValidDateTime>/, ""))).toEqual(["有効期限（読めず）"]);
+    expect(gist("synthetic_VPHW50_tokyo_release.xml", "U-M")).toEqual([]);
+    // 帯の段が警報のまま残る 256 件の解除にも出さない（P3-TL9-T04 と同じ合成）。
+    expect(gist("synthetic_VPHW50_tokyo_release.xml", "U-M", (xml) => xml.replace(/(<Item>[\s\S]*?<\/Item>)[\s\S]*<\/Item>/, (_, item: string) => item.repeat(256)))).toEqual([]);
+
+    expect(gist(PLUME, "U-V")).toEqual(["噴煙 火口上1500m ・ 流向 西"]);
+    expect(gist(PLUME, "U-V", swap('description="火口上1500m"', 'condition="雲に入る" description="火口上1500m"'))).toEqual(["噴煙 火口上1500m（雲に入る） ・ 流向 西"]);
+    expect(gist("synthetic_phase5c_plume_3000m_or_more.xml", "U-V")).toEqual(["噴煙 火口上3000m以上 ・ 流向 北東"]);
+    expect(gist("43_01_01_200522_VFVO52.xml", "U-V")).toEqual(["噴煙 不明 ・ 流向不明"]);
+    expect(gist(PLUME, "U-V", swap(HEIGHT, ""))).toEqual(["流向 西"]);
+    expect(gist(PLUME, "U-V", swap(DIRECTION, ""))).toEqual(["噴煙 火口上1500m"]);
+    expect(print(PLUME, "U-V")).toHaveLength(terminal()([reportUnit(short(PLUME, "U-V", (xml) => swap(HEIGHT, "")(swap(DIRECTION, "")(xml))))]).length + 1);
+
+    expect(gist(TYPHOON, "U-Y")).toEqual(["台風(TY) ・ 非常に強い ・ 宮古島の北約80km"]);
+    expect(gist(TYPHOON, "U-Y", swap("宮古島の北約80km", "宮古島の北約８０ｋｍ（推定）"))).toEqual(["台風(TY) ・ 非常に強い ・ 宮古島の北約80km（推定）"]);
+    expect(gist(TYPHOON, "U-Y", undefined, 30)).toEqual(["台風(TY) ・ 非常に強い", "  宮古島の北約80km"]);
+    // 実況の階級か要素が二重の報は、記録と同じくその欄を出さない。
+    expect(gist(TYPHOON, "U-Y", (xml) => xml.replace(/<Property>\s*<Type>階級<[\s\S]*?<\/Property>/, (grade) => grade + swap("非常に強い", "強い")(grade)))).toEqual(["宮古島の北約80km"]);
+    expect(gist(TYPHOON, "U-Y", (xml) => xml.replace(/<jmx_eb:IntensityClass[^>]*>非常に強い<\/jmx_eb:IntensityClass>/, (node) => node + swap("非常に強い", "強い")(node)))).toEqual(["台風(TY) ・ 宮古島の北約80km"]);
+    expect(gist("synthetic_VPTW60_TC2606_lowering.xml", "U-Y")).toEqual(["温帯低気圧(LOW) ・ 日本の南"]);
+
+    for (const [path, unit] of [["synthetic_VPFT50_cancel.xml", "U-M"], ["synthetic_VPHW50_tokyo_cancel.xml", "U-M"], ["43_03_01_200522_VFVO52.xml", "U-V"], ["synthetic_VPTW60_cancel.xml", "U-Y"]] as const)
+      expect(short(path, unit), path).not.toHaveProperty("gist");
   });
 
   it("処理できなかった報は帯と 1 行で出す（P3-TO-D-UNREADABLE、作者裁定 A）。発表時刻が無ければ受信の時刻と「受信」", () => {
