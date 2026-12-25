@@ -463,7 +463,7 @@ describe("P3-REC-T17 contractBoundary: the N2 bodies of U-V, U-N and U-Q (AC12, 
   const head = (id: string, unit: ListHead["unit"], headType: string, eventId: string | null, receivedAtMs: number, extra: Partial<ListHead> = {}): ListHead => ({ id, unit, headType,
     receivedAtMs, operation: "normal", title: "t", headline: null, reportDateTime: null, infoType: "発表", serial: null, eventId, controlDateTime: null,
     controlStatus: "通常", test: false, editorialOffice: null, ...extra });
-  const pick = (unit: ListHead["unit"], heads: readonly ListHead[], nowWallMs?: number) => bodiesFor(unit, heads, nowWallMs).map((item) => item.id);
+  const pick = (unit: ListHead["unit"], heads: readonly ListHead[], nowWallMs = 0) => bodiesFor(unit, heads, nowWallMs).map((item) => item.id);
   it("U-N keeps every body in receive order; U-V and U-Q keep the latest per type and EventID (VXSE53 and VXSE61 both); 4b units stay out", () => {
     expect(pick("U-N", [head("n2", "U-N", "VYSE50", "E1", 2), head("n1", "U-N", "VYSE50", "E1", 1), head("n3", "U-N", "VYSE60", "E2", 3)])).toEqual(["n1", "n2", "n3"]);
     expect(pick("U-V", [head("v1", "U-V", "VFVO50", "306", 1), head("v2", "U-V", "VFVO50", "306", 2), head("v3", "U-V", "VFVO55", "306", 3),
@@ -495,7 +495,7 @@ describe("P3-REC-T24 contractBoundary: the U-W bodies (AC12, AC02)", () => {
   const head = (id: string, headType: string, receivedAtMs: number, editorialOffice: string | null, operation: ListHead["operation"] = "normal"): ListHead => ({ id,
     unit: "U-W", headType, receivedAtMs, operation, title: "t", headline: null, reportDateTime: null, infoType: "発表", serial: null, eventId: null,
     controlDateTime: null, controlStatus: operation === "normal" ? "通常" : "訓練", test: false, editorialOffice });
-  const pick = (unit: ListHead["unit"], heads: readonly ListHead[]) => bodiesFor(unit, heads).map((item) => item.id);
+  const pick = (unit: ListHead["unit"], heads: readonly ListHead[]) => bodiesFor(unit, heads, 0).map((item) => item.id);
   it("(a) the latest national VPWS50 of any office, then the latest partial per office and type received after it, null offices unkeyed", () => {
     expect(pick("U-W", [head("s1", "VPWS50", 1, "気象庁"), head("p0", "VPWW58", 2, "宇都宮地方気象台"), head("s2", "VPWS50", 3, "大阪管区気象台"),
       head("s3", "VPWS50", 4, "気象庁"), head("p1", "VPWW58", 5, "宇都宮地方気象台"), head("p2", "VPWW58", 6, "宇都宮地方気象台"), head("p3", "VPWW61", 7, "前橋地方気象台"),
@@ -538,7 +538,7 @@ describe("P4-URC-T01 regression: the U-W cut over every combination (AC01)", () 
       // tie が -1 なら受信時刻は全部違い、0 以上なら tie 番目と次の頭が同じ受信時刻（同じ受信時刻の府県の報と全国報、r2 のヘルツ P2）。
       for (const order of permutations(chosen)) for (let tie = -1; tie < Math.max(0, order.length - 1); tie += 1) {
         const heads = order.map((head, index) => ({ ...head, receivedAtMs: 1_000_000 + (index > tie && tie >= 0 ? index - 1 : index) * 1_000 }));
-        const kept = new Set(bodiesFor("U-W", heads).map((item) => item.id));
+        const kept = new Set(bodiesFor("U-W", heads, 0).map((item) => item.id));
         const label = heads.map((head) => `${head.id}:${head.operation}:${head.reportDateTime ?? "null"}@${head.receivedAtMs}`).join(" ");
         const tied = tie >= 0;
         counts[tied ? "tiedCases" : "cases"] += 1;
@@ -711,6 +711,6 @@ describe("P3-LTK-T02 boundary: the recovery tornado key keeps the raw title", ()
     const head = (id: string, title: string, receivedAtMs: number): ListHead => ({ id, unit: "U-M", headType: "VPHW50", receivedAtMs, operation: "normal", title,
       headline: null, reportDateTime: null, infoType: "発表", serial: null, eventId: null, controlDateTime: null, controlStatus: "通常", test: false,
       editorialOffice: "気象庁本庁" });
-    expect(bodiesFor("U-M", [head("t1", "東京都気象防災速報（竜巻目撃）", 1), head("t2", "東京都気象防災速報（竜巻注意）", 2)]).map((item) => item.id)).toEqual(["t1", "t2"]);
+    expect(bodiesFor("U-M", [head("t1", "東京都気象防災速報（竜巻目撃）", 1), head("t2", "東京都気象防災速報（竜巻注意）", 2)], 0).map((item) => item.id)).toEqual(["t1", "t2"]);
   });
 });

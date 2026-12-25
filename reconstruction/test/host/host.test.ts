@@ -2671,8 +2671,8 @@ it("P3-ECF-T01 (比べ): EEW の区分で繋がった接続は 10 分後に U-E 
   const observations: P2HostObservation[] = [];
   const host = await startDmdata(dirs, observations);
   await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
-  server.sockets[0].send(JSON.stringify({ type: "start", socketId: 72, classifications: ["eew.forecast", "eew.warning"], time: startTime() }));
-  await until(() => host.status().classifications?.join() === "eew.forecast,eew.warning");
+  server.sockets[0].send(JSON.stringify({ type: "start", socketId: 72, classifications: ["telegram.volcano", "eew.forecast", "eew.warning"], time: startTime() })); // P4-RCF-T01: 契約のほかの区分が混ざる形
+  await until(() => host.status().classifications?.join() === "telegram.volcano,eew.forecast,eew.warning");
   // tick の行は同じ tick の root.tick の直前に同期で出るので、行が見えた時には root.tick も済んでいる。
   const ticked = async () => {
     const after = performance.now();
@@ -2694,6 +2694,28 @@ it("P3-ECF-T01 (比べ): EEW の区分で繋がった接続は 10 分後に U-E 
   await ticked();
   expect(observations.some((o) => o.kind === "marker" && o.point === "T1" && "inputId" in o && o.inputId === droppedId)).toBe(false);
   expect([server.sockets.length, server.sockets[0].readyState]).toEqual([1, 1]);
+  expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("confirmed");
+});
+
+// P4-RCF-T01 regression（P4-RCF-AC01、見直しの候補 P5-43）: 設定も start の区分も緊急地震速報（警報）だけの契約でも、10 分後に確認済みになる。
+it("P4-RCF-T01: 緊急地震速報（警報）だけの契約でも、繋がって 10 分後に U-E の normal が確認済み", async () => {
+  const server = await localServer();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 74);
+  rest.close = async () => ({ kind: "ok" });
+  const observations: P2HostObservation[] = [];
+  const host = await startP2Host({ dmdata: { ...subscription, classifications: ["eew.warning"] }, ...await directories(), displayPort: 0, clock, observe: (o) => { observations.push(o); } });
+  cleanups.push(() => host.stop().then(() => {}, () => {}));
+  await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
+  server.sockets[0].send(JSON.stringify({ type: "start", socketId: 74, classifications: ["eew.warning"], time: startTime() }));
+  await until(() => host.status().classifications?.join() === "eew.warning");
+  for (let ping = 1; ping <= 11; ping += 1) {
+    skew.ms += 60_000;
+    server.sockets[0].send(JSON.stringify({ type: "ping", pingId: `rcf-${ping}` }));
+    await until(() => server.received.length === ping);
+  }
+  const advanced = performance.now();
+  await until(() => observations.some((o) => o.kind === "mailbox" && o.trigger === "tick" && o.monotonicMs > advanced));
   expect((await snapshot(host.displayPort)).current.eew.items[0].confirmation.state).toBe("confirmed");
 });
 

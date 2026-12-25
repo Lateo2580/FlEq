@@ -60,7 +60,7 @@ type Domain = "tsunami" | "earthquake" | "nankai" | "volcano" | "landslide" | "f
 const DOMAINS: Readonly<Record<Domain, RuntimeUnitId>> = { tsunami: "U-T", earthquake: "U-Q", nankai: "U-N", volcano: "U-V", landslide: "U-L",
   flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y", weatherCurrent: "U-W" };
 
-async function setup() {
+async function setup(files = new MemoryFiles()) {
   let now: ClockReading = { wallTimeMs: T0, monotonicMs: 1_000 };
   // 通知の adapter は試行を記録して即 delivered を返す（本物を呼ばない）。
   const sent: NotificationAttempt[] = [], wires: DisplayWireSnapshot[] = []; // wires: 新しい経路の snapshot（P4-RL-T04 (d)）
@@ -68,7 +68,7 @@ async function setup() {
     return { kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: at() }; },
   abort: async () => ({ stopped: true }) };
   const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: adapter,
-    checkpointFileSystem: new MemoryFiles(), diagnosticFileSystem: new MemoryDiagnostics(), display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); } } });
+    checkpointFileSystem: files, diagnosticFileSystem: new MemoryDiagnostics(), display: { publish: () => {}, publishWire: (snapshot) => { wires.push(snapshot); } } });
   await startHarness(h, "rec-proj", now);
   let sequence = 0;
   h.root.attachSequence(() => ++sequence, () => sequence);
@@ -551,5 +551,59 @@ describe("P4-RL-AC03 (5) contractBoundary: a report that covered the row's rows 
       { ...headOf("U-W", "z", { type: "VPWW55", xml: cancel }, T0 - MINUTE), reportDateTime: "2026-08-30T10:10:00+09:00", infoType: "取消" }], "U-W");
     const row = t.adopted("U-W").output.displayChanges.find((change) => change.subject === ROW);
     expect(row == null ? null : row.after == null ? row.removal : "kept").toBe("mixed");
+  });
+});
+
+// 保存した気象を起動で戻した後の確認の状態（P4-RCF-AC01 の K8）。保存は 06:30 の京都の高潮の報・06:50 の全国の報・06:52 の福井の報。
+describe("P4-RCF-T03 acceptance / P4-RCF-AC02 (3): a prefecture whose rows are all hidden after a restart keeps U-W partial", () => {
+  const day = (time: string) => `2026-08-30T${time}:00+09:00`;
+  const at = (text: string, time: string) => text.replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(Date.parse(day(time))).toISOString()}`)
+    .replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${day(time)}`);
+  const NATIONAL = fixture("15_18_01_250630_VPWS50"), n0650 = at(NATIONAL, "06:50"), FUKUI = at(fixture("18_00_01_260830_VPWW55_fukui_L5"), "06:52");
+  const cancel = at(FUKUI, "06:54").replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>").replace(/<Body[\s\S]*<\/Body>/, "<Body/>");
+  // 旧の射影と画面へ送る値の両方の、確認の状態・確かめた時刻の有無・未確認の理由。
+  const words = (t: Run) => [t.h.root["projection"]!.domains.weatherCurrent.full.items[0], t.wires.at(-1)!.current.weatherCurrent.items[0]]
+    .map((item) => [item.confirmation.state, item.confirmation.confirmedAt != null, item.unconfirmed]);
+  // 隠れた行のある府県と、その府県の行が全部隠れているか。
+  const hidden = (t: Run) => {
+    const view = t.h.root.state.mirror["U-W"].view;
+    return view.unit === "U-W" ? view.areas.filter((area) => area.restoredCellCount > 0).map((area) => [area.prefecture, area.restoredCellCount === area.cellCount]) : [];
+  };
+  // 全国の報の本文を待つ間に during をする起動。
+  async function restarted(during: (t: Run) => Promise<void>) {
+    const files = new MemoryFiles(), first = await setup(files);
+    await first.live("VPWW57", at(fixture("15_16_02_251222_VPWW57"), "06:30"));
+    await first.live("VPWS50", n0650);
+    await first.live("VPWW55", FUKUI);
+    const saving = first.h.root.driveCheckpoint();
+    await first.drive();
+    await saving;
+    const t = await setup(files);
+    let release = () => {};
+    t.bodies.set("n", () => new Promise((done) => { release = () => done(xml(n0650)); }));
+    t.bodies.set("f", xml(FUKUI));
+    const listed = (id: string, type: string, text: string, receivedAtMs: number, time: string): ListHead => ({ ...headOf("U-W", id, { type, xml: text }, receivedAtMs), reportDateTime: day(time) });
+    void t.startup([listed("n", "VPWS50", n0650, T0 - 2 * MINUTE, "06:50"), listed("f", "VPWW55", FUKUI, T0 - MINUTE, "06:52")], "U-W");
+    await t.drive();
+    await during(t);
+    release();
+    await t.drive();
+    expect([t.progress("U-W")?.state, t.h.root.state.confirmation.units["U-W"].normal.whole]).toEqual(["recovered", null]);
+    return t;
+  }
+
+  it("the cancel of Fukui during the wait: partial with no confirmation time until the next national report", async () => {
+    const t = await restarted((run) => run.live("VPWW55", cancel));
+    expect(hidden(t).find(([prefecture]) => prefecture === "18")).toEqual(["18", true]);
+    expect(words(t)).toEqual([["partial", false, {}], ["partial", false, {}]]);
+    await t.live("VPWS50", at(NATIONAL, "07:00"));
+    await t.drive();
+    expect(words(t)).toEqual([["confirmed", true, {}], ["confirmed", true, {}]]);
+  });
+
+  it("only the storm surge rows of Kyoto hidden: confirmed", async () => {
+    const t = await restarted(async () => {});
+    expect(hidden(t)).toEqual([["26", false]]);
+    expect(words(t)).toEqual([["confirmed", true, {}], ["confirmed", true, {}]]);
   });
 });

@@ -65,7 +65,7 @@ import { WIRE_INDEX_PAGE, placeUnits, wireChanged, wirePage } from "./owner-runt
 import { completeDiagnostic } from "./runtime-diagnostic";
 import {
   applyDeltas, confirmOutput, initialConfirmation, isEmptyOutput, lostConfirmation, observeStage, requestShutdown,
-  suspectFreshness, validateProbe, verifyCoverage,
+  suspectFreshness, verifyCoverage,
 } from "./shared-runtime";
 import type { MirrorUnit, PublisherState, RuntimeMirror } from "./shared-runtime";
 import { classifyHeadType, executionPlaces, placeOfHeadType, runtimeUnits } from "./unit-coverage";
@@ -611,7 +611,6 @@ class RuntimeCompositionRoot {
       }
       case "notificationProbeCompleted": {
         if (state.notificationProbeComplete) break;
-        validateProbe(input.channels);
         this.current = { ...state, notificationChannels: input.channels, notificationProbeComplete: true };
         const missing = channelNames.filter((name) => input.channels[name].kind === "unavailable").length;
         if (missing > 0) this.enqueueDiagnostic(completeDiagnostic({ level: "WARN", component: "notification-delivery",
@@ -2132,7 +2131,8 @@ class RuntimeCompositionRoot {
     this.runStopped = new Set();
     // recoveryId に結ぶ epoch と範囲の終わり（一覧を引き始めた時点の番号、AC07・AC09 (1)・AC19 (2)）。
     // connected（P3-RB-AC07 (1)）: 一覧を引き始めた時に start を受けて切れていないか。false の回の一覧は一覧の終わりから接続までの報を覆わない。
-    const run = { epoch: this.state.confirmation.epoch, listSequence: this.currentSequence(), connected: this.socketStarted };
+    // cut（P4-RCF-AC02 (1)）: 切れている間に始めた回。最初の接続より前の起動の回は入れない（発注 2 まで今のとおり確認する）。
+    const run = { epoch: this.state.confirmation.epoch, listSequence: this.currentSequence(), connected: this.socketStarted, cut: this.lostThroughSequence != null };
     const units: RuntimeUnitId[] = []; let passed = 0; // passed は catch の帳簿（N3）: loop の 1 回分を正常に抜けた unit の数
     for (const unit of WALK_ORDER.filter((item) => requested.includes(item))) { // Q-REC-PRECHECK-8 N7: 本文と RES-03 を P3-REC-D-ORDER-AND-LIMIT=A の固定順で数える
       if (this.stoppedUnit(unit)) { this.recoveryUnsatisfied(unit, "ownerStopped"); continue; }
@@ -2163,7 +2163,7 @@ class RuntimeCompositionRoot {
           continue;
         }
         // RES-03: 論理の本文の件数。上限に当たった unit から後ろを recoveryLimit にする（AC04）。
-        const heads = bodiesFor(unit, result.heads.filter((head) => head.receivedAtMs >= starts[unit].fetchFromMs)); // Q-REC-PRECHECK-10 N3: 本文は N2 の窓の内だけ（起動の一覧は 7 日まで辿る）
+        const heads = bodiesFor(unit, result.heads.filter((head) => head.receivedAtMs >= starts[unit].fetchFromMs), this.clock().wallTimeMs); // Q-REC-PRECHECK-10 N3: 本文は N2 の窓の内だけ（起動の一覧は 7 日まで辿る）
         if (heads.length > budget) { ended = "recoveryLimit"; this.recoveryUnsatisfied(unit, ended); continue; }
         budget -= heads.length;
         const stopped = await this.recoverUnit(io, run, unit, heads, resolvedPosition(result, plan.find((walk) => walk.unit === unit)?.bundles.length ?? 0));
@@ -2321,7 +2321,8 @@ class RuntimeCompositionRoot {
       this.setProgress(unit, { unit, state: "recovered" });
     } else if (same) this.recoveryUnsatisfied(unit, "notAdopted", notAdopted); // P3-RR-AC04: 本文は取れたので取得の失敗の語にしない
     // 解決の後にも穴（取り直しの間に断った入力ほか）が残る unit には確認を出さない（統合担当の決め、r0 Opus (C)）。
-    const scopes = complete && same && !this.checkpoint.boundaries.hasHole(unit)
+    // P4-RCF-AC02 (1)(2): 切れている間に引いた一覧は繋がるまでの報を覆わず、この回の途中で満了した疑い（やり直しの印の start）はこの一覧が見ていない。
+    const scopes = complete && same && !run.cut && this.wanted.get(unit)?.start == null && !this.checkpoint.boundaries.hasHole(unit)
       ? recoveredOperations.filter((operation) => (this.negatives.get(`${unit}/${operation}`) ?? -Infinity) <= run.listSequence)
         .map((operation) => ({ unit, kind: "unit" as const, operation })) : [];
     if (scopes.length !== 0) this.dispatch({ kind: "coverageVerified", runId: this.state.runId, epoch: run.epoch, scopes, clock });
@@ -2448,8 +2449,8 @@ const unsatisfiedWords: Readonly<Record<RecoveryUnsatisfiedReason, DiagnosticRea
   authRejected: "recoveryAuthRejected", generationConflict: "recoveryGenerationConflict", baseMissing: "recoveryBaseMissing",
   clockEvidenceMissing: "recoveryClockEvidenceMissing", ownerStopped: "recoveryOwnerStopped", notAdopted: "recoveryNotAdopted" };
 type RecoveryDone = Extract<OwnerReply, { kind: "recoveryDone" }>;
-// 1 回の取り直し: recoveryId に結ぶ epoch、範囲の終わり（一覧を引き始めた番号）、一覧を引き始めた時に接続があったか（P3-RB-AC07 (1)）。
-type RecoveryRun = Readonly<{ epoch: number; listSequence: number; connected: boolean }>;
+// 1 回の取り直し: recoveryId に結ぶ epoch、範囲の終わり（一覧を引き始めた番号）、一覧を引き始めた時に接続があったか（P3-RB-AC07 (1)）・切れていたか（P4-RCF-AC02 (1)）。
+type RecoveryRun = Readonly<{ epoch: number; listSequence: number; connected: boolean; cut: boolean }>;
 type ResolvedPosition = Readonly<{ receivedAt: null; dmdataTime: number | null; dmdataId: string | null }>;
 type AdoptOutcome = Readonly<{ notAdopted: number; same: boolean }>;
 // P3-RB-AC03 (3)・D-ID=A: 取り直しの解決の位置。一覧の応答の時刻があればその時刻（共通の到達の時刻より新しい item の id は、次の辿りの束をまたぐ

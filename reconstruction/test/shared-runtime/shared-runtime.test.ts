@@ -9,7 +9,7 @@ import type { DecodedMaterial, Operation, ParserMailboxResult } from "../../cont
 import type {
   CheckpointResult,
   CurrentConfirmationEvidence,
-  RuntimeConfirmation,
+  RuntimeConfirmation, RuntimeDisplayChange,
   DiagnosticDetails,
   RuntimeInput,
   RuntimeState,
@@ -44,6 +44,7 @@ import { confirmOutput, initialConfirmation, lostConfirmation, observeStage, req
 import type { PublisherState } from "../../src/runtime/shared-runtime";
 import { callsWith } from "../unit-table/linked-calls";
 import type { StubCalls } from "../unit-table/linked-calls";
+import { vtse41 } from "../tsunami-unit/tsunami-fixture";
 import { reduceEewUnit } from "../../src/units/eew/eew-unit";
 import { freshState } from "../../src/units/notice-mark";
 import { reduceWeatherCurrentUnit, weatherCurrentUnitCodec } from "../../src/units/weather-current/weather-current-unit";
@@ -354,7 +355,7 @@ describe("P2 shared runtime", () => {
     expect([whole(disconnected), whole(unreadable(disconnected))]).toEqual([["disconnected", { disconnected: 1 }],
       ["unreadableReport", { unreadableReport: 1 }]]);
     const folded = accepted(accepted(first, "20240417000001"), "20240417000002", "20240417000003");
-    expect([whole(folded), whole(unreadable(folded))]).toEqual([["scopeCapacity", { scopeCapacity: 1 }], ["unreadableReport", { unreadableReport: 1 }]]);
+    expect([whole(folded), whole(unreadable(folded))]).toEqual([["unreadableReport", { unreadableReport: 1 }], ["unreadableReport", { unreadableReport: 1 }]]);
     // capacityExceeded はどれが来ても上書きされない。
     const capacity = confirmOutput(initialConfirmation(), table, output([{ source: "capacityExceeded", scopes: scope }]), clock, null);
     for (const next of [unreadable(capacity), suspect(unreadable(capacity)), lostConfirmation(unreadable(capacity), table, 10)])
@@ -411,8 +412,56 @@ describe("P2 shared runtime", () => {
       subject: `normal/VPWP50/office-${index}`, office: `office-${index}` }));
     const r = await runtime();
     r.root.dispatch({ kind: "coverageVerified", runId: "run", epoch: 0, scopes, clock: at(1) });
-    expect(r.root.state.confirmation.units["U-F"].normal).toMatchObject({ whole: "scopeCapacity",
-      counts: { scopeCapacity: 1 }, confirmedScopeCount: 0, scopes: [] });
+    expect(r.root.state.confirmation.units["U-F"].normal).toMatchObject({ whole: "startup",
+      counts: { startup: 1 }, confirmedScopeCount: 0, scopes: [] });
+  });
+
+  it("P4-RCF-T04 acceptance / AC03 (1)(2): past the scope limit a confirmed unit stays confirmed, and a reason on the whole keeps its word", () => {
+    const table = { ...linkedUnitTable, "U-F": { ...linkedUnitTable["U-F"], confirmationScopeLimit: 2 } };
+    const scope = (office: string) => ({ unit: "U-F" as const, operation: "normal" as const, kind: "series" as const, subject: `normal/VPWP50/${office}`, office });
+    const whole = [{ unit: "U-F" as const, operation: "normal" as const, kind: "unit" as const }];
+    const output = (evidence: readonly CurrentConfirmationEvidence[], displayChanges: readonly RuntimeDisplayChange[] = []) =>
+      ({ units: [], outcomes: [], diagnostics: [], retiredEvents: [], displayChanges, confirmationEvidence: evidence });
+    // 1 通の報: 出た区域（displayChanges）と、その報で確かめた区域（証拠）。確認の記録が読むのは subject・office と current の有無だけ。
+    const appeared = ["a", "b", "c"].map((office) => ({ unit: "U-F", operation: "normal", subject: `normal/VPWP50/${office}`, before: null,
+      after: { unit: "U-F", operation: "normal", subject: `normal/VPWP50/${office}`, office, subjects: [], current: {} } })) as unknown as RuntimeDisplayChange[];
+    const later = clock.wallTimeMs + 1;
+    const report = (value: RuntimeConfirmation, confirmed: readonly string[], sequence: number | null = 5) => confirmOutput(value, table,
+      output([{ source: "acceptedReport", scopes: confirmed.map(scope) }], appeared), { ...clock, wallTimeMs: later }, sequence).units["U-F"].normal;
+    const verified = verifyCoverage(initialConfirmation(), table, "run", { kind: "coverageVerified", runId: "run", epoch: 0, scopes: whole, clock });
+    expect(report(verified, ["a", "b", "c"])).toEqual({ whole: null, counts: {}, confirmedScopeCount: 0, scopeBytes: 2, scopes: [], confirmedAt: later });
+    // 確かめていない区域が混ざる時と、切断の境界より前の報（証拠を当てない）は「記録をまとめた」。
+    for (const folded of [report(verified, ["a", "b"]), report(verified, ["a", "b", "c"], null)])
+      expect(folded).toMatchObject({ whole: "scopeCapacity", counts: { scopeCapacity: 1 }, scopes: [], confirmedAt: null });
+    const unreadable = confirmOutput(initialConfirmation(), table, output([{ source: "unreadableReport", scopes: whole }]), clock, null);
+    expect([initialConfirmation(), lostConfirmation(verified, table, 0), unreadable].map((value) => { const slot = report(value, ["a", "b", "c"]); return [slot.whole, slot.counts, slot.scopes]; }))
+      .toEqual([["startup", { startup: 1 }, []], ["disconnected", { disconnected: 1 }, []], ["unreadableReport", { unreadableReport: 1 }, []]]);
+  });
+
+  it("P4-RCF-T01 regression / AC01: a tsunami's follow-up and end leave no confirmation record; a cancel with no report confirms nothing; a long-period report adds no reason", async () => {
+    const base = Date.parse("2026-07-28T07:30:00Z"), minutes = (minute: number): ClockReading => ({ wallTimeMs: base + minute * 60_000, monotonicMs: minute * 60_000 });
+    const r = await runtime({ selectNotificationAttempt: noAttempts }, minutes(0));
+    let sequence = 0;
+    const send = async (type: string, body: string) => {
+      const now = minutes(++sequence);
+      r.at(now);
+      await submit(r.h, envelope("run", type, `input-${sequence}`, Buffer.from(body), now, sequence));
+    };
+    const slot = (unit: "U-T" | "U-W" | "U-Q") => r.root.state.confirmation.units[unit].normal;
+    r.root.dispatch({ kind: "coverageVerified", runId: "run", epoch: 0, clock: minutes(0),
+      scopes: (["U-T", "U-W", "U-Q"] as const).map((unit) => ({ unit, operation: "normal" as const, kind: "unit" as const })) });
+    const tsunami = (minute: number, kind: string, infoType: "発表" | "取消" = "発表") => vtse41({ eventId: "20260728162718",
+      at: new Date(minutes(minute).wallTimeMs).toISOString(), areas: [{ code: "311", name: "a", kind }], infoType });
+    await send("VTSE41", tsunami(1, "62"));
+    await send("VTSE41", tsunami(2, "51"));
+    expect([slot("U-T").confirmedScopeCount, slot("U-T").scopes.length]).toEqual([1, 1]);
+    await send("VTSE41", tsunami(3, "51", "取消"));
+    expect(slot("U-T")).toMatchObject({ whole: null, counts: {}, confirmedScopeCount: 0, scopes: [], scopeBytes: 2 });
+    await send("VPWW57", readFileSync("test/fixtures/15_16_02_251222_VPWW57.xml", "utf8").replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>")
+      .replace(/<Body[\s\S]*<\/Body>/, "<Body/>"));
+    expect([r.h.unit("U-W").unavailable.length, slot("U-W").confirmedScopeCount]).toEqual([1, 0]);
+    await send("VXSE62", readFileSync("test/fixtures/telegram-foundation/phase7_5_VXSE62_20260728162718_f9786edc27df.xml", "utf8"));
+    expect([r.h.unit("U-Q").longPeriods.length, slot("U-Q")]).toMatchObject([1, { whole: null, counts: {}, scopes: [] }]);
   });
 
   it("P2-A1-CONFIRMATION regression: W coverage confirms and compacts only contained scopes", async () => {
@@ -452,7 +501,8 @@ describe("P2 shared runtime", () => {
       expect(r.root.state.confirmation.units["U-F"].normal.scopes).toHaveLength(1);
       r.root.dispatch(input);
       const slots = r.root.state.confirmation.units["U-F"];
-      expect(slots.normal).toMatchObject({ whole: "scopeCapacity", scopes: [], counts: { scopeCapacity: 1 } });
+      const reason = input.kind === "connectionLost" ? "disconnected" : "startup";
+      expect(slots.normal).toMatchObject({ whole: reason, scopes: [], counts: { [reason]: 1 } });
       expect(Object.values(slots).reduce((bytes, item) => bytes + item.scopeBytes, 0)).toBeLessThanOrEqual(1_048_576);
     }
   });

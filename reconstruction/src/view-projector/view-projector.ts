@@ -516,15 +516,26 @@ function rowFromItem(item: DisplaySummaryItem | null): Row {
   };
 }
 
-function confirmationState(slot: RuntimeConfirmation["units"][RuntimeUnitId][Operation]): DisplaySummaryItem["confirmation"] {
+// P4-RCF-AC02 (3): 記録のある区域が全部、復元して未確認で隠れている府県のある運用区分。一部だけ隠れた府県は数えない（P4-WRC-D-HIDDEN=A）。
+// view ごとに 1 回だけ数える（確認の状態だけの更新で区域の行を走査しない、P2-A8-COST）。
+const hiddenOperations = new WeakMap<AnyView, ReadonlySet<Operation>>();
+function hasHiddenPrefecture(view: AnyView, operation: Operation): boolean {
+  if (view.unit !== "U-W") return false;
+  let found = hiddenOperations.get(view);
+  if (found == null) hiddenOperations.set(view, found = new Set(view.areas.flatMap((area) => area.cellCount === area.restoredCellCount ? [area.operation] : [])));
+  return found.has(operation);
+}
+
+function confirmationState(slot: RuntimeConfirmation["units"][RuntimeUnitId][Operation], hidden: boolean): DisplaySummaryItem["confirmation"] {
   // P2-A1-CONFIRMATION.display: whole marker and unconfirmed scopes are both inside slot.counts.
   const unconfirmed = UNCONFIRMED_KEYS.reduce((sum, key) => sum + (slot.counts[key] ?? 0), 0);
+  if (unconfirmed === 0 && hidden) return { state: "partial", confirmedAt: null };
   return { state: unconfirmed === 0 ? "confirmed" : slot.confirmedScopeCount > 0 ? "partial" : "unconfirmed",
     confirmedAt: slot.confirmedAt };
 }
 
 function buildItem(unit: RuntimeUnitId, operation: Operation, row: Row, highestSeverity: DisplaySeverity | null,
-  meta: Meta): DisplaySummaryItem {
+  meta: Meta, view: AnyView): DisplaySummaryItem {
   const slot = meta.confirmation[operation];
   return {
     operation, informationType: INFORMATION_TYPE[unit], activeCount: row.activeCount, highestSeverity,
@@ -534,7 +545,7 @@ function buildItem(unit: RuntimeUnitId, operation: Operation, row: Row, highestS
     unconfirmed: nonZero(UNCONFIRMED_KEYS, slot.counts),
     unknownCode: nonZero(UNKNOWN_KEYS, row.unknownCode),
     freshness: nonZero(FRESHNESS_KEYS, row.freshness),
-    confirmation: confirmationState(slot),
+    confirmation: confirmationState(slot, hasHiddenPrefecture(view, operation)),
   };
 }
 
@@ -571,7 +582,7 @@ function projectDomain<View extends AnyView>(unit: RuntimeUnitId, previous: Disp
   if (previous != null && changes.length === 0 && view === beforeView) {
     // Metadata only (confirmation): nine slot reads, no subject or element walk.
     const items = previous.full.items.map((item, index) => buildItem(unit, OPERATIONS[index],
-      rowFromItem(item), item.highestSeverity, meta));
+      rowFromItem(item), item.highestSeverity, meta, view));
     const reuse = JSON.stringify(items) === JSON.stringify(previous.full.items);
     if (reuse) return { projection: previous, eventRefs: previousEvents, transitions: [], tallies: [] };
     const full = { ...previous.full, items: [items[0], items[1], items[2]] as const };
@@ -640,9 +651,9 @@ function projectDomain<View extends AnyView>(unit: RuntimeUnitId, previous: Disp
   const items = OPERATIONS.map((operation, index) => {
     // P3-WS-AC03: U-F は未知・空・欠落の危険度があり既知の最大が below 以下なら区分不明（null）。無いと未知が「なし」「基準未満」に隠れる。
     const row = rows[index], top = highest(severityRefs, operation), unclear = unit === "U-F" && (top == null || top === "below" || top === "none") && UNKNOWN_KEYS.some((key) => (row.unknownCode[key] ?? 0) > 0);
-    if (!COUNTS_BY_WARNING_CLASS[unit]) return buildItem(unit, operation, row, unclear ? null : top, meta);
+    if (!COUNTS_BY_WARNING_CLASS[unit]) return buildItem(unit, operation, row, unclear ? null : top, meta, view);
     const events = (severityRefs.get(`${operation}|forecast`) ?? 0) + (severityRefs.get(`${operation}|warning`) ?? 0);
-    return buildItem(unit, operation, { ...row, activeCount: events }, top, meta);
+    return buildItem(unit, operation, { ...row, activeCount: events }, top, meta, view);
   });
   const full = { unit, contentRevision: view.contentRevision, items: [items[0], items[1], items[2]] as const,
     delivery: "full" as const, view };

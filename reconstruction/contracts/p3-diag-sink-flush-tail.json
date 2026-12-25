@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e893c1489f779a7dd3833dbaa6a62ff5002a91f9",
-    "sha256": "5cafd3a93305a1740318d3d00c11dfdddff21f2ca113391b67bbef78ae108bd0",
+    "sha256": "5da769350b342c658212bf1cb53cfc9037235532e4c48aff303bdd9ba7af2de9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -186,23 +186,23 @@
         "id": "P3-DSFT-AC03",
         "requirement": "両案の影響（コードは足さず、作者の判断カードの材料と、選んだ案の残存として成果物に書く）: (1) 停止の要約の保存の場面は Q-DSFT-MEASURE の表（M1・M2）を正とする。言い切ってよいのは表の行で裏の取れることだけ（M1 は A・B で同じ。M2 の差は初回の要約の残り・reasons・段の中の closeWorker で、標準エラーの行数・終了 code・終わりの時刻は同じ） (2) 場面 iii（CLI の終わり。製品で届く列は未確認で、表の外）: 21:00:30.000 に stop() が戻り、保存の待ちも済む。21:00:30.001 に CLI の flush を呼ぶ（列に行 A）。21:00:30.002 に残った owner の遅い返事で ownerReplyLate（行 B）が入る。B（今の動き）: 行 B は 1 秒の上限の内でも終了時に失われうる（改訂 B 組で P3-DXF-AC03 (6) に書く）。A: 行 A の追記中に行 B が入り、両行の追記が 1 秒の上限（P3-DXF-RES-01）の内に成功するとき、CLI の flush は行 B の書き終わりを待ってから戻る。保持の回収（追記の直後に走る）に掛からなければ、行 B は残る (3) 上限: A のとき、書き出しの間に次の行が入るたびに flush の待ちが延びる。CLI は 1 秒、要約の保存は段の期限（5 秒、全体の期限で短くなる）で切れ、切れた後も flush は裏で続く（Q-DSFT-LIVE (2)）。結果が変わるのに、行が期限まで入り続ける必要は無い（M2 は行が 3 つ）",
         "evidenceRefs": [
-          "reconstruction/src/runtime/shared-runtime.ts:208 «8182f070ff89daae»",
-          "reconstruction/src/runtime/shared-runtime.ts:187 «42e33b10b796c045»",
-          "reconstruction/src/runtime/shared-runtime.ts:448 «c972aaa7e56e1623»",
-          "reconstruction/src/runtime/composition-root.ts:1775 «6f955b8d4e02bc48»",
-          "reconstruction/src/runtime/composition-root.ts:1716 «7bf50b60b999be15»",
-          "reconstruction/src/runtime/composition-root.ts:1741 «1654f860eee11c8e»",
-          "reconstruction/src/runtime/composition-root.ts:1797 «17b4b0581f62d32b»",
+          "reconstruction/src/runtime/shared-runtime.ts:202 «8182f070ff89daae»",
+          "reconstruction/src/runtime/shared-runtime.ts:181 «42e33b10b796c045»",
+          "reconstruction/src/runtime/shared-runtime.ts:436 «c972aaa7e56e1623»",
+          "reconstruction/src/runtime/composition-root.ts:1774 «6f955b8d4e02bc48»",
+          "reconstruction/src/runtime/composition-root.ts:1715 «7bf50b60b999be15»",
+          "reconstruction/src/runtime/composition-root.ts:1740 «1654f860eee11c8e»",
+          "reconstruction/src/runtime/composition-root.ts:1796 «17b4b0581f62d32b»",
           "reconstruction/src/runtime/composition-root.ts:365 «b80fdb9e4866991b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:286 «e59015aa00aab88b»",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts:297 «71ca92316df129be»",
           "reconstruction/src/runtime/composition-root.ts:463 «25ed9f9596d7ee73»",
           "reconstruction/src/host/host.ts:534 «f2f542e8160951c6»",
-          "reconstruction/src/runtime/composition-root.ts:813 «0d3614b4cf3e67e3»",
+          "reconstruction/src/runtime/composition-root.ts:812 «0d3614b4cf3e67e3»",
           "reconstruction/src/host/host.ts:169 «b796d35648a66011»",
-          "reconstruction/src/runtime/composition-root.ts:1552 «96bbb0ffaca73a5f»",
+          "reconstruction/src/runtime/composition-root.ts:1551 «96bbb0ffaca73a5f»",
           "reconstruction/src/checkpoint/checkpoint.ts:625 «4deb479e07b71faf»",
-          "reconstruction/src/runtime/composition-root.ts:1794 «b0bec508dea0b777»",
+          "reconstruction/src/runtime/composition-root.ts:1793 «b0bec508dea0b777»",
           "reconstruction/cli/fleq.mjs:22 «35f85fde5f5d2ad4»",
           "reconstruction/src/cli/cli.ts:427 «e644ea41ec7c178a»"
         ]
@@ -217,7 +217,7 @@
           "reconstruction/src/host/host.ts:75 «e559015f1a1fe909»",
           "reconstruction/src/host/host.ts:664 «b40a72b18584486d»",
           "reconstruction/src/host/host.ts:169 «b796d35648a66011»",
-          "reconstruction/src/runtime/composition-root.ts:1552 «96bbb0ffaca73a5f»",
+          "reconstruction/src/runtime/composition-root.ts:1551 «96bbb0ffaca73a5f»",
           "reconstruction/src/checkpoint/checkpoint.ts:625 «4deb479e07b71faf»"
         ]
       }
