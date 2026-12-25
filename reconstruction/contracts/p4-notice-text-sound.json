@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "e45ec9e210d990f866691c8594bb393330381a4b14e9b94bfca7d5f9cd56267c",
+    "sha256": "702a2f149d376b8e937be2c8b7510038b35f0775c83d2fdbbdc6c2d659471cab",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -501,7 +501,7 @@
           "reconstruction/src/units/seismic/seismic-unit.ts:502 «e486e5fee5bc7418»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:44 «74371dbd11975aab»",
           "reconstruction/src/terminal/format.ts:328 «3c54fc05519ed1c0»",
-          "reconstruction/src/domains/eew/eew.ts:418 «2b46943f689acf61»",
+          "reconstruction/src/domains/eew/eew.ts:437 «2b46943f689acf61»",
           "reconstruction/src/units/seismic/seismic-unit.ts:393 «62720b11a8c3c644»",
           "test/fixtures/33_12_01_240613_VXSE52.xml",
           "test/fixtures/synthetic_phase5a_magnitude_unknown.xml",
@@ -521,8 +521,8 @@
         "id": "P4-NTS-AC04",
         "requirement": "発注 2。EEW の仮定震源の報の本文（R6）: (1) eew.ts の通知の本文の部品（:677）で、仮定震源のときの字を R6 の裁定の字にする。推奨 (a) なら「震源は調査中」（noticeSource.hypocenter を出さない）、(b) なら noticeSource.hypocenter が空でなければ「<震源の名>（仮定震源）」で空か null なら今の「仮定震源」、(c) なら変えない（この AC と T03 を外す） (2) 書き換えるのは :677 の行の中だけ。:686（level の行）は触らない。:687（最終報と続報の頭書き）は R7 が「変えない」のとき触らない。R7 が案に裁定されたときだけ :687 の行の中で「続報: 」を落とし、AC12 の付け直しの相手に p3-notice-ledger.json:652 を足す (3) 効き: 77_02_01_260101_VXSE45_PLUM の desktop の本文の頭が裁定の字（推奨 (a) なら「震源は調査中 / 」）",
         "evidenceRefs": [
-          "reconstruction/src/domains/eew/eew.ts:656 «111fbaef96a30782»",
-          "reconstruction/src/domains/eew/eew.ts:666 «3d6dabee6f218462»",
+          "reconstruction/src/domains/eew/eew.ts:678 «111fbaef96a30782»",
+          "reconstruction/src/domains/eew/eew.ts:688 «3d6dabee6f218462»",
           "reconstruction/src/terminal/format.ts:682 «77bb380a447f2b47»",
           "test/fixtures/77_02_01_260101_VXSE45_PLUM.xml"
         ]
@@ -531,7 +531,7 @@
         "id": "P4-NTS-AC05",
         "requirement": "発注 2。監査カード §2 の 5 件（R9〜R13）: (1) R9: eew-unit.ts:349 と tsunami-unit.ts:1008・:1237 の題、notice-mark.ts:224 と tsunami-unit.ts:1008 の本文 (2) R10: seismic-unit.ts:774 と tsunami-unit.ts:178 の FAIL_BODY、seismic-unit.ts:1119 と tsunami-unit.ts:729 の題の頭 (3) R11: briefing-unit.ts:40 の UNCONFIRMED（題と本文の両方の末尾に付く、:298〜:299）と、:285・:287 のコメントの字 (4) R12: seismic-unit.ts:1129 と tsunami-unit.ts:738 の tag（tag の照合〔startsWith〕は同じ字を見続ける） (5) R13: flood-unit.ts:436 の題の頭 (6) どれも行の中の字の置き換えだけで行を足さない。題・本文の byte が変わるので、各 unit の器の最悪の計算（failure の通知・読めない報の通知・NOTICE_BOUNDS の cut）が今の字の長さを前提にしていないかを grep で確かめ、前提にしている所は止めて報告する（字が長くなる R9・R10・R11・R12 が対象） (7) 保存の読み戻し（codec）がこれらの字を照合しているなら、照合を新しい字に揃える。新築は P5 の前なので、古い字の保存の読み戻しは作らない（作者裁定 2026-10-20、保存の初期化は可） (8) 既存の試験の期待の書き換えを許す: 作者が案に裁定した行の旧い字を照合する expect は、新しい字への置き換えに限って書き換えてよい（AC11 (5) の「報告して止まる」の例外）。起草の grep で当たった file と理由: flood-corpus.test.ts・flood-unit.test.ts・expiry-form.test.ts（R13 の題「[期限切れ]」）、briefing-unit.test.ts・briefing-corpus.test.ts（R11 の「（対応電文未確認）」）、eew-unit.test.ts（R9 の EEW の読めない報の題と本文、R6 の「仮定震源」の本文）、unreadable-order4.test.ts・unreadable-mark.test.ts・unreadable-compare.test.ts・recovery-adopt.test.ts・chrome-eew/tsunami.test.ts（R9 の読めない報の題と本文）、seismic-unit.test.ts・seismic-capacity.test.ts（R10・R12 の題の頭と FAIL_BODY）、tsunami-unit.test.ts（R9・R10・R12）、integration/notification-wiring.test.ts（R9〜R13 の題）、nankai-unit.test.ts（照合の行があれば R12）。数は照合の行で 11 file・34 行、コメントを含めると 16 file・46 行（起草レビュー r0 の数え方）。実装者は実際に書き換えた file と件数と行ごとの R の番号を成果物に書く。期待の意味が変わるもの（件数・段・channel・intent の有無）は今どおり止めて報告する",
         "evidenceRefs": [
-          "reconstruction/src/units/eew/eew-unit.ts:349 «38e27798ea46d61d»",
+          "reconstruction/src/units/eew/eew-unit.ts:361 «38e27798ea46d61d»",
           "reconstruction/src/units/notice-mark.ts:227 «4cadb187e3f7c96e»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1008 «3f1a320637236f76»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1237 «c9dab632c2f2f76b»",
@@ -608,7 +608,7 @@
           "reconstruction/src/cli/notification-gate.ts:36 «752b5a0900fb0bb1»",
           "reconstruction/src/notification-delivery/notification-delivery.ts:130 «9a4c13af22c9edd9»",
           "docs/specs/reconstruction-p0-contracts.md:966 «17a8cabae704311a»",
-          "docs/specs/reconstruction-p0-contracts.md:3075 «0e06bccef4d096b1»",
+          "docs/specs/reconstruction-p0-contracts.md:3075 «97340d19d67356d3»",
           "test/fixtures/32-39_11_02_250206_VTSE41.xml"
         ]
       }

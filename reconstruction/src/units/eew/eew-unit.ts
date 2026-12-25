@@ -10,7 +10,7 @@ import type {
   EewUnitView,
   PersistedEewUnit,
 } from "../../../contracts/p2-eew-unit.types";
-import { dirty, expiredOutcome, nextEewDeadline, noticeAt, notificationArrayBytes, reclaimEewLifetime, reduceEew as reduceEewCore } from "../../domains/eew/eew";
+import { dirty, expiredOutcome, gateDeadline, nextEewDeadline, noticeAt, notificationArrayBytes, reclaimEewLifetime, reduceEew as reduceEewCore } from "../../domains/eew/eew";
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES } from "../../checkpoint/checkpoint"; import { controlDateTimeOf, readReportRef } from "../../contracts-revision/version"; import { finite } from "../codec-base";
 import type { UnitModule } from "../../../contracts/p3-unit-table.types";
 import { applyIntentUpdate, extendUnreadableNotices, freshState, readIntentState, readUnreadableNotices, restoreStarted, strongerEvidence, unreadableBody, unreadableNoticeDue, unreadableSource, updateEvidence, withUnreadableNotice } from "../notice-mark";
@@ -224,16 +224,31 @@ function intentUpdate(state: EewUnitState,
   };
 }
 
+// P4-EEX-AC03 (1): 戻らない時計の期限の後に届いた報は、期限の処理の前でも、カードが消えた後の報として扱う。owner の受信の前の回収は
+// 手元の時計の期限がある時だけ動くので、ここで回収する（P4-EEX-RES-01: 戻らない時計の期限が来た受信だけ）。表示の変化・outcome・decision は
+// 期限の処理と同じ物。decision だけは報の物の後に置く: 持ち主は先頭の decision を、届いた報の物として読む。
+function receiveEew(state: EewUnitState, input: Extract<EewInput, { kind: "receive" }>, changed: Parameters<typeof reclaimEewLifetime>[2]): InternalStep {
+  if (gateDeadline(state.gates).monotonicMs > input.clock.monotonicMs) return reduceEewCore(state, input, changed);
+  const lifetime = reclaimEewLifetime(state, input.clock, changed);
+  const step = reduceEewCore(lifetime.state, input, changed);
+  return lifetime.expired.length === 0 ? step
+    : { ...step, decisions: [...step.decisions, ...lifetime.expired.map(expiredDecision)],
+      outcomes: [{ kind: "deadlineApplied", subjects: lifetime.expired.map(expiredOutcome) }, ...step.outcomes] };
+}
+function expiredDecision(item: EewUnitState["current"][number]): InternalStep["decisions"][number] {
+  return { subject: item.subject, operation: item.operation, decision: "changed", reason: null, change: "semantic", currentEstablished: null };
+}
+
 function reduceCore(state: EewUnitState, input: EewInput,
   changed: (before: EewUnitState["current"][number] | null, after: EewUnitState["current"][number] | null, removal?: DisplayRemoval) => void): InternalStep {
-  if (input.kind === "receive") return reduceEewCore(state, input, changed); if (input.kind === "unreadable") return unreadableNotice(state, input);
+  if (input.kind === "receive") return receiveEew(state, input, changed); if (input.kind === "unreadable") return unreadableNotice(state, input);
   if (input.kind === "restore") return restore(state, input.persisted, input.clock, (input.basis ?? "verified") === "verified");
   if (input.kind === "intentUpdate") return intentUpdate(state, input);
   const verified = (input.basis ?? "verified") === "verified";
   const applied = verified ? expire(state, input.clock) : { state, expired: [] };
   // P3-LIFE-AC01: current・gate の期限は deadline 入力でだけ回収する（shutdown では延長も回収もしない）。P3-NL-AC04 (6): retainUntil を
   // 過ぎた印も期限の入力で外す。
-  const lifetime = input.kind === "deadline" ? reclaimEewLifetime(applied.state, input.clock.wallTimeMs, changed)
+  const lifetime = input.kind === "deadline" ? reclaimEewLifetime(applied.state, input.clock, changed)
     : { state: applied.state, expired: [] };
   const notices = input.kind === "deadline" && verified && lifetime.state.notices.some((item) => item.retainUntil <= input.clock.wallTimeMs)
     ? lifetime.state.notices.filter((item) => item.retainUntil > input.clock.wallTimeMs) : lifetime.state.notices;
@@ -244,10 +259,7 @@ function reduceCore(state: EewUnitState, input: EewInput,
     state: reclaimed, nextDeadline: nextEewDeadline(reclaimed), decisions: [...applied.expired.map((item) => ({
       subject: item.subject, operation: item.operation, decision: "changed" as const,
       reason: null, change: "deliveryOnly" as const, currentEstablished: null,
-    })), ...lifetime.expired.map((item) => ({
-      subject: item.subject, operation: item.operation, decision: "changed" as const,
-      reason: null, change: "semantic" as const, currentEstablished: null,
-    }))],
+    })), ...lifetime.expired.map(expiredDecision)],
     intents: [],
     outcomes: input.kind === "deadline"
       ? subjects.length === 0 ? [] : [{ kind: "deadlineApplied", subjects }]

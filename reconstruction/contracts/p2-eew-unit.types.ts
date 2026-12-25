@@ -60,6 +60,9 @@ export type EewGate = Readonly<{
   currentUntil: number | null;
   // gate の期限（最後に採用した版の起点＋24 時間、P3-LIFE-RET-01）。
   retainUntil: number;
+  // P4-EEX-SEM-01〜03: 時計の根拠が verified でない時に受けた版だけが持つ（非保存）。受けた時からの戻らない時計で、current の終わりと、
+  // gate を retainUntil で外さない終わり。持つ間は currentUntil・retainUntil で消さない（currentUntil は current が残るかだけを表す）。
+  monotonicUntil?: Readonly<{ current: number; gate: number }>;
   // [予測全体, warningClass] の JSON の sha256（取消は null）。current の無い同版訂正を見分ける（P3-LIFE-D-F17KEY）。
   predictionKey: string | null; unconfirmed?: ReportRef; // P3-VM-AC04: 未確認の印（gate と同じく非保存、Q-VM-PRECHECK-2A の (1)(c)）
 }>;
