@@ -368,11 +368,11 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       note("WARN", kind === "uncertain" ? "dmdataSocketStartUncertain" : reason);
       const failed = answers.flatMap((answer) => answer.kind === "failed" ? [answer] : []), hinted = Math.max(-1, ...failed.map((answer) => answer.retryAfterMs ?? -1)); return { kind: "retryLater", failure: kind === "uncertain" ? "startUncertain" : kind === "noContract" ? "noContract" : reason === "dmdataConnectionCapacityExceeded" ? "capacity" : failed.some((answer) => !answer.answered) ? "network" : "dmdata", retryAfterMs: hinted < 0 || kind === "noContract" ? null : hinted }; // P3-DC2-AC03 (3): 答えの無い failed が 1 つでもあれば network。AC01: 一覧 2 本の Retry-After は大きい方。noContract は待っても直らないので使わない（P3-NC-AC01 (4)）
     };
-    const denialEndsWalk = (listed: Awaited<ReturnType<typeof listSockets>>) => { if (listed.kind === "authRejected" && retries === 0) walkBy = null; return listed; }; const asked = clock(), [open, waiting] = await Promise.all([listSockets(dmdata.apiKey, "open", halt.signal).then((listed) => { listedDateMs(listed, asked, clock()); return denialEndsWalk(listed); }), // P4-CM-AC01 (3): waiting の答えを待たない。P4-RCF-AC06 (3): 最初の試みは片方の断りだけで起動の終わりが決まるので、もう片方を待つ間に起動の一覧を引かない（繋ぎ直しの断りでは host が残るので、15 秒で引く）
-      listSockets(dmdata.apiKey, "waiting", halt.signal).then(denialEndsWalk)]);
+    const asked = clock(), denied = Symbol(), undenied = (listed: Awaited<ReturnType<typeof listSockets>>) => { if (listed.kind === "authRejected") throw denied; return listed; }; let open, waiting; // P4-RCF-AC06 (3): 片方の断りで試みの答えは決まるので、もう片方を待たない。待つ間に 15 秒が来ると、起動が終わると決まった後に起動の一覧を引く。host が残る試みでは、15 秒の始まりを消さない
+    try { [open, waiting] = await Promise.all([listSockets(dmdata.apiKey, "open", halt.signal).then((listed) => { listedDateMs(listed, asked, clock()); return undenied(listed); }), listSockets(dmdata.apiKey, "waiting", halt.signal).then(undenied)]); } catch (error) { if (error !== denied) throw error; return stopping != null ? "stopped" : refused("authRejected", "dmdataSocketListFailed"); } // P4-CM-AC01 (3): waiting の答えを待たない
     if (stopping != null) return "stopped";
     if (open.kind !== "ok" || waiting.kind !== "ok")
-      return refused(open.kind === "authRejected" || waiting.kind === "authRejected" ? "authRejected" : open.kind === "noContract" || waiting.kind === "noContract" ? "noContract" : "failed", "dmdataSocketListFailed", [open, waiting]);
+      return refused(open.kind === "noContract" || waiting.kind === "noContract" ? "noContract" : "failed", "dmdataSocketListFailed", [open, waiting]);
     const listed = [...open.sockets, ...waiting.sockets];
     let released: number | null = null;
     // Only the id this process got back is ever closed; every other socket is counted, never closed (P3-C2-OWNERSHIP).

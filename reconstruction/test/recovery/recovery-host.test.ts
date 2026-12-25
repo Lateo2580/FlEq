@@ -395,31 +395,36 @@ describe("P4-RCF-T06 acceptance: the startup lists begin when the first connecti
     expect(tsunamiLists()).toBe(2);
   });
 
-  it("a first attempt denied by one socket list asks for no list while the other is still pending past 15 seconds, and the start ends", async () => {
+  it("a first attempt denied by one socket list ends the start without waiting for the other, and no list is requested", async () => {
     hurry();
     dmdata();
-    let answer: (listed: SocketList) => void = () => {};
-    socket.list = async (status) => status === "open" ? { kind: "authRejected" } : new Promise((settle) => { answer = settle; });
+    socket.list = async (status) => status === "open" ? { kind: "authRejected" } : new Promise(() => {}); // もう片方は答えない
     const startedAt = clock().monotonicMs;
     let error: unknown = null;
     void start(["telegram.earthquake"]).catch((rejected: unknown) => { error = rejected; });
     await until(() => clock().monotonicMs >= startedAt + 18_000);
-    expect([https.paths, error]).toEqual([[], null]);
-    answer({ kind: "ok", sockets: [], date: null });
-    await until(() => error != null);
     expect([https.paths, error instanceof Error && error.message]).toEqual([[], "dmdata authentication rejected"]);
   });
 
-  it("a denied reconnection leaves the host running, so 15 seconds still start the lists", async () => {
-    hurry();
-    dmdata();
-    const { sockets } = await start(["telegram.earthquake"], () => null);
-    let denied = 0;
-    socket.list = async () => { denied += 1; return { kind: "authRejected" }; };
-    sockets[0].terminate();
-    await until(() => denied === 2);
-    await until(() => https.paths.length > 0);
-  });
+  // 繋ぎ直しは、close の後は 5 秒の timer を、過負荷の後は timer を通らずに始まる。どちらも host は残る。
+  const oversized = () => { const frame = JSON.parse(liveEew()); // 予約の枠 2 MiB を 1 通で越える津波の電文
+    return JSON.stringify({ ...frame, classification: "telegram.earthquake", head: { ...frame.head, type: "VTSE41" }, body: vtse41.toString("utf8") + " ".repeat(3 * 1024 * 1024) }); };
+  it.each([["a close", (ws: WebSocket) => ws.terminate(), "network"], ["an overload", (ws: WebSocket) => ws.send(oversized()), "mailboxRejectedByteLimit"]] as const)(
+    "a reconnection denied after %s leaves the host running: no list at the denial, and 15 seconds still start the lists", async (_name, cut, reason) => {
+      hurry();
+      dmdata().published = true;
+      const answered = https.handle!, startedAt = clock().monotonicMs;
+      let listedAt: number | null = null;
+      https.handle = (url) => { listedAt ??= clock().monotonicMs; return answered(url); };
+      const { host, sockets, dirs } = await start(["telegram.earthquake"], () => null);
+      const atDenial: number[] = []; // 3 つ目は起動から 15 秒の時計の確かめ
+      socket.list = async () => { atDenial.push(https.paths.length); return { kind: "authRejected" }; };
+      cut(sockets[0]);
+      await until(() => shown() === 1);
+      expect([atDenial.slice(0, 2), host.status().lastFailure, whole()]).toEqual([[0, 0], "authRejected", "disconnected"]);
+      expect(listedAt! - startedAt).toBeGreaterThanOrEqual(15_000);
+      if (reason !== "network") expect(await diagnostics(dirs.diagnosticDirectory)).toContain(reason);
+    });
 
   it("after a malformed start the first processed report starts them once; a later start adds nothing; a reconnection uses the same signal", async () => {
     hurry();
