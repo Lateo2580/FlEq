@@ -43,7 +43,7 @@ const diagnosticReasons = [
   "requiredStructureMissing", "requiredStructureInvalid",
   "checkpointEncodeFailed", "checkpointWriteFailed", "checkpointFileSyncFailed", "checkpointCloseFailed",
   "checkpointRenameFailed", "checkpointDirectorySyncFailed", "checkpointVerifyFailed",
-  "checkpointRetryScheduled", "checkpointOverdue", "checkpointUncertain", "checkpointRestoreRejected", "checkpointSchemaDiscarded",
+  "checkpointRetryScheduled", "checkpointOverdue", "checkpointUncertain", "checkpointRestoreRejected",
   "mailboxRejectedDraining", "mailboxRejectedItemLimit", "mailboxRejectedByteLimit", "mailboxStalled",
   "mailboxLimitViolation", "shutdownStarted", "shutdownUnsavedUnits", "diagnosticSinkFailed",
   "diagnosticQueueOverflow", "snapshotNoticeCapacityExceeded", "snapshotCommonBudgetExceeded",

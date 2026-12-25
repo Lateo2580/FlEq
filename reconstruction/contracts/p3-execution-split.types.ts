@@ -114,7 +114,7 @@ export type OwnerOutput = Readonly<{
 // checkpointDone is sent when that attempt's filesystem operations have ended and its result has been applied.
 export type OwnerReply =
   | Readonly<{ kind: "restored"; units: readonly (OwnerUnitDelta & Readonly<{
-      restoration: RuntimeRestoration[RuntimeUnitId]; inputBoundary: InputBoundary | null; saves: boolean; view: RuntimeUnitView; pendingIntents: readonly NotificationIntent[] }>)[]; // P3-VM-AC05 (4): saves=false はこの run で保存しない unit
+      restoration: RuntimeRestoration[RuntimeUnitId]; inputBoundary: InputBoundary | null; startedUnread: boolean; view: RuntimeUnitView; pendingIntents: readonly NotificationIntent[] }>)[]; // P4-CKU-AC08: startedUnread=true の unit の通知は、保存の完了を待たない
       output: OwnerOutput; lastInputSequence: number }> // P3-FINAL-REVIEW-FIX-001: この owner の保存から戻した input-N の最大の N（無ければ 0）。host は次の入力をその次から振る
   // settlement times are business time (mailbox matching). processingStartedMs is T2 in measured time;
   // marks.workerTransferMs = T2 - (sharedMs - publisherTimeOriginMs).

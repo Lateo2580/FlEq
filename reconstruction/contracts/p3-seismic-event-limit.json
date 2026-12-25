@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ddf8240bd554e3619c1be64936c57236e4eb6f0",
-    "sha256": "ce59c62dab62986bf678b6c56070a848f2da83cf18bd7d6da5063f90974bb46d",
+    "sha256": "24d1f5bb3198faefb682b40d798752052a34ddbf351ac58527870a09be162c03",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -245,7 +245,7 @@
       },
       {
         "id": "P3-SEL-AC04",
-        "requirement": "復元（Q-SEL-RESTORE）: 512 の build が保存した U-Q の state は 1024 の build で restored になり、移行は要らない。戻すときは件数か byte が 512 の上限を越える state が invalid になり、checkpointRestoreRejected で unavailable になる（その run は U-Q を保存しない）。戻すときは U-Q の state の file を消す（P5 の前は初期化してよい、2026-10-20 作者裁定）。新しい試験は足さない（codec と schemaVersion を変えないので、復元の経路は既存の P3-C7-T06 が見る）",
+        "requirement": "復元（Q-SEL-RESTORE）: 512 の build が保存した U-Q の state は 1024 の build で restored になり、移行は要らない。戻すときは件数か byte が 512 の上限を越える state が invalid になり、checkpointRestoreRejected で unavailable になる（空から始まり、読めない file は名前を変えて残る。P4-CHECKPOINT-UNREADABLE-001）。新しい試験は足さない（codec と schemaVersion を変えないので、復元の経路は既存の P3-C7-T06 が見る）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts",
           "reconstruction/src/checkpoint/checkpoint.ts",

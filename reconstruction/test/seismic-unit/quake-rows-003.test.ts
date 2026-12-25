@@ -239,18 +239,18 @@ describe("P4-UQ-QUAKE-ROWS-003 boundaries", () => {
       edit("training", "recent", [{ ...row, eventId: "20261214999999" }, ...payload.daily.training.recent]),
       edit("normal", "recent", [{ ...row, originTimeRaw: "2026-99-14T12:00:00+09:00" }, ...payload.daily.normal.recent.slice(1)]),
       edit("test", "counted", [["P", 0.5]]), edit("test", "counted", [["P", 2 ** 53]])]).toEqual(Array.from({ length: 6 }, () => "invalid"));
-    // (a2) slot が v13 だけ: unknownSchema で復元しない。(a3) v13 と v14 が並ぶ: v14 から復元し、その run の U-Q の保存は止まる。
+    // (a2) slot が v13 だけ: unknownSchema で復元しない。(a3) v13 と v14 が並ぶ: v14 から復元する（v13 の slot は名前を変えて残し、保存は続く、P4-CKU-AC01）。
     const slot = (schemaVersion: string, generation: number) =>
       serializedEnvelope(hashEnvelope({ schemaVersion, unit: "U-Q", generation, capturedAt: 1, payload: { ...payload, schemaVersion }, inputBoundary: null }));
     const coordinator = (files: Readonly<Record<string, Uint8Array>>) =>
       new CheckpointCoordinator("state", { "U-Q": seismicUnitCodec }, slots(files), () => ({ wallTimeMs: 5_000, monotonicMs: 5 }), () => {});
     const old = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v13", 1) });
-    expect([old.restoreUnit("U-Q"), old.saves("U-Q")]).toEqual([{ kind: "unavailable", reason: "unknownSchema" }, false]);
+    expect(old.restoreUnit("U-Q")).toEqual({ kind: "unavailable", reason: "unknownSchema" });
     const mixed = coordinator({ "U-Q-A.json": slot("p3-seismic-unit-v13", 1), "U-Q-B.json": slot("p3-seismic-unit-v14", 2) });
     const restored = mixed.restoreUnit("U-Q");
     const decoded = restored.kind === "restored" ? seismicUnitCodec.decode(restored.envelope.payload) : null;
-    expect([restored.kind === "restored" ? restored.envelope.schemaVersion : restored, decoded?.kind === "restored" ? decoded.state.daily : decoded, mixed.saves("U-Q")])
-      .toEqual(["p3-seismic-unit-v14", state.daily, false]);
+    expect([restored.kind === "restored" ? restored.envelope.schemaVersion : restored, decoded?.kind === "restored" ? decoded.state.daily : decoded])
+      .toEqual(["p3-seismic-unit-v14", state.daily]);
   });
 
   // 契約境界 P4-UQR3-AC05・AC06 (4)・AC07 (4)・AC09: wire の行とページ、型の最大のページ、旧の経路、固定の部分の byte。

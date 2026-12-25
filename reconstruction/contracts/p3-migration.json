@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "130148ce775233e08c794cfb3e7b47049afc41dd5822a02173e1f8a1c2cc7dc8",
+    "sha256": "e621d9c75f5799184403ddc12b006ac1f0588d687a148e9b3ddf996a382c0003",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -78,7 +78,7 @@
       {
         "id": "P3-MIG-D-LIST-EMPTY",
         "kind": "技術",
-        "A": "12 codec の discardableSchemaVersions の配列だけを消す。UnitCodec の項目と checkpoint.ts の判定（P3-VM-AC05 の (1)〜(4)）は P5 まで残す",
+        "A": "12 codec の discardableSchemaVersions の配列だけを消す。UnitCodec の項目と checkpoint.ts の判定（P3-VM-AC05 の (1)〜(4)）は P5 まで残す（P4-CHECKPOINT-UNREADABLE-001 で消した）",
         "B": "UnitCodec の項目と checkpoint.ts の判定も消す",
         "recommended": "A",
         "provisional": "A",
@@ -477,7 +477,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-MIG-AC01",
-        "requirement": "【発注 1】一覧を空にする（作者の裁定 X2=A、P3-MIG-D-LIST-EMPTY=A）: 12 unit の codec（briefing・eew・flood・landslide・local-bulletins・nankai・seismic・tsunami・typhoon・volcano・weather-current・weather-timeseries の各 *-unit.ts）から discardableSchemaVersions の配列を消す（項目ごと書かない。UnitCodec では省略が空の一覧）。ほかの行は変えない。UnitCodec の型と checkpoint.ts の判定は変えない。一覧を前提にした試験 7 file（Q-MIG-SURVEY の (4)）を、一覧が空のときの振る舞いに直す: 前の版の slot は「一覧に無い版」として unknownSchema で読まれ、その unit はその run で保存しない（P3-VM-AC05 の (4)）。試験用の codec（test-v0）の試験は残す。発注 1 は P3-XML-READERS-001 の配送の後に置く（同じ *-unit.ts を変える）。無いと: 一覧が P5 を越えて残り、利用者の保存を版の引上げで黙って捨てる",
+        "requirement": "【発注 1】一覧を空にする（作者の裁定 X2=A、P3-MIG-D-LIST-EMPTY=A）: 12 unit の codec（briefing・eew・flood・landslide・local-bulletins・nankai・seismic・tsunami・typhoon・volcano・weather-current・weather-timeseries の各 *-unit.ts）から discardableSchemaVersions の配列を消す（項目ごと書かない。UnitCodec では省略が空の一覧）。ほかの行は変えない。UnitCodec の型と checkpoint.ts の判定は変えない。一覧を前提にした試験 7 file（Q-MIG-SURVEY の (4)）を、一覧が空のときの振る舞いに直す: 前の版の slot は「一覧に無い版」として unknownSchema で読まれ、その unit はその run で保存しない（P3-VM-AC05 の (4)。P4-CHECKPOINT-UNREADABLE-001 の後は、slot を名前を変えて残し、保存を続ける）。試験用の codec（test-v0）の試験は残す。発注 1 は P3-XML-READERS-001 の配送の後に置く（同じ *-unit.ts を変える）。無いと: 一覧が P5 を越えて残り、利用者の保存を版の引上げで黙って捨てる",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-version-material.json",
@@ -623,7 +623,7 @@
       },
       {
         "id": "P3-MIG-AC15",
-        "requirement": "【完了】C15 を閉じる条件（計画の C15 の行）: 対象の 11 unit の移行を配送・結線し AC12 を通したこと、かつ一覧が全 unit で空（12 の *-unit.ts に discardableSchemaVersions の配列が 0 個。完了の点検で統合担当が数える）。無いと: 一覧か移行の欠けを残したまま P5 の並走に入る",
+        "requirement": "【完了】C15 を閉じる条件（計画の C15 の行）: 対象の 11 unit の移行を配送・結線し AC12 を通したこと、かつ一覧が全 unit で空（12 の *-unit.ts に discardableSchemaVersions の配列が 0 個。完了の点検で統合担当が数える。P4-CHECKPOINT-UNREADABLE-001 で項目が無くなり、常に成り立つ）。無いと: 一覧か移行の欠けを残したまま P5 の並走に入る",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md"
         ]
@@ -646,7 +646,7 @@
         "referenceIds": [
           "P3-MIG-AC01"
         ],
-        "behavior": "【発注 1】新しい試験は足さない。一覧を前提にした 7 file の試験を、前の版の slot が unknownSchema で読まれその unit が保存されない形に直す（期待値を変える理由: P3-VM-AC05 の一覧の寿命、作者の裁定 X2=A）"
+        "behavior": "【発注 1】新しい試験は足さない。一覧を前提にした 7 file の試験を、前の版の slot が unknownSchema で読まれその unit が保存されない形に直す（P4-CHECKPOINT-UNREADABLE-001 の後は、保存は続く）（期待値を変える理由: P3-VM-AC05 の一覧の寿命、作者の裁定 X2=A）"
       },
       {
         "testId": "P3-MIG-T02",

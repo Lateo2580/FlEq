@@ -146,7 +146,7 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
         expect((delta.pendingIntents ?? []).every((intent) => intent.disposition === "pending")).toBe(true);
       }
       if (reply.kind === "restored") for (const unit of reply.units)
-        expect(Object.keys(unit).sort()).toEqual([...deltaKeys, "inputBoundary", "restoration", "saves"].sort());
+        expect(Object.keys(unit).sort()).toEqual([...deltaKeys, "inputBoundary", "restoration", "startedUnread"].sort());
     }
     expect([...seen].sort()).toEqual(["checkpointDone", "checkpointGrant", "deadline", "deadlineDone", "input", "inputDone",
       "intentUpdate", "intentUpdateDone", "restore", "restored"]);

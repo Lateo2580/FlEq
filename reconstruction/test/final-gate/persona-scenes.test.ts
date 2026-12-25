@@ -571,7 +571,7 @@ describe("P4-PERSONA-WALK-TOOLS-001 order 2", () => {
     frame(t0 + 7 * MINUTE, "VXSE45", swap(eew, 20)), frame(t0 + 7 * MINUTE, "VTSE41", small(t0 + 7 * MINUTE, "20260626200000").replace("<Status>通常</Status>", "<Status>訓練</Status>"))]
       .sort((a, b) => a.atMs - b.atMs);
     const scenes: SceneCapture[] = [];
-    await runStage1(ready("P4-PWT-T04a", inputs, t0, t0 + 8 * MINUTE), { prepare: async (h) => { for (const unit of runtimeUnits) h.root.checkpoint.stopSaving(unit); }, scenes: { times: [t0 + 7 * MINUTE], write: (scene) => scenes.push(scene) } });
+    await runStage1(ready("P4-PWT-T04a", inputs, t0, t0 + 8 * MINUTE), { prepare: async (h) => { h.root.checkpoint.saveDue = () => false; }, scenes: { times: [t0 + 7 * MINUTE], write: (scene) => scenes.push(scene) } });
     const summarized = Object.entries(scenes[0]?.screen?.current ?? {}).filter(([, domain]) => domain.delivery === "summary").map(([key]) => key);
     const facts = ["U-E", "U-T", "U-Q"].map((unit) => scenes[0]?.facts[unit] ?? []);
     expect([summarized, facts.map((list) => list.length > 0 && list.every((item) => !item.shown))]).toEqual([["eew", "tsunami", "earthquake"], [true, true, true]]);

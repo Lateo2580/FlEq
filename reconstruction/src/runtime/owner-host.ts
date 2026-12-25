@@ -67,7 +67,7 @@ class OwnerHost {
   // P2-A3-AC10: per unit, the input IDs of each unsaved generation (null = unknown).
   // P3-OLB-AC01: unit ごとに 4,096 世代まで。無いと I/O が止まっている間、記録が世代ごとに伸び続ける。
   private readonly ledger: Partial<Record<RuntimeUnitId, Map<number, readonly string[]>>> = {};
-  // その run では保存しない unit: 復元が unavailable だったものと、帰属不明の世代を記録したもの（P3-OLB-AC02。
+  // その run では保存しない unit: 起動の読み取りの命令が失敗したもの（P4-CKU-AC05 (1)）と、帰属不明の世代を記録したもの（P3-OLB-AC02。
   // 不明を項目で持つと上限で捨てたとき不明が消え、P2-A3-AC10 が拒む capture を通してしまう）。
   private readonly unavailable = new Set<RuntimeUnitId>();
   // The intents array each unit last reported; pendingIntents is sent only when it changed.
@@ -287,7 +287,7 @@ class OwnerHost {
     this.state = deadline.state;
     for (const unit of this.own) {
       const entry = restored[unit]!;
-      if (first.restoration[unit]?.kind === "unavailable") this.unavailable.add(unit);
+      if (first.restoration[unit]?.kind === "unavailable" && !this.checkpoint.hasUnread(unit)) this.unavailable.add(unit);
       const base = entry.kind === "restored" ? entry.envelope.generation : 0;
       const ids = { ...first.generationInputIds, ...deadline.generationInputIds };
       const current = this.persistence(unit).currentGeneration;
@@ -297,7 +297,7 @@ class OwnerHost {
     const output = this.output([first, deadline]); if (basis === "awaiting") this.stopped = { restoredMs: clock.monotonicMs, afters: restoredAfters(output.displayChanges) };
     this.options.reply({ kind: "restored", output, lastInputSequence: Math.max(0, ...this.own.map((unit) => restored[unit]?.kind === "restored" ? maxInputSequence(restored[unit].envelope) : 0)), units: this.own.map((unit) => ({ ...this.delta(unit, views.get(unit)!),
       view: views.get(unit)!, pendingIntents: this.pending(unit), losses: (this.reportedLosses[unit] = this.state!.losses[unit]) ?? [],
-      restoration: first.restoration[unit]!, inputBoundary: first.restoration[unit]?.kind === "restored" && restored[unit]?.kind === "restored" ? restored[unit].envelope.inputBoundary ?? null : null, saves: this.checkpoint.saves(unit) })) }); // P3-VM-AC05・AC06: 復元した世代の境界と保存の可否
+      restoration: first.restoration[unit]!, inputBoundary: first.restoration[unit]?.kind === "restored" && restored[unit]?.kind === "restored" ? restored[unit].envelope.inputBoundary ?? null : null, startedUnread: this.checkpoint.startedUnread.has(unit) })) }); // P3-VM-AC06: 復元した世代の境界
   }
 
   private grant(request: Extract<OwnerRequest, { kind: "checkpointGrant" }>): void {

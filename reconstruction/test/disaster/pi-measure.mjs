@@ -221,7 +221,7 @@ function analyze(k, dir, ctx, { lines, readyMs, eews, dirties, wide }) {
   const checkpoints = observations.flatMap((o) => (o.kind === "checkpoint" ? [o.measurement] : []));
   const diagnostics = readJsonl(join(dir, "diagnostics"));
   // (f) 復元の確かめ。
-  const rejected = diagnostics.filter((d) => d.reason === "checkpointRestoreRejected" || d.reason === "checkpointSchemaDiscarded");
+  const rejected = diagnostics.filter((d) => d.reason === "checkpointRestoreRejected");
   if (rejected.length !== 0) throw new Blocked("restoreRejected", `launch ${k}: ${rejected.map((d) => `${d.unit ?? "-"} ${d.reason}`).join(", ")}`);
   const firstEncode = new Map();
   for (const m of checkpoints) if (m.stage === "encode" && !firstEncode.has(m.unit)) firstEncode.set(m.unit, m);

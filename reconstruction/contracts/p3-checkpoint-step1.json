@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "87fc5ed341ed3e7a735e0382533a56610f33636a",
-    "sha256": "945fedb90e5c45f1481bb5bb24b7af14b6c7e2fc52be686f726a05c7d0891d64",
+    "sha256": "2da97ae2485a49f4c86529400eca3c4d2d37af1e869df002a0cba702883fce57",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -247,7 +247,7 @@
       },
       {
         "id": "P3-C1-AC02",
-        "requirement": "読み直しが許される場所の限定: (1) restoreUnit（起動時の復元と公開の呼出し）は従来どおりslot A・Bを読み、結果がrestoredならそのslot・世代・sha256、emptyなら空を記憶し、unavailableなら記憶を捨てる。(2) executeCheckpoint は記憶が無いときだけ、その試行の最初にslot A・Bを1回ずつ読み（restoreUnitの結果を1回だけ使い、latestValidSlotで読み直さない）、既存の判定（unavailableは書かずにstage=write失敗、古い世代・同世代異hashは書かずに失敗、同世代同hashはdirectory syncと照合だけでack）を同じ結果から行う。(3) 記憶が要求と同じ世代を指すとき（hashを問わず）は記憶を捨てて(2)の経路を通る。記憶は照合の読み込みからも立つので保存完了の証拠にならず、spec:843の再読込み・syncの再確認を省かない（通常のackの後はsavedGenerationが進むので、ここへ来るのは読み込み由来の記憶だけ）。記憶が要求より新しい世代を指すときは書かずに失敗する（P2-A3-AC09を変えない）。(4) 記憶の確定と破棄: resolveUncertainは終わりに記憶を確定し（照合成功なら確認したslot・世代・sha256、それ以外は破棄）、executeCheckpoint・resolveUncertainがuncertainを返すときは理由を問わず（同世代確認のverify失敗でstage=ackを返す場合を含む）当該単位の記憶を破棄する。rename前の失敗（open・write・fileSync・close）とencode失敗は記憶を変えない",
+        "requirement": "読み直しが許される場所の限定: (1) restoreUnit（起動時の復元と公開の呼出し）は従来どおりslot A・Bを読み、結果がrestoredならそのslot・世代・sha256、emptyなら空を記憶し、unavailableなら記憶を捨てる。(2) executeCheckpoint は記憶が無いときだけ、その試行の最初にslot A・Bを1回ずつ読み（restoreUnitの結果を1回だけ使い、latestValidSlotで読み直さない）、既存の判定（unavailableは書かずにstage=write失敗、古い世代・同世代異hashは書かずに失敗、同世代同hashはdirectory syncと照合だけでack）を同じ結果から行う。(3) 記憶が要求と同じ世代を指すとき（hashを問わず）は記憶を捨てて(2)の経路を通る。記憶は照合の読み込みからも立つので保存完了の証拠にならず、spec:843の再読込み・syncの再確認を省かない（通常のackの後はsavedGenerationが進むので、ここへ来るのは読み込み由来の記憶だけ）。記憶が要求より新しい世代を指すときは書かずに失敗する（P2-A3-AC09を変えない）。(4) 記憶の確定と破棄: resolveUncertainは終わりに記憶を確定し（照合成功なら確認したslot・世代・sha256、それ以外は破棄）、executeCheckpoint・resolveUncertainがuncertainを返すときは理由を問わず（同世代確認のverify失敗でstage=ackを返す場合を含む）当該単位の記憶を破棄する。rename前の失敗（open・write・fileSync・close）とencode失敗は記憶を変えない。〔P4-CHECKPOINT-UNREADABLE-001 の後: (1)(2) の unavailable の扱い（記憶を捨てる・書かずに失敗）は、読み取りの命令が失敗した時だけ。読めないslot（別の版・壊れ・同じ世代で中身が違う）だけの時は空を記憶し、slotの名前を変えて残して保存を続ける〕",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md",
           "docs/specs/reconstruction-p0-contracts.md",

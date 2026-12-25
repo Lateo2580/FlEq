@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "16ee77bda61c4f884fc740fb6b47587911d6dcf19e76cf38e6380ecff39f8868",
+    "sha256": "7154eb8e9185246f0e0e13bf75e79260c952c76a230ff7659c69bfdc0154438e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -479,7 +479,7 @@
           "P3-NS-AC06",
           "P3-NS-AC08"
         ],
-        "behavior": "decode の拒否の表（invalid）: megaquakeWarning の現況に warningUntil が無い・値が式と違う、VYSE60 か megaquakeAdvisory 以外に warningUntil、warningUntil のある現況の validUntil が＋14 日でない、expired・cancelled の情報に本文の欄、active の情報の validUntil・retainUntil が式と違う、unconfirmed の subject が記録と違う、情報 65 件、payload に evidence の鍵。合法な大きな状態: 現況 6 件（line nankai の 3 件だけ warningUntil、印つき）・情報 64 件（重ならない subject、合法な ReportDateTime〔40 文字の ASCII の時刻〕と式どおりの期限、文字列は 3 byte の文字で上限の長さ、印つき）・pending 131,072 の世代を保存→復元し、restored で 2,621,440 以下（実測の値と解析の上界 2,334,223〔Q-NS-BYTES、6 byte の文字と ReportDateTime の予約を含む〕を並べて console に出す。既存の P3-CODEC-T02 を置き換える。この状態を AC09 の時間の測定にも使う）。codec の discardableSchemaVersions が v1〜v5（C15 の発注 1〔P3-MIG-AC01〕で一覧を空にしたので、今は省略〔undefined〕）。今の P3-AUTH-T05（nankai-unit.test.ts:707）が evidence に当てている拒否の行のうち上の表に無いもの（subject の重複・subject の形・EventID の無い subject、Serial「0」・InfoType の語彙、時刻が整数でない、配列でない・鍵が無い、Control/DateTime の型）は、この表か P3-AUTH-T05 の書き換えで payload.information に当てて残す（拒否の試験を欠かさない）（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
+        "behavior": "decode の拒否の表（invalid）: megaquakeWarning の現況に warningUntil が無い・値が式と違う、VYSE60 か megaquakeAdvisory 以外に warningUntil、warningUntil のある現況の validUntil が＋14 日でない、expired・cancelled の情報に本文の欄、active の情報の validUntil・retainUntil が式と違う、unconfirmed の subject が記録と違う、情報 65 件、payload に evidence の鍵。合法な大きな状態: 現況 6 件（line nankai の 3 件だけ warningUntil、印つき）・情報 64 件（重ならない subject、合法な ReportDateTime〔40 文字の ASCII の時刻〕と式どおりの期限、文字列は 3 byte の文字で上限の長さ、印つき）・pending 131,072 の世代を保存→復元し、restored で 2,621,440 以下（実測の値と解析の上界 2,334,223〔Q-NS-BYTES、6 byte の文字と ReportDateTime の予約を含む〕を並べて console に出す。既存の P3-CODEC-T02 を置き換える。この状態を AC09 の時間の測定にも使う）。今の P3-AUTH-T05（nankai-unit.test.ts:707）が evidence に当てている拒否の行のうち上の表に無いもの（subject の重複・subject の形・EventID の無い subject、Serial「0」・InfoType の語彙、時刻が整数でない、配列でない・鍵が無い、Control/DateTime の型）は、この表か P3-AUTH-T05 の書き換えで payload.information に当てて残す（拒否の試験を欠かさない）（今の器は U-N 3,139,385 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）"
       },
       {
         "testId": "P3-NS-T05",

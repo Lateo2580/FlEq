@@ -150,8 +150,8 @@
 ### 2.11 保存の版（D-RESTORE、統合担当の決め 2026-12-15: A）
 
 - 版を p3-seismic-unit-v12 に上げる。旧い版の一覧（`discardableSchemaVersions`）には足さない（P3-MIG-D-LIST-AFTER=A、作者の裁定 2026-10-20「P5 の前は初期化してよい」の範囲、`reconstruction/contracts/p3-migration.json`）。
-- 3 つの境界（T02 (a)）: (1) codec: v11 の payload を v12 の decode に渡すと invalid。(2) slot が旧い版だけ: `unknownSchema` で復元できない（reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»）。(3) 旧い版と v12 が並ぶ: v12 から復元するが、その run の保存は止まる（reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»）。
-- 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（P3-MIG-AC02 (2)、001・002 と同じ。Pi は旧築なので消さない）。消す前に起動すると (2)(3) になる。
+- 3 つの境界（T02 (a)）: (1) codec: v11 の payload を v12 の decode に渡すと invalid。(2) slot が旧い版だけ: `unknownSchema` で復元できない（reconstruction/src/checkpoint/checkpoint.ts:462 «b6fdb65e4e225b7d»）。(3) 旧い版と v12 が並ぶ: v12 から復元するが、その run の保存は止まる（reconstruction/src/checkpoint/checkpoint.ts:178 «46ff3b1af5af6d7b»）（P4-CHECKPOINT-UNREADABLE-001 の後は、読めない slot を名前を変えて残し、保存を続ける）。
+- 配送で開発機の新築の stateDirectory の U-Q の slot のうち v12 でないものを、作者の了承を得て消す（P3-MIG-AC02 (2)、001・002 と同じ。Pi は旧築なので消さない）。消す前に起動すると (2)(3) になる（P4-CHECKPOINT-UNREADABLE-001 の後は、消す手順は要らない）。
 - v12 の decode は、通常の行 ≤ 256・訓練と試験の行 ≤ 9、どの行の鍵も読めること、鍵の降順、EventID の一意、組の段階が −1 以上 10 未満の整数、組の時刻が安全な整数（負も通す、§2.1）、組の数 ≤ 2,048 を確かめ、外れたら invalid。行の期限が過ぎた保存は通し、次の確かめた時計の期限の入力で外す。
 
 ### 2.12 旧の経路（D-LEGACY、統合担当の決め 2026-12-15: A）
