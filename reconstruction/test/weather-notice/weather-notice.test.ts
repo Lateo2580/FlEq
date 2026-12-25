@@ -407,7 +407,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     const windy = new Set(cities.slice(0, 180)), base = (area: string) => windy.has(area) ? "33 35" : "33";
     const wide = receive(empty(), report(base, "00"));
     expect([shape(wide.state.intents), wide.diagnostics]).toEqual([[["desktop", "critical"], ["sound", "critical"]], []]);
-    const tide = receive(wide.state, report((area) => cities.includes(area) && area.startsWith("17") ? `${base(area)} 48` : base(area), "10"));
+    const tide = receive(wide.state, report((area) => /^17\d{5}$/.test(area) ? `${base(area)} 48` : base(area), "10"));
     expect([shape(tide.state.intents), tide.intents.map((item) => item.payload.body), tide.diagnostics]).toEqual(
       [[["desktop", "critical"], ["sound", "critical"], ["desktop", "warning"]], [expect.stringMatching(/^高潮危険警報 石川県 /)], []]);
     // (b) 1 通で 1,500 市町村に 4 種類。
