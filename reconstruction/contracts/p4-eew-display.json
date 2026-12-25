@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "5a2a9655d668c6b1a4e5c36ed45841d1d7d7b28cd22fc0d746b1ac5138994a46",
+    "sha256": "5424fb03302e49a5cf80b354150be149dfcd575641f842ce340da71a9efecf9f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -985,7 +985,7 @@
       {
         "id": "P4-EEW-RES-02",
         "target": "wire の EEW の射影 1 回",
-        "limit": "U-E と U-Q を選び出す前に読んだ全 unit の差分の数（閉じた印の畳み込みは U-E と U-Q の差分の数で別に照らす）＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読み（空いた段の無い公開では 0）。全件×全件 0",
+        "limit": "U-E と U-Q を選び出す前に読んだ全 unit の差分の数（閉じた印の畳み込みは U-E と U-Q の差分の数で別に照らす）＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読み（0 になる公開の条件と、ほかの公開の上限は P4-EEW-RETURN-001 の AC04 (5)）。全件×全件 0",
         "unit": "1 受信・選択",
         "scope": "7 件目・段・U-Q との突き合わせ",
         "source": "AC07"
@@ -1082,24 +1082,24 @@
           "docs/specs/reconstruction-display-design.md:938 «b2df04560ca2cb3f»",
           "reconstruction/src/view-projector/display-wire.ts:167 «2ce68dc2aa45ae09»",
           "reconstruction/src/view-projector/display-wire.ts:206 «d64fe6825f6ab285»",
-          "reconstruction/src/view-projector/display-wire.ts:238 «fd43ba4365e500c6»",
-          "reconstruction/src/view-projector/display-wire.ts:322 «f069739698e4b365»",
-          "reconstruction/src/view-projector/display-wire.ts:324 «75e26b2ed7c55924»",
-          "reconstruction/src/view-projector/display-wire.ts:343 «3f9672806f5c7306»",
-          "reconstruction/src/view-projector/display-wire.ts:461 «d3ce17399f627fcd»",
-          "reconstruction/src/view-projector/display-wire.ts:662 «a8b2ddf5fbec79ef»",
-          "reconstruction/src/view-projector/display-wire.ts:1144 «1b3ded70f81fa723»",
-          "reconstruction/src/view-projector/display-wire.ts:1156 «25374722c83de094»",
-          "reconstruction/src/view-projector/display-wire.ts:1155 «72e64ac6f2b1a6fe»",
-          "reconstruction/src/view-projector/display-wire.ts:363 «07e6245f82ea8d1f»",
-          "reconstruction/src/view-projector/display-wire.ts:902 «0c5ba24c8c2220ce»",
+          "reconstruction/src/view-projector/display-wire.ts:240 «fd43ba4365e500c6»",
+          "reconstruction/src/view-projector/display-wire.ts:335 «f069739698e4b365»",
+          "reconstruction/src/view-projector/display-wire.ts:337 «75e26b2ed7c55924»",
+          "reconstruction/src/view-projector/display-wire.ts:356 «3f9672806f5c7306»",
+          "reconstruction/src/view-projector/display-wire.ts:480 «d3ce17399f627fcd»",
+          "reconstruction/src/view-projector/display-wire.ts:681 «a8b2ddf5fbec79ef»",
+          "reconstruction/src/view-projector/display-wire.ts:1163 «1b3ded70f81fa723»",
+          "reconstruction/src/view-projector/display-wire.ts:1175 «25374722c83de094»",
+          "reconstruction/src/view-projector/display-wire.ts:1174 «72e64ac6f2b1a6fe»",
+          "reconstruction/src/view-projector/display-wire.ts:373 «62f6d8c4386970fb»",
+          "reconstruction/src/view-projector/display-wire.ts:921 «0c5ba24c8c2220ce»",
           "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
           "reconstruction/src/units/eew/eew-unit.ts:350 «973323028dc564f5»",
           "reconstruction/contracts/p4-eew-display-tables.md:152 «d05a81d6350c6878»",
           "reconstruction/contracts/p4-eew-display-tables.md:89 «d84e9fab84a6a163»",
           "reconstruction/contracts/p4-eew-display-tables.md:314 «f633f753a11b0cc1»",
           "reconstruction/contracts/p4-eew-display-tables.md:320 «e1e39c309daadfd5»",
-          "reconstruction/contracts/p4-eew-display-tables.md:321 «1f28d993e2f4b06a»",
+          "reconstruction/contracts/p4-eew-display-tables.md:321 «ce82d4f3f4bdcfc1»",
           "reconstruction/contracts/p4-eew-display-tables.md:322 «299bfab0b4125170»"
         ]
       },
@@ -1112,7 +1112,7 @@
           "docs/specs/reconstruction-display-design.md:199 «6660f743b52b5e46»",
           "docs/specs/reconstruction-display-design.md:890 «ec7987621f21ab72»",
           "docs/specs/reconstruction-display-design.md:948 «285536813b5f4eab»",
-          "reconstruction/src/view-projector/display-wire.ts:398 «1a1b027ff3a90053»",
+          "reconstruction/src/view-projector/display-wire.ts:412 «1a1b027ff3a90053»",
           "reconstruction/contracts/p4-eew-display-tables.md:124 «5cf5a69d78638652»",
           "reconstruction/contracts/p4-eew-display-tables.md:126 «f87a573fdbef1fc9»",
           "reconstruction/contracts/p4-eew-display-tables.md:91 «fdef4ecfb1a1f393»",
@@ -1121,16 +1121,16 @@
       },
       {
         "id": "P4-EEW-AC05",
-        "requirement": "7 件目（表 §4.2）: (1) 6 枚が出ているときに新しい EventID が届いたら、段 0〜5 の順で当てる。訓練・試験の 7 件目は段 0 で何も外さず待ちに入り、段 1・段 2 を当てない（07:06 の問い 8 の C）。通常の 7 件目は、取消のカード（いちばん早く取消になった物）→ 最終報のカード（最終報を早く受けた物、08:00 の問い 2 の A）→ 取消でない訓練・試験のカード（出た順のいちばん古い物）→ 警報の 7 件目なら警報でないいちばん古い通常のカード の順。「いちばん早く取消になった物」「最終報を早く受けた物」は報時刻でなく、カードを取消（最終報）にした差分そのものを wire が受けた順で数える（鍵の最初の差分の順ではない。同じ公開で X の通常報 → Y の取消 → X の取消なら Y が先。取消のまま続く 2 本目の取消と最終報のまま続く新しい版の最終報は順を進めない。r16、統合担当の決め、表 §4.2）。同じ公開の中で終端 → null → 同じ種類の終端と続いた時（期限の回収と新しい版の最終報が同じ公開）も順を進めず、公開の始まりと終わりでカードの終端の種類が同じなら（公開の前か途中で閉じた EventID は除く、r20）前の順を保つ（最終報は作者 2026-12-10 の 6 回目の答え「X を外す (Recommended)」、取消に広げたのは統合担当の決め）。始まりと終わりで種類が違う時は、終わりの種類に替わった差分で数え、null を挟んで同じ種類に戻った差分は替わったと数えない（同じ公開の通常報 → 最終報 → null → 最終報は最初の最終報で数える。統合担当の決め、r19、表 §4.2）。公開の前に閉じていて末尾で閉じていない EventID（表 §9.1 (g)(h)）は新しいカードとして数え、閉じる前の順を使わない（作者 2026-12-10 14:04〜14:06 の答え「Y を外す (Recommended)」。答えの場面は最終報で、取消に当てるのは統合担当の決め）。公開の途中で閉じた印が立った EventID（公開の始まりと末尾で閉じていなくても）も、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26 の答え「Y を外す (Recommended)」。取消に当てるのは統合担当の決め）。区切り方によらず同じ結果を求めるのはこの 2 つの答えの場面の段 2 の順だけで、ほかは、7 件目で外すカード・(5) の待ちから出る順・(2) の段 4 の昇格が公開の区切り方で違ってよい（r19 の公開の始まりと終わりで比べる決まりから出る。作者 2026-12-10 15:51 の裁定 A の字「推奨のAで進めてください。」、場面は表 §9.1 (h)、統合担当の字。裁定のカードの場面は段 2 と待ちの順で、取消と段 4 に当てるのは A の一般の字の読み、統合担当）。数えるのは戻った後にカードを取消（最終報）にした差分で、閉じている間の差分では数えない（統合担当の決め、r20、表 §4.2）。外した後は同じ列で詰め、7 件目は R1 の段に出る（07:06 の問い 6 の B、R5 を先に当てる） (2) 06:29 の決まりで外した通常の報は待ちに回る。待っている通常の報が続報で警報に変わったら、段 4 を当てる（AC03 (8) の待ちの位置の保持より先、表 §9.1 (h)）。変わったかは公開ごとに 1 回、公開の始まりと終わりのその EventID の勝ち手で決め、始まりが予報で終わりが警報の時だけ当てる（公開の中の予報 → 警報 → 予報は当てず、予報 → null → 警報は当てる。公開の前に閉じていた EventID が公開の中で警報になったら閉じる前の種類によらず当てる、作者 2026-12-10 14:04〜14:06 の答え「どちらも W（警報）を出す (Recommended)」。公開の始まりに current が無い EventID も、末尾で警報なら当てる、作者 2026-12-10 14:37〜14:38 の答え「W（警報）を出す (Recommended)」。r20）。同じ公開に新しい警報の鍵も入る時の並べ方の基準にする差分の列の位置は、勝ち手が警報になった最後の差分（閉じている間の勝ち手は警報でない扱い）で、段の順番にだけ使う（r19・r20、統合担当の決め、表 §4.2） (3) 設定した地域に予測がある報の分は常に偽（P4-EEW-D-AREA-HALF） (4) 訓練・試験の 7 件目は合成に入らず、段が空いたら出る (5) 段が空いたら待ちから 1 件ずつ出す。順は通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892）、外した報の届いた順はその EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。閉じた後に戻った EventID（表 §9.1 (g)）は戻った時を初めて受けた時として数える（作者 2026-12-10 の 6 回目の答え「Y を出す (Recommended)」。戻った時の位置は戻った公開の差分の列のその EventID の最初の差分で、そのまま待ちに入った時も段 4 で外した時も同じ、統合担当の決め、r19、表 §4.2）。出る段は R1（1 回の公開で複数の段が空いた時の順は AC03 (8)） (6) 通常の 7 件目のために外した訓練・試験の報は戻さない (7) omitted は今の式（EventID の数 − カードの数）。U-Q で閉じた EventID は EventID の数に入れない（表 §4.3 の「件数から外す」）。7 件目で外したカードと待ちは、EventID の current が残るので数える (8) 6 枚に数えるのは shown のカード（取消・最終報のカードを含む）で、閉じた EventID は数えない",
+        "requirement": "7 件目（表 §4.2）: (1) 6 枚が出ているときに新しい EventID が届いたら、段 0〜5 の順で当てる。訓練・試験の 7 件目は段 0 で何も外さず待ちに入り、段 1・段 2 を当てない（07:06 の問い 8 の C）。通常の 7 件目は、取消のカード（いちばん早く取消になった物）→ 最終報のカード（最終報を早く受けた物、08:00 の問い 2 の A）→ 取消でない訓練・試験のカード（出た順のいちばん古い物）→ 警報の 7 件目なら警報でないいちばん古い通常のカード の順。「いちばん早く取消になった物」「最終報を早く受けた物」は報時刻でなく、カードを取消（最終報）にした差分そのものを wire が受けた順で数える（鍵の最初の差分の順ではない。同じ公開で X の通常報 → Y の取消 → X の取消なら Y が先。取消のまま続く 2 本目の取消と最終報のまま続く新しい版の最終報は順を進めない。r16、統合担当の決め、表 §4.2）。同じ公開の中で終端 → null → 同じ種類の終端と続いた時（期限の回収と新しい版の最終報が同じ公開）も順を進めず、公開の始まりと終わりでカードの終端の種類が同じなら（公開の前か途中で閉じた EventID は除く、r20）前の順を保つ（最終報は作者 2026-12-10 の 6 回目の答え「X を外す (Recommended)」、取消に広げたのは統合担当の決め）。始まりと終わりで種類が違う時は、終わりの種類に替わった差分で数え、null を挟んで同じ種類に戻った差分は替わったと数えない（同じ公開の通常報 → 最終報 → null → 最終報は最初の最終報で数える。統合担当の決め、r19、表 §4.2）。公開の前に閉じていて末尾で閉じていない EventID（表 §9.1 (g)(h)）は新しいカードとして数え、閉じる前の順を使わない（作者 2026-12-10 14:04〜14:06 の答え「Y を外す (Recommended)」。答えの場面は最終報で、取消に当てるのは統合担当の決め）。公開の途中で閉じた印が立った EventID（公開の始まりと末尾で閉じていなくても）も、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26 の答え「Y を外す (Recommended)」。取消に当てるのは統合担当の決め）。区切り方によらず同じ結果を求めるのはこの 2 つの答えの場面の段 2 の順だけで、ほかは、7 件目で外すカード・(5) の待ちから出る順・(2) の段 4 の昇格が公開の区切り方で違ってよい（r19 の公開の始まりと終わりで比べる決まりから出る。作者 2026-12-10 15:51 の裁定 A の字「推奨のAで進めてください。」、場面は表 §9.1 (h)、統合担当の字。裁定のカードの場面は段 2 と待ちの順で、取消と段 4 に当てるのは A の一般の字の読み、統合担当）。数えるのは戻った後にカードを取消（最終報）にした差分で、閉じている間の差分では数えない（統合担当の決め、r20、表 §4.2）。外した後は同じ列で詰め、7 件目は R1 の段に出る（07:06 の問い 6 の B、R5 を先に当てる） (2) 06:29 の決まりで外した通常の報は待ちに回る。待っている通常の報が続報で警報に変わったら、段 1〜段 4 を順に当てる（段 1〜3 は P4-EEW-RETURN-001。AC03 (8) の待ちの位置の保持より先、表 §9.1 (h)）。変わったかは公開ごとに 1 回、公開の始まりと終わりのその EventID の勝ち手で決め、始まりが予報で終わりが警報の時だけ当てる（公開の中の予報 → 警報 → 予報は当てず、予報 → null → 警報は当てる。公開の前に閉じていた EventID が公開の中で警報になったら閉じる前の種類によらず当てる、作者 2026-12-10 14:04〜14:06 の答え「どちらも W（警報）を出す (Recommended)」。公開の始まりに current が無い EventID も、末尾で警報なら当てる、作者 2026-12-10 14:37〜14:38 の答え「W（警報）を出す (Recommended)」。r20）。同じ公開に新しい警報の鍵も入る時の並べ方の基準にする差分の列の位置は、勝ち手が警報になった最後の差分（閉じている間の勝ち手は警報でない扱い）で、段の順番にだけ使う（r19・r20、統合担当の決め、表 §4.2） (3) 設定した地域に予測がある報の分は常に偽（P4-EEW-D-AREA-HALF） (4) 訓練・試験の 7 件目は合成に入らず、段が空いたら出る (5) 段が空いたら待ちから 1 件ずつ出す。順は通常を訓練・試験より先、通常の中は警報を先・同じなら届いた順（作者 2026-12-06 12:44 の問い 4、spec:892）（取消は警報に数えず、警報の最終報は続いている警報の後。P4-EEW-RETURN-001 の AC01 (4)、統合担当の決め）、外した報の届いた順はその EventID を初めて受けた順（P4-EEW-D-WAIT-ORDER）。閉じた後に戻った EventID（表 §9.1 (g)）は戻った時を初めて受けた時として数える（作者 2026-12-10 の 6 回目の答え「Y を出す (Recommended)」。戻った時の位置は戻った公開の差分の列のその EventID の最初の差分で、そのまま待ちに入った時も段 4 で外した時も同じ、統合担当の決め、r19、表 §4.2）。出る段は R1（1 回の公開で複数の段が空いた時の順は AC03 (8)） (6) 通常の 7 件目のために外した訓練・試験の報は戻さない（外した通常の地震は、続きの報が届けば戻る。P4-EEW-RETURN-001） (7) omitted は今の式（EventID の数 − カードの数）。U-Q で閉じた EventID は EventID の数に入れない（表 §4.3 の「件数から外す」）。7 件目で外したカードと待ちは、EventID の current が残るので数える (8) 6 枚に数えるのは shown のカード（取消・最終報のカードを含む）で、閉じた EventID は数えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:197 «be1bf981b326cc15»",
           "docs/specs/reconstruction-display-design.md:442 «c6ebd981bb24b182»",
           "docs/specs/reconstruction-display-design.md:892 «751246785f19d1c9»",
           "docs/specs/reconstruction-display-design.md:893 «ef3d0e986d74c4d3»",
           "docs/specs/reconstruction-p0-contracts.md:1636 «7170a9ceee817ac1»",
-          "reconstruction/src/view-projector/display-wire.ts:445 «418859e89f09f096»",
-          "reconstruction/src/view-projector/display-wire.ts:447 «5c54c182a4462618»",
-          "reconstruction/src/view-projector/display-wire.ts:482 «9bed455baaa8ec87»",
+          "reconstruction/src/view-projector/display-wire.ts:460 «418859e89f09f096»",
+          "reconstruction/src/view-projector/display-wire.ts:462 «5c54c182a4462618»",
+          "reconstruction/src/view-projector/display-wire.ts:501 «9bed455baaa8ec87»",
           "reconstruction/contracts/p4-order-plan.md:259 «2fa774c50532edd1»",
           "reconstruction/contracts/p4-eew-display-tables.md:138 «39edc5c17e01c134»",
           "reconstruction/contracts/p4-eew-display-tables.md:139 «21ef7a29791574c1»",
@@ -1145,7 +1145,7 @@
         "id": "P4-EEW-AC06",
         "requirement": "wire の大きさと版: display-vocab.ts の WIRE_LIMITS に cancelText 192（JSON の escape 後の UTF-8 byte、今の cutText）を足し、p4-display-wire-max.mjs の LIMIT にも同じ値を足す。p4-display-wire-max.mjs の eewHeader に cancel（at は今の時刻の上限、text は 192 byte いっぱいの escape の後の最長、form は small）と slot（column は right）を足して数え直し、display-wire.ts の NEW_PATH_FIXED_BOUND を script の出力の newPath の値にし、型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 以下で通る。版は p4-display-wire-v3 のまま（P4-EEW-D-WIRE-VERSION）。script の出力の前と後の数を成果物に書く（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "evidenceRefs": [
-          "reconstruction/src/view-projector/display-wire.ts:747 «46d531158a6b041a»",
+          "reconstruction/src/view-projector/display-wire.ts:766 «46d531158a6b041a»",
           "reconstruction/contracts/p4-display-wire-max.mjs:38 «39281b8c2193933c»",
           "reconstruction/contracts/p4-display-wire.types.ts:100 «97acae2a45f702ce»",
           "reconstruction/src/view-projector/display-vocab.ts:22 «a35e64505fc8472f»",
@@ -1154,13 +1154,13 @@
       },
       {
         "id": "P4-EEW-AC07",
-        "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。受信経路の計算量: 受信・期限 1 回の処理で全件×全件の走査をしない。U-E は今の 1 受信あたり保持要素の線形 1 回（P3-LIFE-RES-01）を越えない。wire の 7 件目・段・突き合わせは出ているカード 6 枚と待ち・受けた差分の数に比例する。1 回の公開の決め（表 §9.1 (h)）は U-E か U-Q の差分のあった EventID の数に比例し、消えたカードの一覧（AC03 (7)）はその EventID ごとに 1 回。1 回の公開の費用は、U-E と U-Q を選び出す前に読んだ全 unit の差分の数（display-wire.ts:816 の source.displayChanges の長さ）＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読みの数の 3 項で（変えた鍵の直接の参照は鍵の数に、待ちからの補充の候補の走査は待ちの読みに入れる）、成果物の計数ではこの 3 項を別々に数え、閉じた印の畳み込み〔表 §9.1 (m) の 8〕の回数は U-E と U-Q の差分の数、鍵ごとの決めの回数は差分のあった異なる鍵の数と照らす（U-W の差分だけが M 個の公開では第 1 項が M、畳み込みと決めは 0。ヘルツ r9 の P2）。空いた段の無い公開（差分が 1 つの鍵だけで段が空かない公開を含む）で待ちの読みが 0 であることを試験で確かめる（空いた段の無い公開で待ちの件数に比例する読みをしない。ヘルツ r4 の P2）。期待を変える既存の試験は表 §5 のとおりで、表に無い期待を変えるときは変える前に試験名・旧の期待・理由を報告する",
+        "requirement": "最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。受信経路の計算量: 受信・期限 1 回の処理で全件×全件の走査をしない。U-E は今の 1 受信あたり保持要素の線形 1 回（P3-LIFE-RES-01）を越えない。wire の 7 件目・段・突き合わせは出ているカード 6 枚と待ち・受けた差分の数に比例する。1 回の公開の決め（表 §9.1 (h)）は U-E か U-Q の差分のあった EventID の数に比例し、消えたカードの一覧（AC03 (7)）はその EventID ごとに 1 回。1 回の公開の費用は、U-E と U-Q を選び出す前に読んだ全 unit の差分の数（display-wire.ts:816 の source.displayChanges の長さ）＋差分のあった異なる鍵の数＋空いた段を埋める時の待ちの読みの数の 3 項で（変えた鍵の直接の参照は鍵の数に、待ちからの補充の候補の走査は待ちの読みに入れる）、成果物の計数ではこの 3 項を別々に数え、閉じた印の畳み込み〔表 §9.1 (m) の 8〕の回数は U-E と U-Q の差分の数、鍵ごとの決めの回数は差分のあった異なる鍵の数と照らす（U-W の差分だけが M 個の公開では第 1 項が M、畳み込みと決めは 0。ヘルツ r9 の P2）。空いた段が無く、警報・予報・最終報・取消の別の変化も新しい地震も無い公開で、待ちの読みが 0 であることを試験で確かめる（P4-EEW-RETURN-001 の AC04 (5)）（同じ公開で待ちの件数に比例する読みをしない。ヘルツ r4 の P2）。期待を変える既存の試験は表 §5 のとおりで、表に無い期待を変えるときは変える前に試験名・旧の期待・理由を報告する",
         "evidenceRefs": [
           "AGENTS.md:25 «c1288cfa5b0d16dc»",
           "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:27 «2c223bbb66635b53»",
           "reconstruction/contracts/p4-eew-display-tables.md:162 «de5a269480f3863c»",
-          "reconstruction/contracts/p4-eew-display-tables.md:321 «1f28d993e2f4b06a»"
+          "reconstruction/contracts/p4-eew-display-tables.md:321 «ce82d4f3f4bdcfc1»"
         ]
       }
     ],
