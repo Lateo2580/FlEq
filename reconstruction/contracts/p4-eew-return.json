@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "28a64a5f6c0912b0586123f03022283b348b9d3fc613f7470e4fdd8c058f69ac",
+    "sha256": "8703549f70a140f438e819d6235c49208f16ff22309995bb2a13d7932d23c1b3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -115,7 +115,7 @@
     "contractId": "P4-EEW-RETURN-001",
     "mode": "implementation",
     "objective": "緊急地震速報のカードが 6 枚ある時に、画面から外れた地震と、空きを待つ地震の警報を出す（構造的欠陥台帳 206・217）。(1) 別の地震のために外れた地震に続きの報が届いたら、空きを待って出す。今は、後で場所が空いても出ない (2) 続いている警報は、取消 → 最終報 → 訓練・試験 → 予報のカードの順に 1 枚外して、すぐ出す。外れた地震が警報で戻った時も、警報が空きを待つ間に出ているカードが最終報か取消になった時も同じ。今は、そのカードが閉じるまで待つ。変えるのは、どのカードを出すかだけ。音・デスクトップ通知・端末・地図の塗り・保存の形・画面へ送る値の形は変えない。前提: P4-EEW-EXPIRY-001（緊急地震速報の期限）が先に入る。触る file は重ならない",
-    "baseOid": "unassigned",
+    "baseOid": "95e3c5ba6ef697642a95e6e4b6204bb0912a8fee",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
