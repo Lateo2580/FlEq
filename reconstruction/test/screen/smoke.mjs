@@ -147,7 +147,7 @@ async function run() {
     window.cancelAnimationFrame = (id) => { frames.delete(id); caf(id); };
     const ES = window.EventSource;
     // P4-SR-T03: 届いた heartbeat の数。画面が heartbeat を聞かない版でも数えるように、接続の側で数える（元の add で張り、listeners の数に入れない）
-    window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); window.__opened++; add.call(this, "heartbeat", () => { window.__beats++; }); } close() { sources.delete(this); super.close(); } };
+    window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); window.__link = this; window.__opened++; add.call(this, "heartbeat", () => { window.__beats++; }); } close() { sources.delete(this); super.close(); } };
     // P4-SR-T03: 張った接続の数、ブラウザが閉じた接続があるか、画面の単調な時計に足す ms
     window.__opened = 0; window.__beats = 0; window.__closed = () => [...sources].some((source) => source.readyState === ES.CLOSED);
     window.__skew = 0; const monotonic = performance.now; performance.now = () => monotonic.call(performance) + window.__skew;
@@ -615,6 +615,11 @@ async function run() {
   srE.end = await evaluate(`window.__count()`);
   check("P4-SR-T03 (e) 5 回張り直した後の listener・timer・EventSource の数が最初と同じで、生きている接続は 1 本", srE.first && srE.rounds.every(Boolean) && srE.end.sources === 1
     && ["listeners", "timers", "sources"].every((name) => srE.end[name] === srE.base[name]), JSON.stringify(srE));
+
+  // 数える heartbeat（latestVersion が在る）が届いていれば、最後の snapshot から 45 秒を過ぎても張り直さない（P4-SR-AC01 (4)）。heartbeat は 15 秒の実時間を待たず、生きている接続へ直に送る
+  const beaten = await evaluate(`(() => { const n = window.__opened, step = () => { window.__skew += 28000; window.__lastTimeout.run(); };
+    step(); window.__link.dispatchEvent(new MessageEvent("heartbeat", { data: JSON.stringify({ latestVersion: { sequence: 1 } }) })); step(); return window.__opened - n; })()`);
+  check("P4-SR-T03 数える heartbeat が届いていれば、snapshot が 56 秒来なくても張り直さない", beaten === 0, `張り直し ${beaten}`);
 
   // (b) まだ 1 通も公開していないサーバー（heartbeat の latestVersion が null。15 秒ごとに実時間で来る）
   await server.close();
