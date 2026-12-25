@@ -126,7 +126,7 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
   private readonly knowledge = new Map<UnitId, Readonly<{ slot: Slot; generation: number; sha256: string }> | null>();
   private attemptSequence = 0;
   // P4-CKU-AC02: 読めなかった slot と退避の名前の語。退避が済むか file が無くなるまで持ち、読み直しで読めても使わない。
-  private readonly unread = new Map<UnitId, ReadonlyMap<Slot, string>>();
+  private readonly unread = new Map<UnitId, ReadonlyMap<Slot, string>>(); readonly startedUnread = new Set<UnitId>(); // P4-CKU-AC08 (1): 読めない slot のために空から始まったか、別の版の slot が在って、もう片方から戻した unit（壊れた slot が在って、もう片方から戻した unit は入らない）。保存の前の読み直しでも入るので、起動の復元の直後に読む
 
   // readClock: wallTimeMs is business time (capturedAt, ackAt), monotonicMs is the measured clock of CheckpointMeasurement.
   constructor(
@@ -167,7 +167,7 @@ class CheckpointCoordinator<UnitStates extends RuntimeUnitStates = RuntimeUnitSt
       && valid[0].envelope.sha256 !== valid[1].envelope.sha256;
     if (conflicting) for (const { slot } of valid.splice(0)) unread.set(slot, "broken");
     this.unread.set(unit, unread);
-    const unknown = [slots.A, slots.B].some((read) => typeof read !== "string" && "unknownSchema" in read);
+    const unknown = [slots.A, slots.B].some((read) => typeof read !== "string" && "unknownSchema" in read); if (unread.size !== 0 && (valid.length === 0 || unknown)) this.startedUnread.add(unit);
     // P4-CKU-AC04: 見つけた時の 1 件だけ（退避を待つ間の読み直しでは出さない）。壊れた片方だけの 1 件は、保存を始める前（起動の復元）に限る。
     if ([...unread.keys()].some((slot) => waiting?.has(slot) !== true) && (valid.length === 0 || unknown || this.attemptSequence === 0))
       this.restoreRejected(unit);

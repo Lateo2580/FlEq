@@ -437,7 +437,7 @@ class RuntimeCompositionRoot {
   private projection: SnapshotProjectionState | null = null; private wireProjection: DisplayWireState | null = null; private wireChanges: readonly RuntimeDisplayChange[] = []; // P4-DW-AC01: 新しい経路の射影の state と、停止の確定で採った表示差分（どちらも保存しない）
   private noticeTimer: NodeJS.Timeout | null = null;
   // P3-NL-AC07 (7): 保存の ack を待つ予約の最短の締切の timer（noticeTimer とは別の 1 本。project が noticeTimer を毎回外すので共用しない）。
-  private ackTimer: NodeJS.Timeout | null = null;
+  private ackTimer: NodeJS.Timeout | null = null; private readonly startedUnread = new Set<RuntimeUnitId>(); // P4-CKU-AC08: その起動の間、通知が保存を待たない unit（最初の保存が済んでも外さない）
   private lastDiagnosticTick = -Infinity;
   private readonly measuring: Measuring | null;
 
@@ -554,7 +554,7 @@ class RuntimeCompositionRoot {
     for (const place of places) for (const unit of this.restored.get(place)!.units) {
       mirror[unit.unit] = { persistence: unit.persistence, view: unit.view,
         pendingIntents: unit.pendingIntents, losses: unit.losses ?? [] };
-      restoration[unit.unit] = unit.restoration; this.checkpoint.boundaries.restarted(unit.unit, unit.restoration.kind, unit.inputBoundary);
+      restoration[unit.unit] = unit.restoration; this.checkpoint.boundaries.restarted(unit.unit, unit.restoration.kind, unit.inputBoundary); if (unit.startedUnread) this.startedUnread.add(unit.unit);
     }
     if (runtimeUnits.some((unit) => mirror[unit] == null || restoration[unit] == null)) throw new Error("an owner did not restore every unit");
     if (this.measuring != null) for (const unit of runtimeUnits) {
@@ -1325,10 +1325,10 @@ class RuntimeCompositionRoot {
   }
 
   // 平時の ack（savedGeneration が G 以上。回復も kind でなくこれで見る、AC07 (4)）か、通知の側から見た保存の障害（AC07 (3)(a)(b)）。
-  // 保存されない unit（owner が断った世代）は、dirty なのに saveDue が false になる。
+  // 保存されない unit（owner が断った世代）は、dirty なのに saveDue が false になる。読めない保存から始まった unit は、保存は続くが待たない（P4-CKU-AC08）。
   private saveSettled(unit: RuntimeUnitId, generation: number, clock: ClockReading): boolean {
     const persistence = this.state.mirror[unit].persistence;
-    return (persistence.savedGeneration ?? 0) >= generation || persistence.kind === "failed" || persistence.kind === "uncertain"
+    return this.startedUnread.has(unit) || (persistence.savedGeneration ?? 0) >= generation || persistence.kind === "failed" || persistence.kind === "uncertain"
       || persistence.dirtySince != null && !this.checkpoint.saveDue(persistence, unit, clock, true);
   }
 

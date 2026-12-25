@@ -6,15 +6,15 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { ClockReading, JsonValue, NotificationResult, RuntimeInput, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
 import type { TsunamiUnitState } from "../../contracts/p3-tsunami-unit.types";
-import { serializedEnvelope, UNREADABLE_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
+import { hashEnvelope, serializedEnvelope, UNREADABLE_CARDS_MAX_BYTES } from "../../src/checkpoint/checkpoint";
 import { buildCapacityExceededLine, buildTsunamiPaint } from "../../src/display/chrome-eew/pure";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
-import { toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
+import { eewUnitCodec } from "../../src/units/eew/eew-unit"; import { seismicUnitCodec } from "../../src/units/seismic/seismic-unit"; import { toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { observation, vtse41 } from "../tsunami-unit/tsunami-fixture";
 import type { NotificationAbortRequest, NotificationAttempt, NotificationDeliveryState } from "../../contracts/p2-notification-delivery.types";
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { linkedRuntimeCalls, linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
-import type { ShutdownHooks } from "../../src/runtime/composition-root";
+import type { ShutdownHooks } from "../../src/runtime/composition-root"; import { initialUnits } from "../../src/runtime/owner-runtime";
 import { applyNotificationResult } from "../../src/notification-delivery/notification-delivery";
 import { at, eewEnvelope } from "../notification-delivery/delivery-fixture";
 import { envelope, harnessedRoot as ownedRoot, idleChannels, park, seeded, startHarness, submit, unitBodies } from "../execution-split/owner-harness";
@@ -934,6 +934,44 @@ describe("P3-NL-T04 contractBoundary / AC07: the adapter waits for the save of t
     await h.root.diagnostics.flush();
     await next.root.diagnostics.flush();
   });
+});
+
+// P4-CHECKPOINT-UNREADABLE-001 発注 2。EEW の確かめでは時刻を進めない（進めると 1 秒の上限で出たのと分けられない）。
+it("P4-CKU-T08 acceptance / AC08: a unit started from unreadable slots notifies without waiting for its save; one restored beside a broken slot still waits", async () => {
+  const slot = (unit: "U-E" | "U-Q", schemaVersion: string = initialUnits[unit].schemaVersion) => serializedEnvelope(hashEnvelope({ schemaVersion, unit,
+    generation: 1, capturedAt: 1, inputBoundary: null,
+    payload: unit === "U-E" ? eewUnitCodec.encode(initialUnits["U-E"]) : seismicUnitCodec.encode(initialUnits["U-Q"]) }));
+  const start = async (slots: Readonly<Record<string, Uint8Array>>) => {
+    const config = await settings(), saves = savesControl(), fake = adapter();
+    await fs.mkdir(config.stateDirectory, { recursive: true });
+    for (const [name, bytes] of Object.entries(slots)) await fs.writeFile(join(config.stateDirectory, name), bytes);
+    saves.control.hold();
+    const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => at(0), notificationAdapter: fake, checkpointFileSystem: saves.system });
+    await startProbed(h, at(0), { desktop: unavailable, sound: { kind: "idle" } });
+    const finish = async () => { const last = fake.attempts.at(-1)!; fake.complete.get(last.attemptId)!(delivered(last, at(0))); await h.settle(); };
+    return { h, saves: saves.control, finish, units: () => fake.attempts.map((item) => item.unit) };
+  };
+  const broken = Buffer.from("broken");
+  const r = await start({ "U-E-A.json": broken, "U-E-B.json": broken, "U-Q-A.json": broken, "U-Q-B.json": slot("U-Q") });
+  expect([r.h.root.state.restoration["U-E"], r.h.root.state.restoration["U-Q"]]).toEqual([{ kind: "unavailable", reason: "noValidSlot" }, { kind: "restored" }]);
+  await submit(r.h, eewEnvelope("t11", at(0), "A"));
+  expect(r.units()).toEqual(["U-E"]);
+  await r.finish();
+  await submit(r.h, quake("q1", at(0)));
+  expect([r.units(), r.h.unit("U-Q").intents.find((item) => item.channel === "sound")?.lastAttempt]).toEqual([["U-E"], "started"]);
+  r.saves.release();
+  await r.h.settle();
+  expect([r.units(), r.h.root.state.mirror["U-E"].persistence.kind]).toEqual([["U-E", "U-Q"], "saved"]);
+  await r.finish();
+  r.saves.hold();
+  await submit(r.h, eewEnvelope("t11", at(0), "B"));
+  expect(r.units()).toEqual(["U-E", "U-Q", "U-E"]);
+
+  const beside = await start({ "U-E-A.json": slot("U-E", "p3-eew-unit-other"), "U-E-B.json": slot("U-E") });
+  expect(beside.h.root.state.restoration["U-E"]).toEqual({ kind: "restored" });
+  await submit(beside.h, eewEnvelope("t11", at(0), "A"));
+  expect(beside.units()).toEqual(["U-E"]);
+  for (const { h, saves } of [r, beside]) { saves.release(); await h.settle(); }
 });
 
 // P3-NL-T06 の publisher の行（P3-NL-AC14 (4)）: reclaimExpired の失効は main の診断の行のままで owner は数えない。owner が数えるのは unit の

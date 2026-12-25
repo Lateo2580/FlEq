@@ -297,7 +297,7 @@ class OwnerHost {
     const output = this.output([first, deadline]); if (basis === "awaiting") this.stopped = { restoredMs: clock.monotonicMs, afters: restoredAfters(output.displayChanges) };
     this.options.reply({ kind: "restored", output, lastInputSequence: Math.max(0, ...this.own.map((unit) => restored[unit]?.kind === "restored" ? maxInputSequence(restored[unit].envelope) : 0)), units: this.own.map((unit) => ({ ...this.delta(unit, views.get(unit)!),
       view: views.get(unit)!, pendingIntents: this.pending(unit), losses: (this.reportedLosses[unit] = this.state!.losses[unit]) ?? [],
-      restoration: first.restoration[unit]!, inputBoundary: first.restoration[unit]?.kind === "restored" && restored[unit]?.kind === "restored" ? restored[unit].envelope.inputBoundary ?? null : null })) }); // P3-VM-AC06: 復元した世代の境界
+      restoration: first.restoration[unit]!, inputBoundary: first.restoration[unit]?.kind === "restored" && restored[unit]?.kind === "restored" ? restored[unit].envelope.inputBoundary ?? null : null, startedUnread: this.checkpoint.startedUnread.has(unit) })) }); // P3-VM-AC06: 復元した世代の境界
   }
 
   private grant(request: Extract<OwnerRequest, { kind: "checkpointGrant" }>): void {
