@@ -1203,8 +1203,13 @@ function collect(state: VolcanoUnitState, clock: ClockReading, basis: WallBasis)
   // 保存しない解説も確かめるまでは回収しない（Q-EF-COST (3) の解説 64）。表示の期限は retainUntil で、来たら保留の印を付け verified で除く。
   const bulletins = sweep<VolcanoBulletin>(state.bulletins, shows.bulletins, (item) => pending(item) || item.effective !== "active" ? item
     : { ...item, expiryPending: true });
-  const intents = !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
-  const expiredIntents = state.intents.length - intents.length;
+  const remaining = !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
+  const expiredIntents = state.intents.length - remaining.length;
+  // P4-NQ-AC02 (1)(う): 期限の切れた記録の、待っている critical（噴火速報）も外す（保留の印だけの間は intent に触れない、P3-EF-AC02 (2)）。
+  // 外す物が無ければ元の配列のままにする（保存しない解説だけの期限で世代を進めない）。
+  const lapsed = new Set(verified ? changes.map(([before]) => before?.subject) : []);
+  const stale = (item: VolcanoIntent) => item.payload.level === "critical" && lapsed.has(item.subject);
+  const intents = remaining.some(stale) ? remaining.filter((item) => !stale(item)) : remaining;
   if (changes.length === 0 && intents === state.intents) return none;
   const next = { ...state, alerts, eruptions, ashfalls, scheduledAshfalls, bulletins, intents };
   return { state: { ...next, persistence: persistedChanged(state, next) ? dirty(state.persistence, clock.monotonicMs) : state.persistence },
@@ -1719,11 +1724,14 @@ const raiseLevel = (value: VolcanoAlert | undefined): number => value?.effective
  */
 function recoveryNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, clock: ClockReading, open: VolcanoUnitState = live): VolcanoUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.alerts, ...live.alerts].map((item) => [item.subject, item]));
+  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと同じ ID の通知が 2 件になり、保存を読み戻せない）。
+  const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
   let best: Readonly<{ alert: ActiveAlert; source: ReportRef; level: number }> | null = null;
   for (const alert of candidate.alerts) {
     const level = raiseLevel(alert);
     if (alert.effective !== "active" || alert.source == null || level <= raiseLevel(before.get(alert.subject))) continue;
-    if (noticed(alert.notice, versionDigest(alert.source), noticeKind("updated"))) continue;
+    const version = versionDigest(alert.source);
+    if (noticed(alert.notice, version, noticeKind("updated")) || waiting.has(`${alert.subject}\n${version}`)) continue;
     if (best == null || level > best.level) best = { alert, source: alert.source, level };
   }
   if (best == null) return candidate;

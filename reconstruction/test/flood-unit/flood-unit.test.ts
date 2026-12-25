@@ -811,4 +811,11 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays while a ri
   // 記録の期限の 10 秒前に届いたレベル 5 は、期限切れで両方とも外れる。
   const late = send(emptyState(), F.sample, rivers([group("51")]), T0 + RETAIN - 10_000).state;
   expect([queued(late), queued(tick(late, T0 + RETAIN).state)]).toEqual([LOUD, ["desktop:info"]]);
+  // 退去した記録（currents から外れ、待ちは残る）の同じ版を取り直しても、待っている重い通知だけが残り、保存を読み戻せる。
+  const raise = (xml: string) => rivers([group("51")])(retime("2019-05-27T09:00:20+09:00")(xml));
+  const raised = send(send(emptyState(), F.sample).state, F.sample, raise).state, evicted: FloodUnitState = { ...raised, currents: [] };
+  const taken = receive(evicted, decodeXml(raise(fixtureXml(F.sample)), "VXKO50", "rec-raise", "recovery"), clock(T0 + 40_000)).state;
+  const adopted = recoveryNotices(evicted, taken, clock(T0 + 40_000));
+  expect([adopted.currents.length, queued(adopted)]).toEqual([1, LOUD]);
+  expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
 });

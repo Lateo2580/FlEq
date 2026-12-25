@@ -1427,4 +1427,7 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting critical quake notice stays thr
   // 取り直しは通知を作らないので、軽い待ちだけが外れる。
   const recovered = receive(origin.state, decodeXml(fixtureXml(F.s53a), "VXSE53", "recovered", "recovery"), clock(T + 40_000));
   expect([recovered.intents, recovered.state.intents]).toEqual([[], first.intents]);
+  // 記録の期限の 10 秒前に届いた速報の重い通知は、記録の期限切れで両方とも外れる。
+  const late = send(emptyState(), F.s51a, undefined, T + 24 * HOUR - 10_000);
+  expect([queued(late), queued(reduceSeismicUnit(late.state, { kind: "deadline", clock: clock(T + 24 * HOUR) }))]).toEqual([["desktop:critical", "sound:critical"], []]);
 });

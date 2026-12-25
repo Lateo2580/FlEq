@@ -745,11 +745,15 @@ const floodUnit = {
  */
 function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock: ClockReading, open: FloodUnitState = live): FloodUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
+  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと同じ ID の通知が 2 件になり、保存を読み戻せない）。
+  const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
   let best: Readonly<{ current: Active; rank: number }> | null = null;
   for (const current of candidate.currents) {
     if (!visible(current) || current.retainUntil <= now) continue;
     const raised = noticeOf(before.get(current.subject) ?? null, current).raised;
-    if (raised == null || noticed(current.notice, versionDigest(current.source), noticeKind("updated"))) continue;
+    if (raised == null) continue;
+    const version = versionDigest(current.source);
+    if (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`)) continue;
     const rank = LEVEL_ORDER.indexOf(raised);
     if (best == null || rank > best.rank) best = { current, rank };
   }

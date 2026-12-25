@@ -829,4 +829,19 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when anoth
   expect(queued(other)).toEqual(["desktop:critical", "sound:critical", "desktop:warning"]);
   expect(roundTrip(other)).toMatchObject({ kind: "restored", state: { intents: other.intents } });
   expect(queued(follow(other, soya(["49", "49", ...ORIGINAL.slice(2)]), "2020-06-22T23:00:40+09:00").state)).toEqual(["desktop:warning"]);
+  // 記録の期限の 10 秒前に届いたレベル 5 は、記録の期限切れで両方とも外れる。
+  const late = send(emptyState(), F.soya, areas(soya(["39", ...ORIGINAL.slice(1)])), T0 + 48 * HOUR - 10_000).state;
+  expect([queued(late), queued(tick(late, T0 + 48 * HOUR).state)]).toEqual([["desktop:critical", "sound:critical"], []]);
+  // 満杯で退去した官署の同じ版を取り直しても、待っている重い通知だけが残り、保存を読み戻せる。
+  const raise = (xml: string) => retime("2020-06-22T23:00:20+09:00")(areas(soya(["39", ...ORIGINAL.slice(1)]))(xml));
+  const raised = send(send(emptyState(), F.soya).state, F.soya, raise).state, seed = recordOf(raised)!;
+  const others = Array.from({ length: 127 }, (_, index): LandslideCurrent => {
+    const name = `官署${String(index).padStart(3, "0")}`, subject = `normal/VPWW56/${name}`, reported = T0 + 30_000;
+    return { ...seed, subject, office: name, source: { ...seed.source, subject, reportDateTimeRaw: iso(reported) }, retainUntil: reported + 48 * HOUR };
+  });
+  const live = receive({ ...raised, currents: [seed, ...others] }, decodeFixture(F.cancel, (xml) => office("N1")(retime(iso(T0 + 30_000))(xml))), clock(T0 + 30_000)).state;
+  const taken = receive(live, decodeXml(raise(fixtureXml(F.soya)), "rec-raise", "recovery"), clock(T0 + 40_000)).state;
+  const adopted = recoveryNotices(live, taken, clock(T0 + 40_000));
+  expect([recordOf(live), recordOf(adopted)?.effective, queued(adopted)]).toEqual([undefined, "active", ["desktop:critical", "sound:critical"]]);
+  expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
 });

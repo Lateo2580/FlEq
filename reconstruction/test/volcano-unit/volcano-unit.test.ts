@@ -1612,4 +1612,14 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays through a 
   expect([alertOf(entry, "315"), queued(entry)]).toMatchObject([{ effective: "active", level: 3 }, ["desktop:info", "sound:info"]]);
   const cancelled = send(first, F.alertCancel, (xml) => replaceTag("EventID", "315")(next(xml)), T + 20_000).state;
   expect(queued(cancelled)).toEqual(["desktop:cancel", "sound:cancel"]);
+  // 噴火速報: 記録の表示の期限の 10 秒前に届いた重い通知は、記録の期限切れで両方とも外れる。
+  const flash = decodeFixture(F.e1), until = Date.parse(flash.reportDateTimeRaw) + DAY, late = receive(emptyState(), flash, clock(until - 10_000)).state;
+  expect([queued(late), queued(tick(late, until).state)]).toEqual([LOUD, []]);
+  // 退去した記録（alerts から外れ、待ちは残る）の同じ版を取り直しても、待っている重い通知だけが残り、保存を読み戻せる。
+  const base = send(emptyState(), F.a315, (xml) => xml.replaceAll("<Code>15</Code>", "<Code>12</Code>")).state;
+  const raised = send(base, F.a315, next, T + 20_000).state, evicted: VolcanoUnitState = { ...raised, alerts: [] };
+  const taken = receive(evicted, decodeXml(followHead(fixtureXml(F.a315), next(fixtureXml(F.a315))), "VFVO50", "rec-raise", "recovery"), clock(T + 40_000)).state;
+  const adopted = recoveryNotices(evicted, taken, clock(T + 40_000));
+  expect([adopted.alerts.length, queued(adopted)]).toEqual([1, LOUD]);
+  expect(roundTrip(adopted)).toMatchObject({ kind: "restored", state: { intents: raised.intents } });
 });

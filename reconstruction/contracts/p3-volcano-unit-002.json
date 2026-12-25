@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a90a284e632b82a1cc92f7bc92f026aaccdb6e07",
-    "sha256": "7e4d51c832d57b8611e174d71a7bddcee29e5bc433077fccb6773f050674f70c",
+    "sha256": "0b163c3f59f27a740e6d43dd1ca4043a5fa61e6f1eda5f6db4557eb96a8966de",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -215,7 +215,7 @@
     ],
     "outOfScope": [
       "解除・引下げ（取消でない inactive の区分）が警報全体を ended にする規則（I-U-V.alertSemantics (3) のまま。VFVO50・VFSV・VFVO51 のどれでも、もう一方の側が active でも ended。再裁定 B は取消だけ） → P3-VOLCANO-LIFT-001 で、もう一方の側の区分が active を支えるなら active を保つ形に改めた（2026-11-13 朝の作者の裁定 A）",
-      "VFVO51 の火山 entry が active のまま区分を下げたとき（Lv3 から Lv2 など）の前の pending（撤回は active でない記録に落ちるときだけ、P3-UV2-D-WITHDRAW の裁定の範囲）。→ 残存リスクとして作者承認 2026-11-13（判断カード「P3 の残り（11-12 夜の走行から）」§5 の 5-1）: 噴火警戒レベル 3 の引上げの通知がまだ鳴らないうちに（最長 180 秒）、同じ火山の VFVO51 でレベル 2 への段下げが届くと、レベル 2 の通知の後にレベル 3 の音と通知が出る（volcano-unit.ts:1053 の撤回の条件が「active でなくなったとき」だけのため）。直さない。直すなら撤回の条件に「区分が下がった」の 1 条件で、音が 1 回減る",
+      "VFVO51 の火山 entry が active のまま区分を下げたとき（Lv3 から Lv2 など）の前の pending（撤回は active でない記録に落ちるときだけ、P3-UV2-D-WITHDRAW の裁定の範囲）。→ 残存リスクとして作者承認 2026-11-13（判断カード「P3 の残り（11-12 夜の走行から）」§5 の 5-1）: 噴火警戒レベル 3 の引上げの通知がまだ鳴らないうちに（最長 180 秒）、同じ火山の VFVO51 でレベル 2 への段下げが届くと、レベル 2 の通知の後にレベル 3 の音と通知が出る（volcano-unit.ts:1053 の撤回の条件が「active でなくなったとき」だけのため）。直さない。直すなら撤回の条件に「区分が下がった」の 1 条件で、音が 1 回減る（待っている critical だけは、P4-NOTICE-QUEUE-001 の P4-NQ-AC02 (2) で外れる）",
       "VFSV の取消の効き方（P3-C9-MARINE=A・Q-C9-IMPL-AMEND(9)(a) のまま）と、火山コードの無い取消の結び付け（P3-AUTH-AC03 (3) のまま）",
       "取消の通知の文面・level（今の cancelText と cancelledOf のまま）",
       "H27（raiseLevel）・入力の行（prompt-current.ts）・view の形（marineKind は landKind と同じく記録の欄として view に載る）",

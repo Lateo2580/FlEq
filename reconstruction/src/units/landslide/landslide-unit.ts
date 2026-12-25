@@ -385,8 +385,11 @@ function collect(state: LandslideUnitState, clock: ClockReading, basis: WallBasi
     if (after !== item) changes.push([item, after, "expired", item.retainUntil]);
     return after == null ? [] : [after];
   });
-  const intents = !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
-  const expiredIntents = state.intents.length - intents.length;
+  const remaining = !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
+  const expiredIntents = state.intents.length - remaining.length;
+  // P4-NQ-AC02 (1)(う): 期限の切れた記録の、待っている critical も外す（保留の印だけの間は intent に触れない、P3-EF-AC02 (2)）。
+  const lapsed = new Set(verified ? changes.map(([before]) => before?.subject) : []);
+  const intents = lapsed.size === 0 ? remaining : remaining.filter((item) => item.payload.level !== "critical" || !lapsed.has(item.subject));
   const persisted = changes.length !== 0 || intents !== state.intents;
   return { state: persisted ? { ...state, currents: changes.length === 0 ? state.currents : currents, intents,
     persistence: dirty(state.persistence, clock.monotonicMs) } : state, changes, expiredIntents };
@@ -622,11 +625,15 @@ function raisedRank(before: LandslideCurrent | null, after: Active): number | nu
  */
 function recoveryNotices(live: LandslideUnitState, candidate: LandslideUnitState, clock: ClockReading, open: LandslideUnitState = live): LandslideUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
+  // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと同じ ID の通知が 2 件になり、保存を読み戻せない）。
+  const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
   const best = new Map<Operation, Readonly<{ current: Active; rank: number; offices: number }>>();
   for (const current of candidate.currents) {
     if (!visible(current) || current.retainUntil <= now) continue;
     const rank = raisedRank(before.get(current.subject) ?? null, current), found = best.get(current.operation);
-    if (rank == null || noticed(current.notice, versionDigest(current.source), noticeKind("updated"))) continue;
+    if (rank == null) continue;
+    const version = versionDigest(current.source);
+    if (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`)) continue;
     best.set(current.operation, { ...(found == null || rank > found.rank ? { current, rank } : found), offices: (found?.offices ?? 0) + 1 });
   }
   let intents = candidate.intents, currents = candidate.currents;

@@ -1125,6 +1125,12 @@ function expireLongPeriod(item: LongPeriodSubject): LongPeriodSubject {
     ...item.notice == null ? {} : { notice: item.notice }, ...asleep(item.guard) };
 }
 
+// P4-NQ-AC02 (1)(う): 期限の切れた地震・長周期の、待っている critical も外す（保留の印だけの間は intent に触れない、P3-SEV-AC01）。
+function withoutLapsed(intents: readonly SeismicIntent[], changes: readonly Change[]): readonly SeismicIntent[] {
+  const lines = new Set(changes.flatMap(([before, , removal]) => before != null && removal === "expired" ? [lineOf(keyOf(before))] : []));
+  const stale = (item: SeismicIntent) => item.payload.level === "critical" && lines.has(lineOf(item.subject));
+  return lines.size !== 0 && intents.some(stale) ? intents.filter((item) => !stale(item)) : intents;
+}
 // P3-SEV-AC01: unverified は表示の期限の来た見える記録に印を付けるだけ。事実・守り・当日の履歴に触れず、outcome も通知も作らない。
 function markPending(state: SeismicUnitState, clock: ClockReading): Readonly<{ state: SeismicUnitState; changes: readonly Change[] }> {
   const now = clock.wallTimeMs, changes: Change[] = [];
@@ -1186,8 +1192,8 @@ function collect(state: SeismicUnitState, clock: ClockReading, basis: WallBasis,
   victims.forEach((item) => changes.push([item, null, "evicted"]));
   const earthquakes = victims.size === 0 ? aged : aged.filter((item) => !victims.has(item));
   const longPeriods = victims.size === 0 ? kept : kept.filter((item) => !victims.has(item));
-  const intents = minOf(state.intents, (item) => item.expiresAt) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
-  const expiredIntents = state.intents.length - intents.length;
+  const remaining = minOf(state.intents, (item) => item.expiresAt) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
+  const expiredIntents = state.intents.length - remaining.length, intents = withoutLapsed(remaining, changes);
   // P3-NL-AC02 (6): until を過ぎた失敗の印は期限の入力で外す。
   const failureMarks = minOf(state.failureMarks, (item) => item.until) > now ? state.failureMarks
     : state.failureMarks.filter((item) => item.until > now);
