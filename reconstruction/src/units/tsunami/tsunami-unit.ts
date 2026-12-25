@@ -1094,7 +1094,7 @@ function unreadableOf(row: Fields, allowed: boolean): Readonly<{ unreadable?: Un
 }
 function informedArrival(value: unknown): TsunamiInformedArrival | null {
   const row = record(value), first = record(row?.firstHeight);
-  if (row == null || !text(row.code) || !/^\d{3}$/.test(row.code) || !finite(row.controlDateTimeMs)) return null;
+  if (row == null || !text(row.code) || !/^\d{3}$/.test(row.code) || !finite(row.controlDateTimeMs) || new Date(row.controlDateTimeMs).getTime() !== row.controlDateTimeMs) return null; // Date の値だけ（P4-TSW-RES-03 の 17 桁の前提）
   if (row.firstHeight === null) return { code: row.code, controlDateTimeMs: row.controlDateTimeMs, firstHeight: null };
   return first == null || !textOrNull(first.arrivalTimeRaw) || !textOrNull(first.condition) ? null
     : { code: row.code, controlDateTimeMs: row.controlDateTimeMs, firstHeight: { arrivalTimeRaw: first.arrivalTimeRaw, condition: first.condition } };

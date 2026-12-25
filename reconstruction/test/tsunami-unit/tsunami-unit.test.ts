@@ -813,7 +813,10 @@ describe("P3-CURRENCY-COVERAGE-001 U-T", () => {
       expect([changed(step).decision, words(step.state), step.state.observations, step.intents]).toEqual(["changed", expected, plain.state.observations, plain.intents]);
       expect(reopen(step.state).forecasts).toHaveLength(2);
     }
-    expect(tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(filled("normal", 65_537)))) as JsonValue).kind).toBe("invalid");
+    const saved = JSON.stringify(tsunamiUnitCodec.encode(filled("normal", 60_000))), decoded = (json: string) => tsunamiUnitCodec.decode(JSON.parse(json) as JsonValue).kind;
+    expect(decoded(JSON.stringify(tsunamiUnitCodec.encode(filled("normal", 65_537))))).toBe("invalid");
+    // 日時として表せない時刻の保存は読み戻さない（17 桁の数え方が成り立たない）。
+    expect([wall, 8.64e15, 8.64e15 + 1, wall + 0.5].map((at) => decoded(saved.replaceAll(`"controlDateTimeMs":${wall}`, `"controlDateTimeMs":${at}`)))).toEqual(["restored", "restored", "invalid", "invalid"]);
   });
 
   it("P3-CC-T04 contractBoundary / AC03(3): a mark stays on an older adoption and leaves on the same, a newer or a cancelling one", () => {
