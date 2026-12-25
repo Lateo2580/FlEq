@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "10f06c89e66a7d35bb0fb5fb85475865589487c1592b0c18006fecc569ecb4d6",
+    "sha256": "f17dd3dca979a84df2b5cbb4ac797ac88261831cefd50c2a9f725d51f8508e2d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -680,7 +680,7 @@
           "reconstruction/src/cli/notification-gate.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts:130 «9a4c13af22c9edd9»",
           "docs/specs/reconstruction-p0-contracts.md:966 «17a8cabae704311a»",
-          "docs/specs/reconstruction-p0-contracts.md:3075 «0e06bccef4d096b1»",
+          "docs/specs/reconstruction-p0-contracts.md:3075 «97340d19d67356d3»",
           "test/fixtures/32-39_11_02_250206_VTSE41.xml"
         ]
       },
