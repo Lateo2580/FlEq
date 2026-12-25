@@ -481,7 +481,7 @@ function movedLines(areas: readonly TerminalTsunamiArea[], room: number): Line[]
 function forecastTable(areas: readonly TerminalTsunamiArea[], reportRaw: string | null, cols: number, kinds: boolean): Line[] {
   const rows = areas.map((area): Cell[] => {
     const kind = kindOf(area);
-    // 「重要」はどの欄にも出さない（P4-TLT-AC01 (2)）。
+    // 到達の欄に「重要」は出さない（P4-TLT-AC01 (2)）。
     const said = area.arrivalCondition?.replace(/(^|\s)重要(?=\s|$)/g, "").trim() ?? "";
     const height = heightText(area.height) ?? (!kinds && area.uncounted.estimating ? "推定中" : null);
     const arrival = [arrivalText(area.arrivalTimeRaw, reportRaw), said].filter((part) => part != null && part !== "").join(" ");
@@ -499,8 +499,8 @@ function tsunami(report: Extract<TerminalReport, { kind: "tsunami" }>, ctx: Ctx,
   const title = `${base ?? head.headType}${statusMark(mark)}${cancel ? " 取消" : ""}${suffix}`;
   const time = clockOf(reportRaw), bandLines = band(title, roles, time, ctx), tail = footer(head.headType, head.eventId, mark);
   if (cancel) {
-    // 通知（cancelText）と同じ日本時間にそろえる。字のまま出すと、時差の書き方が違う発表で通知と違う時刻になる。
-    const at = cancelledAt == null || reportRaw == null ? null : arrivalText(jst(cancelledAt), jst(reportRaw));
+    // 通知（cancelText）と同じ日本時間にそろえる。字のまま出すと、時差の書き方が違う発表で通知と違う時刻になる。読めない字なら行を出さない（jst は投げ、取消のブロックが丸ごと失われる）。
+    const at = cancelledAt == null || reportRaw == null || Number.isNaN(Date.parse(cancelledAt) + Date.parse(reportRaw)) ? null : arrivalText(jst(cancelledAt), jst(reportRaw));
     return compose(bandLines, roles, { summary: [...textLines(head.headline, ctx.body), ...at == null ? [] : [line(seg(`取り消したのは ${at} 発表の情報です`))]],
       tables: [], supplement: [], tail, recap: [] }, ctx);
   }
