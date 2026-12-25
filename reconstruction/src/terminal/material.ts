@@ -257,7 +257,7 @@ const plainChildren: Kids = (parent, name) => children(parent, name).filter((nod
 const TOWN_LAYER = "気象警報・注意報（市町村等）", bare = (value: string | null): string => (value ?? "").replace(/\s+/g, "");
 function severeRows(root: XmlElement, kids: Kids, headline: string | null, reason: string | null): NonNullable<Extract<TerminalReport, { kind: "short" }>["severe"]> | null {
   const found: ReleaseRows = { rows: new Map(), items: { left: Infinity, omitted: 0 }, placed: 0, others: 0 }, told = `${bare(headline)}\n${bare(reason)}`;
-  const layers = kids(kids(root, "Body")[0] ?? null, "Warning").filter((node) => node.attributes.some((item) => item.name.toLowerCase() === "type" && item.value.trim() === TOWN_LAYER));
+  const layers = kids(kids(root, "Body")[0] ?? null, "Warning").filter((node) => node.attributes.some((item) => (kids === plainChildren ? item.name.toLowerCase() : item.name) === "type" && item.value.trim() === TOWN_LAYER));
   for (const layer of layers) for (const item of kids(layer, "Item")) collect(item, found, kids, (kind) => {
     const code = childText(kids, kind, "Code"), status = childText(kids, kind, "Status"), name = bare(childText(kids, kind, "Name"));
     return code != null && /^[34]\d$/.test(code) && (status == null || !NOT_CURRENT.has(status)) && (name === "" || !told.includes(name));
