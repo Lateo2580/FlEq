@@ -17,7 +17,7 @@ type TerminalUnit =
   | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; unrecorded?: true; recovered?: true }>
   // nowMs は受信した時刻（wall の ms）。同時に進む EEW の 10 分の期限を電文の時刻でなく端末の時計で測る（P3-TL2-AC11）。
   | Readonly<{ kind: "eew"; subject: SubjectOutcome; prompt: string | null; nowMs: number }>
-  | Readonly<{ kind: "line"; text: string }>
+  | Readonly<{ kind: "line"; text: string; prompt?: string | null }> // prompt は診断の失敗の 1 行だけ（P4-TOUT-AC02 (2)）
   | Readonly<{ kind: "echo"; text: string }>
   // 【発注 2】処理できなかった報（P3-TO-D-UNREADABLE）と、電文以外の出力（AC10〜AC14・AC17）。時刻は wall の ms で、worker が地方時の字にする。
   | Readonly<{ kind: "unreadable"; card: UnreadableCardView; prompt: string | null }>
@@ -1145,7 +1145,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
         folded = false;
         switch (unit.kind) {
           case "echo": out += unit.text; break;
-          case "line": out += `${unit.text}\n`; break;
+          case "line": out += emit(unit.text, unit.prompt ?? null); break;
           case "eew": {
             const block = eew(unit.subject, memory, ctx, unit.nowMs, level === 3);
             folded = block == null;

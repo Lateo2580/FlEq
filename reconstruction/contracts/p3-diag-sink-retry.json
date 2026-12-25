@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "239a35f5648d32216a4933d3d5bd76550e6f1fbd",
-    "sha256": "27fed8aed6b1c8343a3e7cb9820cdecd455a14b3881f691288f0be3e0c215d45",
+    "sha256": "f4a58fb1f369c92e65d77b9a82e48a4f25debf19090e607e1ec999b3d1160fb2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -36,7 +36,7 @@
         "B": "回収の失敗では今どおり fail() でその run の sink を止める（起動の回収〔144 行〕も flush の中の回収〔218 行〕も）。試し直すのは追記の失敗だけで、その前にも回収を通し、その回収の失敗でも fail() で止める（r2、P3-DSR-AC06）。flush の catch では、まとまりの行が全部書けていれば（appended の数がまとまりの数と同じ）失敗は回収のものなので fail()、そうでなければ追記の失敗として AC01 の道へ進む",
         "recommended": "B",
         "provisional": "B",
-        "status": "確定（統合担当の決定、2026-11-13。起草の推奨 A から替えた）",
+        "status": "確定（統合担当の決定、2026-11-13。起草の推奨 A から替えた）。P4-TOUT-AC01 が替えた: 止めない。回収が通るまで追記しない",
         "ruling": "B（統合担当 2026-11-13）",
         "reason": "統合担当の理由: 回収が失敗し続けると 7 日・100 MiB の上限を越えて SD を埋めうる。SD が埋まると状態の保存（checkpoint）まで巻き込む恐れがある。診断を失うより、保存を守る側を選ぶ。回収の失敗は一時の空き不足より稀で、削除の権限や I/O の故障に近い。起草は A を推した（回収が通らない間も追記は通ることが多く、B ではその run の診断を失う）が、その欠けは今どおりとして残存に書く。B は 144 行を変えず、catch の 1 行の分かれ目で済む。r2（起草レビューのヘルツ P2）: 追記が途中まで書けて例外になる、を繰り返すと 215 行から catch へ飛び続け、218 行の回収を一度も通らずに file が増える。旧実装は初回で止まるので、試し直しで新しく続けられる列になる。だから追記の失敗の catch でも回収し、その失敗では止める（AC06）。上限の文は「回収の失敗の後は増やさない」にする（追記に成功して上限を越えた後に回収が失敗すると、越えたまま止まる。今と同じ）"
       },
@@ -47,7 +47,7 @@
         "B": "読む口の失敗でも止めない（278 行の fail() を外す）",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決定、2026-11-13）",
+        "status": "確定（統合担当の決定、2026-11-13）。P4-TOUT-AC01 が替えた: 止めない",
         "ruling": "A（統合担当 2026-11-13）",
         "reason": "readDiagnostics を製品の道から呼ぶ所は無い（composition-root.ts の 1654 行の口を呼ぶのは試験だけ。host.ts も cli も呼ばない）。A なら既存の試験 I04 の readFile の段と R18 の期待が変わらず、差分が小さい。終了要約の失敗は B04（P2-A3-AC06、C3B-CLOSE）が意図して reject にした道なので触らない。B は製品で起きない道のために既存の試験の期待を変える"
       }
@@ -64,7 +64,7 @@
         "id": "Q-DSR-EXIT",
         "status": "closed",
         "source": "起草（2026-11-13）。composition-root.ts の 353〜372 行（within）・1716〜1745 行・1791〜1806 行、shared-runtime.ts の 456〜457 行、host.ts の 505〜507 行を読んだ。走らせてはいない",
-        "closed": "直すと終了の code と標準エラーが変わる場面がある（画面の行と音は変わらない）。どちらも統合担当の決め（2026-11-13）で、画面と音を変えないので作者には報告だけする。終了の code は要約の保存が確かめられた結果で P2-A3-AC06・C3B-CLOSE と整合し、標準エラーの行は sink が使えるなら診断の記録に入る: (1) 今: run の途中で 1 回でも追記か回収が失敗した sink は available が false のまま。停止の closeRuntimeWorkers の段で persistShutdownSummary（1741 行）が 287 行の flush の後の 288 行で投げ、要約を 1 つも書かない。within（367 行）はその throw を failed: operationFailed に変え、summarySaved は false のままなので 2 回目の要約（1797 行）も試さない。workerClose の段の failed は優先 4（shared-runtime.ts の 456〜457 行）なので、停止は code 4 で resolve し、shutdown-summary.json は disk に無い (2) 直した後（追記の失敗だけの run。回収が失敗した run は D-PRUNE=B で今どおり code 4）: 停止の時に disk が書けるなら要約を 2 回とも書き、code はほかの段の結果のまま（場面では 0）。失った診断の数は要約の droppedDiagnostics に載る。P2-A3-AC06 と C3B の追補 C3B-CLOSE が禁じるのは「保存を確かめられない要約で code 0」で、ここでは要約の保存を確かめているので合う。停止の時にも disk が書けないなら、要約の書き込み（299 行の replaceFile）が失敗し、300〜301 行の catch で fail() になり、今と同じ code 4（2 回目なら B04 の reject）になる (3) host.ts の 507 行: dmdata の socket の片付けに失敗した時、今は sink が止まっていれば標準エラーに「fleq host: dmdata socket close failed」を 1 行出す。直した後は、前に追記が失敗していただけなら sink は行を受け付ける（accepted）ので、その 1 行は出ず、行は列に入る（disk が書けなければ数えて捨てる）。p3-dmdata-connect.json の 289 行の決まり「sinkが使えないとき（sinkUnavailable）は固定文1行をstderr」のままで、文の改訂は要らない",
+        "closed": "直すと終了の code と標準エラーが変わる場面がある（画面の行と音は変わらない）。どちらも統合担当の決め（2026-11-13）で、画面と音を変えないので作者には報告だけする。終了の code は要約の保存が確かめられた結果で P2-A3-AC06・C3B-CLOSE と整合し、標準エラーの行は sink が使えるなら診断の記録に入る: (1) 今: run の途中で 1 回でも追記か回収が失敗した sink は available が false のまま。停止の closeRuntimeWorkers の段で persistShutdownSummary（1741 行）が 287 行の flush の後の 288 行で投げ、要約を 1 つも書かない。within（367 行）はその throw を failed: operationFailed に変え、summarySaved は false のままなので 2 回目の要約（1797 行）も試さない。workerClose の段の failed は優先 4（shared-runtime.ts の 456〜457 行）なので、停止は code 4 で resolve し、shutdown-summary.json は disk に無い (2) 直した後（追記の失敗だけの run。回収が失敗した run は D-PRUNE=B で今どおり code 4）: 停止の時に disk が書けるなら要約を 2 回とも書き、code はほかの段の結果のまま（場面では 0）。失った診断の数は要約の droppedDiagnostics に載る。P2-A3-AC06 と C3B の追補 C3B-CLOSE が禁じるのは「保存を確かめられない要約で code 0」で、ここでは要約の保存を確かめているので合う。停止の時にも disk が書けないなら、要約の書き込み（299 行の replaceFile）が失敗し、300〜301 行の catch で fail() になり、今と同じ code 4（2 回目なら B04 の reject）になる (3) host.ts の 507 行: dmdata の socket の片付けに失敗した時、今は sink が止まっていれば標準エラーに「fleq host: dmdata socket close failed」を 1 行出す。直した後は、前に追記が失敗していただけなら sink は行を受け付ける（accepted）ので、その 1 行は出ず、行は列に入る（disk が書けなければ数えて捨てる）。p3-dmdata-connect.json の 289 行の決まり「sinkが使えないとき（sinkUnavailable）は固定文1行をstderr」のままで、文の改訂は要らない（P4-TOUT-AC09 が毎回に替えた）",
         "remaining": "(1)(2) の code 4 → 0 と、(3) の 1 行が消えることは読んだだけで、走らせていない。T01 が (2) を harness の本物の停止の道で確かめる。2 つの変化は統合担当の決めで、作者には報告だけする"
       },
       {
@@ -91,13 +91,13 @@
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。診断の sink が書き出しの失敗の後も受け付け続けるだけで、受信・判定・通知・停止の段の順・画面の行と音は変えない。例外は 2 つで、どちらも追記が途中で失敗した run だけ（統合担当の決め、作者には報告だけ）: 終了の code が 4 から 0（ほかの段が 0 のとき）になり、host.ts の 507 行の標準エラーの 1 行が出なくなることがある（Q-DSR-EXIT）"
+      "rule": "運用区分の扱いを変えない。診断の sink が書き出しの失敗の後も受け付け続けるだけで、受信・判定・通知・停止の段の順・画面の行と音は変えない。例外は 2 つで、どちらも追記が途中で失敗した run だけ（統合担当の決め、作者には報告だけ）: 終了の code が 4 から 0（ほかの段が 0 のとき）になり、host.ts の 507 行の標準エラーの 1 行は毎回出る（P4-TOUT-AC09）"
     }
   },
   "contract": {
     "contractId": "P3-DIAG-SINK-RETRY-001",
     "mode": "implementation",
-    "objective": "永続の診断の sink が、追記の 1 回の失敗で run の残りの診断を全部捨てるのを直す（判断カード 2026-11-13-P3の残り-夜の走行 の 9-2 の A16、作者裁定「稀は直す」）。場面: 21:00:00 に Pi の SD の空きが一時 0 になり、checkpointWriteFailed の ERROR を書く追記が ENOSPC で失敗する。標準エラーに diagnosticSinkFailed の 1 行が出る。21:05:00 に空きが戻る。今のコードでは sink が止まったままで、21:05 から後の診断（取り直しの WARN など）は 1 行も書かれず、停止（23:00）の要約も書けずに code 4 で終わる（Q-DSR-EXIT）。直した後は、21:00 に失敗したまとまりだけを数えて捨て、21:05 の後の診断は次の書き出しで日別 file へ書く。停止の要約は書けて、失った数は要約の droppedDiagnostics に載る。回収（古い file の削除）の失敗では今どおり止める（P3-DSR-D-PRUNE=B。SD を埋めて状態の保存を巻き込まないため）。追記の失敗の後も、試し直しの前に回収を通し、その失敗でも止める（AC06）。同じ失敗が続いても（SD が壊れて毎回失敗）、標準エラーの 1 行は 1 run に 1 回のまま（P3-DSR-D-REPORT=A）。直しは sink の行の中だけで、行の数を変えない。queue の 256 件・1 MiB と 7 日・100 MiB の回収（B12、spec §7.9）、画面の行と音は変えない。変わるのは、追記が途中で失敗した run の終了の code（4 → 0）と、その run での host.ts の 507 行の標準エラーの 1 行（出なくなることがある）だけ（Q-DSR-EXIT。統合担当の決めで、作者には報告だけ）",
+    "objective": "永続の診断の sink が、追記の 1 回の失敗で run の残りの診断を全部捨てるのを直す（判断カード 2026-11-13-P3の残り-夜の走行 の 9-2 の A16、作者裁定「稀は直す」）。場面: 21:00:00 に Pi の SD の空きが一時 0 になり、checkpointWriteFailed の ERROR を書く追記が ENOSPC で失敗する。標準エラーに diagnosticSinkFailed の 1 行が出る。21:05:00 に空きが戻る。今のコードでは sink が止まったままで、21:05 から後の診断（取り直しの WARN など）は 1 行も書かれず、停止（23:00）の要約も書けずに code 4 で終わる（Q-DSR-EXIT）。直した後は、21:00 に失敗したまとまりだけを数えて捨て、21:05 の後の診断は次の書き出しで日別 file へ書く。停止の要約は書けて、失った数は要約の droppedDiagnostics に載る。回収（古い file の削除）の失敗では今どおり止める（P3-DSR-D-PRUNE=B。SD を埋めて状態の保存を巻き込まないため）（P4-TOUT-AC01 が替えた）。追記の失敗の後も、試し直しの前に回収を通し、その失敗でも止める（AC06）。同じ失敗が続いても（SD が壊れて毎回失敗）、標準エラーの 1 行は 1 run に 1 回のまま（P3-DSR-D-REPORT=A）。直しは sink の行の中だけで、行の数を変えない。queue の 256 件・1 MiB と 7 日・100 MiB の回収（B12、spec §7.9）、画面の行と音は変えない。変わるのは、追記が途中で失敗した run の終了の code（4 → 0）と、その run での host.ts の 507 行の標準エラーの 1 行（出なくなることがある）（P4-TOUT-AC09 が毎回に替えた）だけ（Q-DSR-EXIT。統合担当の決めで、作者には報告だけ）",
     "baseOid": "c9caae2b692068158d72b76e22d2628a82f30ffe",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -185,7 +185,7 @@
     "outOfScope": [
       "spec §7.9（:1224）の「main の小さい状態表示」に sink の失敗を出すこと（画面が変わるので、入れるなら作者の分岐と別の契約）",
       "回復の後に、欠けた間を示す行（diagnosticSinkFailed など）を日別 file へ書くこと。欠けの数は終了要約の droppedDiagnostics に載る",
-      "回収（起動の 144 行と flush の中の 218 行）・読む口（readDiagnostics）・終了要約（persistShutdownSummary）の失敗の扱い（今どおり止める。P3-DSR-D-PRUNE=B・D-READ=A、B04、P2-A3-AC06、C3B の追補 C3B-CLOSE）",
+      "回収（起動の 144 行と flush の中の 218 行）・読む口（readDiagnostics）・終了要約（persistShutdownSummary）の失敗の扱い（今どおり止める。P3-DSR-D-PRUNE=B・D-READ=A、B04、P2-A3-AC06、C3B の追補 C3B-CLOSE）（P4-TERMINAL-OUTPUT-001 の AC01 が止めない形に替えた）",
       "queue の 256 件・1 MiB、1 行の 8 KiB、7 日・100 MiB の回収の値と回収のやり方（B12、spec §7.9、P2-A3-RET-02）",
       "host.ts の 507 行の標準エラーの 1 行の条件（sinkUnavailable のときだけ、のまま。Q-DSR-EXIT (3)）",
       "CLI の終わりの診断の書き出しの待ち（P3-DIAG-EXIT-FLUSH-001）",
@@ -194,7 +194,7 @@
     "acceptanceChecks": [
       {
         "id": "P3-DSR-AC01",
-        "requirement": "一時の追記の失敗の後も書き続ける（目的。P3-DSR-D-RETRY=A）: (1) flush の catch（219〜226 行）は、書けなかった行だけを level ごとに数えて捨てる（221〜223 行のまま）。まとまりに書けなかった行があれば（追記・mkdir・readLastByte の失敗）、書き出し中に列へ入った行は捨てず、queuedBytes も 0 にしない（224〜225 行を外す）。fail() は呼ばず、diagnosticSinkFailed を報せ（D-REPORT=A の 1 回）、試し直しの前に回収を通す（AC06）。available は true のまま。まとまりの行が全部書けていれば失敗は回収のもので、AC02 の道（今どおり fail()） (2) だから 21:05:00 に空きが戻った後の enqueueDiagnostic は accepted を返し（今は 150 行で sinkUnavailable）、次の flush で日別 file へ追記する。finally の 232 行は今のまま、列が残っていれば次の flush を起こす (3) 停止: run の途中の追記の失敗だけでは persistShutdownSummary は 288 行で投げない。停止の時に disk が書けるなら要約を書き、code はほかの段の結果のまま（Q-DSR-EXIT (2)）。要約の droppedDiagnostics は失敗で捨てた行の数を含む (4) 試験 T01 は直す前のコードで (2) の accepted の期待で落ちる（今は dropped）。無いと: 21:00 の一時の ENOSPC の後、process を起こし直すまで診断が 1 行も残らず、停止の要約も書けずに code 4 になる",
+        "requirement": "一時の追記の失敗の後も書き続ける（目的。P3-DSR-D-RETRY=A）: (1) flush の catch（219〜226 行）は、書けなかった行だけを level ごとに数えて捨てる（221〜223 行のまま）。まとまりに書けなかった行があれば（追記・mkdir・readLastByte の失敗）、書き出し中に列へ入った行は捨てず、queuedBytes も 0 にしない（224〜225 行を外す）。fail() は呼ばず、diagnosticSinkFailed を報せ（D-REPORT=A の 1 回）、試し直しの前に回収を通す（AC06）。available は true のまま。全部書けた後の回収の失敗でも止めない（P4-TOUT-AC01） (2) だから 21:05:00 に空きが戻った後の enqueueDiagnostic は accepted を返し（今は 150 行で sinkUnavailable）、次の flush で日別 file へ追記する。finally の 232 行は今のまま、列が残っていれば次の flush を起こす (3) 停止: run の途中の追記の失敗だけでは persistShutdownSummary は 288 行で投げない。停止の時に disk が書けるなら要約を書き、code はほかの段の結果のまま（Q-DSR-EXIT (2)）。要約の droppedDiagnostics は失敗で捨てた行の数を含む (4) 試験 T01 は直す前のコードで (2) の accepted の期待で落ちる（今は dropped）。無いと: 21:00 の一時の ENOSPC の後、process を起こし直すまで診断が 1 行も残らず、停止の要約も書けずに code 4 になる",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
           "reconstruction/src/runtime/composition-root.ts",
@@ -205,7 +205,7 @@
       },
       {
         "id": "P3-DSR-AC02",
-        "requirement": "回収の失敗では今どおり止める（P3-DSR-D-PRUNE=B、統合担当の決定）: (1) 起動の回収（144 行）の失敗は今のまま fail()。144 行は変えない (2) flush の中の回収（218 行）の失敗は、AC01 (1) の catch の分かれ目（まとまりの行が全部書けていれば回収の失敗）で fail() を呼び、今どおり sink を止めて列を捨てる。書けた行は数えない（220〜223 行のまま）（追記の失敗の道の回収の失敗は AC06） (3) 回収の失敗の後は増やさない（以後は追記しない）。追記に成功して上限を越えた後に回収が失敗すると、越えたまま止まる（今と同じ） (4) 確かめは、改訂した既存の試験 I04（review-regressions.test.ts の 851 行）の unlink の段: 追記の後の回収の unlink が失敗すると、871 行の enqueue は dropped（1 つの振る舞いに 1 試験。T02 は r2 で消した）。直す前のコードでも通る境界。回収の unlink の注入は 1 回だけ失敗し、次の呼び出しは成功する（862 行）。正しい分かれ目なら 865 行の flush の回収の失敗ですぐ止まり、871 行は dropped。分かれ目を外して全部を追記の失敗の道へ送る実装は、足した回収（AC06）をやり直して成功し、止まらずに 871 行が accepted になって落ちる。今の注入（:120 は故障の間ずっと throw し、解除は 870 行）のままだと、誤った実装でも足した回収がまた失敗して fail() になり、見分けられない（r3、ヘルツの再レビュー P2）。無いと: 回収（古い file の unlink・readdir）が失敗し続ける間も追記が続き、7 日・100 MiB を越えて SD を埋め、状態の保存（checkpoint）を巻き込みうる",
+        "requirement": "回収の失敗でも止めず、回収が通るまで追記しない（P4-TOUT-AC01 が替えた）: (1) 起動の回収の失敗でも止めない（P4-TOUT-AC01） (2) flush の中の回収の失敗でも止めず、その回の行を数えて捨てる（P4-TOUT-AC01） (3) 回収の失敗の後は増やさない（以後は追記しない）。追記に成功して上限を越えた後に回収が失敗すると、越えたまま止まる（今と同じ） (4) 確かめは、改訂した既存の試験 I04（review-regressions.test.ts の 851 行）の unlink の段: 追記の後の回収の unlink が失敗すると、871 行の enqueue は dropped（1 つの振る舞いに 1 試験。T02 は r2 で消した）。直す前のコードでも通る境界。回収の unlink の注入は 1 回だけ失敗し、次の呼び出しは成功する（862 行）。正しい分かれ目なら 865 行の flush の回収の失敗ですぐ止まり、871 行は dropped。分かれ目を外して全部を追記の失敗の道へ送る実装は、足した回収（AC06）をやり直して成功し、止まらずに 871 行が accepted になって落ちる。今の注入（:120 は故障の間ずっと throw し、解除は 870 行）のままだと、誤った実装でも足した回収がまた失敗して fail() になり、見分けられない（r3、ヘルツの再レビュー P2）。無いと: 回収（古い file の unlink・readdir）が失敗し続ける間も追記が続き、7 日・100 MiB を越えて SD を埋め、状態の保存（checkpoint）を巻き込みうる",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
           "docs/specs/reconstruction-p0-contracts.md",
@@ -223,7 +223,7 @@
       },
       {
         "id": "P3-DSR-AC04",
-        "requirement": "行の決まり（試験は無い。diff と check-contract で確かめる）: persistent-diagnostic-sink.ts の行の数（今の 412 行）を変えない。中身を変えてよいのは 129〜131 行のどれか 1 行（印の field を同じ行に足す）・219〜226 行・343〜344 行だけ（144 行は D-PRUNE=B で変えない）。ほかの契約が «» で引く 23 件（Q-DSR-LINES (1)）の行は中身も位置も変えない。形の例（コンパイルしていない）: 131 行を「private overflowPending = false; private failureReported = false;」、224〜226 行を「なぜ分けるか」のコメント 1 行（追記の失敗は列と sink を残し、回収を通してから次の書き出しで試し直す、P3-DSR-AC01・AC06。全部書けた後の失敗と回収の失敗は今どおり止める、P3-DSR-D-PRUNE=B）と「if (appended.size === batch.length) this.fail();」「else { this.report(\"diagnosticSinkFailed\"); await this.prune(this.readWallTime()).catch(() => { this.fail(); }); }」の 2 行、343 行を「if (this.reporting || this.failureReported) return;」、344 行を「this.reporting = true; this.failureReported ||= reason === \"diagnosticSinkFailed\";」。実装の後、check-contract で sink を引く他の契約の «» は全部 PASS のまま（FAIL になるのは本契約が引く、中身を変えた行だけの見込み）",
+        "requirement": "行の決まり（試験は無い。diff と check-contract で確かめる）: persistent-diagnostic-sink.ts の行の数（今の 412 行）を変えない（この契約の実装の時だけの決まり）。中身を変えてよいのは 129〜131 行のどれか 1 行（印の field を同じ行に足す）・219〜226 行・343〜344 行だけ（144 行は D-PRUNE=B で変えない）。ほかの契約が «» で引く 23 件（Q-DSR-LINES (1)）の行は中身も位置も変えない。形の例（コンパイルしていない）: 131 行を「private overflowPending = false; private failureReported = false;」、224〜226 行を「なぜ分けるか」のコメント 1 行（追記の失敗は列と sink を残し、回収を通してから次の書き出しで試し直す、P3-DSR-AC01・AC06。全部書けた後の失敗と回収の失敗は今どおり止める、P3-DSR-D-PRUNE=B）と「if (appended.size === batch.length) this.fail();」「else { this.report(\"diagnosticSinkFailed\"); await this.prune(this.readWallTime()).catch(() => { this.fail(); }); }」の 2 行、343 行を「if (this.reporting || this.failureReported) return;」、344 行を「this.reporting = true; this.failureReported ||= reason === \"diagnosticSinkFailed\";」。実装の後、check-contract で sink を引く他の契約の «» は全部 PASS のまま（FAIL になるのは本契約が引く、中身を変えた行だけの見込み）",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts"
         ]
@@ -238,7 +238,7 @@
       },
       {
         "id": "P3-DSR-AC06",
-        "requirement": "試し直しの前にも回収し、その失敗では止める（r2、起草レビューのヘルツ P2。P3-DSR-D-PRUNE=B）: (1) 列: 21:00:00 に SD の空きが一時 0 で、追記（215 行）が途中まで書けて ENOSPC の例外になる。今の 218 行の回収は追記の後にしか無いので、直したまま試し直すだけだと、追記が途中まで書けて例外になる、を繰り返す間は回収を一度も通らずに日別 file が増える（旧実装は初回で止まるので起きない） (2) 直した後は、追記の失敗の catch（226 行の else）で diagnosticSinkFailed を報せた後に回収（prune）を通す。21:00:00 の同じ flush で、7 日を越えた日別 file（例 2026-11-05 の file）と 100 MiB を越えた分を消す。21:00:01 の次の診断は次の flush で試し直す (3) その回収が失敗したら（例 21:10:00 に unlink が EACCES）、今どおり fail() で止める。以後は追記しない（回収の失敗の後は増やさない）。21:10:05 の診断は sinkUnavailable で数えて捨てる (4) 回収は、書けている時の flush と同じく失敗した flush 1 回に 1 回で、計算量は日別 file の数（7 日分と残り）に比例する。全件×全件の走査はしない (5) 行の数は変えない（AC04 の 226 行の中で書く） (6) 試験 T04 は直す前のコードで (2) の古い file が残って落ちる（今は catch で fail() し、回収しない）。無いと: 追記が途中まで書けて失敗する列が続く間、7 日・100 MiB を越えて SD を埋め、状態の保存（checkpoint）を巻き込みうる",
+        "requirement": "試し直しの前にも回収し、その失敗では追記しない（P4-TOUT-AC01）（r2、起草レビューのヘルツ P2）: (1) 列: 21:00:00 に SD の空きが一時 0 で、追記（215 行）が途中まで書けて ENOSPC の例外になる。今の 218 行の回収は追記の後にしか無いので、直したまま試し直すだけだと、追記が途中まで書けて例外になる、を繰り返す間は回収を一度も通らずに日別 file が増える（旧実装は初回で止まるので起きない） (2) 直した後は、追記の失敗の catch（226 行の else）で diagnosticSinkFailed を報せた後に回収（prune）を通す。21:00:00 の同じ flush で、7 日を越えた日別 file（例 2026-11-05 の file）と 100 MiB を越えた分を消す。21:00:01 の次の診断は次の flush で試し直す (3) その回収が失敗したら（例 21:10:00 に unlink が EACCES）、止めず、その回は追記しない（P4-TOUT-AC01）。21:10:05 の診断は受け付け、回収が通るまで追記しない (4) 回収は、書けている時の flush と同じく失敗した flush 1 回に 1 回で、計算量は日別 file の数（7 日分と残り）に比例する。全件×全件の走査はしない (5) 行の数は変えない（AC04 の 226 行の中で書く） (6) 試験 T04 は直す前のコードで (2) の古い file が残って落ちる（今は catch で fail() し、回収しない）。無いと: 追記が途中まで書けて失敗する列が続く間、7 日・100 MiB を越えて SD を埋め、状態の保存（checkpoint）を巻き込みうる",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
           "docs/specs/reconstruction-p0-contracts.md",
@@ -277,7 +277,7 @@
         "referenceIds": [
           "P3-DSR-AC06"
         ],
-        "behavior": "境界（AC06 (2)(3)、追記が途中まで書けて失敗する列）。diagnostic.test.ts の末尾に足す。偽の fs は Map に行を持ち、appendFile は data の前半だけを Map に足して ENOSPC の Error を投げる（呼んだ回数を数える）。files() は Map の名前・byte の長さを返し、unlink は印が立っていれば throw、そうでなければ消す。readWallTime は 2026-11-13T12:00:00Z（21:00 JST）。reportFailure は配列に積む。(1) await sink.flush() で起動の回収を済ませる (2) Map に 8 日前の diagnostics-2026-11-05.jsonl を置き、ERROR A を入れて flush する。古い file が Map から消えていること（直す前のコードは catch で fail() して回収しないので、ここで残って落ちる）と、次の enqueue が accepted であること (3) unlink の印を立て、diagnostics-2026-11-04.jsonl を置き、ERROR C を入れて flush する（追記が途中まで書けて失敗し、回収の unlink も失敗する）。次の enqueue が dropped・sinkUnavailable で、その後の flush で appendFile の回数が増えないこと。報せは diagnosticSinkFailed の 1 件だけ。偽の時計と timer は使わない"
+        "behavior": "境界（AC06 (2)(3)、追記が途中まで書けて失敗する列）。diagnostic.test.ts の末尾に足す。偽の fs は Map に行を持ち、appendFile は data の前半だけを Map に足して ENOSPC の Error を投げる（呼んだ回数を数える）。files() は Map の名前・byte の長さを返し、unlink は印が立っていれば throw、そうでなければ消す。readWallTime は 2026-11-13T12:00:00Z（21:00 JST）。reportFailure は配列に積む。(1) await sink.flush() で起動の回収を済ませる (2) Map に 8 日前の diagnostics-2026-11-05.jsonl を置き、ERROR A を入れて flush する。古い file が Map から消えていること（直す前のコードは catch で fail() して回収しないので、ここで残って落ちる）と、次の enqueue が accepted であること (3) unlink の印を立て、diagnostics-2026-11-04.jsonl を置き、ERROR C を入れて flush する（追記が途中まで書けて失敗し、回収の unlink も失敗する）。次の enqueue が dropped・sinkUnavailable で、その後の flush で appendFile の回数が増えないこと。報せは diagnosticSinkFailed の 1 件だけ。偽の時計と timer は使わない（期待は P4-TOUT-T02 が替えた）"
       }
     ],
     "requiredCommands": [
@@ -351,7 +351,7 @@
       "受信経路の計算量（AGENTS.md）: enqueueDiagnostic（受信の hot path）の仕事は変えない。失敗の後の数え上げはまとまりの件数に比例し（今と同じ）、全件×全件の走査も state の直列化もしない（AC03 (5)）。追記の失敗の道で足す回収は失敗した flush 1 回に 1 回で、日別 file の数に比例する（AC06 (4)）",
       "期待が変わる既存の試験（統合担当が起草で許した。読んでたどった見込みで、走らせてはいない。これ以外が落ちたら、変える前に試験名・旧の期待・理由を報告して止める）: (1) diagnostic.test.ts の P2-A3-T07 の 2 つ目の it の 94〜117 行（2 回目の enqueue が sinkUnavailable、appends 1）を消す。理由: 書き出しの失敗で止まることを写した期待で、AC01 で逆になる。117 行の expect(appends) は 94 行で宣言する appends を使うので一緒に消す。同じ区間の「失敗の報せが 1 件・再帰しない」は T03 が受け継ぐ。it の名前と 73〜93 行・118 行より後は変えない (2) review-regressions.test.ts の I04: 862 行を「if (stage === \"unlink\") { let left = 1; Object.defineProperty(h.fault, \"unlink\", { configurable: true, get: () => left-- > 0, set: (on: boolean) => { left = on ? 1 : 0; } }); }」に（unlink の段だけ、回収の unlink を 1 回だけ失敗させる。870 行の h.fault.unlink = … = false は setter で 0 に戻す。append・readFile の段は今と同じく false。行の数は変えない。この file を «» で引くのは 475 行だけで、862 行より前）、871 行を「expect(h.root.enqueueDiagnostic(event).kind).toBe(stage === \"append\" ? \"accepted\" : \"dropped\"); await h.root.diagnostics.flush();」に、876 行を「expect(read.records).toEqual([event, { ...event, count: 2 }, event]);」にする（行の中の書き換え）。理由: append の段は直した後、再起動を待たずに受け付けて書く（AC01）。unlink の段は D-PRUNE=B、readFile の段は D-READ=A で今のまま止まる。append の段も 871 行の flush で 3 行目が書かれるので、3 つの段とも file は同じ 3 行になる。871 行で flush を待たないと、受け付けた行が 872 行の切れた行の後ろに書かれて 877 行が落ちる。862 行の理由: 回収の unlink の注入は 1 回だけ失敗し、次の呼び出しは成功する（862 行）。正しい分かれ目なら 865 行の flush の回収の失敗ですぐ止まり、871 行は dropped。分かれ目を外して全部を追記の失敗の道へ送る実装は、足した回収（AC06）をやり直して成功し、止まらずに 871 行が accepted になって落ちる。今の注入（:120 は故障の間ずっと throw し、解除は 870 行）のままだと、誤った実装でも足した回収がまた失敗して fail() になり、見分けられない（r3、ヘルツの再レビュー P2）。unlink の段の後半（再起動の回収で 8 日前の file を消す、882 行の keys）は、870 行で注入が 0 に戻るので今と同じに通る",
       "旧築（src/）を変えない。変えないので、旧築の build と test は要らない",
-      "残存として成果物に書く: (1) 2 回目からの失敗の山は標準エラーに出ない（D-REPORT=A）。失った数は droppedCounts と終了要約の droppedDiagnostics だけに載る (2) 回収（古い file の削除・一覧）が失敗した run は、以後の診断を捨てる（今どおり。D-PRUNE=B） (3) ENOSPC の途中で追記の一部が disk に残ったとき、そのまとまりは全部を捨てた数に入る（悲観側に数える）。残った切れた行は次の追記の前の改行で切り離され、読みは JSON にならない行を飛ばす（今と同じ） (4) 停止の code が、途中の追記の失敗だけの run で 4 から 0 に変わる（Q-DSR-EXIT (2)）。host.ts の 507 行の標準エラーの 1 行は、前に追記が失敗していただけでは出なくなる（Q-DSR-EXIT (3)）。どちらも統合担当の決めで、作者には報告だけ。場面: 21:00 に追記が失敗し、23:00 の停止の時にも disk が書けないと、dmdata の socket の片付けの失敗（dmdataSocketCloseFailed）は列に受け付けられた後に書けずに数えて捨てられ、標準エラーにも file にも出ない（今は、前に追記が失敗していれば標準エラーに「終了時に dmdata.jp との接続を閉じられませんでした」が 1 行出る） (5) 読む口と終了要約の失敗では今のまま止まる（D-READ=A） (6) diagnosticSinkFailed を報せた後は diagnosticQueueOverflow も標準エラーに出さない（AC03 (4)）。空きが戻った後の overflow も出なくなる。数は droppedCounts と終了要約の droppedDiagnostics に載る (7) 追記に成功して 7 日・100 MiB を越えた後に回収が失敗すると、越えたまま止まる（今と同じ。AC02 (3)）",
+      "残存として成果物に書く: (1) 2 回目からの失敗の山は標準エラーに出ない（D-REPORT=A）。失った数は droppedCounts と終了要約の droppedDiagnostics だけに載る (2) 回収（古い file の削除・一覧）が失敗した回の行だけを捨てる（P4-TOUT-AC01） (3) ENOSPC の途中で追記の一部が disk に残ったとき、そのまとまりは全部を捨てた数に入る（悲観側に数える）。残った切れた行は次の追記の前の改行で切り離され、読みは JSON にならない行を飛ばす（今と同じ） (4) 停止の code が、途中の追記の失敗だけの run で 4 から 0 に変わる（Q-DSR-EXIT (2)）。host.ts の 507 行の標準エラーの 1 行は、前に追記が失敗していただけでは出なくなる（Q-DSR-EXIT (3)）。どちらも統合担当の決めで、作者には報告だけ。場面: 21:00 に追記が失敗し、23:00 の停止の時にも disk が書けないと、dmdata の socket の片付けの失敗（dmdataSocketCloseFailed）は列に受け付けられた後に書けずに数えて捨てられ、標準エラーにも file にも出ない（今は、前に追記が失敗していれば標準エラーに「終了時に dmdata.jp との接続を閉じられませんでした」が 1 行出る）（P4-TOUT-AC09 が毎回に替えた） (5) 読む口と終了要約の失敗では止まらない（P4-TOUT-AC01） (6) diagnosticSinkFailed を報せた後は diagnosticQueueOverflow も標準エラーに出さない（AC03 (4)）。空きが戻った後の overflow も出なくなる。数は droppedCounts と終了要約の droppedDiagnostics に載る (7) 追記に成功して 7 日・100 MiB を越えた後に回収が失敗すると、越えたまま止まる（今と同じ。AC02 (3)）",
       "原文の改訂（統合担当が配送の commit で当てる。行の中の書き換えで、行の数は変えない）: (1) reconstruction/contracts/p3-diag-exit-flush.json の P3-DXF-AC03 の requirement の「(3) sink が使えない間の行（書き出しか要約の保存の失敗の後）」を「(3) sink が使えない間の行（回収・要約の保存・読む口の失敗の後。追記の失敗では止まらない、P3-DIAG-SINK-RETRY-001）」に置き換え、p3-diag-exit-flush.json の meta.sha256 を取り直す (2) 同じ file の P3-DXF-AC02 の requirement の「file へ書き終えるか sink が使えなくなるまで待つ」を「file へ書き終えるか、書けずに数えて捨てるか、sink が使えなくなるまで待つ」に置き換える (3) reconstruction/src/host/host.ts:75 のコメントの同じ句を (2) と同じに直す（コメントだけ、コードは変えない）。75 行は p3-diag-exit-flush.json の P3-DXF-AC02 の evidenceRefs の host.ts の項が «» で引くので、付け直す。理由: 直した後の flush は、書けなかったまとまりを数えて捨てた時にも決着する（AC01）",
       "«» の付け直し（統合担当、配送の commit）: 実装で中身が変わる sink の 131・343・344 行を引く本契約の «»（AC01〜AC04。AC06 が引く 215・216・391・393 行は変わらない）と、改訂 (1) で中身が変わる p3-diag-exit-flush.json の P3-DXF-AC03 の requirement を引く本契約の AC05 の «»。改訂 (2)(3) で中身が変わる p3-diag-exit-flush.json の P3-DXF-AC02 の requirement と host.ts の 75 行を引く本契約の AC05 の «» の 2 件。どれもほかの契約には引かれていない（Q-DSR-LINES）。改訂 (3) で中身が変わる host.ts の 75 行を引く p3-diag-exit-flush.json の P3-DXF-AC02 の evidenceRefs の host.ts の項の «»。そのあと、書き換えた契約の meta.sha256 を取り直し、check-contract を通す",
       "本物の経路での確かめ（統合担当、配送の後、機会があれば）: Mac mini で新築を起こし、その日の日別 file（diagnostics-YYYY-MM-DD.jsonl）の書き込みの権限を一時に外して（chmod u-w。directory の権限を外すと回収の unlink も失敗して D-PRUNE=B で止まりうるので、file だけ）diagnosticSinkFailed の 1 行が標準エラーに出ることを見る。権限を戻した後に起きた診断が日別 file に書かれ、quit の後に shutdown-summary.json が在ることを見る",

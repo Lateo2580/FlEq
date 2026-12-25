@@ -457,7 +457,7 @@ class RuntimeCompositionRoot {
     const diagnosticFileSystem = options.diagnosticFileSystem ?? nodeDiagnosticFileSystem();
     this.diagnostics = new PersistentDiagnosticSink(config.diagnosticDirectory, this.measuring == null ? diagnosticFileSystem
       : countedDiagnosticFileSystem(diagnosticFileSystem, this.measuring.publisher), () => this.clock().wallTimeMs,
-      options.reportFailure ?? ((event) => { process.stderr.write(`診断ログに書けなかった記録: ${JSON.stringify(event)}\n`); }), this.measuring == null ? undefined : (bytes) => this.measureSummary(bytes));
+      options.reportFailure ?? ((event) => { process.stderr.write(`${diagnosticFailureLine(event)}\n`); }), this.measuring == null ? undefined : (bytes) => this.measureSummary(bytes));
     this.checkpoint = new CheckpointWriter((unit) => codecs[unit] != null, (event) => { this.diagnostics.enqueueDiagnostic(event); }, RECOVERABLE_UNITS);
   }
 
@@ -2556,7 +2556,12 @@ function reflectUnsaved(measuring: Measuring, mirror: RuntimeMirror, deltas: rea
   }
 }
 
-export { RuntimeCompositionRoot, countedCheckpointFileSystem, linkedRuntimeCalls, linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem,
+// 標準エラーへ直に書く時と、host が端末の列へ渡す時（P4-TOUT-AC02）で同じ字にする。
+function diagnosticFailureLine(event: DiagnosticEvent): string {
+  return `診断ログに書けなかった記録: ${JSON.stringify(event)}`;
+}
+
+export { RuntimeCompositionRoot, countedCheckpointFileSystem, diagnosticFailureLine, linkedRuntimeCalls, linkedUnitCodecs, linkedUnitTable, nodeCheckpointFileSystem,
   nodeDiagnosticFileSystem, places, sharedClock, snapshotInput, writeCounters };
 export type { CompositionOptions, NotificationCalls, ProjectedStep, PublisherInput, RecoveryIo, ShutdownHooks, WriteCounters };
 

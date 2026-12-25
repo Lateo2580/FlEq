@@ -34,7 +34,7 @@ const QUEUE_BYTES = 1024 * 1024, SEND_BYTES = 64 * 1024, CLOSE_MS = 1_000;
 // DLV-01: 回線の状態を 1 秒ごとに読む（変化を知らせる口は無い、P3-DC2-AC08 (7)）。要約の区切りと tips の待ちも同じ tick で見る。
 // Q-TO-C-3: 30 分で 3 回切れたら「回線が不安定です」にまとめ、30 分続けて繋がるまで切断の通知を出さない。
 const TICK_MS = 1_000, UNSTABLE_MS = 30 * 60_000, DEFAULT_TIP_MINUTES = 30;
-const CHILD_LOST = "端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）";
+const CHILD_LOST = "端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）", CLOSE_FAILED = "終了時に dmdata.jp との接続を閉じられませんでした";
 // P3-TL10-AC01 (4): 降灰予報（定時）のまとまりの区切り（U-V の通知のまとめ P3-C9-BATCH と同じ数）。
 const ASH_QUIET_MS = 8_000, ASH_MAX_MS = 90_000, ASH_LIMIT = 20;
 // P3-TL11-AC01 (4)・D-TS-LIMIT=A: 気象警報・注意報時系列情報のまとまりの上限（全国 64 の府県予報区等）。最後の報から 8 秒は降灰と同じ。最初の報からは 180 秒（実測の 31 便の幅が 119〜144 秒で 90 秒では割れる、Q-TL15-TS-INTERVAL）。
@@ -61,7 +61,7 @@ const FAULT_SHORT = { stopped: "停止中", unresponsive: "無応答" } as const
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest は publishDisplay が snapshot ごとに渡す（AC14 (1)）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
-type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
+type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
 // AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。
 type TerminalWriter = (batch: TerminalBatch, done: () => void) => void;
 type TerminalOutput = Readonly<{
@@ -202,17 +202,22 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     idle?.();
   };
   const reply = () => { const done = pending; pending = null; done?.(); };
-  // P3-TW-AC04: 起動の失敗・途中の消滅・IPC の切断をここに集める。知らせを main が書くと字の選択の WriteConsoleW で受信が止まり、
-  // 切れた pipe の error で main が落ちるので、1 回限りの別の子に書かせる。
+  // 標準エラーへの知らせを main が書くと、字の選択の WriteConsoleW で受信が止まり、切れた pipe の error で main が落ちるので、1 回限りの別の子に書かせる。
+  // 返す Promise は子の終わりで、起動できない時も終わる。書けなければ諦める（知らせなしになる、P3-TW-D-FAIL）。
+  const tellApart = (text: string): Promise<void> => new Promise((resolve) => {
+    const done = () => { resolve(); };
+    try {
+      spawn(process.execPath, ["-e", "process.stderr.write(process.argv[1])", `${text}\n`], { stdio: ["ignore", "ignore", "inherit"] })
+        .on("error", done).on("exit", done).unref();
+    } catch { done(); }
+  });
+  let closeTold: Promise<void> = Promise.resolve();
+  // P3-TW-AC04: 起動の失敗・途中の消滅・IPC の切断をここに集める。
   const lostChild = () => {
     if (failed) return;
     fail();
     child?.kill();
-    if (closing != null) return;
-    try {
-      spawn(process.execPath, ["-e", "process.stderr.write(process.argv[1])", `${CHILD_LOST}\n`], { stdio: ["ignore", "ignore", "inherit"] })
-        .on("error", () => {}).unref();
-    } catch { /* 諦める。知らせなしになる（P3-TW-D-FAIL） */ }
+    if (closing == null) void tellApart(CHILD_LOST);
   };
   if (options.write == null && process.platform === "win32") {
     // P3-TW-D-WRITER・D-NONTTY: Windows は fd 1 が何でも子が書く（worker の fs.writeSync だと pipe で終われず、TTY は日本語が化ける）。
@@ -697,7 +702,10 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         if (nationwide != null) national = nationwide.national == null ? null : nationwide;
         push({ kind: "report", report, prompt: promptOf(), recovered: true });
       }
-    } },
+    }, diagnosticFailed(text) {
+      // P4-TOUT-AC02 (2): 閉じた後の 1 行は出さない。
+      if (!closed) push({ kind: "line", text, prompt: promptOf() });
+    }, socketCloseFailed() { closeTold = tellApart(CLOSE_FAILED); } },
     output,
     control,
     line: (text) => { push({ kind: "line", text }); },
@@ -754,7 +762,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         };
         const deadline = setTimeout(() => end(false), CLOSE_MS);
         const settle = () => { if (drained && logged) end(true); };
-        void logs.then(() => { logged = true; settle(); });
+        // P4-TOUT-AC09 (3): 接続を閉じられなかった 1 行を書く子も同じ 1 秒の中で待つ。待たないと Windows では書く前に一緒に終わる。
+        void Promise.all([logs, closeTold]).then(() => { logged = true; settle(); });
         idle = () => { drained = true; settle(); };
         if (failed || (!inFlight && head === queue.length)) { drained = true; settle(); }
       });

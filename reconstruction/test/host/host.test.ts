@@ -2170,7 +2170,7 @@ describe("P3-OWNER-STOP-NOTICE-001 the host hands an owner's stop to the termina
     const server = await localServer();
     const dirs = await directories();
     const notices: OwnerNotice[] = [];
-    const terminal: TerminalSink = { inputDone() {}, recoveryDone() {}, inputDropped() {}, digest() {}, mirror() {}, ownerNotice(notice) { notices.push(notice); } };
+    const terminal: TerminalSink = { inputDone() {}, recoveryDone() {}, inputDropped() {}, digest() {}, mirror() {}, ownerNotice(notice) { notices.push(notice); }, diagnosticFailed() {}, socketCloseFailed() {} };
     const host = await startP2Host({ wsUrl: server.url, ...dirs, displayPort: null, clock, observe: null, terminal });
     cleanups.push(() => host.stop().then(() => {}, () => {}));
     const live = [...owners.live];
@@ -2855,4 +2855,23 @@ describe("P4-CLOCK-MUTE-001 host が dmdata の時刻を渡す（P4-CM-T02 accep
     await pause(300);
     expect([...deliveries.channels].sort()).toEqual(["desktop", "sound"]);
   });
+});
+
+// P4-TOUT-T03 acceptance (P4-TOUT-AC09 (1)): 診断が書ける起動でも、停止の時に接続を閉じられなければ端末の出力の口へ 1 回知らせる。
+it.each([["failed", 1], ["ok", 0]] as const)("P4-TOUT-T03: 停止の時の閉じる要求の答えが %s なら、端末の出力の口への知らせは %i 回", async (answer, expected) => {
+  const server = await localServer();
+  const dirs = await directories();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 97);
+  rest.close = answer === "ok" ? async () => ({ kind: "ok" }) : failed;
+  const { output } = harness();
+  cleanups.push(() => output.close());
+  let told = 0;
+  const host = await startP2Host({ dmdata: subscription, ...dirs, displayPort: null, clock, observe: null, terminal: { ...output.sink, socketCloseFailed() { told += 1; } } });
+  cleanups.push(() => host.stop().then(() => {}, () => {}));
+  await until(() => server.sockets.length === 1);
+  await host.stop();
+  await host.flushDiagnostics();
+  expect(deletes()).toEqual(["delete:97"]);
+  expect([told, (await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "dmdataSocketCloseFailed").length]).toEqual([expected, expected]);
 });

@@ -3,12 +3,14 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, expect, it } from "vitest";
 
-import type { DiagnosticEvent } from "../../contracts/p2-shared-runtime.types";
+import type { DiagnosticEvent, ShutdownSummary } from "../../contracts/p2-shared-runtime.types";
 import { PersistentDiagnosticSink, projectParserDiagnostic } from "../../src/checkpoint/persistent-diagnostic-sink";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
 import { nodeDiagnosticFileSystem } from "../../src/runtime/composition-root";
 
 const temporary: string[] = [];
+const shutdownSummary: ShutdownSummary = { code: 0, requestedAt: 1_000, finalizationAt: 1_000, completedAt: 1_000, acceptedThroughSequence: 0,
+  pendingInputs: 0, inFlightInputs: 0, persistence: {}, reasons: [], droppedDiagnostics: { DEBUG: 0, INFO: 0, WARN: 0, ERROR: 0 } };
 
 async function directory(): Promise<string> {
   const path = await fileSystem.mkdtemp(join(tmpdir(), "fleq-a3-diagnostic-"));
@@ -169,16 +171,18 @@ describe("P2 persistent diagnostic sink", () => {
     expect(failures).toHaveLength(1);
   });
 
-  it("P3-DSR-T04 contractBoundary / P3-DSR-AC06: a partly written failed append still reclaims old files, and a failed reclaim stops the sink", async () => {
+  it("P3-DSR-T04・P4-TOUT-T02 contractBoundary / P3-DSR-AC06・P4-TOUT-AC01 (2): a partly written failed append still reclaims old files, and nothing is appended until the reclaim passes", async () => {
     const root = "/virtual";
     const saved = new Map<string, string>();
     let appends = 0;
     let unlinkFails = false;
+    let appendFails = true;
     const partial: DiagnosticFileSystem = {
       async mkdir() {},
       async readLastByte(path) { return Buffer.from(saved.get(path) ?? "").at(-1) ?? null; },
       async appendFile(path, data) {
         appends += 1;
+        if (!appendFails) { saved.set(path, (saved.get(path) ?? "") + data); return; }
         saved.set(path, (saved.get(path) ?? "") + data.slice(0, Math.floor(data.length / 2)));
         throw Object.assign(new Error("no space left on device"), { code: "ENOSPC" });
       },
@@ -206,12 +210,63 @@ describe("P2 persistent diagnostic sink", () => {
 
     unlinkFails = true;
     saved.set(daily("2026-11-04"), "{}\n");
-    sink.enqueueDiagnostic(error("C"));
-    await sink.flush();
     const attempts = appends;
-    expect(sink.enqueueDiagnostic(error("D"))).toMatchObject({ kind: "dropped", reason: "sinkUnavailable" });
-    await sink.flush();
+    for (const inputId of ["C", "D"]) {
+      expect(sink.enqueueDiagnostic(error(inputId)).kind).toBe("accepted");
+      await sink.flush();
+    }
     expect(appends).toBe(attempts);
+    expect(sink.droppedCounts().ERROR).toBe(4);
+
+    unlinkFails = appendFails = false;
+    sink.enqueueDiagnostic(error("E"));
+    await sink.flush();
+    expect([...saved.keys()]).toEqual([daily("2026-11-13")]);
+    expect(saved.get(daily("2026-11-13"))!.endsWith(`\n${JSON.stringify(error("E"))}\n`)).toBe(true);
+    expect(sink.droppedCounts().ERROR).toBe(4);
     expect(failures).toEqual([expect.objectContaining({ reason: "diagnosticSinkFailed" })]);
+  });
+
+  it("P4-TOUT-T01 regression / P4-TOUT-AC01 (1)(3): one failed listing at startup loses nothing that follows, and is reported once", async () => {
+    const path = await directory();
+    const node = nodeDiagnosticFileSystem();
+    let listings = 0;
+    const failures: DiagnosticEvent[] = [];
+    const sink = new PersistentDiagnosticSink(path, { ...node, async files(directory) {
+      listings += 1;
+      if (listings === 1) throw new Error("EIO");
+      return node.files(directory);
+    } }, () => 2_000, (event) => failures.push(event));
+    await sink.flush();
+    const events = [1, 2, 3, 4, 5].map((index): DiagnosticEvent => ({ timestamp: 1_000 + index, level: "WARN", component: "parser", reason: "xmlInvalid", runId: "run", inputId: `input-${index}` }));
+    for (const event of events) sink.enqueueDiagnostic(event);
+    await sink.flush();
+    const saved = await fileSystem.readFile(join(path, "diagnostics-1970-01-01.jsonl"), "utf8").catch(() => "");
+    expect(saved.split("\n").filter((line) => line !== "").map((line): unknown => JSON.parse(line))).toEqual(events);
+    expect(listings).toBe(2);
+    await sink.persistShutdownSummary(shutdownSummary);
+    expect(JSON.parse(await fileSystem.readFile(join(path, "shutdown-summary.json"), "utf8"))).toEqual(shutdownSummary);
+    expect(failures).toEqual([expect.objectContaining({ reason: "diagnosticSinkFailed" })]);
+  });
+
+  it("P4-TOUT-T02 contractBoundary / P4-TOUT-AC01 (2)(4): the reclaim counts the bytes about to be written, and a summary cut by its deadline is not a sink failure", async () => {
+    const path = await directory();
+    const node = nodeDiagnosticFileSystem();
+    const now = Date.parse("2026-11-13T12:00:00Z");
+    const failures: DiagnosticEvent[] = [];
+    let active = true;
+    const sink = new PersistentDiagnosticSink(path, { ...node,
+      async files(directory) { return (await node.files(directory)).map((file) => file.name === "diagnostics-2026-11-12.jsonl" ? { ...file, size: 100 * 1024 * 1024 } : file); },
+      async writeFile(file, data) { await node.writeFile(file, data); active = false; },
+    }, () => now, (event) => failures.push(event));
+    await fileSystem.writeFile(join(path, "diagnostics-2026-11-12.jsonl"), "{}\n");
+    await sink.flush();
+    expect(await fileSystem.readdir(path)).toEqual(["diagnostics-2026-11-12.jsonl"]);
+    sink.enqueueDiagnostic({ timestamp: now, level: "WARN", component: "parser", reason: "xmlInvalid", runId: "run" });
+    await sink.flush();
+    expect(await fileSystem.readdir(path)).toEqual(["diagnostics-2026-11-13.jsonl"]);
+
+    await expect(sink.persistShutdownSummary(shutdownSummary, () => active)).rejects.toThrow("diagnostic sink unavailable");
+    expect(failures).toEqual([]);
   });
 });

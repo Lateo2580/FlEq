@@ -14,7 +14,7 @@ import { ingestXmlData } from "../ingress/ingress";
 import type { ParsedFrame } from "../ingress/ingress";
 import { abortNotificationAttempt, resolveRepoPath, runNotificationAttempt } from "../notification-delivery/adapter";
 import type { ExecutionPlace, OwnerReply, OwnerStartData } from "../../contracts/p3-execution-split.types";
-import { RuntimeCompositionRoot, linkedUnitCodecs, places } from "../runtime/composition-root";
+import { RuntimeCompositionRoot, diagnosticFailureLine, linkedUnitCodecs, places } from "../runtime/composition-root";
 import { completeDiagnostic } from "../runtime/runtime-diagnostic";
 import { closeSocket, listSockets, startSocket } from "./dmdata-rest"; import { ListRequestLane, pollClassification, startupPlan, walkList } from "../recovery/recovery";
 import { BodyRequestLane, fetchBody } from "../recovery/recovery";
@@ -74,7 +74,7 @@ function controlHead(value: unknown): ControlHead | null {
 
 const isStrings = (value: unknown): value is readonly string[] => Array.isArray(value) && value.every((item) => typeof item === "string");
 
-/** The one P2 product host: WS frames in, mailbox, decode, runtime, display out. displayPort が number の起動は戻りの displayPort も number（{ wsUrl } の呼び手を変えない、P3-CLI-AC16 (1)）。flushDiagnostics は呼んだ時点で診断の列にある行と書き出し中の行を、file へ書き終えるか、書けずに数えて捨てるか、sink が使えなくなるまで待つ（上限は呼び手が持つ、P3-DXF-AC02）。 */ function startP2Host(config: P2HostConfig & Readonly<{ displayPort: number }>): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }> & Readonly<{ displayPort: number }>>; function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }>>;
+/** The one P2 product host: WS frames in, mailbox, decode, runtime, display out. displayPort が number の起動は戻りの displayPort も number（{ wsUrl } の呼び手を変えない、P3-CLI-AC16 (1)）。flushDiagnostics は呼んだ時点で診断の列にある行と書き出し中の行を、file へ書き終えるか、書けずに数えて捨てるまで待つ（上限は呼び手が持つ、P3-DXF-AC02）。 */ function startP2Host(config: P2HostConfig & Readonly<{ displayPort: number }>): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }> & Readonly<{ displayPort: number }>>; function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }>>;
 async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Readonly<{ flushDiagnostics(): Promise<void> }>> {
   const { clock } = config;
   // P3-C2-AC01: checked before anything starts; the appName is validateAppConfig's (empty and "fleq" are refused there).
@@ -177,7 +177,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       legacyStateDirectory: `${resolve(config.stateDirectory)}.legacy`, diagnosticDirectory: config.diagnosticDirectory },
     linkedUnitCodecs, {
       send: (place, request) => workers.get(place)!.postMessage(request), clock, wallBasis: (at) => { const basis = wallBasis(at); return deadlineMissed ? "unverified" : basis; }, measure: config.observe == null ? undefined : emit,
-      contentBasis: wallBasis, // P3-EF-AC01: 締切の印を反映しない生の状態
+      contentBasis: wallBasis, reportFailure: config.terminal != null && process.stderr.isTTY ? (event) => { config.terminal?.diagnosticFailed(diagnosticFailureLine(event)); } : undefined, // P3-EF-AC01: 締切の印を反映しない生の状態。P4-TOUT-AC02: 標準エラーの端末が詰まると、main が直に書く 1 行で受信が止まる
       notificationAdapter: config.notificationGate == null ? undefined : gatedAdapter(config.notificationGate), notificationGate: config.notificationGate, display: { publish: publishDisplay, setWorker: setDisplayWorker,
         onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire() }, // P3-TP-AC06 (2)
       onMeasurements: (measurements) => { for (const measurement of measurements) emit({ kind: "checkpoint", measurement }); },
@@ -507,8 +507,8 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     const outcome = await Promise.race([released, expired]);
     clearTimeout(timer);
     if (outcome === "ok") return;
-    const recorded = note("WARN", "dmdataSocketCloseFailed");
-    if (recorded.kind === "dropped" && recorded.reason === "sinkUnavailable") process.stderr.write("終了時に dmdata.jp との接続を閉じられませんでした\n");
+    note("WARN", "dmdataSocketCloseFailed");
+    config.terminal?.socketCloseFailed(); // P4-TOUT-AC09: 診断に書けたかによらない
   }
 
   // P3-REC-AC03 (6): 一覧の歩きだけを停止の開始で打ち切る。halt は接続の後始末（DELETE）用で停止の開始では abort しないので、歩きには使わない。
