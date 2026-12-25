@@ -2,7 +2,7 @@ import { createInterface } from "node:readline";
 
 import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { EewLogField, FleqSettings, HostCommandPort, HostStatus, LegacyNotifyCategory, MuteRule, NotifyCategory, PersistedMute, ReplCommand, ReplParse, TerminalReplCommand } from "../../contracts/p3-cli-repl.types"; import type { TerminalControl } from "../../contracts/p3-terminal-output.types";
-import { muteActive, notifyEnabled } from "./notification-gate";
+import { dmdataNowMs, muteActive, notifyEnabled } from "./notification-gate";
 import type { NotificationSettings } from "./notification-gate"; import type { TerminalValues } from "./repl-terminal"; import { localClock } from "../terminal/format";
 import { createSettingsSaver, NOTIFY_CATEGORIES, NOTIFY_KEYS, rereadSettings, showLines } from "./settings"; import { CLOCK_LABELS, CLOCK_NEXT, eewFieldsLines, eewLogLines, fieldHead, fieldOn, onOff, parseTerminalArgs, SUMMARY_USAGE, TERMINAL_ENTRIES, terminalValueTexts, TIP_USAGE } from "./repl-terminal";
 
@@ -262,7 +262,7 @@ const RETRY_TEXT: Readonly<Record<ReturnType<HostCommandPort["reconnect"]>, stri
 function notificationSettingsFrom(settings: FleqSettings, clock: () => ClockReading): NotificationSettings {
   const now = clock(), saved = settings.mute;
   const mute = saved == null ? null : saved.until == null ? { endsAtMonotonicMs: null, until: null, rules: saved.rules }
-    : saved.until > now.wallTimeMs ? { endsAtMonotonicMs: now.monotonicMs + Math.min(saved.until - now.wallTimeMs, DAY_MS), until: saved.until, rules: saved.rules } : null;
+    : saved.until > now.wallTimeMs ? { endsAtMonotonicMs: now.monotonicMs + Math.min(saved.until - now.wallTimeMs, DAY_MS), until: saved.until, dmdataUntil: saved.dmdataUntil, rules: saved.rules } : null;
   return { notify: { ...settings.notify }, sound: settings.sound ?? true, mute, version: 0 };
 }
 
@@ -339,9 +339,11 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
       out("  ミュートを解除しました。");
       return;
     }
-    const now = clock(), { durationMs, rules } = action;
+    const now = clock(), { durationMs, rules } = action, time = settings.dmdataTime;
     settings.mute = { endsAtMonotonicMs: durationMs == null ? null : now.monotonicMs + durationMs, until: durationMs == null ? null : now.wallTimeMs + durationMs, rules };
-    changed.mute = { until: settings.mute.until, rules };
+    // P4-CM-AC03 (2): 次の起動の計り直しに使う終わり。手元の時計と dmdata の時刻の進んだ方で数え、続いている mute を早く解かない。
+    const dmdataUntil = durationMs == null || time == null ? null : Math.floor(Math.max(now.wallTimeMs, dmdataNowMs(time, now.monotonicMs)) + durationMs);
+    changed.mute = { until: settings.mute.until, ...(dmdataUntil == null ? {} : { dmdataUntil }), rules };
     arm();
     saver.request();
     out(durationMs == null ? "  通知をミュートしました (mute off まで)。" : `  通知を ${formatDuration(durationMs)} ミュートしました。`);

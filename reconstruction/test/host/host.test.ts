@@ -14,6 +14,8 @@ import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
 import type { DmdataSubscription } from "../../contracts/p3-dmdata-connect.types";
 import type { DmdataSocket, SocketCloseResult, SocketListResult, SocketStartResult } from "../../src/host/dmdata-rest";
+import { createNotificationGate, receiveDmdataTime } from "../../src/cli/notification-gate";
+import { notificationSettingsFrom } from "../../src/cli/repl";
 import { startP2Host } from "../../src/host/host";
 import type { P2HostConfig } from "../../src/host/host";
 import { RuntimeCompositionRoot, linkedUnitTable } from "../../src/runtime/composition-root";
@@ -2717,4 +2719,107 @@ it("P3-EW43-T17 contractBoundary / P3-EW43-AC07: with eew.forecast in the start 
   const dropped = observations.filter((o) => o.kind === "marker" && o.point === "T0")[1];
   const forwarded = observations.some((o) => o.kind === "marker" && o.point === "T1" && "inputId" in o && "inputId" in dropped && o.inputId === dropped.inputId);
   expect([afterWarning, forwarded, deliveries.delivered]).toEqual([2, false, 4]);
+});
+
+describe("P4-CLOCK-MUTE-001 host が dmdata の時刻を渡す（P4-CM-T02 acceptance / AC01）", () => {
+  const HOUR = 3_600_000;
+  // 渡った時刻と、その時までの REST の呼び出し。時計はどの場面も 1 時間遅れ（時計の確かめは合わない）。
+  type Passed = { askedMs: number; receivedMs: number; serverMs: number; calls: string[] };
+  async function begin(source: { wsUrl: string } | { dmdata: DmdataSubscription }, extra: Partial<Pick<P2HostConfig, "onDmdataTime" | "notificationGate" | "contracts">> = {}, onPassed = () => {}) {
+    k9.skew = -HOUR;
+    const passed: Passed[] = [];
+    const host = await startP2Host({ ...source, ...await directories(), displayPort: 0, clock: k9Clock, observe: null,
+      onDmdataTime: (asked, received, serverMs) => { passed.push({ askedMs: asked.monotonicMs - K9_M0, receivedMs: received.monotonicMs - K9_M0, serverMs, calls: [...rest.calls] }); onPassed(); }, ...extra });
+    cleanups.push(() => host.stop().then(() => {}, () => {}));
+    return { host, passed };
+  }
+  const dated = async (): Promise<SocketListResult> => ({ kind: "ok", sockets: [], date: new Date(k9True()).toUTCString() });
+  const startFrame = () => JSON.stringify({ type: "start", socketId: 71, classifications: ["eew.forecast"], time: new Date(k9True()).toISOString() });
+
+  it("P4-CM-T02 open の一覧の Date が接続の申し込みの前に 1 回、受信の開始の知らせの time がもう 1 回、要求の直前の読みと渡る", async () => {
+    const server = await localServer();
+    // open の答えに 10 秒、申し込みに 7 秒かかる。waiting の一覧は、open の時刻が渡るまで答えない。
+    let openPassed = () => {};
+    const waiting = new Promise<void>((done) => { openPassed = done; });
+    rest.list = async (status) => {
+      if (status === "waiting") { await waiting; return { kind: "ok", sockets: [], date: null }; }
+      await turn();
+      k9.advanced = 10_000;
+      return dated();
+    };
+    rest.start = async () => { await turn(); k9.advanced = 17_000; return opened(server.url, 71)(); };
+    rest.close = async () => ({ kind: "ok" });
+    const { passed } = await begin({ dmdata: subscription }, {}, () => openPassed());
+    expect(passed).toEqual([{ askedMs: 0, receivedMs: 10_000, serverMs: K9_WB + 10_000, calls: ["list:open", "list:waiting"] }]);
+    await until(() => server.sockets.length === 1);
+    server.sockets[0].send(startFrame());
+    await until(() => passed.length === 2);
+    expect(passed[1]).toMatchObject({ askedMs: 10_000, receivedMs: 17_000, serverMs: K9_WB + 17_000 });
+  });
+
+  it("P4-CM-T02 上限で断られた試み、waiting の一覧だけが失敗した試み、402 の後に取り直した一覧でも渡る", async () => {
+    rest.list = dated;
+    expect((await begin({ dmdata: { ...subscription, connectionLimit: 0 } })).passed).toHaveLength(1);
+    rest.list = (status) => status === "open" ? dated() : failed();
+    expect((await begin({ dmdata: subscription })).passed).toHaveLength(1);
+    const server = await localServer();
+    rest.list = dated;
+    rest.start = nc2Start(server.url);
+    rest.close = async () => ({ kind: "ok" });
+    expect((await begin({ dmdata: subscription }, { contracts: async () => ({ classifications: ["eew.forecast"] }) })).passed).toHaveLength(2);
+  });
+
+  it("P4-CM-T02 Date の無い・暦に無い日の答えと open の一覧の失敗では渡らず、受信の開始の知らせか 15 秒の時計の確かめの答えで渡る。{ wsUrl } の起動では渡らない", async () => {
+    const server = await localServer();
+    rest.list = listing([]);
+    rest.start = opened(server.url, 71);
+    rest.close = async () => ({ kind: "ok" });
+    const connected = await begin({ dmdata: subscription });
+    await until(() => server.sockets.length === 1);
+    expect(connected.passed).toEqual([]);
+    server.sockets[0].send(startFrame());
+    await until(() => connected.passed.length === 1);
+    await connected.host.stop();
+
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    for (const open of [async (): Promise<SocketListResult> => ({ kind: "ok", sockets: [], date: "Mon, 30 Feb 2026 03:00:00 GMT" }), failed]) {
+      k9.advanced = 0;
+      rest.list = (status) => status === "open" ? open() : failed();
+      const offline = await begin({ dmdata: subscription });
+      expect(offline.passed).toEqual([]);
+      rest.list = async (status) => { k9.advanced += 3_000; return status === "open" ? dated() : failed(); };
+      k9.advanced = 15_000;
+      vi.advanceTimersByTime(1_000);
+      await until(() => offline.passed.length === 1);
+      expect(offline.passed[0]).toMatchObject({ askedMs: 15_000, receivedMs: 18_000, serverMs: K9_WB + 18_000 });
+      await offline.host.stop();
+    }
+    vi.useRealTimers();
+
+    const replay = await localServer();
+    const direct = await begin({ wsUrl: replay.url });
+    await until(() => replay.sockets.length === 1);
+    replay.sockets[0].send(startFrame());
+    await until(() => direct.host.status().classifications != null);
+    expect(direct.passed).toEqual([]);
+  });
+
+  it("P4-CM-T02 1 時間遅れの時計で起動しても、10 分前に終わったミュートは津波警報の通知と音を止めない", async () => {
+    k9.skew = -HOUR;
+    const settings = notificationSettingsFrom({ mute: { until: k9Clock().wallTimeMs + 50 * 60_000, dmdataUntil: k9True() - 10 * 60_000, rules: [] } }, k9Clock);
+    const server = await localServer();
+    rest.list = dated;
+    rest.start = opened(server.url, 71);
+    rest.close = async () => ({ kind: "ok" });
+    await begin({ dmdata: subscription }, { notificationGate: createNotificationGate(settings, k9Clock),
+      onDmdataTime: (asked, received, serverMs) => { receiveDmdataTime(settings, asked, received, serverMs); } });
+    // 通知の選択は時計の進みで動くので、試験の時計を実時間で進める。
+    const running = setInterval(() => { k9.advanced += 100; }, 100);
+    cleanups.push(() => clearInterval(running));
+    await until(() => server.sockets.length === 1);
+    server.sockets[0].send(dataFrame("VTSE41", text("synthetic_VTSE41_e01_311warning")));
+    await until(() => deliveries.delivered === 2);
+    await pause(300);
+    expect(deliveries.delivered).toBe(2);
+  });
 });

@@ -922,3 +922,37 @@ describe("P4-SINGLE-INSTANCE-001 同じ保存先の FlEq を 1 つに限る", ()
     expect(readdirSync(tmp).sort()).toEqual(names);
   });
 });
+
+// P4-CM-T04 acceptance (P4-CM-AC01・AC04): cli.ts が host に渡す門と、dmdata の時刻を受ける関数は、同じミュートの終わりを読む。
+it("P4-CM-T04: 終わりの後の dmdata の時刻を受けると同じ門が通し、host が戻る前に受けた起動ではミュート中の 1 行が出ず、設定の mute の欄が消える", async () => {
+  const START = "ミュート中です（";
+  const base = { apiKey: NC_KEY, appName: "fleq-new-test", classifications: ["telegram.earthquake"] };
+  const host = { displayPort: null, stop: async () => ({ code: 0 }), flushDiagnostics: async () => {}, reconnect: () => "connected", openDisplay: async () => ({ kind: "failed" }), closeDisplay: async () => "notOpen",
+    status: () => ({ connection: "connected", socketId: null, failedAttempts: 0, lastFailure: null, lastFrameWallMs: null, lostConnections: 0, display: null, lastLossFrameWallMs: null, classifications: null }) };
+  const reading = () => ({ wallTimeMs: Date.now(), monotonicMs: performance.now() });
+  const tsunami = { unit: "U-T", subject: "normal/VTSE41/1", channel: "desktop", payload: { level: "critical" } };
+  for (const early of [false, true]) {
+    clear();
+    const until = Date.now() + 5 * 60_000, dmdataUntil = until + 3_600_000;
+    writeAt(join(tmp, "fleq-next"), { ...base, mute: { until, dmdataUntil, rules: [] } });
+    let passed: { notificationGate(attempt: typeof tsunami): { allow: boolean }; onDmdataTime(asked: unknown, received: unknown, serverMs: number): void } | undefined;
+    mocks.startP2Host.mockReset();
+    mocks.startP2Host.mockImplementation(async (config: NonNullable<typeof passed>) => {
+      passed = config;
+      if (early) config.onDmdataTime(reading(), reading(), dmdataUntil + 1);
+      return host;
+    });
+    const before = sigintListeners();
+    const result = runCli([]);
+    await vi.waitFor(() => expect(mocks.attached).toBe(true));
+    if (early) await vi.waitFor(() => expect(readConfig()).toEqual(base));
+    else {
+      expect(passed!.notificationGate(tsunami).allow).toBe(false);
+      passed!.onDmdataTime(reading(), reading(), dmdataUntil + 1);
+    }
+    expect(passed!.notificationGate(tsunami).allow).toBe(true);
+    expect(stdout.includes(START)).toBe(!early);
+    fire(before);
+    expect(await result).toBe(0);
+  }
+});

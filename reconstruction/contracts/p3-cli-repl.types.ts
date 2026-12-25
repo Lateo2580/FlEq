@@ -22,9 +22,9 @@ export type RegionScope = "all" | "regionOnly";
 // 【発注 2】mute の条件 1 つ（P3-CLI-D-O2-MUTE、Q-CLI-O2-AUTHOR-3）。mute の引数でその回だけ付け、その mute と一緒に持ち越す: その分野の通知のうち、音の段が level 以上のもの（normal < warning < critical）。
 // 段は各 unit の intent の payload.level で、震度や階級を読み直さない。info と cancel の通知はどの条件にも当たらない。
 export type MuteRule = Readonly<{ category: LegacyNotifyCategory; level: "normal" | "warning" | "critical" }>;
-// 【発注 2】設定ファイルに持ち越す mute（P3-CLI-D-O2-MUTE-PERSIST=B）。until は終わりの wall の時刻（ms）で、null は mute off まで。
+// 【発注 2】設定ファイルに持ち越す mute（P3-CLI-D-O2-MUTE-PERSIST=B）。until は終わりの wall の時刻（ms）で、null は mute off まで。dmdataUntil は dmdata の時刻で数えた終わり（ms の整数）で、計り直しだけが読む（P4-CLOCK-MUTE-001）。
 // FleqSettings の mute?: PersistedMute は実装が足す（AC17 の (1)）。実行中の終わりは monotonic で決める（monotonic は再起動を越えない）。
-export type PersistedMute = Readonly<{ until: number | null; rules: readonly MuteRule[] }>;
+export type PersistedMute = Readonly<{ until: number | null; dmdataUntil?: number; rules: readonly MuteRule[] }>;
 
 // 設定ファイル（JSON の object 1 つ）の型。欄が無いことは「未設定」で、既定は読む側が当てる（旧築と同じ）。
 export type FleqSettings = Readonly<{
