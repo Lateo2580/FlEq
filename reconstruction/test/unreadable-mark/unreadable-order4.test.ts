@@ -241,8 +241,8 @@ describe("P3-UNREADABLE-MARK-001 order 4", () => {
     // encode → restore で 2 件の印が戻る。
     const decoded = volcanoUnitCodec.decode(JSON.parse(JSON.stringify(volcanoUnitCodec.encode(step.state.units["U-V"]!))));
     expect(decoded.kind === "restored" && decoded.state.ashfalls.map((item) => item.unconfirmed?.inputId)).toEqual([cancel.inputId, cancel.inputId]);
-    // 0 件の取消は state を変えない。
-    const none = receive(owner("urgent", cancelAt), input(xmlOf("synthetic_VFVO55_cancel"), "VFVO55", cancelAt), cancelAt);
+    // 0 件の取消は state を変えない（EventID が 3 桁の降灰の取消は覚えるので除く、P4-VREC-AC08）。
+    const none = receive(owner("urgent", cancelAt), input(xmlOf("synthetic_VFVO55_cancel").replace("<EventID>506</EventID>", "<EventID>506_1</EventID>"), "VFVO55", cancelAt), cancelAt);
     expect([none.changedUnits, none.views]).toEqual([[], []]);
 
     // 海上の警報（VFSV50）2 件に火山コードの無い海上の取消: 印は marineUnconfirmed（陸上の側は付けない）。

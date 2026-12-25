@@ -94,14 +94,14 @@ describe("P4-VOLCANO-CANCEL-SCOPE-001", () => {
     }
   });
 
-  // 契約境界: 表 §2 の S6。詳細だけの state に速報の取消（火山コード無し）を live と取り直しで渡す（P3-EF-AC13 (6)・P3-REC-AC05 (a) の今の形）。
+  // 契約境界: 表 §2 の S6。詳細だけの state に速報の取消（火山コード無し）を live と取り直しで渡す。速報の取消だけを覚え、詳細は変えない（P4-VREC-AC08）。
   it("P4-VCS-T05 (ii) contractBoundary / AC01: a rapid cancel without a rapid record leaves the detail, live and in recovery", () => {
     const detailOnly = step(emptyState(), decodeFixture(DETAIL_XML), "2021-05-14T12:51:00+09:00").state;
-    for (const [origin, reason, diagnostics] of [["replay", "noChange", ["WARN:requiredStructureMissing"]], ["recovery", "stale", []]] as const) {
+    for (const origin of ["replay", "recovery"] as const) {
       const result = step(detailOnly, rapidCancel(undefined, undefined, origin), "2021-05-14T12:55:00+09:00");
-      // 結び付く相手が無いので取消の記憶も作らない（P3-C9-CANCEL-SCOPE (3)）。
-      expect([result.state.ashfalls, fresh(result), result.decisions.map((item) => [item.subject, item.decision, "reason" in item ? item.reason : null]),
-        result.diagnostics.map((item) => `${item.level}:${item.reason}`)], origin).toEqual([detailOnly.ashfalls, [], [["", "unchanged", reason]], diagnostics]);
+      expect([result.state.ashfalls[0], result.state.ashfalls.slice(1).map((item) => [item.subject, item.effective]), fresh(result),
+        result.decisions.map((item) => [item.subject, item.decision, "reason" in item ? item.reason : null]), result.diagnostics], origin)
+        .toEqual([detailOnly.ashfalls[0], [[RAPID, "cancelled"]], [], [[RAPID, "changed", null]], []]);
     }
   });
 
@@ -110,6 +110,50 @@ describe("P4-VOLCANO-CANCEL-SCOPE-001", () => {
     const cancelFirst = step(emptyState(), decodeXml(fixtureXml(DETAIL_CANCEL_XML), "VFVO55", undefined, "recovery"), "2021-05-14T12:52:00+09:00");
     const resent = step(cancelFirst.state, decodeXml(fixtureXml(RAPID_XML), "VFVO54", undefined, "recovery"), "2021-05-14T12:52:00+09:00");
     expect([ashfalls(resent.state), fresh(cancelFirst), fresh(resent), resent.state.intents]).toEqual([[`${RAPID}:VFVO54@${rapidEnd}`], [], [], []]);
+  });
+
+  // 受入条件（P4-VREC-AC08）: 先に届いた降灰の取消を覚え、後から届く取り消された予報を画面に出さず鳴らさない。
+  it("P4-VREC-T10 acceptance / P4-VREC-AC08: an ashfall cancel that arrives first keeps its cancelled forecast off the screen and silent", () => {
+    const saved = (state: VolcanoUnitState) => reduceVolcanoUnit(emptyState(), { kind: "restore", persisted: volcanoUnitCodec.encode(state),
+      clock: clock(at("2021-05-14T12:55:00+09:00")) }).state;
+    const quiet = (result: VolcanoUnitStep) => [ashfalls(result.state), result.displayChanges, result.intents, result.diagnostics];
+    const detailCancel = (origin: "replay" | "recovery") => decodeXml(fixtureXml(DETAIL_CANCEL_XML), "VFVO55", undefined, origin);
+    for (const [name, family, subject, cancel, later] of [
+      [DETAIL_XML, "VFVO55", DETAIL, detailCancel, "2021-05-14T12:56:00+09:00"],
+      [RAPID_XML, "VFVO54", RAPID, (origin: "replay" | "recovery") => rapidCancel(undefined, undefined, origin), "2021-05-14T12:56:00+09:00"]] as const)
+      for (const origin of ["replay", "recovery"] as const) for (const restart of [false, true]) {
+        const label = `${family} ${origin} ${restart}`;
+        const first = step(emptyState(), cancel(origin), "2021-05-14T12:55:00+09:00");
+        expect([quiet(first), first.state.ashfalls.map((item) => [item.subject, item.effective])], label).toEqual([[[], [], [], []], [[subject, "cancelled"]]]);
+        const state = restart ? saved(first.state) : first.state;
+        const old = step(state, decodeXml(fixtureXml(name), family, undefined, origin), "2021-05-14T12:55:10+09:00");
+        expect([quiet(old), old.state.ashfalls], label).toEqual([[[], [], [], []], state.ashfalls]);
+        // 取消より新しい予報は今のとおり出る。
+        const next = step(old.state, decodeFixture(name, retime(later)), later);
+        expect([ashfalls(next.state).length, fresh(next).length], label).toEqual([1, 2]);
+      }
+
+    // 定時（live だけ）: 取り消された予報は待ちに入らず、別の火山の待ちと、取消より新しい予報の通知は出る。
+    const scheduledCancel = decodeXml(replaceTag("DateTime", "2021-05-17T05:01:00Z")(retime("2021-05-17T14:01:00+09:00")(
+      fixtureXml(DETAIL_CANCEL_XML).replaceAll("降灰予報（詳細）", "降灰予報（定時）"))), "VFVO53");
+    const t0 = at("2021-05-17T14:01:00+09:00"), tick = (state: VolcanoUnitState, ms: number) =>
+      reduceVolcanoUnit(state, { kind: "deadline", clock: clock(t0 + ms, ms) }).intents.map((item) => item.payload.body);
+    const held = receive(emptyState(), scheduledCancel, clock(t0, 0));
+    const late = receive(held.state, decodeFixture("66_01_01_210517_VFVO53"), clock(t0 + 1_000, 1_000));
+    expect([quiet(held), quiet(late), late.state.batch, tick(late.state, 9_000)]).toEqual([[[], [], [], []], [[], [], [], []], null, []]);
+    const newer = receive(late.state, decodeFixture("66_01_01_210517_VFVO53", retime("2021-05-17T14:02:00+09:00")), clock(t0 + 60_000, 60_000));
+    expect(tick(newer.state, 68_000)).toEqual(Array(2).fill("桜島 / 降灰予報（定時） / 小さな噴石の落下"));
+
+    // 相手の無い速報の取消は、続けて 2 通来ても、待っている別の火山の定時の通知を消さない。
+    const other = decodeFixture("66_01_01_210517_VFVO53", (xml) => xml.replaceAll("<Code>506</Code>", "<Code>507</Code>").replaceAll("<Name>桜島</Name>", "<Name>霧島山</Name>"));
+    let waiting = receive(emptyState(), other, clock(t0, 0)).state;
+    for (const second of ["10", "20"]) waiting = receive(waiting, rapidCancel(`2021-05-17T05:01:${second}Z`, `2021-05-17T14:01:${second}+09:00`),
+      clock(t0 + Number(second) * 100, Number(second) * 100)).state;
+    expect([waiting.ashfalls.map((item) => item.effective), tick(waiting, 8_000)]).toEqual([["cancelled"], Array(2).fill("霧島山 / 降灰予報（定時） / 小さな噴石の落下")]);
+
+    // 3 桁でない EventID の取消は覚えない。
+    const unknown = step(emptyState(), decodeXml(replaceTag("EventID", "506_1")(fixtureXml(DETAIL_CANCEL_XML)), "VFVO55"), "2021-05-14T12:52:00+09:00");
+    expect([unknown.state.ashfalls, unknown.diagnostics.map((item) => `${item.level}:${item.reason}`)]).toEqual([[], ["WARN:requiredStructureMissing"]]);
   });
 
   // 契約境界: AC03 (1)(2)。v9 の保存は読み、記録・通知の subject の形と family、flash・variant と family の合わない行と v8 の保存は読まない。
