@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "dd15a113f2bb1357af2d68369fb2ab098da9ada2c5df2a1bfca44d18facbcb8e",
+    "sha256": "26c2866d726168973981c748269195ec26e96e33f168bdd7c751b1cb19a0d8cf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -94,7 +94,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（技術の分岐）",
-        "ruling": "起草時に推奨で確定（統合担当）",
+        "ruling": "起草時に推奨で確定（統合担当）。P4-CHECKPOINT-UNREADABLE-001 の後は、開発機の保存を消す手順は要らない（読めない保存は名前を変えて残る）。前の版を読まずに空から始めてよいのは P5 の並走検収を始める前までで、その後は P4-STATE-MIGRATION-001 の AC03",
         "reason": "作者の裁定 X2=A（一覧を空にするのを最初の発注にする）は入口を早く閉じるため。B は入口を開け直す。新築はまだ使われておらず（Pi は旧築）、消すのは開発機の保存だけで画面の出方は変わらない"
       },
       {
@@ -500,7 +500,7 @@
       },
       {
         "id": "P3-MIG-AC02",
-        "requirement": "【発注 1】開発機の新築の保存を 1 回消す手順と、その後の版の引上げ（P3-MIG-D-LIST-AFTER=A）: (1) 発注 1 の配送の手順に、開発機の新築の stateDirectory（host config）の U-*-A.json・U-*-B.json のうち、slot の schemaVersion がその unit の今の版と違う unit の分だけを消す手順を書く（今の版の slot は AC05 の (4) に当たらないので消さない）。消すのは統合担当が作者の了承を得て行う（作者裁定 2026-10-20 の範囲。Pi は旧築なので消さない） (2) 発注 1 の後に schemaVersion を上げる契約は一覧に足さず、同じ手順をその契約の配送に書く（配送の commit で統合担当が改める原文、AC16）。無いと: 開発機で版を上げた unit の保存がその run で止まり、測定や replay が保存の無い状態で走る",
+        "requirement": "【発注 1】開発機の新築の保存を 1 回消す手順と、その後の版の引上げ（P3-MIG-D-LIST-AFTER=A）: (1) 発注 1 の配送の手順に、開発機の新築の stateDirectory（host config）の U-*-A.json・U-*-B.json のうち、slot の schemaVersion がその unit の今の版と違う unit の分だけを消す手順を書く（今の版の slot は AC05 の (4) に当たらないので消さない）。消すのは統合担当が作者の了承を得て行う（作者裁定 2026-10-20 の範囲。Pi は旧築なので消さない） (2) 発注 1 の後に schemaVersion を上げる契約は一覧に足さず、同じ手順をその契約の配送に書く（配送の commit で統合担当が改める原文、AC16）。P4-CHECKPOINT-UNREADABLE-001 の後は、開発機の保存を消す手順は要らない（読めない保存は名前を変えて残る）。前の版を読まずに空から始めてよいのは P5 の並走検収を始める前までで、その後は P4-STATE-MIGRATION-001 の AC03。無いと: 開発機で版を上げた unit の保存がその run で止まり、測定や replay が保存の無い状態で走る",
         "evidenceRefs": [
           "reconstruction/contracts/p3-order-plan.md",
           "reconstruction/contracts/p3-version-material.json",

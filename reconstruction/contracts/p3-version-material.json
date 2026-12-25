@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "a672ebe44c1d2bbe0cf7f6f624cf927c8dd3225cf7d8cab3af1eba2d827c0036",
+    "sha256": "296c53167f9938958f44110f5266d6653969c8d5745619b2ece5ae247e5dd173",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -468,7 +468,7 @@
       },
       {
         "id": "P3-VM-AC05",
-        "requirement": "〔(2)〜(4) と一覧と診断は P4-CHECKPOINT-UNREADABLE-001 で置き換えた。別の版の slot は名前を変えて残し、保存を続ける〕【発注 1】版の入口（作者裁定 2026-10-20、main f511b8b5）: UnitCodec に discardableSchemaVersions（その unit の捨ててよい旧い schemaVersion の列）を省略できる項目として足す（省略は空の一覧。無いと発注 1 で 12 codec を触ることになる）。checkpoint の復元は A・B の 2 slot を組で判定する: (1) 両方読めない（missing・壊れ）→ 今どおり (2) 片方が現行版、もう片方が捨ててよい旧い版 → 現行版の slot を復元し、旧い版の slot は次の保存で上書きしてよい (3) 片方が捨ててよい旧い版で、もう片方が missing・壊れ（読めない・hash の不一致）・捨ててよい旧い版のどれか→ empty（保存なし）を返し、owner は初期状態から始めて保存を続け、最初の保存で旧い slot を上書きする (4) どちらかが一覧に無い版（未来の版・知らない値）→ もう一方が読めても、その unit の保存をその run では禁止し（今の unavailable と同じ「保存しない」集合）、復元は読めた現行版の slot から行ってよい。一覧に無い版の slot を上書きしない。捨てたことは INFO 診断 checkpointSchemaDiscarded（unit と捨てた schemaVersion）を unit ごとに 1 件出す。owner の入口（owner-runtime.ts:291 の一致の検査）は empty と現行版だけを受けるので変えない。一覧の寿命: 一覧は P5 の前だけのもので、C15（P3-MIGRATION-001）の配送までに全 unit で空にして入口を閉じる（C15 の着手条件に「一覧が空」を足す、本契約の改める条文）。発注 1 では全 unit の一覧は空で、仕組みは試験用の codec で確かめる。発注 2a・2b が版を上げるときに旧い版を一覧に入れる。一覧の寿命の改め（P3-MIGRATION-001 の P3-MIG-AC16 (1)）: 一覧は C15 の発注 1（P3-MIG-AC01）で全 unit で空にした。計画の C15 の行では、一覧を空にする作業は C15 の最初の発注で、「一覧が全 unit で空」は C15 の着手条件ではなく完了の条件。以後、版を上げる契約は一覧に足さず、開発機の新築の保存（その unit の A・B の slot）を消す手順をその契約の配送に書く（P3-MIG-D-LIST-AFTER=A、P3-MIG-AC02）。無いと: 版を上げた unit が二度と保存されず（Q-VM-RESTORE-NOW）、旧い版のプログラムが新しい版の slot を上書きする（A/B の混在）",
+        "requirement": "〔(2)〜(4) と一覧と診断は P4-CHECKPOINT-UNREADABLE-001 で置き換えた。別の版の slot は名前を変えて残し、保存を続ける〕【発注 1】版の入口（作者裁定 2026-10-20、main f511b8b5）: UnitCodec に discardableSchemaVersions（その unit の捨ててよい旧い schemaVersion の列）を省略できる項目として足す（省略は空の一覧。無いと発注 1 で 12 codec を触ることになる）。checkpoint の復元は A・B の 2 slot を組で判定する: (1) 両方読めない（missing・壊れ）→ 今どおり (2) 片方が現行版、もう片方が捨ててよい旧い版 → 現行版の slot を復元し、旧い版の slot は次の保存で上書きしてよい (3) 片方が捨ててよい旧い版で、もう片方が missing・壊れ（読めない・hash の不一致）・捨ててよい旧い版のどれか→ empty（保存なし）を返し、owner は初期状態から始めて保存を続け、最初の保存で旧い slot を上書きする (4) どちらかが一覧に無い版（未来の版・知らない値）→ もう一方が読めても、その unit の保存をその run では禁止し（今の unavailable と同じ「保存しない」集合）、復元は読めた現行版の slot から行ってよい。一覧に無い版の slot を上書きしない。捨てたことは INFO 診断 checkpointSchemaDiscarded（unit と捨てた schemaVersion）を unit ごとに 1 件出す。owner の入口（owner-runtime.ts:291 の一致の検査）は empty と現行版だけを受けるので変えない。一覧の寿命: 一覧は P5 の前だけのもので、C15（P3-MIGRATION-001）の配送までに全 unit で空にして入口を閉じる（C15 の着手条件に「一覧が空」を足す、本契約の改める条文）。発注 1 では全 unit の一覧は空で、仕組みは試験用の codec で確かめる。発注 2a・2b が版を上げるときに旧い版を一覧に入れる。一覧の寿命の改め（P3-MIGRATION-001 の P3-MIG-AC16 (1)）: 一覧は C15 の発注 1（P3-MIG-AC01）で全 unit で空にした。計画の C15 の行では、一覧を空にする作業は C15 の最初の発注で、「一覧が全 unit で空」は C15 の着手条件ではなく完了の条件。以後、版を上げる契約は一覧に足さず、開発機の新築の保存（その unit の A・B の slot）を消す手順をその契約の配送に書く（P3-MIG-D-LIST-AFTER=A、P3-MIG-AC02）。P5 の並走検収より前の決まり。その後は P4-STATE-MIGRATION-001 の AC03。無いと: 版を上げた unit が二度と保存されず（Q-VM-RESTORE-NOW）、旧い版のプログラムが新しい版の slot を上書きする（A/B の混在）",
         "evidenceRefs": [
           "reconstruction/contracts/p2-shared-runtime.types.ts",
           "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts",
