@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "8d1283bde297f79ddd47dc1499d4db5b0014d336d2984b0a79ea8f25579a3a64",
+    "sha256": "6faa73e5a7d1bc6ec564f713a231e551b669f3c85e87f9a7d3b0257bdf03e341",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -137,7 +137,7 @@
     "contractId": "P4-TSUNAMI-RECORD-001",
     "mode": "implementation",
     "objective": "津波の報の一部が欠けていても、大津波警報を隠さず、軽く知らせない。区域の名前だけが無い警報の報を受けて印を付ける。種別の番号が空か、番号の要素が無ければ、種別の名前から区分を決める。津波の取消には、どの発表の取消かを後の契約が書けるように、取り消した発表の時刻を渡す。受けた形と、推定の付いた沖合の観測が、保存から戻る事を試験で見る。発注は 1 つ。前提: P4-TSUNAMI-WIRE-001 の発注 2（同じ 2 つの file に、津波情報から到達を受ける形を足す）の後に入れ、津波の通知の字（P4-NOTICE-TEXT-002）と端末の字（P4-TERMINAL-TEXT-001）の契約より先に入れる。",
-    "baseOid": "unassigned",
+    "baseOid": "bfe79f1e3c665837f85cb22e8e06b40438450fe1",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

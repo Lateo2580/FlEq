@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "1fbe4f643f78b59b0402805968a612955c894317cb3a17efda1c497fbb88fd11",
+    "sha256": "c6cc58fa4f0afc129537b81f7483d934065bd5309e269d1310edca711bc97e4f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -102,7 +102,7 @@
     "contractId": "P4-NOTICE-MARK-001",
     "mode": "implementation",
     "objective": "「一度知らせた」の記録（通知の印）を直し、止まった・切れた後の通知の抜けを 3 つ埋める。今は次のようになる。(ア) 2024-01-01 23:05 に「最大震度7」を最も重い音で知らせ、23:10 に通信が切れ、23:13 に気象庁がその報を取り消し、23:20 に繋がり直すと、取消は通知にも音にも出ない（電文は実配信、切断の時刻は仮）。(イ) 16:12:00 に津波警報が届き、音が鳴る前に FlEq が終わる。16:15 に起こすと、津波警報は画面に出るが、通知も音も出ない。(ウ) 起動から時計を確かめるまで（最長 30 秒）に普通に終わらせると、前の回から残っていた通知を捨てる。直した後は、(ア) は取消を報ごとに 1 回、(イ) は続いている警報（噴火速報を含む）を 1 回知らせ、(ウ) は捨てずに次の起動へ残す。あわせて、証拠の段を 3 つから 2 つに減らし、津波の観測を新しい報で丸ごと置き換える。発注 1 は P6-発見2・P7-29・P4-発見8・P5-46・P3-29・P5-33・P7-1（受入 AC01〜AC04）、発注 2 は P4-25（AC05）。AC06 と AC07 は両方。前提: 通知の待ちの処理を 1 か所に寄せた契約（P4-NOTICE-SHARE-001。units/pending.ts）、待ちの選び方の契約（P4-NOTICE-QUEUE-001）の発注 2 まで（同じ置き換えの所を直す。無いと、止まっている間に出た軽い続報を取り直しで採った時に、火山・洪水・土砂の最も重い待ちが外れる）、気象の前の版をやめる契約（P4-WEATHER-HISTORY-001）が入った後の木で書く。発注 2 は、後の 2 つを待たない。画面へ送る値と保存の版は変わらない。",
-    "baseOid": "unassigned",
+    "baseOid": "bfe79f1e3c665837f85cb22e8e06b40438450fe1",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
