@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "ec7001a68c948c3480b0bcf6fec7ac0626d489c3671ae51d96e67817090ee7e8",
+    "sha256": "d571fd1c0d0cd8a9d2b5c659bb7f662825c91ad3956359736d489ae87c4472be",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -124,7 +124,7 @@
     "contractId": "P4-RECOVERY-CONFIRM-001",
     "mode": "implementation",
     "objective": "起動と切断の後の取り直しで、津波などの報を取りこぼさず、「確認済み」を、本当に確かめた時だけ出す。今の製品で起きる事（合成の場面を起動して再現）: 大津波警報の後に古い解除が遅れて載ると、大津波警報が出ずに「確認済み」になる。地震の処理が固まると、津波の取り直しが始まらない。津波の本文が 1 回取れないと、次の切断まで取り直さない。繋がったまま届かなかった 1 通は、切断の後に捨てられる。発注は 4 つで、番号の順に入れる。1: 確認の印と時計（並行性に触らない）。2: 起動の一覧を始める時。3: 分野ごとの仕事の形、津波の本文の選びと 30 日までさかのぼる事、時間での取り直し、理由の語。4: 読めなかった報と、届かなかった 1 通。作者への問いは全部済んだ。前提: 気象の前の版をやめる契約 P4-WEATHER-HISTORY-001（発注 1 と 2 は同時に配送する）が入った後の形に当てる。受信の列（P4-RECEIVE-QUEUE-001 の発注 2）、接続の状態（P4-CONNECTION-STATE-001）、起動のまとめ（P4-RECOVERY-DIGEST-001）は、この契約の後に入る。保存の形は変えない。",
-    "baseOid": "unassigned",
+    "baseOid": "a00db9772a8ed41b93037bba071c419986c734d6",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
