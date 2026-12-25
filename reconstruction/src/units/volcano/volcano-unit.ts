@@ -688,7 +688,7 @@ function place<T extends Shown>(applied: Applied, values: readonly T[], store: (
 
 // ---- 受信（P3-C9-SUBJECTS=A。一入力の変更は一回の参照交換で確定する） ----
 
-// P3-EF-AC13 (6): 結び付く相手が 0 件か 2 件以上の取消は受け取り、手元の記録を変えずに WARN を出す（H51 の B）。2 件以上は印（P3-UM-AC19、undecided）。取り直し（P3-REC-AC05 の (a)）では WARN も印も置かず、2 件以上は版が決まらない本文として noChange（owner が held）、0 件は手元に効く記録が無いので stale（確認を止めない）。EventID が 3 桁の降灰の取消は 0 件でも覚えるので、ここへ来ない（P4-VREC-AC08）。
+// P3-EF-AC13 (6): 結び付く相手が 0 件か 2 件以上の取消は受け取り、手元の記録を変えずに WARN を出す（H51 の B）。2 件以上は印（P3-UM-AC19、undecided）。取り直し（P3-REC-AC05 の (a)）では WARN も印も置かず、2 件以上は版が決まらない本文として noChange（owner が held）、0 件は手元に効く記録が無いので stale（確認を止めない）。EventID が 3 桁の降灰の取消は、その火山の記録が無ければ 0 件でも覚えるので、ここへ来ない（P4-VREC-AC08）。
 function noTarget<T extends VolcanoAlert | VolcanoAshfall>(applied: Applied, candidate: VolcanoCandidate, target?: Readonly<{ values: readonly T[]; store: (values: readonly T[]) => VolcanoUnitState }>): Applied {
   const found = target == null ? [] : eventMatches(target.values, candidate.operation, eventKey(candidate)), recovering = candidate.source.origin === "recovery";
   if (recovering || target == null || found.length < 2) applied.decisions.push({ subject: "", operation: candidate.operation, decision: "unchanged", reason: recovering && found.length < 2 ? "stale" : "noChange" }); else undecided(applied, candidate, target, found);
