@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "1a8653ed96e6b97c1a79e69193687fc5c57a4d0ad5409abebe2c0969c06f29e1",
+    "sha256": "79f860c2db107394a7a9ce802917eebe1682b24472e566095809ee715065fb6d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -539,7 +539,7 @@
       },
       {
         "id": "P3-NL-AC10",
-        "requirement": "【発注 2】H16 取消の文面（spec:3043）: (1) 10 unit の取消の通知の title と body に、何を取り消したか（取消の報の Head/Title。取消は取り消す報と同じ題名で出る。記録が題名を持たない unit〔U-E〕もこれで書ける。例「震源・震度情報」「緊急地震速報（地震動予報）」。U-V は Head/Title の頭の「火山名」と火山の名前〔例「火山名　浅間山　」〕を除いた残り、例「噴火警報（火口周辺）」）と発表時刻（取り消した記録の source の ReportDateTime を JST の HH:MM、P3-CC-D-FAILNOTICE の時刻と同じ書き方。U-E の印だけのときは family の記録の reportDateTimeRaw）を書く。記録の無い系列の取消は U-E を除き通知しない（AC09） (2) 震源名は分岐 P3-NL-D-CANCEL-EPICENTER（作者裁定 A: 震源を持つ記録の分野〔EEW の gate の noticeSource.hypocenter、U-Q の event の震源名〕だけ）。U-V は震源名の位置に取り消した記録の volcanoName を書く（2026-10-22 作者の指摘）。記録に震源名・火山名が無ければ書かない（U-E の再起動の後の遅い取消は gate が無いので書かない、残存リスク (20)） (3) 文面: title「[取消] <種類>（<震源名> HH:MM 発表）」、body「<震源名> HH:MM 発表の<種類>を取り消しました」（種類〔取消の報の Head/Title〕の末尾が「の取消」のときは除いてから使う〔統合担当の決定、Q-NL-IMPL-2〕。震源名が無ければ title・body とも震源名を省く。H16 の「取消の見出しと通知に震源名」どおり title にも入れる）。U-E で取り消した記録（gate も印も）が無い取消（AC04 の (5)）は時刻も書かない: title「[取消] <種類>」、body「<種類>を取り消しました」（旧築 notifier.ts:1200 も対象が分からないときは「緊急地震速報は取り消されました」で対象を書かない）。U-B の VPOA50 の取消には「（対応電文未確認）」を付けない（この印は対応する電文を見たかの印で、何を取り消したかに関わらない）。U-V の海上の部分だけの取消（火山現象に関する海上警報だけの取消）は、種類を「火山現象に関する海上警報」とし、火山名と時刻を同じ形で書く（2026-10-22 作者裁定、Q-NL-PRECHECK-2 の作者確認 2 件）。訓練・試験の接頭辞と注記行は今どおり先に付ける。10 unit の実例は questionResolutions の Q-NL-CANCEL-TEXT の表で、作者が承認した（Q-NL-AUTHOR）。通知の文面は P3 で作り P4 へ送らない（p3-order-plan.md:484） (4) 文字数の上限（各 unit の NOTICE_BOUNDS など）の内で切り詰める今の規則は変えない",
+        "requirement": "【発注 2】H16 取消の文面（spec:3043）: (1) 10 unit の取消の通知の title と body に、何を取り消したか（取消の報の Head/Title。取消は取り消す報と同じ題名で出る。記録が題名を持たない unit〔U-E〕もこれで書ける。例「震源・震度情報」「緊急地震速報（地震動予報）」。U-V は Head/Title の頭の「火山名」と火山の名前〔例「火山名　浅間山　」〕を除いた残り、例「噴火警報（火口周辺）」）と発表時刻（取り消した記録の source の ReportDateTime を JST の HH:MM、P3-CC-D-FAILNOTICE の時刻と同じ書き方。U-E の印だけのときは family の記録の reportDateTimeRaw）を書く。記録の無い系列の取消は U-E を除き通知しない（AC09） (2) 震源名は分岐 P3-NL-D-CANCEL-EPICENTER（作者裁定 A: 震源を持つ記録の分野〔EEW の gate の noticeSource.hypocenter、U-Q の event の震源名〕だけ）。U-V は震源名の位置に取り消した記録の volcanoName を書く（2026-10-22 作者の指摘）。記録に震源名・火山名が無ければ書かない（U-E の再起動の後の遅い取消は gate が無いので書かない、残存リスク (20)） (3) 文面: title「[取消] <種類>（<震源名> HH:MM 発表）」、body「<震源名> HH:MM 発表の<種類>を取り消しました」（種類〔取消の報の Head/Title〕の末尾が「の取消」のときは除いてから使う〔統合担当の決定、Q-NL-IMPL-2〕。震源名が無ければ title・body とも震源名を省く。H16 の「取消の見出しと通知に震源名」どおり title にも入れる）。U-E で取り消した記録（gate も印も）が無い取消（AC04 の (5)）は時刻も書かない: title「[取消] <種類>」、body「<種類>を取り消しました」（旧築 notifier.ts:1200 も対象が分からないときは「緊急地震速報は取り消されました」で対象を書かない）。U-B の VPOA50 の取消には「（対応電文未確認）」を付けない（この印は対応する電文を見たかの印で、何を取り消したかに関わらない）。U-V の海上の部分だけの取消（火山現象に関する海上警報だけの取消）は、種類を「火山現象に関する海上警報」とし、火山名と時刻を同じ形で書く（2026-10-22 作者裁定、Q-NL-PRECHECK-2 の作者確認 2 件）。訓練・試験の接頭辞と注記行は今どおり先に付ける。10 unit の実例は questionResolutions の Q-NL-CANCEL-TEXT の表で、作者が承認した（Q-NL-AUTHOR）。通知の文面は P3 で作り P4 へ送らない（p3-order-plan.md:484） (4) 文字数の上限（各 unit の NOTICE_BOUNDS など）の内で切り詰める今の規則は変えない（P4-NOTICE-TEXT-SOUND-001 発注 2 で改訂: VPOA50 の発表と訂正の通知に付ける字は「（新しい形式の電文とは照合していません）」に変わった。取消にはどちらの字も付けない（P4-NTS-D-TEXT の R11））",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/domains/eew/eew.ts",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "b50e371fa2541cc5808c451c41013f008ff9745e1935bdf544b53e6824422e37",
+    "sha256": "24dc83801a42fbd713b0ec1bb29fe8afce93ef800438938bce59b15769fb10cc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -5783,7 +5783,7 @@
           "expectedRef": "expected:O07:62",
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c» O07",
-            "L1: reconstruction/contracts/p3-flood-unit.json:17 «877d3c937ca7e26a» P3-C11-ACTIVE-EXPIRY=D（作者裁定）",
+            "L1: reconstruction/contracts/p3-flood-unit.json:17 «d7a3f7df7f732961» P3-C11-ACTIVE-EXPIRY=D（作者裁定）",
             "L1: reconstruction/contracts/p3-flood-unit.json:115 «dd63cdde6131f9ea» P3-C11-RETENTION=A",
             "L1: reconstruction/contracts/p3-flood-unit.json:252 «f83cf65064c8c70b» Q-NOTICE expiry"
           ]
@@ -21967,7 +21967,7 @@
         "acquisition": "synthetic"
       },
       "checks": [
-        "holdUntilの到来でheldのJPTKをreleasedにし（P3-C12-VPOA=A、wall＝期限で到来）、viewに「対応電文未確認」として載せる。期限処理の時刻がholdUntil+60,000より前なので通知を作る: release、desktop＋sound、level=normal（P3-WEATHER-NOTICE-001 の P3-WN-AC09）、transition activated、titleは「東京都記録的短時間大雨情報（対応電文未確認）」。保存世代を進める。"
+        "holdUntilの到来でheldのJPTKをreleasedにし（P3-C12-VPOA=A、wall＝期限で到来）、viewに「対応電文未確認」として載せる。期限処理の時刻がholdUntil+60,000より前なので通知を作る: release、desktop＋sound、level=normal（P3-WEATHER-NOTICE-001 の P3-WN-AC09）、transition activated、titleは「東京都記録的短時間大雨情報（新しい形式の電文とは照合していません）」。保存世代を進める。"
       ]
     },
     {

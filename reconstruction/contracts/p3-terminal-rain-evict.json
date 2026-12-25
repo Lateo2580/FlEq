@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1c1a582dba34cd24019767561bb741bc3ef2786b",
-    "sha256": "57e73557e708f97bc395893d7e529e4cf3b91b62af8240714045de5cfcf35d87",
+    "sha256": "7b04c565bf9c0655a420edc823a636b8988d38eb03179e743bfcf9ade5c8836e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -292,7 +292,7 @@
       "追加した試験ごとに対応（受入条件・契約境界・実不具合）を 1 行",
       "既存の試験の期待は変えない（P3-TL10-T04 の (d) は自分の記録が cancelled で載る返信で、本契約の分岐に入らない。head を toEqual で比べる既存の試験は無く、spread で作る試験は operation をそのまま運ぶ）。変える要があれば、変える前に試験名・旧の期待・理由を報告して止める",
       "コメントは足した分岐に「なぜ」を 1 行（U-B の自身の退去で subjects が空になる、P3-TRE-AC01）。行番号は書かない",
-      "残存として成果物に書く: (1) 取消も訂正も来ないまま容量で退去した held の速報は、今のとおり 60 秒で端末に出る（P3-TL10 の残存 (3)、U-B は鳴らさない） (2) 自身の退去で U-B が保存しない訂正・続報は、端末では 60 秒で出るが U-B は鳴らさない (3) 壁時計の補正で U-B が P を先に released にして「（対応電文未確認）」を鳴らした後も端末だけが P を待つとき（P3-TL10 の残存 (11)）、遅着の取消（lateRule、subjects=[]）が来ると端末は P を外して取消も出さない（U-B は遅着の取消を鳴らさない）。端末には P も取消も出ず、通知には P だけが出る (4) 同じ Control/DateTime の訂正、Control/DateTime が読めない訂正は、待ちの報を替えない（品質レビュー r1、compareVersion が same・undecidable）。U-B が採っても端末は先の版を出す",
+      "残存として成果物に書く: (1) 取消も訂正も来ないまま容量で退去した held の速報は、今のとおり 60 秒で端末に出る（P3-TL10 の残存 (3)、U-B は鳴らさない） (2) 自身の退去で U-B が保存しない訂正・続報は、端末では 60 秒で出るが U-B は鳴らさない (3) 壁時計の補正で U-B が P を先に released にして「（対応電文未確認）」を鳴らした後も端末だけが P を待つとき（P3-TL10 の残存 (11)）、遅着の取消（lateRule、subjects=[]）が来ると端末は P を外して取消も出さない（U-B は遅着の取消を鳴らさない）。端末には P も取消も出ず、通知には P だけが出る (4) 同じ Control/DateTime の訂正、Control/DateTime が読めない訂正は、待ちの報を替えない（品質レビュー r1、compareVersion が same・undecidable）。U-B が採っても端末は先の版を出す（P4-NOTICE-TEXT-SOUND-001 発注 2 で改訂: 付ける字は「（新しい形式の電文とは照合していません）」（P4-NTS-D-TEXT の R11、作者裁定 2026-11-21））",
       "原文の改訂（統合担当が配送の commit で当てる。各条文の行の中に書き足し、行の数は変えない。起草の時に 3 行とも他の契約の «» に引かれていないことを grep で確かめた）: (1) reconstruction/contracts/p3-terminal-layout10.json:353 の P3-TL10-AC03 (5) の取消の句の後に、自分の記録が返信に無い VPOA50（U-B の自身の退去と遅着）は、P3-TERMINAL-RAIN-EVICT-001 の AC01 で運用区分と EventID の同じ待ちを引き、取消なら外し、訂正・続報なら報を替えて期限を保つ旨 (2) 同 :490 の残存 (3) の後に、その速報の取消が来たときは P3-TERMINAL-RAIN-EVICT-001 で速報も取消も出さず、訂正・続報が来たときは新しい版を最初の期限で出す旨。(3) reconstruction/contracts/p3-terminal-output.json:504 の P3-TO-AC01 (3) の TerminalHead の読む要素の後に、head の operation は XML の字でなく decode が確かめた運用区分（material.operation）を写す旨（P3-TERMINAL-RAIN-EVICT-001。009・P3-TL10 の :504 の改訂とは別の句）。改訂の後に p3-terminal-layout10.json と p3-terminal-output.json の meta.sha256 を取り直す",
       "配送の順と «» の付け直し: 011・012・P3-DMDATA-NO-CONTRACT-001 の配送の後に配送した。付け直しは配送の commit で済んだ",
       "旧築（src/）を変えない。変えないので旧築の build と test は要らない"
