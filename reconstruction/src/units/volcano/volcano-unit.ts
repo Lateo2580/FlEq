@@ -694,14 +694,18 @@ function noTarget<T extends VolcanoAlert | VolcanoAshfall>(applied: Applied, can
   if (recovering || target == null || found.length < 2) applied.decisions.push({ subject: "", operation: candidate.operation, decision: "unchanged", reason: recovering && found.length < 2 ? "stale" : "noChange" }); else undecided(applied, candidate, target, found);
   if (!recovering) applied.diagnostics.push(missingDiagnostic(candidate)); return applied;
 }
+const codeLike = (eventId: string) => /^\d{3}$/.test(eventId);
 // 火山コードの無い取消は、その slice の記録のうち eventId が一致する記録が一つだけのとき結び付く（P3-C9-CANCEL-SCOPE=A の (2)）。
 // 警報は VFVO50 の取消を landEventId、VFSV の取消を marineEventId と照らす（P3-AUTH-AC03(3)）。
-// 降灰の取消は、相手が 0 件なら 3 桁の EventID を火山コードとして読み、後から届く取り消された予報を断る記録を残す（P4-VREC-AC08）。
-function codeOf(values: readonly (VolcanoAlert | VolcanoAshfall | VolcanoScheduledAshfall)[], candidate: VolcanoCandidate): string | null {
+// 降灰の取消（ashSubject を渡す側）は、相手が 0 件なら 3 桁の EventID を火山コードとして読み、後から届く取り消された予報を断る記録を残す。
+// その火山の記録が別の EventID で在れば読まない（その予報を消さない、P4-VREC-AC08 (6)）。
+function codeOf(values: readonly (VolcanoAlert | VolcanoAshfall | VolcanoScheduledAshfall)[], candidate: VolcanoCandidate,
+  ashSubject?: (code: string) => string): string | null {
   if (candidate.volcanoCode != null) return candidate.volcanoCode;
   const key = eventKey(candidate);
   const found = eventMatches(values, candidate.operation, key);
-  if (found.length === 0 && candidate.slice !== "alert" && /^\d{3}$/.test(candidate.eventId)) return candidate.eventId;
+  if (found.length === 0 && ashSubject != null && codeLike(candidate.eventId) && indexOf(values, ashSubject(candidate.eventId)) == null)
+    return candidate.eventId;
   return found.length === 1 ? values[found[0]].volcanoCode : null;
 }
 const dueAt = (value: Shown, now: number) => shownDeadline(value) <= now;
@@ -811,7 +815,7 @@ function receiveEruption(state: VolcanoUnitState, candidate: Candidate<"eruption
 function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">, clock: ClockReading, verified: boolean): Applied {
   const applied = emptyApplied(state, verified);
   const now = clock.wallTimeMs;
-  const code = codeOf(state.ashfalls, candidate);
+  const code = codeOf(state.ashfalls, candidate, (inferred) => ashfallSubject(candidate, inferred));
   if (code == null) return noTarget(applied, candidate, { values: state.ashfalls, store: (ashfalls) => ({ ...applied.state, ashfalls }) });
   const subject = ashfallSubject(candidate, code);
   const index = indexOf(state.ashfalls, subject);
@@ -826,9 +830,11 @@ function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">
   const next = compared.after;
   if (verdict.missing) applied.diagnostics.push(missingDiagnostic(candidate));
   // P3-C9-BATCH=A: 採用した VFVO54/55 の前に、同じ運用区分の待機中の batch を通知無しで flush する（interrupted）。stale・duplicate の
-  // 再送では flush しない（古い再送で新しい定時の通知を消さない、Q-C9-IMPL-AMEND(6)）。火山コードの無い、相手の予報も無い取消（覚えた取消への
-  // 次の取消を含む）でも flush しない（P4-VREC-AC08 (5)）。
-  const untargeted = candidate.cancelled && candidate.volcanoCode == null && (existing == null || existing.effective === "cancelled");
+  // 再送では flush しない（古い再送で新しい定時の通知を消さない、Q-C9-IMPL-AMEND(6)）。覚える形（火山コードが無く
+  // EventID が 3 桁）の取消は、取り消す予報が無ければ flush しない（P4-VREC-AC08 (5)）。覚えた取消と普通の取消の記録は区別できないので、
+  // 取り消し済みの予報への次の取消も同じ（P4-VREC-AC10 (29)）。
+  const untargeted = candidate.cancelled && candidate.volcanoCode == null && codeLike(candidate.eventId)
+    && (existing == null || existing.effective === "cancelled");
   if (!untargeted && state.batch != null && state.batch.operation === candidate.operation) {
     const interrupted = flushBatch(state, "interrupted");
     applied.state = interrupted.state;
@@ -856,9 +862,10 @@ function receiveAshfall(state: VolcanoUnitState, candidate: Candidate<"ashfall">
 function receiveScheduled(state: VolcanoUnitState, candidate: Candidate<"scheduled">, clock: ClockReading, verified: boolean): Applied {
   const applied = emptyApplied(state, verified);
   const now = clock.wallTimeMs;
-  const code = codeOf(state.scheduledAshfalls, candidate);
+  const subjectOf = (volcano: string) => `${candidate.operation}/VFVO53/${volcano}`;
+  const code = codeOf(state.scheduledAshfalls, candidate, subjectOf);
   if (code == null) return noTarget(applied, candidate);
-  const subject = `${candidate.operation}/VFVO53/${code}`;
+  const subject = subjectOf(code);
   const index = indexOf(state.scheduledAshfalls, subject);
   const existing = index == null ? null : state.scheduledAshfalls[index];
   const verdict = judge(candidate, existing, scheduledOf(candidate, subject, code, existing));

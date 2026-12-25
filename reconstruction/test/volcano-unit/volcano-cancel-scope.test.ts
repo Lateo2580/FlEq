@@ -151,6 +151,22 @@ describe("P4-VOLCANO-CANCEL-SCOPE-001", () => {
       clock(t0 + Number(second) * 100, Number(second) * 100)).state;
     expect([waiting.ashfalls.map((item) => item.effective), tick(waiting, 8_000)]).toEqual([["cancelled"], Array(2).fill("霧島山 / 降灰予報（定時） / 小さな噴石の落下")]);
 
+    // 3 桁でない EventID の取消は今のまま（(6)）: 1 件に結び付けば、取り消し済みの予報への次の取消でも、待っている定時の通知を消す。
+    const named = replaceTag("EventID", "506_1");
+    const namedCancel = (control: string, report: string) => decodeXml(named(replaceTag("DateTime", control)(retime(report)(fixtureXml(DETAIL_CANCEL_XML)))), "VFVO54");
+    let bound = step(emptyState(), decodeFixture(RAPID_XML, (xml) => named(xml.replaceAll("2021-05-14", "2021-05-17"))), "2021-05-17T12:40:00+09:00").state;
+    bound = step(bound, namedCancel("2021-05-17T03:50:00Z", "2021-05-17T12:50:00+09:00"), "2021-05-17T12:50:00+09:00").state;
+    bound = receive(bound, other, clock(t0, 0)).state;
+    expect([bound.ashfalls.map((item) => item.effective), bound.batch?.subjects]).toEqual([["cancelled"], ["normal/VFVO53/507"]]);
+    bound = receive(bound, namedCancel("2021-05-17T05:01:10Z", "2021-05-17T14:01:10+09:00"), clock(t0 + 1_000, 1_000)).state;
+    expect([bound.ashfalls.map((item) => item.effective), bound.batch]).toEqual([["cancelled"], null]);
+
+    // 同じ火山の予報が別の EventID で在る時は覚えず、その予報を消さない。
+    const shown = step(emptyState(), decodeFixture(DETAIL_XML, named), "2021-05-14T12:51:00+09:00").state;
+    const apart = step(shown, detailCancel("replay"), "2021-05-14T12:52:00+09:00");
+    expect([apart.state.ashfalls, apart.intents, apart.diagnostics.map((item) => `${item.level}:${item.reason}`)]).toEqual([
+      shown.ashfalls, [], ["WARN:requiredStructureMissing"]]);
+
     // 3 桁でない EventID の取消は覚えない。
     const unknown = step(emptyState(), decodeXml(replaceTag("EventID", "506_1")(fixtureXml(DETAIL_CANCEL_XML)), "VFVO55"), "2021-05-14T12:52:00+09:00");
     expect([unknown.state.ashfalls, unknown.diagnostics.map((item) => `${item.level}:${item.reason}`)]).toEqual([[], ["WARN:requiredStructureMissing"]]);
