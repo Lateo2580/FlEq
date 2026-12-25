@@ -1726,6 +1726,23 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     expect(bare(play([cancel(10), sea(5)]).state)).toBe(bare(play([sea(5)]).state));
   });
 
+  it("P4-VREC-T06 acceptance / P4-VREC-AC04 (6)(ハ): a cancel remembered beside an active marine alert is forgotten thirty days after the cancel, silently", () => {
+    const held = play([sea(0), cancel(10)]), due = at("2026-01-01T10:10:00+09:00") + 30 * 86_400_000;
+    const { xml } = land(5, "15"), again = (state: VolcanoUnitState, now: number) => receive(state, decodeXml(xml, "VFVO50"), clock(now));
+    const pass = (state: VolcanoUnitState, now: number) => reduceVolcanoUnit(state, { kind: "deadline", clock: clock(now) });
+    expect(shape(again(pass(held.state, due - 1).state, due - 1))[0].slice(1)).toEqual(["unchanged", "stale"]);
+    // 待っている通知の期限（受信から 30 日より前）を先に過ぎさせる。残るのは覚えの期限だけ。
+    const quiet = pass(held.state, due - 1), gone = pass(quiet.state, due);
+    expect([quiet.nextDeadline?.wallTimeMs, gone.nextDeadline]).toEqual([due, null]);
+    expect([gone.displayChanges, gone.outcomes, gone.intents, gone.diagnostics]).toEqual([[], [], [], []]);
+    expect(alertOf(gone.state, "315")).toEqual(alertOf(held.steps[0].state, "315"));
+    expect(gone.state.persistence.currentGeneration).toBe(quiet.state.persistence.currentGeneration + 1);
+    for (const state of [gone.state, restarted(quiet.state, due)]) {
+      const step = again(state, due);
+      expect([alertOf(step.state, "315")!.source?.family, alerting(step.intents).map((item) => item.payload.level)]).toEqual(["VFVO50", ["critical"]]);
+    }
+  });
+
   it("P4-VREC-T06 acceptance / P4-VREC-AC04 (5)(6)(9): a remembered cancel adds one silent record, and the floor decodes only beside a commentary or a cancel", () => {
     const { state, steps: [first, second] } = play([cancel(10), cancel(20)]);
     expect([state.alerts.length, first.state.alerts.length, toVolcanoView(state).alerts, state.intents, [...first.diagnostics, ...second.diagnostics], first.displayChanges])

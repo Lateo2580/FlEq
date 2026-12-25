@@ -105,6 +105,10 @@ function minOf<T extends object>(values: readonly T[], at: (value: T) => number)
 }
 // 警報の active は期限で消えない。噴火・降灰の active は validUntil・予報の終わり、記録は retainUntil。
 const alertDeadline = (value: VolcanoAlert) => value.effective === "active" ? Infinity : value.retainUntil;
+// 海上の側がある記録に覚えた陸の取消は、海上の側の期限によらず、取消の発表から 30 日で覚えだけが外れる（P4-VREC-AC04 (6)(ハ)）。表示の期限ではない。
+const memoryDeadline = (value: VolcanoAlert) => value.source != null && value.marineSource != null && remembered(value)
+  ? reportMs(value.source) + ALERT_RETAIN_MS : Infinity;
+const memoryMin = cachedMin<VolcanoAlert>(memoryDeadline);
 const eruptionDeadline = (value: VolcanoEruption) => value.effective === "active" ? value.validUntil : value.retainUntil;
 const ashfallDeadline = (value: VolcanoAshfall) => value.effective === "active" ? value.forecastEndsAt : value.retainUntil;
 const retained = (value: { retainUntil: number }) => value.retainUntil;
@@ -118,7 +122,7 @@ const recallMin = cachedMin<Shown>((item) => recallable(item) ? item.retainUntil
 const pendingMin = cachedMin<Shown>((item) => pending(item) ? item.retainUntil : Infinity);
 const intentMin = cachedMin<VolcanoIntent>((item) => item.expiresAt);
 function deadlineAt(state: VolcanoUnitState): number {
-  return Math.min(minOf(state.alerts, alertDeadline), minOf(state.eruptions, eruptionDeadline), minOf(state.ashfalls, ashfallDeadline),
+  return Math.min(minOf(state.alerts, alertDeadline), memoryMin(state.alerts), minOf(state.eruptions, eruptionDeadline), minOf(state.ashfalls, ashfallDeadline),
     minOf(state.scheduledAshfalls, retained), minOf(state.bulletins, retained), minOf(state.intents, (item) => item.expiresAt));
 }
 const batchDue = (batch: VolcanoAshfallBatch | null): number | null => batch == null ? null
@@ -1228,7 +1232,8 @@ function collect(state: VolcanoUnitState, clock: ClockReading, basis: WallBasis)
   const recalls = (values: readonly Shown[]) => verified && (recallMin(values) <= now || pendingMin(values) !== Infinity);
   const shows = { eruptions: eruptionShown(state.eruptions) <= now, ashfalls: ashfallShown(state.ashfalls) <= now,
     bulletins: bulletinShown(state.bulletins) <= now };
-  if (!shows.eruptions && !shows.ashfalls && !shows.bulletins && !recalls(state.alerts) && !recalls(state.eruptions) && !recalls(state.ashfalls)
+  const forgets = verified && memoryMin(state.alerts) <= now;
+  if (!forgets && !shows.eruptions && !shows.ashfalls && !shows.bulletins && !recalls(state.alerts) && !recalls(state.eruptions) && !recalls(state.ashfalls)
     && !recalls(state.scheduledAshfalls) && !recalls(state.bulletins) && !(verified && intentMin(state.intents) <= now)) return none;
   const changes: Change[] = [];
   // 期限で事実を捨てても、通知の印は記録と同じに残る（P3-NL-AC02 (4)）。
@@ -1246,7 +1251,8 @@ function collect(state: VolcanoUnitState, clock: ClockReading, basis: WallBasis)
       changes.push([item, after, "expired", item.effective === "active" && !isAlert(item) ? shownDeadline(item) : undefined]);
       return after == null ? [] : [after];
     });
-  const alerts = sweep(state.alerts, false, (item) => item);
+  // 覚えだけを外した記録は表示が変わらないので、変化に積まない（積むと outcome が出て、待っている通知も外れる）。
+  const alerts = sweep(forgets ? state.alerts.map((item) => memoryDeadline(item) <= now ? withoutMemory(item) : item) : state.alerts, false, (item) => item);
   const eruptions = sweep<VolcanoEruption>(state.eruptions, shows.eruptions, (item) => verified ? expired(item)
     : pending(item) || item.effective !== "active" ? item : { ...item, expiryPending: true });
   const ashfalls = sweep<VolcanoAshfall>(state.ashfalls, shows.ashfalls, (item) => verified ? { ...expired(item), volcanoCode: item.volcanoCode }
@@ -1262,7 +1268,7 @@ function collect(state: VolcanoUnitState, clock: ClockReading, basis: WallBasis)
   const lapsed = new Set(verified ? changes.map(([before]) => before?.subject) : []);
   const stale = (item: VolcanoIntent) => item.payload.level === "critical" && lapsed.has(item.subject);
   const intents = remaining.some(stale) ? remaining.filter((item) => !stale(item)) : remaining;
-  if (changes.length === 0 && intents === state.intents) return none;
+  if (changes.length === 0 && intents === state.intents && alerts === state.alerts) return none;
   const next = { ...state, alerts, eruptions, ashfalls, scheduledAshfalls, bulletins, intents };
   return { state: { ...next, persistence: persistedChanged(state, next) ? dirty(state.persistence, clock.monotonicMs) : state.persistence },
     changes, expiredIntents };
