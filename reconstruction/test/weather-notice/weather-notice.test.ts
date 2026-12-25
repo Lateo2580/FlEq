@@ -417,7 +417,8 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     // (c) 福井市のレベル 5 と坂井市のレベル 4 は、別の段の同じ現象では支えられない。
     const only = (codes: Readonly<Record<string, string>>) => (area: string) => codes[area];
     const mixed = receive(empty(), report(only({ "1820100": "33", "1821000": "43" }), "00")).state;
-    expect([mixed.intents.length, receive(mixed, report(only({ "1820100": "43" }), "10")).state.intents]).toEqual([2, []]);
+    expect([mixed.intents.map((item) => item.payload.targets), receive(mixed, report(only({ "1820100": "43" }), "10")).state.intents]).toEqual(
+      [Array(2).fill([["18", 3, "1820100", "3", 5], ["18", 3, "1821000", "3", 4]]), []]);
     // (d) 福井市と大野市で 1 件。前の書き方の保存でも、残った 1 市で支え、2 市とも終われば外れる。
     const saved = weatherCurrentUnitCodec.encode(receive(empty(), report(only({ "1820100": "33", "1820500": "33" }), "00")).state);
     const withTargets = (targets: readonly (readonly unknown[])[]) =>
