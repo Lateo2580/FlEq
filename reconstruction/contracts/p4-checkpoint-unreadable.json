@@ -1,7 +1,7 @@
 {
   "meta": {
-    "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "66d5886cf2520b1a9ff69e0f21cd9d2a856383783ae4b336ac06e6b370bfdff0",
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "80e0f8e021ac575b6705a1d216b2c1d8b504679315f9111a5c04591662f69d30",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -14,7 +14,7 @@
         "provisional": "A",
         "status": "確定（作者、2026-12-23）",
         "ruling": "作者の答え: 「名前を変えて書く」。問いの場所は、見直しパート 3 の問い 9（候補 4）",
-        "reason": "問いで見せた差は AC07 の (1)〜(3)。問いのノートには、前の決めの行が無かった。上書きを禁じる作者の字は見つかっていない（見直しパート 7 の照らし）。この答えで変わる前の決めは、P0 spec §5.6・§5.7 の「自動で上書きしない」「保存を障害状態にする」、P2-A3-AC09、P2-A1-AC08、P3-VM-AC05 の (2)〜(4)、P3-MIG-D-LIST-AFTER、未決の Q-STARTUP。上書きしない事は残し、人の確かめを待たずに退避する所だけが変わる"
+        "reason": "問いで見せた差は AC07 の (1)〜(3)。前の決めのうち、上書きしない事は残し、人の確かめを待たずに退避する所だけが変わる（P0 spec §5.6・§5.7、P2-A3-AC09、P2-A1-AC08、P3-VM-AC05 の (2)〜(4)、P3-MIG-D-LIST-AFTER、Q-STARTUP）"
       },
       {
         "id": "P4-CKU-D-FIELD-TESTS",
@@ -58,7 +58,7 @@
         "provisional": "A",
         "status": "統合担当の決め（案、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
-        "reason": "誤りが一時の物なら、file の中身は良い。B では、起動の世代が 1 から数え直しなので、古い保存の世代を越えた所で良い中身を上書きするか、越えるまで失敗が続く。製品の入口では今も保存を止めていて、それを変えない。起動の後の読み直しの誤りは、今のまま試し直す（AC05 (2)。P3-C1-UNAVAILABLE も変えない）"
+        "reason": "誤りが一時の物なら、file の中身は良い。B では、古い保存の世代を越えた所で良い中身を上書きするか、越えるまで失敗が続く。起動の後の読み直しの誤りは、今のまま試し直す（AC05 (2)）"
       },
       {
         "id": "P4-CKU-D-REMOVE",
@@ -69,7 +69,7 @@
         "provisional": "A",
         "status": "統合担当の決め（案、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
-        "reason": "一覧は 12 分野とも空で、残すと「退避せずに上書きする」別の動きがコードに残る。saves と stopSaving は、見る相手が無くなる"
+        "reason": "一覧は 12 分野とも空で、残すと「退避せずに上書きする」別の動きがコードに残る。saves と stopSaving は、見る相手が無くなる（通知の待ちは、AC08 の項目で決める。保存するかどうかとは別の事実）"
       },
       {
         "id": "P4-CKU-D-REASON",
@@ -92,6 +92,61 @@
         "status": "統合担当の決め（案、2026-12-24）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
         "reason": "当たるのは AC07 (6) の合成の場面だけ。読み直して読めた時に、もう始まっている起動の状態とどちらを採るかの決まりが、別に要る"
+      },
+      {
+        "id": "P4-CKU-D-CONFIRM",
+        "kind": "統合担当",
+        "A": "同じ世代の試し直しの最後の確かめで 1 回だけ読めず、次に読めた保存は、退避せずに保存済みにする（今と同じ）",
+        "B": "その保存も退避し、同じ中身を置き直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（2026-12-24）",
+        "ruling": "A（統合担当の決め。残る差は、作者が問い 32 の番号 8 で受けた）",
+        "reason": "B は、良い保存まで退避し、同じ名前の前の退避が置き換わって消える。review-regressions.test.ts の I01 の期待も変わる（AC06 の一覧に無い試験）。A で残る中身が正しい事は AC07 (12)"
+      },
+      {
+        "id": "P4-CKU-D-RESIDUALS",
+        "kind": "作者",
+        "A": "AC07 の (4)〜(7) と (9)〜(12) を、このまま入れる",
+        "B": "番号を選んで直す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "問い 32 の答え「8 つともこのまま入れる」",
+        "reason": "問いの番号と AC07 の対応: 1=(4)、2=(5)、3=(6)、4=(7)、5=(9)、6=(10)、7=(11)、8=(12)"
+      },
+      {
+        "id": "P4-CKU-D-NOTICE-WAIT",
+        "kind": "作者",
+        "A": "読めない保存から始まった分野の通知は、保存を待たずに出す（今と同じ）",
+        "B": "ほかの分野と同じに、保存を待つ",
+        "recommended": "B",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "問い 33 の答え「保存を待たずに出す」",
+        "reason": "問いで見せた差は、問い 33 の場面と、AC07 (8) の 1 つ目"
+      },
+      {
+        "id": "P4-CKU-D-NOTICE-EARLY",
+        "kind": "作者",
+        "A": "保存が壊れていて空から始まった分野も、保存を待たずに出す",
+        "B": "その分野は、保存が済むまで待つ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "問い 追-ケ（問い 33 の続き）の答え「待たずに出す」",
+        "reason": "問い 追-ケ で見せた差は、AC07 (8) の 2 つ目のうち、音の分。デスクトップ通知の分は、問い 33 の答え「保存を待たずに出す」（音と通知の両方の場面で聞いた）に入ると、統合担当が読んだ（2026-12-25）"
+      },
+      {
+        "id": "P4-CKU-D-NOTICE-SIGNAL",
+        "kind": "統合担当",
+        "A": "起動の時に、読めない保存の file のために空から始まった分野と、別の版の file が在って、もう片方から戻した分野",
+        "B": "起動の時に、読めない保存の file が 1 つでも在った分野（片方が壊れて、もう片方から戻した分野も入る）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。片方が壊れて、もう片方から戻した分野を待たせる事は、作者には聞いていない）",
+        "reason": "問い 33 の答えに合わせ、今も保存の完了を待たない分野だけを待たせない（出る時刻の差は AC07 (8) の 2 つ目）。B は、今は待つ分野が待たなくなり、同じ通知がもう 1 度出る場面が増える。また、AC07 (8) の 2 つ目の、緊急地震速報の通知が出ない場面が、保存を最長 10 秒待つ間へ広がる（合成）。復元の結果だけで決める形は、返信の項目が要らないが、別の版の file が在ってもう片方から戻した分野が、今は待たないのに待つようになる"
       }
     ],
     "questionResolutions": [],
@@ -103,8 +158,8 @@
   "contract": {
     "contractId": "P4-CHECKPOINT-UNREADABLE-001",
     "mode": "implementation",
-    "objective": "読めない保存の file（前の版で書いた物、壊れた物）があっても、その分野の保存を続ける。今は、人が file を消すまで、その分野は 1 回も保存されず、起動のたびに空から始まる。2026-12-20 に、版を上げた後の開発機で、火山と地震の分野で実際に起きた。直した後は、読めない file の名前を変えて残し、新しい保存を書く。2 つある保存の片方だけが読めずに、もう片方から戻した時は、診断に 1 件出す。前提: この契約より先に入る契約は無い（main 45bc0d76 の形の上に書く）。発注は 1 つ。残る差は AC07 だけに書く。この契約では「保存の file」は <分野>-A.json と <分野>-B.json の 2 つ、「退避」は、その file の名前を変えて同じフォルダに残す事を言う。",
-    "baseOid": "2147f3df032d6e0158fdd0b58c45ca8644489194",
+    "objective": "読めない保存の file（前の版で書いた物、壊れた物）があっても、その分野の保存を続ける。今は、人が file を消すまで、その分野は 1 回も保存されず、起動のたびに空から始まる。2026-12-20 に、版を上げた後の開発機で、火山と地震の分野で実際に起きた。直した後は、読めない file の名前を変えて残し、新しい保存を書く。2 つある保存の片方だけが読めずに、もう片方から戻した時は、診断に 1 件出す。前提: この契約より先に入る契約は無い（「今」は main a0156b68 の動き）。発注は 2 つ。発注 1 は保存の所（AC01〜AC07、T01〜T07）、発注 2 は通知が保存を待つかの所（AC08、T08）で、発注 1 の後に当てる。main へは 2 つ一緒に入れる。発注 1 だけでは、作者の答え（問い 33）と逆に、通知が保存を待つ。残る差は AC07 だけに書く。この契約では「保存の file」は <分野>-A.json と <分野>-B.json の 2 つ、「退避」は、その file の名前を変えて同じフォルダに残す事を言う。",
+    "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -125,6 +180,7 @@
       "reconstruction/src/runtime/owner-runtime.ts",
       "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts",
       "reconstruction/test/checkpoint-shutdown/review-regressions.test.ts",
+      "reconstruction/test/integration/notification-wiring.test.ts",
       "reconstruction/test/integration/unit-wiring.test.ts",
       "reconstruction/test/final-gate/persona-scenes.test.ts",
       "reconstruction/test/disaster/pi-measure.mjs",
@@ -132,14 +188,15 @@
     ],
     "allowedPaths": [
       "reconstruction/src/checkpoint/checkpoint.ts",
-      "reconstruction/src/runtime/owner-host.ts（復元が unavailable の分野を保存しない集合へ入れる所と、復元の返信の saves だけ）",
-      "reconstruction/src/runtime/composition-root.ts（復元の返信の saves を読む所と、その注の字だけ。行の数を変えない）",
+      "reconstruction/src/runtime/owner-host.ts（復元が unavailable の分野を保存しない集合へ入れる所と、復元の返信の saves。発注 2: 復元の返信の項目 1 つ）",
+      "reconstruction/src/runtime/composition-root.ts（発注 1: 復元の返信の saves を読む所と、その注の字だけ、行の数を変えない。発注 2: 復元の返信の項目を受ける所と、保存を待つかの判定 saveSettled と、その注だけ）",
       "reconstruction/src/checkpoint/persistent-diagnostic-sink.ts（診断の語 checkpointSchemaDiscarded を外すだけ）",
       "reconstruction/test/disaster/pi-measure.mjs（診断の語 checkpointSchemaDiscarded と比べる所を外すだけ。行の数を変えない）",
-      "reconstruction/contracts/p2-shared-runtime.types.ts・reconstruction/contracts/p3-execution-split.types.ts（AC06 で消す欄と語だけ）",
+      "reconstruction/contracts/p2-shared-runtime.types.ts・reconstruction/contracts/p3-execution-split.types.ts（AC06 で消す欄と語。発注 2: 復元の返信の項目 1 つ）",
       "reconstruction/test/checkpoint-shutdown/unread-slot.test.ts（新しい file。T01・T03〜T05）",
+      "reconstruction/test/integration/notification-wiring.test.ts（発注 2。T08 を足すだけ）",
       "reconstruction/test/checkpoint-shutdown/checkpoint.test.ts・reconstruction/test/integration/unit-wiring.test.ts（T02・T06・T07 と、AC06 の一覧の所だけ）",
-      "reconstruction/test/unreadable-mark/unreadable-mark.test.ts・reconstruction/test/unreadable-mark/unreadable-card.test.ts・reconstruction/test/seismic-unit/quake-rows-003.test.ts・reconstruction/test/tsunami-unit/tsunami-unit.test.ts・reconstruction/test/nankai-unit/nankai-unit.test.ts・reconstruction/test/execution-split/execution-split.test.ts・reconstruction/test/final-gate/persona-scenes.test.ts（AC06 の一覧の所だけ）",
+      "reconstruction/test/unreadable-mark/unreadable-mark.test.ts・reconstruction/test/unreadable-mark/unreadable-card.test.ts・reconstruction/test/seismic-unit/quake-rows-003.test.ts・reconstruction/test/tsunami-unit/tsunami-unit.test.ts・reconstruction/test/nankai-unit/nankai-unit.test.ts・reconstruction/test/execution-split/execution-split.test.ts・reconstruction/test/final-gate/persona-scenes.test.ts（AC06 の一覧の所だけ。発注 2: P3-C3A-T03 の返信の欄の一覧に 1 つ足す）",
       "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約と docs/specs/reconstruction-p0-contracts.md・reconstruction/contracts/p3-persist-premises.md の字の改め、check-contract が FAIL にした行の引用の付け直し、12 の *-unit.ts の「開発機の保存を消す」と書いた注の字"
     ],
     "allowedGitCommands": [
@@ -244,7 +301,7 @@
       },
       {
         "id": "P4-CKU-AC02",
-        "requirement": "読めなかった中身を失わない。(1) 読めなかった file を、新しい保存で上書きしない。置き換える前に必ず退避する。もう片方が読める時も同じ（今は、壊れた側だけは次の保存で上書きしている） (2) 新しい保存を別名の file に書き、ディスクへ書き切り、閉じ終わるまで、どの file の名前も変えない。空き容量が無くて書けない時は、読めなかった file が元の名前のまま残る (3) 退避か置き換えが失敗した時は、今の名前替えの失敗と同じに扱う。診断に残し、今の間隔で試し直す。試し直しの後も (1) を守る (4) どの操作の間でプロセスが止まっても、読めなかった中身は、元の名前か退避の名前のどちらかに、同じ byte で在る（後の保存で同じ名前の退避が置き換わる所は AC03 (3)）。次の起動は、使える保存から戻るか、読めない保存があるとして空から始める。「保存なし」とは扱わない (5) 保存が完了した時、読めなかった file は、元の名前では 1 つも残っていない。普段の保存・照合・同じ世代の試し直しの、どれで完了した時も同じ。退避が済むまでは、途中の読み直しで使える保存に見えても、読めなかった file として扱う",
+        "requirement": "読めなかった中身を失わない。(1) 読めなかった file を、新しい保存で上書きしない。置き換える前に必ず退避する。もう片方が読める時も同じ（今は、壊れた側だけは次の保存で上書きしている） (2) 新しい保存を別名の file に書き、ディスクへ書き切り、閉じ終わるまで、どの file の名前も変えない。空き容量が無くて書けない時は、読めなかった file が元の名前のまま残る (3) 退避か置き換えが失敗した時は、今の名前替えの失敗と同じに扱う。診断に残し、今の間隔で試し直す。試し直しの後も (1) を守る (4) どの操作の間でプロセスが止まっても、読めなかった中身は、元の名前か退避の名前のどちらかに、同じ byte で在る（後の保存で同じ名前の退避が置き換わる所は AC03 (3)）。次の起動は、使える保存から戻るか、読めない保存があるとして空から始める。「保存なし」とは扱わない (5) 保存が完了した時、読めなかった file は、元の名前では 1 つも残っていない。普段の保存・照合・同じ世代の試し直しの、どれで完了した時も同じ。退避が済むまでは、途中の読み直しで使える保存に見えても、読めなかった file として扱う。この AC の「読めなかった」は、起動の復元・保存の最初の読み直し・照合のどれかで読めなかった物に限る。同じ世代の試し直しの最後の確かめで 1 回だけ読めなかった保存は入らない（AC07 (12)、P4-CKU-D-CONFIRM）",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/checkpoint.ts",
           "docs/specs/reconstruction-p0-contracts.md",
@@ -293,11 +350,20 @@
       },
       {
         "id": "P4-CKU-AC07",
-        "requirement": "残る差。作者に見せて、受けてもらった物（問い 9）: (1) 版を「新 → 古 → 新」と動かし、古い版で 1 回でも保存した時、最初の新しい版の保存は自動では読み戻さない（今は読み戻す）。取り直しの範囲に入らない情報は、人が file の名前を戻すまで戻らない (2) 2 往復すると、最初の退避は置き換わって消える (3) 退避の file は自動では消えない。 作者に見せていない物: (4) 版を上げた後の最初の起動は、今と同じく空から始まり、取り直しと次の報で埋まる。直るのは 2 回目の起動から (5) 退避を人が戻すには、FlEq を止め、今の <分野>-A.json と <分野>-B.json を別の所へ移してから、退避の名前を元へ戻す。今の保存を残したままだと、世代の大きい方だけが使われる。読めるのは、その版を読む FlEq で起こした時だけで、broken の退避は、中身が壊れている物は戻しても読めない。同じ世代で中身が違った 2 つは片方だけを戻せば読め、(6) の物も戻せば読める。戻すと、その間に受けた情報は取り直しの範囲だけが戻る (6) 起動の時の読み取りだけが化けて、誤りも返さなかった場合、良い保存も退避され、その分野は空から始まる。今は、次の起動で元へ戻る（合成だけ） (7) 2 つの file の片方だけを退避した所でプロセスが止まると、もう 1 つは元の名前のまま残り、次の保存で退避される。その前に古い版へ戻すと、残った 1 つから読み戻す（今と同じ）。同じ世代で中身の違う 2 つの時は、次の起動は、残った 1 つと、もう置いてあれば新しい保存とを、普段と同じに世代で比べ、大きい方から始まる。世代が同じなら、また空から始まり、続く保存で最初の退避が置き換わって消える（どちらも合成だけ） (8) 今は保存しない分野の通知は、保存を待たずに出る。直した後は、普段の分野と同じに、保存の完了を待ってから出る。待ちの上限は今の決まりのまま（緊急地震速報・津波・最も重い段は 1 秒、ほかは 10 秒）。待つ間に期限が来た通知は出ない。例（合成）: 起動の後、受信から 14.8 秒で時計を確かめられた緊急地震速報は、保存に 0.3 秒かかると、15 秒の期限を越えて鳴らない。読めない保存が無い分野では、今もこうなる (9) AC04 (1) の診断は、新しい側が壊れて 1 つ前へ戻った時も、古い側だけが壊れていて何も失っていない時も、同じ 1 件になる。壊れた file の世代は読めない (10) 読み取りの命令が失敗した分野は、今と同じく、その起動の間は保存されない (11) 停電の直後にどちらの名前で残るかは、保存先のディスクで確かめていない",
+        "requirement": "残る差。(1)〜(3) は見直しパート 3 の問い 9、(4)〜(7) と (9)〜(12) は 2026-12-25 の問い 32、(8) の 1 つ目は問い 33、2 つ目の音の分は問い 追-ケ で、作者に見せて受けてもらった。2 つ目のデスクトップ通知の分は、問い 33 の答えに入る（P4-CKU-D-NOTICE-EARLY）。(1) 版を「新 → 古 → 新」と動かし、古い版で 1 回でも保存した時、最初の新しい版の保存は自動では読み戻さない（今は読み戻す）。取り直しの範囲に入らない情報は、人が file の名前を戻すまで戻らない (2) 2 往復すると、最初の退避は置き換わって消える (3) 退避の file は自動では消えない (4) 版を上げた後の最初の起動は、今と同じく空から始まり、取り直しと次の報で埋まる。直るのは 2 回目の起動から。ただし、分野の状態が変わらないまま終わって新しい保存が 1 回も完了しなければ、次の起動も空から始まる（P4-SMG-AC01 (4)） (5) 退避を人が戻すには、FlEq を止め、今の <分野>-A.json と <分野>-B.json を別の所へ移してから、退避の名前を元へ戻す。今の保存を残したままだと、世代の大きい方だけが使われる。読めるのは、その版を読む FlEq で起こした時だけで、broken の退避は、中身が壊れている物は戻しても読めない。同じ世代で中身が違った 2 つは片方だけを戻せば読め、(6) の物も戻せば読める。戻すと、その間に受けた情報は取り直しの範囲だけが戻る (6) 起動の時の読み取りだけが化けて、誤りも返さなかった場合、良い保存も退避され、その分野は空から始まる。今は、次の起動で元へ戻る（合成だけ） (7) 2 つの file の片方だけを退避した所でプロセスが止まると、もう 1 つは元の名前のまま残り、次の保存で退避される。その前に古い版へ戻すと、残った 1 つから読み戻す（今と同じ）。同じ世代で中身の違う 2 つの時は、次の起動は、残った 1 つと、もう置いてあれば新しい保存とを、普段と同じに世代で比べ、大きい方から始まる。世代が同じなら、また空から始まり、続く保存で最初の退避が置き換わって消える（どちらも合成だけ） (8) 1 つ目: AC08 (1) の分野は、鳴った直後、知らせた事を保存し終わる前に電源が落ちると、次の起動の後に同じ通知がもう 1 度出る事がある（今と同じ。その起動の間ずっと）。2 つ目: 空から始まった分野のうち、別の版の file が無かった分野の通知は、今は、保存を断る返信が届くまで待つ（長さは測っていない）。直した後は、その分だけ早く出る。その短い間に、緊急地震速報を出し直す時刻が来ると、今は緊急地震速報が先に出る。直した後は、先に始まった地震などの通知を止め終わるまで出せず、期限（15 秒）を越えると出ない。音どうし、デスクトップ通知どうしで、それぞれ起きる（合成だけ。カードは出る。断る返信が先に届いた時は、今も同じ事が起きる） (9) AC04 (1) の診断は、新しい側が壊れて 1 つ前へ戻った時も、古い側だけが壊れていて何も失っていない時も、同じ 1 件になる。壊れた file の世代は読めない (10) 読み取りの命令が失敗した分野は、今と同じく、その起動の間は保存されない (11) 停電の直後にどちらの名前で残るかは、保存先のディスクで確かめていない (12) 同じ世代の試し直しの最後の確かめで 1 回だけ読めず、次の照合か試し直しで読めた保存は、退避せず、元の名前のまま保存済みになる（合成だけ。今と同じ）。保存済みにする前に、file の中身のハッシュが、保存しようとした中身と同じ事を確かめるので、残る中身は正しい。違って見えるのは、保存済みになるのが次の照合か試し直しまで遅れる事と、確かめの失敗と成否不明の診断が出る事と、終わりの最後の保存で当たった時に終了コードが 2 になる事（file はそのまま残り、次の起動で読めればそこから戻る）だけ。次の照合でも読めなければ、AC02 のとおり退避する",
         "evidenceRefs": [
           "reconstruction/src/checkpoint/checkpoint.ts",
           "reconstruction/contracts/p3-notice-ledger.json",
           "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-CKU-AC08",
+        "requirement": "【発注 2】読めない保存から始まった分野の通知は、保存の完了を待たずに出す（作者の答え、問い 33。場面も問い 33）。(1) 起動の時に、読めない保存の file のために空から始まった分野と、別の版の file が在って、もう片方から戻した分野は、その起動の間、どの通知も、試行の開始の保存の完了を待たずに出る。最初の保存が済んだ後の報も同じ (2) ほかの分野は、待つ条件も上限も P3-NL-AC07 のまま。片方が壊れていて、もう片方から戻した分野も、今と同じく待つ。読み取りの誤りの分野（AC05 (1)）は、保存を断る返信で待ちが終わる今の動きのまま (3) 待たない分野でも、保存は AC01 のとおり続く。通知の期限・順番・止める条件と、停止の段は変えない。足すのは、復元の返信に、この分野かを伝える真偽の項目 1 つだけ（無いと、publisher は、別の版の file が在ってもう片方から戻した分野を、待つ分野と分けられない）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/test/integration/notification-wiring.test.ts"
         ]
       }
     ],
@@ -358,6 +424,14 @@
           "P4-CKU-AC02"
         ],
         "behavior": "契約境界（書き切り。P5-49 で足すと決めた 1 本だけ）。checkpoint.test.ts に約 5 行。本物の file を使う nodeCheckpointFileSystem で 1 つ書き、開いた file の sync が呼ばれる事を見る（node:fs の promises.open を見る）。sync の呼び出しを消した写しで落ちる"
+      },
+      {
+        "testId": "P4-CKU-T08",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CKU-AC08"
+        ],
+        "behavior": "受入条件（作者の答え、問い 33）。notification-wiring.test.ts に 1 本。U-E の保存を 2 つとも壊れた file にし、U-Q の保存は片方を壊れた file、もう片方を読める保存にして起動する。保存の完了を止めたまま、緊急地震速報の通知が時刻を進めずに出る。その試行を終わらせて channel を空けた後に受けた地震の通知は、保存を通すまで出ない。保存を通して U-E が保存済みになった後、もう 1 度止め、次の緊急地震速報の通知も待たずに出る。U-E の片方を別の版、もう片方を読める保存にして起動した時も、待たずに出る。発注 1 だけの木では、緊急地震速報が保存を待って落ちる。読めない file が 1 つでも在れば待たない形にした写しでは、地震の通知が先に出て落ちる"
       }
     ],
     "requiredCommands": [
@@ -371,10 +445,10 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
-      "最初の作業（組み立てる前に 1 回。小さい script で足りる）: 「版の字を入れた名前」と「成否不明の処理を残した形」を合わせた物は、まだ誰も動かしていない。AC01 の 5 つの形 × 名前替えの 1 回目・2 回目・3 回目だけの失敗で、照合と試し直しを通した後の保存の結果・残った file・次の起動の結果を 1 つの表で返す。(e) は、残った 1 つの世代が新しい保存と同じ場合と、大きい場合を入れる。AC02 か AC07 (7) と違えば、組み立てずに返す",
       "足した試験は、直す前の木か、壊した写しで、狙った理由で落ちるのを確かめて報告する。製品のコードは差し引きで大きく増やさない。足した仕組みには、無いと何が壊れるかを 1 行で書く",
-      "統合担当の発注の前の手順: AC07 の (4)〜(11) を作者に見せる。とくに (8) の、緊急地震速報が鳴らない例を、時刻つきで見せる。答えを meta.decisionBranches に写してから発注する",
-      "統合担当の配送の手順: この契約を配った後に版を上げる契約は、開発機の古い保存を消す手順を書かなくてよい。既に開発機に残っている古い版の保存も、消さずに起動してよい"
+      "統合担当の配送の手順: この契約を配った後に版を上げる契約は、開発機の古い保存を消す手順を書かなくてよい。既に開発機に残っている古い版の保存も、消さずに起動してよい",
+      "統合担当の配送の手順: p3-migration.json（P3-MIG-D-LIST-AFTER と P3-MIG-AC02）の 2 か所と p3-order-plan.md の 2 か所、合わせて 4 か所の字は、この契約の配送では当てず、後に配送する P4-STATE-MIGRATION-001 の配送で、その契約の字と 1 文にまとめて当てる。それまでは、すぐ上の行が正",
+      "統合担当の配送の手順: 発注 1 と発注 2 を一緒に main へ入れる。発注 1 だけを先に入れない"
     ],
     "unresolvedQuestions": []
   }
