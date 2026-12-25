@@ -31,9 +31,9 @@ const SUBJECT_CATEGORIES: ReadonlyMap<UnitId, ReadonlyMap<string, LegacyNotifyCa
   ["U-Y", new Map<string, LegacyNotifyCategory>([["typhoonAnalysis", "typhoonAnalysis"], ["typhoonProbability", "typhoonProbability"]])],
   ["U-B", new Map<string, LegacyNotifyCategory>([["VPBS50", "briefing"], ["VPOA50", "weather"]])],
 ]);
-// 欄の無い分野で on のもの。weather は C20 の配送から on（P3-CLI-D-O2-WEATHER-NOW=B、P3-WN-AC10）、残りの 10 分野は off。
+// 欄の無い分野で on のもの。weather は C20 の配送から on（P3-CLI-D-O2-WEATHER-NOW=B、P3-WN-AC10）、floodForecast は P4-NTS-AC07 (1) から on。残りの 9 分野は off。
 const ON_BY_DEFAULT: ReadonlySet<LegacyNotifyCategory> = new Set<LegacyNotifyCategory>([
-  "eew", "earthquake", "tsunami", "seismicText", "nankaiTrough", "lgObservation", "volcano", "weather",
+  "eew", "earthquake", "tsunami", "seismicText", "nankaiTrough", "lgObservation", "volcano", "weather", "floodForecast",
 ]);
 const LEVEL_RANK: Readonly<Record<MuteRule["level"], number>> = { normal: 1, warning: 2, critical: 3 };
 

@@ -67,7 +67,7 @@ function levels(entry: Entry | null): ReadonlyMap<string, Readonly<{ level: Leve
 }
 const entryOf = (state: State, operation: Operation, prefecture: string) => areaEntry(state, `${operation}\u0000${prefecture}`);
 
-// 報の版の段の最大（取消の channel、P3-WN-D-CANCEL-HEARD=A）。0 は L4・L5 の行が無い。
+// 報の版の段の最大（取消を知らせるかの条件、P3-WN-D-CANCEL）。0 は L4・L5 の行が無い。
 const snapshotCache = new WeakMap<WeatherCurrentSnapshot, number>();
 function snapshotLevel(snapshot: WeatherCurrentSnapshot | null): number {
   if (snapshot == null) return 0;
@@ -231,9 +231,9 @@ function targetsOf(raised: readonly Raised[]): WeatherCurrentNoticeTarget[] {
 // ---- intent・admit・印 ----
 
 function intentsOf(state: State, source: ReportRef, transition: NotificationIntent["transition"], payload: WeatherCurrentNotificationPayload,
-  sound: boolean, now: number): NotificationIntent[] {
+  now: number): NotificationIntent[] {
   // P3-WN-D-TRAINING=A: training・test は desktop だけ。
-  const channels = source.operation === "normal" && sound ? ["desktop", "sound"] as const : ["desktop"] as const;
+  const channels = source.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
   return channels.map((channel) => ({ id: noticeId("U-W", source.subject, "", source, transition, channel), unit: "U-W", subject: source.subject,
     operation: source.operation, source, transition, channel, payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now,
     attempts: 0, configRevision: state.schemaVersion, disposition: "pending", ...freshState("U-W", source.operation) }));
@@ -330,10 +330,9 @@ function receiveNotices(before: State, step: Step, input: Extract<WeatherCurrent
     if (raised.length !== 0) {
       version = versionDigest(source);
       if (!noticed(markOf(step.state, source), version, "report")) {
-        const loud = raised.some((item) => item.level === 5);
-        const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: loud ? "critical" : "warning", ...raiseText(material, raised),
+        const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: raised.some((item) => item.level === 5) ? "critical" : "warning", ...raiseText(material, raised),
           targets: targetsOf(raised) };
-        fresh = intentsOf(step.state, source, outcome.transition, payload, loud, clock.wallTimeMs);
+        fresh = intentsOf(step.state, source, outcome.transition, payload, clock.wallTimeMs);
       }
     }
   } else if (outcome != null && material.infoTypeRaw === "取消" && outcome.transition === "unavailable"
@@ -345,15 +344,14 @@ function receiveNotices(before: State, step: Step, input: Extract<WeatherCurrent
     const source = step.state.tombstones.find((item) => item.subject === series.subject && item.operation === series.operation
       && item.source.inputId === material.inputId)?.source;
     // P3-WN-D-CANCEL・CANCEL-HEARD=A: 取消の直前の版の段で読む（P4-WH-AC03 (5)）。
-    const top = snapshotLevel(previous), mark = markOf(step.state, series);
-    if (source != null && (top >= 4 || heard(mark))) {
+    const mark = markOf(step.state, series);
+    if (source != null && (snapshotLevel(previous) >= 4 || heard(mark))) {
       version = versionDigest(source);
       kind = "cancel";
       if (!noticed(mark, version, kind)) {
         const textValue = cancelText(text(first(material.xml, "Head"), "Title") ?? "", previous?.source.reportDateTimeRaw ?? null);
         fresh = intentsOf(step.state, source, "cancelled", { domain: "weather", level: "cancel",
-          title: cut(PREFIX[series.operation] + textValue.title, NOTICE_BOUNDS.title), body: cut(textValue.body, NOTICE_BOUNDS.body) },
-        top === 5, clock.wallTimeMs);
+          title: cut(PREFIX[series.operation] + textValue.title, NOTICE_BOUNDS.title), body: cut(textValue.body, NOTICE_BOUNDS.body) }, clock.wallTimeMs);
       }
     }
   }
@@ -400,7 +398,7 @@ function recoveryNotices(open: State, candidate: State, live: State, clock: Cloc
     const at = new Date(Date.parse(source.reportDateTimeRaw) + 32_400_000).toISOString().slice(11, 16);
     const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${kind.name}（${at} 発表）`, NOTICE_BOUNDS.title),
       body: fitBody("", kinds.map(recoveredLine)), reportDateTime: source.reportDateTimeRaw, recovered: true, targets: targetsOf(own) };
-    const admitted = admit(intents, intentsOf(candidate, source, "updated", payload, true, clock.wallTimeMs));
+    const admitted = admit(intents, intentsOf(candidate, source, "updated", payload, clock.wallTimeMs));
     if (admitted.admitted.length === 0) continue;
     intents = admitted.intents;
     notices = marked({ ...candidate, notices }, source, versions.get(source)!, "report");

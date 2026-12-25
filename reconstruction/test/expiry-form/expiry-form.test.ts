@@ -61,8 +61,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
       [[L_SUBJECT, null]]]);
     const cancelAt = L0 + 50 * HOUR;
     const cancelled = L.send(landslide.state, "synthetic_VPWW56_cancel", L.retime("2020-06-25T01:00:00+09:00"), cancelAt);
-    // P3-WN-AC08 (3): 記憶の取消は印の証拠だけなので desktop だけ（Q-WN-EXISTING-TESTS (8)）。
-    expect(cancelled.intents.map((item) => [item.payload.level, item.channel])).toEqual([["cancel", "desktop"]]);
+    expect(cancelled.intents.map((item) => [item.payload.level, item.channel])).toEqual([["cancel", "desktop"], ["cancel", "sound"]]);
     const forgotten = reduceLandslideUnit(landslide.state, { kind: "deadline", clock: clock(L0 + 54 * HOUR) }).state;
     expect(forgotten.currents).toEqual([]);
     expect(L.send(forgotten, "synthetic_VPWW56_cancel", L.retime("2020-06-25T06:00:00+09:00"), L0 + 55 * HOUR).intents).toEqual([]);
@@ -75,7 +74,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     })).toEqual([["expired", false, 0], ["active", true, 0]]);
 
     // U-R: 元報＋36 時間で記憶（元報＋42 時間）と desktop の「[期限切れ]」1 件。unverified で印を付けるときに 1 件作り、続く verified では作らない。
-    const flood = R.send(R.emptyState(), "16_02_01_220728_VXKO50");
+    const flood = R.send(R.emptyState(), "16_06_01_220728_VXKO50");
     const verified = reduceFloodUnit(flood.state, { kind: "deadline", clock: clock(R0 + 36 * HOUR) });
     expect([verified.state.currents.map((item) => [item.subject, item.effective, item.retainUntil]), verified.intents.map((item) =>
       [item.channel, item.transition])]).toEqual([[[R_SUBJECT, "expired", R0 + 42 * HOUR]], [["desktop", "expired"]]]);
@@ -355,7 +354,7 @@ describe("P3-EXPIRY-FORM-001 the basis of every unit", () => {
     const vs = seedOf(reduceVolcanoUnit, initialUnits["U-V"], "VFVO53", "66_01_01_210517_VFVO53", receiveAt);
     const vb = seedOf(reduceVolcanoUnit, initialUnits["U-V"], "VZVO40", "42_02_01_071130_VZVO40", receiveAt);
     const l = seedOf(reduceLandslideUnit, initialUnits["U-L"], "VPWW56", "15_16_01_241031_VPWW56", receiveAt);
-    const r = seedOf(reduceFloodUnit, initialUnits["U-R"], "VXKO50", "16_02_01_220728_VXKO50", receiveAt);
+    const r = seedOf(reduceFloodUnit, initialUnits["U-R"], "VXKO50", "16_06_01_220728_VXKO50", receiveAt);
     const b = seedOf(reduceBriefingUnit, initialUnits["U-B"], "VPBS50", K1, receiveAt);
     const m = seedOf(reduceLocalBulletinsUnit, initialUnits["U-M"], "VPHW50", "19_03_01_130906_VPHW50", receiveAt);
     const y = seedOf(reduceTyphoonUnit, initialUnits["U-Y"], "VPTW60", "10_05_01_200826_VPTW60", receiveAt);

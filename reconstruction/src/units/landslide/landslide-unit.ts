@@ -158,22 +158,22 @@ function currentOf(candidate: LandslideCandidate, existing: LandslideCurrent | n
 // ---- 通知（questionResolutions[Q-NOTICE]） ----
 
 const PREFIX: Readonly<Record<Operation, string>> = { normal: "", training: "【訓練】", test: "【試験】" };
-// P3-WEATHER-NOTICE-001（H11、P3-WN-AC08）: レベル 5 は critical の desktop＋sound、4 は warning の desktop だけ、3・2 は作らない。表に無い code は
+// H11（P3-WN-AC08・P4-NTS-AC08）: レベル 5 は critical、4 は warning の desktop＋sound、3・2 は作らない。表に無い code は
 // 十の位が 3 なら 5、4 なら 4 と読み、ほかは今どおり warning の desktop＋sound（fail-bright、比べの順位 3）。
 const tierOf = (group: LandslideKindGroup): 4 | 5 | null => group.level === 5 || group.level == null && group.code[0] === "3" ? 5 : group.level === 4 || group.level == null && group.code[0] === "4" ? 4 : null;
 // tierOf は rankOf に畳まない: 表に無い code（fail-bright）は比べの順位 3 でレベル 3 と同じだが、レベル 3 と違って通知を作るので段を別に持つ。
 const rankOf = (group: LandslideKindGroup): number => tierOf(group) ?? group.level ?? 3;
-// 採用前の記録より上がった区域（新しい区域か順位の上がった区域）の段と音。レベル 4・5 か表に無い code の区域が上がらなければ null（作らない）。
-function levelFor(before: LandslideCurrent | null, after: Active): Readonly<{ level: Level; sound: boolean }> | null {
+// 採用前の記録より上がった区域（新しい区域か順位の上がった区域）の段。レベル 4・5 か表に無い code の区域が上がらなければ null（作らない）。
+function levelFor(before: LandslideCurrent | null, after: Active): Level | null {
   const previous = new Map<string, number>();
   if (visible(before)) for (const group of before.kinds) for (const area of group.areas) previous.set(area, rankOf(group));
-  let raised = false, critical = false, loud = false;
+  let level: Level | null = null;
   for (const group of after.kinds) {
     const tier = tierOf(group);
     if ((tier != null || group.level == null) && group.areas.some((area) => (previous.get(area) ?? -Infinity) < rankOf(group)))
-      { raised = true; critical ||= tier === 5; loud ||= tier !== 4; } // 5 と fail-bright は音を鳴らす
+      level = tier === 5 || level === "critical" ? "critical" : "warning";
   }
-  return raised ? { level: critical ? "critical" : "warning", sound: loud } : null;
+  return level;
 }
 // 題は operationPrefix＋訂正・取消の前置き＋Head/Title、本文は Kind の名前ごとの区域の数と Headline（旧築 notifier.ts の組み方を区分ごとに）。
 // 取消は取り消した記録の ReportDateTime（cancelledAt）を書く（P3-NL-AC10）。
@@ -193,10 +193,10 @@ function payloadOf(candidate: LandslideCandidate, after: LandslideCurrent, level
 }
 // P3-NL-AC01: ID は世代番号を含まない。官署の系列の印に同じ版の鍵と種類があれば作らない。
 function intentsFor(candidate: LandslideCandidate, transition: LandslideIntent["transition"], payload: LandslideNotificationPayload,
-  now: number, mark: NoticeMark | undefined, version: string, sound = true): LandslideIntent[] {
+  now: number, mark: NoticeMark | undefined, version: string): LandslideIntent[] {
   if (noticed(mark, version, noticeKind(transition))) return [];
-  // P3-C10-TRAINING=A: training/test は desktop だけ。P3-WN-AC08: レベル 4 だけの引上げと、レベル 5 の無い記録の取消も desktop だけ。
-  const channels = candidate.operation === "normal" && sound ? ["desktop", "sound"] as const : ["desktop"] as const;
+  // P3-C10-TRAINING=A: training/test は desktop だけ。
+  const channels = candidate.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
   return channels.map((channel) => ({ id: noticeId("U-L", candidate.subject, "", candidate.source, transition, channel), unit: "U-L",
     subject: candidate.subject, operation: candidate.operation, source: candidate.source, transition, channel, payload, createdAt: now,
     expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
@@ -299,16 +299,15 @@ function receiveCandidate(state: LandslideUnitState, candidate: LandslideCandida
   const correction = candidate.infoRank === 2;
   const raise = candidate.cancelled || !visible(next) ? null : levelFor(existing, next), held = visible(existing) ? Math.max(0, ...existing.kinds.map((group) => tierOf(group) ?? 0)) : 0;
   const notify = !due && (candidate.cancelled ? held >= 4 || heard(existing?.notice) : raise != null); // 取消は直前の記録がレベル 4・5 か印の証拠があるとき（P3-NL-AC09 (1)・P3-WN-AC08 (3)、H19）
-  const sound = candidate.cancelled ? held === 5 : raise?.sound === true; // 取消は取消の前の記録の段（P3-WN-D-CANCEL-HEARD=A。U-L は取消の後の記録が無い）
   const transition = candidate.cancelled ? "cancelled" as const : correction ? "updated" as const
     : visible(next) ? visible(existing) ? "updated" as const : "activated" as const : "released" as const;
-  const level = candidate.cancelled ? "cancel" : raise?.level ?? "normal";
+  const level = candidate.cancelled ? "cancel" : raise ?? "normal";
   // P3-WN-AC08 (5)・ヘルツ r0／r1 の P2: 同じ subject の pending は、告げた段（critical は 5、info は 4 以上、warning は 4 か fail-bright の 3）を採用の後の記録がまだ持てば残し、持たなくなれば（全解除・その段より下への引下げ）外す（admit の行は他の契約が引く行なので state の側で外す）。
   const top = visible(next) ? Math.max(0, ...next.kinds.map((group) => tierOf(group) ?? (group.level == null ? 3 : 0))) : 0, kept = due || candidate.cancelled ? state.intents : state.intents.filter((item) => item.subject !== subject || (item.payload.level === "critical" ? top === 5 : item.payload.level === "info" ? top >= 4 : item.payload.level === "warning" && top >= 3)); if (kept.length !== state.intents.length) state = { ...state, intents: kept };
   // 版の鍵の digest は受理 1 回に 1 回（P3-NL-AC16）。
   const digest = notify ? versionDigest(candidate.source) : "";
   const fresh = notify ? intentsFor(candidate, transition, payloadOf(candidate, next, level, existing?.source.reportDateTimeRaw ?? null), now,
-    existing?.notice, digest, sound) : [];
+    existing?.notice, digest) : [];
   // 到着の時点で期限を過ぎた採用は、取消でなくてもその官署の pending を全部撤回する。手元の警報は受ける前の回収で期限切れの記憶に替わっているので、見えるかは問わない（P4-L48-AC09）。
   // 取り直しは intent を作らず、live の新しい intent が置き換える古い pending だけを外す（P3-REC-D-UNIT-ENTRANCE=A）。
   const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled || due ? subject : null, fresh);

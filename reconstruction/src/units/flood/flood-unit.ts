@@ -18,7 +18,7 @@ import {
 } from "../../domains/flood/flood";
 import type { FloodCandidate } from "../../domains/flood/flood";
 import {
-  cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
+  cancelText, freshState, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
   shown, versionDigest,
 } from "../notice-mark";
 import { adoptUpdates, fitPending } from "../pending";
@@ -173,23 +173,24 @@ function currentOf(candidate: FloodCandidate, existing: FloodCurrent | null): Fl
     return { ...base, effective: "active", title: existing.title, areaName: existing.areaName, kinds: existing.kinds, times: existing.times,
       stations: existing.stations, basisReportDateTimeRaw: existing.basisReportDateTimeRaw ?? existing.source.reportDateTimeRaw,
       truncated: existing.truncated, ...keptMark(existing.unreadable, candidate.unreadable), ...existing.inundation == null ? {} : { inundation: existing.inundation },
-      ...existing.observedCompare == null ? {} : { observedCompare: existing.observedCompare } };
+      ...existing.observedCompare == null ? {} : { observedCompare: existing.observedCompare }, ...existing.overflow == null ? {} : { overflow: existing.overflow } };
   // P3-C11-ACTIVE-LEVEL=A: level が 0 でない group（表に無い code を含む）が 1 つでもあれば active、全部 0 なら ended。
   if (candidate.kinds.length !== 0 && candidate.kinds.every((group) => group.level === 0)) return { ...base, effective: "ended" };
   // P3-UM-AC05 (1): 現況の観測レベルの最大を確定できない版は、比べの観測の最大を前の記録の値以上に保つ。
   const observed = candidate.stations.reduce((max, station) => Math.max(max, station.levels[0] ?? -1), -1);
-  return { ...base, effective: "active", title: candidate.title, areaName: candidate.areaName, kinds: candidate.kinds, times: candidate.times,
+  const next: Active = { ...base, effective: "active", title: candidate.title, areaName: candidate.areaName, kinds: candidate.kinds, times: candidate.times,
     stations: candidate.stations, basisReportDateTimeRaw: null, truncated: candidate.truncated, ...candidate.inundation.length === 0 ? {} : { inundation: candidate.inundation },
     ...candidate.unreadable == null ? {} : { unreadable: candidate.unreadable },
     ...candidate.observedUnknown ? { observedCompare: Math.max(observed, visible(existing) ? compareMax(existing) : -1) } : {} };
+  // P4-NTS-AC15 (3): 浸水想定地区の無い報は、レベル 5 の間だけ前の印を保つ。
+  return candidate.overflow ?? (visible(existing) && existing.overflow === true && topOf(next) === 5) ? { ...next, overflow: true } : next;
 }
 
 // ---- 通知（questionResolutions[Q-NOTICE]） ----
 
 const PREFIX: Readonly<Record<Operation, string>> = { normal: "", training: "【訓練】", test: "【試験】" };
-// P3-C11-NOTICE-LEVELS=E（作者裁定）: 表に無い code（null）は warning で、上がったかの比較ではレベル 3 と同じ順位。
-const SOUND: ReadonlyMap<number | null, Level> = new Map([[5, "critical"], [4, "warning"],
-  [3, "warning"], [2, "normal"], [null, "warning"]]);
+// P4-NTS-AC07 (2)(3): 知らせる段。表に無い code（null）は warning で、上がったかの比較ではレベル 3 と同じ順位。レベル 2・3 は知らせない。
+const SOUND: ReadonlyMap<number | null, Level> = new Map([[5, "critical"], [4, "warning"], [null, "warning"]]);
 const LEVEL_ORDER: readonly Level[] = ["info", "normal", "warning", "critical", "cancel"];
 const louder = (left: Level | null, right: Level | null): Level | null =>
   left == null || right != null && LEVEL_ORDER.indexOf(right) > LEVEL_ORDER.indexOf(left) ? right : left;
@@ -206,48 +207,46 @@ function riverLevels(value: Active): Map<string, FloodKindGroup["level"]> {
 const zoneOnly = (value: Active): boolean => value.kinds.length === 1 && value.kinds[0].rivers.length === 0;
 // 記録の最も高い段を 1 つの河川として数える（P4-URS-AC02）。
 function topLevel(value: Active): Map<string, FloodKindGroup["level"]> {
-  const [top] = value.kinds.map((group) => group.level).sort((left, right) => rankOf(right) - rankOf(left));
+  // 同じ順位なら、知らせる側の表に無い code を取る（並びの順で結果を変えない）。
+  const [top] = value.kinds.map((group) => group.level).sort((left, right) => rankOf(right) - rankOf(left) || Number(right === null) - Number(left === null));
   return new Map(top === undefined ? [] : [["", top]]);
 }
 const observedMax = (value: Active): number => value.stations.reduce((max, station) => Math.max(max, station.levels[0] ?? -1), -1);
 // 上昇の比べの相手（AC05 (2)）。
 const compareMax = (value: Active): number => value.observedCompare ?? observedMax(value);
-// 採用前の記録と比べた機会と段階（P3-C11-NOTICE-LEVELS=E）。changed は河川の段階が変わったか観測の最大が 2 以上へ上がったか。
-// raised は上がった段（無ければ null）で、取り直しの H27 が live と同じ段で比べるために使う（P3-REC-D-N2-RAISE-4B=A）。
-function noticeOf(before: FloodCurrent | null, after: Active): Readonly<{ changed: boolean; level: Level; raised: Level | null }> {
-  if (after.kinds.length === 0) return visible(before) ? { changed: false, level: "normal", raised: null } : { changed: true, level: "warning", raised: "warning" };
+// 河川の段と観測所の現況（読めない報では比べの値）の最大。表に無い code は数えない。
+const topOf = (value: Active): number => value.kinds.reduce((top, group) => Math.max(top, group.level ?? -1), compareMax(value));
+// 採用前の記録から上がった段（P4-NTS-AC07 (2)）。知らせる物が無ければ null。overflow は「氾濫発生」の報か。読めない報の事実は前の記録から
+// 引き継ぐので、記録の印ではなく報の側を渡す（AC15 (1)）。tabled は表に無い code を数えない（取り直しの H27、AC13 (1)）。
+function raisedLevel(before: FloodCurrent | null, after: Active, overflow: boolean, tabled = false): Level | null {
   // P4-URS-AC02: 段だけの記録は河川の番号と突き合わせられないので、両方を最も高い段 1 つにして比べる（同じ段でも上昇と読んで鳴るため）。
   const levelsOf = zoneOnly(after) || visible(before) && zoneOnly(before) ? topLevel : riverLevels;
   const previous = visible(before) ? levelsOf(before) : new Map<string, FloodKindGroup["level"]>();
-  const current = levelsOf(after);
-  let rivers = previous.size !== current.size;
-  let level: Level | null = null;
-  for (const [code, value] of current) {
+  let level: Level | null = overflow && !(visible(before) && before.overflow === true) ? "critical" : null;
+  for (const [code, value] of levelsOf(after)) {
     const old = previous.get(code);
-    if (old !== value) rivers = true;
-    if (value !== 0 && (old === undefined ? -Infinity : rankOf(old)) < rankOf(value)) level = louder(level, SOUND.get(value) ?? "warning");
+    if (!(tabled && value === null) && (old === undefined ? -Infinity : rankOf(old)) < rankOf(value)) level = louder(level, SOUND.get(value) ?? null);
   }
   const observed = observedMax(after);
-  if (observed >= 2 && observed > (visible(before) ? compareMax(before) : -1)) level = louder(level, SOUND.get(observed) ?? null);
-  return { changed: rivers || level != null, level: level ?? "normal", raised: level };
+  return observed > (visible(before) ? compareMax(before) : -1) ? louder(level, SOUND.get(observed) ?? null) : level;
 }
 // group ごとの種別名と河川名（P3-UM-AC07: 読めなかった名前〔空〕は「（読めず）」。記録の値は空のまま）。
-function riversText(value: Active): string {
-  const named = (text: string, site: "kindName" | "riverName") => text === "" && hasPart(value.unreadable, site) ? UNREAD_TEXT : text;
+function riversText(value: Readonly<{ kinds: readonly FloodKindGroup[]; unreadable?: UnreadableMark | null }>): string {
+  const named = (text: string, site: "kindName" | "riverName") => text === "" && hasPart(value.unreadable ?? undefined, site) ? UNREAD_TEXT : text;
   return value.kinds.map((group) => [named(group.name, "kindName"), group.rivers.map((river) => named(river.name, "riverName"))
     .join("・")].filter((part) => part !== "").join(" ")).join(" / ");
 }
-// 題は operationPrefix＋訂正・取消の前置き＋Head/Title。本文は Headline、無ければ group ごとの河川名、それも無ければ題。
+// 題は operationPrefix＋訂正・取消の前置き＋Head/Title。本文は Headline、無ければその報の group ごとの河川名、それも無ければ題
+// （前の記録から引き継いだ段の名を書くと、題の「氾濫発生」と食い違う、P4-NTS-AC15 (5)）。
 // 取消は取り消した記録の ReportDateTime（cancelledAt）を書く（P3-NL-AC10）。
-function payloadOf(candidate: FloodCandidate, after: FloodCurrent, level: Level, cancelledAt: string | null = null): FloodNotificationPayload {
+function payloadOf(candidate: FloodCandidate, level: Level, cancelledAt: string | null = null): FloodNotificationPayload {
   const prefix = PREFIX[candidate.operation];
   if (candidate.cancelled) {
     const text = cancelText(candidate.title, cancelledAt);
     return { domain: "weather", level: "cancel", title: cut(prefix + text.title, NOTICE_BOUNDS.title), body: cut(text.body, NOTICE_BOUNDS.body) };
   }
   const correction = candidate.infoRank === 2;
-  const groups = visible(after) ? riversText(after) : "";
-  const body = candidate.headline ?? (groups !== "" ? groups : candidate.title);
+  const body = candidate.headline ?? (riversText(candidate) || candidate.title);
   return { domain: "weather", level, title: cut(prefix + (correction ? `[訂正] ${candidate.title}` : candidate.title), NOTICE_BOUNDS.title),
     body: cut(correction ? `訂正: ${body}` : body, NOTICE_BOUNDS.body) };
 }
@@ -265,14 +264,14 @@ function intentsFor(source: Readonly<{ subject: string; operation: Operation; so
 const channelsOf = (operation: Operation) => operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
 // Q-NOTICE.capacity と P3-C11-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
 // P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える。
-// lowered はレベル 5 でなくなったか期限の切れた subject で、その critical は通知を作らない報でも両方の channel とも外す（(1)(う)・(2)）。
-function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, lowered: ReadonlySet<string> = new Set()):
+// gone は通知を作らない報でも両方の channel とも外す待ち（(1)(う)・(2)、P4-NTS-AC07 (4)）。
+function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, gone: (item: FloodIntent) => boolean = () => false):
   Readonly<{ intents: readonly FloodIntent[]; admitted: readonly FloodIntent[]; dropped: number }> {
   const superseded = new Set<FloodIntent>();
   const keyOf = (intent: FloodIntent) => `${intent.subject}\n${intent.channel}`;
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
-    if (item.subject === cancelled || (item.payload.level === "critical" ? loud.has(keyOf(item)) || lowered.has(item.subject) : replaced.has(keyOf(item)))) superseded.add(item);
+    if (item.subject === cancelled || gone(item) || (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -297,10 +296,10 @@ function shownOutcome(value: FloodCurrent): SubjectOutcome {
   }
   return found;
 }
-// 比べの観測の最大（P3-UM-AC05）は通知の判定の値で、表示には出さない（r1 Opus P3。印の compare も view に出さない）。
+// 比べの観測の最大（P3-UM-AC05）と「氾濫発生」の印（P4-NTS-AC15）は通知の判定の値で、表示には出さない（r1 Opus P3。印の compare も view に出さない）。
 function viewed(value: Active) {
-  if (value.observedCompare == null) return shown(value);
-  const { observedCompare: _compare, ...rest } = value;
+  if (value.observedCompare == null && value.overflow == null) return shown(value);
+  const { observedCompare: _compare, overflow: _overflow, ...rest } = value;
   return shown<Active>(rest);
 }
 function displaySubject(value: FloodCurrent): Extract<RuntimeDisplaySubject, Readonly<{ unit: "U-R" }>> {
@@ -361,24 +360,22 @@ function receiveCandidate(state: FloodUnitState, candidate: FloodCandidate, cloc
   // 退去を伴う受理は decision も outcome も semantic（U-N・U-L と同じ）。
   const change = fields.length !== 0 || evicted != null ? "semantic" as const : "revisionOnly" as const;
 
-  // Q-NOTICE.generationTable。訂正は事実が同じでも作る。記録の無い subject か取消の記録への解除の報（inactiveAdoption）も作る。
-  // 記憶だけの取消・ended の記録への解除・河川の段階も観測の最大も上がらない報では作らない。
-  const correction = candidate.infoRank === 2;
-  const notice = visible(next) ? noticeOf(existing, next) : null;
-  // P3-NL-AC09 (1): 取消は active だったか、系列の印に通知の証拠があるとき（H19）。
-  const notify = candidate.cancelled ? visible(existing) || heard(existing?.notice) : correction || (notice != null ? notice.changed
-    : visible(existing) || existing == null || existing.effective === "cancelled");
-  const transition = candidate.cancelled ? "cancelled" as const : correction ? "updated" as const
-    : visible(next) ? visible(existing) ? "updated" as const : "activated" as const : "released" as const;
-  const level = candidate.cancelled ? "cancel" : notice?.level ?? "normal";
+  // Q-NOTICE.generationTable（P4-NTS-AC07 (2)(3)）: レベル 4・5 か表に無い番号へ上がった報と、「氾濫発生」に変わった報だけ作る。
+  // 取消は、前に通知を作った記録のある予報だけ（P4-NTS-AC14）。
+  const raised = visible(next) ? raisedLevel(existing, next, candidate.overflow === true) : null;
+  const level = candidate.cancelled ? existing?.notice == null ? null : "cancel" : raised;
+  const transition = candidate.cancelled ? "cancelled" as const : candidate.infoRank === 2 || visible(existing) ? "updated" as const : "activated" as const;
   // 版の鍵の digest は受理 1 回に 1 回（P3-NL-AC16）。
-  const digest = notify ? versionDigest(candidate.source) : "";
-  const fresh = notify ? intentsFor(candidate, transition, payloadOf(candidate, next, level, existing?.source.reportDateTimeRaw ?? null), now,
-    channelsOf(operation), existing?.notice, digest) : [];
+  const digest = level == null ? "" : versionDigest(candidate.source);
+  const fresh = level == null ? [] : intentsFor(candidate, transition, payloadOf(candidate, level, existing?.source.reportDateTimeRaw ?? null), now,
+    channelsOf(operation), existing?.notice, digest);
+  // P4-NTS-AC07 (4)・P4-NQ-AC02 (2): 告げた段を採用の後の記録が持たなくなった待ちと、期限切れの知らせを外す。無いと、レベル 4 の音が解除の後に鳴る。
+  // 河川の段を読めない報では、段が下がったと分からないので外さない。
+  const top = visible(next) ? topOf(next) : -1, unlisted = visible(next) && next.kinds.some((group) => group.level === null), unread = !candidate.cancelled && candidate.kinds.length === 0;
+  const gone = (item: FloodIntent): boolean => item.subject === subject && (item.transition === "expired" || !unread && (item.payload.level === "critical" ? top < 5
+    : item.payload.level === "info" ? top < 4 : item.payload.level === "warning" && top < 4 && !unlisted));
   // 取り直しは intent を作らず、live の新しい intent が置き換える古い pending だけを外す（P3-REC-D-UNIT-ENTRANCE=A）。
-  // P4-NQ-AC02 (2): 河川の段と観測の段（読めない報では比べの値）の最大がまだレベル 5 か。
-  const severe = visible(next) && (compareMax(next) === 5 || next.kinds.some((group) => group.level === 5));
-  const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled ? subject : null, fresh, new Set(severe ? [] : [subject]));
+  const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled ? subject : null, fresh, gone);
   // P3-NL-AC02 (3): admit を通った版と種類を EventID の系列の印に足す（全 channel が断られた版は入れない）。
   if (notices.admitted.length !== 0) {
     const unmarked = next;
@@ -450,12 +447,14 @@ function collect(state: FloodUnitState, clock: ClockReading, basis: WallBasis, b
   if (!shows && !recalls && !(verified && intentMin(state.intents) <= now))
     return { state, changes: [], expiredIntents: 0, intents: [], dropped: 0 };
   const changes: Change[] = [];
-  const expiry: FloodIntent[] = [];
+  const expiry: FloodIntent[] = [], gone = new Set<string>();
   const currents = !shows && !recalls ? state.currents : state.currents.flatMap((item): FloodCurrent[] => {
     let after: FloodCurrent | null = item;
     if (item.effective === "active" && (item.expiryPending === true || item.retainUntil <= now)) {
       // P3-C11-ACTIVE-EXPIRY=D・P3-EF-AC05 (4): 見える記録が見えなくなるときだけ desktop の期限切れを 1 件作る（保留の記録を記憶へ移すときは作らない）。
-      if (visible(item)) expiry.push(...intentsFor(item, "expired", expiryPayload(item), now, ["desktop"], item.notice, versionDigest(item.source)));
+      // P4-NTS-AC14: 前に通知を作った記録のある予報だけ。待っている重い通知は、期限切れを知らせない予報でも、記録を記憶へ移す時に外す（P4-NQ-AC02 (1)(う)）。
+      if (visible(item) && (verified || item.notice != null)) gone.add(item.subject);
+      if (visible(item) && item.notice != null) expiry.push(...intentsFor(item, "expired", expiryPayload(item), now, ["desktop"], item.notice, versionDigest(item.source)));
       after = verified ? expiredOf(item) : item.expiryPending === true ? item : { ...item, expiryPending: true };
     }
     if (verified && after.effective !== "active" && after.retainUntil <= now) after = null;
@@ -465,7 +464,8 @@ function collect(state: FloodUnitState, clock: ClockReading, basis: WallBasis, b
   const remaining = !verified || intentMin(state.intents) > now ? state.intents : state.intents.filter((item) => item.expiresAt > now);
   const expiredIntents = state.intents.length - remaining.length;
   const shownAtBase = (subject: string) => base == null || visible(base.currents[indexOf(base.currents, subject) ?? -1] ?? null);
-  const notices = admit(remaining, base == null ? expiry : expiry.filter((item) => shownAtBase(item.subject)), null, expiry, new Set(expiry.map((item) => item.subject)));
+  const notices = admit(remaining, base == null ? expiry : expiry.filter((item) => shownAtBase(item.subject)), null, expiry,
+    (item) => item.payload.level === "critical" && gone.has(item.subject));
   const persisted = changes.length !== 0 || notices.intents !== state.intents;
   return { state: persisted ? { ...state, currents: changes.length === 0 ? state.currents : currents, intents: notices.intents,
     persistence: dirty(state.persistence, clock.monotonicMs) } : state,
@@ -635,7 +635,7 @@ function stationRecord(value: unknown, points: number, riverCodes: ReadonlySet<s
     levels: levels.map((item) => item.level) };
 }
 const FACT_KEYS = ["title", "areaName", "kinds", "times", "stations", "basisReportDateTimeRaw", "truncated", "expiryPending", "unreadable",
-  "observedCompare"];
+  "observedCompare", "overflow"];
 // P3-UM-AC01 (2)（FloodUnreadableSite）。
 const UNREADABLE_SITES: ReadonlySet<string> = new Set(["serial", "areaName", "kindName", "riverName", "series", "station"] satisfies readonly FloodUnreadableSite[]);
 function currentRecord(value: unknown): FloodCurrent | null {
@@ -661,7 +661,7 @@ function currentRecord(value: unknown): FloodCurrent | null {
   if (typeof row.truncated !== "boolean" || !bounded(row.title, BOUNDS.title) || loneSurrogate(row.title)
     || !bounded(row.areaName, BOUNDS.areaName) || row.areaName !== "" && !validName(row.areaName)
     || row.basisReportDateTimeRaw !== null && !(isText(row.basisReportDateTimeRaw) && validReportDateTime(row.basisReportDateTimeRaw))
-    || "expiryPending" in row && row.expiryPending !== true
+    || "expiryPending" in row && row.expiryPending !== true || "overflow" in row && row.overflow !== true
     // P3-UM-AC05 (3)・Q-UM-PRECHECK-2 (8)(e): 比べの観測の最大は -1〜5 の整数。
     || "observedCompare" in row && !(Number.isInteger(row.observedCompare) && Number(row.observedCompare) >= -1 && Number(row.observedCompare) <= 5)) return null;
   const unreadable = "unreadable" in row ? readUnreadableMark(row.unreadable, UNREADABLE_SITES) : undefined;
@@ -674,7 +674,7 @@ function currentRecord(value: unknown): FloodCurrent | null {
   if (stations == null || new Set(stations.map((item) => `${item.code}\n${item.name}`)).size !== stations.length) return null;
   return { ...base, effective: "active", title: row.title, areaName: row.areaName, kinds, times, stations,
     basisReportDateTimeRaw: row.basisReportDateTimeRaw, truncated: row.truncated, ...row.expiryPending === true ? { expiryPending: true } : {},
-    ...unreadable == null ? {} : { unreadable }, ...typeof row.observedCompare === "number" ? { observedCompare: row.observedCompare } : {} };
+    ...unreadable == null ? {} : { unreadable }, ...typeof row.observedCompare === "number" ? { observedCompare: row.observedCompare } : {}, ...row.overflow === true ? { overflow: true } : {} };
 }
 const LEVEL_SET: readonly Level[] = ["info", "normal", "warning", "critical", "cancel"];
 function intentRecord(value: unknown): FloodIntent | null {
@@ -740,7 +740,7 @@ const floodUnit = {
 
 /**
  * 候補の部分集合の検査の後に、採用の step で作る H27 の intent（P3-REC-AC10）。live は採用の直前の state（P3-H27-LIVE-UNITS-001）で、live に subject の記録が無いときだけ open（取り直しを始めた時の state）と比べる（P3-H27L-D-EVICT=A）、
- * candidate は採用する state。live の音の段（noticeOf）が比べる記録より上がり、いまも見える EventID のうち段の最も高い 1 件に info を 1 回
+ * candidate は採用する state。レベル 4・5 へ上がったか「氾濫発生」に変わり（P4-NTS-AC13）、いまも見える EventID のうち段の最も高い 1 件に info を 1 回
  * （取り直し 1 回で unit に 1 件）。通知済みの版（K8 の印）は選ぶ前に除く。無ければ candidate をそのまま返す。
  */
 function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock: ClockReading, open: FloodUnitState = live): FloodUnitState {
@@ -750,7 +750,7 @@ function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock:
   let best: Readonly<{ current: Active; rank: number }> | null = null;
   for (const current of candidate.currents) {
     if (!visible(current) || current.retainUntil <= now) continue;
-    const raised = noticeOf(before.get(current.subject) ?? null, current).raised;
+    const raised = raisedLevel(before.get(current.subject) ?? null, current, current.overflow === true, true);
     if (raised == null) continue;
     const version = versionDigest(current.source);
     if (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`)) continue;

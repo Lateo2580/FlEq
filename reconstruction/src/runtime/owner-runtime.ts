@@ -921,8 +921,8 @@ function wireElements(state: OwnerState, unit: VocabUnit): readonly WireElement[
     case "U-R": { const value = units["U-R"]; if (value == null) return null;
       return value.currents.flatMap((item) => {
         if (item.effective !== "active" || item.expiryPending === true) return [];
-        if (item.observedCompare == null) return [of({ k: "flood.event", value: shown(item) }, item, item.operation, item.subject)];
-        const { observedCompare: _compare, ...rest } = item;
+        if (item.observedCompare == null && item.overflow == null) return [of({ k: "flood.event", value: shown(item) }, item, item.operation, item.subject)];
+        const { observedCompare: _compare, overflow: _overflow, ...rest } = item;
         return [of({ k: "flood.event", value: shown(rest) }, item, item.operation, item.subject)];
       }); }
     case "U-B": { const value = units["U-B"]; if (value == null) return null;

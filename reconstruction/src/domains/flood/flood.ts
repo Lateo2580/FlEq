@@ -60,6 +60,8 @@ type FloodCandidate = Readonly<{
   times: readonly string[]; stations: readonly FloodStation[]; inundation: readonly FloodInundationGroup[]; truncated: boolean; unreadable: UnreadableMark | null;
   // P3-UM-AC05 (1)（保存しない）: 現況の観測レベルの最大を確定できない版（観測所を丸ごと除いたか、現況のレベル・時刻が読めない）。
   observedUnknown: boolean;
+  // P4-NTS-AC15（保存しない）: 「浸水想定地区（氾濫発生情報）」があれば true、「浸水想定地区」だけなら false、どちらも無ければ null。
+  overflow: boolean | null;
 }>;
 // diagnostics は受けた報の読めなかった所（P3-EF-AC13、H51 の B）。
 type ParseResult = Readonly<{ kind: "accepted"; candidate: FloodCandidate; diagnostics: readonly DiagnosticDetails[] }>
@@ -125,7 +127,7 @@ function parseFlood(material: DecodedMaterial): ParseResult {
   const cancelled = infoRank === 3;
 
   let areaName = "", headline: string | null = null;
-  let kinds: FloodKindGroup[] = [], times: string[] = [], stations: FloodStation[] = [], inundation: FloodInundationGroup[] = [];
+  let kinds: FloodKindGroup[] = [], times: string[] = [], stations: FloodStation[] = [], inundation: FloodInundationGroup[] = [], overflow: boolean | null = null;
   // 取消は Body と Headline を読まない（Q-ENUM.familyTable.legalMissing）。
   if (!cancelled) {
     const headlineNode = children(head, "Headline")[0] ?? null;
@@ -339,7 +341,7 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     if (built.length > LIMITS.stations) truncated = true;
     stations = (built.length <= LIMITS.stations ? built : [...built]
       .sort((left, right) => observed(right.station) - observed(left.station) || left.order - right.order)
-      .slice(0, LIMITS.stations).sort((left, right) => left.order - right.order)).map((item) => item.station); inundation = inundationOf(body);
+      .slice(0, LIMITS.stations).sort((left, right) => left.order - right.order)).map((item) => item.station); ({ groups: inundation, overflow } = inundationOf(body));
   }
   if (missing) return reject("requiredStructureMissing", subject);
   if (invalid || infoRank == null || titleText == null) return reject("requiredStructureInvalid", subject);
@@ -347,11 +349,12 @@ function parseFlood(material: DecodedMaterial): ParseResult {
     source: { inputId: material.inputId, origin: material.origin, operation: material.operation, family: headType, subject,
       reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw, LIMITS.controlDateTime), serialRaw, infoTypeRaw },
     reportDateTimeMs: common.envelope.reportDateTimeMs, infoRank, cancelled, title: bound(titleText, BOUNDS.title), areaName, headline,
-    kinds, times, stations, inundation, truncated, unreadable: notes.mark(material.xml), observedUnknown } };
+    kinds, times, stations, inundation, truncated, unreadable: notes.mark(material.xml), observedUnknown, overflow } };
 }
 
 // P3-RDT-AC04・AC05: 浸水想定地区。種別の字は Kind/Name か Kind/Property/Type（VXSU の地区の Kind には Name が無い、P4-URS-AC05）。
-const INUNDATION_KINDS: ReadonlySet<string> = new Set(["浸水想定地区", "浸水想定地区（氾濫発生情報）"]);
+const OVERFLOW_KIND = "浸水想定地区（氾濫発生情報）";
+const INUNDATION_KINDS: ReadonlySet<string> = new Set(["浸水想定地区", OVERFLOW_KIND]);
 const leafText = (parent: XmlElement | null, name: string): string => {
   const node = children(parent, name)[0];
   return node == null ? "" : scalar(node) ?? "";
@@ -360,14 +363,16 @@ const encoder = new TextEncoder();
 const jsonBytes = (value: unknown): number => encoder.encode(JSON.stringify(value)).byteLength;
 // 区域は電文順の頭から入れ、入らなくなったら後ろは丸ごと数えるだけにする（字を途中で切ると地区の一覧が欠けても区域が残る）。
 // byte は要素ごとの加算（配列の括弧 2、group ごとに区切り 1 と omittedAreaCount の 10 桁の分 9、区域ごとに区切り 1）。
-function inundationOf(body: XmlElement | null): FloodInundationGroup[] {
+// overflow は上限で落とす前の Kind の字で決める（P4-NTS-AC15 (4)）。
+function inundationOf(body: XmlElement | null): Readonly<{ groups: FloodInundationGroup[]; overflow: boolean | null }> {
   const groups: (FloodInundationGroup & { areas: FloodInundationArea[]; omittedAreaCount: number })[] = [];
-  let used = 2, full = false;
+  let used = 2, full = false, overflow: boolean | null = null;
   for (const item of children(body, "Warning").flatMap((warning) => children(warning, "Item"))) {
     const kind = children(item, "Kind")[0] ?? null, properties = children(kind, "Property");
     const property = properties.find((node) => INUNDATION_KINDS.has(leafText(node, "Type"))) ?? properties[0] ?? null;
-    const kindName = [leafText(kind, "Name"), leafText(property, "Type")].find((label) => INUNDATION_KINDS.has(label));
+    const labels = [leafText(kind, "Name"), leafText(property, "Type")], kindName = labels.find((label) => INUNDATION_KINDS.has(label));
     if (kindName == null) continue;
+    overflow = overflow === true || labels.includes(OVERFLOW_KIND);
     const text = leafText(property, "Text");
     const opened = { kindName, text: text.length <= LIMITS.inundationText ? text : `${cut(text, LIMITS.inundationText - 1)}…`,
       areas: [] as FloodInundationArea[], omittedAreaCount: 0 };
@@ -393,7 +398,7 @@ function inundationOf(body: XmlElement | null): FloodInundationGroup[] {
       }
     }
   }
-  return groups;
+  return { groups, overflow };
 }
 
 export { BOUNDS, INFO_RANK, LIMITS, cut, infoRankOf, levelOf, loneSurrogate, parseFlood, validEventId, validHeadType, validKindCode, validName,

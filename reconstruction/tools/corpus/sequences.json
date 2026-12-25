@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "537f837c3604d744cce8f7d3dbc9eed65bac39806ba967c3a3a1e2825a4057c8",
+    "sha256": "af80c096a56c8ff228e62c61392c20e41fc8d0bc64227d537ac05e0f4dc3dd52",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -12416,11 +12416,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "EventID123456789012・Serial3。観測点12345678901234567を区間に結合。",
-        "通知: semanticAdoption（新しいsubjectのactive）、desktop＋sound、level=warning（河川○○川・△△川はKind/Code 30でレベル3、上がった河川の最大。観測所の現況レベルの最大2はnormalで、大きい方。P3-C11-NOTICE-LEVELS=E）、transition activated。",
+        "通知: 作らない（新しいsubjectの河川○○川・△△川はKind/Code 30でレベル3、観測所の現況レベルの最大は2。レベル4・5への引上げだけを知らせる。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "16_02_01・synthetic_VXKO50_code31は気象庁のサンプル電文とその合成（観測所のcodeは仮の値で、3観測所が同じcode）で、実際の系列ではない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -12446,11 +12446,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "ReportDateTime 09:30は:42の09:00より新しいので、Serial 2が:42のSerial 3より小さくても新しいrevisionとして訂正を採用する（Q-ENUM.revisionOrderはReportDateTime→Serialの順。旧Q-REVの時刻/番号の優先を洪水で固定、発注前点検 2026-10-10）。事実を全部置き換え、河川△△川と観測所△△△・□□□が外れ、timesは現況の1点になるのでsemantic（I-U-R.currentSemantics）。",
-        "通知: correction（訂正は事実が同じでも作る）、desktop＋sound、level=normal（上がった河川が無く、観測所の現況レベルの最大は2のまま。河川が減った報はnormal、P3-C11-NOTICE-LEVELS=E）、transition updated、bodyの冒頭は「訂正: 」。:42のpendingのintentは30分前で期限（sound 60秒・desktop 180秒）を過ぎている。",
+        "通知: 作らない（段の上がらない訂正。上がった河川が無く、観測所の現況レベルの最大は2のまま。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -12475,11 +12475,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "別EventID123456789013、code31。取消隔離の対照。",
-        "通知: semanticAdoption（新しいsubjectのactive）、desktop＋sound、level=warning（河川○○川のKind/Code 31はレベル3、観測所の現況レベル3もwarning、P3-C11-NOTICE-LEVELS=E）、transition activated。",
+        "通知: 作らない（河川○○川のKind/Code 31も観測所の現況もレベル3。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -12504,12 +12504,12 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "P0のrequired（123456789012のSerial 3・09:00の訂正）は、:43が09:30の訂正を採用してwatermarkを進めた後なのでstaleになり、「同revision訂正の受理」を確かめられない。発注前点検（2026-10-10、P3-UNIT-R-001 Q-C11-PRECHECK）で同じ確かめを:44の版（123456789013、10:00・Serial 1）へ移し、synthetic_VXKO50_code31_correctionで埋めた。",
         "同じrevision（10:00・Serial 1）の訂正はInfoTypeの優先（取消>訂正>発表）で採用する（Q-ENUM.revisionOrder）。観測所○○○の現況の水位だけが144.80→144.70でsemantic（I-U-R.currentSemantics(4)）。河川のKind/Code 31と現況レベル3は同じ。",
-        "通知: correction（事実の差によらず作る。spec:1777のO01「受理済み訂正は表示差分なしでも通知判定」）、desktop＋sound、level=normal（上がった河川も観測の最大の上昇も無い、P3-C11-NOTICE-LEVELS=E）、transition updated、bodyの冒頭は「訂正: 」。:44のpendingのintent（40秒前で、soundの60秒・desktopの180秒の期限内）は同じsubject・channelなのでsupersededにする（P3-C11-REPLACEMENT=A）。",
+        "通知: 作らない（段の上がらない訂正。上がった河川も観測の最大の上昇も無い。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -12537,11 +12537,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "EventID123456789012だけ取消。123456789013維持。",
-        "通知: cancellation（取消の前に記録がactive）、desktop＋sound、level=cancel、titleは「[取消] ○○川上流氾濫警戒情報（09:30 発表）」、bodyは「09:30 発表の○○川上流氾濫警戒情報を取り消しました」（P3-NOTICE-LEDGER-001のP3-NL-AC10: 種類は取消の報のHead/Titleから末尾の「の取消」を除く。時刻は取り消した記録〔:43のsynthetic_VXKO50_correction〕の発表）（P3-C11-CANCEL-SCOPE=A）。:43のpendingのintentは期限を過ぎている。",
+        "通知: 作らない（この予報には、前に通知を作った記録が無い。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC14 (2)）。画面からは消える（P3-C11-CANCEL-SCOPE=A）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -13391,11 +13391,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "既知河川・区間・水位の保持根拠。",
-        "通知: semanticAdoption（新しいsubjectのactive）、desktop＋sound、level=warning（河川のKind/Code 30はレベル3、P3-C11-NOTICE-LEVELS=E）。",
+        "通知: 作らない（河川のKind/Code 30はレベル3。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "16_02_01・synthetic_VXKO50_code31は気象庁のサンプル電文とその合成（観測所のcodeは仮の値で、3観測所が同じcode）で、実際の系列ではない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -14192,7 +14192,7 @@
       "checks": [
         "各官署/typeの所有現象を保持。福井の終了で京都の所有外現象を全消去しない。",
         "京都の区域（Code が 26 で始まる）だけの報。福井の区域とは Code も先頭 2 桁も重ならず、O03:11 の終了（180000）と O03:14 の解除で京都の行は変わらない（T01 の O03 の state の assert、P3-WOO-AC08）。",
-        "全国 base の京都の行より上がった高潮危険警報（L4）で desktop の 1 件（P3-WN-AC01・AC02）。",
+        "全国 base の京都の行より上がった高潮危険警報（L4）で desktop と sound の 2 件（P3-WN-AC01・AC02、音は P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC08 (1)）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -20574,7 +20574,7 @@
       "input": null,
       "checks": [
         "稚内地方気象台の記録の無い状態への発表。Body/Warning（市町村等）の10区域から、group 49×1（稚内市）・09×1（猿払村）・29×8を作りactive（I-U-L.currentSemantics(1)、P3-C10-SUBJECTS=AでsubjectはEditorialOffice）。titleは宗谷地方土砂災害警報・注意報。retainUntil=ReportDateTime+48時間（P3-C10-ACTIVE-EXPIRY=C）。",
-        "通知: semanticAdoption（新しい官署のactive）、desktop だけ、level=warning（区域は全部新しく、上がった区域の最大がレベル4（49）。P3-WEATHER-NOTICE-001 の P3-WN-AC08）。",
+        "通知: semanticAdoption（新しい官署のactive）、desktop＋sound、level=warning（区域は全部新しく、上がった区域の最大がレベル4（49）。P3-WEATHER-NOTICE-001 の P3-WN-AC08、音は P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC08 (1)）。",
         "15_16_01は気象庁のサンプル電文（Control/DateTimeは2020年、R06の形）で、訂正・取消は試験用のsynthetic（実際の系列ではない）。続報（引上げ・引下げ・事実の同じ報・全解除）と別の官署はsequencesに足さず、P3-C10-T02・T03が試験内の入力で確かめる。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -20636,7 +20636,7 @@
       "input": null,
       "checks": [
         "同じrevisionの取消はInfoTypeの優先で採用し、稚内地方気象台の記録だけをcancelledにして事実を捨てる。前の報の事実を戻さない（P3-C10-CANCEL-SCOPE=A）。Body/Warningの無い取消は合法（Q-ENUM.familyTable）。cancelledの記録のretainUntilはReportDateTime+48時間。",
-        "通知: cancellation（取消の前に記録がactiveでレベル4の区域を持つ）、desktop だけ（取消の前の記録にレベル5の区域が無い、P3-WEATHER-NOTICE-001 の P3-WN-AC08）、level=cancel、titleは「[取消] 宗谷地方土砂災害警報・注意報（23:00 発表）」、bodyは「23:00 発表の宗谷地方土砂災害警報・注意報を取り消しました」（P3-NOTICE-LEDGER-001のP3-NL-AC10: 種類は取消の報のHead/Title、時刻は取り消した記録〔:81・:82〕の発表）。同じsubjectのpendingのintent（:81のdesktop）はsupersededにする（P3-C10-REPLACEMENT=A）。",
+        "通知: cancellation（取消の前に記録がactiveでレベル4の区域を持つ）、desktop＋sound（知らせる取消にはいつも音も付く、P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC08 (2)）、level=cancel、titleは「[取消] 宗谷地方土砂災害警報・注意報（23:00 発表）」、bodyは「23:00 発表の宗谷地方土砂災害警報・注意報を取り消しました」（P3-NOTICE-LEDGER-001のP3-NL-AC10: 種類は取消の報のHead/Title、時刻は取り消した記録〔:81・:82〕の発表）。同じsubjectのpendingのintent（:81の2件）はsupersededにする（P3-C10-REPLACEMENT=A）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -20773,7 +20773,7 @@
       "input": null,
       "checks": [
         "同じEventIDの実配信の続報（06:10、Serial 4）。ReportDateTimeが新しいので採用し、事実を全部置き換える（Q-ENUM.revisionOrder、I-U-R.currentSemantics）。河川はKind/Code 51のままで上がった河川は無い。月野瀬の現況の観測レベルが4→5（相瀬は3のまま）、timesは7点→4点でsemantic。Head/Headlineは「〔継続〕《氾濫発生》…越水による氾濫が発生」で、Kind/Codeは53でなく51。",
-        "通知: semanticAdoption（観測所の現況レベルの最大が4→5へ上がり2以上）、desktop＋sound、level=critical（観測の最大5、P3-C11-NOTICE-LEVELS=E）、transition updated。河川の段階だけで決める案（P3-C11-NOTICE-LEVELS=B）なら作らない報で、作者裁定Eの受入を実配信で確かめる。:87のpendingのintentは35分前で期限（sound 60秒・desktop 180秒）を過ぎている。",
+        "通知: semanticAdoption（観測所の現況レベルの最大が4→5へ上がった）、desktop＋sound、level=critical（観測の最大5、P3-C11-NOTICE-LEVELS=E。浸水想定地区のKindが「浸水想定地区（氾濫発生情報）」に変わった「氾濫発生」の知らせでもあり、合わせて1組、P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC15 (1)）、transition updated。河川の段階だけで決める案（P3-C11-NOTICE-LEVELS=B）なら作らない報で、作者裁定Eの受入を実配信で確かめる。:87のpendingのintentは35分前で期限（sound 60秒・desktop 180秒）を過ぎている。",
         "実配信の報（dmdataのArchiveのmemberと全bytes一致、manifest参照）。実配信の138本で河川の段階が変わらず観測の最大が上がった報は5本で、レベル5の継続中に観測がレベル5に達した報はこの1本（発注前点検 2026-10-10、P3-UNIT-R-001 Q-C11-PRECHECK）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -20869,7 +20869,7 @@
       "input": null,
       "checks": [
         "稚内地方気象台の記録の無い状態への発表。Body/Warning（市町村等）の10区域から、group 49×1（稚内市）・09×1（猿払村）・29×8を作りactive（I-U-L.currentSemantics(1)、P3-C10-SUBJECTS=AでsubjectはEditorialOffice）。titleは宗谷地方土砂災害警報・注意報。retainUntil=ReportDateTime+48時間（P3-C10-ACTIVE-EXPIRY=C）。",
-        "通知: semanticAdoption（新しい官署のactive）、desktop だけ、level=warning（区域は全部新しく、上がった区域の最大がレベル4（49）。P3-WEATHER-NOTICE-001 の P3-WN-AC08）。",
+        "通知: semanticAdoption（新しい官署のactive）、desktop＋sound、level=warning（区域は全部新しく、上がった区域の最大がレベル4（49）。P3-WEATHER-NOTICE-001 の P3-WN-AC08、音は P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC08 (1)）。",
         "15_16_01は気象庁のサンプル電文（Control/DateTimeは2020年、R06の形）で、訂正・取消は試験用のsynthetic（実際の系列ではない）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -20963,7 +20963,7 @@
       "input": null,
       "checks": [
         "復元後の取消。稚内地方気象台の記録だけをcancelledにし、事実を戻さない（P3-C10-CANCEL-SCOPE=A）。",
-        "通知: cancellation、desktop だけ、level=cancel（取消の前の記録にレベル5の区域が無い、P3-WEATHER-NOTICE-001 の P3-WN-AC08）。同じsubjectのpendingのintentはsupersededにする（P3-C10-REPLACEMENT=A）。",
+        "通知: cancellation、desktop＋sound、level=cancel（知らせる取消にはいつも音も付く、P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC08 (2)）。同じsubjectのpendingのintentはsupersededにする（P3-C10-REPLACEMENT=A）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -21067,11 +21067,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "123456789012の記録の無い状態への発表。河川○○川・△△川（Kind/Code 30、レベル3）と3観測所でactive。retainUntil=ReportDateTime+36時間（P3-C11-ACTIVE-EXPIRY=D）。",
-        "通知: semanticAdoption、desktop＋sound、level=warning、transition activated（P3-C11-NOTICE-LEVELS=E）。",
+        "通知: 作らない（レベル3。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "16_02_01・synthetic_VXKO50_code31は気象庁のサンプル電文とその合成（観測所のcodeは仮の値で、3観測所が同じcode）で、実際の系列ではない。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
@@ -21097,11 +21097,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "別EventID 123456789013の記録の無い状態への発表（Kind/Code 31、レベル3、観測所○○○の現況レベル3）でactive。retainUntil=2019-05-28T22:00+09:00（ReportDateTime+36時間）。",
-        "通知: semanticAdoption、desktop＋sound、level=warning、transition activated（P3-C11-NOTICE-LEVELS=E）。",
+        "通知: 作らない（レベル3。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -21187,11 +21187,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "09:30・Serial 2の訂正は:59の09:01より新しいので採用する（Q-ENUM.revisionOrder）。kindsのある報なので事実を全部置き換え、段だけの記録（P4-URS-AC01）が、河川と観測所の値のある記録に替わる。basisReportDateTimeRawはnull（semantic）。",
-        "通知: correction、desktop＋sound、level=normal（段は3のまま、観測の最大が無しから2へ上がった。P3-C11-NOTICE-LEVELS=E・P4-URS-AC02）、transition updated、bodyの冒頭は「訂正: 」。",
+        "通知: 作らない（段の上がらない訂正。段は3のまま、観測の最大は無しから2。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC07 (3)）。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -21219,11 +21219,11 @@
           }
         }
       ],
-      "intents": true,
+      "intents": false,
       "input": null,
       "checks": [
         "123456789012だけをcancelledにして事実を捨てる。復元した123456789013のactiveは変えない（P3-C11-CANCEL-SCOPE=A）。cancelledの記録のretainUntil=2019-05-29T00:00+09:00（ReportDateTime 12:00+36時間）。Body・Headlineの無い取消は合法（Q-ENUM.familyTable）。",
-        "通知: cancellation（取消の前に記録がactive）、desktop＋sound、level=cancel、titleは「[取消] ○○川上流氾濫警戒情報（09:30 発表）」、bodyは「09:30 発表の○○川上流氾濫警戒情報を取り消しました」（P3-NOTICE-LEDGER-001のP3-NL-AC10: 種類は取消の報のHead/Titleから末尾の「の取消」を除く。時刻は取り消した記録〔:60の訂正〕の発表）。",
+        "通知: 作らない（この予報には、前に通知を作った記録が無い。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC14 (2)）。画面からは消える。",
         "運用区分: Control.Status=通常; head.test/envelope Status=notProvided。replay 起源から区分を補わない。"
       ]
     },
@@ -21239,13 +21239,13 @@
         }
       },
       "subjects": [],
-      "intents": true,
+      "intents": false,
       "input": {
         "required": "入力なしで時計を2019-05-29T00:01:00.000+09:00へ進め、期限処理を走らせる。",
         "acquisition": "synthetic"
       },
       "checks": [
-        "123456789013のactiveの記録（表示の期限=2019-05-28T22:00+09:00、元報の10:00から36時間。:58の復元で延びない）を、事実を持たない expired の記憶に移し（retainUntil=2019-05-29T04:00+09:00、元報+42時間、P3-EXPIRY-FORM-001 の P3-EF-AC05 の (2)(3)、分岐 P3-EF-D-EXPIRED-MEMORY=A）、同じreduceでdesktopだけの期限切れを1件作る（transition expired、level info、titleは「[期限切れ] ○○川上流レベル３氾濫警報（継続）」、bodyは「○○川上流の洪水予報は36時間続報がなく、現況を確認できません」、soundは作らない。P3-C11-ACTIVE-EXPIRY=D、P3-EXPIRY-FORM-001 の P3-EF-AC05 の (4)）。",
+        "123456789013のactiveの記録（表示の期限=2019-05-28T22:00+09:00、元報の10:00から36時間。:58の復元で延びない）を、事実を持たない expired の記憶に移し（retainUntil=2019-05-29T04:00+09:00、元報+42時間、P3-EXPIRY-FORM-001 の P3-EF-AC05 の (2)(3)、分岐 P3-EF-D-EXPIRED-MEMORY=A）。期限切れの通知は作らない（この予報には、前に通知を作った記録が無い。P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC14 (2)）。",
         "123456789012の取消の記憶（retainUntil=2019-05-29T00:00+09:00）は黙って除く（ended・cancelledの回収では通知しない、Q-NOTICE expiry）。到来分だけを当て、viewとsnapshotに洪水の記録は載らない（123456789013 は見えない記憶）。"
       ]
     },

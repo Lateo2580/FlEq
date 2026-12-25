@@ -930,7 +930,7 @@ describe("P3-REC-T18 acceptance: the urgent re-apply limit and the U-N raise at 
 // 実不具合の再発防止（C16 発注 4b-1 の品質レビュー r0 の P2、ヘルツが実走で再現）: 取り直しの本文の受信の前の回収で、拾った洪水の記録の 36 時間が
 // 来ても期限切れの intent を shadow に足さない（足すと候補が live の部分集合でなく U-R が丸ごと generationConflict）。採用の後の live の期限が鳴る列は flood-unit.test.ts の同じ ID。
 describe("P3-REC-T19 regression (U-R): the expiry of a recovered flood record", () => {
-  const flood = (eventId: string, at: number) => floodEventId(eventId)(floodRetime(iso(at))(floodXml("16_02_01_220728_VXKO50")));
+  const flood = (eventId: string, at: number) => floodEventId(eventId)(floodRetime(iso(at))(floodXml("16_06_01_220728_VXKO50")));
   const floodHead = (id: string, eventId: string, at: number): ListHead => ({ ...head(id, eventId, at), unit: "U-R", headType: "VXKO50" });
   const expiries = (t: Awaited<ReturnType<typeof setup>>) => t.h.unit("U-R").intents.filter((item) => item.transition === "expired");
   it("an expiry reached while the next body is awaited makes no intent and the candidate is adopted", async () => {

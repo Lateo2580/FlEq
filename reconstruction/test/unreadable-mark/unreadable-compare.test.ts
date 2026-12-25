@@ -144,10 +144,9 @@ describe("P3-UNREADABLE-MARK-001 order 2", () => {
   });
 
   it("P3-UM-T04 regression / AC04 (3): U-L does not ring around an unreadable kind name", () => {
-    // P3-WN-AC08（H11）: 稚内のレベル 4 は desktop だけ（Q-WN-EXISTING-TESTS (8)）。
-    expect(chainL([(xml) => xml, kindless, (xml) => xml])).toEqual([1, 0, 0]);
+    expect(chainL([(xml) => xml, kindless, (xml) => xml])).toEqual([2, 0, 0]);
     // 対照: 名前の読める版どうしで種別の組が変われば鳴る（レベル 3 は鳴らないので、対照はレベル 5 の 39）。
-    expect(chainL([(xml) => xml, kindless, L.areas([{ code: "0121400", kind: "39" }])])).toEqual([1, 0, 2]);
+    expect(chainL([(xml) => xml, kindless, L.areas([{ code: "0121400", kind: "39" }])])).toEqual([2, 0, 2]);
   });
 
   it("P3-UM-T04 regression / AC04 (1)(3): U-V does not ring around an unreadable volcano name or area kind name", () => {
@@ -166,24 +165,24 @@ describe("P3-UNREADABLE-MARK-001 order 2", () => {
 
   // regression: P3-UM-T07（K10 の残存リスク (b)・ヘルツ r0 の Q2）。直す前は (a)(b)(c) の C が warning で鳴った。
   it("P3-UM-T07 regression / AC05: U-R does not read the observed maximum after an unreadable current as a rise", () => {
-    const s3 = stationList([station("27000000000000001", "3", "3", "3", "3")]);
+    const s4 = stationList([station("27000000000000001", "4", "4", "4", "4")]);
     const a = "27000000000000001";
     // (a) 現況の時刻が読めない B。
-    expect(chainR([s3, (xml) => brokenTime(0)(s3(xml)), s3])).toEqual(["warning", null, null]);
+    expect(chainR([s4, (xml) => brokenTime(0)(s4(xml)), s4])).toEqual(["warning", null, null]);
     // (b) 唯一の観測所の区域の Code を消して stations が空の B、(c) その B の後に encode→restore。
-    expect(chainR([s3, (xml) => withoutStationCode(a)(s3(xml)), s3])).toEqual(["warning", null, null]);
-    expect(chainR([s3, (xml) => withoutStationCode(a)(s3(xml)), s3], 1)).toEqual(["warning", null, null]);
-    // 対照: C が 4 なら鳴る。
-    expect(chainR([s3, (xml) => brokenTime(0)(s3(xml)), stationList([station(a, "4", "4", "4", "4")])])).toEqual(["warning", null, "warning"]);
+    expect(chainR([s4, (xml) => withoutStationCode(a)(s4(xml)), s4])).toEqual(["warning", null, null]);
+    expect(chainR([s4, (xml) => withoutStationCode(a)(s4(xml)), s4], 1)).toEqual(["warning", null, null]);
+    // 対照: C が 5 なら鳴る。
+    expect(chainR([s4, (xml) => brokenTime(0)(s4(xml)), stationList([station(a, "5", "5", "5", "5")])])).toEqual(["warning", null, "critical"]);
     // 予測の時刻だけ・水位の数字だけ読めない版は含めない（今どおり C で warning）。
     const s2 = stationList([station(a, "2", "2", "2", "2")]);
-    expect(chainR([s3, (xml) => brokenTime(2)(s2(xml)), s3])).toEqual(["warning", null, "warning"]);
-    expect(chainR([s3, stationList([{ code: a, levels: ["2", "2", "2", "2"], values: ["abc", "1.10", "1.20", "1.30"] }]), s3]))
+    expect(chainR([s4, (xml) => brokenTime(2)(s2(xml)), s4])).toEqual(["warning", null, "warning"]);
+    expect(chainR([s4, stationList([{ code: a, levels: ["2", "2", "2", "2"], values: ["abc", "1.10", "1.20", "1.30"] }]), s4]))
       .toEqual(["warning", null, "warning"]);
     // 正規の欠測（空のレベル）は今の比べ方のまま。
     const t = "27000000000000002";
-    expect(chainR([stationList([station(a, "3"), station(t, "")]), stationList([station(a, "2"), station(t, "")]),
-      stationList([station(a, "3"), station(t, "")])])).toEqual(["warning", null, "warning"]);
+    expect(chainR([stationList([station(a, "4"), station(t, "")]), stationList([station(a, "2"), station(t, "")]),
+      stationList([station(a, "4"), station(t, "")])])).toEqual(["warning", null, "warning"]);
   });
 
   // regression: P3-UM-T06（ヘルツ r3 の P2・r0 の Q3）。直す前は C が info で鳴った。
@@ -232,7 +231,7 @@ describe("P3-UNREADABLE-MARK-001 order 2", () => {
     expect(two.intents[0].payload.body).toBe("発表中 53地域（うち 2 地域は名前を読めず） / 有効期限 08:40");
 
     const headless = (xml: string) => xml.replace(/(<Headline>\s*)<Text>[^<]*<\/Text>/, "$1");
-    const flood = R.send(R.emptyState(), "synthetic_VXKO50_code31", (xml) => headless(R.rivers([{ code: "31", name: "<x/>", rivers: [{ code: "1234567890",
+    const flood = R.send(R.emptyState(), "synthetic_VXKO50_code31", (xml) => headless(R.rivers([{ code: "41", name: "<x/>", rivers: [{ code: "1234567890",
       name: "<x/>" }] }])(xml)));
     const river = flood.state.currents[0];
     expect([flood.intents[0].payload.body, river.effective === "active" ? [river.kinds[0].name, river.kinds[0].rivers[0].name] : null])
@@ -246,7 +245,7 @@ describe("P3-UNREADABLE-MARK-001 order 2", () => {
 
   // acceptance: P3-UM-T09 の AC08 の分（K10 の残存リスク (e)）。印 series の scope は読めなかった最初の時刻の位置で、本文は今と同じ。
   it("P3-UM-T09 acceptance / AC08: a TimeDefine unreadable in the middle marks its position and keeps the body", () => {
-    const list = stationList([station("27000000000000001", "3", "3", "3", "3")]);
+    const list = stationList([station("27000000000000001", "4", "4", "4", "4")]);
     const broken = R.send(R.emptyState(), "synthetic_VXKO50_code31", (xml) => brokenTime(2)(list(xml)));
     const record = broken.state.currents[0];
     const mark = record.effective === "active" ? record.unreadable : undefined;
@@ -264,11 +263,11 @@ describe("P3-UNREADABLE-MARK-001 order 2", () => {
   // regression: r1 ヘルツ P2-1・P2-3（U-R）。知らない type の要素の不正は現況を確定でき、現況のレベルの参照の欠けは確定できない。
   it("P3-UM-T07 regression / AC05 (r1): an unknown auxiliary element keeps the rise and a level without its reference holds the maximum", () => {
     const a = "27000000000000001";
-    const s3 = stationList([station(a, "3", "3", "3", "3")]), s2 = stationList([station(a, "2", "2", "2", "2")]);
+    const s4 = stationList([station(a, "4", "4", "4", "4")]), s2 = stationList([station(a, "2", "2", "2", "2")]);
     const auxiliary = (xml: string) => xml.replace("<WaterLevelPart>", '<WaterLevelPart><jmx_eb:WaterLevel type="補助" refID="1"><x/></jmx_eb:WaterLevel>');
-    expect(chainR([s3, (xml) => auxiliary(s2(xml)), s3])).toEqual(["warning", null, "warning"]);
+    expect(chainR([s4, (xml) => auxiliary(s2(xml)), s4])).toEqual(["warning", null, "warning"]);
     const unreferenced = (xml: string) => xml.replace('type="レベル" refID="1"', 'type="レベル"');
-    expect(chainR([s3, (xml) => unreferenced(s3(xml)), s3])).toEqual(["warning", null, null]);
+    expect(chainR([s4, (xml) => unreferenced(s4(xml)), s4])).toEqual(["warning", null, null]);
   });
 
   // regression: r1 ヘルツ P2-2（U-V）。区域の 4 市町村の 1 つが読めない版は、残りの市町村を新しい要素として鳴らさない。

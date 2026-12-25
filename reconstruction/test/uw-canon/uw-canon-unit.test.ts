@@ -370,7 +370,7 @@ describe("P4-WH-T01 acceptance (P4-WH-AC01): an area that appears twice in one r
     // P4-WH-D-DUP-TIE: 1 つの Item の中で両方が発表中なら先の行。後の行（引下げ）を残すと、危険警報の通知から福井市が落ちる（P3-USD-AC01）。
     const lowered = receive(empty(), decode(FUKUI, "VPWW55", compose((xml) => xml.replace(/<Code>33<\/Code>/g, "<Code>03</Code>"),
       city([[["43", "発表"], ["43", "特別警報から危険警報"]]]))));
-    expect(targets(lowered)).toEqual([["desktop", "warning", [4]]]);
+    expect(targets(lowered)).toEqual([["desktop", "warning", [4]], ["sound", "warning", [4]]]);
     const seen = cases.map(([name, file, headType, items]) => {
       const step = receive(empty(), decode(file, headType, city(items)));
       const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: JSON.parse(JSON.stringify(weatherCurrentUnitCodec.encode(step.state))), clock: clock() }).state;

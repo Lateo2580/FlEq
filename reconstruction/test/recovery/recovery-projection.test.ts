@@ -227,7 +227,7 @@ const ROWS: readonly Row[] = [
     // 同じ中身の新しい版は表示の版だけを替え、段が変わらないので鳴らない（live の規則）。
     updated: { "normal/VPWW56/稚内地方気象台": B }, updateSent: 0,
     expired: { "normal/VPWW56/宇都宮地方気象台": GONE, "normal/VPWW56/稚内地方気象台": GONE }, expirySent: 0,
-    cancelled: { "normal/VPWW56/稚内地方気象台": GONE }, cancelSent: 1, // P3-WN-AC08 (3): レベル 4 だけの記録の取消は desktop だけ
+    cancelled: { "normal/VPWW56/稚内地方気象台": GONE }, cancelSent: 2,
     expiry: 2 * DAY + HOUR,
     seed: (at) => [{ type: "VPWW56", xml: tag("EditorialOffice", "宇都宮地方気象台")(retime(fixture("15_16_01_241031_VPWW56"), at)) }],
     bodies: (at) => [{ type: "VPWW56", xml: retime(fixture("15_16_01_241031_VPWW56"), at) }],
@@ -239,9 +239,9 @@ const ROWS: readonly Row[] = [
     expired: { "normal/VXKO50/123456789099": GONE, "normal/VXKO50/123456789012": GONE }, expirySent: 2,
     cancelled: { "normal/VXKO50/123456789012": GONE }, cancelSent: 2,
     expiry: 37 * HOUR,
-    seed: (at) => [{ type: "VXKO50", xml: tag("EventID", "123456789099")(retime(fixture("16_02_01_220728_VXKO50"), at)) }],
-    bodies: (at) => [{ type: "VXKO50", xml: retime(fixture("16_02_01_220728_VXKO50"), at) }],
-    update: (at) => ({ type: "VXKO50", xml: tag("EventID", "123456789012")(retime(fixture("16_02_02_220728_VXKO50"), at)) }),
+    seed: (at) => [{ type: "VXKO50", xml: tag("EventID", "123456789099")(retime(fixture("16_06_01_220728_VXKO50"), at)) }],
+    bodies: (at) => [{ type: "VXKO50", xml: retime(fixture("16_06_01_220728_VXKO50"), at) }],
+    update: (at) => ({ type: "VXKO50", xml: tag("EventID", "123456789012")(retime(fixture("16_10_01_260312_VXKO50"), at)) }),
     cancel: (at) => ({ type: "VXKO50", xml: retime(fixture("synthetic_VXKO50_cancel"), at) }) },
   { unit: "U-B", adopted: ["normal/VPBS50/KJPTK202608221709_202608221709"], raise: false,
     updated: { "normal/VPBS50/KJPTK202608221709_202608221709": B }, updateSent: 2,
@@ -276,8 +276,8 @@ const ROWS: readonly Row[] = [
   { unit: "U-W", adopted: ["normal/VPWS50/気象庁", "normal/VPWW57/京都地方気象台", ...["01", "05", "06", "07", "15", "16", "17", "18", "20", "26", "46", "99"].map((code) => `normal/area/${code}`)], raise: true,
     updated: { "normal/area/26": B }, updateSent: 0,
     expired: {}, expirySent: 0,
-    // P3-WEATHER-NOTICE-001（Q-WN-EXISTING-TESTS (7)）: VPWW57 の Code 48（L4）は取り直しで H27 の info、取消は L4 の版なので desktop だけ。
-    cancelled: { "normal/VPWW57/京都地方気象台": B, "normal/area/26": GONE }, cancelSent: 1,
+    // P3-WEATHER-NOTICE-001（Q-WN-EXISTING-TESTS (7)）: VPWW57 の Code 48（L4）は取り直しで H27 の info、取消は desktop＋sound（P4-NTS-AC08 (2)）。
+    cancelled: { "normal/VPWW57/京都地方気象台": B, "normal/area/26": GONE }, cancelSent: 2,
     expiry: null,
     seed: () => [{ type: "VPWW58", xml: fixture("15_16_04_251222_VPWW58") },
       { type: "VPWW58", xml: reportAt(fixture("15_16_04_251222_VPWW58"), "23:01").replace(/(<Body[\s\S]*?<Status>)[^<]*(<\/Status>)/, "$1未知$2") }],
@@ -385,7 +385,7 @@ describe("P3-REC-T21 acceptance: the adopt step's net displayChanges (AC07, Q-RE
   const deadlineRows = [{ name: "a record unseen at the base", seen: false }, { name: "a record seen at the base", seen: true }] as const;
   for (const row of deadlineRows) it(`T21-5 a deadline inside the adopt step (U-R): ${row.name}`, async () => {
     const t = await setup(), old = T0 - 36 * HOUR + 4_000;
-    const flood = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("16_02_01_220728_VXKO50"), at));
+    const flood = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("16_06_01_220728_VXKO50"), at));
     if (row.seen) await t.live("VXKO50", flood("123456789051", old));
     else t.bodies.set("r1", xml(flood("123456789051", old)));
     t.bodies.set("r2", xml(flood("123456789052", T0 - MINUTE)));
@@ -410,7 +410,7 @@ describe("P3-REC-T21 acceptance: the adopt step's net displayChanges (AC07, Q-RE
   // 採用の step の期限で消えた基点の記録は expired、候補の本文の取消で消えた記録は cancelled で、採用の正味の差分と新しい射影の一覧に載る。
   it("P4-RL-T03 acceptance / P4-RL-AC03: the adopt's net removals are cancelled from a body and expired from the adopt step's deadline", async () => {
     const t = await setup(), old = T0 - 36 * HOUR + 4_000;
-    const flood = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("16_02_01_220728_VXKO50"), at));
+    const flood = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("16_06_01_220728_VXKO50"), at));
     const cancel = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("synthetic_VXKO50_cancel"), at));
     const id = (eventId: string) => createHash("sha256").update(JSON.stringify(["U-R", "normal", `normal/VXKO50/${eventId}`]), "utf8").digest("hex");
     await t.live("VXKO50", flood("123456789051", old));
@@ -457,7 +457,7 @@ describe("P3-REC-T21 acceptance: the adopt step's net displayChanges (AC07, Q-RE
     expectProjection(t);
     // 候補の受信の前の回収で、live から引き継いだ U-R の記録の期限が来る（期限切れの intent は落とさない → 部分集合の検査に外れる、P3-REC-T19）。
     const c = await setup(), old = T0 - 36 * HOUR + 4_000;
-    const flood = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("16_02_01_220728_VXKO50"), at));
+    const flood = (eventId: string, at: number) => tag("EventID", eventId)(retime(fixture("16_06_01_220728_VXKO50"), at));
     await c.live("VXKO50", flood("123456789061", old));
     const kept = c.h.root["projection"]!.domains.flood;
     c.bodies.set("g1", xml(flood("123456789062", T0 - MINUTE)));

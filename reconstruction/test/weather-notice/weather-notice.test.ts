@@ -83,28 +83,28 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     const lowered = receive(raised.state, decode(DOWN, "VPWW55"));
     expect([lowered.intents, receive(lowered.state, decode(RELEASE, "VPWW55")).intents]).toEqual([[], []]);
     expect(shape(receive(empty(), decode(L5, "VPWW55", training, "training")).intents)).toEqual([["desktop", "critical"]]);
-    // P3-USD-AC02 (3): 空の U-W に引下げだけを受けると、「特別警報から危険警報」の区域は数えず、直前も危険警報の坂井市・永平寺町だけで 1 件。
+    // P3-USD-AC02 (3): 空の U-W に引下げだけを受けると、「特別警報から危険警報」の区域は数えず、直前も危険警報の坂井市・永平寺町だけ。
     const bodies = (change: (xml: string) => string, inputId: string) => receive(empty(), decode(DOWN, "VPWW55", change, inputId)).intents.map((item) => item.payload.body);
-    expect(bodies((xml) => xml, "cold")).toEqual(["大雨危険警報 福井県 坂井市、永平寺町"]);
+    expect(bodies((xml) => xml, "cold")).toEqual(Array(2).fill("大雨危険警報 福井県 坂井市、永平寺町"));
     // P3-USD-AC01 (5): 同じ区域の Item が 2 つなら、受理が採った後の行で読む（嶺北の後に「発表」の 43 の Item を足すと嶺北が上がる）。
     // 本文は市町村だけなので（P4-ARN-AC05 (3)）、嶺北が上がった事は targets で見る。
     const raisedAreas = (change: (xml: string) => string, inputId: string) => receive(empty(), decode(DOWN, "VPWW55", change, inputId)).intents
       .map((item) => Array.isArray(item.payload.targets) && item.payload.targets.some((target) => Array.isArray(target) && String(target[2]).split(" ").includes("180010")));
-    expect(raisedAreas((xml) => xml, "cold-areas")).toEqual([false]);
-    expect(raisedAreas((xml) => xml.replace(/(<Body[\s\S]*?<Code>180010<\/Code>[\s\S]*?<\/Item>)/, "$1<Item><Kind><Name>レベル４大雨危険警報</Name><Code>43</Code><Status>発表</Status></Kind><Area><Name>嶺北</Name><Code>180010</Code></Area></Item>"), "duplicate")).toEqual([true]);
+    expect(raisedAreas((xml) => xml, "cold-areas")).toEqual([false, false]);
+    expect(raisedAreas((xml) => xml.replace(/(<Body[\s\S]*?<Code>180010<\/Code>[\s\S]*?<\/Item>)/, "$1<Item><Kind><Name>レベル４大雨危険警報</Name><Code>43</Code><Status>発表</Status></Kind><Area><Name>嶺北</Name><Code>180010</Code></Area></Item>"), "duplicate")).toEqual([true, true]);
     // P3-USD-AC01 (2): 外すのは L4 の行だけ。嶺北を 43 で受けた後、新しい版が同じ区域を Code 33（Status は引下げのまま）にすると L5 に上がって鳴る。
     const toL5 = (xml: string) => { const at = xml.lastIndexOf("<Code>43</Code>", xml.indexOf("<Code>180010</Code>", xml.indexOf("<Body"))); return retime("2026-08-30T11:50:00+09:00")(xml.slice(0, at) + "<Code>33</Code>" + xml.slice(at + 15)); };
     expect(shape(receive(receive(empty(), decode(DOWN, "VPWW55", (xml) => xml, "before-l5")).state, decode(DOWN, "VPWW55", toL5, "to-l5")).intents)).toEqual([["desktop", "critical"], ["sound", "critical"]]);
   });
 
   // acceptance: AC01・AC03・AC06 (2)。
-  it("P3-WN-T02 acceptance / AC01・AC03・AC06: landslide and ending make nothing, codes by the tens digit, and a pending lives while any target holds", () => {
+  it("P3-WN-T02・P4-NTS-T06 acceptance / AC01・AC03・AC06・P4-NTS-AC08: landslide and ending make nothing, codes by the tens digit, and a pending lives while any target holds", () => {
     const fukui = receive(empty(), decode(L5, "VPWW55")).state;
     expect([receive(empty(), decode(NATIONAL, "VPWS50")).intents, receive(fukui, decode(SWITCH, "VPNO50")).intents]).toEqual([[], []]);
     expect(shape(receive(empty(), decode(L5, "VPWW55", (xml) => xml.replace(/<Code>33<\/Code>/g, "<Code>35</Code>"))).intents))
       .toEqual([["desktop", "critical"], ["sound", "critical"]]);
     expect(shape(receive(empty(), decode(DOWN, "VPWW55", (xml) => xml.replace(/<Code>43<\/Code>/g, "<Code>48</Code>").replace(/<Code>33<\/Code>/g, "<Code>03</Code>"))).intents))
-      .toEqual([["desktop", "warning"]]);
+      .toEqual([["desktop", "warning"], ["sound", "warning"]]);
     // 部分の終了（品質 r0 の P2-1）: 2 府県の L5 の pending は片方の終了では残り、両方の終了で外れる。
     const both = receive(empty(), decodeXml(national(byPrefecture({ 18: "33", "09": "33" }), "2026-08-30T10:00:00+09:00"), "VPWS50", "n-both"));
     expect(both.intents.map(prefecturesOf)).toEqual([["09", "18"], ["09", "18"]]);
@@ -139,23 +139,23 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
       [["大雨特別警報（栃木県）", false, ["09"]], ["大雨特別警報（栃木県）", false, ["09"]]]);
   });
 
-  // acceptance: AC03・AC04（P3-WN-D-CANCEL・CANCEL-HEARD=A）。
-  it("P3-WN-T04 acceptance / AC03・AC04: the cancel channel follows the L5 of the version just before, and an unheard non-L4 series is silent", () => {
+  // acceptance: AC03・AC04（P3-WN-D-CANCEL・CANCEL-HEARD=A）と P4-NTS-T06（P4-NTS-AC08 (2)）。
+  it("P3-WN-T04・P4-NTS-T06 acceptance / AC03・AC04・P4-NTS-AC08: a told cancel always rings, and an unheard non-L4 series is silent", () => {
     const special = receive(empty(), decode(L5, "VPWW55")).state;
     expect(shape(receive(special, decode(L5, "VPWW55", cancel, "l5-cancel")).intents)).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
     // P4-WH-AC03 (5): 読むのは直前の版の危険警報だけで、その前の特別警報には戻らず、読みもしない。
     const back = receive(receive(special, decode(DOWN, "VPWW55")).state, decode(DOWN, "VPWW55", cancel, "down-cancel"));
     expect([back.state.partials, back.intents.map((item) => [item.channel, item.payload.level, item.payload.title])]).toEqual(
-      [[], [["desktop", "cancel", "[取消] 福井県大雨警報・注意報（11:40 発表）"]]]);
+      [[], ["desktop", "sound"].map((channel) => [channel, "cancel", "[取消] 福井県大雨警報・注意報（11:40 発表）"])]);
     const downOnly = receive(empty(), decode(DOWN, "VPWW55")).state;
-    expect(shape(receive(downOnly, decode(DOWN, "VPWW55", cancel, "down-cancel")).intents)).toEqual([["desktop", "cancel"]]);
+    expect(shape(receive(downOnly, decode(DOWN, "VPWW55", cancel, "down-cancel")).intents)).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
     const plain = receive(empty(), decode(MATSUE, "VPWW55"));
     expect(plain.intents).toEqual([]);
     expect(receive(plain.state, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents).toEqual([]);
     const series = plain.state.partials[0];
     const heard: WeatherCurrentUnitState = { ...plain.state, notices: [{ subject: series.subject, operation: series.operation,
       notice: { version: "0".repeat(16), kinds: ["report"], evidence: "possible" } }] };
-    expect(shape(receive(heard, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents)).toEqual([["desktop", "cancel"]]);
+    expect(shape(receive(heard, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents)).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
   });
 
   // contractBoundary: AC06 (1)(2)。境界の state は直に組む（報を流すと同じ区域は段が上がらないので 128 件にならない）。
@@ -280,7 +280,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     // 品質 r3: N1 で A・B が L4 → N2 で A を外し B は継続（pending は B で残る）→ 取り直しの P が A を L4 → at.live の A は段なしなので info を 1 組。
     const n1 = receive(empty(), decodeXml(national(byPrefecture({ 18: "43", "09": "43" }), "2026-08-30T09:00:00+09:00"), "VPWS50", "n1")).state;
     const n2 = receive(n1, decodeXml(national(byPrefecture({ 18: "03", "09": "43" }), "2026-08-30T10:00:00+09:00"), "VPWS50", "n2")).state;
-    expect(n2.intents.length).toBe(1);
+    expect(n2.intents.length).toBe(2);
     expect(shape(infos(notices(n2, recovered(n2, fromRecovery(DOWN, "VPWW55")), at(n2))))).toEqual([["desktop", "info"], ["sound", "info"]]);
     // dot のモデル検査の I1: 取り直しで上がった cell 全部を targets に持つので、A だけの終了でも info は B で残る。
     const both = notices(empty(), recovered(empty(), decodeXml(national(byPrefecture({ 18: "33", "09": "33" }), "2026-08-30T10:00:00+09:00"), "VPWS50", "rn-both", "recovery")), at(empty()));
@@ -409,7 +409,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect([shape(wide.state.intents), wide.diagnostics]).toEqual([[["desktop", "critical"], ["sound", "critical"]], []]);
     const tide = receive(wide.state, report((area) => /^17\d{5}$/.test(area) ? `${base(area)} 48` : base(area), "10"));
     expect([shape(tide.state.intents), tide.intents.map((item) => item.payload.body), tide.diagnostics]).toEqual(
-      [[["desktop", "critical"], ["sound", "critical"], ["desktop", "warning"]], [expect.stringMatching(/^高潮危険警報 石川県 /)], []]);
+      [[["desktop", "critical"], ["sound", "critical"], ["desktop", "warning"], ["sound", "warning"]], Array(2).fill(expect.stringMatching(/^高潮危険警報 石川県 /)), []]);
     // (b) 1 通で 1,500 市町村に 4 種類。
     const many = new Set(cities.slice(0, 1_500));
     const heavy = receive(empty(), report((area) => many.has(area) ? "33 35 36 38" : undefined, "00")).state;

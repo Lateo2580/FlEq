@@ -200,7 +200,7 @@ describe("P3-UNIT-L-001 U-L through the composition root", () => {
     const afterCancel = failed.unit("U-L");
     expect(afterCancel.persistence).toMatchObject({ kind: "failed", savedGeneration: 0 });
     expect(afterCancel.persistence.currentGeneration).toBeGreaterThan(beforeCancel);
-    expect(runningAdapter.aborts).toHaveLength(1); // P3-WN-AC08: 稚内のレベル 4 は desktop だけ（Q-WN-EXISTING-TESTS (2)）
+    expect(runningAdapter.aborts).toHaveLength(2);
     expect(view(failed).currents).toEqual([]);
     expect(afterCancel.currents.map((item) => item.effective)).toEqual(["cancelled"]);
     // P3-NL-AC05 (1): 置き換えた intent は intents から外れる（結果は系列の印に残る）。

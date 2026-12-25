@@ -252,7 +252,7 @@ const unitBodies: Readonly<Record<RuntimeUnitId, Readonly<{ headType: string; bo
   "U-N": { headType: "VYSE50", body: readFileSync("test/fixtures/selected_xml/74_01_04_200512_VYSE50.xml") },
   "U-V": { headType: "VFVO50", body: readFileSync("test/fixtures/45_01_01_200522_VFVO50.xml") },
   "U-L": { headType: "VPWW56", body: readFileSync("test/fixtures/15_16_01_241031_VPWW56.xml") },
-  "U-R": { headType: "VXKO50", body: readFileSync("test/fixtures/16_02_01_220728_VXKO50.xml") },
+  "U-R": { headType: "VXKO50", body: readFileSync("test/fixtures/16_06_01_220728_VXKO50.xml") },
   "U-B": { headType: "VPBS50", body: readFileSync("test/fixtures/phase6b_VPBS50_KJPTK202608221709_202608221709.xml") },
   "U-M": { headType: "VPHW50", body: readFileSync("test/fixtures/19_03_01_130906_VPHW50.xml") },
   "U-Y": { headType: "VPTW60", body: readFileSync("test/fixtures/10_05_01_200826_VPTW60.xml") },

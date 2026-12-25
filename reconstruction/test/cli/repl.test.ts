@@ -194,6 +194,14 @@ describe("P3-CLI-REPL-001 発注 2 の REPL と通知の門", () => {
     expect(weather.map((tried) => [categoryOf(tried), allow(settingsOf({ weather: false }), tried)])).toEqual(weather.map(() => ["weather", false]));
   });
 
+  // P4-NTS-T05 acceptance（P4-NTS-AC07 (1)）
+  it("P4-NTS-T05 acceptance / P4-NTS-AC07: floodForecast is on by default and stops when turned off", () => {
+    const { clock } = fakeClock();
+    const flood = (["desktop", "sound"] as const).map((channel) => attempt("U-R", "normal/VXKO50/1", "critical", channel));
+    const allow = (settings: NotificationSettings) => flood.map((tried) => createNotificationGate(settings, clock)(tried).allow);
+    expect([allow(settingsOf()), allow(settingsOf({ floodForecast: false }))]).toEqual([[true, true], [false, false]]);
+  });
+
   // P3-CLI-T11 acceptance (AC15・AC17・AC14)
   it("mute・notify・sound は今の実行に効き、変えた欄だけを保存し、mute は起動し直しても続く", async () => {
     const { clock, advance } = fakeClock();
@@ -406,7 +414,7 @@ describe("P3-CLI-REPL-001 発注 3 の 5 入口と一覧・状態の表示", () 
     await said("tipinterval 0", "clock now", "eewlog on", "eewlog fields magnitude off");
     const listed = await said("help");
     expect([await said("?"), await said("commands")]).toEqual([listed, listed]);
-    for (const value of ["[9/19 ON]", "[無効]", "[現在時刻]", "[ON (11/12項目)]"]) expect(listed).toContain(value);
+    for (const value of ["[10/19 ON]", "[無効]", "[現在時刻]", "[ON (11/12項目)]"]) expect(listed).toContain(value);
     await done();
   });
 

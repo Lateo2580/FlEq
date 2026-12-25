@@ -27,8 +27,8 @@ const reportTime = (body: Uint8Array) => Date.parse(/<ReportDateTime>([^<]+)<\/R
 // intent の ID は JSON の配列で、6 番目が channel（P3-NL-AC01）。
 const channelOf = (id: string) => (JSON.parse(id) as readonly string[])[5];
 const groupOf = (unit: RuntimeUnitId): NotificationPriorityGroup => unit === "U-E" ? "normalEew" : unit === "U-T" ? "normalTsunamiEmergency" : "other";
-// unitBodies の報で intent を作る unit: U-F は通知を作らず、U-W（VPWW57）・U-L（VPWW56）の報は desktop だけ（Q-FG-ORDER2-PRECHECK の (3)）。
-const makes = (channel: NotificationChannel) => runtimeUnits.filter((unit) => unit !== "U-F" && (channel === "desktop" || unit !== "U-W" && unit !== "U-L"));
+// unitBodies の報で intent を作る unit: U-F は通知を作らない（レベル 4 の U-W・U-L も音を作る、P4-NTS-AC08）。
+const MAKES = runtimeUnits.filter((unit) => unit !== "U-F");
 
 // 壊す channel の run は settle せずに abort を待ち、abort を受けたら stopped false で 1 回だけ settle する（停止を確かめられない adapter）。4 番目の
 // 引数 onLateStop は呼ばない（閉じない player。戻る道は P3-NFR-T01・T05）。もう一方の channel の run はすぐ delivered を返す。
@@ -118,7 +118,7 @@ describe("P3-FG-T04 notification channel isolation on the 12 linked units (order
         channel.kind === "isolated" ? channel.reason : null]).toEqual([broken, ["U-Q"], "isolated", "stopUnconfirmed"]);
       // (2) もう一方の channel: 期待の ID の全件に delivered の終端の更新が 1 件ずつあり、owner に採られ、pending が残らない（adapter の戻り値だけを証拠にしない）。
       const deliveredIds = otherDelivered.map((item) => item.update.id);
-      expect([broken, runtimeUnits.filter((unit) => [...expected.values()].includes(unit))]).toEqual([broken, makes(other)]);
+      expect([broken, runtimeUnits.filter((unit) => [...expected.values()].includes(unit))]).toEqual([broken, MAKES]);
       expect([broken, [...deliveredIds].sort(), deliveredIds.length]).toEqual([broken, [...expected.keys()].sort(), new Set(deliveredIds).size]);
       expect([broken, otherDelivered.filter((item) => doneOf.get(item.requestId) !== true).map((item) => item.update.id)]).toEqual([broken, []]);
       expect([broken, runtimeUnits.flatMap((unit) => h.unit(unit).intents.filter((intent) => intent.channel === other && intent.disposition === "pending")
@@ -127,7 +127,7 @@ describe("P3-FG-T04 notification channel isolation on the 12 linked units (order
       // owner の losses の行は期限処理の直後に見た（scene の checkLosses）。
       expect([broken, runtimeUnits.filter((unit) => brokenExpired.some((item) => item.unit === unit)),
         updates.filter((item) => channelOf(item.update.id) === broken && item.update.disposition === "delivered").length, lossesMissing])
-        .toEqual([broken, makes(broken), 0, []]);
+        .toEqual([broken, MAKES, 0, []]);
       // (4) 受理と保存: 各入力の後にその unit の写しが保存済み。最後の tick の後、12 unit の owner と publisher の写しの世代が一致して保存済み。
       expect([broken, unsavedAfterInput, runtimeUnits.filter((unit) => {
         const owner = h.unit(unit).persistence, mirror = h.root.state.mirror[unit].persistence;

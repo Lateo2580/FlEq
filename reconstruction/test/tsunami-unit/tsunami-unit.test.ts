@@ -603,7 +603,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     const pending = (state: TsunamiUnitState) => state.intents.filter((item) => item.disposition === "pending")
       .map((item) => `${item.channel}:${item.payload.level}`);
     const continued = send(issued.state, 1, [{ code: "311", kind: "51" }, { code: "312", kind: "51" }]);
-    expect(pending(continued.state)).toEqual(["desktop:warning", "sound:warning", "desktop:normal", "sound:normal"]);
+    expect(pending(continued.state)).toEqual(["desktop:warning", "sound:warning"]); // 同じ中身の続報は作らない（P4-NTS-AC10）
     const raised = send(continued.state, 2, [{ code: "311", kind: "52" }, { code: "312", kind: "51" }]);
     expect(pending(raised.state)).toEqual(["desktop:critical", "sound:critical"]);
     // P3-NL-AC05 (1): 置き換えた pending は intents から外れる（結果は印に残る）。
@@ -1661,8 +1661,8 @@ it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is 
   const first = taken(emptyState(), whole);
   const second = taken(first.state, shifted(inBody(whole, (body) => body.replaceAll("<Code>53</Code>", "<Code></Code>")), 5));
   const third = taken(second.state, shifted(whole, 10));
-  expect([second, third].map((step) => step.intents.map((item) => [item.payload.title, item.payload.level])))
-    .toEqual([[["大津波警報", "normal"], ["大津波警報", "normal"]], [["大津波警報", "normal"], ["大津波警報", "normal"]]]);
+  // 番号の空の報も同じ大津波警報と読むので、同じ中身の続報として知らせない（P4-NTS-AC10）。
+  expect([second, third].map((step) => [majors(step), step.intents])).toEqual([[3, []], [3, []]]);
   expect(parts(second)).toEqual(["210", "220", "250"].map((code) => ["kindCode", "requiredStructureMissing", code]));
 
   const absent = taken(emptyState(), inBody(whole, (body) => body.replace("<Code>53</Code>", "")));
@@ -1688,4 +1688,12 @@ it("P4-TSR-T02 acceptance / P4-TSR-AC02・AC03: an empty or absent kind code is 
     expect(step.intents.map((item) => item.payload.title)).toEqual(["（読めず）", "（読めず）"]);
     expect(saved(reloaded(step.state))).toEqual(saved(step.state));
   }
+});
+
+// 実不具合の再発防止 P4-NTS-T07（P4-NTS-AC10、2 回目の歩きの通知の量）: 何も変わらない続報が、毎回デスクトップ通知と音になっていた。
+it("P4-NTS-T07 regression / P4-NTS-AC10: a follow-up with the same areas and kinds is silent, and a raise or a lowering still notifies", () => {
+  const send = (state: TsunamiUnitState, minute: number, kind: string) => taken(state, vtse41({ at: `2099-01-01T09:0${minute}:00+09:00`, areas: [{ code: "311", name: "千葉県内房", kind }] }));
+  const first = send(emptyState(), 0, "51").state;
+  expect(["51", "52", "62"].map((kind) => send(first, 1, kind).intents.map((item) => `${item.channel}:${item.payload.level}`)))
+    .toEqual([[], ["desktop:critical", "sound:critical"], ["desktop:normal", "sound:normal"]]);
 });

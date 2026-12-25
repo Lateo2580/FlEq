@@ -15,16 +15,10 @@ describe("P3-UNIT-R-001 U-R corpus history", () => {
   // corpusHistory: expectedDecisions の 18 step と制御 step、E13（AC09）。
   it("P3-C11-T08 corpusHistory / AC09: the 18 expected steps, O01:41/86, O02:23/47, O07:54/57/58/62 and the E13 population", () => {
     const o01 = replay("O01", 41, 48);
-    expect(o01[1].intents.map((item) => [item.channel, item.payload.level, item.transition])).toEqual([["desktop", "warning", "activated"],
-      ["sound", "warning", "activated"]]);
-    // :43 の訂正は ReportDateTime が新しいので採用し、△△川と観測所 2 つが外れる。:45 の同じ版の訂正は :44 の pending を置き換える。
-    expect(o01[2].intents.map((item) => [item.payload.level, item.payload.body.startsWith("訂正: ")])).toEqual([["normal", true], ["normal", true]]);
+    // P4-NTS-AC07・AC14: レベル 3 の発表・訂正と、知らせていない予報の取消（:46）は通知を作らない。
+    expect(o01.map((step) => step.intents)).toEqual(o01.map(() => []));
+    // :43 の訂正は ReportDateTime が新しいので採用し、△△川と観測所 2 つが外れる。
     expect(o01[2].state.currents[0]).toMatchObject({ kinds: [{ rivers: [{ name: "○○川" }] }], stations: [{ name: "○○○水位観測所" }] });
-    // P3-NL-AC05 (1): 置き換えた pending は intents から外れる。
-    expect(o01[4].state.intents.filter((item) => item.subject === "normal/VXKO50/123456789013").map((item) => item.disposition))
-      .toEqual(["pending", "pending"]);
-    expect(o01[5].intents.map((item) => [item.payload.title, item.payload.body])).toEqual([
-      ["[取消] ○○川上流氾濫警戒情報（09:30 発表）", "09:30 発表の○○川上流氾濫警戒情報を取り消しました"], ["[取消] ○○川上流氾濫警戒情報（09:30 発表）", "09:30 発表の○○川上流氾濫警戒情報を取り消しました"]]);
     // 取消は 123456789012 だけで、123456789013 の active は残る。
     expect(toFloodView(o01[5].state).currents.map((item) => item.subject)).toEqual(["normal/VXKO50/123456789013"]);
     const kozagawa = replay("O01", 86, 88);
@@ -32,7 +26,7 @@ describe("P3-UNIT-R-001 U-R corpus history", () => {
     // 欠測の点は null のまま（0 や正常に読み替えない、spec:1468）。riverCodes は ChargeSection の 1 行目「古座川」。
     expect(kozagawa[1].state.currents[0]).toMatchObject({ stations: [{ name: "相瀬", levels: [3, 2, 1, 1, null, null, null],
       riverCodes: ["3000130001"] }, { name: "月野瀬", riverCodes: ["3000130001"] }] });
-    // 河川はレベル 5 のまま、月野瀬の現況の観測レベルが 4→5（P3-C11-NOTICE-LEVELS=E の critical）。
+    // 河川はレベル 5 のまま、月野瀬の現況の観測レベルが 4→5 で、「氾濫発生」にも変わる（合わせて 1 組、P4-NTS-AC15 (1)）。
     expect(kozagawa[2].intents.map((item) => [item.payload.level, item.transition])).toEqual([["critical", "updated"], ["critical", "updated"]]);
     const unknown = replay("O02", 23, 25);
     // P4-URS-AC01（P4-URS-T02）: 「（河川）」の節の無い報は、予報区域の節の段 30 だけを河川なしで持つ。
@@ -42,11 +36,9 @@ describe("P3-UNIT-R-001 U-R corpus history", () => {
     expect([unknown[2].state.currents[0], observed(unknown[2].state.currents)]).toMatchObject([zoneOnly, []]);
     replay("O02", 47, 48);
     const o07 = replay("O07", 54, 63);
-    // :58 の復元は intent を作らない。:62 の期限は 123456789013 の active の期限切れの desktop を 1 件だけ作り、取消の記憶は黙って除く。
-    expect(o07[4].intents).toEqual([]);
+    // :58 の復元は intent を作らない。:62 の期限は、知らせていない 123456789013 の期限切れも取消の記憶も、通知を作らない（P4-NTS-AC14）。
+    expect([o07[4].intents, o07[8].intents]).toEqual([[], []]);
     expect([o07[5].state.currents[0], observed(o07[5].state.currents)]).toMatchObject([zoneOnly, []]);
-    expect(o07[8].intents.map((item) => [item.channel, item.transition, item.payload.level, item.payload.title, item.payload.body])).toEqual([
-      ["desktop", "expired", "info", "[期限切れ] ○○川上流レベル３氾濫警報（継続）", "○○川上流の洪水予報は36時間続報がなく、現況を確認できません"]]);
     // :62 の active は expired の記憶（元報＋42 時間＝2019-05-29T04:00+09:00、P3-EF-AC05 (2)(3)）に移る。
     expect(o07[8].state.currents.map((item) => [item.subject, item.effective, item.retainUntil])).toEqual([
       ["normal/VXKO50/123456789013", "expired", Date.parse("2019-05-29T04:00:00+09:00")]]);
