@@ -583,8 +583,8 @@ async function run() {
   await sleep(300);
   const LOST = "画面の更新が止まっています";
   const statusText = `(document.getElementById("status")?.textContent ?? "")`;
-  // 時計を ms 進め、描いた札の記録を空にし、進める前の接続の数を返す（1 つの evaluate なので間に tick が入らない）
-  const skip = (ms) => evaluate(`(() => { window.__skew += ${ms}; window.__statuses = []; return window.__opened; })()`);
+  // 時計を ms 進めてその場で tick を 1 回実行し、進める前の接続の数を返す（1 つの evaluate にして、間に本物の heartbeat が届いて無受信が消えるのを防ぐ）
+  const skip = (ms) => evaluate(`(() => { const n = window.__opened; window.__skew += ${ms}; window.__statuses = []; window.__lastTimeout.run(); return n; })()`);
   const opened = () => evaluate(`window.__opened`);
   const paintedT05 = (n) => until(`performance.getEntriesByName("fleq:s0:painted:smoke-t05:${n}", "mark").length === 1`, 10000);
   const raisedStays = async () => (await rightAt()) === "cards-top" && (await evaluate(parentOf("緊急 0"))) === "cards-middle";
@@ -602,11 +602,10 @@ async function run() {
 
   // (d) 時計の処理を止めたまま visibilitychange を送ると、その場で確かめる
   await evaluate(`window.__st = window.setTimeout; window.__stopped = null; window.setTimeout = (fn) => { window.__stopped = fn; return -1; }; true`);
-  const srD = { stopped: await until(`window.__stopped != null`, 3000), before: await skip(46_000) };
-  await sleep(1500);
-  Object.assign(srD, { still: await opened(), now: await evaluate(`document.dispatchEvent(new Event("visibilitychange")); window.__opened`) });
+  const srD = { stopped: await until(`window.__stopped != null`, 3000),
+    opened: await evaluate(`(() => { const n = window.__opened; window.__skew += 46000; document.dispatchEvent(new Event("visibilitychange")); return window.__opened - n; })()`) };
   await evaluate(`window.setTimeout = window.__st; window.__stopped(); true`);
-  check("P4-SR-T03 (d) 時計が止まっていても、前に出た時にその場で張り直す", srD.stopped && srD.still === srD.before && srD.now === srD.before + 1, JSON.stringify(srD));
+  check("P4-SR-T03 (d) 時計が止まっていても、前に出た時にその場で張り直す", srD.stopped && srD.opened === 1, JSON.stringify(srD));
 
   // (e) 5 回張り直した後の数が最初と同じ
   const quiet = () => until(`${statusText} === "" && window.__count().frames === 0`, 5000);
