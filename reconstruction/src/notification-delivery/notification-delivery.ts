@@ -23,7 +23,7 @@ function group(intent: NotificationIntent): NotificationPriorityGroup {
 const rank = { normalEew: 0, normalTsunamiEmergency: 1, other: 2 } as const;
 // 試行の期限の長さ。P3-NL-AC06 (4): publisher は adapter を実際に呼ぶ時に同じ長さで期限を作り直す。
 const ATTEMPT_TIMEOUT_MS: Readonly<Record<NotificationChannel, number>> = { sound: 10_000, desktop: 5_000 };
-// P4-NQ-AC03: 同じ群の中では通常運用の最も重い通知を先に出す（訓練・試験は本番を追い越さない）。待ちが一杯の時に外す順（units/pending.ts）はこの逆で、式はここだけ。
+// P4-NQ-AC03: 同じ群の中では通常運用の最も重い通知を先に出す（訓練・試験は本番を追い越さない）。待ちが一杯の時に残す順（units/pending.ts）も同じ式を使う。
 const heavy = (intent: NotificationIntent) => intent.operation === "normal" && intent.payload.level === "critical" ? 0 : 1;
 function deliveryOrder(a: NotificationIntent, b: NotificationIntent): number {
   return rank[group(a)] - rank[group(b)] || heavy(a) - heavy(b) || a.expiresAt - b.expiresAt || a.createdAt - b.createdAt
@@ -158,4 +158,4 @@ function applyNotificationResult(state: NotificationDeliveryState, result: Notif
   return { state: { ...state, intents, channels: nextChannels, deadlines }, diagnostics };
 }
 
-export { ATTEMPT_TIMEOUT_MS, deliveryOrder, resolveSoundAsset, selectNotificationAttempt, applyNotificationResult };
+export { ATTEMPT_TIMEOUT_MS, deliveryOrder, heavy, resolveSoundAsset, selectNotificationAttempt, applyNotificationResult };

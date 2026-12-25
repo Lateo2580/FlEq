@@ -1,6 +1,6 @@
 import type { NoticeEvidence, NotificationIntent, NotificationIntentUpdate } from "../../contracts/p2-shared-runtime.types";
 import { deliveryGrowth } from "../notification-delivery/delivery-growth";
-import { deliveryOrder } from "../notification-delivery/notification-delivery";
+import { deliveryOrder, heavy } from "../notification-delivery/notification-delivery";
 import { applyIntentUpdate, updateEvidence } from "./notice-mark";
 
 // P4-NOTICE-SHARE-001: 分野ごとに持つ通知の待ち（intents）の、分野によらない処理。無いと落とす順を 1 つ変えるのに 9 分野を同じに直す事になる。
@@ -8,7 +8,7 @@ import { applyIntentUpdate, updateEvidence } from "./notice-mark";
 
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 
-// Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば、A7 の選択順（deliveryOrder）で前から入る物だけを残す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
+// Q-NOTICE.capacity: superseded を外して fresh を足し、上限を越えれば、残す順で前から入る物だけを残す。新しい intent が外れることもある（channel ごとに全採用か未採用）。
 // P4-NQ-AC02 (1): 残す待ちと同じ ID の新しい intent は足さない（記録の退去で印を失った版を受け直すと出る。無いと ID が重なり、保存を読み戻せない）。
 // 待っている通知がその版を知らせるので、admitted にも dropped にも数えない。
 function fitPending<T extends NotificationIntent>(current: readonly T[], superseded: ReadonlySet<T>, offered: readonly T[], bytes: (item: T) => number):
@@ -19,13 +19,13 @@ function fitPending<T extends NotificationIntent>(current: readonly T[], superse
   if (superseded.size === 0 && fresh.length === 0) return { intents: current, admitted: [], dropped: 0 };
   const pool = [...kept, ...fresh];
   const out = new Set<T>();
-  // P4-NQ-AC03 (3): 出し始めた物、次に A7 の選択順で前から見て、入る物だけを残す（途中の大きい 1 件が入らなくても、後ろの小さい物は消えない）。
-  // 出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める（P0 仕様 §6.4 の「待機中 intent」）。
+  // P4-NQ-AC03 (3): 残す順（最も重い物が先、同じ重さなら出し始めた物が先、その中は A7 の選択順）で前から見て、入る物だけを残す（途中の大きい 1 件が入らなくても、後ろの小さい物は消えない）。
+  // 出し始めた物を外すと、publisher が置き換えと読んで鳴っている音を止める。軽い物でそれをするのは、最も重い物が入らない時だけ（無いと、大きいレベル 4 の 2 件が出始めている間の特別警報が両方落ちる）。
   // 予約は配送の更新で伸びうる byte（P3-INTENT-UPDATE-RESERVE-001、式は写さない）。1 件ごとの 1 は区切りのコンマ。
   const room = (item: T) => bytes(item) + deliveryGrowth(item) + 1, waits = (item: T) => Number(item.lastAttempt !== "started");
   if (pool.length > PENDING_ITEMS || pool.reduce((sum, item) => sum + room(item), 1) > PENDING_BYTES) {
     let count = 0, size = 1;
-    for (const item of [...pool].sort((left, right) => waits(left) - waits(right) || deliveryOrder(left, right))) {
+    for (const item of [...pool].sort((left, right) => heavy(left) - heavy(right) || waits(left) - waits(right) || deliveryOrder(left, right))) {
       if (count === PENDING_ITEMS || size + room(item) > PENDING_BYTES) out.add(item);
       else { count++; size += room(item); }
     }

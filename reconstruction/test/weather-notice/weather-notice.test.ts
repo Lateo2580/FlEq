@@ -414,6 +414,14 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     const many = new Set(cities.slice(0, 1_500));
     const heavy = receive(empty(), report((area) => many.has(area) ? "33 35 36 38" : undefined, "00")).state;
     expect([shape(heavy.intents), restore(weatherCurrentUnitCodec.encode(heavy)).intents]).toEqual([[["desktop", "critical"], ["sound", "critical"]], heavy.intents]);
+    // P4-NQ-T04 実不具合（P4-NQ-AC03 (3)、配送 4 の総合レビューの P1-2）: 同じ広さのレベル 4 の通知と音が 2 件とも出し始めでも、次の特別警報の通知と音が 2 件とも待ちに入る。
+    const four = receive(empty(), report((area) => many.has(area) ? "43 45 46 48" : undefined, "00")).state;
+    const begun = reduceWeatherCurrentUnit(four, { kind: "intentUpdate", clock: clock(), intentUpdate: four.intents.map((item) => ({ id: item.id, attempts: 1,
+      nextAttemptAt: item.nextAttemptAt, disposition: "pending" as const, lastAttempt: "started" as const, replayed: false, expiresAt: item.expiresAt, lossReason: null })) }).state;
+    expect(begun.intents.map((item) => [item.channel, item.payload.level, item.lastAttempt])).toEqual([["desktop", "warning", "started"], ["sound", "warning", "started"]]);
+    const five = receive(begun, report((area) => many.has(area) ? "33 35 36 38" : undefined, "10"));
+    expect([shape(five.state.intents), shape(five.intents), five.diagnostics]).toMatchObject([[["desktop", "critical"], ["sound", "critical"]], [["desktop", "critical"], ["sound", "critical"]],
+      [{ reason: "notificationCapacityEvicted", count: 2 }]]);
     // (c) 福井市のレベル 5 と坂井市のレベル 4 は、別の段の同じ現象では支えられない。
     const only = (codes: Readonly<Record<string, string>>) => (area: string) => codes[area];
     const mixed = receive(empty(), report(only({ "1820100": "33", "1821000": "43" }), "00")).state;

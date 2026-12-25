@@ -365,11 +365,15 @@ it("P4-NQ-T03 contractBoundary / AC03: a normal critical goes first inside its g
   expect(order([critical, item("tsunami", "warning", 300_000, { unit: "U-T", priorityGroup: "normalTsunamiEmergency" })])).toEqual(["tsunami", "critical"]);
   const running = select([normal]).state;
   expect(select([...running.intents, critical], running.channels.desktop)).toMatchObject({ attempts: [], abortRequests: [], state: { channels: running.channels } });
-  // 待ちが一杯の時（AC03 (3)、総合レビュー）: 出し始めた物の残りに入らない最も重い通知は入らず、軽い待ちはそのまま残る。
+  // 待ちが一杯の時（AC03 (3)、総合レビュー）: 最も重い 2 件が入るように、出し始めた軽い物が外れる。単独で入らない最も重い通知は入らず、軽い物はそのまま残る。
   const bytes = (intent: NotificationIntent) => Buffer.byteLength(JSON.stringify(intent));
   const sized = (id: string, level: NotificationLevel, size: number, patch: Partial<NotificationIntent> = {}) =>
     item(id, level, 200_000, { payload: { domain: "weather", level, title: id, body: "x".repeat(size) }, ...patch });
   const waiting = [sized("started", "normal", 75_000, { lastAttempt: "started" }), normal];
-  for (const size of [60_000, 150_000])
-    expect(fitPending(waiting, new Set(), [sized("a", "critical", size), sized("b", "critical", size)], bytes)).toEqual({ intents: waiting, admitted: [], dropped: 2 });
+  const pair = (size: number) => [sized("a", "critical", size), sized("b", "critical", size)];
+  expect(fitPending(waiting, new Set(), pair(60_000), bytes)).toEqual({ intents: [normal, ...pair(60_000)], admitted: pair(60_000), dropped: 1 });
+  expect(fitPending(waiting, new Set(), pair(150_000), bytes)).toEqual({ intents: waiting, admitted: [], dropped: 2 });
+  // 出し始めた最も重い物は、期限の早い最も重い物が来ても外さない。
+  const sounding = sized("started", "critical", 75_000, { lastAttempt: "started" }), early = pair(60_000).map((intent) => ({ ...intent, expiresAt: at(1_000).wallTimeMs }));
+  expect(fitPending([sounding], new Set(), early, bytes)).toEqual({ intents: [sounding], admitted: [], dropped: 2 });
 });

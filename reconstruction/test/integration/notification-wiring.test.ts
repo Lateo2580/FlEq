@@ -1004,8 +1004,8 @@ it("P4-NQ-T05 acceptance / AC03: a critical quake overtakes a lighter one waitin
   await h.root.diagnostics.flush();
 });
 
-// P4-NQ-T04 受入（P4-NQ-AC03 (2)(3)）: 鳴っている軽い音は、最も重い通知だけで待ちが一杯になっても止まらず、終わりまで鳴る。
-it("P4-NQ-T04 acceptance / AC03: a sounding light notice is not evicted and aborted when criticals fill the queue", async () => {
+// P4-NQ-T04 受入（P4-NQ-AC03 (2)(3)）: 鳴っている軽い音は、最も重い通知が入る間は止まらず、入らなくなった時だけ止まって、出口はすぐ次の最も重い音へ進む。
+it("P4-NQ-T04 acceptance / AC03: a sounding light notice is stopped only when a critical would not fit, and the channel moves on to a critical", async () => {
   const fake = adapter(), now: ClockReading = { wallTimeMs: Date.parse("2026-07-28T16:28:50+09:00"), monotonicMs: 0 };
   const strong = readFileSync("test/fixtures/telegram-foundation/phase7_5_VXSE51_20260728162718_fd74a5616fbb.xml", "utf8");
   const quake = (event: number, xml = strong) => Buffer.from(xml.replace("<EventID>20260728162718</EventID>", `<EventID>${event}</EventID>`));
@@ -1013,10 +1013,14 @@ it("P4-NQ-T04 acceptance / AC03: a sounding light notice is not evicted and abor
   await startProbed(h, now, { desktop: { kind: "unavailable", reason: "backendMissing" }, sound: { kind: "idle" } });
   await submit(h, envelope("t11", "VXSE51", "light", quake(20260728162600, strong.replace(/<MaxInt>[^<]*<\/MaxInt>/g, "<MaxInt>3</MaxInt>")), now, 1));
   await vi.waitFor(() => { expect(fake.attempts).toHaveLength(1); });
-  for (let index = 0; index < 64; index++) await submit(h, envelope("t11", "VXSE51", `strong-${index}`, quake(20260728162700 + index), now, 2 + index));
+  const strongs = async (from: number, to: number) => { for (let index = from; index < to; index++) await submit(h, envelope("t11", "VXSE51", `strong-${index}`, quake(20260728162700 + index), now, 2 + index)); };
+  await strongs(0, 63);
   expect(fake.aborts).toEqual([]);
-  expect(h.unit("U-Q").intents).toHaveLength(128);
-  expect(h.unit("U-Q").intents.filter((item) => item.payload.level !== "critical").map((item) => [item.id, item.channel])).toEqual([[fake.attempts[0].intentId, "sound"]]);
+  expect(h.unit("U-Q").intents.filter((item) => item.payload.level !== "critical" && item.channel === "sound").map((item) => item.id)).toEqual([fake.attempts[0].intentId]);
+  await strongs(63, 64);
+  expect(fake.aborts.map(({ request }) => request)).toEqual([{ attemptId: fake.attempts[0].attemptId, cause: "superseded" }]);
+  expect([h.unit("U-Q").intents.length, h.unit("U-Q").intents.every((item) => item.payload.level === "critical")]).toEqual([128, true]);
+  await vi.waitFor(() => { expect(fake.attempts.map((item) => [item.channel, item.payload.level])).toEqual([["sound", "normal"], ["sound", "critical"]]); });
   await h.root.diagnostics.flush();
 });
 
