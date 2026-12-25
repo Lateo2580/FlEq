@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "1f7f0381b3895e40ed402c57f795c1bccb0518f73b7caeb1fc1a15bdce618da8",
+    "sha256": "1f9d277846ad83321274ea9cd779932ac0ad8be3bf3f7b9e046747c307a47200",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -534,7 +534,7 @@
         "referenceIds": [
           "P4-TLT-AC06"
         ],
-        "behavior": "受入条件。short.test.ts・layout9.test.ts。57_03_01、対象の日を翌日にした合成、19_04_01、全部なしの解除、期限を読めない字にした合成、43_04_02、その火口上の高さに「雲に入る」を付けた合成（「噴煙 火口上1500m（雲に入る） ・ 流向 西」）、見本 synthetic_phase5c_plume_3000m_or_more（「噴煙 火口上3000m以上 ・ 流向 北東」）、43_01_01（不明）、10_04_03、synthetic_VPTW60_TC2606_lowering の足す行と、取消の報に無い事"
+        "behavior": "受入条件。short.test.ts・layout9.test.ts。57_03_01、対象の日を翌日にした合成、19_04_01、全部なしの解除（区域が 256 件で帯が警報のままの合成も）、期限を読めない字にした合成、43_04_02、その火口上の高さに「雲に入る」を付けた合成（「噴煙 火口上1500m（雲に入る） ・ 流向 西」）、見本 synthetic_phase5c_plume_3000m_or_more（「噴煙 火口上3000m以上 ・ 流向 北東」）、43_01_01（不明）、10_04_03、実況の階級か強さの要素を二重にした合成（記録と同じくその欄を出さない）、synthetic_VPTW60_TC2606_lowering の足す行と、取消の報に無い事"
       },
       {
         "testId": "P4-TLT-T09",

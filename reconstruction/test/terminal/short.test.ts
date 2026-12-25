@@ -86,8 +86,12 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
   // P4-TLT-T08（受入条件、AC06）。足す行は見出し文の下、末尾の行のすぐ上。
   const gist = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string, columns = 80): readonly string[] => {
     const report = terminalReport(decodeFixture(path, "replay", transform, /V[A-Z]{3}\d\d/.exec(path)?.[0] ?? "VFVO52"), unit)!; // 合成の噴煙の見本は名前に種類が無い
-    const lines = terminal(columns)([reportUnit(report)]), from = lines.findIndex((text) => /^(対象日|有効期限|噴煙|流向|台風\(|温帯低気圧\()/.test(text));
-    return from < 0 ? [] : lines.slice(from, -1);
+    if (report.kind !== "short") throw new Error(report.kind);
+    const lines = terminal(columns)([reportUnit(report)]), { gist: _gist, ...rest } = report;
+    // 足す行の字で探すと頭の欠けた行を見落とすので、材料を外した同じ報の行との差を返す。
+    const without = terminal(columns)([reportUnit(rest)]), at = without.length - 1;
+    expect([...lines.slice(0, at), lines.at(-1)]).toEqual(without);
+    return lines.slice(at, -1);
   };
   const swap = (from: string | RegExp, to: string) => (xml: string): string => {
     const next = xml.replace(from, to);
@@ -106,6 +110,8 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     for (const raw of ["不明", "2014-02-12T13:19:00+09:00"]) expect(gist(TORNADO, "U-M", expiry(raw)), raw).toEqual(["有効期限（読めず）"]);
     expect(gist(TORNADO, "U-M", swap(/<ValidDateTime>[^<]*<\/ValidDateTime>/, ""))).toEqual(["有効期限（読めず）"]);
     expect(gist("synthetic_VPHW50_tokyo_release.xml", "U-M")).toEqual([]);
+    // 帯の段が警報のまま残る 256 件の解除にも出さない（P3-TL9-T04 と同じ合成）。
+    expect(gist("synthetic_VPHW50_tokyo_release.xml", "U-M", (xml) => xml.replace(/(<Item>[\s\S]*?<\/Item>)[\s\S]*<\/Item>/, (_, item: string) => item.repeat(256)))).toEqual([]);
 
     expect(gist(PLUME, "U-V")).toEqual(["噴煙 火口上1500m ・ 流向 西"]);
     expect(gist(PLUME, "U-V", swap('description="火口上1500m"', 'condition="雲に入る" description="火口上1500m"'))).toEqual(["噴煙 火口上1500m（雲に入る） ・ 流向 西"]);
@@ -118,6 +124,9 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     expect(gist(TYPHOON, "U-Y")).toEqual(["台風(TY) ・ 非常に強い ・ 宮古島の北約80km"]);
     expect(gist(TYPHOON, "U-Y", swap("宮古島の北約80km", "宮古島の北約８０ｋｍ（推定）"))).toEqual(["台風(TY) ・ 非常に強い ・ 宮古島の北約80km（推定）"]);
     expect(gist(TYPHOON, "U-Y", undefined, 30)).toEqual(["台風(TY) ・ 非常に強い", "  宮古島の北約80km"]);
+    // 実況の階級か要素が二重の報は、記録と同じくその欄を出さない。
+    expect(gist(TYPHOON, "U-Y", (xml) => xml.replace(/<Property>\s*<Type>階級<[\s\S]*?<\/Property>/, (grade) => grade + swap("非常に強い", "強い")(grade)))).toEqual(["宮古島の北約80km"]);
+    expect(gist(TYPHOON, "U-Y", (xml) => xml.replace(/<jmx_eb:IntensityClass[^>]*>非常に強い<\/jmx_eb:IntensityClass>/, (node) => node + swap("非常に強い", "強い")(node)))).toEqual(["台風(TY) ・ 宮古島の北約80km"]);
     expect(gist("synthetic_VPTW60_TC2606_lowering.xml", "U-Y")).toEqual(["温帯低気圧(LOW) ・ 日本の南"]);
 
     for (const [path, unit] of [["synthetic_VPFT50_cancel.xml", "U-M"], ["synthetic_VPHW50_tokyo_cancel.xml", "U-M"], ["43_03_01_200522_VFVO52.xml", "U-V"], ["synthetic_VPTW60_cancel.xml", "U-Y"]] as const)

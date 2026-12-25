@@ -336,15 +336,23 @@ function typhoonLabel(part: XmlElement | null): string | null {
   if (number != null && /^[0-9]{4}$/.test(number)) return `台風第${Number(number.slice(-2))}号${name == null || name === "" ? "" : `（${name}）`}`;
   return remark == null || remark === "" ? null : remark;
 }
+// 竜巻の解除は、記録（local-bulletins.ts）と同じく見出しの区域、無ければ本文の区域の Kind が全部なしかで決める。帯の段は本文だけを見て 256 件で警報のままなので、段で決めると解除の報に有効期限が出る（P4-TLT-AC06 (2)）。
+function tornadoReleased(heading: XmlElement | null, body: XmlElement | null): boolean {
+  const typed = (parent: XmlElement | null, name: string): XmlElement[] =>
+    children(parent, name).filter((node) => attribute(node, "type")?.startsWith("竜巻注意情報（") === true);
+  const informations = typed(first(heading, "Headline"), "Information");
+  return (informations.length > 0 ? informations : typed(body, "Warning")).flatMap((node) => children(node, "Item")).flatMap((item) => children(item, "Kind"))
+    .every((kind) => read(kind, "Code") === "0" || read(kind, "Name") === "なし");
+}
 // P4-TLT-AC06: 見出し文に要点の無い報の 1 行の材料。取り直しの報も同じ字になるように、受信の結果でなく電文から作る（P4-TLT-D-LINE-SOURCE=A）。
-function gistOf(material: DecodedMaterial, body: XmlElement | null, level: TerminalBandLevel): TerminalGist | null {
+function gistOf(material: DecodedMaterial, body: XmlElement | null): TerminalGist | null {
   const { headType } = material, heading = first(material.xml, "Head");
   if (headType === "VPFT50") {
     const targetRaw = read(heading, "TargetDateTime");
     return targetRaw == null ? null : { kind: "heat", targetRaw };
   }
   if (headType === "VPHW50" || headType === "VPHW51") {
-    if (level === "plain") return null; // 区域が全部なしの解除の報
+    if (tornadoReleased(heading, body)) return null;
     const nodes = children(heading, "ValidDateTime"), raw = nodes.length === 1 ? scalar(nodes[0]) : null;
     // 発表時刻より後でない期限は、記録（local-bulletins.ts）と同じく読めない期限にする。
     return { kind: "tornado", validRaw: raw != null && validReportDateTime(raw) && Date.parse(raw) > Date.parse(material.reportDateTimeRaw) ? raw : null };
@@ -356,8 +364,11 @@ function gistOf(material: DecodedMaterial, body: XmlElement | null, level: Termi
   if (/^VPTW6[0-5]$/.test(headType)) {
     const now = children(first(body, "MeteorologicalInfos"), "MeteorologicalInfo").find((info) => halfWidth(attribute(first(info, "DateTime"), "type") ?? "") === "実況") ?? null;
     const properties = children(first(now, "Item"), "Kind").flatMap((kind) => children(kind, "Property"));
-    const part = (name: string): XmlElement | null => properties.map((property) => first(property, name)).find((node) => node != null) ?? null;
-    const grade = part("ClassPart"), parts = [read(grade, "TyphoonClass"), read(grade, "AreaClass"), read(grade, "IntensityClass"), read(part("CenterPart"), "Location")]
+    // 同じ種別の Property か同じ要素が 2 つ以上ある欄は、記録（typhoon.ts）と同じく無いものとする。食い違う値の片方を実況として出さない。
+    const sole = (nodes: readonly XmlElement[]): XmlElement | null => nodes.length === 1 ? nodes[0] : null;
+    const part = (type: string, name: string): XmlElement | null => first(sole(properties.filter((property) => read(property, "Type") === type)), name);
+    const grade = part("階級", "ClassPart"), leaf = (parent: XmlElement | null, name: string): string | null => sole(children(parent, name)) == null ? null : read(parent, name);
+    const parts = [leaf(grade, "TyphoonClass"), leaf(grade, "AreaClass"), leaf(grade, "IntensityClass"), leaf(part("中心", "CenterPart"), "Location")]
       .filter((item): item is string => item != null && item !== "");
     return parts.length === 0 ? null : { kind: "typhoon", parts };
   }
@@ -377,7 +388,7 @@ function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | nu
   // Head の Title に全国の活火山を含む VFVO51。EventID 900 は「その他の火山」の番号でもあるので使わない（P3-TL3-D-DETECT）。
   const monthly = material.headType === "VFVO51" && heading.title?.includes("全国の活火山") === true;
   const { level, name } = cancel ? { level: "cancel" as const, name: null } : monthly ? { level: "plain" as const, name: null } : shortLevel(unit, material, heading.eventId, found);
-  const gist = cancel ? null : gistOf(material, body, level);
+  const gist = cancel ? null : gistOf(material, body);
   return { kind: "short", unit, head: heading, target: monthly ? "全国の活火山" : nationwide ? "全国" : unit === "U-N" ? null : (unit === "U-Y" ? typhoonLabel(found.typhoon) : null) ?? found.target, level, reason: RANK[level] >= RANK.warning ? name : null, ...gist == null ? {} : { gist },
     // 取消の文は取消の報だけ読む（P3-TL3-AC05 (4)）。read は Body の直下の子だけを見るので VolcanoInfo の中の Text は読まない。
     cancelText: cancel ? read(body, "Text") : null, monthly: monthly && !cancel ? monthlyTable(body) : null,
