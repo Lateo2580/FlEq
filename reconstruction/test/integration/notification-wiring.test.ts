@@ -973,6 +973,8 @@ it("P4-CKU-T08 acceptance / AC08: a unit started from unreadable slots notifies 
   await submit(beside.h, eewEnvelope("t11", at(0), "A"));
   expect(beside.units()).toEqual(["U-E"]);
   for (const { h, saves } of [r, beside]) { saves.release(); await h.settle(); }
+});
+
 // P4-NQ-T05 受入（P4-NQ-AC03 (1)(4)）: 保存が返らず軽い音が待つ間に、別の地震の最も重い音が来たら、重い音がその待ち始めから 1,000 ms で先に鳴り、軽い音は後で鳴る。
 it("P4-NQ-T05 acceptance / AC03: a critical quake overtakes a lighter one waiting for its save and does not inherit its 10 s wait", async () => {
   const saves = savesControl(), fake = adapter(), calls: (readonly [string, number])[] = [];
