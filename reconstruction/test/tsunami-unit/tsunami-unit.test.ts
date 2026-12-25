@@ -1696,4 +1696,11 @@ it("P4-NTS-T07 regression / P4-NTS-AC10: a follow-up with the same areas and kin
   const first = send(emptyState(), 0, "51").state;
   expect(["51", "52", "62"].map((kind) => send(first, 1, kind).intents.map((item) => `${item.channel}:${item.payload.level}`)))
     .toEqual([[], ["desktop:critical", "sound:critical"], ["desktop:normal", "sound:normal"]]);
+  // 間に観測の報（VTSE51）から到達の字を受けた後の、同じ中身の続報（P4-TSW-AC04 (6)(8)）。
+  const wall = clock(Date.parse("2011-03-11T15:10:00+09:00"));
+  const informed = [decodeFixture("32-39_11_09_250206_VTSE41", "VTSE41"), decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51")]
+    .reduce((state, material) => receive(state, material, wall).state, emptyState());
+  const repeat = receive(informed, decodeFixture("32-39_11_09_250206_VTSE41", "VTSE41", (xml) => xml.replace(/<DateTime>[^<]*/, "<DateTime>2011-03-11T06:10:00Z")
+    .replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>2011-03-11T15:10:00+09:00")), wall);
+  expect([forecast(informed)?.arrivals != null, changed(repeat), repeat.intents]).toMatchObject([true, { decision: "changed", change: "semantic" }, []]);
 });

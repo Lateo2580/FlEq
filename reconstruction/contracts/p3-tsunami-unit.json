@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "15d5885c693d176979f1e3e60e3a63b3c7344240",
-    "sha256": "7278f8d8ad7c90abf9748a710c05d56329ddfcb7bf8d98b9e090c346bd9141a4",
+    "sha256": "6f1b7f570bc607580572355d44d992cb5c1093a41878a1b39963aafcd8f75402",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -39,7 +39,7 @@
         "B": "区分が変わった報・訂正・取消だけを通知し、続報は表示だけを更新する",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が発注前点検でAに確定（2026-10-06夜、頻度は旧築と同じ）。続報の音の重さの変化はP3-C5-NOTICE-LEVELSの見え方に含めた",
+        "ruling": "統合担当が発注前点検でAに確定（2026-10-06夜、頻度は旧築と同じ）。続報の音の重さの変化はP3-C5-NOTICE-LEVELSの見え方に含めた（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 有効な予報の、訂正でない続報のうち、区域・区分・高さ・時刻・付加文が前と全部同じ報では作らない。高さか時刻だけでも変わった続報は、今どおり作る（P4-NTS-AC10、作者裁定 2026-11-21））",
         "reason": "旧築はVTSE41の採用ごとに通知する（message-router.ts:531）。続報の予想高さの引上げ（同じ大津波警報のまま数値が上がる）は区分の変化に現れないので、Bではその報を音で知らせない"
       },
       {
@@ -163,7 +163,7 @@
           },
           {
             "opportunity": "continuation",
-            "condition": "区分の変わった区域が無い発表・訂正（P3-C5-NOTICE-CONTINUATION=A）。duplicate・staleでは作らない",
+            "condition": "区分の変わった区域が無い発表・訂正（P3-C5-NOTICE-CONTINUATION=A）。duplicate・staleでは作らない（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 有効な予報の、訂正でない同じ中身の続報でも作らない（P4-NTS-AC10））",
             "normalChannels": [
               "desktop",
               "sound"

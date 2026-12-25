@@ -370,9 +370,9 @@ function receiveCandidate(state: FloodUnitState, candidate: FloodCandidate, cloc
   const fresh = level == null ? [] : intentsFor(candidate, transition, payloadOf(candidate, level, existing?.source.reportDateTimeRaw ?? null), now,
     channelsOf(operation), existing?.notice, digest);
   // P4-NTS-AC07 (4)・P4-NQ-AC02 (2): 告げた段を採用の後の記録が持たなくなった待ちと、期限切れの知らせを外す。無いと、レベル 4 の音が解除の後に鳴る。
-  // 河川の段を読めない報では、段が下がったと分からないので外さない。
+  // 河川の段を読めない報では、段が下がったと分からないので外さない。取消の知らせは、予報がまた画面に出れば外す。
   const top = visible(next) ? topOf(next) : -1, unlisted = visible(next) && next.kinds.some((group) => group.level === null), unread = !candidate.cancelled && candidate.kinds.length === 0;
-  const gone = (item: FloodIntent): boolean => item.subject === subject && (item.transition === "expired" || !unread && (item.payload.level === "critical" ? top < 5
+  const gone = (item: FloodIntent): boolean => item.subject === subject && (item.transition === "expired" || item.transition === "cancelled" && visible(next) || !unread && (item.payload.level === "critical" ? top < 5
     : item.payload.level === "info" ? top < 4 : item.payload.level === "warning" && top < 4 && !unlisted));
   // 取り直しは intent を作らず、live の新しい intent が置き換える古い pending だけを外す（P3-REC-D-UNIT-ENTRANCE=A）。
   const notices = admit(state.intents, recovering ? [] : fresh, candidate.cancelled ? subject : null, fresh, gone);

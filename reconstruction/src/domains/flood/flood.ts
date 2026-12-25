@@ -363,16 +363,16 @@ const encoder = new TextEncoder();
 const jsonBytes = (value: unknown): number => encoder.encode(JSON.stringify(value)).byteLength;
 // 区域は電文順の頭から入れ、入らなくなったら後ろは丸ごと数えるだけにする（字を途中で切ると地区の一覧が欠けても区域が残る）。
 // byte は要素ごとの加算（配列の括弧 2、group ごとに区切り 1 と omittedAreaCount の 10 桁の分 9、区域ごとに区切り 1）。
-// overflow は上限で落とす前の Kind の字で決める（P4-NTS-AC15 (4)）。
+// overflow は上限で落とす前の Kind の字で、Property を全部見て決める（P4-NTS-AC15 (1)(4)）。
 function inundationOf(body: XmlElement | null): Readonly<{ groups: FloodInundationGroup[]; overflow: boolean | null }> {
   const groups: (FloodInundationGroup & { areas: FloodInundationArea[]; omittedAreaCount: number })[] = [];
   let used = 2, full = false, overflow: boolean | null = null;
   for (const item of children(body, "Warning").flatMap((warning) => children(warning, "Item"))) {
     const kind = children(item, "Kind")[0] ?? null, properties = children(kind, "Property");
     const property = properties.find((node) => INUNDATION_KINDS.has(leafText(node, "Type"))) ?? properties[0] ?? null;
-    const labels = [leafText(kind, "Name"), leafText(property, "Type")], kindName = labels.find((label) => INUNDATION_KINDS.has(label));
+    const label = leafText(kind, "Name"), kindName = [label, leafText(property, "Type")].find((text) => INUNDATION_KINDS.has(text));
     if (kindName == null) continue;
-    overflow = overflow === true || labels.includes(OVERFLOW_KIND);
+    overflow = overflow === true || label === OVERFLOW_KIND || properties.some((node) => leafText(node, "Type") === OVERFLOW_KIND);
     const text = leafText(property, "Text");
     const opened = { kindName, text: text.length <= LIMITS.inundationText ? text : `${cut(text, LIMITS.inundationText - 1)}…`,
       areas: [] as FloodInundationArea[], omittedAreaCount: 0 };

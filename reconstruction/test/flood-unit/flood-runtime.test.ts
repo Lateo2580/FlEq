@@ -64,7 +64,6 @@ const config = { appName: "fleq-p3", stateDirectory: "flood-state", legacyAppNam
 const SAMPLE = "16_02_01_220728_VXKO50", LEVEL4 = "16_06_01_220728_VXKO50", CANCEL = "synthetic_VXKO50_cancel", KOZAGAWA = "16_00_01_260603_VXKO70_kozagawa_l5";
 const T0 = Date.parse("2019-05-27T09:00:00+09:00");
 const SAMPLE_RIVERS = [{ code: "1234567890", name: "○○川" }, { code: "9876543210", name: "△△川" }];
-// 河川の段階の引下げ（30→21）の続報。
 let inputSequence = 0;
 function report(h: Harness, xml: string, now: ClockReading, headType = "VXKO50") {
   return submit(h, envelope(h.root.state.runId, headType, `flood#${++inputSequence}`, Buffer.from(xml), now, inputSequence));

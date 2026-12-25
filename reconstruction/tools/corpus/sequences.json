@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "d07ee7c5b2ae0956c65434a46e1374353247d101db780153874f4982e61fe75d",
+    "sha256": "b50e371fa2541cc5808c451c41013f008ff9745e1935bdf544b53e6824422e37",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -1226,7 +1226,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1777 «8e3058a90dcdc8e6» O01",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:252 «2d40c367863529ad» Q-ENUM revisionOrder",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «73e4ab9713be9b92» Q-NOTICE continuation",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]
@@ -5262,7 +5262,7 @@
           "expectationBasis": [
             "L1: docs/specs/reconstruction-p0-contracts.md:1783 «9f7c1ad5f9d92f8c» O07",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:207 «f57c130108d70252» Q-NOTICE restart",
-            "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «7f25e429950cfac0» Q-NOTICE continuation",
+            "L1: reconstruction/contracts/p3-tsunami-unit.json:166 «73e4ab9713be9b92» Q-NOTICE continuation",
             "L1: reconstruction/contracts/p3-tsunami-unit.json:198 «171251f78bf82be5» Q-NOTICE level（作者裁定 NOTICE-LEVELS=A）",
             "L2: test/fixtures/synthetic_VTSE41_correction.xml:1 «12c29731e40adc0c» 合成入力（manifest synthetic、配信原本ではない）"
           ]

@@ -447,8 +447,8 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     return after;
   });
 
-  const semantic = existing == null || existing.effective !== next.effective || observationsChanged || existing.unavailable !== next.unavailable || existing.warningComment !== next.warningComment || !isDeepStrictEqual(existing.arrivals, next.arrivals)
-    || !isDeepStrictEqual(existing.areas, next.areas) || !isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
+  const reported = existing == null || existing.effective !== next.effective || observationsChanged || existing.unavailable !== next.unavailable || existing.warningComment !== next.warningComment || !isDeepStrictEqual(existing.areas, next.areas) || !isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
+  const semantic = reported || !isDeepStrictEqual(existing.arrivals, next.arrivals); // VTSE51 から受けた到達の字の違いは表示だけを変え、通知を作らない（P4-TSW-AC04 (6)）
   let fresh: TsunamiIntent[] = [];
   const raisedToWarning = raised.some((item) => AREA_RANK[item.to] >= AREA_RANK.warning);
   if (candidate.cancelled) {
@@ -457,7 +457,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
       const text = cancelText(candidate.title ?? "津波警報・注意報・予報", existing.source.reportDateTimeRaw);
       fresh = intentsFor(candidate.source, "cancelled", payloadOf(candidate.operation, "cancel", text.title, text.body, false), now, notice);
     }
-  } else if (semantic || next.effective !== "active" || candidate.infoRank === 2) { // P4-NTS-AC10: 有効な予報の、訂正でない同じ中身の続報は知らせない
+  } else if (reported || next.effective !== "active" || candidate.infoRank === 2) { // P4-NTS-AC10: 有効な予報の、訂正でない同じ中身の続報は知らせない
     const rising = new Set(raised.map((item) => item.areaCode));
     const change = raised.reduce<Exclude<Level, "cancel">>((level, item) => maxLevel(level, riseLevel(item.to)), "info");
     const remaining = next.effective === "active" ? "normal" : "info";

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "04fd2fb12c1e0650bf0d50145c3ea465d3f1c38d",
-    "sha256": "4d88fd416f0260e6db6fe8c7cfbe40d4d9003cc04d3920f4139c98277daa2151",
+    "sha256": "1b474b67c6c4a808ae89f2a4c6423ea517949f7dabd7f5a5d465c7f18fb6deac",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -869,7 +869,7 @@
       },
       {
         "id": "P3-C11-AC09",
-        "requirement": "corpus: expectedDecisionsの18 step（expected:O01:42〜48・87・88、O02:24・25・48、O07:55・56・59〜61・63）を履歴oracleで通す。O01:41〜48は16_02_01→ReportDateTimeの新しい訂正（:43、Q-ENUM.revisionOrderで採用）→別EventIDのcode31→その同じrevisionの訂正（:45）→取消→重複→取消以前の報。O01:86〜88は実配信の続報の組（古座川、河川はレベル5のまま観測所の現況レベルの最大が4→5で、P3-C11-NOTICE-LEVELS=Eのcritical）。O02:25は「（河川）」の節の無い・全水位欠測の報で、予報区域の節の段30を河川なしで持つ（P4-URS-AC01）。O07:54〜63は保存→復元→直後の読めない報・訂正・取消→期限（activeの記録の+36時間の expired の記憶への移行（記憶は元報＋42 時間で除く、P3-EF-AC05）でdesktopだけの期限切れ、取消の記憶の回収では作らない、P3-C11-ACTIVE-EXPIRY=D）→遅着（受理の時点でReportDateTime+36時間を過ぎた報はstateを変えない、lateRule）で、save・restart・advanceClockの制御stepを同じ系列で確かめる。訂正・読めない報はsynthetic、観測の上昇は実配信（発注前点検 2026-10-10、Q-C11-PRECHECK）。レベル2だけの報・全解除・記録の無いsubjectへの解除などの続報と期限の境界はsequencesに足さず、T02・T03・T06が試験内の入力で確かめる。E13: fixtureIdsの全正常の洪水fixture（29本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。Q-LIMITの境界入力は試験内で作る（fixtureなし）。unmetを免除しない",
+        "requirement": "corpus: expectedDecisionsの18 step（expected:O01:42〜48・87・88、O02:24・25・48、O07:55・56・59〜61・63）を履歴oracleで通す。O01:41〜48は16_02_01→ReportDateTimeの新しい訂正（:43、Q-ENUM.revisionOrderで採用）→別EventIDのcode31→その同じrevisionの訂正（:45）→取消→重複→取消以前の報。O01:86〜88は実配信の続報の組（古座川、河川はレベル5のまま観測所の現況レベルの最大が4→5で、P3-C11-NOTICE-LEVELS=Eのcritical）。O02:25は「（河川）」の節の無い・全水位欠測の報で、予報区域の節の段30を河川なしで持つ（P4-URS-AC01）。O07:54〜63は保存→復元→直後の読めない報・訂正・取消→期限（activeの記録の+36時間の expired の記憶への移行（記憶は元報＋42 時間で除く、P3-EF-AC05）でdesktopだけの期限切れ、取消の記憶の回収では作らない、P3-C11-ACTIVE-EXPIRY=D）→遅着（受理の時点でReportDateTime+36時間を過ぎた報はstateを変えない、lateRule）で、save・restart・advanceClockの制御stepを同じ系列で確かめる。訂正・読めない報はsynthetic、観測の上昇は実配信（発注前点検 2026-10-10、Q-C11-PRECHECK）。レベル2だけの報・全解除・記録の無いsubjectへの解除などの続報と期限の境界はsequencesに足さず、T02・T03・T06が試験内の入力で確かめる。E13: fixtureIdsの全正常の洪水fixture（29本）で、各fixtureの時刻に合わせた時計の期限処理後も残る恒常的unavailable 0。Q-LIMITの境界入力は試験内で作る（fixtureなし）。unmetを免除しない（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: O07 の +36 時間の期限切れは、通知を作った記録の無いレベル 3 の予報なので、デスクトップ通知を作らない（P4-NTS-AC14））",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",

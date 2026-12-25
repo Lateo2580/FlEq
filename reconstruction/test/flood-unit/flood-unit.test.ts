@@ -834,19 +834,25 @@ it("P4-NTS-T05 acceptance / P4-NTS-AC07: only a rise to level 4 or 5 or to an un
   ];
   expect(rows.map(([name, step]) => [name, levels(step)])).toEqual(rows.map(([name, , expected]) => [name, expected]));
   expect([pending(fourth).length, pending(follow(fourth, rivers([group("10")]), "2019-05-27T09:00:20+09:00").state).length]).toEqual([2, 0]);
+  // 取消の知らせが待つ間に同じ予報の新しい報が来て、また画面に出たら外す。解除の報では画面に戻らないので残す。
+  const cancelled = send(fourth, F.cancel).state, back = [(xml: string) => xml, withoutLevels, rivers([group("10")])].map((edit) => follow(cancelled, edit, "2019-05-27T12:00:20+09:00"));
+  expect(back.map((step) => [recordOf(step.state)?.effective, step.intents, pending(step.state).map((item) => item.payload.level)]))
+    .toEqual([["active", [], []], ["active", [], []], ["ended", [], ["cancel", "cancel"]]]);
 });
 
 // 実不具合の再発防止 P4-NTS-T08（P4-NTS-AC13、P6-発見4）: レベル 3 と 4 を同じ重さに数え、並びが先の方を知らせていた。
 it("P4-NTS-T08 regression / P4-NTS-AC13: the recovery notice picks level 5, then level 4, in either order, and never level 3 or an unlisted code", () => {
   const reports = { third: ["16_02_02_220728_VXKO50"], fourth: ["16_10_01_260312_VXKO50"], fifth: ["16_11_01_260312_VXKO50"],
     unlisted: [F.sample, rivers([group("59")])] } as const;
+  // 実際の取り直しと同じに、どの報も 36 時間の中に置く（日付だけをそろえる）。
+  const now = clock(at("2019-05-27T16:00:00+09:00")), sameDay = (xml: string) => retime(/<ReportDateTime>([^<]*)/.exec(xml)![1].replace(/^[^T]*/, "2019-05-27"))(xml);
   const told = (...names: (keyof typeof reports)[]) => {
     const taken = names.reduce((state, name) => {
-      const [fixture, edit = (xml: string) => xml] = reports[name], material = decodeXml(edit(fixtureXml(fixture)), "VXKO50", name, "recovery");
-      return receive(state, material, clock(Date.parse(material.reportDateTimeRaw))).state;
+      const [fixture, edit = (xml: string) => xml] = reports[name];
+      return receive(state, decodeXml(sameDay(edit(fixtureXml(fixture))), "VXKO50", name, "recovery"), now).state;
     }, emptyState());
     expect(taken.currents).toHaveLength(names.length);
-    return recoveryNotices(emptyState(), taken, clock(T0)).intents.map((item) => `${item.channel}:${item.payload.level} ${item.payload.title}`);
+    return recoveryNotices(emptyState(), taken, now).intents.map((item) => `${item.channel}:${item.payload.level} ${item.payload.title}`);
   };
   const info = (title: string) => ["desktop", "sound"].map((channel) => `${channel}:info ${title}`);
   const midorikawa = info("緑川水系レベル４氾濫危険警報（02:50 発表）"), mogamigawa = info("最上川中流レベル５氾濫特別警報（03:20 発表）");
@@ -887,6 +893,10 @@ it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once
   const known = send(emptyState(), F.vxsu, small((xml) => xml));
   expect([levels(known), levels(send(known.state, F.vxsu, small((xml) => retime("2023-07-10T17:30:00+09:00")(xml)
     .replaceAll("<Type>浸水想定地区</Type>", "<Type>浸水想定地区（氾濫発生情報）</Type>"))))]).toEqual([CRITICAL, CRITICAL]);
+  // 1 つの Kind に両方の Property があり、「浸水想定地区」が先の報。
+  const paired = send(known.state, F.vxsu, small((xml) => retime("2023-07-10T17:30:00+09:00")(xml)
+    .replace(/<Property>\s*<Type>浸水想定地区<\/Type>[\s\S]*?<\/Property>/, (property) => property + property.replace("浸水想定地区", "浸水想定地区（氾濫発生情報）"))));
+  expect([active(paired.state.currents[0])?.inundation?.map((item) => item.kindName), levels(paired)]).toEqual([["浸水想定地区"], CRITICAL]);
   // 段を読めない報: 前の段を引き継いでも、その段の名は本文に書かない。待つ間に来た時刻だけ新しい同じ報では、待ちを外さない。
   const TITLE = "○○川上流氾濫発生情報（氾濫水の予報）", noHeadline = (xml: string) => xml.replace(/<Headline>[\s\S]*?<\/Headline>/, "");
   const kept = send(send(emptyState(), F.sample).state, RAGING, (xml) => noHeadline(retime("2019-05-27T09:30:00+09:00")(xml)));
