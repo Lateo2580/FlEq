@@ -2,7 +2,9 @@ import { describe, expect, it } from "vitest";
 
 import type { RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { TerminalBandLevel } from "../../contracts/p3-terminal-output.types";
-import { terminalReport } from "../../src/terminal/material";
+import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
+import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { inputTerminal, terminalReport } from "../../src/terminal/material";
 import { band, decodeFixture, filled, levelFive, plain, reportOf, reportUnit, terminal } from "./terminal-fixture";
 
 const short = (path: string, unit: RuntimeUnitId, transform?: (xml: string) => string) => {
@@ -162,6 +164,28 @@ describe("P3-TL-T10 短い形（spec §5.4 の図、AC09）", () => {
     // 理由の行に名前がある報と、取消の報には足さない。
     expect(print("18_00_01_260830_VPWW55_fukui_downgrade.xml", "U-W").filter((line) => line.includes("レベル４大雨危険警報  "))).toEqual([]);
     expect(short(FUKUI, "U-W", swap("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>"))).not.toHaveProperty("severe");
+  });
+
+  // P4-TLT-T05（受入条件、AC04 (1)。合成）。実の owner に受けさせ、記録に残る状態と端末の行を並べて見る。
+  it("接頭辞の付いた同じ名前の要素や Type 属性が混ざっても、レベル 4 の行に出るのは、判定が発表中とした区域だけ", () => {
+    const received = (from: string, to: string) => {
+      const material = decodeFixture("18_00_01_260830_VPWW55_fukui_L5.xml", "live", (xml) => {
+        const at = xml.indexOf("<Code>1821000</Code>", xml.indexOf("<Body")), start = from.startsWith("<Warning") ? xml.indexOf(from) : xml.lastIndexOf(from, at);
+        expect(Math.min(at, start)).toBeGreaterThan(0);
+        return xml.slice(0, start) + to + xml.slice(start + from.length);
+      });
+      const now = { wallTimeMs: Date.parse("2026-08-30T06:52:00+09:00"), monotonicMs: 0 }, result = { kind: "decoded", material } as const;
+      const { state } = restoreOwner({ runId: "run", place: "weatherCurrent", clock: now, restored: { "U-W": { kind: "empty" } } }, linkedUnitTable, linkedUnitCodecs);
+      const step = receiveOwner(state, { runId: "run", inputId: material.inputId, result }, now, linkedUnitTable), report = inputTerminal(result, step.outcomes, false);
+      if (report == null) throw new Error("端末に出す報が無い");
+      const kept = step.state.units["U-W"]!.partials.flatMap(({ phenomena }) => Object.entries(phenomena)).find(([token]) => token.includes("1821000"));
+      return [kept?.[1], terminal()([reportUnit(report)]).slice(4, -1)];
+    };
+    const row = (status: string) => [expect.objectContaining({ code: "43", status })], x = (status: string) => `<x:Status xmlns:x="urn:x">${status}</x:Status>`;
+    const WHOLE = ["レベル４大雨危険警報  坂井市　永平寺町"], STATUS = "<Status>継続</Status>", TOWN = 'type="気象警報・注意報（市町村等）"';
+    expect(received(STATUS, `${x("継続")}<Status>解除</Status>`)).toEqual([row("解除"), ["レベル４大雨危険警報  永平寺町"]]);
+    expect(received(STATUS, `${x("解除")}${STATUS}`)).toEqual([row("継続"), WHOLE]);
+    expect(received(`<Warning ${TOWN}`, `<Warning ${TOWN.replace("type", "Type")}`)).toEqual([row("継続"), WHOLE]);
   });
 
   // P4-TLT-T05（受入条件、AC04 (2)）。1 報の形は tsunami.test.ts、時系列情報は layout11.test.ts。

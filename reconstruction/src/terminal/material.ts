@@ -143,14 +143,16 @@ const RELEASE_LAYER = "気象警報・注意報（市町村等をまとめた地
 const RELEASE_TOTAL = 512, RELEASE_NAME = 32;
 type ReleaseRows = { rows: Map<string, { label: string; areas: string[]; item: XmlElement }>; items: Budget; placed: number; others: number };
 const fits = (value: string | null): value is string => value != null && value !== "" && value.length <= RELEASE_NAME;
-// others は区域を全部は出せなかった Item の数で、Item ごとに 1 回だけ数える（AC02 (3)）。wanted は行にする Kind を選ぶ。
-function collect(item: XmlElement, found: ReleaseRows, wanted: (kind: XmlElement) => boolean): void {
+// others は区域を全部は出せなかった Item の数で、Item ごとに 1 回だけ数える（AC02 (3)）。wanted は行にする Kind を選ぶ。kids は名前で子を選ぶ読み方。
+type Kids = (parent: XmlElement | null, name: string) => readonly XmlElement[];
+const childText = (kids: Kids, parent: XmlElement | null, name: string): string | null => { const node = kids(parent, name)[0]; return node == null ? null : clip(scalar(node)); };
+function collect(item: XmlElement, found: ReleaseRows, kids: Kids, wanted: (kind: XmlElement) => boolean): void {
   if (!take(found.items)) return;
-  const area = read(first(item, "Area"), "Name");
+  const area = childText(kids, kids(item, "Area")[0] ?? null, "Name");
   let lost = false;
-  for (const kind of children(item, "Kind")) {
+  for (const kind of kids(item, "Kind")) {
     if (!wanted(kind)) continue;
-    const code = read(kind, "Code"), label = read(kind, "Name");
+    const code = childText(kids, kind, "Code"), label = childText(kids, kind, "Name");
     if (!fits(area) || code == null || !/^[0-9]{2}$/.test(code) || !fits(label)) { lost = true; continue; }
     const row = found.rows.get(code);
     // 1 つの Item が同じ Code の Kind を 2 つ持っても区域は 1 回（P3-TL8-AC02 (2) と同じ）。
@@ -190,7 +192,7 @@ function scan(body: XmlElement | null, withRisks = false, withReleased = false):
     else if (name === "Kind" && found.kinds.length < AREA_LIMIT) found.kinds.push({ name: read(node, "Name"), code: read(node, "Code"), status: read(node, "Status") });
     else if (name === "InfoSerial" && found.serialName == null) found.serialName = read(node, "Name");
     else if (name === "TyphoonNamePart" && found.typhoon == null) found.typhoon = node;
-    else if (name === "Item" && found.released != null && layer === RELEASE_LAYER) collect(node, found.released, (kind) => read(kind, "Status") === "解除");
+    else if (name === "Item" && found.released != null && layer === RELEASE_LAYER) collect(node, found.released, children, (kind) => read(kind, "Status") === "解除");
     else if (name === "Significancy" && found.risks != null && (place === "base" || place === "local")) {
       // Code は並べるかと並べる順だけに使い、出す字は電文の type と Name（端末が Name を NFKC で半角に読み替える。P3-TL20-D-SERIES-SAME=A）。同じ Code なら電文で先の組を残す。
       const type = attribute(node, "type"), label = read(node, "Name"), code = read(node, "Code");
@@ -248,13 +250,16 @@ const byLevel = (level: number | null): TerminalBandLevel => level === 5 ? "top"
 // 気象警報（2026 年の新しい区分）の Kind/Code: 十の位 3 が特別警報（L5）、4 が危険警報（L4）、0 が警報（L3、00 は解除）。1・2 は注意報で、レベルの付かないものも注意の段（Q-TO3-LEVEL）。
 // 全国の集約通報の表も同じ読み方で段にする（P3-TL8-AC01 (3)）。
 const weatherLevel = (code: string): TerminalBandLevel => /^3\d$/.test(code) ? "top" : /^4\d$/.test(code) ? "purple" : /^0[1-9]$/.test(code) ? "warning" : /^[12]\d$/.test(code) ? "caution" : "plain";
+// 気象警報・注意報の判定（weather-current.ts の elements・attribute）は、接頭辞の無い要素だけを読み、属性の名前の大文字と小文字を分けない。同じ読み方にしないと、判定では解除の区域がレベル 4 の行に残る。土砂（VPWW56）の判定は xml-read.ts の children で読む。
+const plainChildren: Kids = (parent, name) => children(parent, name).filter((node) => node.name === name);
 // P4-TLT-AC04 (1): 市町村等の層で今出ているレベル 4・5 のうち、見出し文にも段の理由にも名前の無い種類の区域。無いと、レベル 5 の陰でレベル 4 になった市町村が端末のどこにも出ない。
 // 上限は区域の延べ 512 と名前の 32 字だけ（P4-TLT-RES-01）。told は空白を除いて比べる（見出し文の字は端末で空白を詰める）。
 const TOWN_LAYER = "気象警報・注意報（市町村等）", bare = (value: string | null): string => (value ?? "").replace(/\s+/g, "");
-function severeRows(body: XmlElement | null, headline: string | null, reason: string | null): NonNullable<Extract<TerminalReport, { kind: "short" }>["severe"]> | null {
+function severeRows(root: XmlElement, kids: Kids, headline: string | null, reason: string | null): NonNullable<Extract<TerminalReport, { kind: "short" }>["severe"]> | null {
   const found: ReleaseRows = { rows: new Map(), items: { left: Infinity, omitted: 0 }, placed: 0, others: 0 }, told = `${bare(headline)}\n${bare(reason)}`;
-  for (const layer of children(body, "Warning")) if (attribute(layer, "type") === TOWN_LAYER) for (const item of children(layer, "Item")) collect(item, found, (kind) => {
-    const code = read(kind, "Code"), status = read(kind, "Status"), name = bare(read(kind, "Name"));
+  const layers = kids(kids(root, "Body")[0] ?? null, "Warning").filter((node) => node.attributes.some((item) => item.name.toLowerCase() === "type" && item.value.trim() === TOWN_LAYER));
+  for (const layer of layers) for (const item of kids(layer, "Item")) collect(item, found, kids, (kind) => {
+    const code = childText(kids, kind, "Code"), status = childText(kids, kind, "Status"), name = bare(childText(kids, kind, "Name"));
     return code != null && /^[34]\d$/.test(code) && (status == null || !NOT_CURRENT.has(status)) && (name === "" || !told.includes(name));
   });
   return found.rows.size === 0 && found.others === 0 ? null
@@ -434,7 +439,7 @@ function short(material: DecodedMaterial, unit: ShortUnit, body: XmlElement | nu
   const monthly = material.headType === "VFVO51" && heading.title?.includes("全国の活火山") === true;
   const { level, name } = cancel ? { level: "cancel" as const, name: null } : monthly ? { level: "plain" as const, name: null } : shortLevel(unit, material, heading.eventId, found);
   const gist = cancel ? null : gistOf(material, body), reason = RANK[level] >= RANK.warning ? name : null;
-  const beside = besideOf(material, heading, found.target, body), severe = alerts ? severeRows(body, heading.headline, reason) : null;
+  const beside = besideOf(material, heading, found.target, body), severe = alerts ? severeRows(material.xml, unit === "U-W" ? plainChildren : children, heading.headline, reason) : null;
   return { kind: "short", unit, head: heading, target: monthly ? "全国の活火山" : nationwide ? "全国" : unit === "U-N" ? null : (unit === "U-Y" ? typhoonLabel(found.typhoon) : null) ?? found.target, level, reason, ...gist == null ? {} : { gist }, ...beside == null ? {} : { beside }, ...severe == null ? {} : { severe }, ...unread ? { unread: true as const } : {},
     // 取消の文は取消の報だけ読む（P3-TL3-AC05 (4)）。read は Body の直下の子だけを見るので VolcanoInfo の中の Text は読まない。
     cancelText: cancel ? read(body, "Text") : null, monthly: monthly && !cancel ? monthlyTable(body) : null,
