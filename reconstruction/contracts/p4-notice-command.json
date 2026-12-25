@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "1a3630082b7dc08e5df8c166c29da39dd0a723b34959e3424141d61e40b61b23",
+    "sha256": "25aa6ed017541f2a46e65640107f0e28375f3ff4754291c0d0215214b285eb6c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -173,7 +173,6 @@
     ],
     "allowedPaths": [
       "reconstruction/src/runtime/composition-root.ts（発注 2〜4。通知の確かめ・予約・選択の所と、終了処理が確かめの道具を止める 1 か所だけ）",
-      "reconstruction/src/runtime/shared-runtime.ts（発注 2。確かめの結果の検査の 1 か所だけ）",
       "reconstruction/src/notification-delivery/adapter.ts（発注 2・4）",
       "reconstruction/src/notification-delivery/notification-delivery.ts（発注 4。結果を捨てる条件の 1 か所だけ）",
       "reconstruction/src/host/host.ts（発注 2。status() の 1 欄だけ）",
@@ -313,7 +312,6 @@
           "reconstruction/src/notification-delivery/adapter.ts",
           "reconstruction/contracts/p2-notification-delivery.json",
           "reconstruction/contracts/p2-shared-runtime.json",
-          "reconstruction/src/runtime/shared-runtime.ts",
           "reconstruction/contracts/p2-shared-runtime.types.ts"
         ]
       },
@@ -395,7 +393,7 @@
         "referenceIds": [
           "P4-NC-AC03"
         ],
-        "behavior": "契約境界。adapter.test.ts、linux の 3 つの道具。確かめの結果の表: 全部見つからない＝1 つも起動していない／1 つ目が起動して失敗し、残りは見つからない・起動の例外・時間切れで試さない＝起動した事が残る／5 秒で止めた＝時間切れ。普通の試行の結果の理由は今と同じ（今の P3-NL-T08 の期待のまま）"
+        "behavior": "契約境界。adapter.test.ts、linux の 3 つの道具。確かめの結果の表: 全部見つからない＝1 つも起動していない／1 つ目が起動して失敗し、残りは見つからない・起動の例外・時間切れで試さない＝起動した事が残る（時間切れで試さなかった後の通知は、2 つ目の道具から始まる）／5 秒で止めた＝時間切れ。普通の試行の結果の理由は今と同じ（今の P3-NL-T08 の期待のまま）"
       },
       {
         "testId": "P4-NC-T04",

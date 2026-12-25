@@ -285,7 +285,7 @@ describe("P2-A10-T06 host wiring (AC12, AC13)", () => {
     const host = await start(server.url, await directories());
     expect(host.status()).not.toHaveProperty("unavailableChannels");
     releaseProbe();
-    await until(() => host.status().unavailableChannels != null);
+    await until(async () => (await snapshot(host.displayPort)).channels.sound !== "checking");
     expect(host.status().unavailableChannels).toEqual(["desktop", "sound"]);
   });
 

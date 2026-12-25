@@ -162,8 +162,8 @@ function runAttempt(attempt: NotificationAttempt, clock: () => ClockReading, pro
       // P3-NL-AC06 (3): 次の backend へ進むのは、プロセスを生成できなかった（pid の無い error）ときだけ。起動した後の失敗は
       // 結果の分からない終わりで返す。probe は無音なので、前の close を確かめた後なら起動した後の失敗でも次を試す。
       const started = !(errored && child.pid == null);
+      if (started) advance(index); // 確かめでも先に進める。次の道具を期限切れで試さずに終わると、失敗した道具が先頭に残る（P4-NC-AC03）
       if (next() && (!started || probeWav != null)) { launch(offset + 1); return; }
-      if (started) advance(index);
       finish({ ...base(completedAt), kind: "failed", reason: !started ? notStarted() : errored ? "adapterError" : "adapterRejected" });
     });
   };

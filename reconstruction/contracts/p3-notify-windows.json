@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4241a02dd87ac72b6a8b51fdf23899b12d49fc49",
-    "sha256": "e2e2be10f9ff23a03c38ffb96d6fe388c0f34270eb8089a64c039ebdf87b3cb4",
+    "sha256": "e4d82c35531c1b6069dcdae6917148867a9aafa1428175cd756c3bef0854eec7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -471,7 +471,7 @@
           "本物の host を起こす試験（prompt-host.test.ts は startP2Host に notificationGate を渡さず、本物の adapter と probe が走る。Q-NW-DRAFT の「host の試験は probe と run を差し替えている」は全部ではない）が win32 で powershell.exe を起こしても、結果が変わらず時間が延びない（file ごとの時間を本契約の前の run 42459791315 と比べる）",
           "toast の script の exit code と標準エラー。Show が session の理由で失敗したら、型の読み込みまで届いたかを標準エラーから読み、AC を変えずに Q-NW-DEVICE へ送る",
           "音の script の kind。音声デバイスの無い runner で failed なら、P3-NW-D-NO-DEVICE の前提（鳴らずに delivered）が .NET Framework では違うので、作者へ報告し直す",
-          "spawn から close までの ms（T03 の中での最初の 1 回と 2 回目。vitest は file を並べて走らせ、本物の host を起こす試験も win32 で powershell.exe を起こすので、runner の冷えた最初とは限らず、緩い側へずれうる）。T03 の中での最初の 1 回が 2.5 秒を越えたら配送を閉じずに作者へ戻す（win32 の probe の期限を延ばす別の契約の候補。probe の期限は 5 秒で、越えると run の間ずっと音が出ない、AC03 (4)）",
+          "spawn から close までの ms（T03 の中での最初の 1 回と 2 回目。vitest は file を並べて走らせ、本物の host を起こす試験も win32 で powershell.exe を起こすので、runner の冷えた最初とは限らず、緩い側へずれうる）。T03 の中での最初の 1 回が 2.5 秒を越えたら配送を閉じずに作者へ戻す（win32 の probe の期限を延ばす別の契約の候補。probe の期限は 5 秒で、越えると「直前に失敗」になり、次の通知で試す、AC03 (4)）",
           "品質レビュー r0（Opus）の GO の条件: 配送の後に test-windows.yml を手で回し、T03 の行（ParserError が無い・(d) の marker が無い・probe の ms・(e) の exit 0）を確かめて run の ID を記録する"
         ]
       },
