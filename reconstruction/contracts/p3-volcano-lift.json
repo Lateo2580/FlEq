@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "61265374c272ef2a27fff9d5534b2e123089fb3c",
-    "sha256": "9f8e914bf348c5d36cc8ff3ab78f29a458e8fc330c8795f9893741c771204a95",
+    "sha256": "5a01e2cb0d50bbfbc12411a055cf82c1c8cf4a322f74c27a37d798fb70a74747",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -214,7 +214,7 @@
       "陸と海を別々の記録に分けること（判断カード §4 の『仕組みを消す案』。推奨にしない）",
       "!takeKind の道（もう一方の側と同じ版か古い解除、:380〜:385）の事実の当て方。もう一方の側が active なら、今どおり解除の報の headline・municipalities を書き、kind を替えない。pending の鍵（P3-VL-D-WITHDRAW-SIDE）と、両側の支えが消えたときの ended（P3-VL-D-LATE）は当てる",
       "取消の分岐（:371〜:379）と取消の通知の文面・level",
-      "VFVO51 の火山 entry が active のまま区分を下げたとき（Lv3 から Lv2 など）の前の pending（p3-volcano-unit-002.json の outOfScope のまま）",
+      "VFVO51 の火山 entry が active のまま区分を下げたとき（Lv3 から Lv2 など）の前の pending（p3-volcano-unit-002.json の outOfScope のまま）（待っている critical は、P4-NOTICE-QUEUE-001 の P4-NQ-AC02 (2) で外れる）",
       "H27（raiseLevel）・入力の行（prompt-current.ts）・view の形のコード。読み方は変えず、残る記録が今の規則で読まれる（AC04 (4)）",
       "p3-restore-dropped-text.json:359 の (4)（解除で記録の事実ごと消える）と p3-unreadable-mark.json:609 の UM-AC01 (5)(6)（陸と海の印の置き換えと持ち越し）の文は、記録が active に残る解除を書いていない。解除で残す記録の事実と印は本契約の P3-VL-D-FACTS・P3-VL-D-MARK が決め、両契約の文は改訂しない",
       "保存の版・旧い保存の移行（版を上げない）",

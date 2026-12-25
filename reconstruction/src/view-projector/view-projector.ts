@@ -471,7 +471,6 @@ function fixedBytes(view: AnyView): number {
   if (view.unit === "U-N")
     return utf8({ ...view, subjects: [], currents: [], information: [] }) + commas(view.subjects.length)
       + commas(view.currents.length) + commas(view.information.length);
-  // 復旧不足は subject の要素でなく固定の部分に数える（view の差し替えで毎回測り直す）。
   if (view.unit === "U-V")
     return utf8({ ...view, subjects: [], alerts: [], eruptions: [], ashfalls: [], bulletins: [] }) + commas(view.subjects.length)
       + commas(view.alerts.length) + commas(view.eruptions.length) + commas(view.ashfalls.length) + commas(view.bulletins.length);

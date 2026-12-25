@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "d571fd1c0d0cd8a9d2b5c659bb7f662825c91ad3956359736d489ae87c4472be",
+    "sha256": "171b3dbf952cf8a8616ffdf8d71fe2b707457dd1a5e7ecbb8f52812deb488948",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -151,7 +151,7 @@
       "reconstruction/src/recovery/watch.ts（発注 3・4）",
       "reconstruction/src/runtime/composition-root.ts",
       "reconstruction/src/runtime/shared-runtime.ts（発注 1・4）",
-      "reconstruction/src/view-projector/view-projector.ts（発注 1。確認の状態の式だけ）",
+      "reconstruction/src/view-projector/view-projector.ts（発注 1。確認の状態の式と、全部隠れた府県の数え方だけ）",
       "reconstruction/src/host/host.ts（発注 2。突き合わせの始まりの 401 は発注 3、列に入る前に断った報を root に渡す所は発注 4）",
       "reconstruction/src/ingress/ingress.ts（発注 4。断った時に、読めた種類のコード・区分・番号を返す所だけ）",
       "reconstruction/src/terminal/format.ts（発注 3。起動のまとめの 7 日の行だけ。その行より前の行の数を変えない）",

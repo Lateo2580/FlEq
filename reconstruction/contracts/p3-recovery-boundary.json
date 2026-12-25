@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "55e915879c1f96d65d66b9322fb76a5523f5249b",
-    "sha256": "f59116c3894c860ce59de16e1a99b98ac33be7f74d0efa2ffc8d4d5934f61e0c",
+    "sha256": "753c5a4664afee0456993e23904bfc11a94bbd2fbe43641246e8b8dd3b337d23",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -353,7 +353,7 @@
       },
       {
         "id": "P3-RB-AC07",
-        "requirement": "接続の無い間に引いた一覧（P3-RB-D-GAP=A、品質 r0 の P1-1）: (1) publisher は取り直しの回を始める時（conduct の始め、epoch と一覧を引き始めた番号を控える所）に、その run の WS の start の frame を受けて切れていないか（socketStarted）も控える。控えが false の回（起動の辿り〔host は socket より前に一覧を引く〕と、切断の間に始めた回）の一覧は、一覧の終わりから次の接続までの報を覆わない (2) その回の採用が complete で epoch が同じなら、InputBoundaries は穴を解かない: 最古の穴を残し（種類と from は変えない）、その before を解決の位置（AC03 (3)）へ進める（位置が両方 null なら before を変えない）。その回を始めた後に開いた穴（afterStart）は捨てる（残した穴の方が古く、境界を止める）。受信末尾の扱いは今どおり。uncovered を外し、進み具合は recovered (3) 残した穴には、その回を始めた後に穴が開いていなければ「確認を止めない」印を付ける。hasHole はこの印の穴を数えない（hasHole の呼び手は recoveryAdopted の確認の判定だけ）。C16 の確認の出し方（起動の辿りの採用で確認し、その回の間に穴が開けば止める）をそのまま保つための印で、boundary() は印を問わず残した穴の before を返す。後で開く穴は ??= で残した穴の後ろになり、次の回が覆う (4) 残した穴を解くのは、控えが true の回（最初の start の取り直し〔P3-REC-AC02 (1)〕と再接続の取り直し）の採用で、その回は残した穴の before から辿る（AC03 (3) の位置なら dmdataTime − 60 秒、stopAtId なし） (5) 不変条件: 境界は state に入った位置より先へ進まない。解決の位置までの本文はその回の採用で世代に入っている（AC01 (3)）ので、before をそこへ進めても越えない (6) 場面: 保存の無い起動 12:00:00。U-Q に before null の穴（AC05）。一覧を 12:00:01 に引き（responseTime 12:00:01）、12:00:03 に地震 A を dmdata が受け、12:00:05 に接続し、12:00:20 に live の地震 B を処理する。12:00:40 に U-Q の候補を採用すると、穴は残って before が 12:00:01 になり、保存の境界は {receivedAt: null, dmdataTime: 12:00:01, dmdataId: null, oldestHole: restarted}（B の位置ではない）。12:01 に止める（2 巡目の前）と、次の起動は 12:00:01 の 60 秒前から辿って A を取る。止めなければ 12:01:40 頃に始まる 2 巡目が 12:00:01 の 60 秒前から辿って穴を解く (7) 計算量: 回ごとに定数",
+        "requirement": "接続の無い間に引いた一覧（P3-RB-D-GAP=A、品質 r0 の P1-1）: (1) publisher は取り直しの回を始める時（conduct の始め、epoch と一覧を引き始めた番号を控える所）に、その run の WS の start の frame を受けて切れていないか（socketStarted）も控える。控えが false の回（起動の辿り〔host は socket より前に一覧を引く〕と、切断の間に始めた回）の一覧は、一覧の終わりから次の接続までの報を覆わない (2) その回の採用が complete で epoch が同じなら、InputBoundaries は穴を解かない: 最古の穴を残し（種類と from は変えない）、その before を解決の位置（AC03 (3)）へ進める（位置が両方 null なら before を変えない）。その回を始めた後に開いた穴（afterStart）は捨てる（残した穴の方が古く、境界を止める）。受信末尾の扱いは今どおり。uncovered を外し、進み具合は recovered (3) 残した穴には、その回を始めた後に穴が開いていなければ「確認を止めない」印を付ける。hasHole はこの印の穴を数えない（hasHole の呼び手は recoveryAdopted の確認の判定だけ）。C16 の確認の出し方（起動の辿りの採用で確認し、その回の間に穴が開けば止める）をそのまま保つための印（切断の間に始めた回の採用では、この印が付いても確認を出さない。P4-RECOVERY-CONFIRM-001 の AC02 (1)）で、boundary() は印を問わず残した穴の before を返す。後で開く穴は ??= で残した穴の後ろになり、次の回が覆う (4) 残した穴を解くのは、控えが true の回（最初の start の取り直し〔P3-REC-AC02 (1)〕と再接続の取り直し）の採用で、その回は残した穴の before から辿る（AC03 (3) の位置なら dmdataTime − 60 秒、stopAtId なし） (5) 不変条件: 境界は state に入った位置より先へ進まない。解決の位置までの本文はその回の採用で世代に入っている（AC01 (3)）ので、before をそこへ進めても越えない (6) 場面: 保存の無い起動 12:00:00。U-Q に before null の穴（AC05）。一覧を 12:00:01 に引き（responseTime 12:00:01）、12:00:03 に地震 A を dmdata が受け、12:00:05 に接続し、12:00:20 に live の地震 B を処理する。12:00:40 に U-Q の候補を採用すると、穴は残って before が 12:00:01 になり、保存の境界は {receivedAt: null, dmdataTime: 12:00:01, dmdataId: null, oldestHole: restarted}（B の位置ではない）。12:01 に止める（2 巡目の前）と、次の起動は 12:00:01 の 60 秒前から辿って A を取る。止めなければ 12:01:40 頃に始まる 2 巡目が 12:00:01 の 60 秒前から辿って穴を解く (7) 計算量: 回ごとに定数",
         "evidenceRefs": [
           "reconstruction/src/runtime/composition-root.ts",
           "reconstruction/src/checkpoint/checkpoint.ts",
