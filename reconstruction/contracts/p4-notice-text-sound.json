@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "8ea312ba33ea4e8c5bbf418a4bccab8d8300216775007d91eead352faad502d8",
+    "sha256": "ff4c115f93182df51ffd2736c010f46e78f07ec986c3c1833dbdd8d751eb35e1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -179,7 +179,7 @@
             "order": "発注 2",
             "where": "記録的短時間大雨情報（VPOA50）の通知の題と本文の両方の末尾（briefing-unit.ts の UNCONFIRMED。題と本文の組み立ての行と、:285・:287 のコメントの字）",
             "now": "題「東京都記録的短時間大雨情報（対応電文未確認）」、本文「…（対応電文未確認）」",
-            "proposal": "題・本文とも末尾を「（新しい形式の電文とは照合していません）」にする。今の字の意味は telegram-foundation.md §11.8 の unmatched legacy（対応する新しい形式の電文を FlEq が突き合わせていない）で、新築は VPOA50 に必ず付ける（briefing-unit.ts の suffix）。r1 の案「（詳しい情報はまだ届いていません）」は、届いたかを確かめていない事実を言い切るので採らない。題と本文の上限（NOTICE_BOUNDS）から付け足しの長さを引く今の式はそのまま（付け足しは 9 字から 19 字に増える）",
+            "proposal": "題・本文とも末尾を「（新しい形式の電文とは照合していません）」にする。今の字の意味は telegram-foundation.md §11.8 の unmatched legacy（対応する新しい形式の電文を FlEq が突き合わせていない）で、新築は VPOA50 に必ず付ける（briefing-unit.ts の suffix）。r1 の案「（詳しい情報はまだ届いていません）」は、届いたかを確かめていない事実を言い切るので採らない。題と本文の上限（NOTICE_BOUNDS）から付け足しの長さを引く今の式はそのまま（付け足しは 9 字から 20 字に増える）",
             "gain": "略した中の言い方（対応電文未確認）を、同じ事実のまま略さない字にする（監査 2-3）",
             "recommended": "案",
             "meaningShift": "変わらない（FlEq が新しい形式の対応する電文と突き合わせていない、という同じ事実を、略さずに書く）"

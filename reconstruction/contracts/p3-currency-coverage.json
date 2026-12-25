@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "07397afd56f906393de75cc246c98f4c7ff46f65f1167d6bc4f23beddd8e0891",
+    "sha256": "c6c7ddf0d0449465ecedd50cb0c934da4c29962f439e78293ba95d0033595a42",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -85,7 +85,7 @@
         "id": "Q-CC-SERIES",
         "status": "closed",
         "source": "起草（統合担当の判断、2026-10-15）。P3-C5-REPLACEMENT=A、P3-C7-REPLACEMENT=A、P2-A4 の Q-NOTICE（同じ EventID の置換）",
-        "closed": "『失敗した系列』は各 unit の既存の置換の単位にそろえ、新しい対応表を作らない: U-T は拒否した報の subject（予報と観測は別 subject）、U-Q は lineOf の系統（地震 4 family は EventID ごとに 1 つ、VXSE62 は別）。U-W・U-F は intent を作らない（P2 のまま、U-W の印は subject の intent を落とす）（U-W は P3-WEATHER-NOTICE-001 から通知を作る。容量の unavailable は通知を作らない機会。subject の pending は系列では落とさず P3-WN-AC06(2) の規則で外す。D-PENDING の書き換えは今どおり U-W に当てない）。系列の外側の pending は変えない。拒否の経路の順: (1) 印を既存の fit に通す（退去の適格性は採用と同じ（U-Q の印だけの fit は予約の外しに入らない、P3-SEISMIC-RESERVE-CLOSE-001）） (2) D-FAILNOTICE=A の失敗警報を unit の固定の subject に入れる（系列の外。admit は通さず、subject の pending に触れない、AC10） (3) D-PENDING=A の書き換えを、残った系列の desktop の pending に当てる。(2)(3) は (1) を確定した後の state に、ほかの pending や記録を退去させずに（admit の退去 0・fit の退去 0）収まるときだけ当て、収まらなければその段を当てない。D-PENDING=A の書き換え: 写しを作らず、同じ id のまま payload.title だけを替える（訓練・試験の接頭辞の後に『【HH:MM 発表】』。HH:MM は intent の source の ReportDateTime を JST にしたもの。訂正の『[訂正] 』はその後）。同じ時刻の印が既に付いていれば付け直さない（何度拒否されても 1 回）。attempts・nextAttemptAt・期限・段階・channel・transition・source・disposition は変えない。main の単調の期限は id ごとなのでそのまま続き、壁時計が戻っても延びない（別の id にすると main は今の壁時計から期限を作り直す）。走行中の試行は選んだ時の payload を持つので切れない。sound の pending は変えない。main は既存の経路で扱う（mirror の pending が替わるだけ）。main に隠す対応表を再構築しない（P3-X-C6、Pro §4.3）",
+        "closed": "『失敗した系列』は各 unit の既存の置換の単位にそろえ、新しい対応表を作らない: U-T は拒否した報の subject（予報と観測は別 subject）、U-Q は lineOf の系統（地震 4 family は EventID ごとに 1 つ、VXSE62 は別）。U-W・U-F は intent を作らない（P2 のまま、U-W の印は subject の intent を落とす）（U-W は P3-WEATHER-NOTICE-001 から通知を作る。容量の unavailable は通知を作らない機会。subject の pending は系列では落とさず P3-WN-AC06(2) の規則で外す。D-PENDING の書き換えは今どおり U-W に当てない）。系列の外側の pending は変えない。拒否の経路の順: (1) 印を既存の fit に通す（退去の適格性は採用と同じ（U-Q の印だけの fit は予約の外しに入らない、P3-SEISMIC-RESERVE-CLOSE-001）） (2) D-FAILNOTICE=A の失敗警報を unit の固定の subject に入れる（系列の外。admit は通さず、subject の pending に触れない、AC10） (3) D-PENDING=A の書き換えを、残った系列の desktop の pending に当てる。(2)(3) は (1) を確定した後の state に、ほかの pending や記録を退去させずに（admit の退去 0・fit の退去 0）収まるときだけ当て、収まらなければその段を当てない。D-PENDING=A の書き換え: 写しを作らず、同じ id のまま payload.title だけを替える（訓練・試験の接頭辞の後に『【HH:MM 発表】』。HH:MM は intent の source の ReportDateTime を JST にしたもの。訂正の『[訂正] 』はその後）。同じ時刻の印が既に付いていれば付け直さない（何度拒否されても 1 回）。attempts・nextAttemptAt・期限・段階・channel・transition・source・disposition は変えない。main の単調の期限は id ごとなのでそのまま続き、壁時計が戻っても延びない（別の id にすると main は今の壁時計から期限を作り直す）。走行中の試行は選んだ時の payload を持つので切れない。sound の pending は変えない。main は既存の経路で扱う（mirror の pending が替わるだけ）。main に隠す対応表を再構築しない（P3-X-C6、Pro §4.3）（P4-NOTICE-TEXT-SOUND-001 発注 2 で改訂: 付ける字は「【HH:MM 発表・遅れて通知】」（P4-NTS-D-TEXT の R12、作者裁定 2026-11-21））",
         "remaining": "なし",
         "reason": "適格性と通知の形は owner が返し、main は配送だけを行う（P3-X-C6）"
       },
