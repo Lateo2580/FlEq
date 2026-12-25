@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "e2e57119a4a37e825d70be2795a14da45136fc85020f35f89a4ab786637b429f",
+    "sha256": "1f7f0381b3895e40ed402c57f795c1bccb0518f73b7caeb1fc1a15bdce618da8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -561,7 +561,7 @@
       "最初の作業: 期待が変わる試験を、発注ごとに名前と受入の番号で一覧にする（起草では流していない）",
       "統合担当の確かめ: 実配信の控え（能登 2 日、2026-06-25・09-21、火山 2 日、緊急地震速報 2 組）を直す前と後で流し、端末の字の差が、この契約の行だけである事を見る。通知・音・画面の値の差は 0",
       "統合担当の測り（Mac mini、発注 2 の前と後）: 端末の材料を作る時間を、読めなかった所を見る読みを含めて測る。P3-TO-AC08 (3) の津波・地震の見本（1 報 5 ms）と P4-TR-RES-02 の (1)・(2) を越えたら、配送の前に止めて報告する。VPWP50 は緊急地震速報と別の場所で処理するので上限を置かず、値を書く",
-      "統合担当が同じ配送で字を改める契約。発注 1: P3-TL2-AC09・T09、P3-TL-AC02 (6)・T05、P3-TO-AC05 (2)・AC07・RES-01、P4-TME-AC06・T04、P4-TMK-AC01 (3)、P4-TR-AC04 の例外と例 (i)・T01 (f)（端末が前の津波の報を覚えて比べる字を消す）。発注 2: P3-TL2-AC08 (3)、P3-TL9-AC01 (1)、P3-TO-AC09 (1)、P4-TW-AC04 (3)・T03、P4-TMK-AC04 (6)・T04。発注 3: P3-TL2-AC01 (4)、P3-TO-AC06 (2)・AC09 (2)。発注 4: P4-VREC-AC10 (12)。発注 5: P3-C10-AREAS"
+      "統合担当が同じ配送で字を改める契約。発注 1: P3-TL2-AC09・T09、P3-TL-AC02 (6)・T05、P3-TO-AC05 (2)・AC07・RES-01、P4-TME-AC06・T04、P4-TMK-AC01 (3)、P4-TR-AC04 の例外と例 (i)・T01 (f)（端末が前の津波の報を覚えて比べる字を消す）。発注 2: P3-TL2-AC08 (3)、P3-TL9-AC01 (1)、P3-TO-AC09 (1)、P4-TW-AC04 (3)・T03、P4-TMK-AC04 (6)・T04。発注 3: P3-TL2-AC01 (4)、P3-TO-AC06 (2)・AC09 (2)、P4-TMK-AC04 の「変わらない所」の帯の色の段。発注 4: P4-VREC-AC10 (12)。発注 5: P3-C10-AREAS"
     ],
     "unresolvedQuestions": []
   }
