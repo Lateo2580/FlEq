@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "3f8d8c853fa52b102eee22c7907617a24788174bad68095bf1d9ca724d8b1cdd",
+    "sha256": "efadc7a2e22a05bf344f6726ae46a7c5816f3137fa78965f3077b50b55e82913",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -537,7 +537,6 @@
       "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoAshfallBatch",
       "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoBulletin",
       "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoBulletinView",
-      "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoShortfall",
       "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoNotificationPayload",
       "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoIntent",
       "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoUnitState",

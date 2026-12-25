@@ -9,7 +9,7 @@ import type { LocalBulletinsUnitView } from "../../contracts/p3-local-bulletins-
 import type { NankaiInformationView, NankaiUnitView } from "../../contracts/p3-nankai-unit.types";
 import type { TyphoonName, TyphoonUnitView } from "../../contracts/p3-typhoon-unit.types";
 import type { WeatherCurrentVocabSource } from "../../contracts/p4-uw-area-kind.types";
-import type { VolcanoBulletinView, VolcanoShortfall, VolcanoUnitView } from "../../contracts/p3-volcano-unit.types";
+import type { VolcanoBulletinView, VolcanoUnitView } from "../../contracts/p3-volcano-unit.types";
 import type {
   DisplayCutText, DisplayStateMark, VocabCell, VocabFact, VocabItem, VocabItemOf, VocabKind, VocabList, VocabMaterial, VocabRef, VocabValue,
 } from "../../contracts/p4-display-wire.types";
@@ -47,7 +47,6 @@ type VocabSources = {
   "volcano.eruption": VolcanoUnitView["eruptions"][number];
   "volcano.ashfall": VolcanoUnitView["ashfalls"][number];
   "volcano.bulletin": VolcanoBulletinView;
-  "volcano.shortfall": VolcanoShortfall;
   "landslide.office": LandslideUnitView["currents"][number];
   "flood.event": FloodUnitView["currents"][number];
   "briefing.current": BriefingUnitView["currents"][number];
@@ -170,8 +169,10 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
       const v = source.value;
       const item: VocabItemOf<"volcano.eruption"> = { ...head(ids, v, null, cut), k: source.k,
         facts: [...sourceFacts(v.source, cut), f("volcanoCode", v.volcanoCode), f("eventId", v.eventId), f("retainUntil", v.retainUntil), f("volcanoName", v.volcanoName),
-          f("flash", v.flash), ...kindFacts("phenomenon", v.phenomenon), f("eventDateTimeRaw", v.eventDateTimeRaw), f("craterName", v.craterName),
-          f("plumeAboveCrater", material(v.plumeAboveCrater)), f("plumeAboveSeaLevel", material(v.plumeAboveSeaLevel)), f("plumeDirection", v.plumeDirection),
+          f("flash", v.flash), ...kindFacts("phenomenon", v.phenomenon), f("eventDateTimeRaw", v.eventDateTimeRaw),
+          f("eventDateTimeDubious", v.eventDateTimeDubious ?? null), f("craterName", v.craterName), f("plumeAboveCrater", material(v.plumeAboveCrater)),
+          f("plumeAboveCrater.condition", v.plumeAboveCraterCondition ?? null), f("plumeAboveSeaLevel", material(v.plumeAboveSeaLevel)),
+          f("plumeAboveSeaLevel.condition", v.plumeAboveSeaLevelCondition ?? null), f("plumeDirection", v.plumeDirection),
           f("truncated", v.truncated), f("validUntil", v.validUntil)],
         lists: [codes("municipalities", v.municipalities, "municipality"), ...markList("unreadable", v.unreadableView)], texts: texts(["headline", v.headline]), special: null };
       return item;
@@ -194,14 +195,6 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
         facts: [...sourceFacts(v.source, cut), f("family", v.family), f("eventId", v.eventId), f("retainUntil", v.retainUntil), f("extraordinary", v.extraordinary),
           f("truncated", v.truncated)],
         lists: [codes("volcanoCodes", v.volcanoCodes), ...markList("unreadable", v.unreadableView)], texts: texts(["headline", v.headline]), special: null };
-      return item;
-    }
-    case "volcano.shortfall": {
-      const v = source.value;
-      const item: VocabItemOf<"volcano.shortfall"> = { id: ids.id, rev: ids.rev, k: source.k, op: v.operation, title: null, time: null, serial: null, marks: [], unread: false,
-        ref: null, facts: [f("id", v.id), f("slice", v.slice), f("scope", v.scope), f("volcanoCode", v.volcanoCode),
-          f("lastKnown.reportDateTimeRaw", v.lastKnown?.reportDateTimeRaw ?? null), f("lastKnown.serialRaw", v.lastKnown?.serialRaw ?? null), f("reason", v.reason)],
-        lists: [], texts: [], special: null };
       return item;
     }
     case "landslide.office": {

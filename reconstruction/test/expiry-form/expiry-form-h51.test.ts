@@ -64,7 +64,7 @@ describe("P3-EXPIRY-FORM-001 reports with unreadable parts (H51)", () => {
     expect([shape(vCancel), vCancel.intents.length, vCancel.state.alerts.map((item) => item.unconfirmed?.subject), two.alerts.length])
       .toEqual([[["unchanged", "unchanged"], [MISSING]], 0, ["normal/volcano:alert/306", "normal/volcano:alert/999"], 2]);
     expect(vCancel.state.alerts.map(({ unconfirmed: _mark, ...item }) => item)).toEqual(two.alerts);
-    expect((["eruptions", "ashfalls", "shortfalls", "scheduledAshfalls", "batch", "bulletins"] as const).map((key) => vCancel.state[key] === two[key])).toEqual(Array(6).fill(true));
+    expect((["eruptions", "ashfalls", "scheduledAshfalls", "batch", "bulletins"] as const).map((key) => vCancel.state[key] === two[key])).toEqual(Array(5).fill(true));
     expect(shape(V.send(V.emptyState(), "66_01_03_210514_VFVO55", (xml) => xml.replace("<StartTime>2021-05-14T12:31:00+09:00</StartTime>",
       "<StartTime>昼</StartTime>")))).toEqual([[`rejected:${INVALID}`], [INVALID]]);
     // 解説の対象火山の上限（128）を超えた VFVO51 は上限の後を読まず truncated で受ける。

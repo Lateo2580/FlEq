@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "26c2866d726168973981c748269195ec26e96e33f168bdd7c751b1cb19a0d8cf",
+    "sha256": "2bbd2224b858d1a4eab44f0eff4ea1b8453c7ec111a9995e30d1cdf06e3d273f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -397,8 +397,7 @@
       "reconstruction/contracts/p2-shared-runtime.types.ts#UnitCodec",
       "reconstruction/contracts/p2-shared-runtime.types.ts#ReportRef",
       "reconstruction/contracts/p2-shared-runtime.types.ts#InputBoundary",
-      "reconstruction/contracts/p1-parser-boundary.types.ts#AcquisitionOrigin",
-      "reconstruction/contracts/p3-volcano-unit.types.ts#VolcanoShortfall"
+      "reconstruction/contracts/p1-parser-boundary.types.ts#AcquisitionOrigin"
     ],
     "publicFunctions": [
       "新: reconstruction/tools/migration/ の移行器の入口 1 つ（CLI。引数は入力のコピーの directory・取得の記録の JSON・移行先の directory（まだ無い名前）・報告の出力先）。製品の runtime の公開口ではない",

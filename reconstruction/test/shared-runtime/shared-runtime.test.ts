@@ -1339,7 +1339,7 @@ describe("P4-TEST-UPKEEP-001", () => {
     "U-Q": { schemaVersion: "p3-seismic-unit-v14", earthquakes: [], longPeriods: [],
       daily: { normal: noHistory, training: noHistory, test: noHistory }, intents: [], failureMarks: [] },
     "U-N": { schemaVersion: "p3-nankai-unit-v8", currents: [], information: [], intents: [] },
-    "U-V": { schemaVersion: "p3-volcano-unit-v9", alerts: [], eruptions: [], ashfalls: [], shortfalls: [], scheduledAshfalls: [],
+    "U-V": { schemaVersion: "p3-volcano-unit-v9", alerts: [], eruptions: [], ashfalls: [], scheduledAshfalls: [],
       batch: null, bulletins: [], intents: [] },
     "U-L": { schemaVersion: "p3-landslide-unit-v9", currents: [], intents: [] },
     "U-R": { schemaVersion: "p3-flood-unit-v9", currents: [], intents: [] },

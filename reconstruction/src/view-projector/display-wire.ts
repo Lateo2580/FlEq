@@ -800,9 +800,7 @@ function vocabSource(value: RuntimeDisplaySubject): Parameters<typeof vocabItem>
 // id は sha256([unit, operation, subject])、rev は view の object の JSON の sha256（U-W・U-F は公開形の id と revision が同じ式、P4-DV-AC02）。
 function idsOf(unit: VocabUnit, source: Parameters<typeof vocabItem>[0]): Readonly<{ id: string; rev: string }> {
   if (source.k === "weatherCurrent.area" || source.k === "weatherTimeseries.subject") return { id: source.value.id, rev: source.value.revision };
-  // 不足の記録の subject は unit が使う形（volcano-unit.ts の resolveShortfall）。不足の id をそのまま使うと通常の記録の subject と重なりうる。
-  const subject = source.k === "volcano.shortfall" ? `${source.value.operation}/shortfall/${source.value.id}` : source.value.subject;
-  return { id: sha256([unit, source.value.operation, subject]), rev: sha256(source.value) };
+  return { id: sha256([unit, source.value.operation, source.value.subject]), rev: sha256(source.value) };
 }
 // 受信 1 回の手間: 変わった subject の K 件だけを作り直して直列化し、並びは前の N 件と 1 度だけ併合する（O(N ＋ K log K)、P4-DV-AC06）。
 function projectVocab(unit: VocabUnit, projection: VocabProjection | null, view: RuntimeViews[VocabUnit], changes: readonly RuntimeDisplayChange[],
@@ -812,14 +810,6 @@ function projectVocab(unit: VocabUnit, projection: VocabProjection | null, view:
   for (const change of changes) updates.set(subjectKey(change.operation, change.subject), change.after == null ? null : vocabSource(change.after));
   // view の固定の部分（表示差分に来ない欄、表 §6 の 7）は view の object が前と違うときだけ読み直す（view-projector の metadata only と同じ条件）。
   if (view !== state.view) {
-    if (view.unit === "U-V") {
-      const wanted = new Set(view.shortfalls.map((item) => subjectKey(item.operation, `${item.operation}/shortfall/${item.id}`)));
-      for (const item of state.view?.unit === "U-V" ? state.view.shortfalls : []) { const key = subjectKey(item.operation, `${item.operation}/shortfall/${item.id}`); if (!wanted.has(key)) updates.set(key, null); } // 削除の候補は前の view の shortfalls（entries の不足の項目と同じ集合）で、entries を全件読まない（P4-DV2-AC01）
-      for (const item of view.shortfalls) {
-        const key = subjectKey(item.operation, `${item.operation}/shortfall/${item.id}`), found = state.entries.get(key);
-        if (found == null || found.item.rev !== sha256(item)) updates.set(key, { k: "volcano.shortfall", value: item });
-      }
-    }
     if (view.unit === "U-W" && state.facts[0]?.[1] !== view.freshnessSuspectCount) { state.facts = [["freshnessSuspectCount", view.freshnessSuspectCount]]; state.wire = null; }
     // カードは view に載る（unit ごとに 8 枚、U-M は 16 枚）。view が同じ object なら同じカード。
     const next = (view.unreadableCards ?? []).map(wireCard);

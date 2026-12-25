@@ -63,9 +63,8 @@ describe("P3-UNIT-V-001 U-V corpus history", () => {
       const after = reduceVolcanoUnit(step.state, { kind: "deadline", clock: clock(Date.parse(material.reportDateTimeRaw) + 1) }).state;
       untargeted.push(...step.decisions.filter((item) => item.decision === "rejected" || item.subject === "").map(() => id));
     }
-    // 空の state では火山コードの無い警報の取消だけが結び付く記録を持たず、手元を変えずに受け取る（P3-C9-CANCEL-SCOPE=A の (3)、P3-EF-AC13 (6)）。
-    // EventID が 3 桁の降灰の取消は覚える（P4-VREC-AC08）。
-    expect(untargeted).toEqual(["test__fixtures__synthetic_VFVO50_cancel"]);
+    // 見本の取消の EventID は 3 桁なので、空の state でも、VFVO50 と降灰の取消を覚える（P4-VREC-AC04 (6)・AC08）。
+    expect(untargeted).toEqual([]);
   });
 });
 
