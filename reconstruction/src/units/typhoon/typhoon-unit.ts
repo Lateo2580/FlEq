@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
   SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -218,23 +218,15 @@ function admit(current: readonly TyphoonIntent[], fresh: readonly TyphoonIntent[
 
 // ---- outcome と view ----
 
-function factsOf(value: Rec): Readonly<Record<string, JsonValue>> {
-  if (value.effective === "ended") return { effective: value.effective, endCause: value.endCause };
-  if (value.effective !== "active") return { effective: value.effective };
-  if ("frames" in value) return { effective: value.effective, title: value.title, name: value.name, baseTime: value.baseTime, activeUntil: value.activeUntil,
-    frames: value.frames, truncated: value.truncated };
-  return { effective: value.effective, title: value.title, name: value.name, baseTime: value.baseTime, activeUntil: value.activeUntil, slotCount: value.slotCount,
-    maxFiveDay: value.maxFiveDay, prefectures: value.prefectures, areas: value.areas, truncated: value.truncated };
-}
+// facts は受信の結果も view の subject も識別だけを持つ（事実は slice にあり、二重に載せると snapshot の予算を食う。U-L・U-R・U-B・U-M の先例。P4-TLT-AC07）。
 function outcomeOf(value: Rec, changedFields: readonly string[]): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: factsOf(value), changedFields };
+    severity: null, source: value.source, facts: { effective: value.effective }, changedFields };
 }
-// view の subject は識別だけを持つ（事実は slice にあり、二重に載せると snapshot の予算を食う。U-L・U-R・U-B・U-M の先例）。
 const outcomeCache = new WeakMap<Rec, SubjectOutcome>();
 function shownOutcome(value: Rec): SubjectOutcome {
   let found = outcomeCache.get(value);
-  if (found == null) { found = { ...outcomeOf(value, []), facts: { effective: value.effective } }; outcomeCache.set(value, found); }
+  if (found == null) { found = outcomeOf(value, []); outcomeCache.set(value, found); }
   return found;
 }
 function displaySubject(value: Rec): Extract<RuntimeDisplaySubject, Readonly<{ unit: "U-Y" }>> {

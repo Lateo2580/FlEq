@@ -5,6 +5,7 @@ import { withLongestMarks } from "../unreadable-mark/longest-mark";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type { LandslideCurrent, LandslideIntent, LandslideUnitState, LandslideUnitStep } from "../../contracts/p3-landslide-unit.types";
+import { areaName } from "../../src/display/screen/area-names";
 import { deliveryGrowth } from "../../src/notification-delivery/delivery-growth";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
@@ -119,8 +120,10 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       retainUntil: T0 + 48 * HOUR });
     expect(groups(record)).toEqual([["49", 4, 1], ["09", 3, 1], ["29", 2, 8]]);
     expect(record.effective === "active" && record.kinds.flatMap((group) => group.areas)).toEqual([SOYA[0], SOYA[1], ...SOYA.slice(2)]);
-    // 区域の名前は採用時の outcome の facts だけ（保存しない）。
-    expect(first.outcomes[0]).toMatchObject({ kind: "accepted", subjects: [{ facts: { areaNames: { [SOYA[0]]: "稚内市", [SOYA[1]]: "猿払村" } } }] });
+    // P4-TLT-AC07: 区域の名前は受信の結果にも載せない。画面の値は code だけで、名前は画面の表がその code から引く。
+    expect(toLandslideView(first.state).currents[0].kinds.slice(0, 2).map((group) => group.areas.map((code) => areaName("weatherCity", code)))).toEqual([["稚内市"], ["猿払村"]]);
+    expect(first.outcomes).toMatchObject([{ kind: "accepted", subjects: [{ subject: SUBJECT }] }]);
+    expect(first.outcomes[0].subjects[0].facts).toEqual({ office: "稚内地方気象台", effective: "active" });
     expect("areaNames" in JSON.parse(JSON.stringify(landslideUnitCodec.encode(first.state))).currents[0]).toBe(false);
 
     // 猿払村の引下げ（semantic）、事実の同じ新しい報（revisionOnly）。新しい報は官署の事実を全部置き換える。

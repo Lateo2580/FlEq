@@ -136,8 +136,10 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
       { level1: 142, level2: 142.5, level3: 144.6, level4: 144.9, level4Plan: 145.1 }]);
     // 未計算の点（値なし・レベル 9）は null（欠測を 0 や正常に読み替えない、spec:1468）。
     expect([station(1).values, station(1).levels]).toEqual([[46.6, null, null, null, null, null, null], [2, null, null, null, null, null, null]]);
-    // 採用時の outcome の facts には Head/Headline/Text を載せる（保存しない）。
-    expect(first.outcomes[0]).toMatchObject({ kind: "accepted", subjects: [{ facts: { headline: HEADLINE } }] });
+    // P4-TLT-AC07: Head/Headline/Text は受信の結果にも載せない（保存もしない）。この報は通知を作らないので、読んだ値で見る（通知の本文になる事は T06）。
+    expect(parseFlood(decodeFixture(F.sample))).toMatchObject({ kind: "accepted", candidate: { headline: HEADLINE } });
+    expect(first.outcomes).toMatchObject([{ kind: "accepted", subjects: [{ subject: SUBJECT }] }]);
+    expect(first.outcomes[0].subjects[0].facts).toEqual({ eventId: "123456789012", effective: "active" });
     expect("headline" in JSON.parse(JSON.stringify(floodUnitCodec.encode(first.state))).currents[0]).toBe(false);
     // 流量の観測所は discharge。VXSU は series を持たず times・values が空、基準水位は旧称の段で引く。
     expect(active(recordOf(send(emptyState(), F.discharge).state))!.stations.map((item) => item.measurement)).toEqual(["discharge", "discharge", "discharge"]);

@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
   SubjectOutcome, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -216,20 +216,16 @@ function admit(current: readonly LandslideIntent[], fresh: readonly LandslideInt
 
 // ---- outcome と view ----
 
-function factsOf(value: LandslideCurrent): Readonly<Record<string, JsonValue>> {
-  return visible(value) ? { office: value.office, effective: value.effective, title: value.title, kinds: value.kinds, truncated: value.truncated }
-    : { office: value.office, effective: value.effective };
-}
-function outcomeOf(value: LandslideCurrent, changedFields: readonly string[], extra: Readonly<Record<string, JsonValue>> = {}): SubjectOutcome {
+// facts は受信の結果も view の subject も識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-Q・U-N・U-V の先例。P4-TLT-AC07）。
+function outcomeOf(value: LandslideCurrent, changedFields: readonly string[]): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: { ...factsOf(value), ...extra }, changedFields };
+    severity: null, source: value.source, facts: { office: value.office, effective: value.effective }, changedFields };
 }
-// view の subject は識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-Q・U-N・U-V の先例）。
 const outcomeCache = new WeakMap<LandslideCurrent, SubjectOutcome>();
 function shownOutcome(value: LandslideCurrent): SubjectOutcome {
   let found = outcomeCache.get(value);
   if (found == null) {
-    found = { ...outcomeOf(value, []), facts: { office: value.office, effective: value.effective } };
+    found = outcomeOf(value, []);
     outcomeCache.set(value, found);
   }
   return found;
@@ -266,7 +262,7 @@ function receiveCandidate(state: LandslideUnitState, candidate: LandslideCandida
   const decided = (change: "semantic" | "revisionOnly", kept = true): Decision => ({ subject, operation, decision: "changed", reason: null, change,
     currentEstablished: kept ? { family: FAMILY, reportDateTimeMs: candidate.reportDateTimeMs, affectedScope: "subject" } : null });
   const accepted = (change: "semantic" | "revisionOnly", kept = true) => ({ kind: "accepted" as const, change,
-    subjects: kept ? [outcomeOf(next, fields, visible(next) ? { areaNames: candidate.areaNames } : {})] : [] });
+    subjects: kept ? [outcomeOf(next, fields)] : [] });
   const due = next.retainUntil <= now;
   // current を残さない受理でも、採用した取消はその subject の pending を置き換える（Q-C10-IMPL-AMEND(5)）。currents の参照は保ち、
   // intents が変わったときだけ保存世代を進める。

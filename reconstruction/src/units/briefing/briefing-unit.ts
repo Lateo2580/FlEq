@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
   SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -299,24 +299,16 @@ function admit(current: readonly BriefingIntent[], fresh: readonly BriefingInten
 
 // ---- outcome と view ----
 
-function factsOf(value: BriefingCurrent): Readonly<Record<string, JsonValue>> {
-  if (value.effective === "active") return { series: value.series, effective: value.effective, title: value.title, headline: value.headline,
-    editorialOffice: value.editorialOffice, items: value.items, observations: value.observations, truncated: value.truncated };
-  if (value.effective === "released" || value.effective === "aliased" || value.effective === "held")
-    return { series: value.series, effective: value.effective, title: value.title, headline: value.headline, editorialOffice: value.editorialOffice,
-      areas: value.areas, truncated: value.truncated };
-  return { series: value.series, effective: value.effective };
-}
+// facts は受信の結果も view の subject も識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-L・U-R の先例。P4-TLT-AC07）。
 function outcomeOf(value: BriefingCurrent, changedFields: readonly string[]): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: factsOf(value), changedFields };
+    severity: null, source: value.source, facts: { series: value.series, effective: value.effective }, changedFields };
 }
-// view の subject は識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-L・U-R の先例）。
 const outcomeCache = new WeakMap<BriefingCurrent, SubjectOutcome>();
 function shownOutcome(value: BriefingCurrent): SubjectOutcome {
   let found = outcomeCache.get(value);
   if (found == null) {
-    found = { ...outcomeOf(value, []), facts: { series: value.series, effective: value.effective } };
+    found = outcomeOf(value, []);
     outcomeCache.set(value, found);
   }
   return found;

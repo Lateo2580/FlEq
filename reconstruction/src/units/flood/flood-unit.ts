@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject, RuntimeUnitDeadline,
   SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -277,21 +277,16 @@ function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], c
 
 // ---- outcome と view ----
 
-function factsOf(value: FloodCurrent): Readonly<Record<string, JsonValue>> {
-  return visible(value) ? { eventId: value.eventId, effective: value.effective, title: value.title, areaName: value.areaName, kinds: value.kinds,
-    times: value.times, stations: value.stations, basisReportDateTimeRaw: value.basisReportDateTimeRaw, truncated: value.truncated }
-    : { eventId: value.eventId, effective: value.effective };
-}
-function outcomeOf(value: FloodCurrent, changedFields: readonly string[], extra: Readonly<Record<string, JsonValue>> = {}): SubjectOutcome {
+// facts は受信の結果も view の subject も識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-L ほかの先例。P4-TLT-AC07）。
+function outcomeOf(value: FloodCurrent, changedFields: readonly string[]): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: { ...factsOf(value), ...extra }, changedFields };
+    severity: null, source: value.source, facts: { eventId: value.eventId, effective: value.effective }, changedFields };
 }
-// view の subject は識別だけを持つ（事実は currents にあり、二重に載せると snapshot の予算を食う。U-L ほかの先例）。
 const outcomeCache = new WeakMap<FloodCurrent, SubjectOutcome>();
 function shownOutcome(value: FloodCurrent): SubjectOutcome {
   let found = outcomeCache.get(value);
   if (found == null) {
-    found = { ...outcomeOf(value, []), facts: { eventId: value.eventId, effective: value.effective } };
+    found = outcomeOf(value, []);
     outcomeCache.set(value, found);
   }
   return found;
@@ -337,7 +332,7 @@ function receiveCandidate(state: FloodUnitState, candidate: FloodCandidate, cloc
   const decided = (change: "semantic" | "revisionOnly"): Decision => ({ subject, operation, decision: "changed", reason: null, change,
     currentEstablished: { family: candidate.headType, reportDateTimeMs: candidate.reportDateTimeMs, affectedScope: "subject" } });
   const accepted = (change: "semantic" | "revisionOnly") => ({ kind: "accepted" as const, change,
-    subjects: [outcomeOf(next, fields, visible(next) && candidate.headline != null ? { headline: candidate.headline } : {})] });
+    subjects: [outcomeOf(next, fields)] });
 
   let currents: readonly FloodCurrent[];
   let evicted: FloodCurrent | null = null;

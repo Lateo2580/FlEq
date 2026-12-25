@@ -2,7 +2,7 @@ import { isDeepStrictEqual } from "node:util";
 
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, JsonValue, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject,
+  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeMark, PersistenceStatus, ReportRef, RuntimeDisplaySubject,
   RuntimeUnitDeadline, SubjectOutcome, UnreadableMark, WallBasis, DisplayRemoval,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
@@ -160,11 +160,6 @@ function currentOf(candidate: NankaiCandidate): NankaiCurrent {
   return effect === "investigating" || effect === "megaquakeAdvisory"
     ? { ...base, line: "nankai", status: effect, ...facts } : { ...base, line: "nankai", effective: "ended" };
 }
-function currentFacts(value: NankaiCurrent | null): Readonly<Record<string, JsonValue>> {
-  if (value == null) return {};
-  return value.effective === "active" ? { line: value.line, effective: value.effective, status: value.status, eventId: value.eventId,
-    infoSerial: value.infoSerial, title: value.title, headline: value.headline } : { line: value.line, effective: value.effective, eventId: value.eventId };
-}
 const CURRENT_FIELDS = ["effective", "status", "infoSerial", "title", "headline"] as const;
 const INFORMATION_FIELDS = ["effective", "infoKind", "infoSerial", "title", "headline", "text", "nextAdvisory"] as const;
 function changed<T extends Shown>(before: T | null, after: T | null, fields: readonly string[]): string[] {
@@ -199,10 +194,6 @@ function headingOf(value: ActiveInformation): NankaiInformationView {
     headingCache.set(value, found);
   }
   return found;
-}
-function informationFacts(value: NankaiInformation | null): Readonly<Record<string, JsonValue>> {
-  if (value == null) return {};
-  return value.effective === "active" ? headingOf(value) : { family: value.family, eventId: value.eventId, effective: value.effective };
 }
 
 // P3-C8-CAPACITY=A・P3-OPCAP-N-AC01・P3-NS-AC06 (5)（統合担当の決定 D2）: 65 件目は (1) retainUntil を過ぎたもの (2) training/test
@@ -272,17 +263,17 @@ function admit(current: readonly NankaiIntent[], fresh: readonly NankaiIntent[],
 
 // ---- outcome と view ----
 
+// facts は受信の結果も view の subject も識別だけを持つ（見出しは currents・information にあり、二重に載せると snapshot の予算を食う。U-Q の先例。P4-TLT-AC07）。
 function outcomeOf(value: Shown, changedFields: readonly string[] = []): SubjectOutcome {
   return { subject: value.subject, operation: value.operation, informationType: value.source.infoTypeRaw, transition: value.effective,
-    severity: null, source: value.source, facts: isCurrent(value) ? currentFacts(value) : informationFacts(value), changedFields };
+    severity: null, source: value.source, facts: { eventId: value.eventId, effective: value.effective,
+      ...isCurrent(value) ? { line: value.line } : { family: value.family } }, changedFields };
 }
-// view の subject は識別だけを持つ（見出しは currents・information にあり、二重に載せると snapshot の予算を食う。U-Q の先例）。
 const outcomeCache = new WeakMap<Shown, SubjectOutcome>();
 function shownOutcome(value: Shown): SubjectOutcome {
   let found = outcomeCache.get(value);
   if (found == null) {
-    found = { ...outcomeOf(value), facts: { eventId: value.eventId, effective: value.effective,
-      ...isCurrent(value) ? { line: value.line } : { family: value.family } } };
+    found = outcomeOf(value);
     outcomeCache.set(value, found);
   }
   return found;

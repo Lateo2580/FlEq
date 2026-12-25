@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "e287a39fad00ccbdd845649e3aac5061cf71c386c2e64af8c60f853978038671",
+    "sha256": "ce406ee7c782834ca16805045a0bcb432c1fd247317d41a0be2684c466a2156b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -549,9 +549,9 @@
           "reconstruction/src/terminal/material.ts",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:373 «dbdb6e1436c30311»",
           "reconstruction/src/units/volcano/volcano-unit.ts:381 «bd7871f89dfd95ce»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:309 «3dd0b4f2c3bc23a2»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:533 «c6753cbcefc0354d»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:279 «e8afc5291a8206af»",
+          "reconstruction/src/units/nankai/nankai-unit.ts:300 «3dd0b4f2c3bc23a2»",
+          "reconstruction/src/units/nankai/nankai-unit.ts:524 «c6753cbcefc0354d»",
+          "reconstruction/src/units/landslide/landslide-unit.ts:275 «e8afc5291a8206af»",
           "reconstruction/src/domains/weather-current/weather-current.ts:569 «e0bfbfbe9dc24a90»",
           "reconstruction/src/units/weather-current/weather-current-public.ts",
           "docs/specs/cli-terminal-output.md",
