@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "1988c780f687e4e24241cb05142a9f9413953eb4ba5c25a5eb8b33fb68c67044",
+    "sha256": "fdda3d01099efd66e9cdc7acedb384df299761c458df8209fc52456fb04510ec",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -163,7 +163,7 @@
     "contractId": "P4-EEW-EXPIRY-001",
     "mode": "implementation",
     "objective": "緊急地震速報の、カードの期限と状態の直し 3 つ。(1) 起動して手元の時計が合う前に受けた緊急地震速報のカードを、時計のずれに関係なく、受けてから 10 分（最終報は 2 分）で消す。今は、停電の後に 1 時間遅れの時計で起動した Pi が受けた警報のカードが、時計が合った時に消え、15 分進んだ時計で起動した時は 25 分残る（構造的欠陥台帳 199） (2) 発表・取消の別が読めず、震源も震度も無い報を断る。今は、壊れた取消が続報として警報のカードを空にする (3) 読まれていない「前の予測」と「区域があるか」の欄を外す。先に、今の動きを守る試験と、0 通でも通る試験の直しを入れる。発注は 3 つ: 1 が試験だけ（AC01・AC02）、2 が (2) と (3)（AC05・AC06）、3 が (1)（AC03・AC04）。1・2・3 の順に入れる。発注 1・2 は main に入った（2026-12-24）。残るのは発注 3。保存の形は変えない。新しい画面へ送る値は、カードの中身の版の字（header.ref.rev）のほかは変えず、今の `/` の画面へ送る値から欄 2 つを外す。前提: P4-TEST-UPKEEP-001（試験の手入れ）の発注 1 と P4-REPORT-FAULT-001 が先に入っていれば、その後の木の試験に当てる。どちらも無くても始められる",
-    "baseOid": "unassigned",
+    "baseOid": "d860c8ac01acb99e85661d29fc60a86a27841b0a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
