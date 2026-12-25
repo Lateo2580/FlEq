@@ -42,10 +42,10 @@ vi.mock("node:https", async () => {
 });
 type SocketList = Awaited<ReturnType<typeof import("../../src/host/dmdata-rest").listSockets>>;
 // list: socket の一覧の答えを試験が決める（null は空の一覧）。
-const socket = vi.hoisted(() => ({ url: "", starts: 0, deleteAborted: null as boolean | null, list: null as ((status: "open" | "waiting") => Promise<SocketList>) | null }));
+const socket = vi.hoisted(() => ({ url: "", starts: 0, deleteAborted: null as boolean | null, list: null as ((status: "open" | "waiting", signal?: AbortSignal) => Promise<SocketList>) | null }));
 vi.mock("../../src/host/dmdata-rest", async (importOriginal) => ({
   ...await importOriginal<typeof import("../../src/host/dmdata-rest")>(),
-  listSockets: async (_apiKey: string, status: "open" | "waiting") => socket.list?.(status) ?? { kind: "ok", sockets: [], date: null },
+  listSockets: async (_apiKey: string, status: "open" | "waiting", signal?: AbortSignal) => socket.list?.(status, signal) ?? { kind: "ok", sockets: [], date: null },
   closeSocket: async (_apiKey: string, _id: number, signal?: AbortSignal) => { socket.deleteAborted = signal?.aborted ?? false; return { kind: "ok" }; },
   startSocket: async () => { socket.starts += 1; return { kind: "ok", id: 7, url: socket.url, protocol: [] }; },
 }));
@@ -164,9 +164,9 @@ async function diagnostics(dir: string): Promise<string> {
   const names = await fileSystem.readdir(dir).catch(() => [] as string[]);
   return (await Promise.all(names.map((name) => fileSystem.readFile(join(dir, name), "utf8")))).join("");
 }
-const liveEew = () => JSON.stringify({ type: "data", version: "2.0", classification: "eew.warning", id: "id", format: "xml",
+const eewFrame = { type: "data", version: "2.0", classification: "eew.warning", id: "id", format: "xml",
   encoding: "utf-8", compression: null, head: { type: "VXSE43", author: "JMA", time: "2024-06-13T00:00:00Z", test: false, xml: true },
-  xmlReport: { control: { status: "通常" } }, body: vxse43 });
+  xmlReport: { control: { status: "通常" } }, body: vxse43 }, liveEew = () => JSON.stringify(eewFrame);
 
 describe("P3-REC-T08 acceptance: the startup digest reaches the snapshot (AC15, AC04)", () => {
   it("heads after the start, overflow by type within 16,384 bytes, a failed unit without a count; no mailbox input; live goes on", async () => {
@@ -395,20 +395,27 @@ describe("P4-RCF-T06 acceptance: the startup lists begin when the first connecti
     expect(tsunamiLists()).toBe(2);
   });
 
-  it("a first attempt denied by one socket list ends the start without waiting for the other, and no list is requested", async () => {
+  // open は認証で断り、waiting は打ち切られるまで答えない。left は答えの出ていない要求。
+  const deniedLists = () => { const left = new Set<string>();
+    socket.list = async (status, signal) => status === "open" ? { kind: "authRejected" } : new Promise((settle) => {
+      left.add(status);
+      signal?.addEventListener("abort", () => { left.delete(status); settle({ kind: "failed", answered: false, retryAfterMs: null }); });
+    });
+    return left; };
+
+  it("a first attempt denied by one socket list cuts the other request and ends the start without its answer; no list is requested", async () => {
     hurry();
     dmdata();
-    socket.list = async (status) => status === "open" ? { kind: "authRejected" } : new Promise(() => {}); // もう片方は答えない
-    const startedAt = clock().monotonicMs;
-    let error: unknown = null;
-    void start(["telegram.earthquake"]).catch((rejected: unknown) => { error = rejected; });
+    const left = deniedLists(), startedAt = clock().monotonicMs;
+    let error: unknown = null, leftAtEnd: number | null = null;
+    void start(["telegram.earthquake"]).catch((rejected: unknown) => { error = rejected; leftAtEnd = left.size; });
     await until(() => clock().monotonicMs >= startedAt + 18_000);
-    expect([https.paths, error instanceof Error && error.message]).toEqual([[], "dmdata authentication rejected"]);
+    expect([https.paths, error instanceof Error && error.message, leftAtEnd]).toEqual([[], "dmdata authentication rejected", 0]);
   });
 
   // 繋ぎ直しは、close の後は 5 秒の timer を、過負荷の後は timer を通らずに始まる。どちらも host は残る。
-  const oversized = () => { const frame = JSON.parse(liveEew()); // 予約の枠 2 MiB を 1 通で越える津波の電文
-    return JSON.stringify({ ...frame, classification: "telegram.earthquake", head: { ...frame.head, type: "VTSE41" }, body: vtse41.toString("utf8") + " ".repeat(3 * 1024 * 1024) }); };
+  const oversized = () => JSON.stringify({ ...eewFrame, classification: "telegram.earthquake", head: { ...eewFrame.head, type: "VTSE41" },
+    body: vtse41.toString("utf8") + " ".repeat(3 * 1024 * 1024) }); // 予約の枠 2 MiB を 1 通で越える津波の電文
   it.each([["a close", (ws: WebSocket) => ws.terminate(), "network"], ["an overload", (ws: WebSocket) => ws.send(oversized()), "mailboxRejectedByteLimit"]] as const)(
     "a reconnection denied after %s leaves the host running: no list at the denial, and 15 seconds still start the lists", async (_name, cut, reason) => {
       hurry();
@@ -417,13 +424,16 @@ describe("P4-RCF-T06 acceptance: the startup lists begin when the first connecti
       let listedAt: number | null = null;
       https.handle = (url) => { listedAt ??= clock().monotonicMs; return answered(url); };
       const { host, sockets, dirs } = await start(["telegram.earthquake"], () => null);
-      const atDenial: number[] = []; // 3 つ目は起動から 15 秒の時計の確かめ
-      socket.list = async () => { atDenial.push(https.paths.length); return { kind: "authRejected" }; };
+      const left = deniedLists(), answer = socket.list!, atDenial: number[] = []; // 3 つ目は起動から 15 秒の時計の確かめ
+      socket.list = (status, signal) => { atDenial.push(https.paths.length); return answer(status, signal); };
       cut(sockets[0]);
       await until(() => shown() === 1);
       expect([atDenial.slice(0, 2), host.status().lastFailure, whole()]).toEqual([[0, 0], "authRejected", "disconnected"]);
       expect(listedAt! - startedAt).toBeGreaterThanOrEqual(15_000);
       if (reason !== "network") expect(await diagnostics(dirs.diagnosticDirectory)).toContain(reason);
+      // 打ち切るのは一覧だけ。自分の socket の DELETE は打ち切られていない信号で出る。
+      await host.stop();
+      expect([left.size, socket.deleteAborted]).toEqual([0, false]);
     });
 
   it("after a malformed start the first processed report starts them once; a later start adds nothing; a reconnection uses the same signal", async () => {

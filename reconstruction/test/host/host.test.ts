@@ -744,7 +744,7 @@ describe("P3-DMDATA-CONNECT-001 live dmdata entry, connection and liveness", () 
       rest.close = async () => ({ kind: "ok" });
       await turn();
       vi.advanceTimersByTime(60_000);
-      await until(() => rest.calls.includes("start"));
+      await until(() => request.signal != null);
       return { dirs, host, request };
     };
     const { dirs, host, request } = await pendingStart();
