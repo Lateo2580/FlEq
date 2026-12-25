@@ -378,7 +378,11 @@ describe("P4-RCF-T06 acceptance: the startup lists begin when the first connecti
     dmdata().published = true;
     const startedAt = clock().monotonicMs;
     const { sockets } = await start(["telegram.earthquake"], () => null);
+    // 遅すぎる開始は tick の時刻で見る（実の時間で比べると、試験の process が止まった分だけ揺れる）。
+    const deadline = clock().monotonicMs + 15_000, late: number[] = [], root = roots.root!, tick = root.tick.bind(root);
+    vi.spyOn(root, "tick").mockImplementation((now = clock()) => { if (root["recoveryIo"] == null && now.monotonicMs >= deadline) late.push(now.monotonicMs); tick(now); });
     await until(() => https.paths.length > 0);
+    expect(late).toEqual([]);
     expect(clock().monotonicMs - startedAt).toBeGreaterThanOrEqual(15_000);
     await until(() => roots.root!["recoveryNotBefore"] > -Infinity); // 起動の回の終わり
     expect([shown(), whole(), roots.root!["wanted"].has("U-T")]).toEqual([1, "startup", false]);
