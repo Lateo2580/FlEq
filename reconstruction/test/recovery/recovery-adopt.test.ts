@@ -1164,7 +1164,7 @@ describe("P4-URC-T02 regression: the U-W cut through the root and the owner (AC0
     expect(shown).toEqual([...raised].map((code) => `${code}:43`));
     // 採用の step の音の targets（[府県, 層, 区域, 現象, 段]）に 7 区域が L4 で入る。
     expect(state.intents.map((item) => [...raised].every((code) => Array.isArray(item.payload.targets) && item.payload.targets.some((target) =>
-      Array.isArray(target) && target[2] === code && target[4] === 4)))).toEqual([true, true]);
+      Array.isArray(target) && String(target[2]).split(" ").includes(code) && target[4] === 4)))).toEqual([true, true]);
     // 区域の公開の Code に 43 が入り、確認が出る。採用の step の音（H27 の引上げ、recovered の info）が desktop と sound に 1 つずつ。
     expect([t.fetched, t.progress("U-W")?.state, t.whole("U-W"), fukui?.map((codes) => codes.includes("43")), t.h.unit("U-W").intents.map((item) => [item.channel, item.payload.level])])
       .toEqual([["p", "a"], "recovered", null, [true], [["desktop", "info"], ["sound", "info"]]]);

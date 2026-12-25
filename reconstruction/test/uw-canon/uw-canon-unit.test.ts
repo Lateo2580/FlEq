@@ -355,7 +355,7 @@ describe("P4-WH-T01 acceptance (P4-WH-AC01): an area that appears twice in one r
   const kinds = (state: WeatherCurrentUnitState) => weatherCurrentVocabSources(state).find((item) => item.prefecture === "18")!.areaKinds
     .filter((item) => item[0] === "municipality" && item[1] === "1820100").map((item) => item[2]);
   const targets = (step: ReturnType<typeof receive>) => step.intents.map((item) => [item.channel, item.payload.level, (Array.isArray(item.payload.targets) ? item.payload.targets : [])
-    .flatMap((target) => Array.isArray(target) && target[2] === "1820100" ? [target[4]] : [])]);
+    .flatMap((target) => Array.isArray(target) && String(target[2]).split(" ").includes("1820100") ? [target[4]] : [])]);
   const cases: readonly (readonly [string, string, string, readonly Kinds[], readonly string[]])[] = [
     ["33 発表 / 15 発表", FUKUI, "VPWW55", [[["33", "発表"]], [["15", "発表"]]], ["15", "33"]],
     ["15 発表 / 33 発表", FUKUI, "VPWW55", [[["15", "発表"]], [["33", "発表"]]], ["15", "33"]],

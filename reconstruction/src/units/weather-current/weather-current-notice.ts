@@ -217,9 +217,16 @@ function raiseText(material: Extract<WeatherCurrentInput, { kind: "receive" }>["
   return { title: cut(title, NOTICE_BOUNDS.title), body: fitBody(correction ? "訂正: " : "", kinds.map((kind) => raisedLine(kind, prefectureOf, names))) };
 }
 
-const targetsOf = (raised: readonly Raised[]): WeatherCurrentNoticeTarget[] => [...raised]
-  .sort((left, right) => left.layer - right.layer || compareText(left.areaCode, right.areaCode) || compareText(left.phenomenon, right.phenomenon))
-  .map((item) => [item.prefecture, item.layer, item.areaCode, item.phenomenon, item.level] as const);
+// 府県・層・現象・段が同じ区域は 1 件（P4-NQ-AC08）。無いと、全国の特別警報の知らせだけで待ちの上限が埋まり、次の通知が落ちる。
+function targetsOf(raised: readonly Raised[]): WeatherCurrentNoticeTarget[] {
+  const targets = new Map<string, WeatherCurrentNoticeTarget>();
+  for (const { prefecture, layer, areaCode, phenomenon, level } of [...raised]
+    .sort((left, right) => left.layer - right.layer || compareText(left.areaCode, right.areaCode) || compareText(left.phenomenon, right.phenomenon))) {
+    const key = `${prefecture}\u0000${layer}\u0000${phenomenon}\u0000${level}`, found = targets.get(key);
+    targets.set(key, [prefecture, layer, found == null ? areaCode : `${found[2]} ${areaCode}`, phenomenon, level]);
+  }
+  return [...targets.values()];
+}
 
 // ---- intent・admit・印 ----
 
@@ -282,8 +289,10 @@ const targetsIn = (item: NotificationIntent) => {
   if (found === undefined) { found = readTargets(item.payload.targets); targetCache.set(item.payload, found); }
   return found;
 };
-const holds = (state: State, operation: Operation, [prefecture, layer, areaCode, phenomenon, level]: WeatherCurrentNoticeTarget) =>
-  (levels(entryOf(state, operation, prefecture)).get(cellKey(layer, areaCode, phenomenon))?.level ?? 0) >= level;
+function holds(state: State, operation: Operation, [prefecture, layer, areaCodes, phenomenon, level]: WeatherCurrentNoticeTarget): boolean {
+  const current = levels(entryOf(state, operation, prefecture));
+  return areaCodes.split(" ").some((areaCode) => (current.get(cellKey(layer, areaCode, phenomenon))?.level ?? 0) >= level);
+}
 // 引上げの pending（targets を持つ）は、どの target も合わせでその段以上で成り立たないときだけ外す。rebuilt（operation\0府県）が null なら全部を見る
 // （取り直しの採用の 1 回）。作り直した府県に target を持たない pending は読まない（費用は作り直した府県の pending の targets の和）。
 function prune(intents: readonly NotificationIntent[], state: State, rebuilt: ReadonlySet<string> | null): readonly NotificationIntent[] {
@@ -419,20 +428,22 @@ function readNotices(value: unknown): readonly WeatherCurrentNotice[] | null {
   return notices;
 }
 
-// targets: 府県は 2 桁の数字、層は 0〜4、区域の Code は数字、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上。
+// targets: 府県は 2 桁の数字、層は 0〜4、区域の Code は数字（2 つ以上は空白 1 つで区切る、P4-NQ-AC08）、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上。
 function readTargets(value: unknown): readonly WeatherCurrentNoticeTarget[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const targets: WeatherCurrentNoticeTarget[] = [], seen = new Set<string>();
   for (const item of value) {
     if (!Array.isArray(item) || item.length !== 5) return null;
-    const [prefecture, layer, areaCode, phenomenon, level] = item;
+    const [prefecture, layer, areaCodes, phenomenon, level] = item;
     if (typeof prefecture !== "string" || !/^\d{2}$/.test(prefecture) || typeof layer !== "number" || !Number.isInteger(layer) || layer < 0
-      || layer >= WARNING_TYPES.length || typeof areaCode !== "string" || !/^\d+$/.test(areaCode) || typeof phenomenon !== "string"
+      || layer >= WARNING_TYPES.length || typeof areaCodes !== "string" || !/^\d+(?: \d+)*$/.test(areaCodes) || typeof phenomenon !== "string"
       || !/^\d$/.test(phenomenon) || level !== 4 && level !== 5) return null;
-    const key = `${prefecture}\u0000${cellKey(layer, areaCode, phenomenon)}`;
-    if (seen.has(key)) return null;
-    seen.add(key);
-    targets.push([prefecture, layer, areaCode, phenomenon, level]);
+    for (const areaCode of areaCodes.split(" ")) {
+      const key = `${prefecture}\u0000${cellKey(layer, areaCode, phenomenon)}`;
+      if (seen.has(key)) return null;
+      seen.add(key);
+    }
+    targets.push([prefecture, layer, areaCodes, phenomenon, level]);
   }
   return targets;
 }

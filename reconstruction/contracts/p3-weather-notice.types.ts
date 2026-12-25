@@ -12,9 +12,9 @@ type WeatherCurrentPayloadBase = Readonly<{
   body: string;
 }>;
 // 引上げの intent が知らせる cell と段（P3-WN-AC01 の (5)・AC06 の (2)、Q-WN-PENDING-TARGETS）。
-// [府県（区域 Code の先頭 2 桁）, 層の番号（WARNING_TYPES の順、0〜4）, 区域の Code, 現象（Kind/Code の一の位）, 段]。
-// 引上げの pending は、どの target も後の合わせでその段以上で成り立たないときだけ外れる。取消の通知は持たない。
-export type WeatherCurrentNoticeTarget = readonly [prefecture: string, layer: number, areaCode: string, phenomenon: string, level: 4 | 5];
+// [府県（区域 Code の先頭 2 桁）, 層の番号（WARNING_TYPES の順、0〜4）, 区域の Code（府県・層・現象・段の同じ区域を昇順に空白 1 つで並べる、P4-NQ-AC08）, 現象（Kind/Code の一の位）, 段]。
+// 引上げの pending は、どの target のどの区域も後の合わせでその段以上で成り立たないときだけ外れる。取消の通知は持たない。
+export type WeatherCurrentNoticeTarget = readonly [prefecture: string, layer: number, areaCodes: string, phenomenon: string, level: 4 | 5];
 type WeatherCurrentRaisePayload = WeatherCurrentPayloadBase & Readonly<{ targets: readonly WeatherCurrentNoticeTarget[] }>;
 // 取り直しで拾った引上げ（H27、P3-WN-D-UW-H27=A、作者裁定 2026-11-01）は発表時刻と「取り直しで拾った」印を対で持つ（U-L と同じ形）。
 export type WeatherCurrentNotificationPayload = WeatherCurrentPayloadBase
