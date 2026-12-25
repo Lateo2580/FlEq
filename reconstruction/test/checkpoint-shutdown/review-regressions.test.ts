@@ -467,7 +467,6 @@ it("B03 contractBoundary / AC07: the 1-second tick completes silent mailbox diag
   expect(records.filter((event) => event.reason === "diagnosticQueueOverflow")).toHaveLength(1);
   expect(records.filter((event) => event.reason === "mailboxStalled")).toEqual([
     expect.objectContaining({ component: "mailbox", timestamp: 1_800_000_005_000, runId, durationMs: 5_000 }),
-    expect.objectContaining({ component: "mailbox.worker", timestamp: 1_800_000_005_000, runId, durationMs: 5_000 }),
   ]);
   expect(records.every((event) => event.runId === runId)).toBe(true);
 });

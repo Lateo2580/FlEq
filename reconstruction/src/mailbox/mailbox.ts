@@ -25,7 +25,6 @@ type Entry = {
   readonly allocation: "normal" | "reserved" | "rest";
   // P3-C3A-AC03: decided at enqueue from headType.
   readonly place: ExecutionPlace;
-  dispatchedAt: number | null;
 };
 
 function allocation(envelope: MailboxEnvelope): Entry["allocation"] {
@@ -78,7 +77,6 @@ class Mailbox {
   private lastProgress: number | null = null;
   private initialProgress: number | null = null;
   private lastArrival: number | null = null;
-  private lastWorkerResponse: number | null = null;
   private highWaterItems = 0;
   private highWaterBytes = 0;
   private accepted = 0;
@@ -89,7 +87,6 @@ class Mailbox {
   private readonly diagnostics: DiagnosticDetails[] = [];
   private droppedDiagnostics = 0;
   private stalledReported = false;
-  private unresponsiveReported = false;
 
   enqueue(envelope: MailboxEnvelope): MailboxEnqueueResult {
     this.lastArrival = envelope.enqueuedMonotonicMs;
@@ -98,7 +95,7 @@ class Mailbox {
 
     const bytes = envelope.payload.item.encodedByteLength;
     if (!Number.isSafeInteger(bytes) || bytes < 0) return this.reject("byteLimit", envelope.enqueuedMonotonicMs);
-    const entry: Entry = { envelope, bytes, allocation: allocation(envelope), dispatchedAt: null,
+    const entry: Entry = { envelope, bytes, allocation: allocation(envelope),
       place: placeOfHeadType(envelope.payload.item.headType) };
     const lane = [...this.pending, ...this.parserInFlight.values()].filter((candidate) => candidate.allocation === entry.allocation);
     // REST の枠は全体の上限の外（P3-REC-AC03 (2)）。
@@ -141,7 +138,6 @@ class Mailbox {
     if (selected < 0) return null;
 
     const [entry] = this.pending.splice(selected, 1);
-    entry.dispatchedAt = nowMonotonicMs;
     this.parserInFlight.set(entry.place, entry);
     this.lastProgress = Math.max(this.lastProgress ?? nowMonotonicMs, nowMonotonicMs);
     this.stalledReported = false;
@@ -149,29 +145,21 @@ class Mailbox {
     return entry.envelope;
   }
 
-  // A parser input settles by identity only (P3-C3A-AC03).
-  complete(completion: ParserSettlement): MailboxStats {
-    const now = Number.isFinite(completion.completedMonotonicMs)
-      ? completion.completedMonotonicMs
-      : this.lastProgress ?? this.lastArrival ?? 0;
-    if (!Number.isFinite(completion.startedMonotonicMs)
-      || !Number.isFinite(completion.completedMonotonicMs)
-      || completion.completedMonotonicMs < completion.startedMonotonicMs) return this.stats(now);
-
-    // A mismatched or repeated completion releases no place.
-    const entry = [...this.parserInFlight.values()].find((candidate) => candidate.envelope.messageId === completion.messageId
-      && candidate.envelope.runId === completion.runId
-      && candidate.envelope.payload.item.inputId === completion.inputId
-      && candidate.envelope.payload.item.inputSequence === completion.inputSequence
-      && candidate.bytes === completion.encodedByteLength
-      && candidate.dispatchedAt != null && completion.startedMonotonicMs >= candidate.dispatchedAt);
-    if (entry == null) return this.stats(now);
-    this.parserInFlight.delete(entry.place);
+  // P4-RQ-AC01: その場所の処理中の 1 件を識別子だけで照合し、枠を外したかを返す。時計は場所ごとにずれうるので、返信の時刻は
+  // 照合に使わず、最後に進んだ時刻の材料だけにする。
+  complete(place: ExecutionPlace, completion: ParserSettlement): boolean {
+    const entry = this.parserInFlight.get(place);
+    if (entry == null || entry.envelope.messageId !== completion.messageId || entry.envelope.runId !== completion.runId
+      || entry.envelope.payload.item.inputId !== completion.inputId
+      || entry.envelope.payload.item.inputSequence !== completion.inputSequence
+      || entry.bytes !== completion.encodedByteLength) return false;
+    this.parserInFlight.delete(place);
     this.completed += 1;
-    this.lastProgress = Math.max(this.lastProgress ?? completion.completedMonotonicMs, completion.completedMonotonicMs);
+    const at = completion.completedMonotonicMs;
+    if (Number.isFinite(at)) this.lastProgress = Math.max(this.lastProgress ?? at, at);
     this.stalledReported = false;
     this.checkLimits();
-    return this.stats(now);
+    return true;
   }
 
   cancel(inputId: string, nowMonotonicMs: number): MailboxStats {
@@ -217,10 +205,8 @@ class Mailbox {
       pendingBytes,
       inFlightItems: inFlight.length,
       inFlightBytes: this.bytes(inFlight),
-      inFlightMessageIds: inFlight.map((entry) => entry.envelope.messageId),
       lastProgressMonotonicMs: this.lastProgress ?? this.initialProgress,
       lastArrivalMonotonicMs: this.lastArrival,
-      lastWorkerResponseMonotonicMs: this.lastWorkerResponse,
       highWaterItems: this.highWaterItems,
       highWaterBytes: this.highWaterBytes,
       oldestPendingAgeMs: pendingOldest,
@@ -233,28 +219,11 @@ class Mailbox {
     };
   }
 
-  recordWorkerResponse(nowMonotonicMs: number): MailboxStats {
-    this.lastWorkerResponse = nowMonotonicMs;
-    this.unresponsiveReported = false;
-    return this.stats(nowMonotonicMs);
-  }
-
-  isStalled(nowMonotonicMs: number): boolean {
-    return this.stalledDurationMs(nowMonotonicMs) != null;
-  }
-
   drainDiagnostics(nowMonotonicMs: number): DiagnosticDetails[] {
-    if (this.initialProgress != null) {
-      const stalledMs = this.stalledDurationMs(nowMonotonicMs);
-      if (!this.stalledReported && stalledMs != null) {
-        this.diagnose("mailboxStalled", "mailbox", stalledMs);
-        this.stalledReported = true;
-      }
-      const response = Math.max(this.initialProgress, this.lastWorkerResponse ?? this.initialProgress);
-      if (!this.unresponsiveReported && nowMonotonicMs - response >= 5_000) {
-        this.diagnose("mailboxStalled", "mailbox.worker", nowMonotonicMs - response);
-        this.unresponsiveReported = true;
-      }
+    const stalledMs = this.stalledDurationMs(nowMonotonicMs);
+    if (!this.stalledReported && stalledMs != null) {
+      this.diagnose("mailboxStalled", stalledMs);
+      this.stalledReported = true;
     }
     if (this.droppedDiagnostics > 0) {
       if (this.diagnostics.length === DIAGNOSTIC_ITEM_LIMIT) {
@@ -268,7 +237,7 @@ class Mailbox {
     return this.diagnostics.splice(0);
   }
 
-  // AC05 stalled predicate shared by drainDiagnostics (reports) and isStalled (read-only).
+  // P4-RQ-AC02 (1): 場所が空いているのに電文が渡らない滞留は、場所ごとの見張りに現れず、ここにだけ出る。
   private stalledDurationMs(nowMonotonicMs: number): number | null {
     if (this.initialProgress == null) return null;
     if (this.entries().length === 0) return null;
@@ -277,13 +246,13 @@ class Mailbox {
   }
 
   private diagnose(reason: "mailboxRejectedDraining" | "mailboxRejectedItemLimit" | "mailboxRejectedByteLimit"
-    | "mailboxStalled" | "mailboxLimitViolation", component: "mailbox" | "mailbox.worker" = "mailbox", durationMs?: number): void {
+    | "mailboxStalled" | "mailboxLimitViolation", durationMs?: number): void {
     if (this.diagnostics.length === DIAGNOSTIC_ITEM_LIMIT) {
       this.diagnostics.shift();
       this.droppedDiagnostics += 1;
     }
     this.diagnostics.push({ level: reason === "mailboxLimitViolation" ? "ERROR" : "WARN",
-      component, reason, count: 1, ...(durationMs == null ? {} : { durationMs }) });
+      component: "mailbox", reason, count: 1, ...(durationMs == null ? {} : { durationMs }) });
   }
 
   // live の上限で数える項目（REST の枠を除く）。

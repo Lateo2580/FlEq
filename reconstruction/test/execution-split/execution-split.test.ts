@@ -775,6 +775,31 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
     }
   });
 
+  it("P4-RQ-T01 regression / AC01: replies whose clock runs 1 ms behind still settle three EEWs in a row", async () => {
+    const at = (time: number): ClockReading => ({ wallTimeMs: 1_713_363_300_000 + time, monotonicMs: 1_000 + time }); // 第 4 報の発表の 1 秒後から
+    let now = at(0);
+    const h = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: recordingNotificationAdapter() });
+    await startHarness(h, "rq-t01", now);
+    const receive = h.root.receive.bind(h.root);
+    vi.spyOn(h.root, "receive").mockImplementation((place, reply) => {
+      if (reply.kind !== "inputDone") return receive(place, reply);
+      const { settlement } = reply;
+      receive(place, { ...reply, settlement: { ...settlement, startedMonotonicMs: settlement.startedMonotonicMs - 1,
+        completedMonotonicMs: settlement.completedMonotonicMs - 1 } });
+    });
+    await submit(h, ...["77_01_01", "77_01_03", "77_01_04"].map((name, index) =>
+      envelope("rq-t01", "VXSE45", name, fixture(`${name}_240613_VXSE45`), now, index + 1)));
+    expect(h.root.mailbox.stats(now.monotonicMs)).toMatchObject({ completed: 3, pendingItems: 0, inFlightItems: 0 });
+    expect(h.unit("U-E").gates.map((gate) => gate.serial)).toEqual([4]);
+    for (let second = 1; second <= 6; second += 1) {
+      now = at(second * 1_000);
+      h.root.tick(now);
+      expect(h.root.monitorOwners(now).state).toBe("healthy");
+      await h.settle();
+    }
+    await h.root.diagnostics.flush();
+  });
+
   it("P3-C3A-T11 contractBoundary / AC14: one reply is adopted without serializing the mirror, with one A7 selection; one mailbox pass", async () => {
     const at: ClockReading = { wallTimeMs: 1_713_363_299_001, monotonicMs: 1 };
     let selections = 0;

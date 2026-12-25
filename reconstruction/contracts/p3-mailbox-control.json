@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6e152f854c4e2545d3a7fddd1a4a0bec964e60be",
-    "sha256": "8036ba8a2ae4c8ce16c41877d4a3d18d2cb9a28b699bbb1c95b18e592fcfad1c",
+    "sha256": "6f84dcbe6fa3f685d6a3184e207ea8ee6863343e8f5f78218a1fde3edd1ee915",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
     ],
     "publicFunctions": [
       "Mailbox#complete(completion: ParserSettlement): MailboxStats（control の完了を受ける形を消す。parser の照合は今どおり ParserSettlement の識別子で、不一致・重複はどの実行場所も解放しない）",
-      "Mailbox の他の公開 method（enqueue・takeNext・cancel・removePlace・beginDrain・stats・recordWorkerResponse・isStalled・drainDiagnostics）は名前・引数・戻りの型を変えない（MailboxStats の 2 欄が消えるだけ）。P3-EEW-CONFIRM-001 で removePlace の戻りに欄 eew（外した入力に U-E の入力があったか）を 1 つ足した"
+      "Mailbox の他の公開 method（enqueue・takeNext・cancel・removePlace・beginDrain・stats・recordWorkerResponse・isStalled・drainDiagnostics）は名前・引数・戻りの型を変えない（MailboxStats の 2 欄が消えるだけ）。P3-EEW-CONFIRM-001 で removePlace の戻りに欄 eew（外した入力に U-E の入力があったか）を 1 つ足した（P4-RECEIVE-QUEUE-001 で改める: recordWorkerResponse と isStalled は無くなり、complete は場所を受けて枠を外したかを返す）"
     ],
     "allowedDependencies": [
       "既存の依存だけ。package.json・package-lock.json を変えない。新しい module・helper file を足さない"
@@ -188,7 +188,7 @@
       },
       {
         "id": "P3-MC-AC05",
-        "requirement": "試験の直し（足さない、消すか parser に置き換える）: test/mailbox/mailbox.test.ts は (1) controlEnvelope・MailboxControl の import・completion の control の枝を消す (2) P2-A2-T01 の control の取消の段（cancel が control に効かない確認）と「保存 ack の UTF-8 の byte が予約枠を共有する」段を消し、completed の期待は parser の分だけに数え直す (3) P2-A2-T02 の draining 中の control の受理の段を消す (4) P2-A2-T03 の合成列から deadline と shutdown の control を抜き、固定優先順の取り出しの期待は残す（題の「control and」も消す） (5) P2-A2-T05 の送出前の完了の回帰は parser の 1 ケースにする (6) P2-A2-T05 の read-only の試験の期限だけの mailbox（deadlines）を消す。そこで確かめていた「stats を未来の時刻で読んでも状態が変わらない」と「recordWorkerResponse は応答時刻だけを変える」は parser の item だけの mailbox で残す (7) P2-A2-T05 の drain の試験の control の段（controls）は parser の item に置き換えて残す（処理の進捗が応答起点と unresponsive の発報済みを動かさない回帰。t=4,000 に takeNext と complete、drainDiagnostics(5,000) は mailbox.worker の 1 件だけ。2 件目の takeNext・complete の後に再発報しないことは同じ it の前半〔7,000 の takeNext・13,000 の complete の後の段〕が確かめているので、2 件目の段は置き換えずに消す）。期限だけの mailbox（deadline）の段は消す。test/shared-runtime/shared-runtime.test.ts は呼ばれていない controlInput と MailboxControl の import を消す。test/checkpoint-shutdown/review-regressions.test.ts の B03 は 200 件の control の envelope を parser の item に替え、diagnosticQueueOverflow が 1 件・mailboxStalled が component mailbox と mailbox.worker の各 1 件（timestamp・durationMs は今の期待のまま）を変えずに通す。item は test/execution-split/owner-harness.ts の export 済みの envelope と unitBodies[\"U-W\"]（VPWW57、20,762 byte、priorityReason は normal）で作る。例: envelope(runId, \"VPWW57\", String(i), unitBodies[\"U-W\"].body, h.clock(), i + 1)。B03 の file の owner-harness の import（今は harnessedRoot・park・startHarness）に envelope と unitBodies を足してよい（helper は足さない）。VPWS50 の fixture（4,567,490 byte）は使わない（通常枠 14 MiB に 3 件しか入らず、200 回の ingest が重い）。件数は通常枠の件数の上限で 120 件受理・80 件拒否になる（今の control は予約枠で 8 件受理・192 件拒否）。拒否が 64 件を超えるので overflow と停止の期待は同じ。期待値を変えないと通らないときは、変える前に理由を書いて blocked で返す",
+        "requirement": "試験の直し（足さない、消すか parser に置き換える）: test/mailbox/mailbox.test.ts は (1) controlEnvelope・MailboxControl の import・completion の control の枝を消す (2) P2-A2-T01 の control の取消の段（cancel が control に効かない確認）と「保存 ack の UTF-8 の byte が予約枠を共有する」段を消し、completed の期待は parser の分だけに数え直す (3) P2-A2-T02 の draining 中の control の受理の段を消す (4) P2-A2-T03 の合成列から deadline と shutdown の control を抜き、固定優先順の取り出しの期待は残す（題の「control and」も消す） (5) P2-A2-T05 の送出前の完了の回帰は parser の 1 ケースにする (6) P2-A2-T05 の read-only の試験の期限だけの mailbox（deadlines）を消す。そこで確かめていた「stats を未来の時刻で読んでも状態が変わらない」と「recordWorkerResponse は応答時刻だけを変える」は parser の item だけの mailbox で残す（P4-RECEIVE-QUEUE-001 で改める: recordWorkerResponse の確認は無くなる） (7) P2-A2-T05 の drain の試験の control の段（controls）は parser の item に置き換えて残す（処理の進捗が応答起点と unresponsive の発報済みを動かさない回帰。t=4,000 に takeNext と complete、drainDiagnostics(5,000) は mailbox.worker の 1 件だけ（P4-RECEIVE-QUEUE-001 で改める: mailbox.worker の診断とこの段は無くなる）。2 件目の takeNext・complete の後に再発報しないことは同じ it の前半〔7,000 の takeNext・13,000 の complete の後の段〕が確かめているので、2 件目の段は置き換えずに消す）。期限だけの mailbox（deadline）の段は消す。test/shared-runtime/shared-runtime.test.ts は呼ばれていない controlInput と MailboxControl の import を消す。test/checkpoint-shutdown/review-regressions.test.ts の B03 は 200 件の control の envelope を parser の item に替え、diagnosticQueueOverflow が 1 件・mailboxStalled が component mailbox と mailbox.worker の各 1 件（P4-RECEIVE-QUEUE-001 で改める: component mailbox の 1 件だけ）（timestamp・durationMs は今の期待のまま）を変えずに通す。item は test/execution-split/owner-harness.ts の export 済みの envelope と unitBodies[\"U-W\"]（VPWW57、20,762 byte、priorityReason は normal）で作る。例: envelope(runId, \"VPWW57\", String(i), unitBodies[\"U-W\"].body, h.clock(), i + 1)。B03 の file の owner-harness の import（今は harnessedRoot・park・startHarness）に envelope と unitBodies を足してよい（helper は足さない）。VPWS50 の fixture（4,567,490 byte）は使わない（通常枠 14 MiB に 3 件しか入らず、200 回の ingest が重い）。件数は通常枠の件数の上限で 120 件受理・80 件拒否になる（今の control は予約枠で 8 件受理・192 件拒否）。拒否が 64 件を超えるので overflow と停止の期待は同じ。期待値を変えないと通らないときは、変える前に理由を書いて blocked で返す",
         "evidenceRefs": [
           "reconstruction/contracts/p2-mailbox.json"
         ]

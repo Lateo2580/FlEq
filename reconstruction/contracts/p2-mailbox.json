@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "ec42cf11fb429a1aa0660fb45bfa404e4acfc92450b6826d0c5a68574fa676b4",
+    "sha256": "7b4e92fbaad8381d50165ba962c9e71f9a51ddffc08c65c6d85576ffaf1cc6a0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -204,13 +204,13 @@
     "publicFunctions": [
       "enqueue(envelope: MailboxEnvelope): MailboxEnqueueResult",
       "takeNext(nowMonotonicMs: number): MailboxEnvelope | null（in-flightの無い実行場所のitemから固定優先順の最上位。同じ順序領域の先行pendingがあれば返さない。pendingの走査は1回、P3-C3A-RES-08）",
-      "complete(completion: ParserSettlement): MailboxStats（parserはParserSettlementの識別子で照合し、不一致・重複の完了はどの実行場所も解放しない。前の型 complete(completion: ParserSettlement | Extract<MailboxCompletion, { kind: \"control\" }>) は P3-MAILBOX-CONTROL-001 で廃止）",
+      "complete(completion: ParserSettlement): MailboxStats（parserはParserSettlementの識別子で照合し、不一致・重複の完了はどの実行場所も解放しない。前の型 complete(completion: ParserSettlement | Extract<MailboxCompletion, { kind: \"control\" }>) は P3-MAILBOX-CONTROL-001 で廃止）（P4-RECEIVE-QUEUE-001 で改める: complete(place: ExecutionPlace, completion: ParserSettlement): boolean。場所と識別子で照合し、枠を外したかを返す）",
       "cancel(inputId: string, nowMonotonicMs: number): MailboxStats",
       "beginDrain(nowMonotonicMs: number): MailboxStats",
       "stats(nowMonotonicMs: number): MailboxStats (read-only)",
-      "recordWorkerResponse(nowMonotonicMs: number): MailboxStats",
+      "recordWorkerResponse(nowMonotonicMs: number): MailboxStats（P4-RECEIVE-QUEUE-001 で改める: 無くなる）",
       "drainDiagnostics(nowMonotonicMs: number): DiagnosticDetails[]",
-      "isStalled(nowMonotonicMs: number): boolean (read-only)"
+      "isStalled(nowMonotonicMs: number): boolean (read-only)（P4-RECEIVE-QUEUE-001 で改める: 無くなる）"
     ],
     "allowedDependencies": [
       "node:worker_threads"
@@ -372,14 +372,14 @@
       },
       {
         "id": "P2-A2-AC04",
-        "requirement": "ParserMailboxItemを変更せず、MailboxEnvelopeのinputId対応を完了まで保持し、T0・enqueue単調時刻・runId・priorityReasonをDecodedMaterialへ複製しない。payloadはparser item/control union、completionもparser result/control union。runtimeはmailboxCompletedのcontrolを直列適用しparserへ渡さない〔control の union と直列適用は P3-MAILBOX-CONTROL-001 で廃止〕。caller preconditionとして全messageIdをrun内で一意にし、parserのmessageIdはinputIdと一致させ、架空のinputSequenceを作らない。mailboxはこれらのID制約を検証しない。正常な配送ではrun・入力連番・完了開始時刻が送出時刻以後であることを照合し、完了済みの一意なIDに対する同じcompletionの再送を無視する",
+        "requirement": "ParserMailboxItemを変更せず、MailboxEnvelopeのinputId対応を完了まで保持し、T0・enqueue単調時刻・runId・priorityReasonをDecodedMaterialへ複製しない。payloadはparser item/control union、completionもparser result/control union。runtimeはmailboxCompletedのcontrolを直列適用しparserへ渡さない〔control の union と直列適用は P3-MAILBOX-CONTROL-001 で廃止〕。caller preconditionとして全messageIdをrun内で一意にし、parserのmessageIdはinputIdと一致させ、架空のinputSequenceを作らない。mailboxはこれらのID制約を検証しない。正常な配送ではrun・入力連番・完了開始時刻が送出時刻以後であることを照合し（P4-RECEIVE-QUEUE-001 で改める: 照合は場所と識別子だけで、時刻は使わない）、完了済みの一意なIDに対する同じcompletionの再送を無視する",
         "evidenceRefs": [
           "reconstruction/contracts/p2-order-plan.md"
         ]
       },
       {
         "id": "P2-A2-AC05",
-        "requirement": "stats(nowMonotonicMs)は副作用なしで現在年齢・処理中ID・最後の進捗・生存応答・次期限を返し、診断の生成・蓄積・消費はしない。lastArrivalMonotonicMsはenqueue到着（拒否含む）で更新する。処理進捗はtakeNextがitemを返した場合と対応する未完了仕事のcompleteだけで、enqueue・cancel・空振りtakeNext・重複/不正complete・heartbeatではlastProgressMonotonicMsを進めない。監視開始時刻は初回enqueue時のlastArrivalMonotonicMsを既存の初期進捗起点（現行initialProgress）へ一度だけ固定し、後続到着・処理進捗で上書きしない。stalledの進捗起点はこの固定初回到着と最後の処理進捗（lastProgressMonotonicMs）の遅い方とし、unresponsiveの応答起点は固定初回到着と最後の生存応答（recordWorkerResponseが更新するlastWorkerResponseMonotonicMs）の遅い方とする。生存応答未着なら固定初回到着を使い、controlを含む〔P3-MAILBOX-CONTROL-001 で廃止〕takeNext成功・completeは応答起点を変更しない。共有型の時刻fieldは追加しない。初回到着がない場合は監視未開始で発報しない。期限だけが未完了の場合のstalled起点は進捗起点とnextDeadlineMonotonicMsの遅い方とする〔P3-MAILBOX-CONTROL-001 で廃止〕。recordWorkerResponseは生存応答時刻だけを更新する。A3 composition rootの既存1秒tickが同じrunの単調時刻をdrainDiagnostics(nowMonotonicMs)へ渡し、停止の発報（DiagnosticDetailsの蓄積）はこの呼出しだけが行い（isStalled(nowMonotonicMs)は同じstalled述語を副作用なしで読むだけで発報・解除しない）、その後蓄積を返して空にする。未完了itemまたは超過期限〔P3-MAILBOX-CONTROL-001 で廃止〕があり進捗起点から5,000ms以上ならstalled、応答起点から5,000ms以上応答なしならidleでもcontrol進行中〔P3-MAILBOX-CONTROL-001 で廃止〕でもunresponsiveと独立判定する。同一停止中のstalledは1回だけ発報し、takeNext成功または対応するcompleteで解除後、再び5,000ms無進捗なら再発報する。unresponsiveは同一途絶中1回、生存応答を受けた後の再途絶で再発報する。処理進捗はunresponsiveの発報済み状態を解除しない。drainやstatsや到着や取消だけでは発報済みを解除しない。stalledとunresponsiveは既存mailboxStalledを共用しcomponentをそれぞれmailboxとmailbox.workerに固定、durationMsは各起点からの実経過時間とする。両条件成立なら各1件を返す。拒否3種・mailboxLimitViolation・mailboxStalledに、蓄積超過要約の既存diagnosticQueueOverflowを加えた6 reasonのみを使う。蓄積はRES-08の64件に制限しA3がB15 sinkへ配送する（P3-RECOVERY-001の発注3: REST本文の枠の本文はstatsのpendingItems・pendingBytes・inFlightItems・inFlightBytesと古さ〔pendingOldest・incompleteOldest〕に数えない。停止の要約のmailboxPending・mailboxInFlight〔statsから取る〕とcomposition rootのdrainInputsの待ち〔pendingItems〕にもREST本文の待ちは入らない。無いと: hostのoverloadの後の再接続〔resumeIfDrained〕を本文が引き止める。P3-REC-AC03(8)により統合担当が改訂）",
+        "requirement": "stats(nowMonotonicMs)は副作用なしで現在年齢・処理中ID・最後の進捗・生存応答・次期限を返し、診断の生成・蓄積・消費はしない。lastArrivalMonotonicMsはenqueue到着（拒否含む）で更新する。処理進捗はtakeNextがitemを返した場合と対応する未完了仕事のcompleteだけで、enqueue・cancel・空振りtakeNext・重複/不正complete・heartbeatではlastProgressMonotonicMsを進めない。監視開始時刻は初回enqueue時のlastArrivalMonotonicMsを既存の初期進捗起点（現行initialProgress）へ一度だけ固定し、後続到着・処理進捗で上書きしない。stalledの進捗起点はこの固定初回到着と最後の処理進捗（lastProgressMonotonicMs）の遅い方とし、unresponsiveの応答起点は固定初回到着と最後の生存応答（recordWorkerResponseが更新するlastWorkerResponseMonotonicMs）の遅い方とする。生存応答未着なら固定初回到着を使い、controlを含む〔P3-MAILBOX-CONTROL-001 で廃止〕takeNext成功・completeは応答起点を変更しない。共有型の時刻fieldは追加しない。初回到着がない場合は監視未開始で発報しない。期限だけが未完了の場合のstalled起点は進捗起点とnextDeadlineMonotonicMsの遅い方とする〔P3-MAILBOX-CONTROL-001 で廃止〕。recordWorkerResponseは生存応答時刻だけを更新する。A3 composition rootの既存1秒tickが同じrunの単調時刻をdrainDiagnostics(nowMonotonicMs)へ渡し、停止の発報（DiagnosticDetailsの蓄積）はこの呼出しだけが行い（isStalled(nowMonotonicMs)は同じstalled述語を副作用なしで読むだけで発報・解除しない）、その後蓄積を返して空にする。未完了itemまたは超過期限〔P3-MAILBOX-CONTROL-001 で廃止〕があり進捗起点から5,000ms以上ならstalled、応答起点から5,000ms以上応答なしならidleでもcontrol進行中〔P3-MAILBOX-CONTROL-001 で廃止〕でもunresponsiveと独立判定する。同一停止中のstalledは1回だけ発報し、takeNext成功または対応するcompleteで解除後、再び5,000ms無進捗なら再発報する。unresponsiveは同一途絶中1回、生存応答を受けた後の再途絶で再発報する。処理進捗はunresponsiveの発報済み状態を解除しない。drainやstatsや到着や取消だけでは発報済みを解除しない。stalledとunresponsiveは既存mailboxStalledを共用しcomponentをそれぞれmailboxとmailbox.workerに固定、durationMsは各起点からの実経過時間とする。両条件成立なら各1件を返す。拒否3種・mailboxLimitViolation・mailboxStalledに、蓄積超過要約の既存diagnosticQueueOverflowを加えた6 reasonのみを使う。蓄積はRES-08の64件に制限しA3がB15 sinkへ配送する（P3-RECOVERY-001の発注3: REST本文の枠の本文はstatsのpendingItems・pendingBytes・inFlightItems・inFlightBytesと古さ〔pendingOldest・incompleteOldest〕に数えない。停止の要約のmailboxPending・mailboxInFlight〔statsから取る〕とcomposition rootのdrainInputsの待ち〔pendingItems〕にもREST本文の待ちは入らない。無いと: hostのoverloadの後の再接続〔resumeIfDrained〕を本文が引き止める。P3-REC-AC03(8)により統合担当が改訂）（P4-RECEIVE-QUEUE-001 で改める: 処理中IDの一覧・生存応答の時刻・unresponsive〔component mailbox.worker〕・recordWorkerResponse・isStalled は無くなる。応答なしは場所ごとの見張りだけが判定する。stalled の述語と component mailbox の発報は変えない）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -424,7 +424,7 @@
         "referenceIds": [
           "P2-A2-AC04"
         ],
-        "behavior": "一意なmessageIdの正常配送でP1 ParserMailboxItem を変えずに渡し（項目の名前の一覧の比べは P4-TEST-UPKEEP-001 で外した）、run・inputSequence・送出時刻・inputId相関を完了まで維持し、同じcompletionの再送を無視する。同じIDを複数仕事へ投入する規約違反系列は検収しない"
+        "behavior": "一意なmessageIdの正常配送でP1 ParserMailboxItem を変えずに渡し（項目の名前の一覧の比べは P4-TEST-UPKEEP-001 で外した）、run・inputSequence・送出時刻・inputId相関（P4-RECEIVE-QUEUE-001 で改める: 送出時刻は照合しない）を完了まで維持し、同じcompletionの再送を無視する。同じIDを複数仕事へ投入する規約違反系列は検収しない"
       },
       {
         "testId": "P2-A2-T05",
@@ -432,7 +432,7 @@
         "referenceIds": [
           "P2-A2-AC05"
         ],
-        "behavior": "初回到着t=0以降、応答も到着も進捗もない未完了itemに対してdrainDiagnostics(4,999)は停止診断なし、drainDiagnostics(5,000)はstalled/unresponsive各1件、drainDiagnostics(5,001)と同時刻再drainは空となる。stats呼出しは診断を生成・消費しない。takeNext成功または対応complete後の再停止は新しい進捗起点から5,000msでstalledを再発報し、応答再開後の再途絶は別にunresponsiveを再発報する。毎秒enqueueと生存応答があっても無進捗5秒でstalledだけ発報する。回帰: 初回到着とrecordWorkerResponseをt=0、以降の生存応答なしとし、t=4,000にcontrol〔P3-MAILBOX-CONTROL-001 で廃止。parser の item に読み替える〕をtakeNextし対応completeを受けてもdrainDiagnostics(4,999)は停止診断なし、drainDiagnostics(5,000)はcomponent=mailbox.worker・reason=mailboxStalled・durationMs=5,000のunresponsiveだけを1件返す。t=5,001に別control〔同じく parser の item に読み替える〕をtakeNextしてcompleteしても、その後のdrainは同一途絶を再発報しない。監視未開始、期限だけの場合〔P3-MAILBOX-CONTROL-001 で廃止。nextDeadlineMonotonicMs と期限だけの停止判定が消えた〕、取消・重複completeで解除しない境界も同じ監視契約試験で検証する"
+        "behavior": "初回到着t=0以降、応答も到着も進捗もない未完了itemに対してdrainDiagnostics(4,999)は停止診断なし、drainDiagnostics(5,000)はstalled/unresponsive各1件、drainDiagnostics(5,001)と同時刻再drainは空となる。stats呼出しは診断を生成・消費しない。takeNext成功または対応complete後の再停止は新しい進捗起点から5,000msでstalledを再発報し、応答再開後の再途絶は別にunresponsiveを再発報する。毎秒enqueueと生存応答があっても無進捗5秒でstalledだけ発報する。回帰: 初回到着とrecordWorkerResponseをt=0、以降の生存応答なしとし、t=4,000にcontrol〔P3-MAILBOX-CONTROL-001 で廃止。parser の item に読み替える〕をtakeNextし対応completeを受けてもdrainDiagnostics(4,999)は停止診断なし、drainDiagnostics(5,000)はcomponent=mailbox.worker・reason=mailboxStalled・durationMs=5,000のunresponsiveだけを1件返す。t=5,001に別control〔同じく parser の item に読み替える〕をtakeNextしてcompleteしても、その後のdrainは同一途絶を再発報しない。監視未開始、期限だけの場合〔P3-MAILBOX-CONTROL-001 で廃止。nextDeadlineMonotonicMs と期限だけの停止判定が消えた〕、取消・重複completeで解除しない境界も同じ監視契約試験で検証する（P4-RECEIVE-QUEUE-001 で改める: mailbox.worker の診断は出ない。5,000 の drain は stalled の 1 件だけ。応答の再途絶と recordWorkerResponse の回帰、送出前の時刻の完了の回帰は無くなる）"
       },
       {
         "testId": "P2-A2-T05-OVERFLOW",
@@ -440,7 +440,7 @@
         "referenceIds": [
           "P2-A2-AC05"
         ],
-        "behavior": "拒否・停止・上限違反が同じ64件上限を共有することを検証する。drainなしで診断64件なら64件保持、65件なら最古2件を捨て最新63件とdiagnosticQueueOverflow(count=2)を返す。さらに1件なら最古をもう1件捨てcount=3となる。要約も含め返却64件以下、次のdrainは空で捨てた件数を再配送しない"
+        "behavior": "拒否・停止・上限違反が同じ64件上限を共有することを検証する。drainなしで診断64件なら64件保持、65件なら最古2件を捨て最新63件とdiagnosticQueueOverflow(count=2)を返す。さらに1件なら最古をもう1件捨てcount=3となる。要約も含め返却64件以下、次のdrainは空で捨てた件数を再配送しない（P4-RECEIVE-QUEUE-001 で改める: 停止の診断は component mailbox の 1 件だけ）"
       }
     ],
     "requiredCommands": [
@@ -502,7 +502,7 @@
       "変更ファイル一覧、実行コマンドと結果、未実行検証と理由、残存リスク",
       "追加・変更した各テストのpurposeと対応受入条件",
       "control配送がないと保存ack/期限/shutdownが緊急予約を利用できない。parser byteはitem.encodedByteLength、control byteはUTF-8 JSON.stringify(payload)のbyte長で固定しpending+in-flightへ一度だけ算入、complete時に解放する。通常data in-flightは実行場所ごとに1（最大3、P3-C3A-RES-01）、controlはparser処理終了待ちでなくruntimeへ配送し別途予約枠内のin-flightとして計数する〔control の配送・byte・in-flight は P3-MAILBOX-CONTROL-001 で廃止〕",
-      "観測口がないと無遷移停止を検知できない。inFlightMessageIdsは実行場所ごとのdata ID（最大4件〔P3-SEISMIC-PLACE-001 で 4 本〕）、controlの処理中IDも有界配列でstatsへ含める〔P3-MAILBOX-CONTROL-001 で廃止〕。beginDrainは新parser受付を止めるが収束に必要なcontrol受付を維持する〔P3-MAILBOX-CONTROL-001 で廃止〕",
+      "観測口がないと無遷移停止を検知できない。inFlightMessageIdsは実行場所ごとのdata ID（最大4件〔P3-SEISMIC-PLACE-001 で 4 本〕）（P4-RECEIVE-QUEUE-001 で改める: inFlightMessageIds は無くなる）、controlの処理中IDも有界配列でstatsへ含める〔P3-MAILBOX-CONTROL-001 で廃止〕。beginDrainは新parser受付を止めるが収束に必要なcontrol受付を維持する〔P3-MAILBOX-CONTROL-001 で廃止〕",
       "P1のmailbox/parser-boundary.tsは配送済み境界なので編集しない。引継ぎはParserMailboxItem/Resultの公開型をimportするだけとし、変更が必要ならP1所有者の別契約に分離する",
       "mailboxは検証済みfamily/subjectを持たないためheadTypeだけをfamily相当のordering keyにする。subject粒度の厳密順はunit reducerのoperation/family/subject watermarkで守り、mailboxへ推測parserや新しいordering型を追加しない",
       "追実装で閉じる項目: sameOrderingDomainだけの変更では閉じない。現行operationはfalse × trainingをunknown、confirmedNonNormalは非通常と扱うため、優先度・allocation・先行拘束をP2-A2-CLASSIFICATIONの単一判定表に揃える。反例3入力と矛盾sourceのT03-ORDER回帰試験で閉じる",
@@ -512,7 +512,7 @@
       "診断蓄積は拒否・停止・上限違反を合算した単一64件上限で、別queueや新共有型は作らない。超過時は最古から捨て、捨てた件数だけを累積する。overflowがあるdrainでは要約の1枠を確保するため最新63件まで残し、追加で捨てた分もcountへ含めたDiagnosticDetails { level: WARN, component: mailbox, reason: diagnosticQueueOverflow, count }を末尾に1件返す。drain後は蓄積と捨てた件数を空にし、発報済み状態は保持する。要約自体を再投入してoverflowを再帰発生させない",
       "drain頻度はA3 composition rootの既存1秒tickが所有し、到着・応答のない期間も呼び続ける。A2にタイマーを増設しない。tick遅延時も蓄積64件上限を守り、復帰時の実nowMonotonicMsで閾値を評価する。停止診断の生成／消費を伴う観測口はdrainDiagnosticsだけとし、通常のenqueue拒否／上限違反の診断は各発生遷移で蓄積する",
       "追実装で閉じる項目(A2-B3): stopInputAndDrainMailboxだけがbeginDrainを起動し、受付連番境界までのpending/in-flightを既存Mailboxで排出する。無いとA3がshutdown stateを直接進める。完了・失敗・deadlineExceeded時はMailboxStatsのpendingItems/inFlightItemsをshutdownStageResultの未処理件数として返し、Mailbox自身へ終了phaseや別queueを追加しない",
-      "追実装で閉じる項目(A2-isStalled、2026-09-28): drainDiagnosticsのstalled述語（進捗起点・期限だけ未完了の起点・閾値5秒）を読むだけのisStalled(nowMonotonicMs): booleanを足す。共有型は変えない。実装はA10（P2-A10-AC13、allowedPathsにmailbox.tsを限定追加）が行う。無いとhostがDisplayWorkerViewへ写すために別の判定式を複製する"
+      "追実装で閉じる項目(A2-isStalled、2026-09-28): drainDiagnosticsのstalled述語（進捗起点・期限だけ未完了の起点・閾値5秒）を読むだけのisStalled(nowMonotonicMs): booleanを足す。共有型は変えない。実装はA10（P2-A10-AC13、allowedPathsにmailbox.tsを限定追加）が行う。無いとhostがDisplayWorkerViewへ写すために別の判定式を複製する（P4-RECEIVE-QUEUE-001 で改める: isStalled は無くなる。画面へ送る停滞は場所ごとの見張りだけで決まる）"
     ],
     "unresolvedQuestions": [
       {

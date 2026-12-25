@@ -408,19 +408,14 @@ class RuntimeCompositionRoot {
   private readonly holdSince = new Map<ExecutionPlace, number>();
   // P3-UWR-HOLD-REPEAT=A: 留保が満了した時に出ていた自分の権。その checkpointDone を反映するまで、その owner の入力を再び留保しない。
   private readonly holdSpent = new Map<ExecutionPlace, readonly string[]>();
-  // The latest owner reply already handed to the mailbox's worker-response record (once per tick, P3-C3B-AC07).
-  private recordedResponse = -Infinity;
   private readonly restored = new Map<ExecutionPlace, Extract<OwnerReply, { kind: "restored" }>>();
   private requestSequence = 0;
   // P3-C3A-RES-09: the requests each owner has not answered yet, by kind.
   private readonly outstanding: Record<ExecutionPlace, { deadline: boolean; shutdownInput: boolean }> = {
     urgent: { deadline: false, shutdownInput: false }, seismic: { deadline: false, shutdownInput: false },
     weatherCurrent: { deadline: false, shutdownInput: false }, deferred: { deadline: false, shutdownInput: false } };
-  private readonly inFlightInputs = new Map<ExecutionPlace, ParserEnvelope>();
   private readonly intentRequests = new Map<string, IntentRequest>();
   private readonly inFlightKeys = new Set<string>();
-  // The mailbox's completed count after this root's last complete(): a rise means the completion released its item.
-  private mailboxCompleted: number;
   private reservations: Partial<Record<NotificationChannel, Reservation>> = {};
   private readonly heldUpdates: HeldUpdate[] = [];
   // AC09 step 1: after the shutdown input, no deadline or intent update is sent any more.
@@ -456,7 +451,6 @@ class RuntimeCompositionRoot {
     this.onReceiving = options.onReceiving;
     this.onInputDone = options.onInputDone ?? (() => {}); this.onRecoveryDone = options.onRecoveryDone ?? (() => {});
     this.mailbox = options.mailbox ?? new Mailbox();
-    this.mailboxCompleted = this.mailbox.stats(0).completed;
     this.display = options.display;
     this.measuring = options.measure == null ? null : { observe: options.measure, unsaved: unsavedMarks(),
       grants: new Map(), owners: {}, publisher: writeCounters(), reservations: new Map() };
@@ -638,7 +632,6 @@ class RuntimeCompositionRoot {
         this.restored.set(place, reply);
         break;
       case "inputDone":
-        monitor.sent.input = null;
         this.inputDone(place, reply);
         break;
       case "deadlineDone":
@@ -688,7 +681,7 @@ class RuntimeCompositionRoot {
     this.endRefusals(place, clock);
     monitor.stopped = true; this.failDetails(place);
     const removed = monitor.removed = this.mailbox.removePlace(place);
-    this.inFlightInputs.delete(place);
+    monitor.sent.input = null;
     this.delayedInputs.delete(place);
     this.holdSince.delete(place);
     this.holdSpent.delete(place);
@@ -725,12 +718,12 @@ class RuntimeCompositionRoot {
     return { stalledMs: stalledMs >= RESPONSE_MS ? stalledMs : null, unresponsiveMs: unresponsiveMs >= RESPONSE_MS ? unresponsiveMs : null };
   }
 
-  // P3-C3B-AC01 / WORKER-VIEW (A): the tick's judgement of the owners and the mailbox as one worker view, worst
+  // P3-C3B-AC01 / WORKER-VIEW (A): the tick's judgement of the owners as one worker view, worst
   // first (stopped > unresponsive > stalled > healthy). One WARN per state entry; nothing is judged after stop().
   monitorOwners(clock: ClockReading = this.clock()): DisplayWorkerView {
     if (this.state.shutdown.stage !== "running") return this.snapshotWorker;
     const now = clock.monotonicMs;
-    let worst: OwnerJudgement = this.mailbox.isStalled(now) ? "stalled" : "healthy";
+    let worst: OwnerJudgement = "healthy";
     for (const place of places) {
       const monitor = this.monitors[place];
       const { stalledMs, unresponsiveMs } = this.judge(monitor, now);
@@ -849,7 +842,6 @@ class RuntimeCompositionRoot {
       if (envelope == null) return;
       if (!isParser(envelope)) throw new Error("the mailbox holds parser items only");
       const place = placeOfHeadType(envelope.payload.item.headType);
-      this.inFlightInputs.set(place, envelope);
       this.sendInput(place, envelope);
     }
   }
@@ -907,18 +899,20 @@ class RuntimeCompositionRoot {
     this.pump();
     await this.until(() => {
       const stats = this.mailbox.stats(this.clock().monotonicMs);
-      return stats.pendingItems === 0 && this.inFlightInputs.size === 0;
+      return stats.pendingItems === 0 && this.delayedInputs.size === 0 && places.every((place) => this.monitors[place].sent.input == null);
     }, active);
   }
 
   private inputDone(place: ExecutionPlace, reply: InputDone): void {
     const { settlement } = reply;
     // Only a completion the mailbox accepts (it released that place's in-flight item, P3-C3A-AC03) is adopted (Y4).
-    const { completed } = this.mailbox.complete(settlement);
-    const released = completed > this.mailboxCompleted;
-    this.mailboxCompleted = completed;
-    if (!released) return;
-    this.inFlightInputs.delete(place); this.checkpoint.boundaries.completed(settlement.inputSequence);
+    // P4-RQ-AC01 (2): 合わない返信では sent.input を残し、処理中のままの 1 件を owner の停滞の判定に掛ける。
+    if (!this.mailbox.complete(place, settlement)) {
+      this.enqueueDiagnostic(completeDiagnostic({ level: "ERROR", component: `owner.${place}`, reason: "ownerReplyLate",
+        inputId: settlement.inputId }, this.clock(), this.state.runId));
+      return;
+    }
+    this.monitors[place].sent.input = null; this.checkpoint.boundaries.completed(settlement.inputSequence);
     const state = this.state;
     this.settledSequence = Math.max(this.settledSequence, settlement.inputSequence);
     // P3-REC-AC05・RES-01: 取り直しの本文の終わり（枠を返す）。取り直しの本文は繋がり直しの印にも確認の証拠にもしない（output は空か WARN だけ）。
@@ -953,15 +947,6 @@ class RuntimeCompositionRoot {
   // unanswered is not sent again; the next tick sends the latest clock (P3-C3A-AC15).
   tick(clock: ClockReading = this.clock()): void {
     const state = this.state;
-    // P2-A2-AC05 worker response before its predicate runs below: the latest reply of any owner, so the mailbox.worker
-    // WARN means none answered for 5 s. Recorded once per tick, not per reply (AC07).
-    let latest = -Infinity;
-    for (const place of places) latest = Math.max(latest, this.monitors[place].lastReplyAt ?? -Infinity);
-    // Never moved back: a response the mailbox already holds (recorded by another caller) is not overwritten by an older one.
-    if (latest > this.recordedResponse) {
-      this.recordedResponse = latest;
-      if (latest > (this.mailbox.stats(clock.monotonicMs).lastWorkerResponseMonotonicMs ?? -Infinity)) this.mailbox.recordWorkerResponse(latest);
-    }
     // P3-UWR-AC04: 満了した留保の入力は、同じ tick の期限要求より先に送る（owner は届いた順に適用する）。
     this.sendDelayedInputs(clock);
     if (!this.requestsStopped && state.shutdown.finalizationAt == null)
@@ -1507,7 +1492,7 @@ class RuntimeCompositionRoot {
   private reevaluate(clock: ClockReading = this.clock()): readonly CheckpointGrant[] {
     const state = this.state;
     if (state.shutdown.stage !== "running") return [];
-    const busy = (place: ExecutionPlace) => this.monitors[place].stopped || this.inFlightInputs.has(place) && !this.delayedInputs.has(place);
+    const busy = (place: ExecutionPlace) => this.monitors[place].stopped || this.monitors[place].sent.input != null;
     const grants = this.checkpoint.next(this.persistence(), clock, state.runId,
       { excluded: new Set(runtimeUnits.filter((unit) => busy(executionPlaces[unit]) || unit === this.adoptWaiting)) }); // adoptWaiting: P3-RB-AC02 (2)
     for (const grant of grants) this.postGrant(grant);
@@ -1615,7 +1600,7 @@ class RuntimeCompositionRoot {
   private quiet(): boolean {
     const live = (place: ExecutionPlace) => !this.shutdownExcluded(place);
     // A delayed input was never sent, so no reply will settle it; it stays in flight in the mailbox (remainingInputs).
-    for (const place of this.inFlightInputs.keys()) if (live(place) && !this.delayedInputs.has(place)) return false;
+    if (places.some((place) => live(place) && this.monitors[place].sent.input != null)) return false;
     for (const request of this.intentRequests.values()) if (live(request.place)) return false;
     return this.checkpoint.grants.every((grant) => !live(executionPlaces[grant.unit]))
       && places.every((place) => !live(place) || !this.outstanding[place].deadline && !this.outstanding[place].shutdownInput);
@@ -1908,7 +1893,7 @@ class RuntimeCompositionRoot {
     if (this.state.shutdown.stage !== "running") { this.failDetails(); return; }
     const head = this.detailWaiting[0]; // 行き先の place が止まっていれば、その要求だけを終わらせて次へ（P3-UWC-AC07 (2)）
     if (this.monitors[head.place].stopped) { this.detailWaiting.shift(); this.settleDetail(head, { kind: "error", reason: "unavailable", revision: null }); this.sendDetail(); return; }
-    this.pump(); if (this.inFlightInputs.has(head.place) || this.outstanding[head.place].deadline) return;
+    this.pump(); if (this.delayedInputs.has(head.place) || this.monitors[head.place].sent.input != null || this.outstanding[head.place].deadline) return;
     const entry = this.detailWaiting.shift()!;
     if (this.clock().monotonicMs >= entry.due) { this.settleDetail(entry, { kind: "error", reason: "timeout", revision: null }); this.sendDetail(); return; }
     this.detailInFlight = entry;

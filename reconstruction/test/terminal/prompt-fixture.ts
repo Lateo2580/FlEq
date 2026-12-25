@@ -77,7 +77,6 @@ async function world(options: WorldOptions = {}) {
     },
     async tick(wallTimeMs: number) {
       moveTo(wallTimeMs);
-      h.root.mailbox.recordWorkerResponse(now.monotonicMs);
       h.root.tick(now);
       await h.settle();
     },

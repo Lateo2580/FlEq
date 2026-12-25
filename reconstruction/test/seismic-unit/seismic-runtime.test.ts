@@ -93,7 +93,7 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 through the seismic owner", () => {
     const wired = (basis: { value: WallBasis } | null) => harnessedRoot(config, linkedUnitCodecs, { clock: () => now, checkpointFileSystem: files,
       diagnosticFileSystem: new MemoryDiagnostics(), notificationAdapter: recordingNotificationAdapter(), display: { publish: (snapshot) => { snapshots.push(snapshot); } },
       ...basis == null ? {} : { wallBasis: () => basis.value, contentBasis: () => basis.value } });
-    const tick = async (h: Harness, clock: ClockReading) => { now = clock; h.root.mailbox.recordWorkerResponse(clock.monotonicMs); h.root.tick(clock); await h.settle(); };
+    const tick = async (h: Harness, clock: ClockReading) => { now = clock; h.root.tick(clock); await h.settle(); };
     const save = async (h: Harness) => { await h.root.driveCheckpoint(); await h.settle(); await h.root.diagnostics.flush(); };
     const active = () => snapshots.at(-1)?.current.earthquake.items.reduce((sum, item) => sum + item.activeCount, 0);
     const first = wired(null);

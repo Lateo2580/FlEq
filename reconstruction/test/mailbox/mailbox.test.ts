@@ -4,9 +4,10 @@ import { MessageChannel } from "node:worker_threads";
 import { describe, expect, it } from "vitest";
 
 import type { ParserMailboxItem, ParserMailboxResult } from "../../contracts/p1-parser-boundary.types";
-import type { MailboxCompletion, MailboxEnvelope } from "../../contracts/p2-shared-runtime.types";
+import type { MailboxCompletion, MailboxEnvelope, MailboxStats } from "../../contracts/p2-shared-runtime.types";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { Mailbox } from "../../src/mailbox/mailbox";
+import { placeOfHeadType } from "../../src/runtime/unit-coverage";
 
 function item(inputId: string, inputSequence: number, headType: string, encodedByteLength: number,
   operation: "normal" | "training" | "test" = "normal"): ParserMailboxItem {
@@ -39,6 +40,12 @@ function completion(envelope: MailboxEnvelope, startedMonotonicMs: number, compl
     inputSequence: envelope.payload.item.inputSequence,
     result: { ...parserResult, diagnostic: { ...parserResult.diagnostic, inputId: envelope.payload.item.inputId } },
   };
+}
+
+// The reply comes from the place the envelope was sent to; returns the stats at the completion time.
+function settle(mailbox: Mailbox, envelope: MailboxEnvelope, done: MailboxCompletion): MailboxStats {
+  mailbox.complete(placeOfHeadType(envelope.payload.item.headType), done);
+  return mailbox.stats(done.completedMonotonicMs);
 }
 
 function fixture(path: string, headType: string, inputSequence: number): ParserMailboxItem {
@@ -117,7 +124,7 @@ describe("P2 mailbox", () => {
             expect(transferred).toEqual(taken);
             expect(transferred.pendingItems + transferred.inFlightItems).toBe(peakItems - index);
             expect(transferred.pendingBytes + transferred.inFlightBytes).toBe(totalBytes);
-            const after = mailbox.complete(completion(next, started, started + 1));
+            const after = settle(mailbox, next, completion(next, started, started + 1));
             totalBytes -= bytes;
             expect(after).toMatchObject({ pendingItems: peakItems - index - 1, pendingBytes: totalBytes,
               inFlightItems: 0, inFlightBytes: 0, completed: index + 1,
@@ -142,7 +149,7 @@ describe("P2 mailbox", () => {
         for (const id of ["running", "pending", "absent"])
           expect(mailbox.cancel(id, 3)).toEqual(beforeNoOp);
         expect(mailbox.stats(3)).toMatchObject({ cancelled: 1, inFlightItems: 1, lastProgressMonotonicMs: 1 });
-        expect(mailbox.complete(completion(running, 1, 6))).toMatchObject({ pendingItems: 0, pendingBytes: 0,
+        expect(settle(mailbox, running, completion(running, 1, 6))).toMatchObject({ pendingItems: 0, pendingBytes: 0,
           inFlightItems: 0, inFlightBytes: 0, completed: 1, cancelled: 1, limitViolations: 0 });
       }
     } finally {
@@ -157,14 +164,14 @@ describe("P2 mailbox", () => {
     mailbox.enqueue(first);
     expect(mailbox.stats(4_999).oldestPendingAgeMs).toBe(4_999);
     expect(mailbox.takeNext(5_000)).toBe(first);
-    mailbox.complete(completion(first, 5_000, 5_001));
+    settle(mailbox, first, completion(first, 5_000, 5_001));
     mailbox.enqueue(parserEnvelope(item("pending", 2, "VPWS50", 1), "normal", 6_000));
     expect(mailbox.beginDrain(6_001).accepting).toBe(false);
     expect(mailbox.enqueue(parserEnvelope(item("late", 3, "VPWS50", 1), "normal", 6_002)))
       .toMatchObject({ kind: "rejected", reason: "draining", stats: { lastArrivalMonotonicMs: 6_002 } });
     const pending = mailbox.takeNext(15_999);
     if (pending == null) throw new Error("pending item missing");
-    expect(mailbox.complete(completion(pending, 15_999, 16_000))).toMatchObject({ pendingItems: 0, inFlightItems: 0 });
+    expect(settle(mailbox, pending, completion(pending, 15_999, 16_000))).toMatchObject({ pendingItems: 0, inFlightItems: 0 });
   });
 
   it("P2-A2-T03 contractBoundary / AC03: fixed priority in a known-operation synthetic sequence", () => {
@@ -180,13 +187,13 @@ describe("P2 mailbox", () => {
     expect(mailbox.takeNext(12)).toBe(eew);
     // AC11(a) (P3-C3A-RES-01): the EEW owner is busy, but the deferred place is free, so its VPWP50 is taken.
     expect(mailbox.takeNext(14)).toBe(earlierDeferred);
-    mailbox.complete(completion(earlierDeferred, 14, 15));
-    mailbox.complete(completion(eew, 12, 15));
+    settle(mailbox, earlierDeferred, completion(earlierDeferred, 14, 15));
+    settle(mailbox, eew, completion(eew, 12, 15));
     for (const expected of [laterTsunami, normal, training]) {
       const next = mailbox.takeNext(16);
       expect(next).toBe(expected);
       if (next == null) throw new Error("priority item missing");
-      mailbox.complete(completion(next, 16, 17));
+      settle(mailbox, next, completion(next, 16, 17));
     }
   });
 
@@ -218,7 +225,7 @@ describe("P2 mailbox", () => {
         for (const [index, expected] of [unknown, normal, nonNormal].entries()) {
           const now = 10 + index * 2;
           expect(mailbox.takeNext(now)).toBe(expected);
-          mailbox.complete(completion(expected, now, now + 1));
+          settle(mailbox, expected, completion(expected, now, now + 1));
         }
       }
     }
@@ -248,12 +255,15 @@ describe("P2 mailbox", () => {
     expect(mailbox.stats(6)).toMatchObject({ pendingItems: 125, inFlightItems: 3 });
     expect(mailbox.enqueue(parserEnvelope(item("overflow", 200, "VTSE41", 1), "tsunamiCandidate", 6)))
       .toMatchObject({ kind: "rejected", reason: "itemLimit" });
-    // A completion with another identity, and a second identical one, release no place.
+    // A completion with another identity or from another place, and a second identical one, release no place.
     const done = completion(weather, 5, 7);
     if (done.kind !== "parser") throw new Error("parser completion expected");
-    expect(mailbox.complete({ ...done, inputSequence: 99 })).toMatchObject({ inFlightItems: 3 });
-    expect(mailbox.complete(done)).toMatchObject({ inFlightItems: 2 });
-    expect(mailbox.complete(done)).toMatchObject({ inFlightItems: 2, completed: 1 });
+    expect(mailbox.complete("weatherCurrent", { ...done, inputSequence: 99 })).toBe(false);
+    expect(mailbox.complete("deferred", done)).toBe(false);
+    expect(mailbox.stats(7)).toMatchObject({ inFlightItems: 3, completed: 0 });
+    expect(mailbox.complete("weatherCurrent", done)).toBe(true);
+    expect(mailbox.complete("weatherCurrent", done)).toBe(false);
+    expect(mailbox.stats(7)).toMatchObject({ inFlightItems: 2, completed: 1 });
     expect(mailbox.takeNext(8)).toBe(secondWeather);
   });
 
@@ -265,37 +275,19 @@ describe("P2 mailbox", () => {
     expect(mailbox.takeNext(21)).toBe(envelope);
     const done = completion(envelope, 21, 22);
     const inFlight = mailbox.stats(22);
-    expect(mailbox.complete({ ...done, runId: "wrong-run" })).toEqual(inFlight);
+    expect(settle(mailbox, envelope, { ...done, runId: "wrong-run" })).toEqual(inFlight);
     if (done.kind !== "parser") throw new Error("parser completion expected");
-    expect(mailbox.complete({ ...done, inputSequence: 2 })).toEqual(inFlight);
-    expect(mailbox.complete(done)).toMatchObject({
+    expect(settle(mailbox, envelope, { ...done, inputSequence: 2 })).toEqual(inFlight);
+    expect(settle(mailbox, envelope, done)).toMatchObject({
       pendingItems: 0, inFlightItems: 0, completed: 1,
     });
     const next = { ...parserEnvelope(item("next-id", 2, "VXSE45", 1), "eewCandidate", 22), runId: envelope.runId };
     mailbox.enqueue(next);
     expect(mailbox.takeNext(22)).toBe(next);
     const nextInFlight = mailbox.stats(22);
-    expect(mailbox.complete(structuredClone(done))).toEqual(nextInFlight);
+    expect(settle(mailbox, envelope, structuredClone(done))).toEqual(nextInFlight);
     expect(envelope).toMatchObject({ messageId: mailboxItem.inputId, runId: "run-04", t0MonotonicMs: 19, enqueuedMonotonicMs: 20,
       priorityReason: "eewCandidate", payload: { kind: "parser", item: { inputId: mailboxItem.inputId } } });
-  });
-
-  it("P2-A2-T05 regression / AC05: completion before the actual dispatch cannot release data", () => {
-    const envelope = parserEnvelope(item("parser", 0, "VPWS50", 1), "normal");
-    const mailbox = new Mailbox();
-    mailbox.enqueue(envelope);
-    expect(mailbox.takeNext(1_000)).toBe(envelope);
-    expect(mailbox.takeNext(1_000)).toBeNull();
-    const before = mailbox.stats(1_000);
-    for (const [started, completed] of [[0, 1], [999, 1_001], [1_000, 999]]) {
-      mailbox.complete(completion(envelope, started, completed));
-      expect(mailbox.stats(1_000)).toEqual(before);
-    }
-    const done = completion(envelope, 1_000, 1_001);
-    expect(mailbox.complete(done)).toMatchObject({
-      inFlightItems: 0, inFlightBytes: 0, completed: 1, lastProgressMonotonicMs: 1_001 });
-    const completed = mailbox.stats(1_001);
-    expect(mailbox.complete(structuredClone(done))).toEqual(completed);
   });
 
   it("P2-A2-T03 corpusHistory / AC03: maximum O09 input remains in-flight while the EEW candidate waits", () => {
@@ -307,24 +299,22 @@ describe("P2 mailbox", () => {
     mailbox.enqueue(eew);
     // AC11(a) (P3-C3A-RES-01): the maximum VPWS50 stays in flight at weatherCurrent while the EEW candidate is taken.
     expect(mailbox.takeNext(4)).toBe(eew);
-    expect(mailbox.stats(4)).toMatchObject({ inFlightItems: 2, inFlightMessageIds: [maximum.messageId, eew.messageId] });
-    mailbox.complete(completion(eew, 4, 5));
-    mailbox.complete(completion(maximum, 3, 5));
-    expect(mailbox.stats(5)).toMatchObject({ inFlightItems: 0, inFlightMessageIds: [] });
+    expect(mailbox.stats(4)).toMatchObject({ inFlightItems: 2 });
+    settle(mailbox, eew, completion(eew, 4, 5));
+    settle(mailbox, maximum, completion(maximum, 3, 5));
+    expect(mailbox.stats(5)).toMatchObject({ inFlightItems: 0 });
   });
 
-  it("P2-A2-T05 contractBoundary / AC05: read-only ages and separate arrival/response/progress", () => {
+  it("P2-A2-T05 contractBoundary / AC05: read-only ages and separate arrival/progress", () => {
     const mailbox = new Mailbox();
     mailbox.enqueue(parserEnvelope(item("stuck-0", 0, "VPWS50", 1), "normal", 0));
     for (let second = 1; second <= 5; second += 1) {
       mailbox.enqueue(parserEnvelope(item(`stuck-${second}`, second, "VPWS50", 1), "normal", second * 1_000));
-      mailbox.recordWorkerResponse(second * 1_000);
     }
     const atFive = mailbox.stats(5_000);
     expect(atFive).toMatchObject({ lastProgressMonotonicMs: 0, lastArrivalMonotonicMs: 5_000,
-      lastWorkerResponseMonotonicMs: 5_000, oldestIncompleteAgeMs: 5_000 });
+      oldestIncompleteAgeMs: 5_000 });
     expect(5_000 - atFive.lastProgressMonotonicMs!).toBe(5_000);
-    expect(5_000 - atFive.lastWorkerResponseMonotonicMs!).toBe(0);
     expect(mailbox.drainDiagnostics(5_000)).toEqual([
       { level: "WARN", component: "mailbox", reason: "mailboxStalled", count: 1, durationMs: 5_000 },
     ]);
@@ -332,13 +322,10 @@ describe("P2 mailbox", () => {
       lastProgressMonotonicMs: 0, oldestIncompleteAgeMs: 5_001 });
     expect(mailbox.takeNext(5_001)?.messageId).toBe("stuck-0");
     const beforeInvalid = mailbox.stats(5_001);
-    mailbox.complete({ ...completion(parserEnvelope(item("wrong", 99, "VPWS50", 1), "normal"), 5_001, 5_002) });
+    const wrong = parserEnvelope(item("wrong", 99, "VPWS50", 1), "normal");
+    settle(mailbox, wrong, completion(wrong, 5_001, 5_002));
     expect(mailbox.stats(5_002).lastProgressMonotonicMs).toBe(beforeInvalid.lastProgressMonotonicMs);
 
-    const worker = new Mailbox();
-    worker.recordWorkerResponse(0);
-    expect(worker.stats(5_000)).toMatchObject({ lastWorkerResponseMonotonicMs: 0, lastProgressMonotonicMs: null,
-      pendingItems: 0, inFlightItems: 0 });
     const readOnly = new Mailbox();
     readOnly.enqueue(parserEnvelope(item("first", 0, "VPWS50", 1), "normal", 1_000));
     expect(readOnly.stats(5_000)).toMatchObject({ lastProgressMonotonicMs: 1_000, oldestIncompleteAgeMs: 4_000 });
@@ -349,7 +336,6 @@ describe("P2 mailbox", () => {
     expect(7_000 - later.lastProgressMonotonicMs!).toBe(6_000);
     readOnly.stats(20_000);
     expect(readOnly.stats(7_000)).toEqual(later);
-    expect(readOnly.recordWorkerResponse(7_000)).toEqual({ ...later, lastWorkerResponseMonotonicMs: 7_000 });
     expect(readOnly.drainDiagnostics(7_000)).toEqual([
       { level: "WARN", component: "mailbox", reason: "mailboxStalled", count: 1, durationMs: 6_000 },
     ]);
@@ -363,7 +349,7 @@ describe("P2 mailbox", () => {
         for (let index = 0; index <= 120; index += 1)
           mailbox.enqueue(parserEnvelope(item(`item-${index}`, index, "VPWS50", 1), "normal", 0));
         mailbox.beginDrain(0);
-        const stops = withStop ? 2 : 0;
+        const stops = withStop ? 1 : 0;
         for (let index = 0; index < total - 2 - stops; index += 1)
           mailbox.enqueue(parserEnvelope(item(`late-${index}`, index, "VPWS50", 1), "normal", 0));
         const now = withStop ? 5_000 : 0;
@@ -371,7 +357,7 @@ describe("P2 mailbox", () => {
         const diagnostics = mailbox.drainDiagnostics(now);
         expect(diagnostics).toHaveLength(64);
         const retained = total === 64 ? diagnostics : diagnostics.slice(0, -1);
-        const rejections = withStop ? retained.slice(0, -2) : retained;
+        const rejections = withStop ? retained.slice(0, -1) : retained;
         if (total === 64) {
           expect(rejections.slice(0, 2)).toEqual([
             { level: "WARN", component: "mailbox", reason: "mailboxRejectedByteLimit", count: 1 },
@@ -382,9 +368,8 @@ describe("P2 mailbox", () => {
             reason: "diagnosticQueueOverflow", count: total - 63 });
         }
         expect(rejections.slice(total === 64 ? 2 : 0).every(({ reason }) => reason === "mailboxRejectedDraining")).toBe(true);
-        if (withStop) expect(retained.slice(-2)).toEqual([
+        if (withStop) expect(retained.slice(-1)).toEqual([
           { level: "WARN", component: "mailbox", reason: "mailboxStalled", count: 1, durationMs: 5_000 },
-          { level: "WARN", component: "mailbox.worker", reason: "mailboxStalled", count: 1, durationMs: 5_000 },
         ]);
         expect(diagnostics.reduce((count, diagnostic) => count + diagnostic.count!, 0)).toBe(total);
         expect(mailbox.drainDiagnostics(now)).toEqual([]);
@@ -393,9 +378,8 @@ describe("P2 mailbox", () => {
     }
   });
 
-  it("P2-A2-T05 contractBoundary / AC05: drain alone diagnoses independent processing and worker stalls", () => {
-    const stopped = (component: string, durationMs: number) =>
-      ({ level: "WARN", component, reason: "mailboxStalled", count: 1, durationMs });
+  it("P2-A2-T05 contractBoundary / AC05: drain alone diagnoses a processing stall, once per stop", () => {
+    const stopped = { level: "WARN", component: "mailbox", reason: "mailboxStalled", count: 1, durationMs: 5_000 };
     const mailbox = new Mailbox();
     const running = parserEnvelope(item("running", 0, "VPWS50", 1), "normal", 0);
     mailbox.enqueue(running);
@@ -403,7 +387,7 @@ describe("P2 mailbox", () => {
     mailbox.enqueue(parserEnvelope(item("remaining", 2, "VPWS50", 1), "normal", 0));
     mailbox.stats(20_000); // Read-only observation must not pre-generate a future diagnostic.
     expect(mailbox.drainDiagnostics(4_999)).toEqual([]);
-    expect(mailbox.drainDiagnostics(5_000)).toEqual([stopped("mailbox", 5_000), stopped("mailbox.worker", 5_000)]);
+    expect(mailbox.drainDiagnostics(5_000)).toEqual([stopped]);
     expect(mailbox.drainDiagnostics(5_001)).toEqual([]);
     expect(mailbox.drainDiagnostics(5_001)).toEqual([]);
     expect(mailbox.cancel("cancel-me", 6_000).lastProgressMonotonicMs).toBe(0);
@@ -412,48 +396,33 @@ describe("P2 mailbox", () => {
     expect(mailbox.takeNext(7_000)).toBe(running);
     expect(mailbox.takeNext(7_001)).toBeNull();
     expect(mailbox.drainDiagnostics(11_999)).toEqual([]);
-    expect(mailbox.drainDiagnostics(12_000)).toEqual([stopped("mailbox", 5_000)]);
+    expect(mailbox.drainDiagnostics(12_000)).toEqual([stopped]);
     expect(mailbox.drainDiagnostics(12_001)).toEqual([]);
     const done = completion(running, 7_000, 13_000);
-    mailbox.complete(done);
+    settle(mailbox, running, done);
     expect(mailbox.drainDiagnostics(17_999)).toEqual([]);
-    expect(mailbox.drainDiagnostics(18_000)).toEqual([stopped("mailbox", 5_000)]);
-    mailbox.complete(done);
+    expect(mailbox.drainDiagnostics(18_000)).toEqual([stopped]);
+    settle(mailbox, running, done);
     mailbox.cancel("remaining", 18_001);
     mailbox.cancel("absent", 18_001);
-    mailbox.complete(completion(running, -2, -1));
+    settle(mailbox, running, completion(running, -2, -1));
     expect(mailbox.drainDiagnostics(18_001)).toEqual([]);
-    mailbox.recordWorkerResponse(19_000);
-    expect(mailbox.drainDiagnostics(23_999)).toEqual([]);
-    expect(mailbox.drainDiagnostics(24_000)).toEqual([stopped("mailbox.worker", 5_000)]);
-    expect(mailbox.drainDiagnostics(24_001)).toEqual([]);
-
-    // Processing progress never resets the independent worker response origin or latch.
-    const progressed = new Mailbox();
-    const first = parserEnvelope(item("first", 0, "VPWS50", 1), "normal", 0);
-    progressed.enqueue(first);
-    progressed.recordWorkerResponse(0);
-    expect(progressed.takeNext(4_000)).toBe(first);
-    progressed.complete(completion(first, 4_000, 4_000));
-    expect(progressed.drainDiagnostics(4_999)).toEqual([]);
-    expect(progressed.drainDiagnostics(5_000)).toEqual([stopped("mailbox.worker", 5_000)]);
+    // Nothing left: no line however long no place answers (P4-RQ-AC02 (1)).
+    expect(mailbox.drainDiagnostics(24_000)).toEqual([]);
 
     const notStarted = new Mailbox();
-    notStarted.recordWorkerResponse(0);
     expect(notStarted.takeNext(20_000)).toBeNull();
     notStarted.cancel("absent", 20_000);
     expect(notStarted.drainDiagnostics(20_000)).toEqual([]);
 
-    // Even a rejected first arrival starts monitoring; older responses cannot predate that origin.
+    // A rejected first arrival leaves nothing to wait for.
     const rejected = new Mailbox();
-    rejected.recordWorkerResponse(0);
     rejected.beginDrain(0);
     rejected.enqueue(parserEnvelope(item("rejected", 0, "VPWS50", 1), "normal", 1_000));
     rejected.stats(20_000);
     expect(rejected.drainDiagnostics(5_999)).toEqual([
       { level: "WARN", component: "mailbox", reason: "mailboxRejectedDraining", count: 1 },
     ]);
-    expect(rejected.drainDiagnostics(6_000)).toEqual([stopped("mailbox.worker", 5_000)]);
-    expect(rejected.drainDiagnostics(6_001)).toEqual([]);
+    expect(rejected.drainDiagnostics(6_000)).toEqual([]);
   });
 });

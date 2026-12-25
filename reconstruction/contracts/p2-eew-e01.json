@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "640aee9d5db097f9364ffda887ecb2262ca8de97a52680c79f5526dceb1e2d06",
+    "sha256": "86db0f5c135d927d2614e196e9859f72507cb670c3312bdb156dccd8f0a656bb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -503,7 +503,7 @@
       },
       {
         "id": "P2-A10-AC13",
-        "requirement": "R60の健全性写像: hostの1秒周期でroot.tick()（A3既存、drainDiagnosticsを含み停止の事後記録は診断へ）→mailbox.recordWorkerResponse(now)→mailbox.isStalled(now)とmailbox.stats(now)の順に呼び、DisplayWorkerViewへ写す。shutdown完了=stopped、isStalled=true（A2 P2-A2-AC05のstalled述語を読むだけの口。発報はしない）=stalled、それ以外=healthy。lastProgressAt/lastResponseAtはstatsの値。host側に別の判定式を作らない。isStalledはA2契約の追実装項目としてA10がmailbox.tsへ足し、共有型は変えない。P2にengine workerがないため生存応答はtick自身であり、スレッドが塞がっている間の判定・表示・独立監視は保証しない（P2でunresponsiveは表示されず、塞がりは診断ログとE01/E02の測定で見る）。スレッドが空いている間は閾値到達からtick周期1秒以内に表示・/healthzへ反映し、worker stateが変わったtickでは既存のheartbeat()を即時に呼ぶ（15秒周期を待たない）。composition-root.tsの「終了時以外を一律healthy」を置き換える（累積レビューP1-1）。lastInputAtはWS受信callback入口の壁時計で、ingress拒否・mailbox拒否を含む全受信で更新する（A8 AC11、累積レビューP2-4前半）。停止→回復の公開状態と拒否入力のlastInputAt更新を結線試験で確認する（tick自身を生存応答とする写像はC3bでP3-C3B-AC01に置換。mailbox.isStalledを最悪値の入力の1つとして読むこと・状態が変わったtickでの即時heartbeat・lastInputAtの更新規則・終了完了でstoppedは保つ。P3-C3B-P2-CLAUSES）",
+        "requirement": "R60の健全性写像: hostの1秒周期でroot.tick()（A3既存、drainDiagnosticsを含み停止の事後記録は診断へ）→mailbox.recordWorkerResponse(now)→mailbox.isStalled(now)とmailbox.stats(now)の順に呼び、DisplayWorkerViewへ写す。shutdown完了=stopped、isStalled=true（A2 P2-A2-AC05のstalled述語を読むだけの口。発報はしない）=stalled、それ以外=healthy。lastProgressAt/lastResponseAtはstatsの値。host側に別の判定式を作らない。isStalledはA2契約の追実装項目としてA10がmailbox.tsへ足し、共有型は変えない。P2にengine workerがないため生存応答はtick自身であり、スレッドが塞がっている間の判定・表示・独立監視は保証しない（P2でunresponsiveは表示されず、塞がりは診断ログとE01/E02の測定で見る）。スレッドが空いている間は閾値到達からtick周期1秒以内に表示・/healthzへ反映し、worker stateが変わったtickでは既存のheartbeat()を即時に呼ぶ（15秒周期を待たない）。composition-root.tsの「終了時以外を一律healthy」を置き換える（累積レビューP1-1）。lastInputAtはWS受信callback入口の壁時計で、ingress拒否・mailbox拒否を含む全受信で更新する（A8 AC11、累積レビューP2-4前半）。停止→回復の公開状態と拒否入力のlastInputAt更新を結線試験で確認する（tick自身を生存応答とする写像はC3bでP3-C3B-AC01に置換。mailbox.isStalledを最悪値の入力の1つとして読むこと・状態が変わったtickでの即時heartbeat・lastInputAtの更新規則・終了完了でstoppedは保つ。P3-C3B-P2-CLAUSES）（P4-RECEIVE-QUEUE-001 で改める: mailbox の recordWorkerResponse と isStalled は無くなり、処理の状態は場所ごとの判定の最悪値だけで決まる）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p2-mailbox.json",
@@ -588,7 +588,7 @@
           "P2-A10-AC12",
           "P2-A10-AC13"
         ],
-        "behavior": "ローカルWS serverからのdmdata形式の完全frame（start/ping/data/error/未知）で、pingへ同じpingIdのpongが返り、dataがhostの共通callback→mailbox→decode→dispatchを通りsnapshotへ届く。起動→probe前checkingの初期snapshot→probe完了、1秒tickの期限・保存・停止診断、終了signal→shutdownRuntime、初回接続失敗でstartP2Hostがrejectし資源を閉じる、WS close→connectionLost→reconnecting表示→5秒後再接続（常に1本）、stop()後は再接続しない、mailbox容量拒否→自接続停止・欠落境界の診断→parser入力0で再接続、observeへT0〜T2・decode区間・onSerialize由来の観測が1経路で届く、再起動で復元世代を引き継ぐ。未完了仕事を5秒進ませない→isStalled→stalledとheartbeat即時送信→進捗→healthy、ingress拒否入力でlastInputAtが進むことをassertする"
+        "behavior": "ローカルWS serverからのdmdata形式の完全frame（start/ping/data/error/未知）で、pingへ同じpingIdのpongが返り、dataがhostの共通callback→mailbox→decode→dispatchを通りsnapshotへ届く。起動→probe前checkingの初期snapshot→probe完了、1秒tickの期限・保存・停止診断、終了signal→shutdownRuntime、初回接続失敗でstartP2Hostがrejectし資源を閉じる、WS close→connectionLost→reconnecting表示→5秒後再接続（常に1本）、stop()後は再接続しない、mailbox容量拒否→自接続停止・欠落境界の診断→parser入力0で再接続、observeへT0〜T2・decode区間・onSerialize由来の観測が1経路で届く、再起動で復元世代を引き継ぐ。未完了仕事を5秒進ませない→isStalled（P4-RECEIVE-QUEUE-001 で改める: isStalled は無くなる。場所の判定で出る）→stalledとheartbeat即時送信→進捗→healthy、ingress拒否入力でlastInputAtが進むことをassertする"
       },
       {
         "testId": "P2-A10-T07",
@@ -696,7 +696,7 @@
       "A2 p2-mailbox.json・A1 P2-A1-PROBE・A7 R34の「A3 composition rootの既存1秒tick」「A3がprobeを実行・結線」は、composition-root.tsのtick()/probeNotificationChannels()（A3実装済み）を指す。これらを周期・起動順で呼ぶ製品hostはA10が所有する（2026-09-28 S1）",
       "adapter.ts（A7所有）の変更は音資材WAVの解決基準の受け取りだけに限り、この部分の所有者はA10とする（A7契約・計画§3.2に対の記述）。無いとcwdがrepo rootでない起動でprobeが黙ってsound=unavailableになる。probe失敗の診断はA7 R34の起動時1件を使い、reasonを追加しない",
       "display-wiring.test.tsの期待値変更はworker写像とlastInputAtの二点だけとし、変更前に理由を報告する",
-      "mailbox.ts（A2所有）の変更はisStalled(nowMonotonicMs): booleanの追加だけに限り、drainDiagnosticsと同じ述語を副作用なしで読む（A2契約に対の記述）。無いとMailboxStatsだけでは期限だけが未完了の場合を判別できず、worker写像がA2と別の判定式になる"
+      "mailbox.ts（A2所有）の変更はisStalled(nowMonotonicMs): booleanの追加だけに限り、drainDiagnosticsと同じ述語を副作用なしで読む（A2契約に対の記述）。無いとMailboxStatsだけでは期限だけが未完了の場合を判別できず、worker写像がA2と別の判定式になる（P4-RECEIVE-QUEUE-001 で改める: isStalled は無くなる）"
     ],
     "unresolvedQuestions": [
       {

@@ -68,7 +68,7 @@ async function runtime(gateSettings: NotificationSettings | null, options: Reado
       await h.settle();
     },
     // 次の評価（設定を変えた後の選択）。
-    async tick(time: ClockReading) { now = time; h.root.mailbox.recordWorkerResponse(time.monotonicMs); h.root.tick(time); await h.settle(); },
+    async tick(time: ClockReading) { now = time; h.root.tick(time); await h.settle(); },
     started: (unit: string) => notices.runs.map((run) => run.attempt).filter((attempt) => attempt.unit === unit),
     // owner へ送った intent の更新（予約の started、結果・門の delivered、失効の expired）。
     updates: (unit: string) => h.sent.flatMap((item) => item.request.kind === "intentUpdate" && item.request.unit === unit ? item.request.updates : []),
@@ -276,7 +276,6 @@ describe("P4-NOTIFY-GATE-ABORT-001 外へ出ない上の群の通知は選択の
     gate.notify.eew = true; gate.version += 1;
     basis.value = "verified";
     now = at(2_000);
-    h.root.mailbox.recordWorkerResponse(now.monotonicMs);
     h.root.tick(now);
     await h.settle();
     expect(notices.runs.map((run) => run.attempt.intentId).sort()).toEqual([...restored].sort());

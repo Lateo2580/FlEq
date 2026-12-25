@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "272c63747b6ce3f62e2b0ad8875ecf22a2f67633",
-    "sha256": "6a32e94fdd5c1e9e06a1521eb5caad28c216c4d261e7cd9231f708d53db5ba85",
+    "sha256": "fffc5f6bc89111ff015354b880b7cefaa53273ca44c662189693f05749ced5f2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -216,7 +216,7 @@
         "referenceIds": [
           "P4-RL2-AC01"
         ],
-        "behavior": "removal-loss.test.ts の末尾に describe を 1 つ（P4-RL-T08 の形: MemoryFiles・MemoryDiagnostics・harnessedRoot・wallBasis と contentBasis を basis.value で返す。作者の設定と disk を読まない）。R0 = 2023-06-21T20:00:00Z（81_01_01 の報時刻）。81_01_01_260129_VPWP50.xml を EditorialOffice の字だけ変えて A（稚内地方気象台、原文のまま）と B（旭川地方気象台）の 2 報にし、R0+1 秒に verified で受けて driveCheckpoint で保存する。basis を awaiting にして R0+192 時間（monotonic 0）で起こし直す。basis を unverified にして R0+192 時間 31 秒（monotonic 31,000）で tick し、U-F の state の A と B に expiryPending が付いていることを確かめる（印が付かなければ試験の前提が崩れているので、この検査で落とす）。R0+192 時間 32 秒に 81_01_02_260129_VPWP50.xml の EditorialOffice を旭川地方気象台に変えた報を受ける。basis を verified にして R0+194 時間（monotonic 2 時間）で recordWorkerResponse と tick をする。最後の wire の removals[\"U-F\"] の items の [ref.id, reason] が [[B の id, retentionEnded]] だけ（id は sha256([\"U-F\", \"normal\", subject])）。直す前のコードでは B・A の 2 件で落ちる（Q-RL2-SOURCES (1)。直した後に通ることは (6b) の写しで確かめた）"
+        "behavior": "removal-loss.test.ts の末尾に describe を 1 つ（P4-RL-T08 の形: MemoryFiles・MemoryDiagnostics・harnessedRoot・wallBasis と contentBasis を basis.value で返す。作者の設定と disk を読まない）。R0 = 2023-06-21T20:00:00Z（81_01_01 の報時刻）。81_01_01_260129_VPWP50.xml を EditorialOffice の字だけ変えて A（稚内地方気象台、原文のまま）と B（旭川地方気象台）の 2 報にし、R0+1 秒に verified で受けて driveCheckpoint で保存する。basis を awaiting にして R0+192 時間（monotonic 0）で起こし直す。basis を unverified にして R0+192 時間 31 秒（monotonic 31,000）で tick し、U-F の state の A と B に expiryPending が付いていることを確かめる（印が付かなければ試験の前提が崩れているので、この検査で落とす）。R0+192 時間 32 秒に 81_01_02_260129_VPWP50.xml の EditorialOffice を旭川地方気象台に変えた報を受ける。basis を verified にして R0+194 時間（monotonic 2 時間）で recordWorkerResponse と tick をする（P4-RECEIVE-QUEUE-001 で改める: tick をする）。最後の wire の removals[\"U-F\"] の items の [ref.id, reason] が [[B の id, retentionEnded]] だけ（id は sha256([\"U-F\", \"normal\", subject])）。直す前のコードでは B・A の 2 件で落ちる（Q-RL2-SOURCES (1)。直した後に通ることは (6b) の写しで確かめた）"
       },
       {
         "testId": "P4-RL2-T03",
@@ -241,7 +241,7 @@
         "referenceIds": [
           "P4-RL2-AC02"
         ],
-        "behavior": "source の比べは U-F だけ（P4-RL2-D-SCOPE=A）。P4-RL-T08 の形で R0 = 2026-01-10T00:00:00Z。16_02_01_220728_VXKO50.xml の水位・流量情報を観測所 1 つ（code 27000000000000001、値 [\"1.00\", \"a\" を n 字, \"1.20\", \"1.30\"]、レベル 3、flood-fixture の stationsXml(4, …)）に替え、EventID と ReportDateTime（Control/DateTime も同じ時刻、flood-fixture の retime）を替えた報を作る。R0+10 時間 1 秒に verified で E1（EventID 100000000001、報時刻 R0、n=500）を受け、続けて報時刻 R0+10 時間・n=1,200 の報を EventID を 1 つずつ替えて、U-R の原文の合計（unreadable.ts の rawTotal）に 1,400 を足すと 131,072 を越えるまで受ける（94 件ほど）。driveCheckpoint で保存し、basis を awaiting にして R0+40 時間で起こし直す。R0+40 時間 1 秒に報時刻 R0+11 時間・n=1,500 の報を受け、E1 の印に rawDropped が付いたことを確かめる（最も古い E1 の原文が外れる、flood-unit.ts:396。付かなければこの検査で落とす）。basis を verified にして R0+41 時間で recordWorkerResponse と tick をした後の removals[\"U-R\"] の items に [E1 の id, expired] がある（id は sha256([\"U-R\", \"normal\", \"normal/VXKO50/100000000001\"])）。落とせる実装: 比べの関数の unit の条件を外し、current に source を持つ unit をすべて source で比べる実装（E1 が expiredWhileStopped になり載らない）。Q-RL2-SOURCES (6b) の写しで確かめた。P4-RL2-D-SCOPE を B にするときは期待を「載らない」に替える"
+        "behavior": "source の比べは U-F だけ（P4-RL2-D-SCOPE=A）。P4-RL-T08 の形で R0 = 2026-01-10T00:00:00Z。16_02_01_220728_VXKO50.xml の水位・流量情報を観測所 1 つ（code 27000000000000001、値 [\"1.00\", \"a\" を n 字, \"1.20\", \"1.30\"]、レベル 3、flood-fixture の stationsXml(4, …)）に替え、EventID と ReportDateTime（Control/DateTime も同じ時刻、flood-fixture の retime）を替えた報を作る。R0+10 時間 1 秒に verified で E1（EventID 100000000001、報時刻 R0、n=500）を受け、続けて報時刻 R0+10 時間・n=1,200 の報を EventID を 1 つずつ替えて、U-R の原文の合計（unreadable.ts の rawTotal）に 1,400 を足すと 131,072 を越えるまで受ける（94 件ほど）。driveCheckpoint で保存し、basis を awaiting にして R0+40 時間で起こし直す。R0+40 時間 1 秒に報時刻 R0+11 時間・n=1,500 の報を受け、E1 の印に rawDropped が付いたことを確かめる（最も古い E1 の原文が外れる、flood-unit.ts:396。付かなければこの検査で落とす）。basis を verified にして R0+41 時間で recordWorkerResponse と tick をした（P4-RECEIVE-QUEUE-001 で改める: tick をした）後の removals[\"U-R\"] の items に [E1 の id, expired] がある（id は sha256([\"U-R\", \"normal\", \"normal/VXKO50/100000000001\"])）。落とせる実装: 比べの関数の unit の条件を外し、current に source を持つ unit をすべて source で比べる実装（E1 が expiredWhileStopped になり載らない）。Q-RL2-SOURCES (6b) の写しで確かめた。P4-RL2-D-SCOPE を B にするときは期待を「載らない」に替える"
       },
       {
         "testId": "P4-RL2-T02",

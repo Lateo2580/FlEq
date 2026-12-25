@@ -67,7 +67,7 @@ function wired(files: MemoryFiles, now: { value: ClockReading }, basis: { value:
   return { h, fake };
 }
 const tick = async (h: Harness, now: { value: ClockReading }, clock: ClockReading) => {
-  now.value = clock; h.root.mailbox.recordWorkerResponse(clock.monotonicMs); h.root.tick(clock); await h.settle();
+  now.value = clock; h.root.tick(clock); await h.settle();
 };
 const landslideCurrent = (h: Harness) => h.unit("U-L").currents[0];
 const observation = (h: Harness) => h.unit("U-T").observations[0];

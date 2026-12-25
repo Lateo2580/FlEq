@@ -317,6 +317,38 @@ describe("P3-C3B execution lifecycle (TEST-PATH (2))", () => {
     }
   });
 
+  it("P4-RQ-T02 contractBoundary / AC01,AC02: a reply with another identity keeps the input in flight; an untaken queue is diagnosed only", async () => {
+    const other = { messageId: "other", runId: "other", inputId: "other", inputSequence: 99, encodedByteLength: 1 } as const;
+    for (const key of ["messageId", "runId", "inputId", "inputSequence", "encodedByteLength"] as const) {
+      const l = await lifecycle();
+      await l.tick(1_000);
+      const receive = l.root.receive.bind(l.root);
+      vi.spyOn(l.root, "receive").mockImplementation((place, reply) => receive(place, reply.kind !== "inputDone" ? reply
+        : { ...reply, settlement: { ...reply.settlement, [key]: other[key] } }));
+      const before = l.root.state.mirror["U-E"].view;
+      l.set(1_500);
+      await submit(l.h, ...[1, 2].map((sequence) => envelope("run", "VXSE43", `eew-${sequence}`, vxse43(), l.now, sequence)));
+      expect(l.root.mailbox.stats(l.now.monotonicMs), key).toMatchObject({ inFlightItems: 1, pendingItems: 1, completed: 0 });
+      expect(l.root.state.mirror["U-E"].view, key).toBe(before);
+      expect(l.events().filter((event) => event.level === "ERROR").map((event) => [event.component, event.reason, event.inputId]), key)
+        .toEqual([["owner.urgent", "ownerReplyLate", key === "inputId" ? "other" : "eew-1"]]);
+      for (const time of [2_000, 3_000, 4_000, 5_000, 6_000]) await l.tick(time);
+      expect(l.shown.at(-1)?.state, key).toBe("healthy");
+      await l.tick(6_500);
+      expect(l.shown.at(-1)?.state, key).toBe("stalled");
+      expect(l.stalls("owner.urgent"), key).toHaveLength(1);
+      await l.root.diagnostics.flush();
+    }
+    // 追-ク: every place is free and answers each second, but the queued input is never handed over.
+    const l = await lifecycle();
+    l.root.mailbox.enqueue(envelope("run", "VPWW57", "queued", fixture("15_16_02_251222_VPWW57"), l.now, 1));
+    for (let second = 1; second <= 8; second += 1) await l.tick(second * 1_000);
+    expect(l.events().filter((event) => event.reason === "mailboxStalled").map((event) => [event.level, event.component, event.durationMs]))
+      .toEqual([["WARN", "mailbox", 5_000]]);
+    expect(l.shown.every((worker) => worker.state === "healthy")).toBe(true);
+    await l.root.diagnostics.flush();
+  });
+
   it("P3-C3B-T05 acceptance / AC03: shutdown with stopped and unresponsive owners (spec:2072)", async () => {
     // U-T, U-Q, U-N, U-V, U-L, U-R, U-B, U-M and U-Y stay clean here: this case describes the three earlier units (P3-C5, P3-C7, P3-C8, P3-C9,
     // P3-C10, P3-C11, P3-C12, P3-C13 and P3-C14 add their rows only).

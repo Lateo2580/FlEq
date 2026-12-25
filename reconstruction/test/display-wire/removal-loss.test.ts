@@ -376,7 +376,6 @@ describe("P4-RL-T08 acceptance: a run restored while the clock is awaiting keeps
     await submit(after, envelope("rl-t08-b", "VXKO50", "e3b", flood("100000000003", R0 + 5 * HOUR), now.value, 4));
     (basis as { value: string }).value = "verified";
     now.value = at(47 * HOUR, 7 * HOUR);
-    after.root.mailbox.recordWorkerResponse(now.value.monotonicMs);
     // 最初の合図は、洪水と同じ owner の VPWP50 にする。前置きで当てた期限切れも、その入力の返信に載る（P4-RF-AC01 (1)）。
     await submit(after, envelope("rl-t08-b", "VPWP50", "f1", Buffer.from(vpwp50("81_01_01", "稚内地方気象台")), now.value, 5));
     expect(floodItems(wires)).toEqual([]);
@@ -487,7 +486,6 @@ async function restartedRun(R0: number, name: string, saveAt: number, startAt: n
     receive: async (offset: number, value: WallBasis, headType: string, xml: string) => { move(offset, value); await send(headType, xml); },
     tick: async (offset: number, value: WallBasis) => {
       move(offset, value);
-      after.root.mailbox.recordWorkerResponse(offset);
       after.root.tick(now.value);
       await after.settle();
     },

@@ -511,10 +511,8 @@ export type MailboxStats = Readonly<{
   pendingBytes: number;
   inFlightItems: number;
   inFlightBytes: number;
-  inFlightMessageIds: readonly string[];
   lastProgressMonotonicMs: number | null;
   lastArrivalMonotonicMs: number | null;
-  lastWorkerResponseMonotonicMs: number | null;
   highWaterItems: number;
   highWaterBytes: number;
   oldestPendingAgeMs: number | null;
