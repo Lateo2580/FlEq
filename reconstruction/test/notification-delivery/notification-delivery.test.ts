@@ -327,7 +327,7 @@ describe("P2-A7 notification delivery", () => {
 });
 
 // 普通の音と同じ長さでないと、後ろで待つ別の地震の警報や大津波警報が鳴らない列が出る（P4-EFS-D-LENGTH）。
-it("P4-EFS-T05 contractBoundary / AC01 (2): the final-report warning sound is the warning sound cut to the length of the normal sound", () => {
+it("P4-EFS-T05 contractBoundary / AC01 (6): the final-report warning sound is the warning sound cut to the length of the normal sound", () => {
   const [cut, critical, normal] = ["critical-final", "critical", "normal"].map((name) => readFileSync(`reconstruction/assets/sounds/earthquake-eew-${name}.wav`));
   expect([cut.length, cut.subarray(0, 44).equals(normal.subarray(0, 44))]).toEqual([normal.length, true]);
   const count = (cut.length - 44) / 2, off: number[] = [];
