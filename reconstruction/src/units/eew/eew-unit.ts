@@ -51,10 +51,10 @@ function readIntent(value: unknown): EewIntent | null {
     || typeof title !== "string" || title.length === 0 || typeof body !== "string" || body.length === 0
     || !finite(createdAt) || !finite(expiresAt) || !finite(nextAttemptAt) || typeof attempts !== "number" || !Number.isSafeInteger(attempts) || attempts < 0
     || typeof configRevision !== "string" || expiresAt < createdAt || source.subject !== subject || source.operation !== record.operation) return null;
-  const state = readIntentState(record, "U-E", record.operation, level);
-  if (state == null || expiresAt - createdAt > (state.replayed ? 30_000 : 15_000)) return null;
+  const state = readIntentState(record, "U-E", record.operation, level), tone = record.tone === "critical" && channel === "sound" && level === "normal" ? { tone: "critical" as const } : record.tone === undefined ? {} : null; // P4-EFS-AC03 (1): 警報の音のファイルで鳴らす印は、最終報の普通の段の音にだけ付く
+  if (state == null || tone == null || expiresAt - createdAt > (state.replayed ? 30_000 : 15_000)) return null;
   return { id, unit: "U-E", subject, operation: record.operation, source, transition, channel,
-    payload: { domain: "earthquake-eew", level, title, body }, createdAt, expiresAt, nextAttemptAt, attempts, configRevision, disposition: "pending", ...state };
+    payload: { domain: "earthquake-eew", level, title, body }, createdAt, expiresAt, nextAttemptAt, attempts, configRevision, disposition: "pending", ...state, ...tone };
 }
 
 // P3-NL-AC04 (1)(5): EventID の印の読み戻し。欄ごとに確かめて組み立てる。形の外は null。

@@ -117,7 +117,7 @@ export type NotificationIntent = Readonly<{
   // P3-NL-AC06 (2): 1 回の鳴らし直しを使ったか（無いと上位群に切られるたびに鳴らし直し、回数を縛れない）。
   replayed: boolean;
   // P3-NL-AC11 (2): owner が作るときに決める A7 の群（発注 1 は A7 の group() と同じ値）。
-  priorityGroup: NotificationPriorityGroup;
+  priorityGroup: NotificationPriorityGroup; tone?: "critical"; // P4-EFS-AC01: 音のファイルだけを段 critical の物にする。U-E の最終報の音だけが持つ
 }>;
 
 export type NotificationResult = Readonly<{

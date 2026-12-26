@@ -71,7 +71,7 @@ function selectNotificationAttempt(state: NotificationDeliveryState, clock: Cloc
       }
     } else if (channel.kind === "idle" && best != null) {
       const deadline = state.deadlines[channelName][key(best)]!;
-      const soundAsset = channelName === "sound" ? resolveSoundAsset(best.payload) : null;
+      const soundAsset = channelName === "sound" ? resolveSoundAsset(best.tone == null ? best.payload : { ...best.payload, level: best.tone }) : null; // P4-EFS-AC01: 変わるのはファイルだけ（順番・mute は payload.level）
       if (channelName === "sound" && soundAsset == null) {
         diagnostics.push({ level: "WARN", component: "notification-delivery", reason: "notificationAttemptFailed", unit: best.unit });
         continue;

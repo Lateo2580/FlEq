@@ -2453,3 +2453,50 @@ describe("P4-EEW-EXPIRY-001 時計が合う前に受けた報", () => {
     expect([hour.state.current.length, hour.state.gates.length, hour.nextDeadline]).toEqual([0, 1, { wallTimeMs: p4At(1 - 3_600) + 86_400_000, monotonicMs: null }]);
   });
 });
+
+describe("P4-EEW-FINAL-SOUND-001 the sound file of a final report without a hazard increase", () => {
+  const finalOf = (seconds: number, file = "77_01_04_240613_VXSE45", infoType = "発表") => decodeFixture(file, "VXSE45", (xml) => sentLater(xml, seconds)
+    .replace("<InfoType>発表</InfoType>", `<InfoType>${infoType}</InfoType>`)
+    .replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>"), `efs-final-${file}-${seconds}`);
+  const updated = (state: EewUnitState, sound: "started" | "failed" | "delivered") => reduceEewUnit(state, { kind: "intentUpdate", clock: clock(BASE_TIME),
+    intentUpdate: { ...state.intents.find((item) => item.channel === "sound")!, attempts: 1, lossReason: null,
+      ...sound === "delivered" ? { disposition: "delivered" } : { lastAttempt: sound } } }).state;
+  // 予報 → 警報。null は順番を待つ間、started は保存を待つ間か鳴っている間、failed はやり直しを待つ間の警報の音。delivered は鳴り終えて待ちから外れた形。
+  const warned = (sound: "started" | "failed" | "delivered" | null) => {
+    const { state } = receive(receive(emptyState(), decodeFixture("77_01_01_240613_VXSE45", "VXSE45")).state, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"));
+    return sound == null ? state : updated(state, sound);
+  };
+  const tones = (step: ReturnType<typeof receive>) => step.intents.map((item) => [item.channel, item.payload.level, item.tone ?? null]);
+  const loud = [["desktop", "normal", null], ["sound", "normal", "critical"]], plain = [["desktop", "normal", null], ["sound", "normal", null]];
+
+  it.each([null, "started", "failed"] as const)("P4-EFS-T01 regression / AC01・AC03: a warning sound in state %s hands its file to the final report and its correction, across a restart", (sound) => {
+    const final = receive(warned(sound), finalOf(0), BASE_TIME + 1_000);
+    expect(tones(final)).toEqual(loud);
+    expect(final.state.intents).toEqual(final.intents);
+    const decoded = eewUnitCodec.decode(JSON.parse(JSON.stringify(eewUnitCodec.encode(final.state))));
+    if (decoded.kind !== "restored") throw new Error("checkpoint not restored");
+    expect(decoded.state.intents).toEqual(final.intents);
+    const corrected = receive(final.state, finalOf(1, undefined, "訂正"), BASE_TIME + 2_000);
+    expect([tones(corrected), corrected.intents[1].payload.title]).toEqual([loud, "[訂正] 緊急地震速報（警報）"]);
+    expect(corrected.state.intents).toEqual(corrected.intents);
+  });
+
+  it.each([
+    ["(a) a final report of the forecast class", () => receive(warned(null), finalOf(1, "77_01_01_240613_VXSE45"), BASE_TIME + 1_000), plain],
+    ["(b) a cancel", () => receive(warned("started"), decodeFixture("37_01_03_240613_VXSE43", "VXSE43"), BASE_TIME + 1_000), [["desktop", "cancel", null], ["sound", "cancel", null]]],
+    ["(c) a final report 15 s after the warning", () => receive(warned(null), finalOf(0), BASE_TIME + 15_000), plain],
+    ["(d) a final report after the warning sound ended", () => receive(warned("delivered"), finalOf(0), BASE_TIME + 1_000), plain],
+    ["(e) a correction after the final report sounded", () => receive(updated(receive(warned(null), finalOf(0), BASE_TIME + 1_000).state, "delivered"), finalOf(1, undefined, "訂正"), BASE_TIME + 2_000), plain],
+  ] as const)("P4-EFS-T02 contractBoundary / AC02 (2): %s keeps its own file", (_, run, expected) => {
+    expect(tones(run())).toEqual(expected);
+  });
+
+  it("P4-EFS-T02 contractBoundary / AC03: a save without the field reads as before, and the field on anything but a normal sound is refused", () => {
+    const saved = eewUnitCodec.encode(receive(warned("delivered"), finalOf(0), BASE_TIME + 1_000).state), warning = eewUnitCodec.encode(warned(null));
+    expect(saved.intents.some((item) => "tone" in item)).toBe(false);
+    expect(eewUnitCodec.decode(saved)).toMatchObject({ kind: "restored", state: { intents: saved.intents } });
+    const marked = (value: typeof saved, at: number, tone: string) => ({ ...value, intents: value.intents.map((item, index) => index === at ? { ...item, tone } : item) });
+    expect([marked(saved, 1, "critical"), marked(saved, 0, "critical"), marked(saved, 1, "warning"), marked(warning, 1, "critical")]
+      .map((value) => eewUnitCodec.decode(value).kind)).toEqual(["restored", "invalid", "invalid", "invalid"]);
+  });
+});
