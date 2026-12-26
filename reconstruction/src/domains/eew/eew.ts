@@ -654,9 +654,9 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
       : lower >= 0 && upper >= 0 ? lower === upper ? intensityLabels[lower] : `${from}〜${to}`
       : condition || description || [...new Set([from, to].filter((value) => value != null && value !== ""))].join("〜") || "空欄");
     const priority = qualitative ? 3 : range || rank < 0 && label !== "空欄" ? 2 : 1;
-    // P4-NTX-AC05 (3): 最後の 1 つが電文の全体の値。全体の字だけにすると、読めない区域・全体より強い区域・「程度以上」の区域が隠れる報では使わない。
+    // P4-NTX-AC05 (3): 最後の 1 つが電文の全体の値。全体に読めない値がある報（下の値だけの時も）と、全体の字だけにすると、読めない区域・全体より強い区域・「程度以上」の区域が隠れる報では使わない。
     if (index < predictions.length - 1) { areaUnread ||= special != null; areaOpen ||= open; }
-    else if (special == null && rank >= 0 && rank >= maximumRank && !areaUnread && (open || !areaOpen)) whole = label;
+    else if (special == null && lower >= 0 && rank >= 0 && rank >= maximumRank && !areaUnread && (open || !areaOpen)) whole = label;
     if (rank < 0) uncertain++;
     if (rank > maximumRank || rank === maximumRank && priority > maximumPriority) {
       maxIntensity = label;
