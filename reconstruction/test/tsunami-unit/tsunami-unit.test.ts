@@ -1722,6 +1722,8 @@ it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the area
   // 前の区分を今の区分にそろえてから、岩手県だけを大津波警報から津波警報に下げる（上がった区域が無い）。
   const oneDown = inBody(E1111, (body) => body.replaceAll(/<Kind>(.*?)<\/Kind>(\s*)<LastKind>.*?<\/LastKind>/gs, "<Kind>$1</Kind>$2<LastKind>$1</LastKind>")
     .replace(/(<Name>岩手県<\/Name>.*?)<Kind>.*?<\/Kind>/s, "$1<Kind><Name>津波警報</Name><Code>51</Code></Kind>"));
+  const released = ((at) => fixtureXml("synthetic_VTSE41_e01_released").replace("大津波警報・津波警報を解除しました。", "警報を切り替えました。").replaceAll(/<Kind>(.*?)<\/Kind>/gs, (kind) => (at += 1) === 1
+    ? `${kind}<LastKind><Name>津波警報</Name><Code>51</Code></LastKind>` : "<Kind><Name>新しい区分</Name><Code>99</Code></Kind><LastKind><Name>津波なし</Name><Code>00</Code></LastKind>"))(0);
   const lessOne = whole.replace("茨城県、", "");
   const rows: readonly (readonly [string, string, string])[] = [
     ["11_11 を 1 通だけ", E1111, whole],
@@ -1731,6 +1733,8 @@ it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the area
     ["1 区域だけ下がった", oneDown, `大津波警報 5地域 / ${EVACUATE} / 津波警報 8地域・津波注意報 23地域 / 大津波警報から津波警報に引き下げ 岩手県 / ${HEAD}`],
     // 前の区分が無い区域は新しく出たかもしれないので、下がった区域がある報でも名前を省かない。
     ["1 区域だけ下がり、最も重い組に前の区分の無い区域がある", last("220", "", oneDown), `大津波警報 5地域 青森県太平洋沿岸、宮城県、福島県 ほか 2 地域 / ${EVACUATE} / 津波警報 8地域・津波注意報 23地域 / 大津波警報から津波警報に引き下げ 岩手県 / ${HEAD}`],
+    ["1 区域だけ解除され、今の区分が表に無い番号の区域だけが残る", released, `新しい区分 1地域 東京湾内湾 / 津波警報を解除 千葉県内房 / 警報を切り替えました。`],
+    ["前の区分の無い津波なし", released.replaceAll(/<LastKind>.*?<\/LastKind>/gs, "").replaceAll(/<Kind><Name>[^<]*<\/Name><Code>\d+</g, "<Kind><Name>津波なし</Name><Code>00<"), "津波なし 千葉県内房、東京湾内湾 / 警報を切り替えました。"],
     // 前の区分を決められない区域は、報を断らず数にだけ入る。
     ["前の区分が無い", last("300", ""), lessOne],
     ["前の区分を読めない", last("300", "<LastKind><Name><b/></Name><Code><b/></Code></LastKind>"), lessOne],
