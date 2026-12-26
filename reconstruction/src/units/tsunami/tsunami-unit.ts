@@ -463,7 +463,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     const moves = movesOf(candidate);
     // P4-NTX-AC02 (2): 津波予報の組は、注意報以上の区域も下がった区域も無い報でだけ書く。
     const [top, ...others] = next.effective === "active" || moves.lowered.length === 0
-      ? currentParts([...candidate.areas, ...candidate.unkeyedAreas], moves.raised, moves.lowered.length !== 0) : [];
+      ? currentParts([...candidate.areas, ...candidate.unkeyedAreas], moves.raised, moves.settled) : [];
     const [evacuate, headline] = top == null ? ["", candidate.headline ?? ""] : splitEvacuation(candidate.headline ?? "");
     const parts = [top ?? "", evacuate, others.join("・"), ...moves.lowered, headline].filter((part) => part !== "");
     const transition = !wasActive && next.effective === "active" ? "activated" : wasActive && next.effective !== "active" ? "released" : "updated";
@@ -1242,7 +1242,7 @@ function loweredNotice(live: TsunamiUnitState, candidate: TsunamiUnitState, rais
   if (best == null) return null;
   const { next, transition } = best, areas = [...next.areas, ...next.unkeyedAreas];
   const title = `${forecastTitle(next, best.was.effective === "active")}（${jstClock(next.source.reportDateTimeRaw)} 発表）`;
-  const [top, ...others] = currentParts(areas, new Set(), false), parts = [top ?? "", others.join("・")].filter((part) => part !== ""); // P4-NTX-AC02 (8)
+  const [top, ...others] = currentParts(areas, new Set(), new Set()), parts = [top ?? "", others.join("・")].filter((part) => part !== ""); // P4-NTX-AC02 (8)
   const payload = payloadOf(next.operation, next.effective === "active" ? "normal" : "info", title, parts.length === 0 ? title : parts.join(" / "), false);
   return { subject: next, intents: intentsFor(next.source, transition, { ...payload, reportDateTime: next.source.reportDateTimeRaw, recovered: true }, now,
     { mark: next.notice, version: versionDigest(next.source) }) };
@@ -1367,7 +1367,7 @@ function classGroups(areas: readonly NoticeArea[]): readonly (readonly [label: s
   return groups.length === 0 ? of("forecast") : groups;
 }
 // 電文が書く前の区分と今の区分の比べ（AC02 (5)(6)）。前の区分が全部「津波なし」か無い報（その津波の最初の報）は、どちらも無い物とする。
-function movesOf({ areas, unkeyedAreas, lastClasses }: ForecastCandidate): Readonly<{ raised: ReadonlySet<NoticeArea>; lowered: readonly string[] }> {
+function movesOf({ areas, unkeyedAreas, lastClasses }: ForecastCandidate): Readonly<{ raised: ReadonlySet<NoticeArea>; lowered: readonly string[]; settled: ReadonlySet<NoticeArea> }> {
   const all = [...areas, ...unkeyedAreas], first = all.every((area) => (lastClasses.get(area) ?? "none") === "none");
   const raised = new Set(all.filter((area) => {
     const from = lastClasses.get(area), to = classOf(area);
@@ -1379,23 +1379,26 @@ function movesOf({ areas, unkeyedAreas, lastClasses }: ForecastCandidate): Reado
     const moved = all.filter((area) => lastClasses.get(area) === from && (to == null ? AREA_RANK[classOf(area)] < AREA_RANK.advisory : classOf(area) === to));
     if (moved.length !== 0) lowered.push(`${CLASS_NAME[from]}${to == null ? "を解除" : `から${CLASS_NAME[to]}に引き下げ`} ${areaNames(moved)}`);
   }
+  // 下がった区域がある報で、前の区分と比べて上がっていないと分かる区域（AC02 (3)）。前の区分が無いか決められない区域は、新しく出たかもしれないので入れない。
+  const settled = new Set(lowered.length === 0 ? [] : all.filter((area) => !raised.has(area) && (lastClasses.get(area) ?? "unknown") !== "unknown"));
   // 今の種別が解除（50・60）と書く区域は、前の区分が無いか決められなくても、電文の種別の名前で書く（AC02 (6)）。
   const released = new Map<string, NoticeArea[]>();
   for (const area of all) {
     const from = lastClasses.get(area);
     if (classOf(area) !== "released" || from === "majorWarning" || from === "warning" || from === "advisory") continue;
-    released.set(area.kindName, [...released.get(area.kindName) ?? [], area]);
+    const group = released.get(area.kindName);
+    if (group == null) released.set(area.kindName, [area]); else group.push(area);
   }
   for (const [kindName, group] of released) lowered.push(`${readable(kindName)} ${areaNames(group)}`);
-  return { raised, lowered };
+  return { raised, lowered, settled };
 }
 // 今の区分の組の字（AC02 (3)(4)）。1 つ目が最も重い組で、名前を付けるのはその組と、大津波警報がある報の津波警報だけ。
-function currentParts(areas: readonly NoticeArea[], raised: ReadonlySet<NoticeArea>, anyLowered: boolean): readonly string[] {
+function currentParts(areas: readonly NoticeArea[], raised: ReadonlySet<NoticeArea>, settled: ReadonlySet<NoticeArea>): readonly string[] {
   return classGroups(areas).map(([label, group], index, groups) => {
     const count = `${label} ${group.length}地域`, fresh = group.filter((area) => raised.has(area));
     if (index !== 0) return fresh.length !== 0 && label === CLASS_NAME.warning && groups[0][0] === CLASS_NAME.majorWarning ? `${count}（新たに ${areaNames(fresh)}）` : count;
     if (fresh.length !== 0 && fresh.length !== group.length) return `${count}（新たに ${areaNames(fresh)}）`;
-    return anyLowered && raised.size === 0 ? count : `${count} ${areaNames(group)}`;
+    return raised.size === 0 && group.every((area) => settled.has(area)) ? count : `${count} ${areaNames(group)}`;
   });
 }
 // 避難の文を、通知の見える行数の中（最も重い組のすぐ後）に置くために見出し文から抜く。残りの字は変えない（P4-NTX-D-EVACUATE、AC02 (1)）。文の頭から始まる物だけで、長い文の終わりに同じ字がある物は別の文なので動かさない。

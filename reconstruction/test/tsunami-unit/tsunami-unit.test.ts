@@ -1729,6 +1729,8 @@ it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the area
     ["11_09（動きの無い続報）", E1109, `大津波警報 4地域 青森県太平洋沿岸、岩手県、宮城県 ほか 1 地域 / ${EVACUATE} / 津波警報 4地域・津波注意報 15地域 / 津波到達予想時刻・予想される津波の高さに関する情報を更新しました。`],
     ["大津波警報の全部が上がった", allNew, whole.replace(MAJOR, "大津波警報 6地域 青森県太平洋沿岸、岩手県、宮城県 ほか 3 地域")],
     ["1 区域だけ下がった", oneDown, `大津波警報 5地域 / ${EVACUATE} / 津波警報 8地域・津波注意報 23地域 / 大津波警報から津波警報に引き下げ 岩手県 / ${HEAD}`],
+    // 前の区分が無い区域は新しく出たかもしれないので、下がった区域がある報でも名前を省かない。
+    ["1 区域だけ下がり、最も重い組に前の区分の無い区域がある", last("220", "", oneDown), `大津波警報 5地域 青森県太平洋沿岸、宮城県、福島県 ほか 2 地域 / ${EVACUATE} / 津波警報 8地域・津波注意報 23地域 / 大津波警報から津波警報に引き下げ 岩手県 / ${HEAD}`],
     // 前の区分を決められない区域は、報を断らず数にだけ入る。
     ["前の区分が無い", last("300", ""), lessOne],
     ["前の区分を読めない", last("300", "<LastKind><Name><b/></Name><Code><b/></Code></LastKind>"), lessOne],
@@ -1752,7 +1754,7 @@ it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the area
   const noLast = (xml: string) => inBody(xml, (body) => body.replaceAll(/<LastKind>.*?<\/LastKind>/gs, ""));
   expect(bodyOf(taken(emptyState(), fixtureXml("synthetic_VTSE41_e01_released")))).toBe("警報解除 千葉県内房、東京湾内湾 / 大津波警報・津波警報を解除しました。");
   expect(bodyOf(taken(emptyState(), noLast(inBody(E1109, (body) => body.replace(/(<Name>岩手県<\/Name>.*?)<Kind>.*?<\/Kind>/s, "$1<Kind><Name>警報解除</Name><Code>50</Code></Kind>"))))))
-    .toBe(`大津波警報 3地域 / ${EVACUATE} / 津波警報 4地域・津波注意報 15地域 / 警報解除 岩手県 / 津波到達予想時刻・予想される津波の高さに関する情報を更新しました。`);
+    .toBe(`大津波警報 3地域 青森県太平洋沿岸、宮城県、福島県 / ${EVACUATE} / 津波警報 4地域・津波注意報 15地域 / 警報解除 岩手県 / 津波到達予想時刻・予想される津波の高さに関する情報を更新しました。`);
 
   // 前の区分は記録に残らない。同じ報の受け直しは知らせず、印も付かない。
   const before = taken(emptyState(), E1109).state, first = taken(before, E1111);
