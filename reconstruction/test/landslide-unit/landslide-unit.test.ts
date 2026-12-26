@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { LONGEST_NOTICE, expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { LONGEST_UNTOLD, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
@@ -447,7 +447,8 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     expect(restored.intents).toEqual([]);
     expect(restored.state.intents).toEqual(state.intents.filter((item) => item.expiresAt > restoredAt));
     expect(restored.state.intents.length).toBeGreaterThan(0);
-    expect(restored.state.currents).toEqual(state.currents);
+    // 鳴る前の待ちが残る系列には未通知の印が立つ（P4-NMK-AC04 (2)）。
+    expect(restored.state.currents).toEqual(state.currents.map((item) => item.subject !== SUBJECT ? item : { ...item, notice: { ...item.notice, untold: true } }));
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-L"], coverage: [SUBJECT] }]);
   });
 
@@ -722,7 +723,7 @@ function budgetState(bounded: boolean): LandslideUnitState {
       : seed.kinds.map((group, at) => ({ ...group, areas: Array.from({ length: at < 2 ? 1 : (index < 44 ? 28 : 27) - 2 }, area) }));
     // P3-NL-AC15 (2): 上界は最長の通知の印も持つ。
     // P3-EF-AC10 (2): 上界は期限切れの保留の印（expiryPending）も持つ。
-    return { ...seed, subject, operation, office: name, source, ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_NOTICE, expiryPending: true } : {},
+    return { ...seed, subject, operation, office: name, source, ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_UNTOLD, expiryPending: true } : {},
       retainUntil: Date.parse(reportDateTimeRaw) + 48 * HOUR,
       title: bounded ? wide(128) : seed.title, kinds };
   });

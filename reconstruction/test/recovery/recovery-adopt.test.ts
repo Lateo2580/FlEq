@@ -1,7 +1,9 @@
+import { executionPlaces } from "../../src/runtime/composition-root"; import { executionPlaces } from "../../src/runtime/unit-coverage";
+import { ingestXmlData } from "../../src/ingress/ingress";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-import type { ClockReading, MailboxEnvelope, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading, JsonValue, MailboxEnvelope, NotificationIntent, NotificationIntentUpdate, RestoreUnitResult, RuntimeUnitId, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
 import type { BodyResult, ListHead, UnitWalk, UnitWalkResult } from "../../contracts/p3-recovery.types";
 import type { OwnerReply } from "../../contracts/p3-execution-split.types";
@@ -19,6 +21,10 @@ import { eventId as floodEventId, fixtureXml as floodXml, retime as floodRetime 
 import type { Area } from "../tsunami-unit/tsunami-fixture";
 import { vxse53 } from "../seismic-unit/seismic-fixture";
 import type { DmdataClassification } from "../../contracts/p3-dmdata-connect.types";
+import { decodeMaterial } from "../../src/decode-material/decode-material";
+import { linkedUnitTable } from "../../src/runtime/composition-root";
+import { adoptRecoveryOwner, deadlineOwner, intentUpdateOwner, placeUnits, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import type { OwnerState } from "../../src/runtime/owner-runtime";
 
 // P3-RECOVERY-001【発注 3】: 製品の publisher と in-process の owner（TEST-PATH (2)）で、取り直しの候補・採用・確認・穴の解決を通す。
 // host の口（一覧の辿り・本文の取得・受信の順の列）だけを試験が答える。網へは出ない。
@@ -1969,6 +1975,13 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
       first.t.h.root.checkpoint.boundaries.queued({ ...input.payload.item, dmdataId: id }, basis);
       await submit(first.t.h, input);
     }
+    // 前の回の知らせは鳴り終えた形にする（鳴る前に終わった警報は P4-NMK-T05 が見る）。
+    const { runs } = first.t.notification;
+    for (let at = 0; at < runs.length; at += 1) {
+      const { attemptId, intentId, channel } = runs[at].attempt;
+      runs[at].finish({ kind: "delivered", attemptId, intentId, channel, completedAt: first.t.now });
+      await first.t.h.settle();
+    }
     const saving = first.t.h.root.driveCheckpoint();
     await first.t.drive();
     await saving;
@@ -2099,4 +2112,356 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
       g: [[["adopted", "adopted"]], ["capacityExceeded"], []], g2: [[["adopted", "adopted"], ["adopted", "adopted"]], ["capacityExceeded"], []],
       h: [["n0650", "k0649", "undo"], [["adopted", "adopted", "adopted"]], [], true, [], false] });
   }, 120_000);
+});
+
+// ---- P4-NOTICE-MARK-001: 切れた・止まった後の知らせ ----
+
+// 1 つの分野を、owner の製品の関数（受信・配送の更新・取り直しの採用・保存の読み戻し）だけで動かす。通知は出さず、作った待ちを読む。
+function savedOf<K extends RuntimeUnitId>(unit: K, state: OwnerState): JsonValue {
+  const value = state.units[unit], codec = linkedUnitCodecs[unit];
+  if (value == null || codec == null) throw new Error(`unit ${unit} is not owned`);
+  return JSON.parse(JSON.stringify(codec.encode(value)));
+}
+type Made = Readonly<{ channel: string; level: string; title: string; body: string }>;
+function owned(unit: RuntimeUnitId, startMs: number, basis: WallBasis = "verified") {
+  const place = executionPlaces[unit], removals = () => [new Map<string, null>(), new Map<string, never[]>()] as const;
+  let wallTimeMs = startMs, monotonicMs = 1_000, sequence = 0, runs = 0;
+  const now = (): ClockReading => ({ wallTimeMs, monotonicMs });
+  const start = (saved: RestoreUnitResult, at: WallBasis) => restoreOwner({ runId: `owned${++runs}`, place, clock: now(), basis: at,
+    restored: Object.fromEntries(placeUnits(place).map((item) => [item, item === unit ? saved : { kind: "empty" }])) }, linkedUnitTable, linkedUnitCodecs).state;
+  let state = start({ kind: "empty" }, basis);
+  const take = (from: OwnerState, headType: string, xml: string, origin: "live" | "recovery") => {
+    const inputId = `${origin}-${runs}-${++sequence}`;
+    const entered = ingestXmlData({ kind: "replay", inputId, inputSequence: sequence, receivedAt: wallTimeMs, origin: origin === "live" ? "replay" : origin, headType, body: Buffer.from(xml) });
+    if (entered.kind !== "accepted") throw new Error(entered.diagnostic.reason);
+    return receiveOwner(from, { runId: from.runId, inputId, result: decodeMaterial(entered.item), headType }, now(), linkedUnitTable, undefined, basis).state;
+  };
+  const pending = () => state.units[unit]!.intents;
+  const text = (items: ReturnType<typeof pending>): Made[] => items.map(({ channel, payload }) => ({ channel, level: String(payload.level), title: String(payload.title), body: String(payload.body) }));
+  const t = {
+    get state() { return state; }, pending, text, now,
+    levels: () => pending().map((item) => `${item.channel}:${String(item.payload.level)}`),
+    marks: () => JSON.stringify(state.units[unit]),
+    advance(ms: number) { wallTimeMs += ms; monotonicMs += ms; },
+    setWall(ms: number) { wallTimeMs = ms; }, setBasis(value: WallBasis) { basis = value; },
+    live(headType: string, xml: string) { state = take(state, headType, xml, "live"); },
+    // 待ちのうち選んだ物へ配送の更新を渡す。
+    update(change: Partial<NotificationIntentUpdate>, match: (item: NotificationIntent) => boolean = () => true) {
+      const updates = pending().filter(match).map((item): NotificationIntentUpdate => ({ ...item, attempts: item.attempts + 1, lossReason: null, ...change }));
+      if (updates.length !== 0) state = intentUpdateOwner(state, unit, updates, now(), linkedUnitTable).state;
+    },
+    deadline() { state = deadlineOwner(state, now(), linkedUnitTable, basis).state; },
+    // 本文の列を候補に当てて採用し、採用で足した待ちを返す。between は候補の間の live。
+    recover(...bodies: readonly (readonly [headType: string, xml: string])[]) {
+      const before = new Set(pending().map((item) => item.id));
+      const shadow = bodies.reduce((from, [headType, xml]) => take(from, headType, xml, "recovery"), state);
+      const step = adoptRecoveryOwner(state, shadow, unit, "1/1", state, [], now(), linkedUnitTable, basis, ...removals());
+      if (step == null) throw new Error("the candidate was refused");
+      state = step.state;
+      return pending().filter((item) => !before.has(item.id));
+    },
+    saved: () => savedOf(unit, state),
+    // 保存して ms の後に起こす。保存は JSON を通す。
+    restart(ms: number, at: WallBasis = basis) {
+      const payload = t.saved();
+      wallTimeMs += ms; monotonicMs = 1_000; basis = at;
+      const schemaVersion = state.units[unit]!.schemaVersion;
+      state = start({ kind: "restored", slot: "A", envelope: { schemaVersion, unit, generation: 1, capturedAt: wallTimeMs - ms, payload, sha256: "" } }, at);
+    },
+  };
+  return t;
+}
+const fixture = (name: string) => readFileSync(`test/fixtures/${name}.xml`, "utf8");
+// 電文の発表と送信の時刻だけを替える（見本の番号と時刻が合わない組を合わせる）。
+const issuedAt = (text: string, ms: number) => text.replace(/<DateTime>[^<]*<\/DateTime>/, `<DateTime>${iso(ms)}</DateTime>`)
+  .replace(/<ReportDateTime>[^<]*<\/ReportDateTime>/, `<ReportDateTime>${iso(ms)}</ReportDateTime>`);
+const cancelOf = (text: string) => text.replace(/<InfoType>[^<]*<\/InfoType>/, "<InfoType>取消</InfoType>").replace(/<Body([^>]*)>[\s\S]*<\/Body>/, "<Body$1><Text>取消</Text></Body>");
+const reportMs = (text: string) => Date.parse(/<ReportDateTime>([^<]*)</.exec(text)![1]);
+const hhmm = (ms: number) => new Date(ms + 9 * 60 * MINUTE).toISOString().slice(11, 16);
+// 気象の見本: 福井の府県の報（レベル 5 と 4）と、その区域の Kind/Code を code にした全国の報。also は府県（先頭 2 桁）ごとの Code。
+const FUKUI = fixture("18_00_01_260830_VPWW55_fukui_L5");
+const areaOf = (item: string) => /<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/.exec(item)?.[1] ?? "";
+const FUKUI_L5 = new Set([...FUKUI.matchAll(/<Item>([\s\S]*?)<\/Item>/g)].flatMap(([, inner]) => /<Kind>\s*<Name>[^<]*<\/Name>\s*<Code>33<\/Code>/.test(inner) ? [areaOf(inner)] : []));
+const national = (code: string, ms: number, also: Readonly<Record<string, string>> = {}) => issuedAt(fixture("15_18_01_250630_VPWS50"), ms).replace(/<Item>([\s\S]*?)<\/Item>/g, (item: string, inner: string) => {
+  const area = areaOf(inner), value = FUKUI_L5.has(area) ? code : also[area.slice(0, 2)];
+  return value == null ? item : `<Item>${inner.replace(/<Kind>[\s\S]*?<\/Kind>\s*/g, "").replace("<Area>", `<Kind><Name>大雨 ${value}</Name><Code>${value}</Code><Status>発表</Status></Kind><Area>`)}</Item>`;
+});
+
+describe("P4-NMK-T01 acceptance / P4-NMK-AC01: a report cancelled while cut off or stopped is notified once at the adoption", () => {
+  const quake = fixture("telegram-foundation/phase7_5_VXSE53_20260728162718_99e82c812e72"), quakeCancel = fixture("synthetic_VXSE53_cancel");
+  const major = fixture("32-39_11_02_250206_VTSE41"), majorCancel = fixture("synthetic_VTSE41_cancel");
+
+  it("(a) an earthquake: one pair with the cancel sound names both times; not again by the next recovery or after a restart", () => {
+    const T = reportMs(quake), C = reportMs(quakeCancel), t = owned("U-Q", T);
+    t.live("VXSE53", quake); t.update({ disposition: "delivered" });
+    const live = owned("U-Q", T); live.live("VXSE53", quake); live.live("VXSE53", quakeCancel);
+    t.advance(15 * MINUTE);
+    const made = t.text(t.recover(["VXSE53", quakeCancel]));
+    expect(made.map((item) => [item.channel, item.level])).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
+    // 題は受信中の取消と同じ。受信中の本文は変えない（AC01 (4)）。
+    const [now] = live.text(live.pending()), name = /（(.*) \d\d:\d\d 発表）/.exec(now.title)![1];
+    expect(made[0]).toMatchObject({ title: now.title, body: `${name} ${hhmm(T)} 発表の震源・震度情報は、${hhmm(C)} に取り消されました` });
+    expect(now.body).toBe(`${name} ${hhmm(T)} 発表の震源・震度情報を取り消しました`);
+    expect(t.recover(["VXSE53", quakeCancel])).toEqual([]);
+    t.update({ disposition: "delivered" }); t.restart(MINUTE);
+    expect([t.recover(["VXSE53", quakeCancel]), t.pending()]).toEqual([[], []]);
+  });
+
+  it("(b) a tsunami warning stopped after it was told gives one pair; stopped while it waits gives none and the wait is gone", () => {
+    for (const told of [true, false]) {
+      const t = owned("U-T", reportMs(major));
+      t.live("VTSE41", major);
+      if (told) t.update({ disposition: "delivered" });
+      t.restart(20_000);
+      const body = "14:49 発表の大津波警報・津波警報・津波注意報・津波予報は、15:05 に取り消されました";
+      expect(t.text(t.recover(["VTSE41", majorCancel])).map((item) => `${item.channel}:${item.level} ${item.body}`)).toEqual(told ? [`desktop:cancel ${body}`, `sound:cancel ${body}`] : []);
+      expect(t.levels()).toEqual(told ? ["desktop:cancel", "sound:cancel"] : []);
+    }
+  });
+
+  it("(c) every unit: told is one pair, untold is none, cancelled before the cut is none, reissued after the cancel is no cancel; a drill is desktop only", () => {
+    const rows: readonly (readonly [unit: RuntimeUnitId, headType: string, report: string, cancel: string, named: string])[] = [
+      ["U-T", "VTSE41", major, majorCancel, ""], ["U-Q", "VXSE53", quake, quakeCancel, "熊本県熊本地方 "],
+      ["U-N", "VYSE50", fixture("selected_xml/74_01_05_200512_VYSE50"), fixture("synthetic_VYSE50_cancel"), ""],
+      ["U-V", "VFVO50", fixture("45_01_01_200522_VFVO50"), fixture("synthetic_VFVO50_cancel"), "浅間山 "],
+      ["U-V", "VFVO55", fixture("66_01_03_210514_VFVO55"), cancelOf(fixture("66_01_03_210514_VFVO55")), "桜島 "],
+      ["U-W", "VPWW55", fixture("18_00_01_260830_VPWW55_fukui_L5"), cancelOf(fixture("18_00_01_260830_VPWW55_fukui_L5")), ""],
+      ["U-L", "VPWW56", fixture("15_16_01_241031_VPWW56"), fixture("synthetic_VPWW56_cancel"), ""],
+      ["U-R", "VXKO50", fixture("16_06_01_220728_VXKO50"), fixture("synthetic_VXKO50_cancel"), ""],
+      ["U-B", "VPBS50", fixture("phase6b_VPBS50_KJPTK202608221709_202608221727"), fixture("synthetic_VPBS50_KJPTK_cancel"), ""],
+      ["U-M", "VPHW50", fixture("synthetic_VPHW50_tokyo_pair"), fixture("synthetic_VPHW50_tokyo_cancel"), ""],
+      ["U-Y", "VPTW60", fixture("10_05_01_200826_VPTW60"), fixture("synthetic_VPTW60_cancel"), ""],
+    ];
+    for (const [unit, headType, report, sample, named] of rows) {
+      const T = reportMs(report), cancel = issuedAt(sample, T + 2 * MINUTE), sent = issuedAt(report, T);
+      const scene = (told: boolean, before = false) => {
+        const t = owned(unit, T);
+        t.live(headType, sent);
+        expect([unit, t.levels().length]).toEqual([unit, 2]);
+        if (told) t.update({ disposition: "delivered" });
+        if (before) t.live(headType, cancel);
+        t.advance(4 * MINUTE); t.deadline();
+        return t;
+      };
+      const told = scene(true), made = told.text(told.recover([headType, cancel]));
+      expect([unit, headType, made.map((item) => `${item.channel}:${item.level}`)]).toEqual([unit, headType, ["desktop:cancel", "sound:cancel"]]);
+      expect(made[0].body).toMatch(new RegExp(`^${named}${hhmm(T)} 発表の.+は、${hhmm(T + 2 * MINUTE)} に取り消されました$`));
+      expect([unit, told.recover([headType, cancel]), scene(false).recover([headType, cancel]), scene(true, true).recover([headType, cancel])]).toEqual([unit, [], [], []]);
+      const reissued = scene(true);
+      expect([unit, reissued.text(reissued.recover([headType, cancel], [headType, issuedAt(report, T + 3 * MINUTE)])).filter((item) => item.level === "cancel")]).toEqual([unit, []]);
+      const training = (text: string) => text.replace("<Status>通常</Status>", "<Status>訓練</Status>"), drill = owned(unit, T);
+      drill.live(headType, training(sent)); drill.update({ disposition: "delivered" });
+      expect([unit, drill.text(drill.recover([headType, training(cancel)])).map((item) => `${item.channel}:${item.level} ${item.title.slice(0, 4)}`)]).toEqual([unit, ["desktop:cancel 【訓練】"]]);
+    }
+  });
+
+  it("(d) a waiting special warning stays when the national report still carries the level 5 of the cancelled prefecture report", () => {
+    const T = reportMs(FUKUI), t = owned("U-W", T);
+    t.live("VPWW55", FUKUI);
+    const waiting = t.pending().map((item) => item.id);
+    expect([t.recover(["VPWS50", national("33", T + MINUTE)], ["VPWW55", issuedAt(cancelOf(FUKUI), T + 2 * MINUTE)]), t.pending().map((item) => item.id), t.levels()])
+      .toEqual([[], waiting, ["desktop:critical", "sound:critical"]]);
+  });
+});
+
+describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before FlEq ended is told once after the start", () => {
+  const T = Date.parse("2026-10-28T03:00:00Z"), EVENT = "20261028120000", INFO = ["desktop:info", "sound:info"], CRITICAL = ["desktop:critical", "sound:critical"], WARNING = ["desktop:warning", "sound:warning"];
+  const wave = (minutes: number, areas: readonly Area[]) => vtse41({ eventId: EVENT, at: iso(T + minutes * MINUTE), areas });
+  const area = (kind: string, code = "311"): Area => ({ code, name: `区域${code}`, kind });
+  const levelsOf = (items: ReturnType<ReturnType<typeof owned>["recover"]>) => items.map((item) => `${item.channel}:${String(item.payload.level)}`);
+  const untold = (t: ReturnType<typeof owned>) => t.marks().split('"untold":true').length - 1;
+  // 保存を読み戻せる（ID も重ならない）。
+  const readable = (t: ReturnType<typeof owned>) => { const before = t.levels(); t.restart(0); expect(t.levels()).toEqual(before); };
+
+  it("(a)(b)(e) a tsunami warning whose sound never started: one pair at the adoption, in its own level; not again; cancelled meanwhile is only the cancel", () => {
+    for (const [name, reports, expected] of [["warning", [wave(0, [area("51")])], WARNING], ["raised", [wave(-5, [area("62")]), wave(0, [area("52")])], CRITICAL]] as const) {
+      const t = owned("U-T", T);
+      for (const [at, text] of reports.entries()) { t.live("VTSE41", text); if (at < reports.length - 1) t.update({ disposition: "delivered" }); }
+      t.update({ disposition: "delivered" }, (item) => item.channel === "desktop");
+      t.restart(200_000); t.deadline();
+      const latest = reports[reports.length - 1];
+      expect([name, t.levels(), untold(t)]).toEqual([name, [], 1]);
+      expect([name, levelsOf(t.recover(["VTSE41", latest])), untold(t)]).toEqual([name, expected, 0]);
+      readable(t);
+      expect([name, levelsOf(t.recover(["VTSE41", latest]))]).toEqual([name, expected]); // 読み戻した時に、待ちはまだ鳴っていない
+      t.update({ disposition: "delivered" });
+      expect([name, t.recover(["VTSE41", latest])]).toEqual([name, []]);
+      t.restart(MINUTE);
+      expect([name, t.recover(["VTSE41", latest]), untold(t)]).toEqual([name, [], 0]);
+    }
+    const cancelled = owned("U-T", T), cancel = vtse41({ eventId: EVENT, at: iso(T + 2 * MINUTE), infoType: "取消" });
+    cancelled.live("VTSE41", wave(0, [area("51")])); cancelled.update({ disposition: "delivered" }, (item) => item.channel === "desktop");
+    cancelled.restart(200_000); cancelled.deadline();
+    expect([levelsOf(cancelled.recover(["VTSE41", cancel])), untold(cancelled)]).toEqual([["desktop:cancel", "sound:cancel"], 0]);
+  });
+
+  it("(c) started again within the minute: the old wait that rings is the only pair, and one still waiting is replaced by the adoption's", () => {
+    const start = () => { const t = owned("U-T", T); t.live("VTSE41", wave(0, [area("51")])); t.restart(20_000); return t; };
+    const rang = start(), old = rang.pending().map((item) => item.id);
+    // 外すのは鳴り終えた時だけ。予約と試行の開始では残る。
+    rang.update({ lastAttempt: "started" }); expect(untold(rang)).toBe(1);
+    rang.update({ disposition: "delivered" });
+    expect([rang.recover(), rang.levels(), untold(rang)]).toEqual([[], [], 0]);
+    // 前の保存で既に立っていた印は、この回の待ちが鳴り終えても外れない。
+    const again = start(); again.restart(5_000); again.update({ disposition: "delivered" }); expect(untold(again)).toBe(1);
+    const waiting = start();
+    expect([levelsOf(waiting.recover()), waiting.levels(), waiting.pending().some((item) => old.includes(item.id))]).toEqual([WARNING, WARNING, false]);
+    // 起動の後に受けた報の知らせが鳴っても外れない。同じ段の続報の後の採用は、今の段の音で 1 組。
+    const later = owned("U-T", T);
+    later.live("VTSE41", wave(0, [area("52")])); later.restart(200_000); later.deadline();
+    later.live("VTSE41", wave(4, [area("52")]));
+    later.update({ disposition: "delivered" });
+    expect([levelsOf(later.recover()), untold(later)]).toEqual([CRITICAL, 0]);
+  });
+
+  const UNITS = [["U-T", "VTSE41", wave(0, [area("62")])], ["U-V", "VFVO50", fixture("45_01_01_200522_VFVO50")], ["U-N", "VYSE50", fixture("selected_xml/74_01_04_200512_VYSE50")],
+    ["U-W", "VPWW55", FUKUI], ["U-L", "VPWW56", fixture("15_16_01_241031_VPWW56")], ["U-R", "VXKO50", fixture("16_06_01_220728_VXKO50")]] as const;
+  // デスクトップ通知だけが届いて止まり、ms の後に起こして、音を予約する（started は、鳴る前も鳴っている間も同じ字）。
+  const reserved = ([unit, headType, text]: (typeof UNITS)[number], ms: number) => {
+    const t = owned(unit, reportMs(text));
+    t.live(headType, text); t.update({ disposition: "delivered" }, (item) => item.channel === "desktop");
+    t.restart(ms); t.update({ lastAttempt: "started" });
+    return t;
+  };
+
+  it("(c) every unit: a sound that was only reserved is still told at the adoption, whatever ends the wait; not again once it has rung", () => {
+    for (const row of UNITS) for (const [name, ms, between] of [
+      ["adopted while reserved", 20_000, () => {}],
+      ["expired, then stopped before any adoption", 59_000, (t: ReturnType<typeof owned>) => { t.advance(1_500); t.deadline(); expect(t.levels()).toEqual([]); t.restart(MINUTE); }],
+      ["the adoption comes before the expiry is applied", 59_000, (t: ReturnType<typeof owned>) => { t.advance(1_500); }],
+    ] as const) {
+      const [unit, headType, text] = row, t = reserved(row, ms);
+      // 期限をまたぐ列は本文 0 通で採用する（本文を当てると、受信の前の期限の回収が先に走る分野がある）。
+      const bodies = name.startsWith("the adoption") ? [] : [[headType, text] as const];
+      between(t);
+      expect([unit, name, levelsOf(t.recover(...bodies)), untold(t)]).toEqual([unit, name, INFO, 0]);
+      t.update({ disposition: "delivered" }); t.restart(MINUTE);
+      expect([unit, name, t.recover([headType, text]), untold(t)]).toEqual([unit, name, [], 0]);
+    }
+  });
+
+  it("(c) every unit: a sound that FlEq died under is not repeated, but a follow-up it died under does not stand for a warning that never rang", () => {
+    for (const row of UNITS) {
+      const [unit, headType, text] = row, t = reserved(row, 20_000);
+      // 印がもう保存に立っていて、その次の起動の音の途中で落ちた時も同じ。
+      t.update({ lastAttempt: "failed" }); t.restart(5_000); expect([unit, untold(t)]).toEqual([unit, 1]);
+      t.update({ lastAttempt: "started" }); t.restart(MINUTE);
+      expect([unit, untold(t), t.recover([headType, text])]).toEqual([unit, 0, []]);
+    }
+    const major = owned("U-T", T);
+    major.live("VTSE41", wave(0, [area("52")])); major.restart(200_000); major.deadline();
+    major.live("VTSE41", wave(4, [area("52")]));
+    expect(major.levels()).toEqual(["desktop:normal", "sound:normal"]);
+    major.update({ lastAttempt: "started" }); major.restart(MINUTE);
+    expect([untold(major), levelsOf(major.recover())]).toEqual([1, CRITICAL]);
+    // 階級の分からない区域（順位は警報と同じ、音は軽い）が津波警報の前に並んでも、比べるのは採用と同じ音。
+    const mixed = owned("U-T", T), areas = [area("99", "312"), area("51")];
+    mixed.live("VTSE41", wave(0, areas)); mixed.restart(200_000); mixed.deadline();
+    mixed.live("VTSE41", wave(4, areas));
+    expect(mixed.levels()).toEqual(["desktop:normal", "sound:normal"]);
+    mixed.update({ lastAttempt: "started" }); mixed.restart(MINUTE);
+    expect([untold(mixed), levelsOf(mixed.recover())]).toEqual([1, WARNING]);
+    // 気象の全国の報は 1 つの系列に全県が入る。福井のレベル 5 が未通知のまま、栃木のレベル 4 の音で落ちる。
+    const F = reportMs(FUKUI), weather = owned("U-W", F);
+    weather.live("VPWS50", national("33", F)); weather.restart(200_000); weather.deadline();
+    weather.live("VPWS50", national("33", F + 5 * MINUTE, { "09": "43" }));
+    weather.update({ lastAttempt: "started" }); weather.restart(MINUTE);
+    const made = weather.recover();
+    expect([levelsOf(made), untold(weather)]).toEqual([INFO, 0]); expect(made[0].payload.title).toMatch(/33/);
+  });
+
+  it("(f) the weather is seen by operation: the special warning is told in one pair whichever report carries it now, and nothing when it is over", () => {
+    const F = reportMs(FUKUI);
+    // 全国の報の福井のレベル 5 が未通知 → 起動の後に栃木のレベル 4 を受けて鳴る → 採用で、福井を含む 1 組。
+    const t = owned("U-W", F);
+    t.live("VPWS50", national("33", F)); t.restart(200_000); t.deadline();
+    t.live("VPWS50", national("33", F + 5 * MINUTE, { "09": "43" }));
+    expect(t.levels()).toEqual(WARNING); t.update({ disposition: "delivered" });
+    const made = t.recover();
+    expect([levelsOf(made), untold(t)]).toEqual([INFO, 0]);
+    expect(made[0].payload.body).toMatch(/福井.*栃木|栃木.*福井/); expect(made[0].payload.title).toMatch(/33/);
+    expect(t.recover()).toEqual([]);
+    const cancel = issuedAt(cancelOf(FUKUI), F + 2 * MINUTE);
+    for (const [name, bodies, expected] of [["(i)", [["VPWS50", national("33", F + MINUTE)]], INFO], ["(ii)", [["VPWS50", national("33", F + MINUTE)], ["VPWW55", cancel]], INFO],
+      ["(iii)", [["VPWS50", national("03", F + 3 * MINUTE)], ["VPWW55", issuedAt(FUKUI, F + 4 * MINUTE).replace(/<Code>[34]3<\/Code>/g, "<Code>03</Code>")]], []]] as const) {
+      const w = owned("U-W", F);
+      w.live("VPWW55", FUKUI); w.restart(200_000); w.deadline();
+      expect([name, untold(w)]).toEqual([name, 1]);
+      expect([name, levelsOf(w.recover(...bodies)), untold(w)]).toEqual([name, [...expected], 0]);
+      readable(w);
+    }
+    // 特別警報の音を予約しただけの間に、採用がその区域をレベル 4 へ下げて待ちを外す: 今のレベル 4 を 1 組。
+    const booked = owned("U-W", F);
+    booked.live("VPWS50", national("33", F)); booked.restart(20_000);
+    booked.update({ lastAttempt: "started" }, (item) => item.channel === "sound");
+    expect([untold(booked), levelsOf(booked.recover(["VPWS50", national("43", F + MINUTE)])), booked.levels(), untold(booked)]).toEqual([1, INFO, INFO, 0]);
+  });
+
+  it("(g) the other four units tell once in the light sound; a heavier wait is not replaced, whether it waits, plays, or came after the start", () => {
+    const watch = fixture("selected_xml/74_01_05_200512_VYSE50"), alert = fixture("selected_xml/74_01_04_200512_VYSE50");
+    for (const [unit, headType, text] of [["U-V", "VFVO50", fixture("45_01_01_200522_VFVO50")], ["U-N", "VYSE50", alert], ["U-L", "VPWW56", fixture("15_16_01_241031_VPWW56")],
+      ["U-R", "VXKO50", fixture("16_06_01_220728_VXKO50")]] as const) {
+      for (const rang of [false, true]) {
+        const t = owned(unit, reportMs(text));
+        t.live(headType, text); t.update({ disposition: "delivered" }, (item) => rang || item.channel === "desktop");
+        t.restart(200_000); t.deadline();
+        expect([unit, rang, untold(t)]).toEqual([unit, rang, rang ? 0 : 1]);
+        expect([unit, rang, levelsOf(t.recover([headType, text])), untold(t)]).toEqual([unit, rang, rang ? [] : INFO, 0]);
+        readable(t);
+      }
+    }
+    // 元の音の待ちが期限の内に残ったまま採用する: 元の音と軽い音が 1 回ずつ。
+    const nankai = owned("U-N", reportMs(alert)); nankai.live("VYSE50", alert); nankai.restart(20_000);
+    expect([levelsOf(nankai.recover()), nankai.levels()]).toEqual([INFO, [...CRITICAL, ...INFO]]);
+    const advisory = owned("U-T", T); advisory.live("VTSE41", wave(0, [area("62")])); advisory.restart(20_000);
+    expect([levelsOf(advisory.recover()), advisory.levels()]).toEqual([INFO, [...WARNING, ...INFO]]);
+    // 注意が未通知のまま、起動の後に警戒を受けた。ID は重ならない。
+    for (const state of [{}, { lastAttempt: "started" as const }]) {
+      const t = owned("U-N", reportMs(watch)); t.live("VYSE50", watch); t.restart(200_000); t.deadline();
+      t.live("VYSE50", issuedAt(alert, reportMs(watch) + 4 * MINUTE)); t.update(state);
+      expect([levelsOf(t.recover()), t.levels(), new Set(t.pending().map((item) => item.id)).size]).toEqual([INFO, [...CRITICAL, ...INFO], 4]);
+    }
+    // 前の保存で既に立っていた印は、この回の待ちが鳴っても外れない。鳴っている音は止めない。
+    const twice = owned("U-N", reportMs(alert)); twice.live("VYSE50", alert); twice.restart(20_000); twice.restart(20_000);
+    twice.update({ lastAttempt: "started" }, (item) => item.channel === "sound");
+    expect(untold(twice)).toBe(1);
+    expect([levelsOf(twice.recover()), twice.pending().filter((item) => item.lastAttempt === "started").map((item) => item.payload.level)]).toEqual([INFO, ["critical"]]);
+  });
+
+  it("(g) a clock far ahead before it is checked does not drop the mark: the next adoption with the right clock tells it", () => {
+    for (const [unit, headType, text] of [["U-N", "VYSE50", fixture("selected_xml/74_01_04_200512_VYSE50")], ["U-L", "VPWW56", fixture("15_16_01_241031_VPWW56")],
+      ["U-R", "VXKO50", fixture("16_06_01_220728_VXKO50")], ["U-V", "VFVO56", fixture("67_01_01_140927_VFVO56")]] as const) {
+      const at = reportMs(text), t = owned(unit, at);
+      t.live(headType, text); t.restart(30 * 24 * 60 * MINUTE, "awaiting");
+      expect([unit, levelsOf(t.recover()), untold(t)]).toEqual([unit, [], 1]);
+      t.setWall(at + 200_000); t.setBasis("verified"); t.deadline();
+      expect([unit, levelsOf(t.recover()), untold(t)]).toEqual([unit, INFO, 0]);
+    }
+  });
+
+  it("(h) a flash eruption report is told from the record at hand, apart from the eruption warning", () => {
+    const flash = fixture("67_01_01_140927_VFVO56"), F = reportMs(flash), warned = issuedAt(fixture("45_01_01_200522_VFVO50"), F);
+    const start = (ms: number, also = false, rang = false) => {
+      const t = owned("U-V", F);
+      t.live("VFVO56", flash); if (also) t.live("VFVO50", warned);
+      if (rang) t.update({ disposition: "delivered" });
+      t.restart(ms); t.deadline();
+      return t;
+    };
+    const t = start(200_000), live = owned("U-V", F); live.live("VFVO56", flash);
+    const made = t.text(t.recover());
+    expect(made).toEqual(["desktop", "sound"].map((channel) => ({ channel, level: "info", title: "噴火速報（12:00 発表）", body: live.text(live.pending())[0].body })));
+    expect([t.recover(), untold(t)]).toEqual([[], 0]); readable(t);
+    expect(levelsOf(start(200_000, true).recover())).toEqual([...INFO, ...INFO]);
+    expect([start(200_000, false, true).recover(), start(24 * 60 * MINUTE).recover()]).toEqual([[], []]);
+    const cancelled = start(200_000); cancelled.live("VFVO56", issuedAt(cancelOf(flash), F + 3 * MINUTE)); cancelled.update({ disposition: "delivered" });
+    expect([cancelled.recover(), untold(cancelled)]).toEqual([[], 0]);
+    // 最も重い待ちが残ったまま、時計を確かめる前に採用する: 期限の内なら両方、期限切れなら軽い音だけ。
+    for (const [ms, expected] of [[20_000, [...CRITICAL, ...INFO]], [200_000, INFO]] as const) {
+      const w = owned("U-V", F); w.live("VFVO56", flash); w.restart(ms, "awaiting");
+      w.recover(); expect(w.levels()).toEqual([...CRITICAL, ...INFO]);
+      w.setBasis("verified"); w.deadline();
+      expect(w.levels()).toEqual([...expected]);
+    }
+  });
 });

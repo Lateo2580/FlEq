@@ -16,10 +16,11 @@ import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; im
 import { BOUNDS, FAMILIES, INFO_RANK, LIMITS, cut, parseNankai, validEventId, validSerial } from "../../domains/nankai/nankai";
 import type { NankaiCandidate } from "../../domains/nankai/nankai";
 import {
-  cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
+  cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, recoveredCancels, rememberCancel, restoreStarted,
   shown, versionDigest,
 } from "../notice-mark";
-import { adoptUpdates, fitPending } from "../pending";
+import { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, markCancel, outranks, renewed, restoreUntold, ringUntold } from "../pending";
+import type { UntoldUnit } from "../pending";
 import { cachedMin } from "../expiry";
 import { RAW_BUDGET, droppedIn, fitRawBudget, rawTotal, readUnreadableMark, stripRaw, unreadableMarkBytes } from "../unreadable";
 
@@ -243,21 +244,24 @@ function payloadOf(candidate: NankaiCandidate, at: string | null, advisory = fal
 function intentsFor(candidate: NankaiCandidate, subject: string, transition: NankaiIntent["transition"], now: number,
   notice: Readonly<{ mark: NoticeMark | undefined; version: string }>, at: string | null = null, advisory = false): NankaiIntent[] {
   if (noticed(notice.mark, notice.version, noticeKind(transition))) return [];
+  return noticesOf({ ...candidate.source, subject }, transition, payloadOf(candidate, at, advisory), now);
+}
+function noticesOf(source: ReportRef, transition: NankaiIntent["transition"], payload: NankaiNotificationPayload, now: number): NankaiIntent[] {
+  const { subject, operation } = source;
   // P3-C8-TRAINING=A: training/test は desktop だけ。
-  const channels = candidate.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  const payload = payloadOf(candidate, at, advisory);
-  const source = { ...candidate.source, subject };
-  return channels.map((channel) => ({ id: noticeId("U-N", subject, "", source, transition, channel), unit: "U-N", subject,
-    operation: candidate.operation, source, transition, channel, payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now,
-    attempts: 0, configRevision: SCHEMA, disposition: "pending", ...freshState("U-N", candidate.operation) }));
+  const channels = operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
+  return channels.map((channel) => ({ id: noticeId("U-N", subject, "", source, transition, channel), unit: "U-N", subject, operation, source,
+    transition, channel, payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA,
+    disposition: "pending", ...freshState("U-N", operation) }));
 }
 // Q-NOTICE.capacity と P3-C8-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
-function admit(current: readonly NankaiIntent[], fresh: readonly NankaiIntent[], cancelled: ReadonlySet<string>, replacing: readonly NankaiIntent[] = fresh):
+// spared は新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)）。
+function admit(current: readonly NankaiIntent[], fresh: readonly NankaiIntent[], cancelled: ReadonlySet<string>, replacing: readonly NankaiIntent[] = fresh, spared: (item: NankaiIntent) => boolean = () => false):
   Readonly<{ intents: readonly NankaiIntent[]; admitted: readonly NankaiIntent[]; dropped: number }> {
   const superseded = new Set<NankaiIntent>();
   const replaced = new Set(replacing.map((intent) => `${intent.subject}\n${intent.channel}`));
   for (const item of current)
-    if (cancelled.has(item.subject) || replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
+    if (cancelled.has(item.subject) || !spared(item) && replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -360,6 +364,7 @@ function receiveCandidate(state: NankaiUnitState, candidate: NankaiCandidate, cl
   const adoptedInfo = infoVerdict.kind === "adopt" ? infoVerdict.next : null;
   let nextCurrent = adoptedCurrent == null || current?.notice == null ? adoptedCurrent : { ...adoptedCurrent, notice: current.notice };
   let nextInfo = adoptedInfo == null || info?.notice == null ? adoptedInfo : { ...adoptedInfo, notice: info.notice };
+  if (candidate.cancelled) for (const item of [nextCurrent, nextInfo]) if (item != null) rememberCancel(item.source, candidate.facts.title);
   // 到着の時点で表示の期限を過ぎた報（情報 subject の 7 日、P3-NS-AC04 (3)）。
   const due = candidate.reportDateTimeMs + INFORMATION_VALID_MS <= now;
   // 通知の意味の変化は、手元の記録と候補を今の時刻で期限を当てた後の見える形にそろえて比べる（同じ reduce の回収で消える差と、期限を過ぎた報を
@@ -569,24 +574,24 @@ function deadlineStep(state: NankaiUnitState, clock: ClockReading, basis: WallBa
 // ---- intentUpdate（Q-NOTICE.intentUpdate） ----
 
 // P3-NL-AC02 (3)・AC08 (1): intent の系列（現況か情報 subject）の印の証拠を上げる（下げない）。
-function raiseNotices(state: NankaiUnitState, raised: ReadonlyMap<string, NoticeEvidence>): NankaiUnitState {
-  const raise = <T extends Shown>(values: readonly T[]): readonly T[] => {
-    let next = values;
-    for (const [subject, evidence] of raised) {
+function changeNotices<V>(state: NankaiUnitState, values: ReadonlyMap<string, V>, change: (mark: NoticeMark, value: V) => NoticeMark): NankaiUnitState {
+  const apply = <T extends Shown>(records: readonly T[]): readonly T[] => {
+    let next = records;
+    for (const [subject, value] of values) {
       const at = indexOf(next, subject), found = next[at ?? -1];
-      const notice = found?.notice == null ? undefined : raiseEvidence(found.notice, evidence);
+      const notice = found?.notice == null ? undefined : change(found.notice, value);
       if (found != null && notice !== found.notice) next = replaceAt(next, at, { ...found, notice });
     }
     return next;
   };
-  const currents = raise(state.currents), information = raise(state.information);
+  const currents = apply(state.currents), information = apply(state.information);
   return currents === state.currents && information === state.information ? state : { ...state, currents, information };
 }
 
 function intentUpdate(state: NankaiUnitState, input: Extract<NankaiInput, { kind: "intentUpdate" }>): Result {
   const adopted = adoptUpdates(state.intents, input.intentUpdate);
   if (adopted == null) return { changes: [], step: idle(state) };
-  const next = { ...raiseNotices(state, adopted.raised), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
+  const next = { ...ringUntold(changeNotices(state, adopted.raised, raiseEvidence), UNTOLD, adopted.adopted), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
   return { changes: [], step: { ...idle(next), ...adopted.step } };
 }
 
@@ -598,8 +603,10 @@ function restore(state: NankaiUnitState, persisted: PersistedNankaiUnit, clock: 
   // Q-NOTICE.restart: 復元で intent を作らず、pending は元の createdAt/expiresAt のまま戻る。情報系列は保存したとおりに戻る（P3-NS-AC01 (3)）。
   // P3-NL-AC08 (1): started のまま残った pending は通知したか不明として外し、系列の印の証拠を unknown にする。
   const restored = restoreStarted(decoded.state.intents);
-  const base = { ...raiseNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const]))),
-    intents: restored.intents, persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
+  const settled = { ...changeNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const])), raiseEvidence), intents: restored.intents };
+  // P4-NMK-AC04 (2)(8): 鳴る前に終わった警報の印を立て、起動の後の最初の保存に入れる。
+  const told = restoreUntold(settled, restored.started, UNTOLD);
+  const base = { ...told, persistence: restored.started.length === 0 && told === settled ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
   const applied = collect(base, clock, basis);
   // P3-NS-AC01 (3)・Q-NS-INTEGRATOR (6): 表示の変化と coverage に active の情報 subject も載せる（一覧が戻ることを知らせる）。
   const active: Shown[] = [...applied.state.currents.filter(visible), ...applied.state.information.filter(visible)];
@@ -708,7 +715,7 @@ function currentRecord(value: unknown): NankaiCurrent | null {
     || row.retainUntil !== reportMs(source) + CURRENT_RETAIN_MS) return null;
   // P3-VM-AC04: 印は同じ系統（subject・operation）の報（取消の後の時刻の無い報の印も残る）。
   const mark = "unconfirmed" in row ? reportRef(row.unconfirmed) : undefined;
-  const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
+  const notice = "notice" in row ? readNoticeMark(row.notice, "untold") : undefined;
   if (mark === null || notice === null || mark != null && (mark.subject !== row.subject
     || mark.operation !== operation)) return null;
   const base = { subject: row.subject, operation, eventId: row.eventId, source, retainUntil: row.retainUntil, ...mark == null ? {} : { unconfirmed: mark },
@@ -818,7 +825,10 @@ const nankaiUnit = {
   persistence: { kind: "durable", codec: nankaiUnitCodec },
   confirmationScopeLimit: 512,
   reclaimDeadlineBeforeReceive: true,
-  recoveryNotices: (_open, adopted, at) => recoveryNotices(at.live, adopted, at.clock, at.basis),
+  recoveryNotices: (_open, adopted, at) => {
+    const kept = dropEnded(adopted, UNTOLD, at.clock, at.basis);
+    return withCancels(at.live, kept, recoveryNotices(at.live, kept, at.clock, at.basis, at.recoveryId), at.clock.wallTimeMs);
+  },
   recoveryChanges,
 } satisfies UnitModule<"U-N">;
 
@@ -833,18 +843,19 @@ const raiseRank = (value: Shown | null): number => value != null && "status" in 
  * 候補の部分集合の検査の後に、採用の step で作る H27 の intent（P3-REC-AC10）。live は採用の直前の state（P3-H27-LIVE-UNITS-001。現況は退去しないので open は読まない）、
  * candidate は採用する state。現況の段が live より上がり、いまも見える現況のうち段の最も高い 1 件に info を 1 回（取り直し 1 回で unit に 1 件）。
  * 通知済みの版（K8 の印）は選ぶ前に除く。無ければ candidate をそのまま返す。
+ * 未通知の現況（P4-NMK-AC04 (3)〜(6)）は比べる相手を無しとし、除かない。1 件を作れたら、選ばれなかった現況の未通知も外す。
  */
-function recoveryNotices(live: NankaiUnitState, candidate: NankaiUnitState, clock: ClockReading, basis: WallBasis): NankaiUnitState {
+function recoveryNotices(live: NankaiUnitState, candidate: NankaiUnitState, clock: ClockReading, basis: WallBasis, recoveryId = ""): NankaiUnitState {
   const now = clock.wallTimeMs, before = new Map(live.currents.map((item) => [item.subject, item]));
-  let best: Readonly<{ current: ActiveCurrent; rank: number }> | null = null;
+  let best: Readonly<{ current: ActiveCurrent; rank: number; lost: boolean }> | null = null;
   for (const current of candidate.currents) {
-    const rank = raiseRank(shownAt(current, now, basis));
-    if (!visible(current) || rank <= raiseRank(shownAt(before.get(current.subject) ?? null, now, basis))) continue;
-    if (noticed(current.notice, versionDigest(current.source), noticeKind("updated"))) continue;
-    if (best == null || rank > best.rank) best = { current, rank };
+    const rank = raiseRank(shownAt(current, now, basis)), lost = current.notice?.untold === true;
+    if (!visible(current) || rank <= (lost ? 0 : raiseRank(shownAt(before.get(current.subject) ?? null, now, basis)))) continue;
+    if (!lost && noticed(current.notice, versionDigest(current.source), noticeKind("updated"))) continue;
+    if (best == null || rank > best.rank) best = { current, rank, lost };
   }
   if (best == null) return candidate;
-  const { current, rank } = best, { operation, source } = current, version = versionDigest(source);
+  const { current, rank, lost } = best, { operation, source } = current, version = versionDigest(source);
   // P4-NTX-AC04 (3): 何日も前の報を取り直した時に、きょうの発表・今の段と読ませない。warningUntil は、巨大地震警戒を出した報だけが持つ（移った後も残る）。
   const jst = (ms: number) => new Date(ms + 32_400_000).toISOString(), reported = jst(reportMs(source));
   const day = reported.slice(0, 10) === jst(now).slice(0, 10) ? "" : `${Number(reported.slice(5, 7))}月${Number(reported.slice(8, 10))}日 `;
@@ -852,15 +863,26 @@ function recoveryNotices(live: NankaiUnitState, candidate: NankaiUnitState, cloc
   const at = `${day}${reported.slice(11, 16)} 発表${moved}`;
   const payload: NankaiNotificationPayload = { domain: "earthquake-eew", level: "info", title: `${PREFIX[operation]}${current.title}（${at}）`,
     body: current.headline ?? current.title, reportDateTime: source.reportDateTimeRaw, recovered: true };
-  const channels = operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  const fresh: NankaiIntent[] = channels.map((channel) => ({ id: noticeId("U-N", current.subject, "", source, "updated", channel), unit: "U-N",
-    subject: current.subject, operation, source, transition: "updated", channel, payload, createdAt: now, expiresAt: now + TTL[channel],
-    nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending", ...freshState("U-N", operation) }));
-  const notices = admit(candidate.intents, fresh, new Set());
-  if (notices.admitted.length === 0) return candidate;
+  const made = noticesOf(source, "updated", payload, now), fresh = lost ? renewed(made, candidate.intents, recoveryId, now) : made;
+  const notices = admit(candidate.intents, fresh, new Set(), fresh, lost ? (item) => outranks(item, "info") : undefined);
+  if (lost ? notices.admitted.length < fresh.length : notices.admitted.length === 0) return candidate;
   // P3-NL-AC02 (3): 引上げの版と種類を現況の系列の印に足す。
   const currents = candidate.currents.map((item) => item !== current ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) });
-  return { ...candidate, currents, intents: notices.intents };
+  return dropUntold({ ...candidate, currents, intents: notices.intents }, UNTOLD);
+}
+// 未通知の対象は現況だけ（情報の系列は対象の外、P4-NMK-AC07 (9)）。
+const UNTOLD: UntoldUnit<NankaiUnitState, NankaiIntent> = { series: (intent) => intent.subject, marks: (state) => state.currents.map((item) => [item.subject, item.notice]), change: changeNotices,
+  active: (state, clock) => new Set(state.currents.filter((item) => raiseRank(shownAt(item, clock.wallTimeMs, "verified")) > 0).map((item) => item.subject)),
+  fits: (state) => generationBytes(state.currents, state.intents, state.information) <= GENERATION_LIMIT };
+
+// P4-NMK-AC01: 新しく取消になった現況と情報の知らせを足す。1 通の取消が現況と情報の両方に当たれば、受信中と同じく現況の 1 件。足した世代が上限を越えれば、
+// この採用の知らせを 1 件も足さない（P4-NMK-AC06 (4)）。
+function withCancels(live: NankaiUnitState, candidate: NankaiUnitState, raised: NankaiUnitState, now: number): NankaiUnitState {
+  const current = recoveredCancels(live.currents, candidate.currents), inputs = new Set(current.map(({ source }) => source.inputId));
+  const groups = [...current, ...recoveredCancels(live.information, candidate.information).filter(({ source }) => !inputs.has(source.inputId))].map(({ source, title, body }) =>
+    noticesOf(source, "cancelled", { domain: "earthquake-eew", level: "cancel", title: PREFIX[source.operation] + title, body }, now));
+  const next = admitCancels(raised, groups, bytes, (state, subject, version) => changeNotices(state, new Map([[subject, version]]), markCancel));
+  return next === candidate || generationBytes(next.currents, next.intents, next.information) <= GENERATION_LIMIT ? next : candidate;
 }
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。

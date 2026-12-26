@@ -222,17 +222,17 @@ describe("P2 EEW unit", () => {
     const silent = receive(first.state, cancelled);
     expect(silent.intents).toEqual([]);
     expect(silent.state.intents).toEqual([]);
-    // P3-NL-AC02 (3): 試行の開始（lastAttempt started の採用）で possible。
+    // P3-NL-AC02 (3): 試行の開始（lastAttempt started の採用）で unknown。
     const selected = reduceEewUnit(first.state, { kind: "intentUpdate", clock: clock(BASE_TIME),
       intentUpdate: { ...first.intents[0], attempts: 1, nextAttemptAt: BASE_TIME, disposition: "pending", lastAttempt: "started", lossReason: null } });
-    expect(selected.state.notices[0].deliveryEvidence).toBe("possible");
+    expect(selected.state.notices[0].deliveryEvidence).toBe("unknown");
     expect(receive(selected.state, cancelled).intents).toHaveLength(2);
     const delivered = reduceEewUnit(selected.state, { kind: "intentUpdate", clock: clock(BASE_TIME),
       intentUpdate: selected.state.intents.map((item) => ({ ...item, attempts: 1,
         nextAttemptAt: BASE_TIME, disposition: "delivered" as const, lossReason: null })) });
     // P3-NL-AC04 (6)・AC08: 印は保存して復元で作り直さない。started の pending だけが復元で unknown になり、試行の無い pending は unattempted のまま。
     for (const [saved, evidence, notifies] of [[first.state, "unattempted", false], [selected.state, "unknown", true],
-      [delivered.state, "possible", true]] as const) {
+      [delivered.state, "unknown", true]] as const) {
       const restored = reduceEewUnit(emptyState(), { kind: "restore", persisted: eewUnitCodec.encode(saved), clock: clock(BASE_TIME) });
       expect(restored.state.notices[0]).toMatchObject({ deliveryEvidence: evidence, firstReportNotified: true });
       const continued = receive(restored.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43"));
@@ -245,7 +245,7 @@ describe("P2 EEW unit", () => {
 
     // (a) P3-NL-AC04 (6): 終端の intent を外しても印が証拠を持ち越す。印も無い空の checkpoint は配送しなかった証明にならない。
     const cleared = reduceEewUnit(delivered.state, { kind: "deadline", clock: clock(BASE_TIME + 15_001) });
-    expect(eewUnitCodec.encode(cleared.state)).toMatchObject({ intents: [], notices: [{ deliveryEvidence: "possible" }] });
+    expect(eewUnitCodec.encode(cleared.state)).toMatchObject({ intents: [], notices: [{ deliveryEvidence: "unknown" }] });
     const savedEmpty = { schemaVersion: "p2-eew-unit-v5" as const, intents: [], notices: [], unreadableNotices: [] };
     const restarted = reduceEewUnit(emptyState(), { kind: "restore", persisted: savedEmpty, clock: clock(BASE_TIME + 16_000) });
     expect(restarted.state.evidenceUnknownUntil).toBe(BASE_TIME + 616_000);
@@ -274,13 +274,13 @@ describe("P2 EEW unit", () => {
     const evicted = receive(crowded, decodeFixture("37_01_01_240613_VXSE43", "VXSE43"), BASE_TIME + 1_000);
     expect(evicted.state.gates.some((item) => item.subject === owner.subject)).toBe(false);
     // P3-NL-AC04 (6): 印は gate の退去に縛られず証拠を持ち越すので、evidenceUnknownUntil を延ばさない。
-    expect(evicted.state.notices.find((item) => item.operation === "training")?.deliveryEvidence).toBe("possible");
+    expect(evicted.state.notices.find((item) => item.operation === "training")?.deliveryEvidence).toBe("unknown");
     expect(evicted.state.evidenceUnknownUntil ?? 0).toBe(0);
     const expired = reduceEewUnit(evicted.state, { kind: "deadline", clock: clock(BASE_TIME + 16_001) });
     expect(expired.state.intents.filter((item) => item.operation === "training")).toEqual([]);
     const afterEviction = receive(expired.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43",
       (xml) => withOperation(xml, "training")), BASE_TIME + 16_002);
-    expect(afterEviction.state.notices.find((item) => item.operation === "training")?.deliveryEvidence).toBe("possible");
+    expect(afterEviction.state.notices.find((item) => item.operation === "training")?.deliveryEvidence).toBe("unknown");
     const trainingCancel = receive(afterEviction.state, decodeFixture("37_01_03_240613_VXSE43", "VXSE43",
       (xml) => withOperation(xml, "training")), BASE_TIME + 16_003);
     expect(trainingCancel.intents).toHaveLength(1);
@@ -1379,7 +1379,7 @@ describe("P2 EEW unit", () => {
     const cancelledRestored = restore(receive(followed.state, decodeFixture("77_01_33_240613_VXSE45", "VXSE45")).state, BASE_TIME + 1_000).state;
     expect([restored, cancelledRestored].map((state) => receive(state, unreadable, BASE_TIME + 2_000)).map(({ decisions, intents, diagnostics }) => [decisions[0].decision, intents.length,
       diagnostics.map((item) => item.reason)])).toEqual([["unchanged", 0, ["requiredStructureMissing"]], ["unchanged", 0, ["requiredStructureMissing"]]]);
-    // (3) 再起動の後、発表から 10 分以上遅れた取消は印の記録で既知として採り、印の証拠（possible）で通知する。
+    // (3) 再起動の後、発表から 10 分以上遅れた取消は印の記録で既知として採り、印の証拠（unknown）で通知する。
     const delivered = reduceEewUnit(notified.state, { kind: "intentUpdate", clock: clock(BASE_TIME), intentUpdate: notified.intents.map((item) => ({ ...item,
       attempts: 1, nextAttemptAt: BASE_TIME, disposition: "delivered" as const, lossReason: null })) }).state;
     const late = receive(restore(delivered, BASE_TIME + 1_000).state, cancelled, Date.parse("2024-04-17T23:17:00+09:00") + 600_000);
@@ -1394,7 +1394,7 @@ describe("P2 EEW unit", () => {
     expect(receive(restore(crossed.state, R0 + DAY + 180_000).state, final45, R0 + DAY + 181_000).intents).toEqual([]);
     // (5) 2,048 件の印があるときの新しい EventID の採用は、gate・current・pending の無い印のうち retainUntil の最小を捨て noticeMarkEvicted を出す。
     const mark = (index: number): EewNoticeMark => ({ eventId: String(10_000_000_000_000 + index), operation: "normal", firstReportNotified: true,
-      warningNotified: false, vxse45Accepted: false, deliveryEvidence: "possible", closed: false, notifiedMaximumRank: -1, notifiedWarningAreas: "0",
+      warningNotified: false, vxse45Accepted: false, deliveryEvidence: "unknown", closed: false, notifiedMaximumRank: -1, notifiedWarningAreas: "0",
       retainUntil: BASE_TIME + DAY + index, families: [{ family: "VXSE43", reportDateTimeRaw: "2024-04-17T23:00:00+09:00",
         controlDateTimeRaw: "2024-04-17T14:00:00Z", serialRaw: "1", cancelled: false, kinds: ["report"] }] });
     const evicting = receive({ ...emptyState(), notices: Array.from({ length: 2_048 }, (_, index) => mark(index)) }, first);
@@ -1433,7 +1433,7 @@ describe("P2 EEW unit", () => {
     const both = (...row: string[]) => [row, row];
     const issued = receive(emptyState(), decodeFixture("77_01_03_240613_VXSE45", "VXSE45"));
     const cancel = decodeFixture("77_01_33_240613_VXSE45", "VXSE45"), at = Date.parse("2024-04-17T23:17:00+09:00");
-    // 通知した（証拠 possible の）報の取消。gate のある取消は震源名と発表時刻（取り消した gate の報）、再起動の後の印だけの取消は family の
+    // 通知した（証拠 unknown の）報の取消。gate のある取消は震源名と発表時刻（取り消した gate の報）、再起動の後の印だけの取消は family の
     // 記録の時刻だけ、どちらも無ければ種類だけ。
     const delivered = reduceEewUnit(issued.state, { kind: "intentUpdate", clock: clock(BASE_TIME), intentUpdate: issued.intents.map((item) => ({ ...item,
       attempts: 1, nextAttemptAt: BASE_TIME, disposition: "delivered" as const, lossReason: null })) }).state;
@@ -1553,7 +1553,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
     const restored = reduceEewUnit(emptyState(), { kind: "restore", persisted: eewUnitCodec.encode(delivered.state), clock: clock(report + 1_000) });
     const reowned = receive(restored.state, first, report + 2_000);
     expect(reowned.intents).toEqual([]);
-    expect(reowned.state.notices[0]).toMatchObject({ firstReportNotified: true, deliveryEvidence: "possible" });
+    expect(reowned.state.notices[0]).toMatchObject({ firstReportNotified: true, deliveryEvidence: "unknown" });
     const reset = deadline(reowned.state, report + 86_400_000);
     expect([reset.state.gates, reset.state.notices]).toEqual([[], []]);
     expect(reset.state.evidenceUnknownUntil).toBe(report + 601_000);
@@ -1662,7 +1662,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
     const w1 = S + 601_000;
     const evicted = receive(filled, eviction("20260102000000", w0, "live"), w0).state;
     // B7 → P3-NL-AC04 (6): 印は gate の退去で消えず証拠を持ち越すので、evidenceUnknownUntil を延ばさない。
-    expect(evicted.notices.find((item) => item.eventId === "20260101000000")?.deliveryEvidence).toBe("possible");
+    expect(evicted.notices.find((item) => item.eventId === "20260101000000")?.deliveryEvidence).toBe("unknown");
     expect(evicted.evidenceUnknownUntil).toBe(0);
     // B1: 退去した最終報の再送は stale と診断 1 件（gate があれば duplicate）。
     const resend = eviction("20260101000000", S);
@@ -1674,7 +1674,7 @@ describe("P3-LIFETIME-AND-EEW-GATE-001 U-E lifetime, horizon and same-version co
     // B4・残存リスク(2): 報時刻から 10 分以上遅れた取消は捨てる（gate があれば取消の通知 2 件）。
     const lateCancel = eviction("20260101000000", S + 500, "cancel");
     expect(receive(filled, lateCancel, w1).intents.map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
-    // P3-NL-AC04 (5): 退去で gate を失っても印の記録があれば既知として採用し、印の証拠（possible）で取消を通知する。
+    // P3-NL-AC04 (5): 退去で gate を失っても印の記録があれば既知として採用し、印の証拠（unknown）で取消を通知する。
     const known = receive(evicted, lateCancel, w1);
     expect([known.decisions[0].decision, known.intents.map((item) => item.payload.level)]).toEqual(["changed", ["cancel", "cancel"]]);
     // B5・残存リスク(4): horizon 内の取消は退去できる別の gate を退去して採用し通知する（gate が残り unattempted なら通知 0）。

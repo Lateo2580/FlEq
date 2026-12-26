@@ -18,10 +18,11 @@ import {
 } from "../../domains/flood/flood";
 import type { FloodCandidate } from "../../domains/flood/flood";
 import {
-  cancelText, freshState, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
+  cancelText, freshState, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, recoveredCancels, rememberCancel, restoreStarted,
   shown, versionDigest,
 } from "../notice-mark";
-import { adoptUpdates, fitPending } from "../pending";
+import { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, markCancel, outranks, renewed, restoreUntold, ringUntold } from "../pending";
+import type { UntoldUnit } from "../pending";
 import { cachedMin } from "../expiry";
 import {
   RAW_BUDGET, UNREAD_TEXT, droppedIn, fitRawBudget, inheritMark, hasPart, rawTotal, readUnreadableMark, stripAll,
@@ -264,14 +265,14 @@ function intentsFor(source: Readonly<{ subject: string; operation: Operation; so
 const channelsOf = (operation: Operation) => operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
 // Q-NOTICE.capacity と P3-C11-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
 // P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える。
-// gone は通知を作らない報でも両方の channel とも外す待ち（(1)(う)・(2)、P4-NTS-AC07 (4)）。
-function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, gone: (item: FloodIntent) => boolean = () => false):
+// gone は通知を作らない報でも両方の channel とも外す待ち（(1)(う)・(2)、P4-NTS-AC07 (4)）。spared は新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)）。
+function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, gone: (item: FloodIntent) => boolean = () => false, spared: (item: FloodIntent) => boolean = () => false):
   Readonly<{ intents: readonly FloodIntent[]; admitted: readonly FloodIntent[]; dropped: number }> {
   const superseded = new Set<FloodIntent>();
   const keyOf = (intent: FloodIntent) => `${intent.subject}\n${intent.channel}`;
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
-    if (item.subject === cancelled || gone(item) || (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
+    if (item.subject === cancelled || gone(item) || !spared(item) && (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -408,6 +409,7 @@ function receive(state: FloodUnitState, input: Extract<FloodInput, { kind: "rece
   if (parsed.kind === "rejected") return { changes: [], step: { ...idle(state), decisions: [{ subject: parsed.subject,
     operation: input.material.operation, decision: "rejected", reason: parsed.reason }], diagnostics: [parsed.diagnostic] } };
   const { candidate } = parsed;
+  if (candidate.cancelled) rememberCancel(candidate.source, candidate.title);
   // P3-REC-AC12（C16 発注 4b-1）・P3-C11-N2: origin=recovery は候補の作成のときだけ owner から届く。意味を当てて intent を作らない
   // （引上げの音は採用の step の recoveryNotices）。
   return warned(receiveCandidate(state, candidate, input.clock, input.basis ?? "verified"), parsed.diagnostics);
@@ -481,11 +483,11 @@ function deadlineStep(state: FloodUnitState, clock: ClockReading, basis: WallBas
 // ---- intentUpdate（Q-NOTICE.intentUpdate） ----
 
 // P3-NL-AC02 (3)・AC08 (1): intent の EventID の系列の印の証拠を上げる（下げない）。
-function raiseNotices(state: FloodUnitState, raised: ReadonlyMap<string, NoticeEvidence>): FloodUnitState {
+function changeNotices<V>(state: FloodUnitState, values: ReadonlyMap<string, V>, change: (mark: NoticeMark, value: V) => NoticeMark): FloodUnitState {
   let currents = state.currents;
-  for (const [subject, evidence] of raised) {
+  for (const [subject, value] of values) {
     const at = indexOf(currents, subject), found = currents[at ?? -1];
-    const notice = found?.notice == null ? undefined : raiseEvidence(found.notice, evidence);
+    const notice = found?.notice == null ? undefined : change(found.notice, value);
     if (found != null && notice !== found.notice) currents = replaceAt(currents, at, { ...found, notice });
   }
   return currents === state.currents ? state : { ...state, currents };
@@ -494,7 +496,7 @@ function raiseNotices(state: FloodUnitState, raised: ReadonlyMap<string, NoticeE
 function intentUpdate(state: FloodUnitState, input: Extract<FloodInput, { kind: "intentUpdate" }>): Result {
   const adopted = adoptUpdates(state.intents, input.intentUpdate);
   if (adopted == null) return { changes: [], step: idle(state) };
-  const next = { ...raiseNotices(state, adopted.raised), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
+  const next = { ...ringUntold(changeNotices(state, adopted.raised, raiseEvidence), UNTOLD, adopted.adopted), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
   return { changes: [], step: { ...idle(next), ...adopted.step } };
 }
 
@@ -507,8 +509,10 @@ function restore(state: FloodUnitState, persisted: PersistedFloodUnit, clock: Cl
     decision: "rejected", reason: "requiredStructureInvalid" }], diagnostics: [{ level: "WARN", component: "flood",
     reason: "requiredStructureInvalid", unit: "U-R" }] } };
   const started = restoreStarted(decoded.state.intents);
-  const restored = { ...raiseNotices(decoded.state, new Map(started.started.map((item) => [item.subject, "unknown" as const]))),
-    intents: started.intents, persistence: started.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
+  const settled = { ...changeNotices(decoded.state, new Map(started.started.map((item) => [item.subject, "unknown" as const])), raiseEvidence), intents: started.intents };
+  // P4-NMK-AC04 (2)(8): 鳴る前に終わった警報の印を立て、起動の後の最初の保存に入れる。
+  const told = restoreUntold(settled, started.started, UNTOLD);
+  const restored = { ...told, persistence: started.started.length === 0 && told === settled ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
   const active = restored.currents.filter(visible);
   return { changes: active.map((item): Change => [null, item]), step: { ...idle(restored),
     outcomes: [{ kind: "recoveryApplied", scope: ["U-R"], coverage: active.map((item) => item.subject), subjects: [] }],
@@ -644,7 +648,7 @@ function currentRecord(value: unknown): FloodCurrent | null {
   if (source == null || row.retainUntil !== reportMs(source) + (row.effective === "expired" ? EXPIRED_RETAIN_MS : RETAIN_MS)) return null;
   // P3-VM-AC04: 印は同じ EventID（subject・operation）の報（取消の後の時刻の無い報の印も残る）。
   const mark = "unconfirmed" in row ? reportRef(row.unconfirmed, row.subject) : undefined;
-  const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
+  const notice = "notice" in row ? readNoticeMark(row.notice, "untold") : undefined;
   if (mark === null || notice === null) return null;
   const base = { subject: row.subject, operation, headType: parts.headType, eventId: parts.eventId, source, retainUntil: row.retainUntil,
     ...mark == null ? {} : { unconfirmed: mark }, ...notice == null ? {} : { notice } };
@@ -727,7 +731,10 @@ const floodUnit = {
   persistence: { kind: "durable", codec: floodUnitCodec },
   confirmationScopeLimit: 512,
   reclaimDeadlineBeforeReceive: true,
-  recoveryNotices: (open, adopted, at) => recoveryNotices(at.live, adopted, at.clock, open),
+  recoveryNotices: (open, adopted, at) => {
+    const kept = dropEnded(adopted, UNTOLD, at.clock, at.basis);
+    return withCancels(at.live, kept, recoveryNotices(at.live, kept, at.clock, open, at.recoveryId), at.clock.wallTimeMs);
+  },
   recoveryChanges,
 } satisfies UnitModule<"U-R">;
 
@@ -737,31 +744,47 @@ const floodUnit = {
  * 候補の部分集合の検査の後に、採用の step で作る H27 の intent（P3-REC-AC10）。live は採用の直前の state（P3-H27-LIVE-UNITS-001）で、live に subject の記録が無いときだけ open（取り直しを始めた時の state）と比べる（P3-H27L-D-EVICT=A）、
  * candidate は採用する state。レベル 4・5 へ上がったか「氾濫発生」に変わり（P4-NTS-AC13）、いまも見える EventID のうち段の最も高い 1 件に info を 1 回
  * （取り直し 1 回で unit に 1 件）。通知済みの版（K8 の印）は選ぶ前に除く。無ければ candidate をそのまま返す。
+ * 未通知の系列（P4-NMK-AC04 (3)〜(6)）は比べる相手を無しとし、除かない。1 件を作れたら、選ばれなかった系列の未通知も外す。
  */
-function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock: ClockReading, open: FloodUnitState = live): FloodUnitState {
+function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock: ClockReading, open: FloodUnitState = live, recoveryId = ""): FloodUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
   // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと、待っている通知がもう知らせる版を選び、軽い知らせを重ねるか、ほかの引上げを知らせない）。
   const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
-  let best: Readonly<{ current: Active; rank: number }> | null = null;
+  let best: Readonly<{ current: Active; rank: number; lost: boolean }> | null = null;
   for (const current of candidate.currents) {
     if (!visible(current) || current.retainUntil <= now) continue;
-    const raised = raisedLevel(before.get(current.subject) ?? null, current, current.overflow === true, true);
+    const lost = current.notice?.untold === true, raised = raisedLevel(lost ? null : before.get(current.subject) ?? null, current, current.overflow === true, true);
     if (raised == null) continue;
     const version = versionDigest(current.source);
-    if (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`)) continue;
+    if (!lost && (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`))) continue;
     const rank = LEVEL_ORDER.indexOf(raised);
-    if (best == null || rank > best.rank) best = { current, rank };
+    if (best == null || rank > best.rank) best = { current, rank, lost };
   }
   if (best == null) return candidate;
   const { current } = best, { source } = current, version = versionDigest(source);
   const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
   const payload: FloodNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[current.operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
     body: cut(riversText(current) || current.title, NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
-  const notices = admit(candidate.intents, intentsFor(current, "updated", payload, now, channelsOf(current.operation), current.notice, version), null);
-  if (notices.admitted.length === 0) return candidate;
+  const made = intentsFor(current, "updated", payload, now, channelsOf(current.operation), best.lost ? undefined : current.notice, version), fresh = best.lost ? renewed(made, candidate.intents, recoveryId, now) : made;
+  const notices = admit(candidate.intents, fresh, null, fresh, undefined, best.lost ? (item) => outranks(item, "info") : undefined);
+  if (best.lost ? notices.admitted.length < fresh.length : notices.admitted.length === 0) return candidate;
   // P3-NL-AC02 (3): 引上げの版と種類を EventID の系列の印に足す。
   const currents = candidate.currents.map((item) => item !== current ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) });
-  return { ...candidate, currents, intents: notices.intents };
+  return dropUntold({ ...candidate, currents, intents: notices.intents }, UNTOLD);
+}
+// 未通知の対象は EventID の系列。知らせる段（レベル 4・5 か「氾濫発生」）を持つ予報だけが有効。
+const UNTOLD: UntoldUnit<FloodUnitState, FloodIntent> = { series: (intent) => intent.subject, marks: (state) => state.currents.map((item) => [item.subject, item.notice]), change: changeNotices,
+  active: (state, clock) => new Set(state.currents.filter((item) => visible(item) && item.retainUntil > clock.wallTimeMs && raisedLevel(null, item, item.overflow === true, true) != null).map((item) => item.subject)),
+  fits: (state) => generationBytes(floodUnitCodec.encode(state)) <= generationLimitOf() };
+
+// P4-NMK-AC01: 新しく取消になった系列の知らせを足す。足した世代が上限を越えれば、この採用の知らせを 1 件も足さない（P4-NMK-AC06 (4)）。
+function withCancels(live: FloodUnitState, candidate: FloodUnitState, raised: FloodUnitState, now: number): FloodUnitState {
+  const groups = recoveredCancels(live.currents, candidate.currents).map(({ record, source, title, body }) => {
+    const payload = { domain: "weather", level: "cancel", title: cut(PREFIX[source.operation] + title, NOTICE_BOUNDS.title), body: cut(body, NOTICE_BOUNDS.body) } as const;
+    return intentsFor(record, "cancelled", payload, now, channelsOf(source.operation), record.notice, versionDigest(source));
+  });
+  const next = admitCancels(raised, groups, bytes, (state, subject, version) => changeNotices(state, new Map([[subject, version]]), markCancel));
+  return next === candidate || generationBytes(floodUnitCodec.encode(next)) <= generationLimitOf() ? next : candidate;
 }
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。

@@ -1,6 +1,6 @@
 import type { Operation, XmlElement } from "../../../contracts/p1-parser-boundary.types";
 import type {
-  ClockReading, DiagnosticDetails, NoticeEvidence, NoticeKind, NoticeMark, NotificationIntent, ReportRef,
+  ClockReading, DiagnosticDetails, NoticeKind, NoticeMark, NotificationIntent, ReportRef,
 } from "../../../contracts/p2-shared-runtime.types";
 import type {
   WeatherCurrentInput, WeatherCurrentSnapshot, WeatherCurrentUnitState, WeatherCurrentUnitStep,
@@ -12,9 +12,9 @@ import { children, first, scalar, text } from "../../decode-material/xml-read";
 import { cut } from "../../domains/landslide/landslide";
 import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "../../domains/weather-current/weather-current";
 import {
-  cancelText, freshState, heard, markNotice, noticeId, noticed, raiseEvidence, readNoticeMark, recoveredPayload, versionDigest,
+  cancelText, freshState, heard, markNotice, noticeId, noticed, readNoticeMark, recoveredCancels, recoveredPayload, rememberCancel, versionDigest,
 } from "../notice-mark";
-import { fitPending } from "../pending";
+import { dropUntold, fitPending, renewed } from "../pending";
 import { areaEntry, weatherCurrentAreas } from "./weather-current-public";
 
 // P3-WEATHER-NOTICE-001（C20、H11・H16・H19・H27）: U-W の通知 intent・系列ごとの通知の印・pending の上限と外す規則。
@@ -268,12 +268,12 @@ function markOf(state: State, series: Readonly<{ subject: string; operation: Ope
 }
 
 // P3-NL-AC02 (3)・AC08 (1): 系列の印の evidence を上げる（下げない）。印の無い系列は飛ばす（P3-WN-AC05 (7)）。
-function raiseNotices(state: State, raised: ReadonlyMap<string, NoticeEvidence>): State {
-  if (raised.size === 0) return state;
+function changeNotices<V>(state: State, values: ReadonlyMap<string, V>, change: (mark: NoticeMark, value: V) => NoticeMark): State {
+  if (values.size === 0) return state;
   let changed = false;
   const notices = state.notices.map((item) => {
-    const evidence = raised.get(seriesKey(item));
-    const notice = evidence == null ? item.notice : raiseEvidence(item.notice, evidence);
+    const value = values.get(seriesKey(item));
+    const notice = value === undefined ? item.notice : change(item.notice, value);
     if (notice === item.notice) return item;
     changed = true;
     return { ...item, notice };
@@ -307,9 +307,12 @@ function prune(intents: readonly NotificationIntent[], state: State, rebuilt: Re
 
 // ---- 受信の step（P3-WN-AC02・AC03） ----
 
+const headTitle = (material: Extract<WeatherCurrentInput, { kind: "receive" }>["material"]): string => text(first(material.xml, "Head"), "Title") ?? "";
 // 受理の step（作り直した府県 rebuilt）に通知を当てる。origin=recovery の候補の作成では作らず外さない（P3-REC-D-UNIT-ENTRANCE=A、AC12 で 1 回）。
 function receiveNotices(before: State, step: Step, input: Extract<WeatherCurrentInput, { kind: "receive" }>, rebuilt: ReadonlySet<string>): Step {
   const { material, clock } = input;
+  if (material.origin === "recovery" && material.infoTypeRaw === "取消") for (const item of step.state.tombstones)
+    if (item.source.inputId === material.inputId) rememberCancel(item.source, headTitle(material));
   if (material.origin === "recovery" || step.state === before) return step;
   const pending = prune(step.state.intents, step.state, rebuilt);
   const accepted = step.outcomes.find((item) => item.kind === "accepted");
@@ -349,7 +352,7 @@ function receiveNotices(before: State, step: Step, input: Extract<WeatherCurrent
       version = versionDigest(source);
       kind = "cancel";
       if (!noticed(mark, version, kind)) {
-        const textValue = cancelText(text(first(material.xml, "Head"), "Title") ?? "", previous?.source.reportDateTimeRaw ?? null);
+        const textValue = cancelText(headTitle(material), previous?.source.reportDateTimeRaw ?? null);
         fresh = intentsOf(step.state, source, "cancelled", { domain: "weather", level: "cancel",
           title: cut(PREFIX[series.operation] + textValue.title, NOTICE_BOUNDS.title), body: cut(textValue.body, NOTICE_BOUNDS.body) }, clock.wallTimeMs);
       }
@@ -367,22 +370,32 @@ function receiveNotices(before: State, step: Step, input: Extract<WeatherCurrent
   return { ...step, state, nextDeadline: nextWeatherCurrentDeadline(state), intents: [...step.intents, ...notices.admitted], diagnostics };
 }
 
+// P4-NMK-AC04 (4): その待ちが、今のレベル 4・5 を全部知らせる物か。系列に何県も入るので、別の県の音の途中で落ちた時に、鳴らなかった県の未通知を外さないために見る（起動の読み戻しの時だけ）。
+function tellsAll(state: State, item: NotificationIntent): boolean {
+  const told = new Map(targetsIn(item)?.flatMap(([prefecture, layer, areaCodes, phenomenon, level]) =>
+    areaCodes.split(" ").map((areaCode) => [`${prefecture}\u0000${cellKey(layer, areaCode, phenomenon)}`, level] as const)));
+  return weatherCurrentAreas(state).every((area) => area.operation !== item.operation || [...levels(entryOf(state, area.operation, area.prefecture))]
+    .every(([at, { level }]) => (told.get(`${area.prefecture}\u0000${at}`) ?? 0) >= level));
+}
+
 // ---- 取り直しの採用（P3-WN-AC12、H27） ----
 
 // open は取り直しを始めた時の state、candidate は採用する state、live は採用の直前の live。外す規則を最終の candidate に 1 回当て、
 // open より上がった cell のうち、印の同じ版と live の同じ段以上を除いたものの全部を targets に info を 1 組作る（P3-WN-D-H27-L4=A）。
 // raise が false なら外す規則だけを当てる（器を越える H27 を足さないとき、unit の行が使う）。
-function recoveryNotices(open: State, candidate: State, live: State, clock: ClockReading, raise = true): State {
+// 未通知の系列のある運用区分（P4-NMK-AC04 (5)）は、比べも除きもせず、合わせの L4・L5 の全部を 1 組で知らせ、その運用区分の未通知を全部外す（印の系列と、値になっている系列は替わりうる）。
+function recoveryNotices(open: State, candidate: State, live: State, clock: ClockReading, raise = true, recoveryId = ""): State {
   const pending = prune(candidate.intents, candidate, null);
   if (!raise) return pending === candidate.intents ? candidate : { ...candidate, intents: pending };
   const raised: Raised[] = [], versions = new Map<ReportRef, string>();
+  const lost = new Set(candidate.notices.flatMap((item) => item.notice.untold === true ? [item.operation] : [])), told = new Set<Operation>();
   for (const area of weatherCurrentAreas(candidate)) {
     const old = levels(entryOf(open, area.operation, area.prefecture)), shown = levels(entryOf(live, area.operation, area.prefecture));
     for (const [at, { level, cell }] of levels(entryOf(candidate, area.operation, area.prefecture))) {
-      if ((old.get(at)?.level ?? 0) >= level || (shown.get(at)?.level ?? 0) >= level) continue;
+      if (!lost.has(area.operation) && ((old.get(at)?.level ?? 0) >= level || (shown.get(at)?.level ?? 0) >= level)) continue;
       let version = versions.get(cell.source);
       if (version == null) { version = versionDigest(cell.source); versions.set(cell.source, version); }
-      if (noticed(markOf(candidate, cell.source), version, "report")) continue;
+      if (!lost.has(area.operation) && noticed(markOf(candidate, cell.source), version, "report")) continue;
       raised.push({ prefecture: area.prefecture, layer: cell.type, areaCode: cell.areaCode, phenomenon: cell.code![1], level, cell });
     }
   }
@@ -391,20 +404,39 @@ function recoveryNotices(open: State, candidate: State, live: State, clock: Cloc
   let intents = pending, notices = candidate.notices;
   for (const operation of ["normal", "training", "test"] as const) {
     const own = raised.filter((item) => item.cell.source.operation === operation);
-    if (own.length === 0) continue;
+    if (own.length === 0) { told.add(operation); continue; }
     const best = [...own].sort((left, right) => right.level - left.level || compareText(left.prefecture, right.prefecture)
       || left.layer - right.layer || compareText(left.areaCode, right.areaCode) || compareText(left.phenomenon, right.phenomenon))[0];
     const { source } = best.cell, kinds = kindsOf(own), kind = kinds.find((item) => item.code === best.cell.code)!;
     const at = new Date(Date.parse(source.reportDateTimeRaw) + 32_400_000).toISOString().slice(11, 16);
     const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${kind.name}（${at} 発表）`, NOTICE_BOUNDS.title),
       body: fitBody("", kinds.map(recoveredLine)), reportDateTime: source.reportDateTimeRaw, recovered: true, targets: targetsOf(own) };
-    const admitted = admit(intents, intentsOf(candidate, source, "updated", payload, clock.wallTimeMs));
-    if (admitted.admitted.length === 0) continue;
+    const made = intentsOf(candidate, source, "updated", payload, clock.wallTimeMs), fresh = lost.has(operation) ? renewed(made, intents, recoveryId, clock.wallTimeMs) : made;
+    const admitted = admit(intents, fresh);
+    if (lost.has(operation) ? admitted.admitted.length < fresh.length : admitted.admitted.length === 0) continue;
+    told.add(operation);
     intents = admitted.intents;
     notices = marked({ ...candidate, notices }, source, versions.get(source)!, "report");
   }
-  return intents === candidate.intents ? candidate : { ...candidate, intents, notices };
+  // P4-NMK-AC01: 新しく取消になった系列の知らせ。取消の後に値の行が無い系列だけ（出し直しまで採れていれば、最後の報は取消でない）。
+  const rows = (state: State) => [...state.tombstones, ...Object.values(state.national).filter((item) => item != null), ...state.partials]
+    .map((item) => ({ subject: seriesKey(item), source: item.source, notice: markOf(state, item) }));
+  const shown = new Set([...Object.values(candidate.national).filter((item) => item != null), ...candidate.partials].map(seriesKey));
+  const cancels = recoveredCancels(rows(live), rows({ ...candidate, national: {}, partials: [] })).filter(({ record }) => !shown.has(record.subject));
+  for (const { source, title, body } of cancels) {
+    const admitted = admit(intents, intentsOf(candidate, source, "cancelled", { domain: "weather", level: "cancel",
+      title: cut(PREFIX[source.operation] + title, NOTICE_BOUNDS.title), body: cut(body, NOTICE_BOUNDS.body) }, clock.wallTimeMs));
+    if (admitted.admitted.length === 0) continue;
+    intents = admitted.intents;
+    notices = marked({ ...candidate, notices }, source, versionDigest(source), "cancel");
+  }
+  // 作れたか、知らせる物が 1 つも出ていない運用区分の未通知を外す。
+  const settled = dropUntold({ ...candidate, notices, intents }, UNTOLD, (series) => told.has(operationIn(series)));
+  return settled.intents === candidate.intents && settled.notices === candidate.notices ? candidate : settled;
 }
+const operationIn = (series: string): Operation => series.startsWith("training\u0000") ? "training" : series.startsWith("test\u0000") ? "test" : "normal";
+// 保存の上限（fits）は unit の側が受理と同じ計量で見る。active は運用区分で見るので使わない（recoveryNotices）。
+const UNTOLD = { series: seriesKey, marks: (state: State) => state.notices.map((item) => [seriesKey(item), item.notice] as const), change: changeNotices, active: () => new Set<string>(), fits: () => true };
 
 // ---- codec（P3-WN-AC05 (6)・AC07 (3)） ----
 
@@ -416,7 +448,7 @@ function readNotices(value: unknown): readonly WeatherCurrentNotice[] | null {
     if (item == null || typeof item !== "object" || Array.isArray(item)) return null;
     const row: Readonly<Record<string, unknown>> = Object.fromEntries(Object.entries(item));
     const operation = row.operation === "normal" || row.operation === "training" || row.operation === "test" ? row.operation : null;
-    const notice = readNoticeMark(row.notice);
+    const notice = readNoticeMark(row.notice, "untold");
     if (operation == null || typeof row.subject !== "string" || row.subject === "" || notice == null || Object.keys(row).length !== 3) return null;
     const key = seriesKey({ subject: row.subject, operation });
     if (seen.has(key)) return null;
@@ -464,8 +496,8 @@ function readPayload(payload: unknown, transition: unknown): WeatherCurrentNotif
 function noticeReserve(series: Readonly<{ subject: string; operation: Operation }> | undefined): number {
   if (series == null || series.subject === "") return 0;
   const notice: WeatherCurrentNotice = { subject: series.subject, operation: series.operation,
-    notice: { version: "0".repeat(16), kinds: ["report", "cancel", "expiry"], evidence: "unattempted" } };
+    notice: { version: "0".repeat(16), kinds: ["report", "cancel", "expiry"], evidence: "unattempted", untold: true } };
   return encoder.encode(JSON.stringify(notice)).byteLength + 1;
 }
 
-export { noticeReserve, raiseNotices, readNotices, readPayload, receiveNotices, recoveryNotices, seriesKey };
+export { UNTOLD, changeNotices, noticeReserve, readNotices, readPayload, receiveNotices, recoveryNotices, seriesKey, tellsAll };

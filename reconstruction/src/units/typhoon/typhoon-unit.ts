@@ -17,10 +17,10 @@ import { ANALYSIS_TYPES, BOUNDS, LIMITS, PROBABILITY_TYPES, RETAIN, VISIBLE, par
 import type { AnalysisCandidate, ProbabilityCandidate, TyphoonCandidate } from "../../domains/typhoon/typhoon";
 import { cut, infoRankOf, validName, validReportDateTime, validSerial } from "../../domains/flood/flood";
 import {
-  cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, restoreStarted,
+  cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredCancels, rememberCancel, restoreStarted,
   shown, versionDigest,
 } from "../notice-mark";
-import { adoptUpdates, fitPending } from "../pending";
+import { admitCancels, adoptUpdates, fitPending, markCancel } from "../pending";
 import { RAW_BUDGET, droppedIn, fitRawBudget, hasPart, rawTotal, readUnreadableMark, stripRaw, unreadableMarkBytes } from "../unreadable";
 
 // P3-UNIT-Y-001（C14、I-U-Y）: 二つの slice（analysis・probability）の current・版・遅着・退去・通知・容量・codec・射影。
@@ -475,8 +475,9 @@ function receive(state: State, input: Extract<TyphoonInput, { kind: "receive" }>
   if (parsed.kind === "rejected") return { changes: [], step: { ...idle(state), decisions: [{ subject: parsed.subject,
     operation: input.material.operation, decision: "rejected", reason: parsed.reason, ...parsed.areas == null ? {} : { areas: parsed.areas } }], diagnostics: [parsed.diagnostic] } };
   const { candidate } = parsed;
+  if (candidate.cancelled) rememberCancel(candidate.source, candidate.title);
   // P3-REC-AC12（C16 発注 4b-1）・P3-C14-N2: origin=recovery は候補の作成のときだけ owner から届く。意味を当てて intent を作らない（H27 は無し、
-  // P3-REC-D-N2-RAISE-4B=A）。
+  // P3-REC-D-N2-RAISE-4B=A。取消の知らせは採用の step の recoveryNotices）。
   const basis = input.basis ?? "verified";
   const result = candidate.slice === "analysis" ? receiveWith(analysisLane, state, candidate, input.clock, basis)
     : receiveWith(probabilityLane, state, candidate, input.clock, basis);
@@ -547,18 +548,18 @@ function deadlineStep(state: State, clock: ClockReading, basis: WallBasis): Resu
 // ---- intentUpdate（Q-NOTICE.intentUpdate） ----
 
 // P3-NL-AC02 (3)・AC08 (1): intent の系列（解析か確率）の印の証拠を上げる（下げない）。
-function raiseNotices(state: State, raised: ReadonlyMap<string, NoticeEvidence>): State {
-  if (raised.size === 0) return state;
-  const raise = <T extends Rec>(values: readonly T[]): readonly T[] => {
+function changeNotices<V>(state: State, values: ReadonlyMap<string, V>, change: (mark: NoticeMark, value: V) => NoticeMark): State {
+  if (values.size === 0) return state;
+  const raise = <T extends Rec>(records: readonly T[]): readonly T[] => {
     let touched = false;
-    const next = values.map((item) => {
-      const evidence = raised.get(item.subject);
-      const notice = evidence == null || item.notice == null ? item.notice : raiseEvidence(item.notice, evidence);
+    const next = records.map((item) => {
+      const value = values.get(item.subject);
+      const notice = value === undefined || item.notice == null ? item.notice : change(item.notice, value);
       if (notice === item.notice) return item;
       touched = true;
       return { ...item, notice };
     });
-    return touched ? next : values;
+    return touched ? next : records;
   };
   const analysis = raise(state.analysis), probability = raise(state.probability);
   return analysis === state.analysis && probability === state.probability ? state : { ...state, analysis, probability };
@@ -567,7 +568,7 @@ function raiseNotices(state: State, raised: ReadonlyMap<string, NoticeEvidence>)
 function intentUpdate(state: State, input: Extract<TyphoonInput, { kind: "intentUpdate" }>): Result {
   const adopted = adoptUpdates(state.intents, input.intentUpdate);
   if (adopted == null) return { changes: [], step: idle(state) };
-  const next = { ...raiseNotices(state, adopted.raised), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
+  const next = { ...changeNotices(state, adopted.raised, raiseEvidence), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
   return { changes: [], step: { ...idle(next), ...adopted.step } };
 }
 
@@ -581,7 +582,7 @@ function restore(state: State, persisted: PersistedTyphoonUnit, clock: ClockRead
     reason: "requiredStructureInvalid", unit: "U-Y" }] } };
   // P3-NL-AC08 (1): started のまま残った pending は通知したか不明として外し、系列の印の証拠を unknown にする。
   const restored = restoreStarted(decoded.state.intents);
-  const base = { ...raiseNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const]))),
+  const base = { ...changeNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const])), raiseEvidence),
     intents: restored.intents, contentRevision: state.contentRevision,
     persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
   const applied = collect(base, clock, basis, false);
@@ -866,8 +867,19 @@ const typhoonUnit = {
   persistence: { kind: "durable", codec: typhoonUnitCodec },
   confirmationScopeLimit: LIMITS.subjects * 2,
   reclaimDeadlineBeforeReceive: true,
+  recoveryNotices: (_open, adopted, at) => recoveryNotices(at.live, adopted, at.clock.wallTimeMs),
   recoveryChanges,
 } satisfies UnitModule<"U-Y">;
+
+// 取り直しの採用の step（P4-NMK-AC01）: 新しく取消になった系列の知らせだけを足す。引上げの知らせは持たない（P3-REC-D-N2-RAISE-4B=A）。足した世代が上限を越えれば 1 件も足さない（P4-NMK-AC06 (4)）。
+function recoveryNotices(live: State, candidate: State, now: number): State {
+  const rows = (state: State): readonly Rec[] => [...state.analysis, ...state.probability];
+  const groups = recoveredCancels(rows(live), rows(candidate)).map(({ record, source, title, body }) => intentsFor(record, "cancelled",
+    { domain: "weather", level: "cancel", title: PREFIX[source.operation] + cut(title, NOTICE_BOUNDS.title - PREFIX[source.operation].length), body: cut(body, NOTICE_BOUNDS.body) },
+    now, record.notice, versionDigest(source)));
+  const next = admitCancels(candidate, groups, bytes, (state, subject, version) => changeNotices(state, new Map([[subject, version]]), markCancel));
+  return next === candidate || generationBytes(typhoonUnitCodec.encode(next)) <= GENERATION_LIMIT ? next : candidate;
+}
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。
 // 両状態の記録を鍵の Map で突き合わせ、reduce の merged の loop と同じ述語・displaySubject・鍵で作る。同じ参照の記録は省く（O(N前＋N後)）。

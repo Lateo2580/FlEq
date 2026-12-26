@@ -1105,7 +1105,7 @@ describe("P2 shared runtime", () => {
     expect(r.root.state.notificationDeadlines.desktop[key]).toBeUndefined();
     expect(r.notices.aborts).toEqual([active.attemptId]);
     expect(r.notices.runs).toHaveLength(1);
-    expect(r.h.unit("U-E").notices[0].deliveryEvidence).toBe("possible");
+    expect(r.h.unit("U-E").notices[0].deliveryEvidence).toBe("unknown");
     const followups = r.h.unit("U-E").intents;
     expect(followups).toHaveLength(2);
     for (const notice of followups) expect(notice.payload.body).toMatch(/^続報: /);

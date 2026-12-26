@@ -35,7 +35,7 @@ import type { CurrentChange } from "../../domains/weather-current/weather-curren
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; import { count, finite } from "../codec-base";
 import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { compareInputId, compareVersion, readReportRef } from "../../contracts-revision/version";
 import type { RecoveryReport, UnitModule } from "../../../contracts/p3-unit-table.types";
-import { applyIntentUpdate, readIntentState, restoreStarted, updateEvidence } from "../notice-mark"; import { advanceAreas, areaCauses, areaEntry, areaKeys, areaOutcome, markUnavailable, publicUnavailable, weatherCurrentAreas } from "./weather-current-public"; import { noticeReserve, raiseNotices, readNotices, readPayload, receiveNotices, recoveryNotices as weatherRecoveryNotices, seriesKey } from "./weather-current-notice";
+import { applyIntentUpdate, raiseEvidence, readIntentState, restoreStarted, updateEvidence } from "../notice-mark"; import { restoreUntold, ringUntold } from "../pending"; import type { UntoldUnit } from "../pending"; import { advanceAreas, areaCauses, areaEntry, areaKeys, areaOutcome, markUnavailable, publicUnavailable, weatherCurrentAreas } from "./weather-current-public"; import { UNTOLD, changeNotices, noticeReserve, readNotices, readPayload, receiveNotices, recoveryNotices as weatherRecoveryNotices, seriesKey, tellsAll } from "./weather-current-notice";
 
 const SCHEMA = "p2-weather-current-unit-v9" as const;
 type InternalStep = Omit<WeatherCurrentUnitStep, "displayChanges" | "confirmationEvidence">;
@@ -401,6 +401,7 @@ function reduceWeatherCurrentCore(state: WeatherCurrentUnitState,
       reason: "capacityRejected", unit: "U-W", inputId: input.material.inputId }] };
 }
 
+const untoldAt = (now: number): UntoldUnit<WeatherCurrentUnitState, NotificationIntent> => ({ ...UNTOLD, fits: (state) => reservedGenerationBytes(state, now) <= GENERATION_BYTES });
 // P3-EF-AC04: U-W の期限は intent の壁時計の失効だけで、入力の根拠が verified のときだけ当てる。
 function restore(state: WeatherCurrentUnitState, value: PersistedWeatherCurrentUnit,
   clock: ClockReading, verified: boolean): InternalStep {
@@ -414,8 +415,10 @@ function restore(state: WeatherCurrentUnitState, value: PersistedWeatherCurrentU
   const previous = (item: WeatherCurrentSnapshot) => ({ ...item, [restoredAt]: state.persistence.savedCapturedAt });
   // P3-NL-AC08 (1): started のまま残った pending は通知したか不明（再試行しない）。
   const restored = restoreStarted(decoded.state.intents);
-  const base = { ...raiseNotices(decoded.state, new Map(restored.started.map((item) => [seriesKey(item), "unknown" as const]))), intents: restored.intents, // P3-WN-AC05 (4)
-    persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs),
+  const settled = { ...changeNotices(decoded.state, new Map(restored.started.map((item) => [seriesKey(item), "unknown" as const])), raiseEvidence), intents: restored.intents, persistence: state.persistence }; // P3-WN-AC05 (4)
+  // P4-NMK-AC04 (2)(8): 鳴る前に終わった警報の印を立て、起動の後の最初の保存に入れる。
+  const told = restoreUntold(settled, restored.started.filter((item) => tellsAll(settled, item)), untoldAt(clock.wallTimeMs));
+  const base = { ...told, persistence: restored.started.length === 0 && told === settled ? state.persistence : dirty(state.persistence, clock.monotonicMs),
     national: Object.fromEntries(Object.entries(decoded.state.national).map(([operation, item]) => [operation, previous(item)])),
     partials: decoded.state.partials.map(previous),
   };
@@ -445,7 +448,7 @@ function intentUpdate(state: WeatherCurrentUnitState,
   if (changed.size === 0) return noChange(state);
   const adopted = [...changed.values()];
   // P3-NL-AC05 (1): pending でなくなった intent は intents から外す。
-  const next = { ...raiseNotices(state, raised), intents: state.intents.flatMap((item) => {
+  const next = { ...ringUntold(changeNotices(state, raised, raiseEvidence), UNTOLD, adopted), intents: state.intents.flatMap((item) => {
     const updated = changed.get(item.id);
     return updated == null ? [item] : updated.disposition === "pending" ? [updated] : [];
   }), persistence };
@@ -689,7 +692,7 @@ const weatherCurrentUnit = {
   persistence: { kind: "durable", codec: weatherCurrentUnitCodec },
   confirmationScopeLimit: 1024,
   reclaimDeadlineBeforeReceive: false,
-  recoveryNotices: (open, adopted, at) => confirmRestored(fittedRecoveryNotices(open, adopted, at.live, at.clock), at.reports), // P3-WN-AC12（H27）、P4-WRC-AC02
+  recoveryNotices: (open, adopted, at) => confirmRestored(fittedRecoveryNotices(open, adopted, at.live, at.clock, at.recoveryId), at.reports), // P3-WN-AC12（H27）、P4-WRC-AC02
   recoveryChanges,
 } satisfies UnitModule<"U-W">;
 
@@ -697,8 +700,8 @@ const weatherCurrentUnit = {
 // 無いと 16 MiB の際で H27 の印が encode を断らせ、保存が throw し続ける。intents は 131,072 byte と数えるので越えうるのは印の分だけ。
 // 欠けの数は出さない（recoveryNotices の行は state だけを返し、診断の口が無い）。
 function fittedRecoveryNotices(open: WeatherCurrentUnitState, adopted: WeatherCurrentUnitState, live: WeatherCurrentUnitState,
-  clock: ClockReading): WeatherCurrentUnitState {
-  const next = weatherRecoveryNotices(open, adopted, live, clock);
+  clock: ClockReading, recoveryId: string): WeatherCurrentUnitState {
+  const next = weatherRecoveryNotices(open, adopted, live, clock, true, recoveryId);
   return next.notices === adopted.notices || reservedGenerationBytes(next, clock.wallTimeMs) <= GENERATION_BYTES ? next
     : weatherRecoveryNotices(open, adopted, live, clock, false);
 }

@@ -22,10 +22,10 @@ import {
 import type { EarthquakeCandidate, LongPeriodCandidate, SeismicCandidate } from "../../domains/seismic/seismic";
 import {
   FAILURE_MARKS_MAX_BYTES, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
-  raiseEvidence, readFailureMarks, readIntentState, readNoticeMark, restoreStarted, shown,
+  raiseEvidence, readFailureMarks, readIntentState, readNoticeMark, recoveredCancels, rememberCancel, restoreStarted, shown,
   versionDigest,
 } from "../notice-mark";
-import { adoptUpdates, fitPending } from "../pending";
+import { admitCancels, adoptUpdates, fitPending, markCancel } from "../pending";
 import { PENDING_MARK_BYTES, cachedMin } from "../expiry";
 import {
   RAW_BUDGET, UNREAD_TEXT, droppedIn, fitRawBudget, markView, rawTotal, rawTotalBy, readUnreadableMark, recordRawBytes, stripRaw, unreadableMarkBytes,
@@ -533,14 +533,15 @@ function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null, lev
 // P3-NL-AC01: ID は世代番号を含まない。family の系列の印に同じ版の鍵と種類があれば作らない。
 function intentsFor(candidate: SeismicCandidate, transition: SeismicIntent["transition"], now: number,
   notice: Readonly<{ mark: NoticeMark | undefined; version: string }>, cancelled: Cancelled | null = null, level = levelOf(candidate)): SeismicIntent[] {
-  if (noticed(notice.mark, notice.version, noticeKind(transition))) return [];
+  return noticed(notice.mark, notice.version, noticeKind(transition)) ? [] : intentsOf(candidate.source, transition, payloadOf(candidate, cancelled, level), now);
+}
+function intentsOf(source: ReportRef, transition: SeismicIntent["transition"], payload: SeismicNotificationPayload, now: number): SeismicIntent[] {
+  const { subject, operation } = source;
   // P3-C7-TRAINING=A: training/test は desktop だけ。
-  const channels = candidate.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  const payload = payloadOf(candidate, cancelled, level);
-  return channels.map((channel) => ({ id: noticeId("U-Q", candidate.subject, "", candidate.source, transition, channel), unit: "U-Q",
-    subject: candidate.subject, operation: candidate.operation, source: candidate.source, transition, channel, payload, createdAt: now,
-    expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
-    ...freshState("U-Q", candidate.operation) }));
+  const channels = operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
+  return channels.map((channel) => ({ id: noticeId("U-Q", subject, "", source, transition, channel), unit: "U-Q", subject, operation, source,
+    transition, channel, payload, createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA,
+    disposition: "pending", ...freshState("U-Q", operation) }));
 }
 
 // P3-C7-REPLACEMENT=A の系統: 地震の 4 family は一つ、長周期は別。subject は `${operation}/${family}/${eventId}`。
@@ -1243,18 +1244,18 @@ function deadlineStep(state: SeismicUnitState, clock: ClockReading, basis: WallB
 // ---- intentUpdate（Q-NOTICE.intentUpdate） ----
 
 // P3-NL-AC02 (3)・AC08 (1): intent の系列（event の family の寄与か長周期）の印の証拠を上げる（下げない）。失敗警報は系列の印を持たない。
-function raiseNotices(state: SeismicUnitState, raised: ReadonlyMap<string, NoticeEvidence>): SeismicUnitState {
+function changeNotices<V>(state: SeismicUnitState, values: ReadonlyMap<string, V>, change: (mark: NoticeMark, value: V) => NoticeMark): SeismicUnitState {
   let { earthquakes, longPeriods } = state;
-  for (const [subject, evidence] of raised) {
+  for (const [subject, value] of values) {
     const [operation, family, eventId] = subject.split("/");
     if (family === "VXSE62") {
       const index = indexOf(longPeriods, subject), found = longPeriods[index ?? -1];
-      const notice = found?.notice == null ? undefined : raiseEvidence(found.notice, evidence);
+      const notice = found?.notice == null ? undefined : change(found.notice, value);
       if (found != null && notice !== found.notice) longPeriods = replaceAt(longPeriods, index, { ...found, notice });
     } else if (operation === "normal" || operation === "training" || operation === "test") {
       const index = indexOf(earthquakes, eventKey(operation, eventId ?? "")), found = earthquakes[index ?? -1];
       const prior = found?.contributions.find((item) => item.family === family);
-      const notice = prior?.notice == null ? undefined : raiseEvidence(prior.notice, evidence);
+      const notice = prior?.notice == null ? undefined : change(prior.notice, value);
       if (found != null && prior != null && notice !== prior.notice) earthquakes = replaceAt(earthquakes, index,
         { ...found, contributions: found.contributions.map((item) => item === prior ? { ...prior, notice } : item) });
     }
@@ -1265,7 +1266,7 @@ function raiseNotices(state: SeismicUnitState, raised: ReadonlyMap<string, Notic
 function intentUpdate(state: SeismicUnitState, input: Extract<SeismicInput, { kind: "intentUpdate" }>): Result {
   const adopted = adoptUpdates(state.intents, input.intentUpdate);
   if (adopted == null) return { changes: [], step: idle(state) };
-  const next = { ...raiseNotices(state, adopted.raised), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
+  const next = { ...changeNotices(state, adopted.raised, raiseEvidence), intents: adopted.intents, persistence: dirty(state.persistence, input.clock.monotonicMs) };
   return { changes: [], step: { ...idle(next), ...adopted.step } };
 }
 
@@ -1277,7 +1278,7 @@ function restore(state: SeismicUnitState, persisted: PersistedSeismicUnit, clock
   // Q-NOTICE.restart: 復元で intent を作らず、pending は元の createdAt/expiresAt のまま戻る。P3-NL-AC08 (1)(4): started のまま残った
   // pending（失敗警報を含む）は通知したか不明として外し、系列の印の証拠を unknown にする。
   const restored = restoreStarted(decoded.state.intents);
-  const base = { ...raiseNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const]))),
+  const base = { ...changeNotices(decoded.state, new Map(restored.started.map((item) => [item.subject, "unknown" as const])), raiseEvidence),
     intents: restored.intents, persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
   const applied = collect(base, clock, basis);
   const active: Shown[] = [...applied.state.earthquakes, ...applied.state.longPeriods].filter(onScreen);
@@ -1296,8 +1297,9 @@ function receive(state: SeismicUnitState, input: Extract<SeismicInput, { kind: "
   if (parsed.kind === "rejected") return { changes: [], step: { ...idle(state), decisions: [{ subject: parsed.subject,
     operation: input.material.operation, decision: "rejected", reason: parsed.reason }], diagnostics: [parsed.diagnostic] } };
   const { candidate } = parsed;
+  if (candidate.cancelled) rememberCancel(candidate.source, candidate.title);
   // P3-REC-AC12（C16 発注 4a）・P3-C7-N2: origin=recovery は候補の作成のときだけ owner から届く。意味を当てて intent を作らず（P3-REC-D-UNIT-ENTRANCE=A、
-  // U-Q は H27 でも鳴らさない＝P3-REC-D-N2-RAISE=A。live と同じに作った intent は admit・refuse が外し、live なら置き換える古い pending だけを外す）、版が決まらなければ印を置かずに noChange で返す（owner がその結果を held にする、P3-REC-AC05 の (a)）。
+  // U-Q は H27 でも鳴らさない＝P3-REC-D-N2-RAISE=A。取消の知らせだけは採用の step の recoveryNotices が作る。live と同じに作った intent は admit・refuse が外し、live なら置き換える古い pending だけを外す）、版が決まらなければ印を置かずに noChange で返す（owner がその結果を held にする、P3-REC-AC05 の (a)）。
   // 当日の件数（Q-REC-PRECHECK-6 の N1、作者の裁定 2026-10-29 朝「数えない」）: 取り直しの報も live と同じ 24 時間の窓で数え（発生時刻だけで判定、P4-UQR3-D-RECOVERY-24=A）、一度数えたものは引かない（nextHistory）。
   const basis = input.basis ?? "verified";
   const result = candidate.kind === "earthquake" ? receiveEarthquake(state, candidate, input.clock, basis) : receiveLongPeriod(state, candidate, input.clock, basis);
@@ -1635,8 +1637,22 @@ const seismicUnit = {
   persistence: { kind: "durable", codec: seismicUnitCodec },
   confirmationScopeLimit: 512,
   reclaimDeadlineBeforeReceive: true,
+  recoveryNotices: (_open, adopted, at) => recoveryNotices(at.live, adopted, at.clock.wallTimeMs),
   recoveryChanges,
 } satisfies UnitModule<"U-Q">;
+
+// 取り直しの採用の step（P4-NMK-AC01）: 新しく取消になった系列の知らせだけを足す。引上げの知らせは持たない（P3-REC-D-N2-RAISE=A）。足した世代が上限を越えれば 1 件も足さない（P4-NMK-AC06 (4)）。
+// 震源名は、受信中の取消と同じく、取り消した報を含む地震の事実から取る（P3-NL-D-CANCEL-EPICENTER=A）。
+function recoveryNotices(live: SeismicUnitState, candidate: SeismicUnitState, now: number): SeismicUnitState {
+  const rows = (state: SeismicUnitState) => [...state.earthquakes.flatMap((event) => event.contributions.map((item) =>
+    ({ subject: item.source.subject, source: item.source, notice: item.notice, hypocenter: () => factsOf(event).hypocenter }))),
+  ...state.longPeriods.map((item) => ({ subject: item.subject, source: item.source, notice: item.notice, hypocenter: () => item.hypocenter }))];
+  const groups = recoveredCancels(rows(live), rows(candidate), (was) => was.hypocenter()?.name ?? null).map(({ source, title, body }) =>
+    intentsOf(source, "cancelled", { domain: "earthquake-eew", level: "cancel", title: PREFIX[source.operation] + title, body }, now));
+  const next = admitCancels(candidate, groups, bytes, (state, subject, version) => changeNotices(state, new Map([[subject, version]]), markCancel));
+  return next === candidate || generationBytes(next.earthquakes, next.longPeriods, next.daily, next.intents, next.failureMarks) <= GENERATION_LIMIT
+    && reservedBytes(next.earthquakes, next.longPeriods, next.daily) <= RESERVE_BYTES ? next : candidate;
+}
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。
 // 両状態の記録を鍵の Map で突き合わせ、reduce の merged の loop と同じ述語・displaySubject・鍵で作る。同じ参照の記録は省く（O(N前＋N後)）。

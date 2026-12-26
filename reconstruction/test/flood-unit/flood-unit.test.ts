@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 
-import { LONGEST_NOTICE, expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { LONGEST_UNTOLD, delivered, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type { FloodCurrent, FloodIntent, FloodStation, FloodUnitState, FloodUnitStep } from "../../contracts/p3-flood-unit.types";
@@ -515,7 +515,8 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     // 復元で intent を作らず、pending の期限を延ばさない（期限を過ぎた intent と記録は復元の後の最初の期限処理で回収する）。
     const restoredAt = T0 + 61_000;
     const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(state), clock: clock(restoredAt) });
-    expect([restored.intents, restored.state.intents, restored.state.currents]).toEqual([[], state.intents, floodUnitCodec.encode(state).currents]);
+    expect([restored.intents, restored.state.intents, restored.state.currents]).toEqual([[], state.intents, floodUnitCodec.encode(state).currents
+      .map((item) => item.notice == null ? item : { ...item, notice: { ...item.notice, untold: true } })]); // 鳴る前の待ちが残る系列には未通知の印が立つ（P4-NMK-AC04 (2)）
     expect(tick(restored.state, restoredAt).state.intents).toEqual(state.intents.filter((item) => item.expiresAt > restoredAt));
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-R"], coverage: [SUBJECT] }]);
   });
@@ -649,7 +650,7 @@ function budgetState(bounded: boolean): FloodUnitState {
       reportDateTimeRaw, controlDateTimeRaw: reportDateTimeRaw,
       serialRaw: bounded ? "1234567890" : "3", infoTypeRaw: bounded ? `${"\u000b".repeat(6)}訂正` : "発表" };
     const base = { subject, operation, headType: "VXKO50", eventId: id, source, retainUntil: Date.parse(reportDateTimeRaw) + RETAIN,
-      ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_NOTICE } : {} }; // P3-NL-AC15 (2): 上界は最長の通知の印も持つ
+      ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_UNTOLD } : {} }; // P3-NL-AC15 (2): 上界は最長の通知の印も持つ
     if (!bounded) return { ...seed, ...base };
     const kinds = Array.from({ length: 16 }, (_, at) => ({ code: String(60 + at), name: kanji(32), level: null,
       rivers: Array.from({ length: 2 }, () => ({ code: digits(code++, 16), name: kanji(32) })) }));
@@ -870,6 +871,16 @@ it("P4-NTS-T09 acceptance / P4-NTS-AC14: a cancel and the 36 h expiry notify onl
   expect([levels(send(third, F.cancel)), levels(tick(third, T0 + RETAIN))]).toEqual([[], []]);
   expect([...[fourth, lowered, restored].map((state) => levels(send(state, F.cancel))), levels(tick(fourth, T0 + RETAIN))])
     .toEqual([CANCEL, CANCEL, CANCEL, ["desktop:info"]]);
+});
+
+// regression: P4-NMK-T02（P4-NMK-AC02 (6)、P5-46）。
+it("P4-NMK-T02 regression / P4-NMK-AC02 (6): told, repeated and expired, the flood keeps its evidence and the cancel notifies once", () => {
+  const fourth = send(emptyState(), F.level4).state;
+  const told = reduceFloodUnit(fourth, { kind: "intentUpdate", intentUpdate: delivered(fourth.intents), clock: clock(T0 + 1) }).state;
+  const repeated = follow(told, (xml) => xml), later = iso(T0 + 37 * HOUR), memory = tick(repeated.state, T0 + 37 * HOUR).state;
+  expect([repeated.decisions[0].decision, repeated.intents, recordOf(memory)?.effective, recordOf(memory)?.notice?.evidence]).toEqual(["changed", [], "expired", "unknown"]);
+  const step = send(memory, F.cancel, retime(later), T0 + 37 * HOUR);
+  expect([levels(step), levels(send(step.state, F.cancel, retime(later), T0 + 37 * HOUR))]).toEqual([["desktop:cancel", "sound:cancel"], []]);
 });
 
 // 受入条件 P4-NTS-T10（P4-NTS-AC15・AC07 (4)）。

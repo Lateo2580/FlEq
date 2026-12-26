@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4dad6cb5f60afb3afaacaae4014edf1740e12d85",
-    "sha256": "10d984b208b90f2dc4dfe676b5faea307e791087310ec5d4bd6b43764c79bdff",
+    "sha256": "a83dc885701117c970138aa8517d2bd7b802d307c267778e9930db0721308f04",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -666,7 +666,7 @@
           "P3-EF-AC05",
           "P3-EF-AC09"
         ],
-        "behavior": "U-L（15_16_01_241031_VPWW56）・U-R（16_02_01_220728_VXKO50）・U-B（phase6b_VPBS50_KJPTK202608221709_202608221709）の見える記録が表示の期限で expired の記憶に移り（U-R は desktop の「[期限切れ]」1 件）、retainUntil が U-L 元報＋54 時間・U-R 元報＋42 時間・U-B 元報＋9 時間になる。記憶の間に届いた取消（印の証拠 possible）は取消として通知し、記憶が消えた後は通知しない。U-B で aliased の VPOA50（phase6b_VPOA50_JPTK202608221709_202608221709）の対応の VPBS50 の取消を、released の期限（元報＋2 時間）を過ぎてから受けると、verified では expired の記憶（retainUntil 元報＋9 時間）が残ってその間の VPOA50 の取消が取消として通知され、unverified では保留の印で事実と通知の印が残る（AC09 の (2) の例外）。U-R の「[期限切れ]」は unverified で印を付けるときに 1 件だけ作り、続く verified で記憶へ移すときは作らない（合わせて 1 件、AC05 の (4)）。表示の期限を過ぎてから採る報（U-L の 48 時間を過ぎた active の版、U-B の LATE-INVERSION、竜巻の遅着）は expired の記憶になり鳴らない。U-F の active が validUntil で noActiveItems＋lapsed になり、報が「なし」の noActiveItems と保存→復元の後も見分けられる（P4-NOTICE-TEXT-SOUND-001 発注 2 で改訂: 題の頭は「[続報なし] 」。本文は変えない（P4-NTS-D-TEXT の R13、作者裁定 2026-11-21））"
+        "behavior": "U-L（15_16_01_241031_VPWW56）・U-R（16_02_01_220728_VXKO50）・U-B（phase6b_VPBS50_KJPTK202608221709_202608221709）の見える記録が表示の期限で expired の記憶に移り（U-R は desktop の「[期限切れ]」1 件）、retainUntil が U-L 元報＋54 時間・U-R 元報＋42 時間・U-B 元報＋9 時間になる。記憶の間に届いた取消（印の証拠 possible。P4-NMK-AC02 の後は unknown）は取消として通知し、記憶が消えた後は通知しない。U-B で aliased の VPOA50（phase6b_VPOA50_JPTK202608221709_202608221709）の対応の VPBS50 の取消を、released の期限（元報＋2 時間）を過ぎてから受けると、verified では expired の記憶（retainUntil 元報＋9 時間）が残ってその間の VPOA50 の取消が取消として通知され、unverified では保留の印で事実と通知の印が残る（AC09 の (2) の例外）。U-R の「[期限切れ]」は unverified で印を付けるときに 1 件だけ作り、続く verified で記憶へ移すときは作らない（合わせて 1 件、AC05 の (4)）。表示の期限を過ぎてから採る報（U-L の 48 時間を過ぎた active の版、U-B の LATE-INVERSION、竜巻の遅着）は expired の記憶になり鳴らない。U-F の active が validUntil で noActiveItems＋lapsed になり、報が「なし」の noActiveItems と保存→復元の後も見分けられる（P4-NOTICE-TEXT-SOUND-001 発注 2 で改訂: 題の頭は「[続報なし] 」。本文は変えない（P4-NTS-D-TEXT の R13、作者裁定 2026-11-21））"
       },
       {
         "testId": "P3-EF-T04",

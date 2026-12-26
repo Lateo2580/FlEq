@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "a72dde5d102794a5d1c6ed58dfa0e8357a69772acc72b77b6d3994f416ba2d6f",
+    "sha256": "3db7283e089cce2c8ae393159f74144e54329a11fe9d9bf53432842b5a88a84c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -547,11 +547,11 @@
         "evidenceRefs": [
           "reconstruction/src/terminal/prompt-current.ts",
           "reconstruction/src/terminal/material.ts",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:373 «dbdb6e1436c30311»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:384 «bd7871f89dfd95ce»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:300 «3dd0b4f2c3bc23a2»",
-          "reconstruction/src/units/nankai/nankai-unit.ts:524 «c6753cbcefc0354d»",
-          "reconstruction/src/units/landslide/landslide-unit.ts:275 «e8afc5291a8206af»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:382 «dbdb6e1436c30311»",
+          "reconstruction/src/units/volcano/volcano-unit.ts:380 «bd7871f89dfd95ce»",
+          "reconstruction/src/units/nankai/nankai-unit.ts:304 «3dd0b4f2c3bc23a2»",
+          "reconstruction/src/units/nankai/nankai-unit.ts:529 «c6753cbcefc0354d»",
+          "reconstruction/src/units/landslide/landslide-unit.ts:276 «e8afc5291a8206af»",
           "reconstruction/src/domains/weather-current/weather-current.ts:569 «e0bfbfbe9dc24a90»",
           "reconstruction/src/units/weather-current/weather-current-public.ts",
           "docs/specs/cli-terminal-output.md",
@@ -565,7 +565,7 @@
           "reconstruction/src/domains/tsunami/tsunami.ts",
           "reconstruction/src/terminal/prompt-current.ts",
           "reconstruction/src/recovery/recovery.ts",
-          "reconstruction/src/units/landslide/landslide-unit.ts:153 «add4e8f0b318c21b»"
+          "reconstruction/src/units/landslide/landslide-unit.ts:154 «add4e8f0b318c21b»"
         ]
       },
       {
@@ -576,7 +576,7 @@
           "reconstruction/src/runtime/composition-root.ts",
           "reconstruction/contracts/p3-rain-recovery-cancel.json",
           "reconstruction/contracts/p3-terminal-layout8.json",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:420 «ecc338594084b797»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:429 «0661a8bf0d125d0a»",
           "reconstruction/src/runtime/shared-runtime.ts"
         ]
       },

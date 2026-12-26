@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "d3751585e9640094b9527a5afeca1398bbfed6c9d5ae953bde776064dc1ae86e",
+    "sha256": "52116ba41afaf579745a47fd0fae32f2b9ec1f5205aa95bd121e793351c2612d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -220,7 +220,7 @@
         "C": "Aに加え、前の記録を消す代わりに事実を持たない記憶（BriefingReportCurrentの新しい枝。sourceは遅着の報、retainUntilはsource＋3時間）として残し、watermarkを保つ",
         "recommended": "A",
         "ruling": "作者裁定A（2026-10-10夜、ご主人）、推奨どおり。採らなかったB・Cは分岐の記録として残すだけで、実装はAの形（前の見える記録より新しい版の遅着は採用して同じreduceで回収し、前の記録を消してpendingを撤回する）だけを読む",
-        "reason": "P3-C12-TTL=B（作者裁定）では寿命が報の形で決まり、同じ系列の新しい版が前の版より短い寿命になりうる（予測だけのactive 3時間→itemsが空・unknownを含む・予測でない種別を含むactive 2時間）。例: 08:00の予測だけの報（11:00まで）の続報08:30がitemsの空の報（10:30まで）で10:45に届くと、Bでは新しい報を捨て、古い予測を11:00まで見せる。D-OUTCOME=A（作者裁定、reconstruction/contracts/p3-final-adoption.json:9 «5abedae21fce5ce6»）は「新通知を出すほど新鮮でない」と「既存activeを取り消さない」を分け、U-Lの遅着の解除が旧activeを消す意味を固定した（reconstruction/contracts/p3-final-adoption.json:286 «1bbb2683fcc65074»）。K4はU-Lの遅着の解除で前のactiveのpendingを撤回する（reconstruction/contracts/p3-operation-capacity.json:276 «8f4df3bd7f779570»）。U-Rは遅着をstaleにする（reconstruction/src/units/flood/flood-unit.ts:312 «4d933ac282ab7054»）が、U-Rの寿命は全部36時間で逆転が無い。U-Bで逆転が起きるのは前の記録が予測だけのVPBS50のactive（3時間）で新しい版が2時間の記録のときだけ（VPOA50の見える枝は全部2時間、取消は記憶3時間で前の見える記録より先に遅着にならない）。実配信の線状降水帯直前予測の系列（Y）の続報は全部予測で、逆転の実例は0（itemsの空・unknownは合成のfixtureだけ）。Aの代償: 前の記録を消すとwatermarkも消え、その後1時間の窓の内に届くさらに古い予測の報は新しい記録として採られうる（D-HORIZON=Aの保証外、U-Lと同じ）。CはAの代償を消すが、型・decode・viewの枝が1つ増え、実例0の二重の遅着のための仕組みになる。Bは実装が最小だが、終わった版の予測を最長1時間見せ、そのpendingも残す（P3-X-C2・C6の向きと逆）。どの案でも、2時間の記録が期限で消えた後の1時間の窓に届く、それより古い予測だけの報は採られうる（記憶を残さない。P3-C12-PARAMETERS.lifetime）"
+        "reason": "P3-C12-TTL=B（作者裁定）では寿命が報の形で決まり、同じ系列の新しい版が前の版より短い寿命になりうる（予測だけのactive 3時間→itemsが空・unknownを含む・予測でない種別を含むactive 2時間）。例: 08:00の予測だけの報（11:00まで）の続報08:30がitemsの空の報（10:30まで）で10:45に届くと、Bでは新しい報を捨て、古い予測を11:00まで見せる。D-OUTCOME=A（作者裁定、reconstruction/contracts/p3-final-adoption.json:9 «5abedae21fce5ce6»）は「新通知を出すほど新鮮でない」と「既存activeを取り消さない」を分け、U-Lの遅着の解除が旧activeを消す意味を固定した（reconstruction/contracts/p3-final-adoption.json:286 «1bbb2683fcc65074»）。K4はU-Lの遅着の解除で前のactiveのpendingを撤回する（reconstruction/contracts/p3-operation-capacity.json:276 «8f4df3bd7f779570»）。U-Rは遅着をstaleにする（reconstruction/src/units/flood/flood-unit.ts:313 «4d933ac282ab7054»）が、U-Rの寿命は全部36時間で逆転が無い。U-Bで逆転が起きるのは前の記録が予測だけのVPBS50のactive（3時間）で新しい版が2時間の記録のときだけ（VPOA50の見える枝は全部2時間、取消は記憶3時間で前の見える記録より先に遅着にならない）。実配信の線状降水帯直前予測の系列（Y）の続報は全部予測で、逆転の実例は0（itemsの空・unknownは合成のfixtureだけ）。Aの代償: 前の記録を消すとwatermarkも消え、その後1時間の窓の内に届くさらに古い予測の報は新しい記録として採られうる（D-HORIZON=Aの保証外、U-Lと同じ）。CはAの代償を消すが、型・decode・viewの枝が1つ増え、実例0の二重の遅着のための仕組みになる。Bは実装が最小だが、終わった版の予測を最長1時間見せ、そのpendingも残す（P3-X-C2・C6の向きと逆）。どの案でも、2時間の記録が期限で消えた後の1時間の窓に届く、それより古い予測だけの報は採られうる（記憶を残さない。P3-C12-PARAMETERS.lifetime）"
       },
       {
         "id": "P3-C12-EVICT-PROTECT",
@@ -303,7 +303,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に記録がactive（VPBS50）かreleased（VPOA50）だった。記憶だけの取消、heldとaliasedの取消では作らない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
+            "condition": "取消を採用し、取消の前に記録がactive（VPBS50）かreleased（VPOA50）だった。記憶だけの取消、heldとaliasedの取消では作らない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknown（possible は P4-NMK-AC02 で無くなり、unknown と読む）なら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -391,8 +391,8 @@
         "id": "P3-C12-EVICT-OPERATION",
         "status": "frozen（D-OPERATION=A・D-PAST-RETENTION=A・D-SELF-OUTCOMEの帰結。K4のQ-OPCAP-C12とK4NのQ-OPCAP-N-OTHERSがC12の再開条件へ送った分）",
         "source": "reconstruction/contracts/p3-operation-capacity.json:250 «cf785260c7cec6af»（P3-OPCAP-AC01）・reconstruction/contracts/p3-operation-capacity.json:265 «d7c72753c45da2f2»（AC02）・reconstruction/contracts/p3-operation-capacity.json:61 «14d7db45ca6d6887»（Q-OPCAP-C12）、reconstruction/contracts/p3-operation-capacity-n.json:160 «163af11f4c23d44e»（K4NのAC01）・reconstruction/contracts/p3-operation-capacity-n.json:172 «be761ef1cfeb2333»（AC02）",
-        "rule": "(1) 退去の適格性は順位より前にoperationで決める。受ける報がtraining/testなら、normalの記録はactive・held・released・記憶（replaced・aliased・cancelled）のどれも、retainUntilを過ぎた記録も退去の候補にしない（D-PAST-RETENTION=A。製品の経路はownerが受信の前に期限を回収する、reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»）。候補はtraining/testの記録だけで、その中の順は(1)retainUntilを過ぎた記録 (2)記憶（見えている対応報のある aliased の VPOA50 は、その対応報の直前。2026-12-09 に P4-UB-EVICT-ORDER-001 で改めた） (3)生きた記録、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がnormalのときの順とnormalどうしの退去はP3-C12-CAPACITYのまま (2) 候補が無ければ受けた記録自身を退去する（自身の退去）: decisionはchanged/revisionOnly・currentEstablished null、outcomeは[{accepted, revisionOnly, subjects: []}]、診断briefingCapacityEvicted（count 1）、currentsの参照と保存世代を変えず、通知を作らない (3) 自身の退去はtraining/testの記録が0件のときだけ起き（候補はtraining/testの全記録）、置換・alias・対応報の取消は同じoperationの記録にしか効かないので、他のsubjectへの作用は起きえない (4) 自身を退去した取消は、そのsubjectのpendingを全部supersededにし（P3-C12-REPLACEMENT）、intentsが変わったときだけ保存世代を進める（U-L・U-Rと同じ、reconstruction/src/units/flood/flood-unit.ts:344 «1b80cb1e17fb6e55»） (5) 退去は記録の無いsubjectの報だけで起き、入力の前の配列から1件を決め、作用（置換・alias・対応報の取消）は残った記録に当てる。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない（K3のP3-FINAL-AC01の時間の軸）",
-        "reason": "training/testの流量で実災害の受理の判断を変えない（D-OPERATION=A）。起草の(1)(2)は受ける報によらずnormalの期限切れ・記憶を退去し、K4前のV/L/Rと同じ形だった（監査F04の型: 訓練の報がnormalの取消の記憶を追い出し、取消より古い報が戻る）。U-Rの形（reconstruction/src/units/flood/flood-unit.ts:127 «574dec335c81ab45»・reconstruction/src/units/flood/flood-unit.ts:131 «cafff1643f57f709»）を写す"
+        "rule": "(1) 退去の適格性は順位より前にoperationで決める。受ける報がtraining/testなら、normalの記録はactive・held・released・記憶（replaced・aliased・cancelled）のどれも、retainUntilを過ぎた記録も退去の候補にしない（D-PAST-RETENTION=A。製品の経路はownerが受信の前に期限を回収する、reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»）。候補はtraining/testの記録だけで、その中の順は(1)retainUntilを過ぎた記録 (2)記憶（見えている対応報のある aliased の VPOA50 は、その対応報の直前。2026-12-09 に P4-UB-EVICT-ORDER-001 で改めた） (3)生きた記録、それぞれsourceのReportDateTimeの古い順（同じならsubjectの辞書順）。受ける報がnormalのときの順とnormalどうしの退去はP3-C12-CAPACITYのまま (2) 候補が無ければ受けた記録自身を退去する（自身の退去）: decisionはchanged/revisionOnly・currentEstablished null、outcomeは[{accepted, revisionOnly, subjects: []}]、診断briefingCapacityEvicted（count 1）、currentsの参照と保存世代を変えず、通知を作らない (3) 自身の退去はtraining/testの記録が0件のときだけ起き（候補はtraining/testの全記録）、置換・alias・対応報の取消は同じoperationの記録にしか効かないので、他のsubjectへの作用は起きえない (4) 自身を退去した取消は、そのsubjectのpendingを全部supersededにし（P3-C12-REPLACEMENT）、intentsが変わったときだけ保存世代を進める（U-L・U-Rと同じ、reconstruction/src/units/flood/flood-unit.ts:345 «1b80cb1e17fb6e55»） (5) 退去は記録の無いsubjectの報だけで起き、入力の前の配列から1件を決め、作用（置換・alias・対応報の取消）は残った記録に当てる。遅着の報（P3-C12-TTL.lateRule）は退去を起こさない（K3のP3-FINAL-AC01の時間の軸）",
+        "reason": "training/testの流量で実災害の受理の判断を変えない（D-OPERATION=A）。起草の(1)(2)は受ける報によらずnormalの期限切れ・記憶を退去し、K4前のV/L/Rと同じ形だった（監査F04の型: 訓練の報がnormalの取消の記憶を追い出し、取消より古い報が戻る）。U-Rの形（reconstruction/src/units/flood/flood-unit.ts:128 «574dec335c81ab45»・reconstruction/src/units/flood/flood-unit.ts:132 «cafff1643f57f709»）を写す"
       },
       {
         "id": "P3-C12-EVICT-AFTER",
@@ -1105,7 +1105,7 @@
       },
       {
         "id": "P3-C12-AC13",
-        "requirement": "E22のU-B範囲をP3-C12-N2で固定し（VPOA50・VPBS50 の EventID ごとの最新、窓 9 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。hold（VPOA50 が対応の VPBS50 を待つ）の解放も、取り直しで拾った記録では intent を作らない。H27 は無し（カードだけ、P3-REC-D-N2-RAISE-4B=A）。受入は P3-C12-T11 と hold の解放の試験（P3-REC-AC12、briefing-unit.test.ts）。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
+        "requirement": "E22のU-B範囲をP3-C12-N2で固定し（VPOA50・VPBS50 の EventID ごとの最新、窓 9 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。hold（VPOA50 が対応の VPBS50 を待つ）の解放も、取り直しで拾った記録では intent を作らない。H27 は無し（カードだけ。取消の知らせは採用の時に作る、P4-NMK-AC01。P3-REC-D-N2-RAISE-4B=A）。受入は P3-C12-T11 と hold の解放の試験（P3-REC-AC12、briefing-unit.test.ts）。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md"

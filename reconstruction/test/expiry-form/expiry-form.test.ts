@@ -1,3 +1,4 @@
+import { isDeepStrictEqual } from "node:util";
 import { describe, expect, it } from "vitest";
 
 import type { JsonValue, NotificationIntent, NotificationIntentUpdate, WallBasis } from "../../contracts/p2-shared-runtime.types";
@@ -29,7 +30,7 @@ import * as T from "../tsunami-unit/tsunami-fixture";
 const HOUR = 3_600_000;
 const at = (raw: string) => Date.parse(raw);
 const clock = (wallTimeMs: number) => ({ wallTimeMs, monotonicMs: 0 });
-// 配送済みの更新（系列の印の証拠を possible に上げる、P3-NL-AC02 (3)）。
+// 配送済みの更新（系列の印の証拠を unknown に上げる、P3-NL-AC02 (3)）。
 const delivered = (intents: readonly NotificationIntent[]): NotificationIntentUpdate[] => intents.map((item) => ({ id: item.id,
   attempts: item.attempts + 1, nextAttemptAt: item.nextAttemptAt, disposition: "delivered", lastAttempt: item.lastAttempt, replayed: item.replayed,
   expiresAt: item.expiresAt, lossReason: null }));
@@ -88,7 +89,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     const record = B.send(B.emptyState(), K1);
     const briefing = reduceBriefingUnit(record.state, { kind: "deadline", clock: clock(B0 + 2 * HOUR) });
     expect(briefing.state.currents.map((item) => [item.subject, item.effective, item.retainUntil])).toEqual([[K_SUBJECT, "expired", B0 + 9 * HOUR]]);
-    // VPOA50 は held から相関の窓で released になって鳴り（印の証拠 possible）、対応報で aliased になる。
+    // VPOA50 は held から相関の窓で released になって鳴り（印の証拠 unknown）、対応報で aliased になる。
     const held = B.send(B.emptyState(), OA).state;
     const released = reduceBriefingUnit(held, { kind: "deadline", clock: clock(B0 + 60_000) });
     const notified = reduceBriefingUnit(released.state, { kind: "intentUpdate", clock: clock(B0 + 60_000), intentUpdate: delivered(released.state.intents) }).state;
@@ -100,7 +101,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
     const vpoa = (state: BriefingUnitState) => state.currents.find((item) => item.subject === OA_SUBJECT);
     const kept = vpoa(afterUnverified);
     expect([vpoa(afterVerified)?.effective, vpoa(afterVerified)?.retainUntil, kept?.effective,
-      kept?.effective === "released" && [kept.expiryPending, kept.notice?.evidence]]).toEqual(["expired", B0 + 9 * HOUR, "released", [true, "possible"]]);
+      kept?.effective === "released" && [kept.expiryPending, kept.notice?.evidence]]).toEqual(["expired", B0 + 9 * HOUR, "released", [true, "unknown"]]);
     const oaCancel = B.send(afterVerified, "synthetic_VPOA50_JPTK_cancel", B.retime("2026-08-22T20:09:00+09:00"), B0 + 3 * HOUR);
     expect(oaCancel.intents.map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
     // LATE-INVERSION（AC05 (5)）: 前の見える記録より新しい版を表示の期限の後に受けると、採った報は記憶になり鳴らない。
@@ -319,7 +320,7 @@ describe("P3-EXPIRY-FORM-001 expired memory, the pending mark and the tornado so
 
 // P3-EF-T02（AC02・AC03・AC04・AC11）: 12 unit の表。各 unit に 1 報を受けさせ、表示の期限・retainUntil・intent の期限のどれも過ぎた時刻の
 // deadline・restore の入力を根拠ごとに当てる。
-type Deadline = Readonly<{ kind: "deadline"; clock: ReturnType<typeof clock>; basis?: WallBasis }>;
+type Deadline = Readonly<{ kind: "deadline" | "shutdown"; clock: ReturnType<typeof clock>; basis?: WallBasis }>;
 type Restore<P> = Readonly<{ kind: "restore"; persisted: P; clock: ReturnType<typeof clock>; basis?: WallBasis }>;
 type Unit<S, P> = Readonly<{ reduce: (state: S, input: Deadline | Restore<P>) => Readonly<{ state: S }>; encode: (state: S) => P }>;
 function rowOf<S extends Readonly<{ intents: readonly NotificationIntent[] }>, P>(unit: string, seed: S, report: number, codec: Unit<S, P>,
@@ -330,7 +331,8 @@ function rowOf<S extends Readonly<{ intents: readonly NotificationIntent[] }>, P
   const awaiting = deadline(seed, "awaiting"), unverified = deadline(seed, "unverified"), verified = deadline(seed, "verified");
   return { unit, row: [awaiting === seed || unit === "U-E" && awaiting.intents === seed.intents, marked(unverified) === display,
     unverified.intents === seed.intents, deadline(unverified, "unverified", far + 1) === unverified, verified.intents.length, marked(verified),
-    marked(restore("awaiting")), marked(restore("unverified")) === display, marked(restore("verified")), seed.intents.length > 0] };
+    marked(restore("awaiting")), marked(restore("unverified")) === display, marked(restore("verified")), seed.intents.length > 0,
+    isDeepStrictEqual(codec.encode(codec.reduce(seed, { kind: "shutdown", clock: clock(far), basis: "awaiting" }).state), codec.encode(seed))] };
 }
 
 const pendingIn = (values: readonly object[]) => values.some((item) => "expiryPending" in item);
@@ -378,12 +380,16 @@ describe("P3-EXPIRY-FORM-001 the basis of every unit", () => {
       rowOf("U-Y", y.state, y.report, { reduce: reduceTyphoonUnit, encode: typhoonUnitCodec.encode }, (state) => pendingIn(state.analysis), true),
     ];
     // 列: awaiting は同じ参照、unverified の印、unverified は intent を失効させない、unverified の繰り返しは同じ参照、verified の後の intent の数、
-    // verified の後の印、復元（awaiting・unverified・verified）の印、seed が intent を持つ。U-R だけは印を付けるときに desktop の「[続報なし]」を
+    // verified の後の印、復元（awaiting・unverified・verified）の印、seed が intent を持つ、終わる処理（時計を確かめる前）は保存する物を何も変えない（P4-NMK-T04、P4-NMK-AC03 (4)）。U-R だけは印を付けるときに desktop の「[続報なし]」を
     // 1 件作り（AC05 (4)、verified でも 1 件残る）、復元の入力では期限を当てない（復元の直後の owner の期限要求が当てる）。
     // 解説は保存しないので、復元の後の印は無い。
     expect(rows.map((item) => [item.unit, ...item.row])).toEqual(rows.map((item) => item.unit === "U-R"
-      ? [item.unit, true, true, false, true, 1, false, false, false, false, true]
-      : [item.unit, true, true, true, true, 0, false, false, item.unit !== "U-V bulletin", false, item.row[9]]));
+      ? [item.unit, true, true, false, true, 1, false, false, false, false, true, true]
+      : [item.unit, true, true, true, true, 0, false, false, item.unit !== "U-V bulletin", false, item.row[9], true]));
+    // P4-NMK-T04 regression（P5-33）: 気象の待っている通知は、期限の後に起こして時計を確かめる前に終わっても減らない。
+    const wait = seedOf(reduceWeatherCurrentUnit, initialUnits["U-W"], "VPWW55", "18_00_01_260830_VPWW55_fukui_L5", receiveAt), late = clock(wait.report + HOUR);
+    const started = reduceWeatherCurrentUnit(initialUnits["U-W"], { kind: "restore", persisted: weatherCurrentUnitCodec.encode(wait.state), clock: late, basis: "awaiting" }).state;
+    expect([wait.state, started, reduceWeatherCurrentUnit(started, { kind: "shutdown", clock: late, basis: "awaiting" }).state].map((state) => state.intents.length)).toEqual([2, 2, 2]);
     // 定時と解説は verified で retainUntil を過ぎたら除かれ、次の期限要求は同じ参照（回収の最小と削除が同じ条件、AC02 (3)・AC11）。
     const recalled = [vs, vb].map(({ state, report }) => {
       const once = reduceVolcanoUnit(state, { kind: "deadline", clock: clock(report + 400 * 24 * HOUR), basis: "verified" });

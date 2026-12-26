@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "38831d5951781a669358c214cba6a506b60c28b3",
-    "sha256": "c0d47d07142e90e86454e138dfb03e996aad2028ca314981f7349ba5b265c7c9",
+    "sha256": "25812a1b964d726698e72d959355b130bf20da457ab9b34c039474e266bd6e53",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -207,7 +207,7 @@
       },
       {
         "id": "P4-TME-AC03",
-        "requirement": "取消（共通別紙ウの例 2）: 番号 1 つの報（38-39_02_01）の記録は、並び（20151114055157 20151114061750）を持つ VTSE41 の取消 1 通で cancelled（区域 0 件）になる。間に並びの解除（38-39_02_04）を挟んでも同じ記録に届く。取消の通知は今の条件（tsunami-unit.ts:452: 取消の前に active だったか、系列の印に通知の証拠がある〔evidence が unattempted でない〕、P3-NL-AC09 (1)）のまま変えない: _01 の直後の取消は通知し、_04 の解除の後の取消は _01 の通知を試みた印（possible）があれば通知し、試みていなければ通知しない",
+        "requirement": "取消（共通別紙ウの例 2）: 番号 1 つの報（38-39_02_01）の記録は、並び（20151114055157 20151114061750）を持つ VTSE41 の取消 1 通で cancelled（区域 0 件）になる。間に並びの解除（38-39_02_04）を挟んでも同じ記録に届く。取消の通知は今の条件（tsunami-unit.ts:452: 取消の前に active だったか、系列の印に通知の証拠がある〔evidence が unattempted でない〕、P3-NL-AC09 (1)）のまま変えない: _01 の直後の取消は通知し、_04 の解除の後の取消は _01 の通知を試みた印（possible。P4-NMK-AC02 の後は unknown）があれば通知し、試みていなければ通知しない",
         "evidenceRefs": [
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
           "reconstruction/src/domains/tsunami/tsunami.ts",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "04fd2fb12c1e0650bf0d50145c3ea465d3f1c38d",
-    "sha256": "3f1255b2a0c9bf15e97622b0b4aa29aaa74a603111092901c387c2558049defe",
+    "sha256": "9160271ebfad770ec231f9c12c07bba1f0948bfaab75a2493099ad40dcd6234e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -238,7 +238,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に記録がactiveだった。記憶だけの取消（P3-C11-CANCEL-SCOPE）は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 前に通知を作った記録のある予報だけで作る。取消の直前のレベルは見ない（P4-NTS-AC14 (1)(2)））",
+            "condition": "取消を採用し、取消の前に記録がactiveだった。記憶だけの取消（P3-C11-CANCEL-SCOPE）は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknown（possible は P4-NMK-AC02 で無くなり、unknown と読む）なら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 前に通知を作った記録のある予報だけで作る。取消の直前のレベルは見ない（P4-NTS-AC14 (1)(2)））",
             "normalChannels": [
               "desktop",
               "sound"
@@ -904,7 +904,7 @@
       },
       {
         "id": "P3-C11-AC13",
-        "requirement": "E22のU-R範囲をP3-C11-N2で固定し（VXKO・VXSU の型×EventID ごとの最新、窓 42 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02））。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: live の音の段が取り直しの起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、採用の時点で active な記録のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は src/units/flood/flood-unit.ts の定数 SCHEMA。U-R の例外: 取り直しの候補の受信前の回収で、基点（開いた時の live、当て直しでは今の live）でその subject が見えていなかった記録の期限切れは intent を作らない（採用の step の期限も同じ。基点は採用の直前の live、P3-RECOVERY-001 の投影の直しの配送で統合担当が改訂）。基点で見えていた記録は落とさず generationConflict になり、live の tick が通知する（FloodInput の deadline の recoveryBase?: FloodUnitState、flood-unit.ts の collect）。受入は P3-C11-T10・P3-REC-T15・P3-REC-T19。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 「live の音の段が…上がり」は「レベル 4・5 か「氾濫発生」へ上がり」と読む。レベル 5 をレベル 4 より先に選び、表に無い番号は選ばない（P4-NTS-AC13））",
+        "requirement": "E22のU-R範囲をP3-C11-N2で固定し（VXKO・VXSU の型×EventID ごとの最新、窓 42 時間）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02））。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。H27 は採用の step の recoveryNotices: live の音の段が取り直しの起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、採用の時点で active な記録のうち、通知済みの版を除いた最も高い 1 件に info を 1 回（P3-REC-D-N2-RAISE-4B=A）。payload の 2 欄〔reportDateTime・recovered〕は codec が対で読み〔片方だけは invalid〕、版は src/units/flood/flood-unit.ts の定数 SCHEMA。U-R の例外: 取り直しの候補の受信前の回収で、基点（開いた時の live、当て直しでは今の live）でその subject が見えていなかった記録の期限切れは intent を作らない（採用の step の期限も同じ。基点は採用の直前の live、P3-RECOVERY-001 の投影の直しの配送で統合担当が改訂）。基点で見えていた記録は落とさず generationConflict になり、live の tick が通知する（FloodInput の deadline の recoveryBase?: FloodUnitState、flood-unit.ts の collect）。受入は P3-C11-T10・P3-REC-T15・P3-REC-T19。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂（P4-NOTICE-TEXT-SOUND-001 発注 3 で改訂: 「live の音の段が…上がり」は「レベル 4・5 か「氾濫発生」へ上がり」と読む。レベル 5 をレベル 4 より先に選び、表に無い番号は選ばない（P4-NTS-AC13））",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md"

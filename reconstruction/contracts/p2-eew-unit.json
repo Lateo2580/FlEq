@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "3a2252cdc274406496afa3cda9440d46b4b3829e298043ddbac9afac5dcdab19",
+    "sha256": "c32315b2406f8c2a7b78f842e62e4cd7a70bcc87e90c12d132e95fd89ef24ef4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -147,7 +147,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "有効な取消の採用。deliveryEvidence=unattempted（この実行で初めて作ったlatchで既存証拠なし・以後未試行）の場合だけ新intentを抑止する。possible（attempts>0/delivered）またはunknown（復元由来・既存状態があるが試行不明・latchなし）の場合は生成する。",
+            "condition": "有効な取消の採用。deliveryEvidence=unattempted（この実行で初めて作ったlatchで既存証拠なし・以後未試行）の場合だけ新intentを抑止する。possible（attempts>0/delivered。P4-NMK-AC02 で無くなり、unknown と読む）またはunknown（復元由来・既存状態があるが試行不明・latchなし）の場合は生成する。",
             "normalChannels": [
               "desktop",
               "sound"
@@ -209,7 +209,7 @@
           "restart": "latchは印としてPersistedEewUnitのnoticesに保存し、codecは印を項目ごとに確かめて復元する（P3-NOTICE-LEDGER-001のP3-NL-AC04）。空保存を含む復元時のevidenceUnknownUntil（10分）より前は、新事象も証拠なしをunknownとする",
           "notifiedMaximumRank": "採用済み警報機会の最大予測震度階級を単調最大で保持。不明は-1。下がって戻った場合は再通知しない。",
           "notifiedWarningAreas": "予測の意味検証でtrim済みの区域Codeを共用し、3桁数字だけを比較する（他のCodeで入力拒否しない）。Code 000〜999の最大1000区域をbigintの1000bitに対応させ、今回報の追加bitだけをORする。過去stateを変更せず、累積集合の列挙/コピーはしない。差分は今回報の区域数O(A)、bit演算の幅は1000bit以下。",
-          "deliveryEvidence": "unattempted/possible/unknownの3値。新規実行中事象で過去証拠がなくevidenceUnknownUntil以降のときだけunattempted。既存current/gate/intent/recordがあり試行の証拠が無ければunknown。attempts>0またはdeliveredはpossibleへ単調更新。latchが無いintentUpdateでも事象証拠を残す。取消はunattemptedだけ抑止する。",
+          "deliveryEvidence": "unattempted/unknownの2値（前の保存のpossibleはunknownと読む、P4-NMK-AC02）。新規実行中事象で過去証拠がなくevidenceUnknownUntil以降のときだけunattempted。既存current/gate/intent/recordがあり試行の証拠が無ければunknown。attempts>0またはdeliveredはunknownへ単調更新。latchが無いintentUpdateでも事象証拠を残す。取消はunattemptedだけ抑止する。",
           "preexisting": "P3-NOTICE-LEDGER-001で消した（latchは印として保存し、gateの退去で消えないので、過去の証拠を別に持つ印は要らない、P3-NL-AC04の(6)）",
           "evidenceUnknownUntil": "単位ごとに非保存の壁時計msを1つ持ち、未設定は0とする。正常復元時（空の保存も、配送済みrecords回収後と区別できないため含む）およびunattempted以外の配送証拠を持つlatchを最後のowner容量退去/回収で捨てる時にmax(旧値, 現在時刻+600000ms)へ延ばす。引継ぎ証拠なしの新latchはこの時刻より前ならunknown、時刻以降で他の証拠もなければunattemptedとする。既存latchの証拠は弱めない。10分はEEWの一連の報が通常数分で最終報に至る間の取消を安全側で通知するための暫定値。保存fieldやdeadlineタイマーは増やさない。（P3-NOTICE-LEDGER-001: 延ばすのは正常復元時だけになった。latchは印としてgateの退去・回収で捨てないので、退去・回収の延長は無い、P3-NL-AC04の(6)）"
         },
@@ -494,7 +494,7 @@
         "referenceIds": [
           "P2-A4-AC04"
         ],
-        "behavior": "codec roundtripでcurrent/gates/通知済みflagsの保存除外を確認する。復元intent/recordsから配送証拠possible/unknownだけを再構成し、再起動後の再通知抑止保証にはしない。"
+        "behavior": "codec roundtripでcurrent/gates/通知済みflagsの保存除外を確認する。復元intent/recordsから配送証拠unknownだけを再構成し、再起動後の再通知抑止保証にはしない。"
       },
       {
         "testId": "P2-A4-T04",

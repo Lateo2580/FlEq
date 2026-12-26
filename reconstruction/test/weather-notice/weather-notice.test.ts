@@ -154,7 +154,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect(receive(plain.state, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents).toEqual([]);
     const series = plain.state.partials[0];
     const heard: WeatherCurrentUnitState = { ...plain.state, notices: [{ subject: series.subject, operation: series.operation,
-      notice: { version: "0".repeat(16), kinds: ["report"], evidence: "possible" } }] };
+      notice: { version: "0".repeat(16), kinds: ["report"], evidence: "unknown" } }] };
     expect(shape(receive(heard, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents)).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
   });
 
@@ -216,7 +216,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     const [desktop] = issued.intents;
     const started = reduceWeatherCurrentUnit(issued, { kind: "intentUpdate", clock: clock(), intentUpdate: { id: desktop.id, attempts: 1,
       nextAttemptAt: desktop.nextAttemptAt, disposition: "pending", lastAttempt: "started", replayed: false, expiresAt: desktop.expiresAt, lossReason: null } }).state;
-    expect(started.notices[0].notice.evidence).toBe("possible");
+    expect(started.notices[0].notice.evidence).toBe("unknown");
     const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: weatherCurrentUnitCodec.encode(started), clock: clock(NOW + 1) });
     expect([restored.state.intents.map((item) => item.channel), restored.state.notices[0].notice.evidence, restored.diagnostics]).toEqual([["sound"], "unknown",
       [{ level: "INFO", component: "weather-current", reason: "notificationOutcomeUnknown", unit: "U-W", count: 1 }]]);

@@ -110,7 +110,7 @@ describe("P3-EF-T01 acceptance / AC01,AC02,AC04,AC05: the content basis decides 
     // (a) awaiting: 見えたまま、pending の intent は unit で失効せず、publisher も保留する。
     await tick(h, now, at(49 * HOUR, 1_000));
     expect([landslideCurrent(h), observation(h), views(h), h.unit("U-T").intents.map((item) => item.id).filter((id) => saved.intents.includes(id)),
-      fake.attempts.length]).toEqual([saved.landslide, saved.observation, [1, 1], saved.intents, 0]);
+      fake.attempts.length]).toEqual([{ ...saved.landslide, notice: { ...saved.landslide.notice, untold: true } }, saved.observation, [1, 1], saved.intents, 0]); // 鳴る前の待ちが残る系列には未通知の印が立つ（P4-NMK-AC04 (2)）
     // (b) unverified: 保留の印で view から外れ、事実・観測点・通知の印は残る。retainUntil（元報＋48 時間）を過ぎても消えない。
     basis.value = "unverified";
     await tick(h, now, at(49 * HOUR, 2_000));

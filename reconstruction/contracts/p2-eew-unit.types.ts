@@ -74,7 +74,7 @@ export type EewNotificationLatch = Readonly<{
   firstReportNotified: boolean;
   warningNotified: boolean;
   vxse45Accepted: boolean;
-  deliveryEvidence: "unattempted" | "possible" | "unknown";
+  deliveryEvidence: "unattempted" | "unknown";
   notifiedMaximumRank: number;
   // Bit n represents the normalized three-digit area Code n (0..999).
   notifiedWarningAreas: bigint;
