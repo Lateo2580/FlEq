@@ -731,10 +731,10 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       for (const { report, always } of reply.result.reports) {
         if (report.kind === "seismic") {
           const { eventId, headType, reportDateTimeRaw, controlDateTimeRaw } = report.head, key = JSON.stringify([eventId, headType, reportDateTimeRaw, controlDateTimeRaw]);
-          // P4-RDG-AC02 (1): 記録から消える境（発表から 24 時間）をまたいで同じ範囲を取り直すと、前は新しい報に負けた報だけが残る。出した行より前に送信された報は出さない。
+          // P4-RDG-AC02 (1): 記録から消える境（発表から 24 時間）をまたいで同じ範囲を取り直すと、前は震源・震度の報に負けた震度速報だけが残る。行を出した震源・震度の報より後に送信されていない速報は出さない。
           // 前後の比べは material.ts の sentMs と同じ（送信の時刻、読めなければ発表の時刻）。
           const sent = Date.parse(controlDateTimeRaw), at = Number.isFinite(sent) ? sent : Date.parse(reportDateTimeRaw ?? "");
-          const outdated = [...quakesShown.values()].some((shown) => shown.eventId === eventId && (shown.headType === headType ? shown.at > at : headType === "VXSE51" && shown.at >= at));
+          const outdated = [...quakesShown.values()].some((shown) => headType === "VXSE51" && shown.headType === "VXSE53" && shown.eventId === eventId && shown.at >= at);
           if (!outdated && !quakesShown.has(key)) { quakesShown.set(key, { eventId, headType, at }); push({ kind: "quake", report, prompt: promptOf(), nowMs: now.wallTimeMs }); }
           continue;
         }

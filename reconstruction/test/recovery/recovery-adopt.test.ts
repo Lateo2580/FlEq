@@ -2195,14 +2195,16 @@ describe("P4-RECOVERY-DIGEST-001: strong earthquakes taken again", () => {
     // 地震の記録に残らない 30 時間前の速報 7: 日の付いた 1 行で、同じ端末にもう 1 度取り直しても出ない。
     const old = await trWorld(T0 + LATER), text = quick("7", 0);
     expect([await old.recover([text]), old.t.h.unit("U-Q").earthquakes, await old.recover([text]), old.last]).toEqual([byQuick("7", "28日 "), [], [], "adopted"]);
-    // 発表から 24 時間の境をまたいで同じ 2 通を取り直す: 先に受けた報だけが記録から外れていても、出した行より前に送信された報の行は増えない。後に送信された速報は出る。
-    // 2 つ目は、一覧の頭の EventID が欠けて同じ種類の 2 通を取る形。
-    for (const [first, second, line, noEvent] of [[quick("6-", 0), detail("7", 3), byDetail("7"), false], [quick("7", 0), quick("6-", 3), byQuick("6弱"), true]] as const) {
-      const edge = await trWorld(T0 + 24 * HOUR + 2 * MINUTE), shown = line.map((text) => `28日 ${text}`);
-      expect([await edge.recover([first, second], undefined, noEvent), edge.last]).toEqual([shown, "adopted"]);
+    // 発表から 24 時間の境をまたいで同じ 2 通を取り直す: 速報だけが記録から外れていても、出した震源・震度の報より前の速報の行は増えない。後に送信された速報は出る（送信の時刻が 25 字を越える報は、発表の時刻で比べる）。
+    {
+      const edge = await trWorld(T0 + 24 * HOUR + 2 * MINUTE), both = [quick("6-", 0), detail("7", 3)];
+      expect([await edge.recover(both), edge.last]).toEqual([byDetail("7").map((line) => `28日 ${line}`), "adopted"]);
       edge.moveTo(T0 + 24 * HOUR + 4 * MINUTE);
-      expect([await edge.recover([first, second], undefined, noEvent), edge.last]).toEqual([[], "adopted"]);
+      expect([await edge.recover(both), edge.last]).toEqual([[], "adopted"]);
       expect(await edge.recover([quick("6+", 5)])).toEqual(byQuick("6強", "28日 "));
+      const long = await trWorld(T0 + 5 * MINUTE);
+      expect(await long.recover([LONG_SENT.replaceAll("5+", "6-")])).toEqual(byDetail("6弱"));
+      expect(await long.recover([SENT_BETWEEN])).toEqual(byQuick("7"));
     }
     // 当て直せずに捨てた取り直し: 当て直し用に持つ本文が 16 MiB を越え、本文を待つ間に live で基点が変わる。
     const dropped = await trWorld(T0 + 5 * MINUTE), wide = (n: number) => detail("7", 1, { eventId: `2026102812000${n}` }).replace("</Report>", `${" ".repeat(6 * 1024 * 1024)}</Report>`);
