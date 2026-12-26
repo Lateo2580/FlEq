@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "71a90a7205a0c07624c8cdaffcca0ac95418f322",
-    "sha256": "ea71033c0bc733e3008189a6edc8d7c8ce54a4507939906f095fc3fac5106f16",
+    "sha256": "3567e4bb3f4157adab67c232df2015f1a36dd9f72b8a697b00aa577f92dfa2b3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -43,15 +43,15 @@
       },
       {
         "id": "P4-EFS-D-LENGTH",
-        "kind": "統合担当",
+        "kind": "作者",
         "question": "最終報で鳴らす警報の音は、普通の音より約 0.10 秒長い。その 0.10 秒のために、main では鳴る大津波警報か別の地震の警報が鳴らなくなる列（合成だけ）をどうするか",
-        "A": "残る差として受ける（元の警報の音のファイルをそのまま鳴らす）",
-        "B": "最終報で鳴らす警報の音を、普通の音と同じ長さの別のファイルにする",
-        "recommended": "B",
-        "provisional": "B",
-        "status": "確定（統合担当の決め、作者の答えの説明の字に合わせた、2026-12-26）",
-        "ruling": "B",
-        "reason": "P4-EFS-D-KEEP の選択肢の説明に「鳴る回数と順番は今の main と同じ」と書いて見せた。A では順番が main と違う列が残り、その字に合わない。切れるのは後ろの約 0.10 秒で、残る差は P4-EFS-AC04 (5)"
+        "A": "最終報で鳴らす警報の音を、普通の音と同じ長さの別のファイルにする（末尾の約 0.10 秒を切る）",
+        "B": "残る差として受ける（元の警報の音のファイルをそのまま鳴らす）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-26）",
+        "ruling": "A。作者の答え「Aで進めてください！」（A = 末尾の約 0.10 秒を切る）",
+        "reason": "P4-EFS-D-KEEP の選択肢の説明に「鳴る回数と順番は今の main と同じ」と書いて見せた。B では順番が main と違う列が残り、その字に合わない。切れるのは後ろの約 0.10 秒で、残る差は P4-EFS-AC04 (5)"
       }
     ],
     "questionResolutions": [],
@@ -260,7 +260,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
-      "足した試験は、直す前の木で狙った理由で落ちるか、main と同じ値で通るのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+      "足した試験は、直す前の木で狙った理由で落ちるか、main と同じ値で通るのを確かめて報告する。今の試験の期待が変わる所が、allowedPaths に書いた P2-A7-T05 の数のほかに出たら、変えずに止めて報告する"
     ],
     "unresolvedQuestions": []
   }
