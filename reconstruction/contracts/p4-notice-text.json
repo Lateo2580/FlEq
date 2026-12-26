@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "e4f95dd8b8e1bafb2da0cd0a9562d769f5e9208e94789d1705c5f728c6ac1f0e",
+    "sha256": "5c2c6d1c3315ddcfb7b96b8e2dcfd8164a600788a2e0260950fde3ccbef62f5f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -223,7 +223,7 @@
         "recommended": "A",
         "provisional": "A",
         "status": "確定（作者、2026-12-26）",
-        "ruling": "A。作者の答え「Aでどうぞ！」",
+        "ruling": "A。作者の答え「Aでどうぞ！」。取消の記録が早く外れ、取り消された大津波警報が戻る差は後から見せ、その答えも「Aでどうぞ！」",
         "reason": "残る差は P4-NTX-AC08 (24)(25)。見せたのは、待ちの上限で大津波警報の音が鳴らない場面と、津波の保存の上限で報が画面に出ない場面、ほかの分野でも待ちの上限で同じ事が起きる事"
       }
     ],
