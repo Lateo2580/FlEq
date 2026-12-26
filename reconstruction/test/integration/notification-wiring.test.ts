@@ -1265,7 +1265,7 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
       (label) => label === "A critical" ? -400 : label === "T critical" ? 1_500 : 700,
       ["0 T critical", "0.2 T critical 中断", "0.2 A critical", "0.6 A critical 起動の失敗", "0.7 A normal", "1.4 T critical"]],
     // 待ちの 131,072 byte の境。欄 tone の 18 byte を数えると、B の 2 件が入らない。
-    ["the byte limit of the pending notices", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [5, "B", "警報", 14_902]],
+    ["the byte limit of the pending notices", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [5, "B", "警報", 14_885]],
       (label) => label === "O warning" ? 4_000 : 3_000, ["0 O warning", "4 A normal", "7 B critical"]],
     // 音の長さが順番に効く 2 列。最終報の音は、渡されたファイルの実の長さで閉じる。元の警報の音（659 ms）を鳴らすと、普通の音（562 ms）の終わりとの間に来た B で順番が変わる。
     ["the byte limit, a warning just after the final sound ends", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [4.6, "B", "警報", 16_000]],
