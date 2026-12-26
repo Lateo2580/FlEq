@@ -336,7 +336,7 @@ it("P4-EFS-T05 contractBoundary / AC01 (6): the final-report warning sound is th
 });
 
 // P3-NL-T04 (e)（P3-NL-AC06 (2)）: notStarted は再試行（lastAttempt failed）。sound の起動した後の失敗・timeout・上位群の中断は 1 回だけ
-// 鳴らし直し（replayed、期限は終わった時＋元の長さ）、鳴らし直しも同じに終わると通知したか不明で終端。desktop の同じ終わりは鳴らし直さない。
+// 鳴らし直し（replayed、期限は終わった時＋元の長さ）、鳴らし直しも同じに終わると通知したか不明で終端。desktop は上位群の中断だけを出し直す。
 it("P3-NL-T04 contractBoundary / AC06 (e): notStarted retries, a started sound replays once, then the outcome is unknown", () => {
   const end = (intent: NotificationIntent, result: (attempt: NotificationAttempt) => NotificationResult) => {
     const deadline = { [JSON.stringify([intent.unit, intent.id])]: { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e12 } };
@@ -357,6 +357,17 @@ it("P3-NL-T04 contractBoundary / AC06 (e): notStarted retries, a started sound r
     expect(unknown(end(replay, result))).toEqual(["expired", true]);
   }
   expect(unknown(end(desktop, (attempt) => ({ kind: "failed", reason: "adapterRejected", ...of(attempt) })))).toEqual(["expired", true]);
+  // 上位の群が止めた desktop だけは、期限を延ばさず何度でも出し直す。止めた事を確かめられない時と、止める前に届いていた時は出し直さない。
+  const aborted = (stopped: boolean) => (attempt: NotificationAttempt): NotificationResult => ({ kind: "aborted", reason: "higherPriority", stopped, ...of(attempt) });
+  const again = end(desktop, aborted(true)).state.intents[0];
+  for (const intent of [again, end(again, aborted(true)).state.intents[0]])
+    expect(intent).toMatchObject({ disposition: "pending", lastAttempt: "failed", replayed: false, expiresAt: desktop.expiresAt });
+  expect(unknown(end(desktop, aborted(false)))).toEqual(["expired", true]);
+  const running = selectNotificationAttempt({ intents: [desktop], channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } },
+    deadlines: { desktop: { [key(desktop)]: { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e12 } }, sound: {} } }, at(0));
+  const attempt = running.attempts[0];
+  const stopping = { ...running.state, channels: { ...running.state.channels, desktop: { kind: "stopping" as const, attempt, cause: "higherPriority" as const, stopByMonotonicMs: 2_000 } } };
+  expect(applyNotificationResult(stopping, { kind: "delivered", ...of(attempt) }, at(1_000)).state.intents[0].disposition).toBe("expired");
 });
 
 // P4-NQ-T03 契約境界（P4-NQ-AC03 (1)(2)）: 同じ群の中では通常運用の最も重い段が先。群の順・訓練の扱い・止めない事は変わらない。
