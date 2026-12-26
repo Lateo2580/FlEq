@@ -698,7 +698,7 @@ describe("P4-TET2-T01 一覧の題名の制御の字", () => {
     https.handle = () => page([{ ...base, xmlReport: { ...base.xmlReport, head: { ...base.xmlReport.head, title } } }]);
     const results = await walk([{ unit: "U-T", bundles: [["VTSE41"]], fetchFromMs: NOW - DAY, stopAtId: null }]);
     const text = createRenderer(0).render({ columns: 80, dropped: 0,
-      units: [{ kind: "notice", notice: { kind: "digest", digest: buildDigest(results, { "U-T": walkStart(null, "empty", NOW) }).digest }, prompt: null }] });
+      units: [{ kind: "notice", notice: { kind: "digest", digest: buildDigest(results, { "U-T": walkStart(null, "empty", NOW) }).digest, nowMs: Date.parse(base.xmlReport.head.reportDateTime) }, prompt: null }] });
     // CR と U+0085 は直す前も painter が空白にするので、歯になるのは ESC・BEL・TAB。
     expect([results[0].kind === "listed" && results[0].heads[0].title, text.split("\n").filter((line) => line.includes("津波警報")).map((line) => line.replace(/^ {2}\d\d:\d\d {2}/, "")),
       /[\u0000-\u0009\u000b-\u001f\u007f-\u009f\u2028\u2029]/.test(text)]).toEqual([title, ["津波警報 [2J    解除"], false]);
@@ -712,5 +712,26 @@ describe("P3-LTK-T02 boundary: the recovery tornado key keeps the raw title", ()
       headline: null, reportDateTime: null, infoType: "発表", serial: null, eventId: null, controlDateTime: null, controlStatus: "通常", test: false,
       editorialOffice: "気象庁本庁" });
     expect(bodiesFor("U-M", [head("t1", "東京都気象防災速報（竜巻目撃）", 1), head("t2", "東京都気象防災速報（竜巻注意）", 2)], 0).map((item) => item.id)).toEqual(["t1", "t2"]);
+  });
+});
+
+// P4-RDG-T03（端末の字は terminal/digest.test.ts）。
+describe("P4-RDG-T03 まとめの題の取消", () => {
+  it("acceptance / P4-RDG-AC03 (1): 取消の報の題だけに「 取消」が付き、切れた題でも残って 256 byte を越えない", () => {
+    const titleOf = (title: string, infoType: string) => {
+      const head: ListHead = { id: "q1", unit: "U-Q", headType: "VXSE51", receivedAtMs: NOW, operation: "normal", title, headline: null, reportDateTime: null, infoType, serial: null, eventId: null,
+        controlDateTime: null, controlStatus: "通常", test: false, editorialOffice: null };
+      const [unit] = buildDigest([{ unit: "U-Q", kind: "listed", heads: [head] }], { "U-Q": walkStart(null, "empty", NOW - DAY) }).digest.units;
+      return unit.kind === "listed" ? unit.heads[0].title : null;
+    };
+    expect([titleOf("震度速報", "取消"), titleOf("震度速報", "発表"), titleOf("善川レベル２氾濫注意報の取消", "取消"), titleOf("東京都気象解説情報（取消）", "取消")])
+      .toEqual(["震度速報 取消", "震度速報", "善川レベル２氾濫注意報の取消", "東京都気象解説情報（取消）"]);
+    // 84 字（252 byte）はそのままなら入るが、「 取消」を足すと越える。100 字は元から切れる。「取消」の字が切れた後ろにある題にも付ける。
+    for (const title of ["川".repeat(84), "川".repeat(100), `${"川".repeat(100)}の取消`]) {
+      const cut = titleOf(title, "取消")!;
+      expect(cut).toMatch(/^川+\[truncated:fieldLimit\] 取消$/);
+      expect(Buffer.byteLength(cut)).toBeLessThanOrEqual(256);
+    }
+    expect(titleOf("川".repeat(83), "取消")).toBe(`${"川".repeat(83)} 取消`);
   });
 });

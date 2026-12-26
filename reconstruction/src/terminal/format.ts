@@ -16,6 +16,8 @@ import type { BandRoles, ColorLevel, Paint, Role } from "./color";
 // uncounted は津波の取消の報だけに sink が添える、取り消した発表の時刻と、日を比べる取消の報の時刻（P4-TLT-AC01 (3)。列の見積もりに数えない、P4-TLT-RES-02）。
 type TerminalUnit =
   | Readonly<{ kind: "report"; report: TerminalReport; prompt: string | null; cancelled?: Readonly<{ name: string | null; originTimeRaw: string | null }>; uncounted?: Readonly<{ cancelledAt: string; reportedAt: string }>; unrecorded?: true; recovered?: true }>
+  // P4-RDG-AC01: 取り直した最大震度 6 弱以上の地震の 1 行。nowMs は行を出す時刻で、発生の日を書くかを決める。
+  | Readonly<{ kind: "quake"; report: Extract<TerminalReport, { kind: "seismic" }>; prompt: string | null; nowMs: number }>
   // nowMs は受信した時刻（wall の ms）。同時に進む EEW の 10 分の期限を電文の時刻でなく端末の時計で測る（P3-TL2-AC11）。
   | Readonly<{ kind: "eew"; subject: SubjectOutcome; prompt: string | null; nowMs: number }>
   | Readonly<{ kind: "line"; text: string; prompt?: string | null }> // prompt は診断の失敗の 1 行だけ（P4-TOUT-AC02 (2)）
@@ -38,7 +40,8 @@ type TerminalNotice =
   | Readonly<{ kind: "summary"; fromWallMs: number; toWallMs: number; counts: SummaryCounts }>
   | Readonly<{ kind: "tip"; text: string }>
   | Readonly<{ kind: "update"; current: string; latest: string; packageName: string }>
-  | Readonly<{ kind: "digest"; digest: RecoveryDigestView }>
+  | Readonly<{ kind: "digest"; digest: RecoveryDigestView; nowMs: number }>
+  | Readonly<{ kind: "retried"; unit: RuntimeUnitId }> // P4-RDG-AC04: まとめに失敗と出した分野が取れた行
   | Readonly<{ kind: "debug"; text: string }>
   // Q-TO8-BANNER（spec §6.7）: 起動の帯と、最初の接続の確立で 1 回の区分の行。missing は求めて start に無かった区分。
   | Readonly<{ kind: "banner"; appName: string; version: string }>
@@ -432,6 +435,16 @@ function seismic(report: Extract<TerminalReport, { kind: "seismic" }>, ctx: Ctx,
     ...longPeriod && report.uri != null ? [line(seg("長周期地震動についての詳しい情報は、以下のURL（気象庁ホームページ）からご確認ください")), { segs: [seg(report.uri)], url: true as const }] : []];
   const recap = stamp === "" || first.length === 0 ? [] : [...lead([seg(stamp, "dim")]), ...longPeriod ? [] : comment];
   return compose(bandLines, roles, { summary, tables, supplement, tail, recap, unread: report.unread }, ctx);
+}
+
+// P4-RDG-AC01: 取り直した強い地震の 1 行。時刻・震源の名前・マグニチュードの字は seismic と同じで（時刻は、日付と比べるので日本時間に直す）、読めない物は抜く。
+const jstOf = (ms: number): string => new Date(ms + 9 * 60 * 60_000).toISOString();
+function quakeLine(report: Extract<TerminalReport, { kind: "seismic" }>, nowMs: number): Line {
+  const { hypocenter } = report, originMs = reportedAtMs(report.originDateTimeRaw), origin = originMs == null ? null : arrivalText(jstOf(originMs), jstOf(nowMs)), max = areaIntensity(report.maxInt, report.maxIntCondition);
+  const magnitude = magnitudeText(hypocenter?.magnitude ?? null), told = magnitude !== "M不明" || hypocenter?.magnitude?.description;
+  const areas = report.areas.filter((area) => areaIntensity(area.maxInt, area.maxIntCondition) === max).map((area) => area.name);
+  const place = [hypocenter?.name || [...areas.slice(0, 3), ...areas.length > 3 ? [`ほか ${areas.length - 3} 地域`] : []].join("　"), told ? magnitude : null];
+  return line(seg([origin == null ? null : `${origin}ころ発生`, ...place, `最大震度${max}（再取得）`].filter((part) => part != null && part !== "").join(" ")));
 }
 
 // ---- 津波（AC07） ----
@@ -891,9 +904,13 @@ const TYPE_NAMES: Readonly<Record<string, string>> = {
 // 表に無い種類はコードを出さず「その他」にまとめる（P3-TL7-D-UNKNOWN）。
 const typeName = (headType: string): string => TYPE_NAMES[headType] ?? TYPE_NAMES[headType.slice(0, 4)] ?? "その他";
 // 取り直しの 256 バイトの上限の印（recovery.ts の TRUNCATED_MARKER）は端末に出さず、切れたことだけを … で示す（P3-TL7-D-TRUNCATED）。
-const TRUNCATED = "[truncated:fieldLimit]";
-const untruncated = (text: string): string => text.endsWith(TRUNCATED) ? `${text.slice(0, -TRUNCATED.length)}…` : text;
-function digest(view: RecoveryDigestView, ctx: Ctx): Line[] {
+const untruncated = (text: string): string => text.replace(/\[truncated:fieldLimit\](?=(?: 取消)?$)/, "…"); // 「 取消」は切った後に付く（P4-RDG-AC03 (1)）
+// 日付だけの字は UTC の零時、時差の無い字は機械の地方時、無い暦日は後の月の日として Date.parse が読むので、時刻とみなさない（P4-RDG-AC03 (2)）。
+function reportedAtMs(raw: string | null): number | null {
+  const local = /^(\d{4}-\d{2}-\d{2}T\d{2}:\d{2}:\d{2})(?:\.\d+)?(?:Z|[+-]\d{2}:\d{2})$/.exec(raw ?? "")?.[1], at = Date.parse(raw ?? ""), shown = Date.parse(`${local}Z`);
+  return local != null && Number.isFinite(at) && Number.isFinite(shown) && new Date(shown).toISOString().startsWith(local) ? at : null;
+}
+function digest(view: RecoveryDigestView, ctx: Ctx, nowMs: number): Line[] {
   // Q-TO8-DIGEST: 0 件の分野は出さない。「ほか」は同じ題名の件数を足し、多い順（同じ件数は omitted の順、sort は安定）。
   const units = view.units.flatMap((unit): { unit: RecoveryDigestUnit; total: number | null; rest: (readonly [string, number])[] }[] => {
     if (unit.kind === "unsatisfied") return [{ unit, total: null, rest: [] }];
@@ -912,7 +929,7 @@ function digest(view: RecoveryDigestView, ctx: Ctx): Line[] {
     const name = seg(UNIT_NAMES[unit.unit], null, true), gap = seg(" ".repeat(size - width(UNIT_NAMES[unit.unit])));
     if (unit.kind === "unsatisfied" || total == null) { lines.push(line(name, gap, seg("再取得に失敗しました"))); continue; }
     lines.push(line(name, gap, seg(`${String(total).padStart(digits)} 件`)));
-    for (const head of unit.heads) lines.push(line(seg(`  ${minuteOf(head.reportDateTime) ?? localClock(head.receivedAt).slice(0, 5)}  ${untruncated(head.title)}`)));
+    for (const head of unit.heads) lines.push(line(seg(`  ${arrivalText(jstOf(reportedAtMs(head.reportDateTime) ?? head.receivedAt), jstOf(nowMs))}  ${untruncated(head.title)}`)));
     if (rest.length > 0) lines.push(...flow([seg("  ほか ")], rest.map(([title, count]) => [seg(`${title} ${count} 件`)]), ctx.total, width("  ほか ")));
   }
   return lines;
@@ -962,7 +979,8 @@ function notice(item: TerminalNotice, ctx: Ctx): Line[] {
     case "summary": return [line(seg(summary(item.fromWallMs, item.toWallMs, item.counts)))];
     case "tip": return [line(), ...tipLines(item.text, ctx.total)];
     case "update": return [line(seg(`新しい版があります: v${item.current.replace(/^v/, "")} → v${item.latest.replace(/^v/, "")}  `), seg(`npm install -g ${item.packageName}@latest`, "dim"))];
-    case "digest": return digest(item.digest, ctx);
+    case "digest": return digest(item.digest, ctx, item.nowMs);
+    case "retried": return [line(seg(`起動時に再取得できなかった情報を、再取得しました（${UNIT_NAMES[item.unit]}）`))];
     case "debug": return [line(seg(item.text, "dim"))];
     // 旧築 src/engine/cli/cli-run.ts の帯（前後に空行）と、src/dmdata/ws-client.ts・src/engine/monitor/monitor.ts の接続の行の形（spec §6.7）。
     case "banner": {
@@ -1185,6 +1203,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
             // P3-TCN-AC02・D-PLACE=B: 記録に入らなかった続報だけ、末尾の行の後に 1 行。compose の後に足すので末尾の再掲の数えに入らない。
             return emit(paintBlock(unit.unrecorded === true ? { ...block, body: [...block.body, line(seg("保持できる量の上限に達したため、この情報は FlEq の中に保持していません", "warn"))] } : block, ctx, paint), unit.prompt);
           }
+          case "quake": return emit(paintLines([quakeLine(unit.report, unit.nowMs)], ctx, paint), unit.prompt);
           case "unreadable": return emit(paintBlock(unreadable(unit.card, ctx), ctx, paint), unit.prompt);
           case "ashfall": return emit(paintBlock(ashfall(unit.reports, ctx), ctx, paint), unit.prompt);
           case "timeseries": return emit(paintBlock(timeseries(unit, ctx), ctx, paint), unit.prompt);

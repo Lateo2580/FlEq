@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b414b4e0010ea038ffd833ccff1e99f711053002",
-    "sha256": "c95501ff8b5b44ebeaa37bcebef36ff224d81ef1712e816e42e393e0ff77c31c",
+    "sha256": "d44cf4f76972133735d1f3d0901081d74e997385f097da221af5bd5ebb8cdcfe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -265,7 +265,7 @@
       },
       {
         "id": "P3-TL7-AC02",
-        "requirement": "まとめの行（Q-TO8-DIGEST）: (1) 分野の名前を太字にする（取り直せなかった分野も） (2) 見出しの行は「  HH:MM  <題名>」だけで、見出し文を出さない。題名の末尾の [truncated:fieldLimit] は … にする (3) listed で見出しも omitted も無い分野は出さない。取り直せなかった分野は今のまま「再取得に失敗しました」 (4) 件数は出す分野の件数の最大の桁に右で揃える (5) 帯の行、7 日より前の行、時刻の決め方、最初の digest だけを出すことは変えない (6) 出す分野が 1 つも無い（全部 0 件で、取り直せなかった分野も無い）ときは、7 日より前の印があっても帯ごと何も出さない（作者裁定 A、2026-11-08。C16 の不具合で再起動のたびに beforeWindow が立ち、帯と 1 行が毎回出るため。Q-TL7-RESTART-DIGEST）",
+        "requirement": "まとめの行（Q-TO8-DIGEST）: (1) 分野の名前を太字にする（取り直せなかった分野も） (2) 見出しの行は「  HH:MM  <題名>」（まとめを出す日と違う日の報は「  20日 21:50  <題名>」、取消の報は題名の後ろに「 取消」、P4-RDG-AC03）だけで、見出し文を出さない。題名の末尾の [truncated:fieldLimit] は … にする (3) listed で見出しも omitted も無い分野は出さない。取り直せなかった分野は今のまま「再取得に失敗しました」 (4) 件数は出す分野の件数の最大の桁に右で揃える (5) 帯の行、7 日より前の行、時刻の決め方（日は P4-RDG-AC03）、最初の digest だけを出すことは変えない (6) 出す分野が 1 つも無い（全部 0 件で、取り直せなかった分野も無い）ときは、7 日より前の印があっても帯ごと何も出さない（作者裁定 A、2026-11-08。C16 の不具合で再起動のたびに beforeWindow が立ち、帯と 1 行が毎回出るため。Q-TL7-RESTART-DIGEST）",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md"
         ]

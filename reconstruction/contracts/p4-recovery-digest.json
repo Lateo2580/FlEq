@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "09669fd0ff4ad525b49646d8376c2d26f2fad1e975e4766ff405ca5ef5f6c510",
+    "sha256": "72fbdfcb2376cc66dbcc48e825ed92ffddc3c2e6d1c3600b52b897eb0dda82e4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -151,7 +151,7 @@
     "contractId": "P4-RECOVERY-DIGEST-001",
     "mode": "implementation",
     "objective": "起動の時と、切断から繋ぎ直した後に、端末へ出す物を 4 つ直す。(1) 切断や停止の間に出た最大震度 6 弱以上の地震を、端末に 1 行で出す。今は端末に 0 行で、通知も無い（能登の 2024-01-01 16:08〜16:25 を切ると、最大震度 7 までの通知 15 件が 0 件。電文は実配信、切断の時刻は仮）。音と通知は足さない。(2) 起動のまとめで、取消の報に「 取消」、前の日の報に日を付ける。(3) 起動のまとめに「再取得に失敗しました」と出た分野が、後で取れた時に、取れたと 1 行出す。(4) 取り直しで端末に出す報の材料を、本文を当てた時に作り、同じ本文を材料のためにもう 1 度読むのをやめる（出る字は変わらない）。前提: 取り直しと確認の印の契約（この回の 05）の発注 1・2（起動の一覧を最初の接続の後に引く）と、詳しい地震情報の後の震度速報を通知だけにする契約（この回の 06）が入った後の形に当てる。保存の形は変えない。画面へ送る値は、起動のまとめの題の字だけが変わる",
-    "baseOid": "4dce7b0500da90677127e4c8deb53fc88d8a2725",
+    "baseOid": "8614494feddd286886cd8be218f28bd776c3616c",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

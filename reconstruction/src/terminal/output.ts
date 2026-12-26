@@ -10,7 +10,7 @@ import type { ClockReading, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } fro
 import type { EewLogField, HostCommandPort, HostStatus, LegacyNotifyCategory, OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
 import type { ExecutionPlace, OwnerReply } from "../../contracts/p3-execution-split.types";
-import type { RecoveryDigestView } from "../../contracts/p3-recovery.types";
+import type { RecoveryDigestView, RecoveryProgressUnit } from "../../contracts/p3-recovery.types";
 import type { TerminalControl, TerminalReport } from "../../contracts/p3-terminal-output.types";
 import { muteActive } from "../cli/notification-gate";
 import type { NotificationSettings } from "../cli/notification-gate"; import { compareVersion } from "../contracts-revision/version";
@@ -59,9 +59,9 @@ const FAULT_WORDS: Readonly<Record<ExecutionPlace, Readonly<{ stopped: string; u
 const FAULT_SHORT = { stopped: "停止中", unresponsive: "無応答" } as const;
 
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
-// AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest は publishDisplay が snapshot ごとに渡す（AC14 (1)）。
+// AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest と分野ごとの進み具合は publishDisplay が snapshot ごとに渡す（AC14 (1)、P4-RDG-AC04）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
-type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
+type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null, progress?: readonly RecoveryProgressUnit[] | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
 // AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。failed は整形に失敗した単位の、batch の中の位置（P4-TOUT-AC03 (2)）。
 type TerminalWriter = (batch: TerminalBatch, done: (failed?: readonly number[]) => void) => void;
 type TerminalOutput = Readonly<{
@@ -305,7 +305,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     // P3-CLI-AC27 (2)・P3-TDT-AC01: tips の待ちの起点は数える単位だけが動かす（入力の echo・入力の行の書き直し・--debug の行は「何かを出した」に数えない。観察用の行が画面の出方を変えないため）。
     if (counted(unit) && !(unit.kind === "notice" && unit.notice.kind === "debug")) lastOutputMs = clock().monotonicMs;
     const size = failed ? 0 : estimate(unit);
-    const queue = unit.kind === "eew" || (unit.kind === "report" && unit.report.kind !== "short") || from === "U-E" || from === "U-Q" || from === "U-T" ? kept : others;
+    const queue = unit.kind === "eew" || unit.kind === "quake" || (unit.kind === "report" && unit.report.kind !== "short") || from === "U-E" || from === "U-Q" || from === "U-T" ? kept : others;
     // P3-TOV-AC01 (2): 省いた件数を出す書き出しを作る（返事待ちなら kick は何もせず、次の書き出しの頭に載る）。
     if (failed || (queue === kept ? 0 : kept.bytes) + size > QUEUE_BYTES) { drop(unit); kick(); return; }
     while (others.bytes + kept.bytes + size > QUEUE_BYTES) drop(take(others.bytes > 0 ? others : kept).unit);
@@ -556,6 +556,10 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     notice({ kind: "banner", appName: options.startup.appName, version: options.startup.version });
   }
   let digestShown = false;
+  // P4-RDG-AC04: 起動のまとめに失敗と出した分野。取れた行を出したら外す。
+  const retrying = new Set<RuntimeUnitId>();
+  // P4-RDG-AC02 (1): 行を出した取り直しの地震の報。無いと、発表から 24 時間を過ぎて地震の記録に残らない報の行が、繋ぎ直すたびに出る。
+  const quakesShown = new Set<string>();
   return {
     sink: { inputDone(reply) {
       // AC08 (1): 返信の terminal の参照と、その返信の outcomes のうち U-E のもの（facts.report を持つ）を積み、地震の取消の報では同じ outcomes の U-Q の facts から震源名と発生時刻の字を読む（P3-TL9-AC06 (3)）だけ。
@@ -708,11 +712,14 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       try { notify("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`).catch(() => {}); } catch { /* 投げない */ }
       if (settings?.sound === false) return;
       try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
-    }, digest(view) {
+    }, digest(view, progress) {
       // P3-TO-D-DIGEST: null から値になった最初の 1 回だけ。
-      if (digestShown || view == null) return;
-      digestShown = true;
-      notice({ kind: "digest", digest: view });
+      if (!digestShown && view != null) {
+        digestShown = true;
+        notice({ kind: "digest", digest: view, nowMs: clock().wallTimeMs });
+        for (const item of view.units) if (item.kind === "unsatisfied") retrying.add(item.unit);
+      }
+      for (const unit of retrying) if (progress?.find((entry) => entry.unit === unit)?.state === "recovered") { retrying.delete(unit); notice({ kind: "retried", unit }); }
     }, mirror(views) { mirror = views; }, recoveryDone(reply) {
       if (reply.result.kind !== "adopted") return;
       // P3-RRC-AC04: 期限を過ぎた待ちは先に出し（inputDone・tick と同じ順）、取消に進んだ subject の待ちだけを出さずに外す。
@@ -722,6 +729,11 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       for (const subject of reply.result.cancelled) rain.delete(subject);
       // P4-TR-AC04: 取り直しの報は受信に数えないので release と count を通さない。全国の表の比べは inputDone と同じ（P4-TR-D-NATIONAL=C）。
       for (const { report, always } of reply.result.reports) {
+        if (report.kind === "seismic") {
+          const { eventId, headType, reportDateTimeRaw, controlDateTimeRaw } = report.head, key = JSON.stringify([eventId, headType, reportDateTimeRaw, controlDateTimeRaw]);
+          if (!quakesShown.has(key)) { quakesShown.add(key); push({ kind: "quake", report, prompt: promptOf(), nowMs: now.wallTimeMs }); }
+          continue;
+        }
         const nationwide = report.kind === "short" && report.head.headType === "VPWS50" ? report : null;
         if (nationwide != null && national != null && !always && sameNational(national, nationwide)) continue;
         if (nationwide != null) national = nationwide.national == null ? null : nationwide;

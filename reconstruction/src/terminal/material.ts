@@ -2,11 +2,11 @@ import type { DecodedMaterial, ParserMailboxItem, ParserMailboxResult, XmlElemen
 import type { RuntimePublishedOutcome, RuntimeUnitId, RuntimeUnitStates } from "../../contracts/p2-shared-runtime.types";
 import type {
   TerminalBandLevel, TerminalGist, TerminalHead, TerminalHypocenter, TerminalIntensityArea, TerminalReport, TerminalTsunamiArea, TerminalTsunamiStation, TerminalValue,
-} from "../../contracts/p3-terminal-output.types"; import type { TsunamiAreaClass } from "../../contracts/p3-tsunami-unit.types";
-import { attribute, children, first, localName, scalar, text } from "../decode-material/xml-read"; import { decodeMaterial } from "../decode-material/decode-material";
+} from "../../contracts/p3-terminal-output.types"; import type { TsunamiAreaClass } from "../../contracts/p3-tsunami-unit.types"; import type { SeismicIntensityValue } from "../../contracts/p3-seismic-unit.types";
+import { attribute, children, first, leafValue, localName, scalar, text } from "../decode-material/xml-read";
 import { cut, levelOf as floodLevel, parseFlood, validReportDateTime } from "../domains/flood/flood"; import { AREA_RANK, KIND_CLASS, kindCodeOf, parseTsunami } from "../domains/tsunami/tsunami"; import { WARNING_TYPES } from "../domains/weather-current/weather-current";
 import { levelOf as landslideLevel, parseLandslide } from "../domains/landslide/landslide"; import { BOUNDS, LIMITS, halfWidth, parseTyphoon } from "../domains/typhoon/typhoon";
-import { parseLocalBulletins } from "../domains/local-bulletins/local-bulletins"; import { parseNankai } from "../domains/nankai/nankai"; import { parseSeismic } from "../domains/seismic/seismic"; import { parseVolcano } from "../domains/volcano/volcano"; import { inspect } from "../domains/weather-timeseries/weather-timeseries";
+import { parseLocalBulletins } from "../domains/local-bulletins/local-bulletins"; import { parseNankai } from "../domains/nankai/nankai"; import { REPORT_TIME_LIMIT, parseSeismic, safetyRank } from "../domains/seismic/seismic"; import { parseVolcano } from "../domains/volcano/volcano"; import { inspect } from "../domains/weather-timeseries/weather-timeseries";
 import { kindOf, parseBriefing } from "../domains/briefing/briefing"; import { classifyHeadType } from "../runtime/unit-coverage"; import { controlDateTimeOf } from "../contracts-revision/version"; import { areaEntry, areaKeys } from "../units/weather-current/weather-current-public"; import { ADDITION_SITE, UNREAD_TEXT } from "../units/unreadable";
 
 // P3-TO-AC01 (3)・RES-02: 端末の材料を owner の worker で 1 報に 1 回だけ作る。XML の生の文字を写すだけで、整形は端末の側。
@@ -531,11 +531,15 @@ type Units = Readonly<Partial<RuntimeUnitStates>>;
 type AcceptedOutcomes = readonly RuntimePublishedOutcome[];
 // 気象の今の値の 1 行。region は区域、key は数える物（区域×Code）、source は元の報の入力 ID。
 type Row = Readonly<{ region: string; key: string; top: boolean; source: string }>;
-// last: 気象のほかの subject ごとの、今の記録の元になった最後の本文。said は報の字で前の段が対象だったか、ended はその本文が警報を終わらせたか（解除・取消。土砂は記録ごと消えることがある）。当てた順。
-// 気象だけ — moved: 特別警報の行を最後に消した（取消では替えた）入力。said: 報の字で前の段が特別警報だった行。held: 府県ごとの、本文を持ち続ける元の報。bodies は当てた順。
-type RecoveryTrack = Readonly<{ last: Map<string, Readonly<{ item: ParserMailboxItem; said: boolean; ended: boolean }>>;
-  moved: Map<string, string>; said: Map<string, ReadonlySet<string>>; held: Map<string, ReadonlySet<string>>; bodies: Map<string, ParserMailboxItem> }>;
-const recoveryTrack = (): RecoveryTrack => ({ last: new Map(), moved: new Map(), said: new Map(), held: new Map(), bodies: new Map() });
+// 材料は本文を当てた時に作り、本文は持たない（P4-RDG-AC05）。
+// last: 気象と地震のほかの subject ごとの、今の記録の元になった最後の報の材料。said は報の字で前の段が対象だったか、ended はその報が警報を終わらせたか（解除・取消。土砂は記録ごと消えることがある）。当てた順。
+// 気象だけ — moved: 特別警報の行を最後に消した（取消では替えた）入力。said: 報の字で前の段が特別警報だった行。held: 府県ごとの、材料を持ち続ける元の報。reports は当てた順の材料で、null は出さない報（VPNO50）。
+// 地震だけ — quakes: 地震と種類ごとの、最後に採った 1 通。当てた順。
+type RecoveryTrack = Readonly<{ last: Map<string, Readonly<{ report: TerminalReport; said: boolean; ended: boolean }>>;
+  moved: Map<string, string>; said: Map<string, ReadonlySet<string>>; held: Map<string, ReadonlySet<string>>; reports: Map<string, TerminalReport | null>; quakes: Map<string, Quake> }>;
+// rank は最大震度の段で、無い・読めない・取消は null（その種類は無い物とする、P4-RDG-AC01）。report は 6 弱以上の報だけが持つ（P4-RDG-RES-02）。
+type Quake = Readonly<{ eventId: string; rank: number | null; sentMs: number; report: TerminalReport | null }>;
+const recoveryTrack = (): RecoveryTrack => ({ last: new Map(), moved: new Map(), said: new Map(), held: new Map(), reports: new Map(), quakes: new Map() });
 const keyOf = (...parts: readonly (string | number)[]): string => parts.join("\u0000");
 const volcanoTop = (code: string): boolean => /^[12][45]$/.test(code);
 const lastKind = (parent: XmlElement | null): string | null => text(first(parent, "LastKind"), "Code");
@@ -621,20 +625,65 @@ function weatherSaid(material: DecodedMaterial): ReadonlySet<string> {
   }));
 }
 
-// 候補へ本文を 1 通当てた前後を控える（材料は作らない、P4-TR-AC05 (1)）。比べるのは替わった所だけで、負けた報の本文はここで放す（AC05 (2)）。
+// 当て直しでは最初に当てた時の材料を使い回す（P4-RDG-RES-01。無いと、津波の 28 通の当て直しで緊急地震速報が 50 ms より長く待つ）。本文を放すと一緒に消える。
+const made = new WeakMap<ParserMailboxItem, TerminalReport>();
+function materialOf(item: ParserMailboxItem, material: DecodedMaterial, unit: RuntimeUnitId): TerminalReport | null {
+  let report = made.get(item) ?? null;
+  if (report == null) {
+    report = terminalReport(material, unit, true);
+    if (report == null) return null;
+    // 材料の字は本文の字の一部を指すので、写さないと採用まで本文の全体が残る（P4-RDG-RES-02）。
+    report = structuredClone(report);
+    made.set(item, report);
+  }
+  return report;
+}
+// P4-RDG-AC01: 採った震度速報と震源・震度の報を、報そのものの震度で控える。発表から 24 時間を過ぎた報は記録に残らず subjects が空になり、容量で断った報は印（unavailable）だけになる。
+const STRONG = 7; // safetyRank の 6 弱
+// 「6未満」のように上の端しか分からない値は、6 弱以上と言えないので読めない物とする（P4-RDG-AC01 (b)）。範囲で書いた値も、取り直した報の側（1 つの字だけを読む）にそろえる。通知の段階（safetyRank）は、危ない側に読む。
+const quakeRank = (value: SeismicIntensityValue): number | null => value.kind === "fromTo" || value.kind === "range" && value.bound === "upper" ? null : safetyRank(value);
+// 前後の比べは U-Q の通知の判定（P4-NQ-AC05 (1)）と同じ。
+const sentMs = (source: Readonly<{ controlDateTimeRaw: string; reportDateTimeRaw: string }>): number => { const at = Date.parse(source.controlDateTimeRaw); return Number.isFinite(at) ? at : Date.parse(source.reportDateTimeRaw); };
+function noteQuake(quakes: RecoveryTrack["quakes"], outcomes: AcceptedOutcomes, item: ParserMailboxItem, material: DecodedMaterial): void {
+  if (material.headType !== "VXSE51" && material.headType !== "VXSE53") return;
+  if (!outcomes.some(({ unit, outcome }) => unit === "U-Q" && outcome.kind === "accepted" && outcome.subjects.every((subject) => subject.transition !== "unavailable"))) return;
+  const node = first(first(first(first(material.xml, "Body"), "Intensity"), "Observation"), "MaxInt"), value = node == null ? undefined : leafValue(node);
+  const eventId = material.eventIdRaw.trim(), key = keyOf(eventId, material.headType), rank = value == null || material.infoTypeRaw.trim() === "取消" ? null : quakeRank(value);
+  const report = rank != null && rank >= STRONG ? materialOf(item, material, "U-Q") : null;
+  quakes.delete(key); // 消してから入れて、当てた順に並べる
+  quakes.set(key, { eventId, rank,
+    // 送信の時刻は U-Q の記録と同じ上限で読む。違うと、手元の報と比べる時と、一緒に取った報と比べる時で、前後が変わる。
+    sentMs: sentMs({ reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw, REPORT_TIME_LIMIT) }),
+    // 端末は head の番号と時刻で同じ報を見分ける（P4-RDG-AC02 (1)）ので、U-Q が地震を分けたのと同じ値にする。
+    report: report == null ? null : { ...report, head: { ...report.head, eventId, reportDateTimeRaw: material.reportDateTimeRaw } } });
+}
+// 1 つの地震で行にする 1 報。震度速報は、震度の読める震源・震度の報（この採用で採った物、無ければ採用の後の記録）より後に送信された時だけ見る。同じ強さなら震源・震度の報。
+// kept は、採用の後の記録（通常の報の地震を EventID で引く）。
+function quakePick(quakes: RecoveryTrack["quakes"], kept: ReadonlyMap<string, NonNullable<Units["U-Q"]>["earthquakes"][number]>, eventId: string): Quake | undefined {
+  const quick = quakes.get(keyOf(eventId, "VXSE51")), detail = quakes.get(keyOf(eventId, "VXSE53"));
+  if (quick?.rank == null) return detail;
+  const known = detail == null ? kept.get(eventId)?.contributions.find((entry) => entry.family === "VXSE53" && entry.intensity != null && quakeRank(entry.intensity.maxInt) != null) : undefined;
+  const after = detail == null ? known == null ? null : sentMs(known.source) : detail.rank == null ? null : detail.sentMs;
+  return (after == null || quick.sentMs > after) && (detail?.rank == null || quick.rank > detail.rank) ? quick : detail;
+}
+
+// 候補へ本文を 1 通当てた前後を控える。比べるのは替わった所だけで、気象の負けた報の材料はここで放す。
 function noteRecovered(track: RecoveryTrack, unit: RuntimeUnitId, before: Units, step: Readonly<{ state: Readonly<{ units: Units }>; outcomes: AcceptedOutcomes }>,
   item: ParserMailboxItem, result: ParserMailboxResult): void {
   const after = step.state.units;
-  if (result.kind !== "decoded" || result.material.operation !== "normal" || before[unit] === after[unit]) return;
-  const { material } = result, { inputId } = item, { last, moved, said, held, bodies } = track;
+  if (result.kind !== "decoded" || result.material.operation !== "normal") return;
+  const { material } = result, { inputId } = item, { last, moved, said, held, reports } = track;
+  if (unit === "U-Q") { noteQuake(track.quakes, step.outcomes, item, material); return; }
+  if (before[unit] === after[unit]) return;
   if (unit !== "U-W") {
-    for (const subject of takenSubjects(unit, after, step.outcomes, material)) { last.delete(subject); last.set(subject, { item, said: saidTop(unit, material), ended: recordAt(unit, after, subject)?.ended ?? true }); } // 消してから入れて、当てた順に並べる
+    const subjects = takenSubjects(unit, after, step.outcomes, material), report = subjects.length === 0 ? null : materialOf(item, material, unit);
+    if (report != null) for (const subject of subjects) { last.delete(subject); last.set(subject, { report, said: saidTop(unit, material), ended: recordAt(unit, after, subject)?.ended ?? true }); } // 消してから入れて、当てた順に並べる
     return;
   }
   const places = weatherPlaces(before, after), restoring = material.infoTypeRaw.trim() === "取消";
   const rowsSaid = weatherSaid(material), suspects = new Set<string>([inputId]);
   if (rowsSaid.size > 0) said.set(inputId, rowsSaid);
-  bodies.set(inputId, item);
+  reports.set(inputId, item.headType === "VPNO50" ? null : materialOf(item, material, unit)); // 「特別警報の終了」の報知は取り直しでも出さない（P4-TR-D-VPNO50=A）
   for (const place of places) {
     const rows = weatherRows(after, place), old = topsOf(weatherRows(before, place)), now = topsOf(rows);
     for (const key of new Set([...old.keys(), ...now.keys()])) {
@@ -648,7 +697,7 @@ function noteRecovered(track: RecoveryTrack, unit: RuntimeUnitId, before: Units,
     held.set(place, new Set(rows.filter((row) => row.top || said.get(row.source)?.has(row.key)).map((row) => row.source)));
   }
   const kept = (id: string): boolean => [...moved.values()].includes(id) || [...held.values()].some((ids) => ids.has(id));
-  for (const id of suspects) if (!kept(id)) { bodies.delete(id); said.delete(id); }
+  for (const id of suspects) if (!kept(id)) { reports.delete(id); said.delete(id); }
 }
 
 // 気象で出す報と、特別警報を下げた・終わらせた・取り消した報か（AC01 の (b)）。winners は採用の後の特別警報の行の元の報。
@@ -660,40 +709,38 @@ function weatherPicks(track: RecoveryTrack, live: Units, adopted: Units): Readon
     for (const [key, source] of now) { winners.add(source); if (old.get(key) !== source) pick(track.moved.get(key) ?? source, track.moved.has(key)); }
     for (const key of old.keys()) if (!now.has(key)) pick(track.moved.get(key), true);
     // 特別警報の行が手元に無い区域は、今の行の元の報の字（前の区分）で決める。行があった区域では、消した報を出すので重ねない（消したのが出さない VPNO50 の時は字で決める。AC01）。
-    const told = new Set(before.flatMap((row) => row.top && track.bodies.get(track.moved.get(row.key) ?? "")?.headType !== "VPNO50" ? [row.region] : []));
+    const told = new Set(before.flatMap((row) => row.top && track.reports.get(track.moved.get(row.key) ?? "") !== null ? [row.region] : []));
     for (const row of after) if (!row.top && !told.has(row.region) && track.said.get(row.source)?.has(row.key) === true) pick(row.source, true);
   }
   return { picked, winners };
 }
 
-// 採用の直前の live と、期限も当て終えた採用の後を 1 度だけ比べて、出す報の材料を受けた順に作る（P4-TR-D-RULE=A・D-MATERIAL=A）。
+// 採用の直前の live と、期限も当て終えた採用の後を 1 度だけ比べて、出す報の材料を受けた順に選ぶ（P4-TR-D-RULE=A・D-MATERIAL=B）。
 function recoveredReports(track: RecoveryTrack, unit: RuntimeUnitId, live: Units, adopted: Units): readonly Readonly<{ report: TerminalReport; always: boolean }>[] {
+  if (unit === "U-Q") {
+    const kept = new Map((adopted["U-Q"]?.earthquakes ?? []).flatMap((event) => event.operation === "normal" ? [[event.eventId, event] as const] : []));
+    return [...track.quakes.values()].flatMap((quake) => quake.report != null && quakePick(track.quakes, kept, quake.eventId) === quake ? [{ report: quake.report, always: false }] : []);
+  }
   if (unit !== "U-W") {
-    const chosen = new Set([...track.last].flatMap(([subject, { item, said, ended }]) => {
+    const chosen = new Set([...track.last].flatMap(([subject, { report, said, ended }]) => {
       const now = recordAt(unit, adopted, subject);
       // 採用の後に期限が切れている報と、後の別の報に容量で押し出された報は、もう今の値でないので出さない（P4-TR-AC01）。
       // 終わらせた報は、その記録が保持の期限（土砂は 48 時間）や押し出しで消えても出す。出さないと端末に古い警報が残る。
       if (now == null ? !ended : now.lapsed) return [];
-      return recordAt(unit, live, subject)?.top === true || now?.top === true || said && now != null ? [item] : [];
+      return recordAt(unit, live, subject)?.top === true || now?.top === true || said && now != null ? [report] : [];
     }));
-    return [...chosen].flatMap((item) => { const report = materialOf(item, unit); return report == null ? [] : [{ report, always: false }]; });
+    return [...chosen].map((report) => ({ report, always: false }));
   }
   const { picked, winners } = weatherPicks(track, live, adopted);
   // その採用で気象の通知が新しく作られたら、同じ全国の表でも出す（AC03 (5)）。
   const rung = new Set(live["U-W"]?.intents.map((intent) => intent.id));
   const rang = adopted["U-W"]?.intents.some((intent) => intent.operation === "normal" && !rung.has(intent.id)) === true;
-  return [...track.bodies].flatMap(([id, item]) => {
+  return [...track.reports].flatMap(([id, report]) => {
     const lowered = picked.get(id);
-    // 「特別警報の終了」の報知は取り直しでも出さない（P4-TR-D-VPNO50=A）。
-    const report = lowered == null || item.headType === "VPNO50" ? null : materialOf(item, unit);
     // 特別警報の区域が全部、別の新しい報に負けた全国の表は、段を下げた報でも出さない（P4-TR-D-MIXED=A・AC02 の (iv)）。
-    if (report == null || report.kind === "short" && report.national != null && report.level === "top" && !winners.has(id)) return [];
-    return [{ report, always: lowered === true || rang }];
+    if (lowered == null || report == null || report.kind === "short" && report.national != null && report.level === "top" && !winners.has(id)) return [];
+    return [{ report, always: lowered || rang }];
   });
-}
-function materialOf(item: ParserMailboxItem, unit: RuntimeUnitId): TerminalReport | null {
-  const result = decodeMaterial(item);
-  return result.kind === "decoded" ? terminalReport(result.material, unit, true) : null;
 }
 
 export { inputTerminal, noteRecovered, recoveredReports, recoveryTrack, terminalReport };
