@@ -42,6 +42,7 @@ import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition
 import type { NotificationCalls, PublisherInput } from "../../src/runtime/composition-root";
 import { confirmOutput, initialConfirmation, lostConfirmation, observeStage, requestShutdown, suspectFreshness, verifyCoverage } from "../../src/runtime/shared-runtime";
 import type { PublisherState } from "../../src/runtime/shared-runtime";
+import { applyNotificationResult } from "../../src/notification-delivery/notification-delivery";
 import { callsWith } from "../unit-table/linked-calls";
 import type { StubCalls } from "../unit-table/linked-calls";
 import { vtse41 } from "../tsunami-unit/tsunami-fixture";
@@ -1292,14 +1293,14 @@ describe("P2 shared runtime", () => {
     await isolated.root.diagnostics.flush();
     expect((await isolated.root.readDiagnostics({ limit: 256 })).records)
       .toContainEqual(expect.objectContaining({ reason: "mailboxStalled", timestamp: 1010, runId: "run" }));
-    // A success after the attempt was stopped (invalidated) cannot deliver.
-    const late = await stopping((delivery) => ({ state: { ...delivery,
-      intents: delivery.intents.map((value) => ({ ...value, disposition: "delivered" })) }, diagnostics: [] }));
-    const before = late.h.unit("U-E");
+    // 止めた後の遅い成功を「届いた」にしないのは製品の照合の関数（P4-NC-AC06）。
+    const late = await stopping(applyNotificationResult);
+    const before = late.h.sent.length;
     late.at(at(11));
     late.notices.finish({ kind: "delivered", attemptId: active.attemptId, intentId: notice.id, channel: "desktop", completedAt: at(11) });
     await late.h.settle();
-    expect(late.h.unit("U-E")).toBe(before);
+    expect(late.h.sent.slice(before).flatMap(({ request }) => request.kind === "intentUpdate" ? request.updates.map((update) => update.disposition) : []))
+      .toEqual(["expired"]);
     // A normal intent expiring while the training attempt runs stops nothing.
     const normal = { ...intent("U-E"), expiresAt: 1_010 };
     const crossed = await runtime({ ...unitCalls, reduceEewUnit, selectNotificationAttempt: (delivery, reading) =>

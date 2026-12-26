@@ -1,5 +1,5 @@
-import { existsSync, readFileSync, realpathSync } from "node:fs"; import { tmpdir } from "node:os";
-import { dirname, isAbsolute, join, relative } from "node:path";
+import { readFileSync, realpathSync } from "node:fs"; import { tmpdir } from "node:os";
+import { isAbsolute, join, relative } from "node:path";
 import { performance } from "node:perf_hooks";
 import { createInterface } from "node:readline";
 
@@ -9,6 +9,7 @@ import type { FleqSettings } from "../../contracts/p3-cli-repl.types";
 import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types";
 import { exchange } from "../host/dmdata-rest";
 import { startP2Host } from "../host/host";
+import { resolveRepoPath } from "../notification-delivery/adapter";
 import { createNotificationGate, receiveDmdataTime } from "./notification-gate";
 import { muteStartLine, notificationSettingsFrom, runRepl } from "./repl"; import { createTerminalOutput } from "../terminal/output";
 import {
@@ -34,15 +35,9 @@ type RunOptions = {
 const out = (line: string) => { process.stdout.write(`${line}\n`); };
 const fail = (line: string) => { process.stderr.write(`${line}\n`); };
 
-// 版は root の package.json の 1 つだけ（P3-CLI-D-VERSION）。import は tsconfig の rootDir の外なので TS6059 で落ちる。adapter.ts と同じく __dirname から root を解く。
-const repoRoot = (() => {
-  for (let directory = __dirname; ; directory = dirname(directory)) {
-    if (existsSync(join(directory, "reconstruction", "assets", "sounds"))) return directory;
-    if (dirname(directory) === directory) return process.cwd();
-  }
-})();
+// 版は root の package.json の 1 つだけ（P3-CLI-D-VERSION）。import は tsconfig の rootDir の外なので TS6059 で落ちる。
 function packageVersion(): string {
-  const parsed: unknown = JSON.parse(readFileSync(join(repoRoot, "package.json"), "utf8"));
+  const parsed: unknown = JSON.parse(readFileSync(resolveRepoPath("package.json"), "utf8"));
   if (parsed == null || typeof parsed !== "object" || !("version" in parsed) || typeof parsed.version !== "string") throw new Error("package.json has no version");
   return parsed.version;
 }

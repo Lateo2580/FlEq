@@ -94,9 +94,7 @@ function selectNotificationAttempt(state: NotificationDeliveryState, clock: Cloc
 function applyNotificationResult(state: NotificationDeliveryState, result: NotificationResult,
   clock: ClockReading): NotificationDeliveryStep {
   const channel = state.channels[result.channel];
-  if (channel.kind !== "running" && channel.kind !== "stopping" && channel.kind !== "isolated")
-    return { state, diagnostics: [] };
-  if (channel.kind === "isolated") return { state, diagnostics: [] };
+  if (channel.kind !== "running" && channel.kind !== "stopping") return { state, diagnostics: [] };
   const attempt = channel.attempt;
   if (attempt.attemptId !== result.attemptId || attempt.intentId !== result.intentId || attempt.channel !== result.channel)
     return { state, diagnostics: [] };

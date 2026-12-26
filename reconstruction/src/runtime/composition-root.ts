@@ -1256,16 +1256,6 @@ class RuntimeCompositionRoot {
         || channel.kind !== "running" || channel.attempt.attemptId !== attempt.attemptId)
         throw new Error("A7 returned an uncorrelated attempt");
     }
-    // Selection-time expiry joins the expiry updates.
-    const reserved = this.reservedKeys();
-    const expired = selection.state.intents.filter((intent) => intent.disposition === "expired" && !reserved.has(intentKey(intent))
-      && before.intents.some((original) => sameIntent(original, intent) && original.disposition === "pending"));
-    if (expired.length !== 0) {
-      const originals = before.intents.filter((original) => expired.some((intent) => sameIntent(original, intent)));
-      for (const intent of originals) this.queueUpdate({ unit: runtimeUnits.find((unit) => unit === intent.unit)!,
-        channel: intent.channel, decisionClock: clock, keys: [intentKey(intent)],
-        updates: [updateOf({ ...intent, disposition: "expired" }, "notificationExpired")] });
-    }
     const channels = { ...this.state.notificationChannels };
     let channelsChanged = false;
     for (const name of channelNames) {
@@ -1460,14 +1450,10 @@ class RuntimeCompositionRoot {
         const original = before.intents.find((intent) => sameIntent(intent, { ...channel.attempt, id: channel.attempt.intentId }));
         const candidate = step.state.intents.find((intent) => original != null && sameIntent(intent, original));
         const unit = runtimeUnits.find((value) => value === original?.unit);
-        // Invalidated or late success cannot become delivered, even if a caller supplies it.
-        const lateSuccess = candidate?.disposition === "delivered" && (channel.kind !== "running"
-          || result.kind !== "delivered" || original?.disposition !== "pending"
-          || clock.wallTimeMs >= (original?.expiresAt ?? -Infinity) || clock.monotonicMs >= channel.attempt.timeoutAtMonotonicMs);
         // A7 は通知したか不明の終端に notificationOutcomeUnknown の診断を添える（ほかの expired は結果の照合での失効）。
         const lossReason = candidate?.disposition !== "expired" ? null
           : step.diagnostics.some((item) => item.reason === "notificationOutcomeUnknown") ? "notificationOutcomeUnknown" : "notificationExpired";
-        if (original != null && candidate != null && unit != null && !lateSuccess
+        if (original != null && candidate != null && unit != null
           && (original.attempts !== candidate.attempts || original.nextAttemptAt !== candidate.nextAttemptAt
             || original.disposition !== candidate.disposition || original.lastAttempt !== candidate.lastAttempt
             || original.replayed !== candidate.replayed || original.expiresAt !== candidate.expiresAt))

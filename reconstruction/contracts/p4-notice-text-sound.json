@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "d4e315bf1b3d1c0ac9d658b790e5f7034cc47e2e4dc855735c5dd6a1c98c3255",
+    "sha256": "ae4dcd51da96c6f33e8f1000ee7937fbbeba52fb1ea28f877c329794dfe27035",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -678,7 +678,7 @@
         "evidenceRefs": [
           "docs/specs/sound-design-system.md:56 «e7aeed2d339e98df»",
           "reconstruction/src/cli/notification-gate.ts",
-          "reconstruction/src/notification-delivery/notification-delivery.ts:130 «9a4c13af22c9edd9»",
+          "reconstruction/src/notification-delivery/notification-delivery.ts:128 «9a4c13af22c9edd9»",
           "docs/specs/reconstruction-p0-contracts.md:966 «17a8cabae704311a»",
           "docs/specs/reconstruction-p0-contracts.md:3075 «97340d19d67356d3»",
           "test/fixtures/32-39_11_02_250206_VTSE41.xml"

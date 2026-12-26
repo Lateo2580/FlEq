@@ -51,7 +51,7 @@ const toastScript = "$ErrorActionPreference='Stop';"
   + ".Show([Windows.UI.Notifications.ToastNotification]::new($x))";
 const soundScript = "$ErrorActionPreference='Stop';(New-Object System.Media.SoundPlayer $env:FLEQ_NOTIFY_WAV).PlaySync()";
 
-function commands(attempt: Pick<NotificationAttempt, "channel" | "payload"> & Readonly<{ soundAsset: string | null }>, probeWav?: string): readonly Backend[] { // P3-OSN-AC03 (1): soundNotice も同じ組を使う（資材は文字列で受ける）
+function commands(attempt: Pick<NotificationAttempt, "channel" | "payload"> & Readonly<{ soundAsset: string | null }>, probeWav?: string): readonly Backend[] { // P3-OSN-AC03 (1): soundNotice と desktopNotice も同じ組を使う（資材は文字列で受ける）
   if (attempt.channel === "desktop") {
     const { title, body } = attempt.payload;
     if (typeof title !== "string" || typeof body !== "string" || title.length === 0 || body.length === 0)
@@ -235,11 +235,9 @@ export type { SoundBackend, StopObservation };
 // P3-TO-D-CONN-NOTIFY-PATH: 回線の切断の通知（端末の出力の側、C19）。intent・保存・通知の門を通らず、音は付けない。
 // 起動と終わりを待たない（10 秒で止める）。backend の無い環境と起動の失敗は何もしない（R34 と同じく再試行しない）。
 function desktopNotice(title: string, body: string): Promise<void> {
-  const command: Backend | null = process.platform === "darwin" ? ["/usr/bin/osascript", ["-e", "on run argv", "-e",
-    "display notification (item 2 of argv) with title (item 1 of argv)", "-e", "end run", "--", title, body]]
-    : process.platform === "linux" ? ["/usr/bin/notify-send", ["--expire-time=10000", "--", title, body]]
-    : process.platform === "win32" ? powerShell(toastScript, { FLEQ_NOTIFY_TITLE: title, FLEQ_NOTIFY_BODY: body }) : null;
-  if (command == null || !existsSync(command[0])) return Promise.resolve();
+  let command: Backend;
+  try { [command] = commands({ channel: "desktop", payload: { domain: "weather", level: "info", title, body }, soundAsset: null }); } catch { return Promise.resolve(); }
+  if (!existsSync(command[0])) return Promise.resolve();
   return new Promise((done) => {
     try { childProcess.execFile(command[0], command[1], { ...command[2], timeout: 10_000 }, () => done()).unref(); } catch { done(); }
   });
