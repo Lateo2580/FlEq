@@ -20,7 +20,7 @@ import {
   cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, recoveredCancels, rememberCancel, restoreStarted,
   shown, versionDigest,
 } from "../notice-mark";
-import { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, markCancel, outranks, renewed, restoreUntold, ringUntold } from "../pending";
+import { admitCancels, adoptUpdates, chosen, dropEnded, fitPending, markCancel, restoreUntold, ringUntold, tellRecovered } from "../pending";
 import type { UntoldUnit } from "../pending";
 import { cachedMin } from "../expiry";
 import {
@@ -599,7 +599,7 @@ const landslideUnit = {
   reclaimDeadlineBeforeReceive: true,
   recoveryNotices: (open, adopted, at) => {
     const kept = dropEnded(adopted, UNTOLD, at.clock, at.basis);
-    return withCancels(at.live, kept, recoveryNotices(at.live, kept, at.clock, open, at.recoveryId), at.clock.wallTimeMs);
+    return withCancels(at.live, recoveryNotices(at.live, kept, at.clock, open, at.recoveryId), at.clock.wallTimeMs);
   }, // P3-UL2-D-LIVE-ONLY=A・P3-H27L-D-UL-GUARD=A（at.live、記録が無い官署だけ open）
   recoveryChanges,
 } satisfies UnitModule<"U-L">;
@@ -624,52 +624,46 @@ function raisedRank(before: LandslideCurrent | null, after: Active): number | nu
  * 候補の間に live が動けば candidate は当て直し済み）、candidate は採用する state。区域の段が live（live に記録が無い官署は open、P3-H27L-D-UL-GUARD=A）より上がり、いまも見える官署のうち段の最も高い 1 件に info を 1 回（取り直し 1 回で operation ごとに 1 件。
  * normal は desktop＋sound、training・test は desktop だけ。統合担当の決め 2026-11-01、P3-WEATHER-NOTICE-001 の r1）。
  * 通知済みの版（K8 の印）は選ぶ前に除く。無ければ candidate をそのまま返す。
- * 未通知の官署（P4-NMK-AC04 (3)〜(6)）は比べる相手を無しとし、除かない。1 件を作れたら、同じ運用区分の選ばれなかった官署の未通知も外す。
+ * 未通知の官署（P4-NMK-AC04 (3)〜(6)）は、比べる相手を無しとし、除かずに、運用区分ごとに別に 1 件選ぶ（tellRecovered）。
  */
 function recoveryNotices(live: LandslideUnitState, candidate: LandslideUnitState, clock: ClockReading, open: LandslideUnitState = live, recoveryId = ""): LandslideUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
   // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと、待っている通知がもう知らせる版を選び、軽い知らせを重ねるか、ほかの引上げを知らせない）。
   const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
-  const best = new Map<Operation, Readonly<{ current: Active; rank: number; lost: boolean; offices: number }>>();
-  for (const current of candidate.currents) {
-    if (!visible(current) || current.retainUntil <= now) continue;
-    const lost = current.notice?.untold === true, rank = raisedRank(lost ? null : before.get(current.subject) ?? null, current), found = best.get(current.operation);
-    if (rank == null) continue;
-    const version = versionDigest(current.source);
-    if (!lost && (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`))) continue;
-    best.set(current.operation, { ...(found == null || rank > found.rank ? { current, rank, lost } : found), offices: (found?.offices ?? 0) + 1 });
-  }
-  let intents = candidate.intents, currents = candidate.currents;
-  const told = new Set<Operation>();
-  for (const { current, lost, offices } of best.values()) { // offices は知らせる条件を満たす官署の数。選んだ 1 つの残りを「ほか n 府県」と書く（P4-ARN-AC04）
-    const { operation, source } = current, version = versionDigest(source);
-    const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
+  const found = candidate.currents.flatMap((current) => {
+    if (!visible(current) || current.retainUntil <= now) return [];
+    const raised = raisedRank(before.get(current.subject) ?? null, current), version = versionDigest(current.source);
+    return [{ series: current.subject, operation: current.operation, current, version, lost: current.notice?.untold === true ? raisedRank(null, current) : null,
+      raised: raised == null || noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`) ? null : raised }];
+  });
+  // 上がった官署の在る運用区分を、在る順に先にする（待ちが一杯の時に残る物を、未通知の有無で変えない）。
+  const picks = [...new Set([...found.filter((item) => item.raised != null), ...found].map((item) => item.operation))].map((operation) => chosen(found.filter((item) => item.operation === operation)));
+  return tellRecovered(candidate, picks, UNTOLD, { recoveryId, now }, (told, lost) => {
+    const { current, version } = told, { operation, source } = current, at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
+    // offices は、この 1 件と同じ選びに入った官署の数。選んだ 1 つの残りを「ほか n 府県」と書く（P4-ARN-AC04）
+    const raised = picks.some((pick) => pick.raised === told), untold = lost && picks.some((pick) => pick.lost === told);
+    const offices = found.filter((item) => item.operation === operation && (raised && item.raised != null || untold && item.lost != null)).length;
     const payload: LandslideNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
       body: cut(current.kinds.map((group) => `${group.name === "" && hasPart(current.unreadable, "kindName") ? UNREAD_TEXT : group.name} ${group.areas.length}地域`).join(" / ") + (offices > 1 ? ` / ほか ${offices - 1} 府県` : ""), NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
-    const made = intentsFor(current, "updated", payload, now, lost ? undefined : current.notice, version), fresh = lost ? renewed(made, intents, recoveryId, now) : made;
-    const notices = admit(intents, fresh, null, fresh, lost ? (item) => outranks(item, "info") : undefined);
-    if (lost ? notices.admitted.length < fresh.length : notices.admitted.length === 0) continue;
-    told.add(operation);
-    // P3-NL-AC02 (3): 引上げの版と種類を官署の系列の印に足す。
-    intents = notices.intents;
-    currents = currents.map((item) => item.subject !== current.subject ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) });
-  }
-  return intents === candidate.intents ? candidate
-    : dropUntold({ ...candidate, currents, intents }, UNTOLD, (series) => { const operation = subjectOperation(series); return operation != null && told.has(operation); });
+    return intentsFor(current, "updated", payload, now, lost ? undefined : current.notice, version);
+  }, (current, fresh, spared) => admit(current, fresh, null, fresh, spared),
+  // P3-NL-AC02 (3): 引上げの版と種類を官署の系列の印に足す。
+  (state, { current, version }) => ({ ...state, currents: state.currents.map((item) => item.subject !== current.subject ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) }) }),
+  (series, { operation }) => subjectOperation(series) === operation);
 }
 // 未通知の対象は官署の系列。レベル 4・5 の区域を持つ官署だけが有効。
 const UNTOLD: UntoldUnit<LandslideUnitState, LandslideIntent> = { series: (intent) => intent.subject, marks: (state) => state.currents.map((item) => [item.subject, item.notice]), change: changeNotices,
   active: (state, clock) => new Set(state.currents.filter((item) => visible(item) && item.retainUntil > clock.wallTimeMs && raisedRank(null, item) != null).map((item) => item.subject)),
   fits: (state) => generationBytes(landslideUnitCodec.encode(state)) <= GENERATION_LIMIT };
 
-// P4-NMK-AC01: 新しく取消になった系列の知らせを足す。足した世代が上限を越えれば、この採用の知らせを 1 件も足さない（P4-NMK-AC06 (4)）。
-function withCancels(live: LandslideUnitState, candidate: LandslideUnitState, raised: LandslideUnitState, now: number): LandslideUnitState {
-  const groups = recoveredCancels(live.currents, candidate.currents).map(({ record, source, title, body }) => {
+// P4-NMK-AC01: 新しく取消になった系列の知らせを足す。足した世代が上限を越えれば、取消を 1 件も足さない（P4-NMK-AC06 (4)）。
+function withCancels(live: LandslideUnitState, raised: LandslideUnitState, now: number): LandslideUnitState {
+  const groups = recoveredCancels(live.currents, raised.currents).map(({ record, source, title, body }) => {
     const payload = { domain: "weather", level: "cancel", title: cut(PREFIX[source.operation] + title, NOTICE_BOUNDS.title), body: cut(body, NOTICE_BOUNDS.body) } as const;
     return intentsFor(record, "cancelled", payload, now, record.notice, versionDigest(source));
   });
   const next = admitCancels(raised, groups, bytes, (state, subject, version) => changeNotices(state, new Map([[subject, version]]), markCancel));
-  return next === candidate || generationBytes(landslideUnitCodec.encode(next)) <= GENERATION_LIMIT ? next : candidate;
+  return next === raised || UNTOLD.fits(next) ? next : raised;
 }
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。

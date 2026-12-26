@@ -1757,6 +1757,17 @@ it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (4): the notice of an untold warni
   }
 });
 
+it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with room for one pair only, the newly raised warning keeps it and the heavier untold one stays untold", () => {
+  const report = (eventId: string, minute: number, kind: string) => vtse41({ eventId, at: `2099-01-01T09:0${minute}:00+09:00`, areas: [{ code: "311", name: "千葉県内房", kind }] });
+  const first = taken(emptyState(), report("20990101000001", 0, "52")).state, at = first.intents[0].createdAt + 200_000;
+  const started = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(first), clock: clock(at) }).state;
+  // 外せない（警報以上の）待ちが 126 件。
+  const waiting = Array.from({ length: 126 }, (_, index): TsunamiIntent => ({ ...first.intents[0], id: `wait-${index}`, subject: `normal/wait-${index}`, createdAt: at, expiresAt: at + 180_000, nextAttemptAt: at }));
+  const live = { ...started, intents: waiting }, candidate = taken(live, report("20990101000002", 2, "62"), "recovery").state;
+  const next = recoveryNotices(live, candidate, "recovery", null, clock(at), live);
+  expect([next.intents.length, next.intents.slice(126).map((item) => `${item.channel}:${item.payload.level}`), next.forecasts.map((item) => item.notice?.untold)]).toEqual([128, ["desktop:info", "sound:info"], [true, undefined]]);
+});
+
 it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (3): the untold mark is only true, and only on a forecast", () => {
   const state = receive(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, decodeFixture("synthetic_VTSE51_fragmentA", "VTSE51"), clock(1_299_823_320_000)).state;
   const kind = (untold: unknown, key: "forecasts" | "observations") => { const value = tsunamiUnitCodec.encode(state);

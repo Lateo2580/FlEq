@@ -701,9 +701,12 @@ const weatherCurrentUnit = {
 // 欠けの数は出さない（recoveryNotices の行は state だけを返し、診断の口が無い）。
 function fittedRecoveryNotices(open: WeatherCurrentUnitState, adopted: WeatherCurrentUnitState, live: WeatherCurrentUnitState,
   clock: ClockReading, recoveryId: string): WeatherCurrentUnitState {
-  const next = weatherRecoveryNotices(open, adopted, live, clock, true, recoveryId);
-  return next.notices === adopted.notices || reservedGenerationBytes(next, clock.wallTimeMs) <= GENERATION_BYTES ? next
-    : weatherRecoveryNotices(open, adopted, live, clock, false);
+  // 取消の印の分で越えただけなら、取消だけを外す（P4-NMK-AC06 (4)）。
+  for (const cancel of [true, false]) {
+    const next = weatherRecoveryNotices(open, adopted, live, clock, true, recoveryId, cancel);
+    if (next.notices === adopted.notices || reservedGenerationBytes(next, clock.wallTimeMs) <= GENERATION_BYTES) return next;
+  }
+  return weatherRecoveryNotices(open, adopted, live, clock, false);
 }
 
 // P4-WRC-AC02: きれいに終わった取り直しが「今の現況その物」と確かめた報の復元の印を、まとめて外す。報ごとに外すと、後に当てる取消や終了の前の警報が確認済みで出る。

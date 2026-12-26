@@ -221,6 +221,32 @@ describe("P4-NOTIFY-GATE-ABORT-001 外へ出ない上の群の通知は選択の
       .toEqual(expect.arrayContaining(running.map((attempt) => attempt.intentId)));
   });
 
+  // 実不具合の再発防止 P4-NTS-T07（P4-NTS-AC10、配送 9 の総合レビューの P1-1）: 門が止めた知らせは届いていないので、戻した後の同じ中身の続報が 1 組を作る。
+  it.each([
+    ["mute の間の大津波警報（選択の前に終わる）", "52", { mute: { endsAtMonotonicMs: null, until: null, rules: [] } }],
+    ["mute の間の津波注意報（試行の時に止まる）", "62", { mute: { endsAtMonotonicMs: null, until: null, rules: [] } }],
+    ["津波の通知を切った間の大津波警報", "52", { notify: { tsunami: false } }],
+    ["sound off の間の津波注意報（音だけが止まる）", "62", { sound: false }],
+  ] as const)("P4-NTS-T07 regression / P4-NTS-AC10: %s", async (_name, kind, off) => {
+    const gate: NotificationSettings = { notify: {}, sound: true, mute: null, version: 1, ...off };
+    const r = await runtime(gate);
+    const report = (runId: string, clock: ClockReading) => envelope(runId, "VTSE41", `nts-tsunami#${++sequence}`,
+      Buffer.from(vtse41({ eventId: "20990101000011", at: new Date(clock.wallTimeMs).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind }] })), clock, sequence);
+    // host の包みは、門が止めた試行を子を作らずに delivered で返す。
+    const send = async (ms: number) => {
+      const before = r.started("U-T").length;
+      await r.send(at(ms), report);
+      const made = r.started("U-T").slice(before);
+      for (const attempt of made) await r.finish(attempt, at(ms + 100));
+      return made.map((attempt) => `${attempt.channel}:${attempt.payload.level}`);
+    };
+    await send(0);
+    expect([r.updates("U-T").filter((update) => update.disposition === "delivered").length, r.h.root.state.mirror["U-T"].pendingIntents]).toEqual([2, []]);
+    Object.assign(gate, { notify: {}, sound: true, mute: null, version: 2 });
+    expect(await send(4 * 60_000)).toEqual(["desktop:normal", "sound:normal"]);
+    expect(await send(8 * 60_000)).toEqual([]);
+  });
+
   // 契約境界 AC04 (e): オンに戻した後の新しい intent（A の警報）は外へ出るので、今どおり大津波警報を中断して出る。
   it("P4-NGA-T07 contractBoundary / AC04 (e): オンに戻した後の A の警報は大津波警報を中断して adapter に届く", async () => {
     const gate = off();

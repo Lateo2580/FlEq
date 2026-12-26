@@ -137,7 +137,7 @@ export type NotificationResult = Readonly<{
 // P3-NL-AC06 (1): expiresAt は 1 回の鳴らし直しでだけ変わる。lossReason は終端にする更新にだけ付く（H39 の通知の理由）。
 export type NotificationLossReason = "notificationExpired" | "notificationExpiredClockUnverified" | "notificationOutcomeUnknown";
 export type NotificationIntentUpdate = Pick<NotificationIntent, "id" | "attempts" | "nextAttemptAt" | "disposition" | "lastAttempt" | "replayed" | "expiresAt">
-  & Readonly<{ lossReason: NotificationLossReason | null }>;
+  & Readonly<{ lossReason: NotificationLossReason | null; gated?: true }>; // gated: 設定の門（ミュート・分野の off・sound off）が止めて、外へ出さずに delivered で終えた（P4-NTS-AC10）。待ちにも保存にも残さない
 
 // P3-NL-AC02: 系列の通知の印。version は版の鍵（versionKey）の sha256 の先頭 16 桁、kinds はその版で作った種類（この順・重複なし）、
 // evidence はその系列の通知が外へ出たかの証拠で、unattempted は出ていない、unknown は出たかもしれない（届いた物も含む。下げない、P4-NMK-AC02）、fragments は U-M の竜巻の目撃の鍵（P3-EF-AC07 (3)）。

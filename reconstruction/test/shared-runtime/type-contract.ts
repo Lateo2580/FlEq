@@ -56,7 +56,7 @@ const incomplete: FreshnessRecord = { target: freshness.target };
 expectTypeOf<keyof RuntimeUnitStates>().toEqualTypeOf<"U-E" | "U-W" | "U-F" | "U-T" | "U-Q" | "U-N" | "U-V" | "U-L" | "U-R" | "U-B" | "U-M" | "U-Y">();
 expectTypeOf<RuntimeUnitDeadline>().toEqualTypeOf<Readonly<{ wallTimeMs: number | null; monotonicMs: number | null }>>();
 expectTypeOf<NotificationIntentUpdate>().toEqualTypeOf<Pick<NotificationIntent, "id" | "attempts" | "nextAttemptAt" | "disposition" | "lastAttempt" | "replayed"
-  | "expiresAt"> & Readonly<{ lossReason: "notificationExpired" | "notificationExpiredClockUnverified" | "notificationOutcomeUnknown" | null }>>();
+  | "expiresAt"> & Readonly<{ lossReason: "notificationExpired" | "notificationExpiredClockUnverified" | "notificationOutcomeUnknown" | null; gated?: true }>>();
 expectTypeOf<RuntimeInput["kind"]>().toEqualTypeOf<"startup" | "notificationProbeCompleted" | "connectionLost"
   | "coverageVerified" | "freshnessSuspected" | "mailboxCompleted" | "checkpointCaptured" | "notificationResult" | "shutdownStageResult">();
 expectTypeOf<RuntimeStep["effects"][number]["kind"]>().toEqualTypeOf<

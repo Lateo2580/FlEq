@@ -2435,6 +2435,44 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
     expect([levelsOf(twice.recover()), twice.pending().filter((item) => item.lastAttempt === "started").map((item) => item.payload.level)]).toEqual([INFO, ["critical"]]);
   });
 
+  it("(i) an untold warning and a warning newly issued while FlEq was stopped are both told; the newer one is never lost to the older", () => {
+    const report = (eventId: string, minutes: number, kind: string, operation: "normal" | "training" = "normal") => ["VTSE41", vtse41({ eventId, operation, at: iso(T + minutes * MINUTE), areas: [area(kind)] })] as const;
+    const NEW = "20261028130000", said = (items: ReturnType<ReturnType<typeof owned>["recover"]>) => items.map((item) => `${item.operation} ${item.channel}:${String(item.payload.level)}`).sort();
+    const normal = (levels: readonly string[]) => levels.map((level) => `normal ${level}`), told = (...levels: readonly (readonly string[])[]) => levels.flat().sort();
+    const tsunami = (before: readonly (readonly [string, string])[], ms: number, ...bodies: readonly (readonly [string, string])[]) => {
+      const t = owned("U-T", T);
+      for (const body of before) t.live(...body);
+      t.restart(ms); t.deadline();
+      const made = said(t.recover(...bodies)), left = untold(t); readable(t);
+      return [made, left];
+    };
+    const drill = "training desktop:critical";
+    expect({
+      training: tsunami([report(EVENT, 0, "52", "training")], 200_000, report(NEW, 2, "52")),
+      sameLevel: tsunami([report(EVENT, 0, "52")], 200_000, report(NEW, 2, "52")),
+      lighter: tsunami([report(EVENT, 0, "52")], 200_000, report(NEW, 2, "51")),
+      // 同じ予報が未通知で、止まっている間に上がった時は 1 組。
+      sameSeries: tsunami([report(EVENT, 0, "62")], 200_000, report(EVENT, 2, "51")),
+      // 未通知が 2 つなら、訓練より通常を先に選ぶ。
+      twoUntold: tsunami([report(EVENT, 0, "52", "training"), report(NEW, 1, "51")], 200_000),
+      // 期限の内に起こし、止まっている間に下がった時は、今の段の音（普通の段）より軽くしない。
+      lowered: tsunami([report(EVENT, 0, "52")], 20_000, report(EVENT, 2, "62")),
+    }).toEqual({ training: [told(normal(CRITICAL), [drill]), 0], sameLevel: [told(normal(CRITICAL), normal(CRITICAL)), 0], lighter: [told(normal(CRITICAL), normal(WARNING)), 0],
+      sameSeries: [told(normal(WARNING)), 0], twoUntold: [told(normal(WARNING)), 0], lowered: [["normal desktop:normal", "normal sound:normal"], 0] });
+    const volcano = fixture("45_01_01_200522_VFVO50"), flood = fixture("16_06_01_220728_VXKO50"), slide = fixture("15_16_01_241031_VPWW56");
+    for (const [unit, [oldType, old], [newType, newer]] of [
+      ["U-V", ["VFVO50", volcano], ["VFVO50", volcano.replaceAll("<EventID>306<", "<EventID>314<").replaceAll("<Code>306<", "<Code>314<").replaceAll("浅間山", "富士山")]],
+      ["U-R", ["VXKO50", flood], ["VXKO50", flood.replace(/<EventID>[^<]*/, "<EventID>850101000299")]],
+      ["U-N", ["VYSE50", fixture("selected_xml/74_01_04_200512_VYSE50")], ["VYSE60", fixture("selected_xml/80_01_01_240821_VYSE60")]],
+      ["U-L", ["VPWW56", slide], ["VPWW56", slide.replaceAll(/<EditorialOffice>[^<]*/g, "<EditorialOffice>旭川地方気象台")]],
+    ] as const) {
+      const t = owned(unit, T); t.live(oldType, issuedAt(old, T)); const first = t.pending()[0].subject;
+      t.restart(200_000); t.deadline();
+      const made = t.recover([newType, issuedAt(newer, T + 2 * MINUTE)]);
+      expect([unit, said(made), new Set(made.map((item) => item.subject)).size, made.some((item) => item.subject === first), untold(t)]).toEqual([unit, told(normal(INFO), normal(INFO)), 2, true, 0]);
+    }
+  });
+
   it("(g) a clock far ahead before it is checked does not drop the mark: the next adoption with the right clock tells it", () => {
     for (const [unit, headType, text] of [["U-N", "VYSE50", fixture("selected_xml/74_01_04_200512_VYSE50")], ["U-L", "VPWW56", fixture("15_16_01_241031_VPWW56")],
       ["U-R", "VXKO50", fixture("16_06_01_220728_VXKO50")], ["U-V", "VFVO56", fixture("67_01_01_140927_VFVO56")]] as const) {

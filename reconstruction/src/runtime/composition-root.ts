@@ -207,9 +207,9 @@ const sameIntent = (left: NotificationIntent, right: Pick<NotificationIntent, "i
   && left.subject === right.subject && left.channel === right.channel;
 const isParser = (envelope: MailboxEnvelope): envelope is ParserEnvelope => envelope.payload.kind === "parser";
 // owner へ送る intent の更新（P3-NL-AC06 (1)）。lossReason は終端にする更新にだけ付ける。
-const updateOf = (intent: NotificationIntent, lossReason: NotificationIntentUpdate["lossReason"] = null): NotificationIntentUpdate => ({
+const updateOf = (intent: NotificationIntent, lossReason: NotificationIntentUpdate["lossReason"] = null, gated = false): NotificationIntentUpdate => ({
   id: intent.id, attempts: intent.attempts, nextAttemptAt: intent.nextAttemptAt, disposition: intent.disposition,
-  lastAttempt: intent.lastAttempt, replayed: intent.replayed, expiresAt: intent.expiresAt, lossReason });
+  lastAttempt: intent.lastAttempt, replayed: intent.replayed, expiresAt: intent.expiresAt, lossReason, ...gated ? { gated } : {} });
 
 function viewOf(unit: MirrorUnit) { return unit.view; }
 
@@ -1128,6 +1128,8 @@ class RuntimeCompositionRoot {
     const previous = this.notificationOperations[attempt.channel];
     if (previous != null) throw new Error("notification channel already has an operation");
     // The executor catches a synchronous run throw; only adapter errors become failed terminals.
+    // 門が止めた delivered を、届いた物と分ける（P4-NTS-AC10）。host の包みの門と同じ条件を、その直前に読む: 間にミュートが明けて外へ出ても、届いていないと数えて続報を知らせる側になる。
+    const gated = this.gateStop(attempt) != null;
     const operation = new Promise<NotificationResult>((resolve) => {
       resolve(this.notificationAdapter.run(attempt, this.clock, this.soundBackend));
     }).catch((): NotificationResult => ({ kind: "failed", reason: "adapterError",
@@ -1135,7 +1137,7 @@ class RuntimeCompositionRoot {
       .then((result) => {
         if (this.notificationOperations[attempt.channel]?.attemptId === attempt.attemptId)
           this.notificationOperations[attempt.channel] = null;
-        try { this.notificationResult(result); }
+        try { this.notificationResult(result, gated); }
         catch (error) {
           if (this.onNotificationDispatchFailure != null) this.onNotificationDispatchFailure(error);
           // An old shutdown waiter may still observe terminal; keep failures after return unhandled.
@@ -1435,7 +1437,7 @@ class RuntimeCompositionRoot {
   }
 
   // A7 settles the channel at once; the intent's update goes to its owner with the result's completedAt.
-  private notificationResult(result: NotificationResult): void {
+  private notificationResult(result: NotificationResult, gated: boolean): void {
     if (this.current == null || this.state.shutdown.finalizationAt != null) return;
     const clock = result.completedAt;
     if (!Number.isFinite(clock.wallTimeMs) || !Number.isFinite(clock.monotonicMs)) throw new RangeError("runtime clock must be finite");
@@ -1463,7 +1465,7 @@ class RuntimeCompositionRoot {
             || original.disposition !== candidate.disposition || original.lastAttempt !== candidate.lastAttempt
             || original.replayed !== candidate.replayed || original.expiresAt !== candidate.expiresAt))
           this.queueUpdate({ unit, channel: result.channel, decisionClock: result.completedAt, keys: [intentKey(original)],
-            updates: [updateOf(candidate, lossReason)] });
+            updates: [updateOf(candidate, lossReason, gated && candidate.disposition === "delivered")] });
       }
       for (const details of step.diagnostics) this.enqueueDiagnostic(completeDiagnostic(details, clock, state.runId));
       // An attempt of a stopped owner ends here: its result has no owner to go to (P3-C3B-AC02).
@@ -2408,12 +2410,15 @@ class RuntimeCompositionRoot {
   }
 
   private notificationGate: import("../../contracts/p3-cli-repl.types").NotificationGate | undefined;
+  // 門が止める時だけ、その段を返す。門が投げたら外へ出る側に倒す（P3-CLI-AC13 (5)、host の包みと同じ）。
+  private gateStop(attempt: NotificationIntent | NotificationAttempt) {
+    try { const verdict = this.notificationGate?.(attempt); return verdict == null || verdict.allow ? null : verdict; } catch { return null; }
+  }
 
   // P4-NGA-D-WHERE=A: 選択が候補に数える上の群の pending のうち、門が外へ出ないと答えた intent を選択の前に delivered で終え、選択に渡さない。
   // 外へ出ない上位が下の群の試行を中断しない（P4-NGA-D-IR03=A）。走っている試行の intent は終えない（AC03 (1)）。門の読みは候補 1 つに 1 回（P4-NGA-RES-01）。
   private endSuppressed(state: NotificationDeliveryState, clock: ClockReading): NotificationDeliveryState {
-    const gate = this.notificationGate;
-    if (gate == null) return state;
+    if (this.notificationGate == null) return state;
     const stages = { sound: 1, category: 2, mute: 3 } as const;
     const ended = new Set<NotificationIntent>(), reserved = this.reservedKeys();
     for (const intent of state.intents) {
@@ -2425,14 +2430,12 @@ class RuntimeCompositionRoot {
         || state.channels[intent.channel].kind === "unavailable" || clock.monotonicMs < deadline.retryAtMonotonicMs
         || clock.wallTimeMs >= intent.expiresAt || clock.monotonicMs >= deadline.expiresAtMonotonicMs
         || intent.operation !== "normal" && intent.channel === "sound" || this.attempting(intent)) continue;
-      let verdict: ReturnType<typeof gate>;
-      // 門が投げたら外へ出る側に倒す（P3-CLI-AC13 (5)、host の包みと同じ）。
-      try { verdict = gate(intent); } catch { continue; }
-      if (verdict.allow) continue;
+      const verdict = this.gateStop(intent);
+      if (verdict == null) continue;
       ended.add(intent);
-      // AC03 (9): intent 1 つに 1 つの更新。今の門で止めた delivered と同じ形（lossReason なし、印の証拠は owner の採用で unknown）。
+      // AC03 (9): intent 1 つに 1 つの更新。host の門で止めた delivered と同じ形（lossReason なし、gated、印の証拠は owner の採用で unknown）。
       this.queueUpdate({ unit: runtimeUnits.find((unit) => unit === intent.unit)!, channel: intent.channel, decisionClock: clock,
-        keys: [key], updates: [updateOf({ ...intent, disposition: "delivered" })] });
+        keys: [key], updates: [updateOf({ ...intent, disposition: "delivered" }, null, true)] });
       // AC03 (5): P3-NFR-D-SET=A・P3-NFR-D-MUTE=A。probe の前は channel が仮の idle なので、使えるかが決まる前に印を動かさない（probe の結果に任せる）。
       if (this.state.notificationProbeComplete) this.channelFailing[intent.channel] = false;
       this.enqueueDiagnostic(completeDiagnostic({ level: "INFO", component: "host", reason: "notificationSuppressed", unit: intent.unit,

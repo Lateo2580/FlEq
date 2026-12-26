@@ -21,7 +21,7 @@ import {
   cancelText, freshState, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, recoveredCancels, rememberCancel, restoreStarted,
   shown, versionDigest,
 } from "../notice-mark";
-import { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, markCancel, outranks, renewed, restoreUntold, ringUntold } from "../pending";
+import { admitCancels, adoptUpdates, chosen, dropEnded, fitPending, markCancel, restoreUntold, ringUntold, tellRecovered } from "../pending";
 import type { UntoldUnit } from "../pending";
 import { cachedMin } from "../expiry";
 import {
@@ -733,7 +733,7 @@ const floodUnit = {
   reclaimDeadlineBeforeReceive: true,
   recoveryNotices: (open, adopted, at) => {
     const kept = dropEnded(adopted, UNTOLD, at.clock, at.basis);
-    return withCancels(at.live, kept, recoveryNotices(at.live, kept, at.clock, open, at.recoveryId), at.clock.wallTimeMs);
+    return withCancels(at.live, recoveryNotices(at.live, kept, at.clock, open, at.recoveryId), at.clock.wallTimeMs);
   },
   recoveryChanges,
 } satisfies UnitModule<"U-R">;
@@ -744,47 +744,41 @@ const floodUnit = {
  * 候補の部分集合の検査の後に、採用の step で作る H27 の intent（P3-REC-AC10）。live は採用の直前の state（P3-H27-LIVE-UNITS-001）で、live に subject の記録が無いときだけ open（取り直しを始めた時の state）と比べる（P3-H27L-D-EVICT=A）、
  * candidate は採用する state。レベル 4・5 へ上がったか「氾濫発生」に変わり（P4-NTS-AC13）、いまも見える EventID のうち段の最も高い 1 件に info を 1 回
  * （取り直し 1 回で unit に 1 件）。通知済みの版（K8 の印）は選ぶ前に除く。無ければ candidate をそのまま返す。
- * 未通知の系列（P4-NMK-AC04 (3)〜(6)）は比べる相手を無しとし、除かない。1 件を作れたら、選ばれなかった系列の未通知も外す。
+ * 未通知の系列（P4-NMK-AC04 (3)〜(6)）は、比べる相手を無しとし、除かずに、別に 1 件選ぶ（tellRecovered）。
  */
 function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock: ClockReading, open: FloodUnitState = live, recoveryId = ""): FloodUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.currents, ...live.currents].map((item) => [item.subject, item]));
   // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと、待っている通知がもう知らせる版を選び、軽い知らせを重ねるか、ほかの引上げを知らせない）。
   const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
-  let best: Readonly<{ current: Active; rank: number; lost: boolean }> | null = null;
-  for (const current of candidate.currents) {
-    if (!visible(current) || current.retainUntil <= now) continue;
-    const lost = current.notice?.untold === true, raised = raisedLevel(lost ? null : before.get(current.subject) ?? null, current, current.overflow === true, true);
-    if (raised == null) continue;
-    const version = versionDigest(current.source);
-    if (!lost && (noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`))) continue;
-    const rank = LEVEL_ORDER.indexOf(raised);
-    if (best == null || rank > best.rank) best = { current, rank, lost };
-  }
-  if (best == null) return candidate;
-  const { current } = best, { source } = current, version = versionDigest(source);
-  const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
-  const payload: FloodNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[current.operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
-    body: cut(riversText(current) || current.title, NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
-  const made = intentsFor(current, "updated", payload, now, channelsOf(current.operation), best.lost ? undefined : current.notice, version), fresh = best.lost ? renewed(made, candidate.intents, recoveryId, now) : made;
-  const notices = admit(candidate.intents, fresh, null, fresh, undefined, best.lost ? (item) => outranks(item, "info") : undefined);
-  if (best.lost ? notices.admitted.length < fresh.length : notices.admitted.length === 0) return candidate;
+  const found = candidate.currents.flatMap((current) => {
+    if (!visible(current) || current.retainUntil <= now) return [];
+    const rank = (was: FloodCurrent | null) => { const level = raisedLevel(was, current, current.overflow === true, true); return level == null ? null : LEVEL_ORDER.indexOf(level); };
+    const raised = rank(before.get(current.subject) ?? null), version = versionDigest(current.source);
+    return [{ series: current.subject, operation: current.operation, current, version, lost: current.notice?.untold === true ? rank(null) : null,
+      raised: raised == null || noticed(current.notice, version, noticeKind("updated")) || waiting.has(`${current.subject}\n${version}`) ? null : raised }];
+  });
+  return tellRecovered(candidate, [chosen(found)], UNTOLD, { recoveryId, now }, ({ current, version }, lost) => {
+    const { source } = current, at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
+    const payload: FloodNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[current.operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
+      body: cut(riversText(current) || current.title, NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
+    return intentsFor(current, "updated", payload, now, channelsOf(current.operation), lost ? undefined : current.notice, version);
+  }, (current, fresh, spared) => admit(current, fresh, null, fresh, undefined, spared),
   // P3-NL-AC02 (3): 引上げの版と種類を EventID の系列の印に足す。
-  const currents = candidate.currents.map((item) => item !== current ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) });
-  return dropUntold({ ...candidate, currents, intents: notices.intents }, UNTOLD);
+  (state, { current, version }) => ({ ...state, currents: state.currents.map((item) => item.subject !== current.subject ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) }) }));
 }
 // 未通知の対象は EventID の系列。知らせる段（レベル 4・5 か「氾濫発生」）を持つ予報だけが有効。
 const UNTOLD: UntoldUnit<FloodUnitState, FloodIntent> = { series: (intent) => intent.subject, marks: (state) => state.currents.map((item) => [item.subject, item.notice]), change: changeNotices,
   active: (state, clock) => new Set(state.currents.filter((item) => visible(item) && item.retainUntil > clock.wallTimeMs && raisedLevel(null, item, item.overflow === true, true) != null).map((item) => item.subject)),
   fits: (state) => generationBytes(floodUnitCodec.encode(state)) <= generationLimitOf() };
 
-// P4-NMK-AC01: 新しく取消になった系列の知らせを足す。足した世代が上限を越えれば、この採用の知らせを 1 件も足さない（P4-NMK-AC06 (4)）。
-function withCancels(live: FloodUnitState, candidate: FloodUnitState, raised: FloodUnitState, now: number): FloodUnitState {
-  const groups = recoveredCancels(live.currents, candidate.currents).map(({ record, source, title, body }) => {
+// P4-NMK-AC01: 新しく取消になった系列の知らせを足す。足した世代が上限を越えれば、取消を 1 件も足さない（P4-NMK-AC06 (4)）。
+function withCancels(live: FloodUnitState, raised: FloodUnitState, now: number): FloodUnitState {
+  const groups = recoveredCancels(live.currents, raised.currents).map(({ record, source, title, body }) => {
     const payload = { domain: "weather", level: "cancel", title: cut(PREFIX[source.operation] + title, NOTICE_BOUNDS.title), body: cut(body, NOTICE_BOUNDS.body) } as const;
     return intentsFor(record, "cancelled", payload, now, channelsOf(source.operation), record.notice, versionDigest(source));
   });
   const next = admitCancels(raised, groups, bytes, (state, subject, version) => changeNotices(state, new Map([[subject, version]]), markCancel));
-  return next === candidate || generationBytes(floodUnitCodec.encode(next)) <= generationLimitOf() ? next : candidate;
+  return next === raised || UNTOLD.fits(next) ? next : raised;
 }
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。

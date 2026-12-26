@@ -1,3 +1,4 @@
+import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { CarriedNotice, ClockReading, NoticeEvidence, NoticeMark, NotificationIntent, NotificationIntentUpdate, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import { deliveryGrowth } from "../notification-delivery/delivery-growth";
 import { deliveryOrder, heavy } from "../notification-delivery/notification-delivery";
@@ -137,5 +138,39 @@ function renewed<T extends NotificationIntent>(intents: readonly T[], pending: r
   return intents.map((item) => ({ ...item, id: renewedId(item.id, recoveryId, at) }));
 }
 
-export { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, joins, markCancel, outranks, renewed, restoreUntold, ringUntold };
+// ---- 取り直しの採用で知らせる物（P4-NMK-AC04 (5)） ----
+
+// 1 つの系列の候補。raised は、未通知の印を見ずに前の記録と比べて上がった段（上がっていないか、知らせ済みなら null）。lost は、未通知の系列の今の段（未通知でなければ null）。
+type Found = Readonly<{ operation: Operation; raised: number | null; lost: number | null }>;
+type Chosen<F> = Readonly<{ raised: F | null; lost: F | null }>;
+// 同じ段は先頭が勝つ。
+function heaviest<F>(found: readonly F[], rank: (item: F) => number | null): F | null {
+  return found.reduce<F | null>((best, item) => { const value = rank(item); return value != null && value > (best == null ? -Infinity : rank(best) ?? -Infinity) ? item : best; }, null);
+}
+/** 上がった物と未通知を 1 つの比べに入れると、停止中に新しく出た警報が、古い未通知に負けて消える。別々に 1 件ずつ選び、未通知は通常を訓練・試験より先にする。 */
+const chosen = <F extends Found>(found: readonly F[]): Chosen<F> => ({ raised: heaviest(found, (item) => item.raised),
+  lost: heaviest(found, (item) => item.operation === "normal" ? item.lost : null) ?? heaviest(found, (item) => item.lost) });
+/**
+ * 選んだ物を待ちへ足す。上がった物を先に全部足し、未通知は、先に在る待ちを外さず、保存の上限の内に入る時だけ足す。上がった系列が未通知でもあれば、未通知の形
+ * （今の段の全部）の 1 件にし、入らなければ上がった物の形で足して未通知を残す。covers は、未通知の 1 件を足した時に一緒に外す系列（選ばれなかった物、AC04 (4)）。
+ */
+function tellRecovered<T extends NotificationIntent, S extends Carrying<T>, F extends Found & Readonly<{ series: string }>>(state: S, picks: readonly Chosen<F>[], unit: UntoldUnit<S, T>,
+  at: Readonly<{ recoveryId: string; now: number }>, make: (item: F, lost: boolean) => readonly T[],
+  admit: (current: readonly T[], fresh: readonly T[], spared: (item: T) => boolean) => Readonly<{ intents: readonly T[]; admitted: readonly T[]; dropped: number }>,
+  mark: (state: S, item: F) => S, covers: (series: string, item: F) => boolean = () => true): S {
+  const tell = (from: S, item: F, drop: ((series: string) => boolean) | null): S | null => {
+    const made = make(item, drop != null), fresh = drop == null ? made : renewed(made, from.intents, at.recoveryId, at.now);
+    const notices = admit(from.intents, fresh, (other) => drop != null && outranks(other, String(fresh[0].payload.level)));
+    if (notices.admitted.length === 0 || drop != null && (notices.dropped !== 0 || notices.admitted.length < fresh.length)) return null;
+    const told = { ...mark(from, item), intents: notices.intents }, next = drop == null ? told : dropUntold(told, unit, drop);
+    return unit.fits(next) ? next : null;
+  };
+  let next = state;
+  for (const { raised, lost } of picks) if (raised != null)
+    next = (raised.lost == null ? null : tell(next, raised, (series) => raised === lost ? covers(series, raised) : series === raised.series)) ?? tell(next, raised, null) ?? next;
+  for (const { raised, lost } of picks) if (lost != null && lost !== raised) next = tell(next, lost, (series) => covers(series, lost)) ?? next;
+  return next;
+}
+
+export { admitCancels, adoptUpdates, chosen, dropEnded, dropUntold, fitPending, joins, markCancel, outranks, renewed, restoreUntold, ringUntold, tellRecovered };
 export type { UntoldUnit };
