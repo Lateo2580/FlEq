@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "726c4cca6058f9f8a165a6e96f045a9b3456dc26bc35f7abbba055147c95abb1",
+    "sha256": "3a2252cdc274406496afa3cda9440d46b4b3829e298043ddbac9afac5dcdab19",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -193,7 +193,7 @@
           "warning": "src/dmdata/telegram-parser.tsのxmlWarning（headType=VXSE43、警報区域Kind、警報Headline codeのいずれか）だけを意味受理時に一度判定し、level・baseTitle・warningNotifiedで共用する。VXSE45を常に予報と決めつけない。",
           "level": "取消はcancel、それ以外は警報ならcritical、予報ならwarning。domainは型のリテラルearthquake-eew。（P3-NOTICE-LEDGER-001で改訂: 最終報〔取消でなくNextAdvisoryのある報〕は、第1報・警報への切替・危険が増した続報に当たらなければnormal〔音はearthquake-eew-normal.wav。警報の区分のままで、まだ終わっていない警報の音と置き換わる時だけ、levelはnormalのままearthquake-eew-critical-final.wav（intentのtone、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）〕、当たれば今の音のまま〔分岐P3-NL-D-FINAL-OVERLAP=A〕、H06、P3-NL-AC12）",
           "title": "operationPrefixはnormalが空、trainingが【訓練】、testが【試験】。baseTitleは警報なら緊急地震速報（警報）、予報なら緊急地震速報（予報）。titleはoperationPrefix＋（取消なら「[取消] <種類>（<震源名> HH:MM 発表）」〔<種類>は取消の報のHead/Titleを128文字で切った値、震源名と時刻は取り消したgateのnoticeSource.hypocenterとsource。gateが無く印だけなら印のfamilyの記録の時刻だけ、gateも印も無い取消は「[取消] <種類>」。H16、P3-NOTICE-LEDGER-001のP3-NL-AC10〕、訂正なら[訂正] ＋baseTitle、その他はbaseTitle）。",
-          "body": "取消は「<震源名> HH:MM 発表の<種類>を取り消しました」（震源名・時刻の無いときは省き、gateも印も無い取消は「<種類>を取り消しました」、P3-NOTICE-LEDGER-001のP3-NL-AC10）。それ以外は旧notifier.ts:401-416の震源名・notificationMagnitude・最大予測震度ラベルを欠損項目省略で / 連結し、地震諸元が無ければ区分接頭辞を付ける前の通知タイトルを本文にする。訂正はその本文の冒頭に訂正: を付ける。仮定震源要素なら震源名とMを「仮定震源」一語に置き換え、最大予測震度を残す。hazardIncreaseは本文先頭に「続報: 」を付け、警報title/criticalを使う。最終報は本文の頭（訓練・試験の注記行の後）に「最終報: 」を付け、訂正の最終報は「最終報: 訂正: 」。危険が増した続報と重なる最終報は「最終報: 続報: 」を注記行より前に置く（続報の頭書きの位置はP2のまま。H06、P3-NOTICE-LEDGER-001のP3-NL-AC12、分岐P3-NL-D-FINAL-OVERLAP=A）。",
+          "body": "取消は「<震源名> HH:MM 発表の<種類>を取り消しました」（震源名・時刻の無いときは省き、gateも印も無い取消は「<種類>を取り消しました」、P3-NOTICE-LEDGER-001のP3-NL-AC10）。それ以外は旧notifier.ts:401-416の震源名・notificationMagnitude・最大予測震度ラベルを欠損項目省略で / 連結し（警報は、最大予測震度 / 強く揺れる地方 / 震源名と M の順。P4-NOTICE-TEXT-002 の AC05）、地震諸元が無ければ区分接頭辞を付ける前の通知タイトルを本文にする。訂正はその本文の冒頭に訂正: を付ける。仮定震源要素なら震源名とMを「震源は調査中」に置き換え、最大予測震度を残す。hazardIncreaseは本文先頭に「続報: 」を付け、警報title/criticalを使う。最終報は本文の頭（訓練・試験の注記行の後）に「最終報: 」を付け、訂正の最終報は「最終報: 訂正: 」。危険が増した続報と重なる最終報は「最終報: 続報: 」を注記行より前に置く（続報の頭書きの位置はP2のまま。H06、P3-NOTICE-LEDGER-001のP3-NL-AC12、分岐P3-NL-D-FINAL-OVERLAP=A）。",
           "operationLead": "最後にtrainingは「訓練の電文です。通常運用の警報ではありません。」、testは「試験の電文です。通常運用の警報ではありません。」と改行を本文冒頭へ付ける。normalは付けない。取消・訂正でもこの本文冒頭とタイトルの区分接頭辞を維持する。title/bodyは空でない文字列で、容量は既存pending byte上限で判定する。 hazardIncreaseでは「続報: 」を最終本文の先頭に置き、その後にtraining/testの区分leadを続ける。訂正との重複では訂正接頭辞を優先する。",
           "warningRationale": "統合担当決定: 新築routeはheadTypeから導く（reconstruction/src/decode-material/decode-material.ts:203-204）ため警報分類はVXSE43と同値でxmlWarningに含まれ、旧築のclassificationだけが警報となる状態も仕様不整合の観測ログ対象（src/dmdata/telegram-parser.ts:941-960）なので、封筒classificationを要求せずP1契約は改訂しない。",
           "assumedHypocenter": "旧築のCondition「仮定震源要素」またはM1.0・深さ10kmかつMaxIntChangeReason=9/PLUM区域の同条件をA4で一度判定し、通知本文とEewUnitView.current[].isAssumedHypocenterに共用する。 fallbackは旧築と同じ[+-](数字または.数字)の座標成分、深さ絶対値のm/km変換、理由parseInt、MのparseFloat後toFixed(1)を使う。"
@@ -213,7 +213,7 @@
           "preexisting": "P3-NOTICE-LEDGER-001で消した（latchは印として保存し、gateの退去で消えないので、過去の証拠を別に持つ印は要らない、P3-NL-AC04の(6)）",
           "evidenceUnknownUntil": "単位ごとに非保存の壁時計msを1つ持ち、未設定は0とする。正常復元時（空の保存も、配送済みrecords回収後と区別できないため含む）およびunattempted以外の配送証拠を持つlatchを最後のowner容量退去/回収で捨てる時にmax(旧値, 現在時刻+600000ms)へ延ばす。引継ぎ証拠なしの新latchはこの時刻より前ならunknown、時刻以降で他の証拠もなければunattemptedとする。既存latchの証拠は弱めない。10分はEEWの一連の報が通常数分で最終報に至る間の取消を安全側で通知するための暫定値。保存fieldやdeadlineタイマーは増やさない。（P3-NOTICE-LEDGER-001: 延ばすのは正常復元時だけになった。latchは印としてgateの退去・回収で捨てないので、退去・回収の延長は無い、P3-NL-AC04の(6)）"
         },
-        "duplicateCorrection": "同Serial・同発表時刻の訂正は予測震度に加え元の震源名と表示Mを比較する。仮定震源ではMだけを比較から外し、本文を作るときだけ震源名を仮定震源へ置換する。発表→訂正でも、両報が仮定震源で予測/元震源名が同じなら非表示M差をduplicateとする（InfoType一致を要求しない）。"
+        "duplicateCorrection": "同Serial・同発表時刻の訂正は予測震度に加え元の震源名と表示Mを比較する。仮定震源ではMだけを比較から外し、本文を作るときだけ震源名を「震源は調査中」へ置換する。発表→訂正でも、両報が仮定震源で予測/元震源名が同じなら非表示M差をduplicateとする（InfoType一致を要求しない）。"
       }
     ],
     "operationContract": {

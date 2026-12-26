@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "5e37c59aa797b54799679d2a536d5867be3b0286268a877f0c2139bd03a730c1",
+    "sha256": "540764e0a8b6f158534956321e98c63d73a2f9c41d75238550296b3f72c36554",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -754,7 +754,7 @@
           "P3-NL-AC15",
           "P3-NL-AC10"
         ],
-        "behavior": "12 unit ごとの新しい形の保存→復元（印・失敗の印・lastAttempt・priorityGroup を含む）と、捨てた旧い版の slot から初期状態で始まること（C15 の発注 1〔P3-MIG-AC01〕で一覧を空にしたので、今は前の版の slot を unknownSchema で読み、空から始まること）。静的上界の試験（各 unit の既存の上界の試験）の値を印と終端の外しで数え直す。telegram-foundation__phase7_5_VXSE53_20260728162718_99e82c812e72 の後の synthetic_VXSE53_cancel の取消の通知の文面（種類・発表時刻・震源名）。Head/Title の末尾が「の取消」の取消（synthetic_VXKO50_cancel）は種類から「の取消」を除く（flood-unit.test.ts、AC10 の (3)）"
+        "behavior": "12 unit ごとの新しい形の保存→復元（印・失敗の印・lastAttempt・priorityGroup を含む）と、捨てた旧い版の slot から初期状態で始まること（C15 の発注 1〔P3-MIG-AC01〕で一覧を空にしたので、今は前の版の slot を unknownSchema で読み、空から始まること）。静的上界の試験（各 unit の既存の上界の試験）の値を印と終端の外しで数え直す。telegram-foundation__phase7_5_VXSE53_20260728162718_99e82c812e72 の後の synthetic_VXSE53_cancel の取消の通知の文面（種類・発表時刻・震源名。P4-NOTICE-TEXT-002 の P4-NTX-T04 で改訂: この文面は P3-C7-T07 が見て、P3-NL-T07 は長周期地震動の取消を見る）。Head/Title の末尾が「の取消」の取消（synthetic_VXKO50_cancel）は種類から「の取消」を除く（flood-unit.test.ts、AC10 の (3)）"
       }
     ],
     "requiredCommands": [
