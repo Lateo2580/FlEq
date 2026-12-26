@@ -1,0 +1,237 @@
+{
+  "meta": {
+    "draftedFromOid": "71a90a7205a0c07624c8cdaffcca0ac95418f322",
+    "sha256": "c53e3db52b9b173906846df9bec1897831466646a68a7f64b6cd511a94734930",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EFS-D-KEEP",
+        "kind": "作者",
+        "question": "緊急地震速報の警報の音がまだ終わっていない間に、同じ地震の、区域も最大予測震度も増えない最終報が来た時、警報の音をどうするか",
+        "A": "警報の音を残す。警報の音の次に、最終報の普通の音が鳴る",
+        "B": "今のまま。警報の音は消え（鳴っていれば途中で切れ）、普通の音だけになる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-26）",
+        "ruling": "A。作者の答え「警報の音を残す」（2026-12-26。選択肢の説明: 警報の音の後に、最終報の普通の音が鳴る。画面に「最終報」が出た後で警報の音が鳴る事がある。12-19 に受け入れた残る差を改める）",
+        "reason": "A は、地震と火山への作者の答え「重い音も鳴らす」（P4-NQ-D-KEEP、2026-12-23。問いの字は「重い音の後に、普通の音も続けて鳴る。取消と、震度が下がった報では、今までどおり消す」）と同じ形。緊急地震速報は、その問いの対象の外。B は、作者が 2026-12-19 に残る差として受けた形（P3-EW43-AC04 の減る側 Y）で、A を選ぶとそれを改める"
+      },
+      {
+        "id": "P4-EFS-D-FORM",
+        "kind": "統合担当",
+        "question": "警報の音を失わない形",
+        "A": "待っている警報の音をそのまま残し、最終報の音を後ろに足す",
+        "B": "最終報の音 1 つに替え、段だけを警報のままにする（津波の P4-TSUNAMI-REPLACE-LEVEL-001 の形）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-26）",
+        "ruling": "A",
+        "reason": "緊急地震速報の処理は、保存の返事を待っている音と、鳴っている音を見分けられない。B は、鳴っている音を切って警報の音を初めから鳴らし直し、鳴り終えた直後（結果が届く前）なら警報の音が 2 回鳴る。まだ始めていない物だけに絞れば、保存を待つ間の警報が今と同じに消える。A は、どちらも見分けずに 1 回で済む。B の良い所は、期限が最終報から 15 秒に延びる事と、待ちが増えない事"
+      },
+      {
+        "id": "P4-EFS-D-DESKTOP",
+        "kind": "統合担当",
+        "question": "デスクトップ通知も残すか",
+        "A": "音だけを残す。待っているデスクトップ通知は、今どおり最終報の 1 件に替わる",
+        "B": "両方残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-26）",
+        "ruling": "A",
+        "reason": "地震への作者の答え「音は残し、通知は新しい字にする」（P4-NQ-D-STALE-TEXT、2026-12-25）と同じ。最終報の題は「緊急地震速報（警報）」のままなので、警報だった事は伝わる。B は、出し直しを待つ古い通知が「最終報」の後に出る事がある"
+      },
+      {
+        "id": "P4-EFS-D-LOWERED",
+        "kind": "統合担当",
+        "question": "警報の区分でなくなった最終報（題が「緊急地震速報（予報）」）でも残すか",
+        "A": "残さない。今どおり置き換える",
+        "B": "残す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-26）",
+        "ruling": "A",
+        "reason": "P4-NQ-D-KEEP の問いの字「震度が下がった報では、今までどおり消す」に合わせる。警報の区分のまま最大予測震度だけが下がった最終報では残す"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-FINAL-SOUND-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報の警報の音がまだ終わっていない間に、同じ地震の、危険の増えない最終報が届いても、警報の音を失わないようにする。今は、警報の音が最終報の普通の音に置き換わり、待っていた警報の音は 1 度も鳴らず、鳴っていた警報の音は途中で切れる（合成だけ）。直した後は、警報の音が終わってから、最終報の普通の音が鳴る。変わるのは音の待ちだけで、デスクトップ通知・カード・端末・保存の形は変えない。作者の答えが出るまで main へ入れない（P4-EFS-D-KEEP）。発注は 1 つ。前提は main 1c78737a の木。P4-NOTICE-COMMAND-001 と P4-EEW-WARNING-ROOM-001 とは、どちらが先に入ってもよい",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p2-eew-unit.json",
+      "reconstruction/contracts/p2-eew-unit.types.ts",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p3-eew-warning43.json",
+      "reconstruction/contracts/p4-notice-queue.json",
+      "reconstruction/contracts/p4-tsunami-replace-level.json",
+      "reconstruction/src/**",
+      "reconstruction/test/**",
+      "test/fixtures/**",
+      "reconstruction/contracts/p4-eew-final-sound.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/eew/eew.ts（admitIntents と、最終報の段を決めてから admitIntents を呼ぶ所だけ。行を増やさない。同じ file を «» で引く契約があるため）",
+      "reconstruction/test/eew-unit/eew-unit.test.ts（P4-EFS-T01・T02 を足す。期待を変えてよいのは 2 つだけ: P3-EW43-T15 の最後の、待ちの全体の期待と題の字。VXSE43 の訂正の後の最終報の、待ちの全体の期待。どちらも警報の音 1 件が残る形になる）",
+      "reconstruction/test/integration/notification-wiring.test.ts（P4-EFS-T03 を足すだけ）",
+      "統合担当だけ（配送の commit）: P2-EEW-UNIT-001 の最終報の置き換えの行と、置き換えの理由の行、P3-EEW-WARNING43-001 の減る側 Y と T15、P4-NOTICE-QUEUE-001 の outOfScope、P4-NOTICE-COMMAND-001 の AC08 の字の改めと、その meta.sha256"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M01"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-EEW-UNIT-001",
+      "P3-NOTICE-LEDGER-001",
+      "P3-EEW-WARNING43-001",
+      "P4-NOTICE-QUEUE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewUnitState",
+      "reconstruction/contracts/p2-eew-unit.types.ts#EewNotificationPayload"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__37_01_01_240613_VXSE43",
+      "test__fixtures__77_01_04_240613_VXSE45",
+      "test__fixtures__37_01_03_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-EFS-RES-01",
+        "target": "緊急地震速報の待ち",
+        "limit": 128,
+        "unit": "件（131,072 byte、配送の更新の予約込み。どちらも今のまま）",
+        "source": "P2-EEW-UNIT-001 の Q-NOTICE.capacity。1 つの地震の待ちは最大 3 件（警報の音、最終報のデスクトップ通知と音）になる。入らない時に落ちる物は AC02 (4)。待ちを読むのは今と同じ 1 回"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "緊急地震速報（U-E）。schemaVersion は変えない"
+    ],
+    "persistedFields": [
+      "今ある待ちの一覧（intents）だけ。形は変わらない。警報の音と最終報の音が並んで保存される"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "通知を作る条件、最終報の音の段（危険の増えない最終報は普通の音）、題と本文の字、期限（警報の通知を作ってから 15 秒）、やり直しの決まり",
+      "出す順（最も重い段が先。P4-NQ-AC03）、待ちが一杯の時に外す物と順、保存を待つ上限（1 秒）",
+      "まだ出ていない予報の音が、予報の最終報で普通の音に替わる事",
+      "別の地震の音が鳴っている間、後から来た警報の音が待つ事（同じ群の音は途中で止めない）",
+      "ほかの分野"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EFS-AC01",
+        "requirement": "まだ終わっていない警報の音は、同じ地震の危険の増えない最終報では消えない。\n(1) 入力: 通常運用で、その地震の警報の音（最も重い段）がまだ終わっていない所へ、同じ地震の最終報が届く。その最終報は、警報の区分のままで、段が普通の音になる物（第 1 報・警報への切替・危険が増した続報のどれにも当たらない。P3-NL-AC12）。訂正の最終報と、最大予測震度だけが下がった最終報を含む。警報と最終報の電文の種類（VXSE43・VXSE45）は違ってよい。\n(2) 出力: 警報の音は待ちに残り、最終報のデスクトップ通知と音が足される。待っている警報のデスクトップ通知は、今どおり最終報の物に替わる。\n(3) 「まだ終わっていない」は 4 つとも同じに扱う: 順番を待つ、保存の返事を待つ、鳴っている、失敗してやり直しを待つ。鳴っている音は切らず、鳴らし直しもしない。\n(4) 順と回数: 警報の音が先で、次に最終報の普通の音。警報の音の回数は、最終報が来なかった時と同じ。\n(5) 最終報がもう 1 度替わった時（訂正の最終報）は、普通の音だけが新しい物に替わり、警報の音は残る。\n(6) 場面（合成）: 21:00:00.0 に地震 A の音が始まり、音の道具が 4 秒閉じない。21:00:01.0 に地震 B の警報。21:00:03.0 に B の最終報（区域も震度も同じ）。前: 21:00:04.0 に B の普通の音だけ。後: 21:00:04.0 に B の警報の音、続けて B の普通の音（保存がすぐ終わる時の時刻。保存が返らなければ、それぞれ最長 1 秒遅れる）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-eew-warning43.json"
+        ]
+      },
+      {
+        "id": "P4-EFS-AC02",
+        "requirement": "今のまま変えない境界。\n(1) 待っている警報の音は、次の時は今どおり外れる: その地震の取消。同じ地震の新しい警報の音（危険が増した続報・警報の訂正）との置き換え。警報の区分でなくなった最終報・訂正との置き換え。警報の通知を作ってから 15 秒の期限（最終報では延びない）。\n(2) 警報の音が終わった後に届いた最終報、予報の地震の最終報、第 1 報が最終報の時は、待ちも音も今と同じ。\n(3) 訓練・試験は音の待ちを持たないので、変わらない。\n(4) 待ちの上限: 警報の音を残したうえで、最終報のデスクトップ通知と音が両方入るか、両方入らない。通常運用の最終報のために外すのは、今と同じ訓練・試験の待ちだけ。入らない時は、待っている警報のデスクトップ通知も音も残り、最終報の通知は作られない。\n(5) 通知の印（第 1 報・警報を知らせた、最大予測震度、区域、外へ出たかの証拠、版の記録）の進め方は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/units/eew/eew-unit.ts",
+          "reconstruction/contracts/p2-eew-unit.json"
+        ]
+      },
+      {
+        "id": "P4-EFS-AC03",
+        "requirement": "残る差の全部。どれも、警報の音が終わる前に、危険の増えない最終報が届いた時だけ。合成だけで、製品では流していない。実配信の 1 例（2024-04-17 23:14 の地震）では、最後に警報の通知を作る報から最終報まで 115 秒あり、起きない。\n【増える・違って聞こえる物】(1) 普通の音 1 回だったのが、警報の音と普通の音の 2 回になる。警報の音が鳴っている間に来た時は、途中で切れずに最後まで鳴る (2) 警報の音が、画面と通知に「最終報」が出た後に鳴る事がある。遅くとも、警報の通知を作ってから 15 秒（鳴らし直しの時は 30 秒）までに始まる (3) 警報の音が失敗してやり直しを待つ間は、普通の音が先に鳴り、警報の音が後になる事がある (4) 警報の音が始まった後に失敗した時は、今のやり直しの決まりで、警報の音がもう 1 回鳴る事がある (5) 最も重い通知だけを出す設定（mute eew:critical）では、警報の音だけが鳴る。前は音もデスクトップ通知も出なかった。デスクトップ通知は今と同じで出ない (6) 後ろで待つほかの音は、足した 1 回の分（音は 1 秒未満。保存が返らない間はさらに最長 1 秒、道具が閉じない時は試行の期限の 10 秒と、止める 1 秒）だけ遅れる。別の地震の警報の音は、待っている普通の音より先に出る。普通の音は、待つ間に期限（最終報の通知を作ってから 15 秒）が切れると鳴らない (7) その間に起動し直すと、期限の内なら、始めていなかった警報の音も普通の音も鳴る（前は普通の音だけ）\n【出なくなる物】(8) 待ちが上限に近い時（別々の地震の警報が 40 以上、15 秒の内に来る合成の場面だけ）は、残した 1 件の分だけ早く一杯になる。その最終報の通知と音が出ない事と、後から来た別の地震の通知が入らない事がある\n【今と同じで直らない物】(9) 音の出口が 15 秒ふさがったままなら、警報の音は期限で消え、最終報の普通の音だけになる事がある (10) 警報の区分でなくなった最終報・訂正と、取消では、まだ鳴っていない警報の音は鳴らない (11) 待っている警報のデスクトップ通知は、最終報の字の 1 件に替わる (12) 予報の音は、予報の最終報で普通の音に替わる (13) 警報の音は、別の地震の鳴っている音が終わるまで待つ",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/src/cli/notification-gate.ts",
+          "reconstruction/contracts/p3-eew-warning43.json",
+          "reconstruction/contracts/p4-notice-queue.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EFS-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EFS-AC01"
+        ],
+        "behavior": "eew-unit.test.ts。実不具合（P4-NOTICE-COMMAND-001 の総合レビューの P1、合成）。77_01_01 → 37_01_01（配送しない）→ 77_01_04 に NextAdvisory を足した最終報。待ちは、37_01_01 の警報の音（前と同じ物）と、最終報のデスクトップ通知・音（段 normal）の 3 件。続けて、送信が 1 秒後の訂正の最終報を入れると、警報の音はそのままで、最終報の 2 件だけが訂正の物に替わる。同じ列を、警報の音の lastAttempt を started にした待ちでも流す（始めていない物だけを残す実装で落ちる）。直す前の木では、警報の音が待ちに無くて落ちる"
+      },
+      {
+        "testId": "P4-EFS-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EFS-AC02"
+        ],
+        "behavior": "eew-unit.test.ts の it.each。T01 の 2 手目の後に、3 手目を替える。(a) 77_01_01 の中身のままの新しい版の最終報（題が予報）: 警報の音は残らない（最終報なら必ず残す実装で落ちる） (b) 37_01_03 の取消: 取消の 2 件だけ (c) 警報から 15 秒後の最終報: 最終報の 2 件だけ (d) ほかの地震の警報の待ちで合わせて 128 件にした所へ最終報: 新しい通知は 0 件で、待ちは前と同じ（警報のデスクトップ通知と音が残る。入らないのに警報の片方を外す実装で落ちる）。(a)〜(c) は直す前の木でも通る。(d) は直す前の木では、最終報の 2 件が入って落ちる"
+      },
+      {
+        "testId": "P4-EFS-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EFS-AC01"
+        ],
+        "behavior": "notification-wiring.test.ts、実の root と偽の道具。(a) AC01 (6) の列: 地震 A の音の道具を閉じない間に、地震 B の警報と、同じ中身の最終報を入れる。A を閉じた後の B の音の道具の呼び出しは、最も重い音、次に普通の音の 2 回。(b) B の警報の音が鳴っている間に最終報を入れる: 音の試行に中断が出ず、閉じた後に普通の音が 1 回。始まる時刻は確かめない（P4-NOTICE-COMMAND-001 の前と後で変わるため）。直す前の木では、(a) は普通の音 1 回だけ、(b) は中断が出て落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-EFS-KEEP",
+        "owner": "user",
+        "blocks": [
+          "実装の受け取りと main への配送の全部"
+        ],
+        "resolveBy": "発注の前。先に実装しても、答えが出るまで main へ入れない",
+        "requiredEvidence": [
+          "P4-EFS-D-KEEP への作者の答え。A なら decisionBranches に答えの字と日付を書く。B なら契約をやめ、P4-NOTICE-COMMAND-001 の発注 3 で起きる時刻がずれる差を、別に作者へ見せる"
+        ]
+      }
+    ]
+  }
+}
