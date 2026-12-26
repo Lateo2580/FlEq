@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "71a90a7205a0c07624c8cdaffcca0ac95418f322",
-    "sha256": "00911f1e45a63987c1be62ec53bc89d49115f6df1f43eb6f3a7e8bf812ef1432",
+    "sha256": "8b17f1ead52bd2dc2f502916c5e410cc9480cda621ec05959c9589ce3cd02782",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -25,7 +25,7 @@
         "B": "段を警報に上げる（津波の P4-TSUNAMI-REPLACE-LEVEL-001 の形）",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め、2026-12-26）",
+        "status": "確定（統合担当の決めは、段を普通のままにして任意の欄を 1 つ足す事。欄の名前と置き場は実装の担い手、2026-12-26）",
         "ruling": "A",
         "reason": "段は、同じ群の中の順番と、最も重い通知だけの設定の判定にも使う。B は、最終報の音が別の地震の警報の音より先に出る事があり、順番が main と変わる。payload に足すと、デスクトップ通知と音で同じ 4 つのキーという P2-EEW-UNIT-001 の決まりが崩れる"
       },
@@ -78,7 +78,7 @@
       "reconstruction/contracts/p2-eew-unit.types.ts（段 normal の音のファイルの注記だけ）",
       "reconstruction/test/eew-unit/eew-unit.test.ts（P4-EFS-T01・T02 を足すだけ。今の試験の期待は変えない）",
       "reconstruction/test/integration/notification-wiring.test.ts（P4-EFS-T03・T04 を足すだけ）",
-      "配送の commit で、この契約に合わせて字だけを改める物: P2-EEW-UNIT-001 の Q-NOTICE.payloadRules.level、P2-NOTIFICATION-DELIVERY-001 の音のファイルの条、P3-NOTICE-LEDGER-001 の P3-NL-AC12、P3-EEW-WARNING43-001 の減る側 Y、P4-NOTICE-COMMAND-001 の P4-NC-AC08 と、それぞれの meta.sha256。docs/specs/reconstruction-p0-contracts.md の H06 の行"
+      "配送の commit で、この契約に合わせて字だけを改める物: P2-EEW-UNIT-001 の Q-NOTICE.payloadRules.level、P2-NOTIFICATION-DELIVERY-001 の音のファイルの条と保存の欄の一覧、P2-SHARED-RUNTIME-001 の型の境界の一覧、P3-NOTICE-LEDGER-001 の P3-NL-AC12、P3-EEW-WARNING43-001 の減る側 Y、P4-NOTICE-COMMAND-001 の P4-NC-AC08 と、それぞれの meta.sha256。docs/specs/reconstruction-p0-contracts.md の H06 の行"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -220,7 +220,7 @@
         "referenceIds": [
           "P4-EFS-AC02"
         ],
-        "behavior": "notification-wiring.test.ts の表。音の待ちが 1 件増える前の形で main より悪くなった 4 列（別の地震の警報が 2 列、大津波警報が 2 列）で、音の道具の呼び出しの順・時刻・段・中断・起動の失敗が、main 71a90a72 で流して取った値と同じ。直す前の木でも通る。待ちが増えるか、順番が変わる実装で落ちる"
+        "behavior": "notification-wiring.test.ts の表。音の待ちが 1 件増える前の形で main より悪くなった 4 列（別の地震の警報が 2 列、大津波警報が 2 列）で、音の道具の呼び出しの順・時刻・段・中断・起動の失敗が、main 71a90a72 で流して取った値と同じ。直す前の木でも通る。待ちが増えるか、段か順番が変わる実装で落ちる（段を警報に上げる形で 4 列とも落ちた）"
       }
     ],
     "requiredCommands": [

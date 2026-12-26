@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "04d67a55422dab50400ef01d3a07447e3b984c5dedfb47c701f440fa6e1d5b70",
+    "sha256": "5746eac13947fdb83392ba5c232ec636a4541c7fe3243abb102b4061aa5bd49b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -425,7 +425,7 @@
       "U-F"
     ],
     "persistedFields": [
-      "NotificationIntent remains owned by its originating U-E/U-W/U-F unit with original createdAt/expiresAt, attempts, nextAttemptAt, configRevision, disposition, lastAttempt, replayed and priorityGroup (P3-NOTICE-LEDGER-001 P3-NL-AC06・AC11; pending intents only, P3-NL-AC05); A7 owns no durable intent store",
+      "NotificationIntent remains owned by its originating U-E/U-W/U-F unit with original createdAt/expiresAt, attempts, nextAttemptAt, configRevision, disposition, lastAttempt, replayed, priorityGroup and the optional tone (P3-NOTICE-LEDGER-001 P3-NL-AC06・AC11, P4-EEW-FINAL-SOUND-001 P4-EFS-AC03; pending intents only, P3-NL-AC05); A7 owns no durable intent store",
       "Selection updates and correlated delivery/expiry/supersession updates are applied atomically by A1 through the owning unit's intentUpdate input before that unit's generation is checkpointed",
       "createdAt/expiresAt/nextAttemptAtは壁時計。A7は期限を保存し直すときも元expiresAtを延ばさない（soundの1回の鳴らし直しを除く、P3-NOTICE-LEDGER-001のP3-NL-AC06の(2)）"
     ],
