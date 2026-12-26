@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "5adcce0b72cc3ac1406160e134ee7f7ba8109fb35707f01cf2e10b56e56b2b9e",
+    "sha256": "94fcb326c8a8794ce6a344052c41e022375a41227524b71a57158f765d74a3fa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -92,7 +92,14 @@
         "reason": "版を上げると、津波の警報・待っている通知・印が 1 回空になり、古い保存を片付けるまで津波が保存されない。証拠の字は AC02 (4)"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [
+      {
+        "id": "Q-NMK-REAL-START",
+        "status": "closed",
+        "source": "製品を起動した記録（2026-12-26）",
+        "closed": "2026-12-26 に、偽の dmdata と、通知も音も出さない道具で製品を起動して流した（起点 66c4cdfc、記録は repo の外の notes/i07u.md §2）。(1) 能登の実の 2 通で、停止と切断のどちらでも、取消の通知と音が 1 回、もう 1 度の起動と切断で 0 (2) 津波警報の 0.1 秒後の終了: 音がほかの音の後の番で待っていた時は、200 秒後の起動で通知と音が 1 回。音がもう鳴り始めていた時は 0（AC04 (2)） (3) 同じ列で途中の取消: 取消が 1 回、津波警報の知らせは 0 (4) 時計を確かめる前の終了: 待ちが元の期限のまま残り、次の起動で鳴る"
+      }
+    ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
@@ -437,20 +444,6 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-NMK-REAL-START",
-        "owner": "integrator",
-        "blocks": [
-          "発注 1 の配送"
-        ],
-        "resolveBy": "発注 1 の実装の後、配送の前",
-        "requiredEvidence": [
-          "製品を起動して流した記録 4 つ: 2024-01-01 の 23:05・23:13 の実の電文で切断と停止、津波警報の 0.1 秒後に終了して 200 秒後に起動、同じ列で途中の取消、時計を確かめる前の終了"
-        ],
-        "status": "closed",
-        "closed": "2026-12-26 に、偽の dmdata と、通知も音も出さない道具で製品を起動して流した（起点 66c4cdfc、記録は repo の外の notes/i07u.md §2）。(1) 能登の実の 2 通で、停止と切断のどちらでも、取消の通知と音が 1 回、もう 1 度の起動と切断で 0 (2) 津波警報の 0.1 秒後の終了: 音がほかの音の後の番で待っていた時は、200 秒後の起動で通知と音が 1 回。音がもう鳴り始めていた時は 0（AC04 (2)） (3) 同じ列で途中の取消: 取消が 1 回、津波警報の知らせは 0 (4) 時計を確かめる前の終了: 待ちが元の期限のまま残り、次の起動で鳴る"
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
