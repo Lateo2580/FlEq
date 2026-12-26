@@ -8,6 +8,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import type { DecodedMaterial, Operation, XmlElement } from "../../contracts/p1-parser-boundary.types";
 import type { WeatherTimeseriesCompoundField, WeatherTimeseriesValue, WeatherTimeseriesSnapshot, WeatherTimeseriesSubject, WeatherTimeseriesUnitState } from "../../contracts/p2-weather-timeseries-unit.types";
+import { inspect } from "../../src/domains/weather-timeseries/weather-timeseries";
 import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../src/checkpoint/checkpoint";
 import { decodeMaterial } from "../../src/decode-material/decode-material"; import { leafValues } from "../../src/decode-material/xml-read";
 import { ingestXmlData } from "../../src/ingress/ingress";
@@ -1097,4 +1098,11 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-F removals are evicted and retentionEnd
     [[normal.subject, "retentionEnded", normal.retainUntil]],
     [1, []],
   ]);
+});
+
+// 実不具合の再発防止 P4-TLT-T10（P4-TLT-AC08 (17)）: 判定と端末が同じ報を読む時、本文を読むのは 1 回。無いと、時系列の報が届くたびに 22〜39 ms 遅れる。
+it("P4-TLT-T10 regression / P4-TLT-AC08 (17): one report is read once, however many readers ask, and another report is read on its own", () => {
+  const material = fixture(unknown), read = inspect(material);
+  expect(inspect(material)).toBe(read);
+  expect(inspect(fixture(unknown))).not.toBe(read);
 });
