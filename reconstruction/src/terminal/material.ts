@@ -644,18 +644,19 @@ const STRONG = 7; // safetyRank の 6 弱
 const quakeRank = (value: SeismicIntensityValue): number | null => value.kind === "fromTo" || value.kind === "range" && value.bound === "upper" ? null : safetyRank(value);
 // 前後の比べは U-Q の通知の判定（P4-NQ-AC05 (1)）と同じ。
 const sentMs = (source: Readonly<{ controlDateTimeRaw: string; reportDateTimeRaw: string }>): number => { const at = Date.parse(source.controlDateTimeRaw); return Number.isFinite(at) ? at : Date.parse(source.reportDateTimeRaw); };
-function noteQuake(quakes: RecoveryTrack["quakes"], outcomes: AcceptedOutcomes, item: ParserMailboxItem, material: DecodedMaterial): void {
+function noteQuake(quakes: RecoveryTrack["quakes"], outcomes: AcceptedOutcomes, material: DecodedMaterial): void {
   if (material.headType !== "VXSE51" && material.headType !== "VXSE53") return;
   if (!outcomes.some(({ unit, outcome }) => unit === "U-Q" && outcome.kind === "accepted" && outcome.subjects.every((subject) => subject.transition !== "unavailable"))) return;
   const node = first(first(first(first(material.xml, "Body"), "Intensity"), "Observation"), "MaxInt"), value = node == null ? undefined : leafValue(node);
   const eventId = material.eventIdRaw.trim(), key = keyOf(eventId, material.headType), rank = value == null || material.infoTypeRaw.trim() === "取消" ? null : quakeRank(value);
-  const report = rank != null && rank >= STRONG ? materialOf(item, material, "U-Q") : null;
+  const report = rank != null && rank >= STRONG ? terminalReport(material, "U-Q", true) : null;
   quakes.delete(key); // 消してから入れて、当てた順に並べる
-  quakes.set(key, { eventId, rank,
+  // 使い回しの表（made）には入れない。入れると、置き換えた報の材料が当て直し用の本文と一緒に採用まで残る（P4-RDG-RES-02）。写すのは materialOf と同じ理由。
+  quakes.set(key, structuredClone({ eventId, rank,
     // 送信の時刻は U-Q の記録と同じ上限で読む。違うと、手元の報と比べる時と、一緒に取った報と比べる時で、前後が変わる。
     sentMs: sentMs({ reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw, REPORT_TIME_LIMIT) }),
     // 端末は head の番号と時刻で同じ報を見分ける（P4-RDG-AC02 (1)）ので、U-Q が地震を分けたのと同じ値にする。
-    report: report == null ? null : { ...report, head: { ...report.head, eventId, reportDateTimeRaw: material.reportDateTimeRaw } } });
+    report: report == null ? null : { ...report, head: { ...report.head, eventId, reportDateTimeRaw: material.reportDateTimeRaw } } }));
 }
 // 1 つの地震で行にする 1 報。震度速報は、震度の読める震源・震度の報（この採用で採った物、無ければ採用の後の記録）より後に送信された時だけ見る。同じ強さなら震源・震度の報。
 // kept は、採用の後の記録（通常の報の地震を EventID で引く）。
@@ -673,7 +674,7 @@ function noteRecovered(track: RecoveryTrack, unit: RuntimeUnitId, before: Units,
   const after = step.state.units;
   if (result.kind !== "decoded" || result.material.operation !== "normal") return;
   const { material } = result, { inputId } = item, { last, moved, said, held, reports } = track;
-  if (unit === "U-Q") { noteQuake(track.quakes, step.outcomes, item, material); return; }
+  if (unit === "U-Q") { noteQuake(track.quakes, step.outcomes, material); return; }
   if (before[unit] === after[unit]) return;
   if (unit !== "U-W") {
     const subjects = takenSubjects(unit, after, step.outcomes, material), report = subjects.length === 0 ? null : materialOf(item, material, unit);

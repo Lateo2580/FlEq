@@ -559,7 +559,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   // P4-RDG-AC04: 起動のまとめに失敗と出した分野。取れた行を出したら外す。
   const retrying = new Set<RuntimeUnitId>();
   // P4-RDG-AC02 (1): 行を出した取り直しの地震の報。無いと、発表から 24 時間を過ぎて地震の記録に残らない報の行が、繋ぎ直すたびに出る。
-  const quakesShown = new Set<string>();
+  const quakesShown = new Map<string, Readonly<{ eventId: string | null; headType: string; at: number }>>();
   return {
     sink: { inputDone(reply) {
       // AC08 (1): 返信の terminal の参照と、その返信の outcomes のうち U-E のもの（facts.report を持つ）を積み、地震の取消の報では同じ outcomes の U-Q の facts から震源名と発生時刻の字を読む（P3-TL9-AC06 (3)）だけ。
@@ -731,7 +731,11 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       for (const { report, always } of reply.result.reports) {
         if (report.kind === "seismic") {
           const { eventId, headType, reportDateTimeRaw, controlDateTimeRaw } = report.head, key = JSON.stringify([eventId, headType, reportDateTimeRaw, controlDateTimeRaw]);
-          if (!quakesShown.has(key)) { quakesShown.add(key); push({ kind: "quake", report, prompt: promptOf(), nowMs: now.wallTimeMs }); }
+          // P4-RDG-AC02 (1): 記録から消える境（発表から 24 時間）をまたいで同じ範囲を取り直すと、前は新しい報に負けた報だけが残る。出した行より前に送信された報は出さない。
+          // 前後の比べは material.ts の sentMs と同じ（送信の時刻、読めなければ発表の時刻）。
+          const sent = Date.parse(controlDateTimeRaw), at = Number.isFinite(sent) ? sent : Date.parse(reportDateTimeRaw ?? "");
+          const outdated = [...quakesShown.values()].some((shown) => shown.eventId === eventId && (shown.headType === headType ? shown.at > at : headType === "VXSE51" && shown.at >= at));
+          if (!outdated && !quakesShown.has(key)) { quakesShown.set(key, { eventId, headType, at }); push({ kind: "quake", report, prompt: promptOf(), nowMs: now.wallTimeMs }); }
           continue;
         }
         const nationwide = report.kind === "short" && report.head.headType === "VPWS50" ? report : null;
