@@ -1265,6 +1265,9 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
     ["P2② the replay of an interrupted major tsunami warning", [[0, "T", "大津波警報"], [0.2, "A", "警報"], [0.7, "A", "最終報"]],
       (label) => label === "A critical" ? -400 : label === "T critical" ? 1_500 : 700,
       ["0 T critical", "0.2 T critical 中断", "0.2 A critical", "0.6 A critical 起動の失敗", "0.7 A normal", "1.4 T critical"]],
+    // 待ちの 131,072 byte の境。欄 tone の 18 byte を数えると、B の 2 件が入らない。
+    ["the byte limit of the pending notices", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [5, "B", "警報", 14_902]],
+      (label) => label === "O warning" ? 4_000 : 3_000, ["0 O warning", "4 A normal", "7 B critical"]],
   ])("P4-EFS-T04 regression / AC02 (1): the order and the times stay as before: %s", async (_, lane, tool, rows) => {
     expect((await played(lane, tool)).rows).toEqual(rows);
   });

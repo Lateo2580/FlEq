@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "71a90a7205a0c07624c8cdaffcca0ac95418f322",
-    "sha256": "8b17f1ead52bd2dc2f502916c5e410cc9480cda621ec05959c9589ce3cd02782",
+    "sha256": "3e2cfd8f8fc0b02447e7d88e298a2efd932f64dbdd69e4307264e2c8123b4fff",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -74,11 +74,12 @@
       "reconstruction/src/domains/eew/eew.ts（最終報の段を決めてから通知を作る所だけ。admitIntents の中は変えない。行を増やさない。同じ file を «» で引く契約があるため）",
       "reconstruction/src/units/eew/eew-unit.ts（保存した待ちの読み戻しで、tone を確かめる所だけ）",
       "reconstruction/src/notification-delivery/notification-delivery.ts（鳴らすファイルを決める所だけ）",
+      "reconstruction/src/notification-delivery/delivery-growth.ts（tone の 18 byte を上限に数えない所だけ）",
       "reconstruction/contracts/p2-shared-runtime.types.ts（NotificationIntent に tone を足すだけ）",
       "reconstruction/contracts/p2-eew-unit.types.ts（段 normal の音のファイルの注記だけ）",
       "reconstruction/test/eew-unit/eew-unit.test.ts（P4-EFS-T01・T02 を足すだけ。今の試験の期待は変えない）",
       "reconstruction/test/integration/notification-wiring.test.ts（P4-EFS-T03・T04 を足すだけ）",
-      "配送の commit で、この契約に合わせて字だけを改める物: P2-EEW-UNIT-001 の Q-NOTICE.payloadRules.level、P2-NOTIFICATION-DELIVERY-001 の音のファイルの条と保存の欄の一覧、P2-SHARED-RUNTIME-001 の型の境界の一覧、P3-NOTICE-LEDGER-001 の P3-NL-AC12、P3-EEW-WARNING43-001 の減る側 Y、P4-NOTICE-COMMAND-001 の P4-NC-AC08 と、それぞれの meta.sha256。docs/specs/reconstruction-p0-contracts.md の H06 の行"
+      "配送の commit で、この契約に合わせて字だけを改める物: P2-EEW-UNIT-001 の Q-NOTICE.payloadRules.level と Q-NOTICE.capacity、P2-NOTIFICATION-DELIVERY-001 の音のファイルの条と保存の欄の一覧、P2-SHARED-RUNTIME-001 の型の境界の一覧、P3-NOTICE-LEDGER-001 の P3-NL-AC12、P3-EEW-WARNING43-001 の減る側 Y、P4-NOTICE-COMMAND-001 の P4-NC-AC08 と、それぞれの meta.sha256。docs/specs/reconstruction-p0-contracts.md の H06 の行"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -128,7 +129,7 @@
         "target": "緊急地震速報の待ち",
         "limit": 128,
         "unit": "件（131,072 byte、配送の更新の予約込み。どちらも今のまま）",
-        "source": "P2-EEW-UNIT-001 の Q-NOTICE.capacity。件数は main と同じ。tone を持つ音は 1 件につき 18 byte 大きい。それで落ちる物は AC04 (6)。最終報 1 通で、待ちをもう 1 回だけ読む（128 件まで）"
+        "source": "P2-EEW-UNIT-001 の Q-NOTICE.capacity。件数も、上限に数える byte も main と同じ（tone の 18 byte は数えない、AC02 (1)）。実の byte は最大で 128 件 × 18 = 2,304 byte 越えるが、保存 1 世代の上限の余り 45,248 byte（印 2,048 件が最長の時）の内。最終報 1 通で、待ちをもう 1 回だけ読む（128 件まで）"
       }
     ],
     "workDeadline": null,
@@ -159,7 +160,7 @@
       },
       {
         "id": "P4-EFS-AC02",
-        "requirement": "変えない事。\n(1) 不変条件: 待ちの件数・置き換え・外し方・段・群・期限・順番・ミュートと off の判定・通知の印の進め方は、main 71a90a72 と同じ。同じでなくなるのは AC04 (5)(6) だけ。\n(2) 次の時の音のファイルは今と同じ: 警報の区分でなくなった最終報、取消、予報の地震の最終報、第 1 報が最終報の時、警報の音が終わった後か、警報の通知を作ってから 15 秒の期限が過ぎた後に届いた最終報、警報の音のファイルで鳴らした最終報の音が終わった後の訂正の最終報。\n(3) 訓練・試験は音の待ちを持たないので、変わらない",
+        "requirement": "変えない事。\n(1) 不変条件: 待ちの件数・置き換え・外し方・段・群・期限・順番・ミュートと off の判定・通知の印の進め方は、main 71a90a72 と同じ。tone の 18 byte は、待ちの上限（131,072 byte）に数えない（受理と読み戻しで同じ式）。main と違いうるのは、音のファイルの長さから出る AC04 (5) だけ。\n(2) 次の時の音のファイルは今と同じ: 警報の区分でなくなった最終報、取消、予報の地震の最終報、第 1 報が最終報の時、警報の音が終わった後か、警報の音の期限（通知を作ってから 15 秒、鳴らし直しで延びた音は延びた期限）が過ぎた後に届いた最終報、警報の音のファイルで鳴らした最終報の音が終わった後の訂正の最終報。\n(3) 訓練・試験は音の待ちを持たないので、変わらない",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",
@@ -177,7 +178,7 @@
       },
       {
         "id": "P4-EFS-AC04",
-        "requirement": "残る差の全部。どれも、警報の音が終わる前に、危険の増えない最終報が届いた時だけ。合成だけ。実配信の 1 例（2024-04-17 23:14 の地震）では、最後に警報の通知を作る報から最終報まで 115 秒あり、起きない。\n【main と違う物】(1) 最終報の普通の音が鳴らず、代わりに警報の音が鳴る。画面と通知に「最終報」が出た後に、警報の音が鳴る事がある (2) 鳴っている警報の音は、main と同じに途中で切れ、警報の音が初めから鳴り直す（main では普通の音が鳴る） (3) 警報の音が鳴り終えた直後、終わった事が場所に届く前に最終報が来ると、警報の音が 2 回になる（main では警報の音と普通の音） (4) 最終報の音が失敗か中断でやり直しになる時は、main で普通の音をやり直す所で、警報の音をやり直す (5) 警報の音のファイルは約 0.66 秒、普通の音は約 0.56 秒。後ろで待つほかの音は約 0.10 秒遅れる。期限がその 0.10 秒の間に切れる音は鳴らない (6) tone の分だけ、待ちが 1 件につき 18 byte 大きい。待ちが 131,072 byte の境にある時は、その 18 byte のために、その最終報か、後から来た別の地震の通知が入らない事がある。その最終報が入らない時は、待っている警報の音とデスクトップ通知が残る\n【main と同じで直らない物】(7) 最も重い通知だけを出す設定（mute eew:critical）では、待っていた警報の音は無くなり、最終報の音も通知も出ない (8) 別の地震の警報の音が待っていれば、それが先に鳴り、この最終報の音は後になる。最終報から 15 秒の期限が切れると鳴らない (9) 警報の区分でなくなった最終報・訂正と、取消では、まだ鳴っていない警報の音は鳴らない (10) 待っている警報のデスクトップ通知は、最終報の字の 1 件に替わる (11) 予報の音は、予報の最終報で普通の音に替わる (12) 警報の音は、別の地震の鳴っている音が終わるまで待つ",
+        "requirement": "残る差の全部。どれも、警報の音が終わる前に、危険の増えない最終報が届いた時だけ。合成だけ。実配信の 1 例（2024-04-17 23:14 の地震）では、最後に警報の通知を作る報から最終報まで 115 秒あり、起きない。\n【main と違う物】(1) 最終報の普通の音が鳴らず、代わりに警報の音が鳴る。画面と通知に「最終報」が出た後に、警報の音が鳴る事がある (2) 鳴っている警報の音は、main と同じに途中で切れ、警報の音が初めから鳴り直す（main では普通の音が鳴る） (3) 警報の音が鳴り終えた直後、終わった事が場所に届く前に最終報が来ると、警報の音が 2 回になる（main では警報の音と普通の音） (4) 最終報の音が失敗か中断でやり直しになる時は、main で普通の音をやり直す所で、警報の音をやり直す (5) 警報の音のファイルは約 0.66 秒、普通の音は約 0.56 秒。後ろで待つほかの音は約 0.10 秒遅れる。その 0.10 秒のために鳴らなくなる音がある: (ア) 期限がその間に切れる音 (イ) 期限の近い大津波警報。最終報の音が終わる直前の 0.10 秒に別の地震の警報が来ると、main では大津波警報が先に始まり、中断されて期限が延び、後で鳴り直す。後では別の地震の警報が先に始まり、大津波警報は 1 度も鳴らずに期限が切れる (ウ) 待ちが 131,072 byte か 128 件の境にあり、その 0.10 秒に来た別の地震の警報。まだ待ちに在る最終報の音のために、音もデスクトップ通知も入らない。(イ)(ウ) は、道具の長さを 0.60 秒と 0.70 秒にして流し、起きるのを見た。(5) を受け入れるかは、作者に聞く前\n【main と同じで直らない物】(6) 最も重い通知だけを出す設定（mute eew:critical）では、待っていた警報の音は無くなり、最終報の音も通知も出ない (7) 別の地震の警報の音が待っていれば、それが先に鳴り、この最終報の音は後になる。最終報から 15 秒の期限が切れると鳴らない (8) 警報の区分でなくなった最終報・訂正と、取消では、まだ鳴っていない警報の音は鳴らない (9) 待っている警報のデスクトップ通知は、最終報の字の 1 件に替わる (10) 予報の音は、予報の最終報で普通の音に替わる (11) 警報の音は、別の地震の鳴っている音が終わるまで待つ",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",
@@ -220,7 +221,7 @@
         "referenceIds": [
           "P4-EFS-AC02"
         ],
-        "behavior": "notification-wiring.test.ts の表。音の待ちが 1 件増える前の形で main より悪くなった 4 列（別の地震の警報が 2 列、大津波警報が 2 列）で、音の道具の呼び出しの順・時刻・段・中断・起動の失敗が、main 71a90a72 で流して取った値と同じ。直す前の木でも通る。待ちが増えるか、段か順番が変わる実装で落ちる（段を警報に上げる形で 4 列とも落ちた）"
+        "behavior": "notification-wiring.test.ts の表。音の待ちが 1 件増える前の形で main より悪くなった 4 列（別の地震の警報が 2 列、大津波警報が 2 列）と、待ちの 131,072 byte の境の 1 列で、音の道具の呼び出しの順・時刻・段・中断・起動の失敗が、main 71a90a72 で流して取った値と同じ。直す前の木でも通る。待ちが増えるか、段か順番が変わる実装で落ちる（段を警報に上げる形で前の 4 列とも落ちた。tone の byte を数える形で境の 1 列が落ちた）"
       }
     ],
     "requiredCommands": [
