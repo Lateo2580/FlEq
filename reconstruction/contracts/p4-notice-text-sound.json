@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "c9fd8501cb5be0c9c3cfcabab979055a4e37eb9faf20ee5e0fec568f75f3c146",
+    "sha256": "d4e315bf1b3d1c0ac9d658b790e5f7034cc47e2e4dc855735c5dd6a1c98c3255",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -581,7 +581,7 @@
       "津波の通知に地震（震源・規模）を出すこと（2 回目の N1:32）: U-T の parser と記録に震源の値が無い（Q-NTS-VALUE-OWNER）",
       "河川の通知に県名・市区町村を出すこと（W1-06-03:24）: 値の有無を確かめていない。カードの側は計画の C1-4。通知の側は Q-NTS-VALUE-OWNER",
       "津波の通知の区域の並びと区分の名、緊急地震速報の仮定震源の字（R3・R5・R6）: P4-NOTICE-TEXT-002。震源に近い津波予報区を先に並べること（3 回目の N1#4 の後半）: 予報区の位置の資料（G0）が要る",
-      "取り直しの引下げの通知（tsunami-unit.ts の loweredNotice）の題と並び: 変えない",
+      "取り直しの引下げの通知（tsunami-unit.ts の loweredNotice）の題と並び: 変えない。並びは P4-NOTICE-TEXT-002 の AC02 (8) で区分ごとに割った",
       "区分の mute の見つけやすさ（W1-06-03:40）と地域設定: R0。通知の履歴（W1-09-21:25）: C2。音を使わない人に津波警報の引上げを届けること（T2-saori#6）: R0・S1（画面を起こす報の範囲）",
       "余震ごとの新しい EventID の津波注意報の発令や地震の報の通知を減らすこと: 新しい事実なので D-VOLUME の外",
       "旧築（src/）の通知と音（assets/sounds の 5 本と scripts/render-sounds.mjs）: 変えない",
@@ -597,7 +597,7 @@
         "requirement": "発注 1。U-Q の通知の M の字（P4-NTS-D-TEXT の R1・R2、P4-NTS-D-M-RULE=A）: (1) seismic-unit.ts の magnitudeLabel を、規模が kind unknown で description（hypocenter.magnitudeDescription）が NFKC・trim の後に空でなければその字を 32 字で切って返し、空か null なら「M不明」を返す形にする。kind number は「M」＋value.toFixed(1)（7.0 は「M7.0」）。missing・empty は null、range と text は今の字のまま (2) 呼び出し（:538）で hypocenter.magnitudeDescription を渡す。長周期（VXSE62）の本文は M を出さないので変えない (3) 書き換えるのは magnitudeLabel の宣言の行・unknown の行・number の行と :538 の行の中だけで、行を足さず消さない（1,710 行のまま） (4) 効き: 33_12_01_240613_VXSE52（気象庁サンプル）の desktop の本文が「M8を超える巨大地震」を含み、synthetic_phase5a_magnitude_unknown（description 無し）は今どおり「M不明」、synthetic_VXSE53_station_values（Ｍ３．０）は「M3.0」 (5) intent の payload の body は保存されるので、器の最悪の計算（P3-UNIT-Q-CAPACITY-001）が通知の本文の最大を数えているなら、増える分（description 32 字）がその中に入ることを確かめて成果物に書く。入らなければ止めて報告する (6) なぜのコメントは magnitudeLabel の宣言の行末に 1 つ（端末の magnitudeText と同じ規則、telegram-foundation.md の「巨大 Magnitude は description を表示源」、32 字は器の上限で今の description は 10 字、P4-NOTICE-TEXT-SOUND-001）",
         "evidenceRefs": [
           "reconstruction/src/units/seismic/seismic-unit.ts:474 «517dc8015437704d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:517 «e486e5fee5bc7418»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:523 «e486e5fee5bc7418»",
           "reconstruction/contracts/p3-seismic-unit.types.ts:44 «74371dbd11975aab»",
           "reconstruction/src/terminal/format.ts:331 «3c54fc05519ed1c0»",
           "reconstruction/src/domains/eew/eew.ts:437 «2b46943f689acf61»",
@@ -615,13 +615,13 @@
           "reconstruction/src/units/notice-mark.ts:245 «daaeed6282bbbe5d»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:932 «09b2167aa65bde7a»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1174 «b2e3b2137e677cc2»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:745 «91bf1ccb14fc4ecf»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:752 «91bf1ccb14fc4ecf»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:180 «91bf1ccb14fc4ecf»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1093 «b1e3cf2ca36799aa»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1100 «b1e3cf2ca36799aa»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:653 «b1e3cf2ca36799aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:41 «6dac783bb83026b1»",
           "reconstruction/src/units/briefing/briefing-unit.ts:260 «f60eaf7841e7b39d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1103 «5946ad7425b909b0»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1110 «5946ad7425b909b0»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:662 «5946ad7425b909b0»",
           "reconstruction/src/units/flood/flood-unit.ts:421 «bb4715a8a7b3493f»"
         ]

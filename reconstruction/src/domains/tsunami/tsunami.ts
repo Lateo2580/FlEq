@@ -37,7 +37,7 @@ const INFO_RANK: ReadonlyMap<string, number> = new Map([["発表", 1], ["訂正"
 type Common = Readonly<{ operation: Operation; eventId: string; subject: string; source: ReportRef; reportDateTimeMs: number;
   infoRank: number; cancelled: boolean; headline: string | null; title: string | null; unreadable: UnreadableMark | null }>;
 type ForecastCandidate = Common & Readonly<{ kind: "forecast"; family: "VTSE41";
-  areas: readonly TsunamiForecastArea[]; unkeyedAreas: readonly TsunamiUnkeyedArea[]; warningComment: string | null }>;
+  areas: readonly TsunamiForecastArea[]; unkeyedAreas: readonly TsunamiUnkeyedArea[]; warningComment: string | null; lastClasses: LastClasses }>;
 type ObservationCandidate = Common & Readonly<{ kind: "observation"; family: TsunamiObservationFamily;
   stations: readonly TsunamiStation[]; estimations: readonly TsunamiEstimation[]; arrivals: readonly Arrival[] }>;
 type Arrival = Pick<TsunamiForecastArea, "code" | "firstHeight">; // P4-TSW-AC04: VTSE51 の予報の欄から受ける到達の字（VTSE52 と取消は空）
@@ -136,15 +136,15 @@ function forecastBody(body: XmlElement, values: ReadonlyMap<XmlElement, Material
   }
   const areas: TsunamiForecastArea[] = [];
   const unkeyedAreas: TsunamiUnkeyedArea[] = [];
-  const codes = new Set<string>();
+  const codes = new Set<string>(), lastClasses = new Map<TsunamiForecastArea | TsunamiUnkeyedArea, TsunamiAreaClass>();
   for (const item of items) {
-    const { code, area } = forecastArea(item, values, warn);
-    if (code == null) { unkeyedAreas.push({ name: area.name, kindCode: area.kindCode, kindName: area.kindName }); continue; }
+    const { code, area } = forecastArea(item, values, warn), last = lastClassOf(item);
+    if (code == null) { const unkeyed = { name: area.name, kindCode: area.kindCode, kindName: area.kindName }; unkeyedAreas.push(unkeyed); if (last != null) lastClasses.set(unkeyed, last); continue; }
     if (codes.has(code)) return invalid();
     codes.add(code);
-    areas.push({ code, ...area });
+    const keyed = { code, ...area }; areas.push(keyed); if (last != null) lastClasses.set(keyed, last);
   }
-  return { areas, unkeyedAreas };
+  return { areas, unkeyedAreas, lastClasses };
 }
 
 function station(item: XmlElement, node: XmlElement,
@@ -266,7 +266,7 @@ function parseTsunami(material: DecodedMaterial): ParseResult {
     // 取消は Body が Text だけでよい（38-39_03_01・38-39_03_03）。
     const body = single(material.xml, "Body");
     if (cancelled) return { kind: "accepted", diagnostics: report(), candidate: family === "VTSE41"
-      ? { ...base, headline, kind: "forecast", family, areas: [], unkeyedAreas: [], warningComment: null, unreadable: notes.mark(material.xml) }
+      ? { ...base, headline, kind: "forecast", family, areas: [], unkeyedAreas: [], lastClasses: new Map(), warningComment: null, unreadable: notes.mark(material.xml) }
       : { ...base, headline, kind: "observation", family, stations: [], estimations: [], arrivals: [], unreadable: notes.mark(material.xml) } };
     // Q-ENUM の VTSE51.legalMissing: Observation の無い報（満潮時刻・到達予想時刻の情報）は合法で、state を変えない。
     if (family === "VTSE51" && children(single(body, "Tsunami"), "Observation").length === 0)
@@ -295,3 +295,12 @@ type Observed = Pick<ObservationCandidate, "stations" | "estimations">;
 
 export { AREA_RANK, INFO_RANK, KIND_CLASS, kindCodeOf, parseTsunami, sameObservation };
 export type { ForecastCandidate, ObservationCandidate, TsunamiCandidate };
+
+// P4-NTX-AC02 (6)・AC01 (5): 電文が書く前の区分（LastKind）。通知の本文にだけ使うので、保存と版の比べに入る区域の値には足さず、候補の横に持つ。
+// 要素が無い区域は入れない。読めない・表に無い番号は unknown で、報を断らず、印も WARN も残さない。
+type LastClasses = ReadonlyMap<TsunamiForecastArea | TsunamiUnkeyedArea, TsunamiAreaClass>;
+function lastClassOf(item: XmlElement): TsunamiAreaClass | null {
+  const found = children(first(item, "Category"), "LastKind");
+  if (found.length === 0) return null;
+  return found.length !== 1 ? "unknown" : KIND_CLASS.get(kindCodeOf(optionalText(found[0], "Code"), optionalText(found[0], "Name")) ?? "") ?? "unknown";
+}

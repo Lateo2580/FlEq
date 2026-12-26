@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c663cccb610219a326b14c1c47c788a5c366d0da",
-    "sha256": "e308e4e8cc33871626757da8d43a656113ac4428b829cb18eb09df6733d6f999",
+    "sha256": "604ab376eb3983756dd6e9b7b1f0dfbba432759b6d9c6a23b7c753c060aed8b4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -257,7 +257,7 @@
           "P4-TRL-AC01",
           "P4-TRL-AC02"
         ],
-        "behavior": "tsunami-replace-level.test.ts で、tsunami-fixture.ts の receive と vtse41 を使う unit の試験。実不具合（台帳 202、外部レポートの B2）。AC01 の場面 2 の形: 千葉県内房（311、区分 52）の大津波警報を受けた state に、同じ EventID の続報（311 は 52 のまま、東京湾内湾 310 が区分 51）を受ける（統合担当が発注に再現の試験 audit-g3-b2.test.ts の 1 本目の写しを添える）。期待: pending は desktop と sound の 2 件で、どちらも段 critical・群 normalTsunamiEmergency・題「大津波警報」、本文に「東京湾内湾」を含む。createNotificationGate（mute の条件 tsunami:critical）は 2 件とも通す。直す前の木で、pending の段が warning で落ちることを確かめてから直す。T01 は予約の前の unit の試験で、保存を待つ間の場面は AC07 で保存の ack を止めて確かめる"
+        "behavior": "tsunami-replace-level.test.ts で、tsunami-fixture.ts の receive と vtse41 を使う unit の試験。実不具合（台帳 202、外部レポートの B2）。AC01 の場面 2 の形: 千葉県内房（311、区分 52）の大津波警報を受けた state に、同じ EventID の続報（311 は 52 のまま、東京湾内湾 310 が区分 51）を受ける（統合担当が発注に再現の試験 audit-g3-b2.test.ts の 1 本目の写しを添える）。期待: pending は desktop と sound の 2 件で、どちらも段 critical・群 normalTsunamiEmergency・題「大津波警報」、本文に「津波警報 1地域」を含む（続報の本文。P4-NOTICE-TEXT-002 で区分ごとの件数に替わった）。createNotificationGate（mute の条件 tsunami:critical）は 2 件とも通す。直す前の木で、pending の段が warning で落ちることを確かめてから直す。T01 は予約の前の unit の試験で、保存を待つ間の場面は AC07 で保存の ack を止めて確かめる"
       },
       {
         "testId": "P4-TRL-T02",

@@ -1838,3 +1838,11 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays through a 
   expect([again.state.alerts.length, again.intents, again.diagnostics, queued(again.state)]).toEqual([1, [], [], LOUD]);
   expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: first.intents } });
 });
+
+// 受入条件 P4-NTX-T04（P4-NTX-AC04 (2)）。
+it("P4-NTX-T04 acceptance / P4-NTX-AC04 (2): a one-volcano VFVO51 notice starts with the volcano only when the headline does not name it", () => {
+  const name = "草津白根山（白根山（湯釜付近））", body = (transform?: (xml: string) => string) => send(emptyState(), F.b350, transform).intents.map((item) => item.payload.body);
+  const said = body();
+  expect(said).toEqual(Array(2).fill(`${name} / ${/<Headline>\s*<Text>([^<]*)/.exec(fixtureXml(F.b350))![1]}`));
+  expect(body((xml) => xml.replace("　白根山（湯釜付近）では", `　${name}では`))).toEqual(said.map((text) => text.slice(`${name} / `.length).replace("　白根山（湯釜付近）では", `　${name}では`)));
+});

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1b06e45d8cafc2ecf311d5f2b542fa3fea4802ad",
-    "sha256": "034a5023db12f25e4a417f679e57ba81413e899273cb6ff7fc91f19b00531f58",
+    "sha256": "a72dde5d102794a5d1c6ed58dfa0e8357a69772acc72b77b6d3994f416ba2d6f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -548,7 +548,7 @@
           "reconstruction/src/terminal/prompt-current.ts",
           "reconstruction/src/terminal/material.ts",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:373 «dbdb6e1436c30311»",
-          "reconstruction/src/units/volcano/volcano-unit.ts:379 «bd7871f89dfd95ce»",
+          "reconstruction/src/units/volcano/volcano-unit.ts:384 «bd7871f89dfd95ce»",
           "reconstruction/src/units/nankai/nankai-unit.ts:300 «3dd0b4f2c3bc23a2»",
           "reconstruction/src/units/nankai/nankai-unit.ts:524 «c6753cbcefc0354d»",
           "reconstruction/src/units/landslide/landslide-unit.ts:275 «e8afc5291a8206af»",

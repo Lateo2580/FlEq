@@ -182,22 +182,22 @@ describe("P2 EEW unit", () => {
           "<jmx_eb:Magnitude>NaN</jmx_eb:Magnitude>"));
       const step = receive(emptyState(), material);
       expect(step.intents).toHaveLength(2);
-      expect(step.intents[0].payload.body).toBe(`豊後水道 / M不明 / 最大予測震度${label}`);
+      expect(step.intents[0].payload.body).toBe(`最大予測震度${label} / 四国 九州 中国で強い揺れ / 豊後水道 M不明`);
       expect(step.intents[1].payload).toEqual(step.intents[0].payload);
     }
     const qualitative = receive(emptyState(), decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml
       .replace(/<ForecastInt>[\s\S]*?<\/ForecastInt>/g, '<ForecastInt condition="5弱以上未入電"/>')));
-    expect(qualitative.intents[0].payload.body).toBe("豊後水道 / M5.8 / 最大予測震度5弱以上未入電");
+    expect(qualitative.intents[0].payload.body).toBe("最大予測震度5弱以上未入電 / 四国 九州 中国で強い揺れ / 豊後水道 M5.8");
     expect(qualitative.intents[1].payload).toEqual(qualitative.intents[0].payload);
     const conflict = receive(emptyState(), decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml
       .replace(/<ForecastInt>[\s\S]*?<\/ForecastInt>/g, '<ForecastInt condition="不明" description="5弱以上未入電"/>')));
-    expect(conflict.intents[0].payload.body).toBe("豊後水道 / M5.8 / 最大予測震度不明");
+    expect(conflict.intents[0].payload.body).toBe("最大予測震度不明 / 四国 九州 中国で強い揺れ / 豊後水道 M5.8");
     expect(conflict.intents[1].payload).toEqual(conflict.intents[0].payload);
     const unknown = receive(qualitative.state, decodeFixture("37_01_02_240613_VXSE43", "VXSE43", (xml) => xml
       .replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")
       .replace(/<ForecastInt>[\s\S]*?<\/ForecastInt>/g, "<ForecastInt><From>不明</From><To>不明</To></ForecastInt>")));
     expect(unknown.state.current[0].prediction.areas.some((area) => area.intensity.condition === "既に主要動到達と推測")).toBe(true);
-    expect(unknown.intents[0].payload.body).toBe("訂正: 豊後水道 / M6.6 / 最大予測震度不明");
+    expect(unknown.intents[0].payload.body).toBe("訂正: 最大予測震度不明 / 四国 九州 中国で強い揺れ / 豊後水道 M6.6");
     expect(unknown.intents[1].payload).toEqual(unknown.intents[0].payload);
   });
 
@@ -362,7 +362,7 @@ describe("P2 EEW unit", () => {
     const assumed = decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) =>
       xml.replace("<Earthquake>", "<Earthquake><Condition>仮定震源要素</Condition>"));
     const byCondition = receive(emptyState(), assumed);
-    expect(byCondition.intents[0].payload.body).toBe("仮定震源 / 最大予測震度5弱");
+    expect(byCondition.intents[0].payload.body).toBe("最大予測震度5弱 / 四国 九州 中国で強い揺れ / 震源は調査中");
     expect(toEewView(byCondition.state).current[0].isAssumedHypocenter).toBe(true);
     for (const [coordinate, magnitude, reason] of [["+.5+132.4-10000/", "1.0", "9"],
       ["+33.2+132.4-10000/", "1.0", "09"], ["+33.2+132.4-10000/", "1.04", "9"]]) {
@@ -370,7 +370,7 @@ describe("P2 EEW unit", () => {
         .replace("+33.2+132.4-30000/", coordinate)
         .replace(">5.8</jmx_eb:Magnitude>", `>${magnitude}</jmx_eb:Magnitude>`)
         .replace("<MaxIntChangeReason>0</MaxIntChangeReason>", `<MaxIntChangeReason>${reason}</MaxIntChangeReason>`)));
-      expect(fallback.intents[0].payload.body).toBe("仮定震源 / 最大予測震度5弱");
+      expect(fallback.intents[0].payload.body).toBe("最大予測震度5弱 / 四国 九州 中国で強い揺れ / 震源は調査中");
       expect(toEewView(fallback.state).current[0].isAssumedHypocenter).toBe(true);
     }
   });
@@ -398,7 +398,7 @@ describe("P2 EEW unit", () => {
       .replace("<Name>豊後水道</Name>", "<Name>別府湾</Name>")));
     const named = receive(assumedFirst.state, correctedName);
     expect(named.intents).toHaveLength(2);
-    expect(named.intents[0].payload.body).toBe("訂正: 仮定震源 / 最大予測震度5弱");
+    expect(named.intents[0].payload.body).toBe("訂正: 最大予測震度5弱 / 四国 九州 中国で強い揺れ / 震源は調査中");
     expect(receive(named.state, correctedName).decisions[0]).toMatchObject({ decision: "unchanged", reason: "duplicate" });
     const final = receive(emptyState(), decodeFixture("37_01_01_240613_VXSE43", "VXSE43", (xml) => xml
       .replace("<Earthquake>", "<Earthquake><Condition>仮定震源要素</Condition>")
@@ -2499,4 +2499,35 @@ describe("P4-EEW-FINAL-SOUND-001 the sound file of a final report without a haza
     expect([marked(saved, 1, "critical"), marked(saved, 0, "critical"), marked(saved, 1, "warning"), marked(warning, 1, "critical")]
       .map((value) => eewUnitCodec.decode(value).kind)).toEqual(["restored", "invalid", "invalid", "invalid"]);
   });
+});
+
+// 受入条件 P4-NTX-T06（P4-NTX-AC05・P5-47）。1 つ目の ForecastInt は電文の全体の値、2 つ目からは区域の値。
+it("P4-NTX-T06 acceptance / P4-NTX-AC05: the warning body says the whole value, the shaken regions, then the hypocenter", () => {
+  const body = (transform: (xml: string) => string = (xml) => xml) =>
+    receive(emptyState(), decodeFixture("37_01_02_240613_VXSE43", "VXSE43", transform)).intents.map((item) => item.payload.body);
+  const levels = (whole: string, area: (index: number) => string) => (xml: string) => {
+    let at = 0;
+    return xml.replace(/<ForecastInt>[\s\S]*?<\/ForecastInt>/g, () => {
+      const [from, to] = (at++ === 0 ? whole : area(at - 2)).split("〜");
+      return `<ForecastInt><From>${from}</From><To>${to ?? from}</To></ForecastInt>`;
+    });
+  };
+  const both = (label: string) => Array(2).fill(`最大予測震度${label} / 四国 九州 中国で強い揺れ / 豊後水道 M6.6`);
+  expect(body()).toEqual(both("6弱"));
+  for (const [whole, area, label] of [
+    ["7", () => "5-〜7", "7"],
+    ["5+〜6-", () => "5+〜6-", "5強〜6弱"],
+    ["6-", (index: number) => index % 2 === 0 ? "5+〜6-" : "6-", "6弱"],
+    ["6-", (index: number) => index === 0 ? "NaN〜6-" : "6-", "6弱"], // 全体の字にする時、区域の下の値は元から書かない
+    ["NaN〜6-", () => "5+〜6-", "5強〜6弱"], // 全体の下の値だけが読めない時は、区域ごとの字のまま
+    // 全体の字だけにすると隠れる物がある報は、区域ごとの字のまま。
+    ["6-", (index: number) => index === 0 ? "不明" : "6-", "6弱以上の可能性・一部不明"],
+    ["5-", (index: number) => index === 0 ? "5-〜over" : "5-", "5弱程度以上"],
+    ["5-", (index: number) => index === 0 ? "6-" : "5-", "6弱"],
+    ["5-", (index: number) => index === 0 ? "5弱以上未入電" : "5-", "5弱以上未入電"],
+  ] as const) expect(body(levels(whole, area)), `${whole} ${label}`).toEqual(both(label));
+  expect(body((xml) => xml.replace("で強い揺れ", ""))).toEqual(Array(2).fill("最大予測震度6弱 / 豊後水道 M6.6"));
+  expect(body((xml) => xml.replace("豊後水道で地震", "豊後水道\nで地震"))).toEqual(both("6弱")); // 実配信 2026-10-16 の千島列島の改行
+  expect(receive(emptyState(), decodeFixture("77_02_01_260101_VXSE45_PLUM", "VXSE45")).intents.map((item) => item.payload.body))
+    .toEqual(Array(2).fill("震源は調査中 / 最大予測震度5弱"));
 });

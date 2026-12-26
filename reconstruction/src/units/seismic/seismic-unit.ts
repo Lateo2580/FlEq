@@ -28,7 +28,7 @@ import {
 import { adoptUpdates, fitPending } from "../pending";
 import { PENDING_MARK_BYTES, cachedMin } from "../expiry";
 import {
-  RAW_BUDGET, droppedIn, fitRawBudget, markView, rawTotal, rawTotalBy, readUnreadableMark, recordRawBytes, stripRaw, unreadableMarkBytes,
+  RAW_BUDGET, UNREAD_TEXT, droppedIn, fitRawBudget, markView, rawTotal, rawTotalBy, readUnreadableMark, recordRawBytes, stripRaw, unreadableMarkBytes,
 } from "../unreadable";
 import type { RawPlan } from "../unreadable";
 
@@ -500,6 +500,12 @@ function repeats(intensity: SeismicIntensityObservation | null, row: EarthquakeC
   const known = new Set(strongAreas(before));
   return strongAreas(intensity).every((code) => code != null && known.has(code));
 }
+// P4-NTX-AC04 (1): 震度速報の本文の、最も強い区域（電文の順に 3 つまで）と発生の時刻。「5弱以上」は段の番号を持たないので、通知に書く字で比べる。
+function flashParts(intensity: SeismicIntensityObservation, maxInt: string, targetDateTimeRaw: string | null): readonly string[] {
+  const names = intensity.items.flatMap((item) => item.level === "area" && intensityLabel(item.maxInt, "intensity") === maxInt ? [item.name === "" ? UNREAD_TEXT : item.name] : []);
+  return [names.slice(0, 3).join("、") + (names.length > 3 ? ` ほか ${names.length - 3} 地域` : ""),
+    targetDateTimeRaw == null || !ISO_TIME.test(targetDateTimeRaw) || !Number.isFinite(Date.parse(targetDateTimeRaw)) ? "" : `${jstClock(targetDateTimeRaw)}ころ発生`];
+}
 // cancelled は取り消した記録の ReportDateTime と震源名（P3-NL-AC10、P3-NL-D-CANCEL-EPICENTER=A）。
 type Cancelled = Readonly<{ at: string; name: string | null }>;
 function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null, level: Level): SeismicNotificationPayload {
@@ -515,7 +521,8 @@ function payloadOf(candidate: SeismicCandidate, cancelled: Cancelled | null, lev
     ? [hypocenter?.name ?? null, intensity == null ? null : intensityLabel(intensity.maxLgInt, "lg"), maxInt]
       .map((part, index) => part == null || index === 0 ? part : `${index === 1 ? "長周期階級" : "最大震度"}${part}`)
     : [hypocenter?.name ?? null, hypocenter == null ? null : magnitudeLabel(hypocenter.magnitude, hypocenter.magnitudeDescription),
-      maxInt == null ? null : `最大震度${maxInt}`];
+      maxInt == null ? null : `最大震度${maxInt}`,
+      ...candidate.family !== "VXSE51" || intensity == null || maxInt == null ? [] : flashParts(intensity, maxInt, candidate.contribution.targetDateTimeRaw)];
   const joined = parts.filter((part): part is string => part != null && part !== "").join(" / ");
   // 部品が無ければ地震は Headline、それも無ければ Head/Title。長周期は旧築どおり Head/Title に落ちる。
   const body = joined || (candidate.kind === "earthquake" ? candidate.headline : null) || candidate.title;

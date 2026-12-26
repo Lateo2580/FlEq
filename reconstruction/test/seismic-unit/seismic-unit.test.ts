@@ -729,7 +729,7 @@ describe("P3-UNIT-Q-001 U-Q reducer", () => {
     // 震度の無い VXSE52 は normal。5 弱以上未入電は critical（range lower 5、P3-QC-AC06）。
     expect(levels(send(emptyState(), "32-35_04_03_240613_VXSE52"))).toEqual(["desktop:normal", "sound:normal"]);
     expect(levels(send(emptyState(), "synthetic_phase4a_VXSE51_special"))).toEqual(["desktop:critical", "sound:critical"]);
-    expect(send(emptyState(), "synthetic_phase4a_VXSE51_special").intents[0].payload.body).toBe("最大震度5弱以上");
+    expect(send(emptyState(), "synthetic_phase4a_VXSE51_special").intents[0].payload.body).toBe("最大震度5弱以上 / 本文定性地域 / 20:59ころ発生");
     // revisionOnly・duplicate・stale では作らない。訂正は事実が同じでも作る。
     const first53 = send(emptyState(), F.s53a).state;
     expect(send(first53, F.s51a).intents).toEqual([]);
@@ -1306,10 +1306,15 @@ it("P3-NL-T07 contractBoundary / AC08・AC15 (4): U-Q restores failed and null p
 });
 
 // P3-NL-T07 の取消の文面の行（P3-NL-AC10、Q-NL-CANCEL-TEXT の U-Q の行）: 取り消した記録の震源名と発表時刻、種類は取消の報の Head/Title。
-it("P3-NL-T07 contractBoundary / AC10: the VXSE53 cancel names the cancelled report's hypocenter and time", () => {
-  const cancel = send(send(emptyState(), F.s53a).state, "synthetic_VXSE53_cancel");
-  const row = ["cancel", "[取消] 震源・震度情報（熊本県熊本地方 16:31 発表）", "熊本県熊本地方 16:31 発表の震源・震度情報を取り消しました"];
-  expect(cancel.intents.map((item) => [item.payload.level, item.payload.title, item.payload.body])).toEqual([row, row]);
+// P4-NTX-T04 の P5-47: 地震の取消の字は P3-C7-T07 が見ているので、ここは長周期地震動の取消と訂正を見る。
+it("P3-NL-T07 contractBoundary / AC10, P4-NTX-T04: the VXSE62 cancel names the cancelled report's hypocenter and time, and its correction is marked", () => {
+  const first = send(emptyState(), F.s62).state;
+  const said = (infoType: string) => send(first, F.s62, (xml) => sentLater(xml.replace("<InfoType>発表<", `<InfoType>${infoType}<`))).intents
+    .map((item) => [item.payload.level, item.payload.title, item.payload.body]);
+  const cancel = ["cancel", "[取消] 長周期地震動に関する観測情報（熊本県熊本地方 16:37 発表）", "熊本県熊本地方 16:37 発表の長周期地震動に関する観測情報を取り消しました"];
+  expect(said("取消")).toEqual([cancel, cancel]);
+  const correction = ["critical", "[訂正] 長周期地震動に関する観測情報", "訂正: 熊本県熊本地方 / 長周期階級4 / 最大震度7"];
+  expect(said("訂正")).toEqual([correction, correction]);
 });
 
 // 実不具合の再発防止（C16 発注 4a の品質レビュー r0 の P2 と同じ形）: 取り直しは intent を作らないが、live なら新しい intent が置き換える古い pending は外す。
@@ -1510,7 +1515,7 @@ describe("P4-NOTICE-QUEUE-001 の発注 3（U-Q）", () => {
     for (const minute of ["28", "32"]) {
       const report = flash("07:32:16", "3", (xml) => xml.replaceAll("2026-07-28T16:28:00+09:00", `2026-07-28T16:${minute}:00+09:00`));
       const late = send(light, F.s51a, report, T + 28_000);
-      expect(late.intents.map((item) => [item.channel, item.payload.level, item.payload.body])).toEqual([["desktop", "normal", "最大震度3"], ["sound", "normal", "最大震度3"]]);
+      expect(late.intents.map((item) => [item.channel, item.payload.level, item.payload.body])).toEqual([["desktop", "normal", "最大震度3 / 福岡県北九州 / 16:27ころ発生"], ["sound", "normal", "最大震度3 / 福岡県北九州 / 16:27ころ発生"]]);
       expect(decision(late)).toMatchObject({ decision: "changed", change: "revisionOnly" });
       expect(facts(late.state)).toEqual(facts(light));
       expect(send(late.state, F.s51a, report, T + 30_000).intents).toEqual([]);
@@ -1540,4 +1545,11 @@ describe("P4-NOTICE-QUEUE-001 の発注 3（U-Q）", () => {
     expect([caught.intents, caught.state.intents, decision(caught).decision]).toEqual([[], light.intents, "changed"]);
     expect(viewOf(send(caught.state, "synthetic_VXSE53_cancel", undefined, T + 40_000).state)!.intensity!.maxInt).toMatchObject({ value: 3 });
   });
+});
+
+// 受入条件 P4-NTX-T04（P4-NTX-AC04 (1)）。「5弱以上」の字は P3-C7-T07 が見る。
+it("P4-NTX-T04 acceptance / P4-NTX-AC04 (1): a VXSE51 notice names the strongest areas and the time of the quake", () => {
+  const body = (file: string) => send(emptyState(), file).intents.map((item) => item.payload.body);
+  expect(body("32-35_08_03_100915_VXSE51")).toEqual(Array(2).fill("最大震度4 / 岩手県沿岸南部、岩手県内陸北部、宮城県北部 ほか 1 地域 / 06:55ころ発生"));
+  expect(body("32-35_07_01_100915_VXSE51")).toEqual(Array(2).fill("最大震度6弱 / 静岡県中部、静岡県西部 / 05:07ころ発生"));
 });

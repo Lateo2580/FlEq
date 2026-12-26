@@ -1615,7 +1615,7 @@ it("P4-TSR-T01 acceptance / P4-TSR-AC01・AC03: a report with one unnamed area k
     .intents.filter((item) => item.payload.recovered === true).map((item) => [item.payload.level, item.payload.body.includes("（読めず）")]);
   expect(recovered(before, nameless(whole))).toEqual([["critical", true], ["critical", true]]);
   // 続報は 30 秒後（元の通知の音の期限 60 秒の内）。
-  const lowered = inBody(shifted(nameless(whole), 0.5), (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波注意報</Name><Code>62</Code>"));
+  const lowered = inBody(shifted(nameless(whole), 0.5), (body) => body.replaceAll("<Name>大津波警報：発表</Name><Code>53</Code>", "<Name>津波警報</Name><Code>51</Code>"));
   expect(recovered(expected.state, lowered)).toEqual([["normal", true], ["normal", true]]);
   // AC03 (5)・AC06 (13): 取り直しの採用で足す通知の収め方の表。津波 A の引下げと別の津波 B の大津波警報を一緒に取り直す（引下げ「無」の行は live に待ちが無く、足すのは B だけ）。
   const other = shifted(whole, 0.5).replaceAll(/<EventID>[^<]*</g, "<EventID>20110311999999<");
@@ -1701,4 +1701,85 @@ it("P4-NTS-T11 regression / P4-NTS-AC10: a same-content follow-up notifies after
   const gone = end(end(first.state, 0, "pending"), 3, "expired");
   expect([gone.intents, gone.forecasts[0].effective]).toEqual([[], "active"]);
   expect(taken(gone, report(4)).intents.map((item) => `${item.channel}:${item.payload.level}`)).toEqual(["desktop:normal", "sound:normal"]);
+});
+
+// ---- P4-NOTICE-TEXT-002（発注 1） ----
+const bodyOf = (step: TsunamiUnitStep) => step.intents.find((item) => item.channel === "desktop")?.payload.body;
+const EVACUATE = "ただちに避難してください。";
+
+it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the areas by class, names the raised and lowered ones, and puts the evacuation line next to the heaviest class", () => {
+  const E1111 = fixtureXml("32-39_11_11_250206_VTSE41"), E1109 = fixtureXml("32-39_11_09_250206_VTSE41");
+  const HEAD = "東日本大震災クラスの津波が来襲します。\n沖合で高い津波を観測したため大津波警報・津波警報を切り替えました。\n津波到達予想時刻・予想される津波の高さに関する情報を更新しました。";
+  const MAJOR = "大津波警報 6地域（新たに 茨城県、千葉県九十九里・外房）";
+  const REST = "津波警報 7地域（新たに 北海道太平洋沿岸東部、北海道太平洋沿岸西部、青森県日本海沿岸 ほか 2 地域）・津波注意報 23地域";
+  const whole = [MAJOR, EVACUATE, REST, HEAD].join(" / ");
+  const last = (code: string, kind: string, xml = E1111) => inBody(xml, (body) => { // 1 つの区域の前の区分（LastKind）だけを替える
+    const at = body.indexOf(`<Code>${code}</Code></Area>`);
+    return body.slice(0, at) + body.slice(at).replace(/<LastKind>.*?<\/LastKind>/s, kind);
+  });
+  const headline = (text: string) => E1111.replace(/(<Headline>\s*<Text>)[^<]*/, (_, tag: string) => tag + text);
+  const allNew = ["201", "210", "220", "250"].reduce((xml, code) => last(code, "<LastKind><Name>津波警報</Name><Code>51</Code></LastKind>", xml), E1111);
+  // 前の区分を今の区分にそろえてから、岩手県だけを大津波警報から津波警報に下げる（上がった区域が無い）。
+  const oneDown = inBody(E1111, (body) => body.replaceAll(/<Kind>(.*?)<\/Kind>(\s*)<LastKind>.*?<\/LastKind>/gs, "<Kind>$1</Kind>$2<LastKind>$1</LastKind>")
+    .replace(/(<Name>岩手県<\/Name>.*?)<Kind>.*?<\/Kind>/s, "$1<Kind><Name>津波警報</Name><Code>51</Code></Kind>"));
+  const lessOne = whole.replace("茨城県、", "");
+  const rows: readonly (readonly [string, string, string])[] = [
+    ["11_11 を 1 通だけ", E1111, whole],
+    ["11_02（最初の報）", fixtureXml("32-39_11_02_250206_VTSE41"), `大津波警報 3地域 岩手県、宮城県、福島県 / ${EVACUATE} / 津波警報 5地域・津波注意報 15地域 / 東日本大震災クラスの津波が来襲します。\n大津波警報・津波警報を発表しました。`],
+    ["11_09（動きの無い続報）", E1109, `大津波警報 4地域 青森県太平洋沿岸、岩手県、宮城県 ほか 1 地域 / ${EVACUATE} / 津波警報 4地域・津波注意報 15地域 / 津波到達予想時刻・予想される津波の高さに関する情報を更新しました。`],
+    ["大津波警報の全部が上がった", allNew, whole.replace(MAJOR, "大津波警報 6地域 青森県太平洋沿岸、岩手県、宮城県 ほか 3 地域")],
+    ["1 区域だけ下がった", oneDown, `大津波警報 5地域 / ${EVACUATE} / 津波警報 8地域・津波注意報 23地域 / 大津波警報から津波警報に引き下げ 岩手県 / ${HEAD}`],
+    // 前の区分を決められない区域は、報を断らず数にだけ入る。
+    ["前の区分が無い", last("300", ""), lessOne],
+    ["前の区分を読めない", last("300", "<LastKind><Name><b/></Name><Code><b/></Code></LastKind>"), lessOne],
+    ["前の区分が表に無い番号", last("300", "<LastKind><Name>新しい区分</Name><Code>99</Code></LastKind>"), lessOne],
+    ["種別の名前が空", inBody(E1111, (body) => body.replaceAll(/<(Kind|LastKind)><Name>[^<]*</g, "<$1><Name><")), whole],
+    ["区域の名前が空", inBody(E1111, (body) => body.replace("<Area><Name>茨城県<", "<Area><Name><")), whole.replace("茨城県", "（読めず）")],
+    ["種別が番号 99 で名前も空", inBody(E1111, (body) => body.replace("<Kind><Name>津波警報</Name><Code>51<", "<Kind><Name></Name><Code>99<")), whole.replace(REST,
+      "津波警報 6地域（新たに 北海道太平洋沿岸西部、青森県日本海沿岸、千葉県内房 ほか 1 地域）・（読めず） 1地域・津波注意報 23地域")],
+    ["津波警報が最も重い", inBody(E1111, (body) => body.replaceAll(/<(Kind|LastKind)><Name>大津波警報[^<]*<\/Name><Code>5[23]</g, "<$1><Name>津波警報</Name><Code>51<")),
+      `津波警報 13地域（新たに 北海道太平洋沿岸東部、北海道太平洋沿岸西部、青森県日本海沿岸 ほか 2 地域） / ${EVACUATE} / 津波注意報 23地域 / ${HEAD}`],
+    // 避難の文は、同じ 1 文がある時だけ動かす。
+    ["避難の文だけの見出し文", headline(EVACUATE), [MAJOR, EVACUATE, REST].join(" / ")],
+    ["避難の文が途中", headline(`一文目。\n${EVACUATE}\n三文目。`), [MAJOR, EVACUATE, REST, "一文目。\n三文目。"].join(" / ")],
+    ["似た別の文", headline(`沿岸部の方は${EVACUATE}`), [MAJOR, REST, `沿岸部の方は${EVACUATE}`].join(" / ")],
+  ];
+  for (const [name, xml, wanted] of rows) expect.soft(bodyOf(taken(emptyState(), xml)), name).toBe(wanted);
+  // 解除の報は、前の報を受けていなくても解除の区域を書く。
+  expect(bodyOf(taken(emptyState(), fixtureXml("32-39_13_07_250206_VTSE41"))))
+    .toBe("訓練の電文です。通常運用の警報ではありません。\n津波注意報を解除 千葉県内房、東京湾内湾、伊豆諸島 ほか 2 地域 / ＊＊＊これは訓練です＊＊＊\n津波注意報を解除しました。");
+
+  // 前の区分は記録に残らない。同じ報の受け直しは知らせず、印も付かない。
+  const before = taken(emptyState(), E1109).state, first = taken(before, E1111);
+  const plain = taken(before, inBody(E1111, (body) => body.replaceAll(/<LastKind>.*?<\/LastKind>/gs, "")));
+  const record = (state: TsunamiUnitState) => state.forecasts.map((item) => ({ ...item, source: { ...item.source, inputId: "" } }));
+  expect([bodyOf(first), record(first.state)]).toEqual([whole, record(plain.state)]);
+  const again = taken(first.state, E1111);
+  expect([again.intents, again.state.forecasts]).toEqual([[], first.state.forecasts]);
+});
+
+it("P4-NTX-T02 acceptance / P4-NTX-AC02 (8): the two recovery notices split by class and never say newly raised or lowered", () => {
+  const live = taken(emptyState(), fixtureXml("32-39_11_09_250206_VTSE41")).state, E1111 = fixtureXml("32-39_11_11_250206_VTSE41");
+  const recovered = (state: TsunamiUnitState, xml: string, at: string) => recoveryNotices(state, taken(state, xml, "recovery").state, "recovery", null, clock(Date.parse(at)), state)
+    .intents.filter((item) => item.payload.recovered === true && item.channel === "desktop").map((item) => item.payload.body);
+  expect(recovered(live, E1111, "2011-03-11T15:12:30+09:00")).toEqual(["大津波警報 茨城県、千葉県九十九里・外房 / 津波警報 北海道太平洋沿岸東部、北海道太平洋沿岸西部、青森県日本海沿岸 ほか 2 地域"
+    + " / 津波注意報 北海道日本海沿岸南部、陸奥湾、東京湾内湾 ほか 10 地域"]);
+  // 引下げは、期限の内の待ちが取り直しで外れた時だけ出る（続報は 30 秒後）。
+  const lowered = inBody(shifted(E1111, 0.5), (body) => body.replaceAll(/<Kind><Name>大津波警報[^<]*<\/Name><Code>5[23]</g, "<Kind><Name>津波警報</Name><Code>51<"));
+  expect(recovered(taken(live, E1111).state, lowered, "2011-03-11T15:12:45+09:00")).toEqual(["津波警報 13地域 青森県太平洋沿岸、岩手県、宮城県 ほか 10 地域 / 津波注意報 23地域"]);
+});
+
+it("P4-NTX-T03 acceptance / P4-NTX-AC03: an observation notice gives the highest height and whether some points are still observing", () => {
+  const observed = (file: string, headType: "VTSE51" | "VTSE52", change?: (xml: string) => string) => {
+    const material = decodeFixture(file, headType, change), headline = /<Headline>\s*<Text>([^<]*)</.exec(fixtureXml(file))?.[1] ?? "";
+    const body = bodyOf(receive(emptyState(), material, clock(Date.parse(material.reportDateTimeRaw) + 1))) ?? "";
+    return headline === "" ? body : body.replace(` / ${headline}`, " / 見出し文");
+  };
+  expect(observed("32-39_11_10_250206_VTSE51", "VTSE51")).toBe("観測の最大 釜石 3.2m / 観測中の所あり / 見出し文");
+  expect(observed("38-39_02_03_250206_VTSE51", "VTSE51")).toBe("観測の最大 中之島 0.3m / 見出し文");
+  expect(observed("61_11_01_250206_VTSE52", "VTSE52")).toBe("観測中 岩手釜石沖、岩手宮古沖、岩手沖９０ｋｍＡ");
+  expect(observed("61_11_02_250206_VTSE52", "VTSE52")).toBe("観測の最大 青森八戸沖 1.0m / 観測中の所あり / 見出し文");
+  // 「以上」の付く高さは、その数で比べる。
+  expect(observed("61_11_02_250206_VTSE52", "VTSE52", (xml) => xml.replace('description="０．５ｍ">0.5<', 'description="１．２ｍ以上">1.2<')))
+    .toBe("観測の最大 岩手沖９０ｋｍＡ 1.2m以上 / 観測中の所あり / 見出し文");
 });

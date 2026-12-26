@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "1d026020d102e84f5aee5e4a016a60cfd5680e009326686f744b21f02c51a1ca",
+    "sha256": "33e274796c3a398cc92d403692fd7f4ec4fd2c50edac527ad3a55cff3c619bd7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -40,7 +40,7 @@
         "id": "Q-ENI-NOTICE-TEXT",
         "status": "closed",
         "source": "2026-11-21 起草",
-        "closed": "Intensity の無い報の通知の本文は、今の既定の字の「<震源名> / <M> / 最大予測震度不明」になる（eew.ts:623・:677〜:679）。ForecastInt の From・To が「不明」の報と同じ字で、新しい字は足さない。作者裁定 D-B0-NO-INTENSITY=A は「音はほかの EEW と同じ判定」で、本文の字は決めていない。字を変えるなら N0（通知の字）か E0 の板で扱い、本契約では変えない",
+        "closed": "Intensity の無い報の通知の本文は、今の既定の字の「<震源名> / <M> / 最大予測震度不明」になる（eew.ts:623・:677〜:679）。ForecastInt の From・To が「不明」の報と同じ字で、新しい字は足さない。作者裁定 D-B0-NO-INTENSITY=A は「音はほかの EEW と同じ判定」で、本文の字は決めていない。字を変えるなら N0（通知の字）か E0 の板で扱い、本契約では変えない。2026-12-26 に P4-NOTICE-TEXT-002 が部品の並びを変えた: この並びは予報の形で、警報は同じ契約の P4-NTX-AC05 (1) の並び（最大予測震度が先頭）",
         "remaining": "なし"
       },
       {

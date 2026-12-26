@@ -51,7 +51,7 @@ describe("P4-TSUNAMI-REPLACE-LEVEL-001 unit", () => {
     const notices = step.state.intents.filter((item) => item.disposition === "pending");
     expect(notices.map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title])).toEqual([
       ["desktop", "critical", "normalTsunamiEmergency", "大津波警報"], ["sound", "critical", "normalTsunamiEmergency", "大津波警報"]]);
-    for (const item of notices) expect(item.payload.body).toContain("東京湾内湾");
+    for (const item of notices) expect(item.payload.body).toContain("津波警報 1地域");
     const gate = createNotificationGate({ notify: {}, sound: true, mute: { endsAtMonotonicMs: null, until: null, rules: [{ category: "tsunami", level: "critical" }] },
       version: 1 }, () => tick(2));
     expect(notices.map((item) => gate(item))).toEqual([{ allow: true }, { allow: true }]);

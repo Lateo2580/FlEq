@@ -1302,3 +1302,22 @@ it("P4-RL-T01 acceptance / P4-RL-AC02: U-N removals are evicted, expired (also c
     [[NANKAI, "ended", null]],
   ]);
 });
+
+// 受入条件 P4-NTX-T05（P4-NTX-AC04 (3)・P5-47）。
+it("P4-NTX-T05 acceptance / P4-NTX-AC04 (3): a recovered title carries the date of an older report and the status it has moved to", () => {
+  const recovered = (state: NankaiUnitState, name: string, now: number, transform: (xml: string) => string = (xml) => xml) =>
+    receive(state, decodeXml(transform(fixtureXml(name)), name.endsWith("VYSE60") ? "VYSE60" : "VYSE50", `rec-${name}`, "recovery"), clock(now)).state;
+  const said = (state: NankaiUnitState, now: number) => recoveryNotices(emptyState(), state, clock(now), "verified").intents.map((item) => [item.channel, item.payload.title]);
+  const both = (title: string) => [["desktop", title], ["sound", title]], WARNED = "南海トラフ地震臨時情報（巨大地震警戒）";
+  for (const [now, title] of [["2020-05-12T23:59:59+09:00", `${WARNED}（16:28 発表）`], ["2020-05-13T00:00:00+09:00", `${WARNED}（5月12日 16:28 発表）`],
+    ["2020-05-21T09:58:00+09:00", `${WARNED}（5月12日 16:28 発表、今は巨大地震注意）`]] as const) {
+    const state = recovered(emptyState(), F.warning, at(now));
+    expect(said(state, at(now)), now).toEqual(both(title));
+    // 通知を作る前に期限を当てて、記録の段がもう移っていても同じ。
+    expect(said(reduceNankaiUnit(state, { kind: "deadline", clock: clock(at(now)) }).state, at(now)), now).toEqual(both(title));
+  }
+  const now = at("2020-05-12T16:35:00+09:00"), subsequent = recovered(emptyState(), F.vyse60, now, retime("2020-05-12T16:20:00+09:00"));
+  const mixed = recovered(subsequent, F.warning, now);
+  expect(mixed.currents.map((item) => [item.line, item.effective])).toEqual([["VYSE60", "active"], ["nankai", "active"]]);
+  expect(said(mixed, now)).toEqual(both(`${WARNED}（16:28 発表）`));
+});
