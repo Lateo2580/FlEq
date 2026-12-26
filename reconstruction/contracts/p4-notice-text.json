@@ -1,0 +1,492 @@
+{
+  "meta": {
+    "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
+    "sha256": "6818fcd2f0394eb33fd8b6f8daeecd8a682986f91f8c4b3b942c03e6d90378a8",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-NTX-D-TSUNAMI-CLASS",
+        "kind": "作者",
+        "A": "津波の通知を区分ごとに分け、件数と名前を書く。津波警報に上がった区域は「（新たに …）」で足す",
+        "B": "先頭の 3 区域を区分なしで並べる（今）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 2 の答え「区分ごとに分ける」、パート 7 の問い 10 の答え「上がった区域を足す」、問い 25 の番号 9 の答え「全部、案の字にする」。替わる前の決めは P4-NTS-D-TEXT の R3",
+        "reason": "2024-01-01 16:22 の通知で、津波警報の山形県と福井県が大津波警報に読める"
+      },
+      {
+        "id": "P4-NTX-D-TSUNAMI-LOWER",
+        "kind": "作者",
+        "A": "下がった区域と解除の区域の名前を、続いている区域の名前に替えて書く",
+        "B": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 3 の答え「端末と通知に書く」。問いの文に「通知は、続いている北海道の区域の並びを、この字に置き換える」",
+        "reason": "2024-01-02 02:30 の一部解除で、どの 2 区域が解除されたかが通知のどこにも無い"
+      },
+      {
+        "id": "P4-NTX-D-TOP-NEW",
+        "kind": "作者",
+        "A": "大津波警報に上がった区域は、続いている区域がある時だけ「（新たに …）」で書く",
+        "B": "「新たに」を付けず、上がった区域を先に並べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。問い 24 の答え「続く区域がある時だけ付ける」。見せた字は「大津波警報 6地域（新たに 茨城県、千葉県九十九里・外房）」で、続いている 4 区域の名前が出ない事も見せた。問いは大津波警報の場面",
+        "reason": "続く区域と上がった区域を、字で見分けられる"
+      },
+      {
+        "id": "P4-NTX-D-NO-MARK",
+        "kind": "作者",
+        "A": "区分の名に「：発表」を書かない",
+        "B": "「大津波警報：発表」のまま書く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。問い 25 の番号 9 の答え「全部、案の字にする」。「：発表」が消え、2026-11-21 の「変えない」（P4-NTS-D-TEXT の R5）を変える事も見せた",
+        "reason": "題と同じ区分の名で書く"
+      },
+      {
+        "id": "P4-NTX-D-RECOVERED",
+        "kind": "作者",
+        "A": "取り直しで作る津波の引上げの通知は、中身を変えずに区分ごとに割る",
+        "B": "切れる前の記録と比べて「新たに」「引き下げ」と書く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。問い 25 の番号 10 の答え「全部、案の字にする」。見せたのは引上げの字",
+        "reason": "今の形では、津波警報の区域が大津波警報に読める。B は、FlEq の記録から推した事を電文の事実のように書かない決まり（P4-NTS-AC11 (1)）に反する"
+      },
+      {
+        "id": "P4-NTX-D-OBSERVED",
+        "kind": "作者",
+        "A": "観測の通知は、最も高い所の名前と高さ、「観測中の所あり」。高さがまだ無い報は「観測中 大船渡」",
+        "B": "今の 3 つの名前、または最大と今の 3 つの名前",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。見直しのパート 6 の問い 4 の答え「最大と「観測中」」（2026-12-24）と、問い 25 の番号 11 の答え「全部、案の字にする」（2026-12-25）",
+        "reason": "能登の観測の通知 46 件の全部に高さが無い"
+      },
+      {
+        "id": "P4-NTX-D-PLACE-TIME",
+        "kind": "作者",
+        "A": "震度速報に最も強い区域と発生の時刻、火山の解説に火山の名前（見出し文に無い時だけ）を足す",
+        "B": "震度速報だけ、または今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 5 の答え「3 つとも足す」。残る 1 つ（取り直しの土砂の府県）は P4-AREA-NAME-001 が作る",
+        "reason": "最も重い音と一緒に「最大震度6強」とだけ出る"
+      },
+      {
+        "id": "P4-NTX-D-EEW-REGION",
+        "kind": "作者",
+        "A": "緊急地震速報（警報）に、強く揺れる地方の名前を入れる",
+        "B": "入れない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 6 の答え「入れる」。並びの順は、実機で見える字数を見て決める（Q-NTX-VISIBLE）",
+        "reason": "端末にある「四国　九州　中国で強い揺れ」が通知に無い"
+      },
+      {
+        "id": "P4-NTX-D-EEW-WHOLE",
+        "kind": "作者",
+        "A": "通知の最大予測震度に、電文の全体の値を使う",
+        "B": "区域ごとの幅のうち最も重い物を使う（今）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 5 に「この問いの答えによらず直す。止めたい時だけ書いてもらう」と書き、止める言葉が無かった",
+        "reason": "実配信の 1 つの地震で、端末と画面は「7」、通知だけ「5弱〜7」"
+      },
+      {
+        "id": "P4-NTX-D-LANDSLIDE-NEW",
+        "kind": "作者",
+        "A": "レベル 4・5 に新しく上がった市町村の名前を、件数の後ろに書く",
+        "B": "数だけ（今）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 6 の問い 7 の答え「端末と通知に書く」。見せた字:「5地域（新たに 品川区、大田区）」",
+        "reason": "2026-09-21 13:44 の品川区と大田区のレベル 4 が、通知では数の違いだけになる"
+      },
+      {
+        "id": "P4-NTX-D-EMPTY-KIND",
+        "kind": "作者",
+        "A": "種別の名前が空の津波の区域は、番号の区分の名前で書く",
+        "B": "空のまま書く（今）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-24）",
+        "ruling": "A。見直しのパート 7 の問い 13 の答え「全部入れる」のうち、候補 9。同じ答えの候補 10（記録的短時間大雨の見分け）の通知の側は、統合担当の決め（2026-12-25）で、この契約に入れず後の契約に回す",
+        "reason": "電文に番号があるのに、区分の名前が本文から抜ける"
+      },
+      {
+        "id": "P4-NTX-D-NANKAI-DATE",
+        "kind": "作者",
+        "A": "南海トラフの取り直しの通知の題に、発表の日と今の段を書く",
+        "B": "記録だけ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-25）",
+        "ruling": "A。2026-12-20 の答え「5 つとも推しで閉じる」（台帳 174 (5)）で入れる事が、問い 25 の番号 12 の答え「全部、案の字にする」で字が決まった",
+        "reason": "8 日前の巨大地震警戒が、今は巨大地震注意なのに、日付なしで「巨大地震警戒」と出る"
+      },
+      {
+        "id": "P4-NTX-D-THREE",
+        "kind": "統合担当",
+        "A": "津波の名前は、どの並びも 3 つまでと「ほか n 地域」。土砂の「新たに」は数を止めない",
+        "B": "津波も全部並べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "津波の本文を切る所は製品に無く、止めないと見本で 500 字を越える。作者に見せた字は、ちょうど 3 つの例と「ほか 2 地域」の例。土砂は 60 区域の合成でも 310 字で、上限 512 字に入る"
+      },
+      {
+        "id": "P4-NTX-D-LASTKIND",
+        "kind": "統合担当",
+        "A": "受信の通知の「新たに」「引き下げ」「解除」は、電文が書く前の区分（LastKind）で決める。音の段は今の決まり（手元の前の記録との比べ）のまま",
+        "B": "手元の前の記録で決める",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "端末（P4-TERMINAL-TEXT-001 の AC01）と同じ。1 通抜けても、気象庁の出していない引き上げを書かない"
+      },
+      {
+        "id": "P4-NTX-D-EEW-ORDER",
+        "kind": "統合担当",
+        "A": "緊急地震速報（警報）は最大予測震度を先頭に置く。予報の並びは変えない",
+        "B": "問いで見せた順（地方、最大予測震度、震源と M）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "地方が 7 つある実配信の例で、最大予測震度が 32〜38 字目から 1〜7 字目になる。確定は Q-NTX-VISIBLE の答え（問い 29）の後"
+      },
+      {
+        "id": "P4-NTX-D-ASSUMED",
+        "kind": "統合担当",
+        "A": "仮定震源の報の「震源は調査中」（P4-NTS-D-TEXT の R6、作者 2026-11-21）を、この契約で入れる",
+        "B": "P4-NTS-AC04 のまま別に入れる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-24）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）",
+        "reason": "同じ字の組み立てを 2 つの契約で触らない。警報では「震源は調査中」が本文の頭でなく最後になる"
+      },
+      {
+        "id": "P4-NTX-D-SAME-FORM",
+        "kind": "統合担当",
+        "A": "作者に見せた場面の外も同じ形にする: 津波警報か津波注意報が最も重い時の「（新たに …）」と、取り直しの引下げの通知の区分ごとの割り方",
+        "B": "見せた場面（大津波警報、引上げ）だけを替え、ほかは今の並びのまま",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "統合担当の決め（案、2026-12-25）",
+        "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）。P4-NTS-AC02 (4)「並びは変えない」を替える",
+        "reason": "区分や向きで形を分けない。津波警報が最も重くて混ざる報は、実配信と見本に無い"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-NOTICE-TEXT-002",
+    "mode": "implementation",
+    "objective": "デスクトップ通知の本文に、どこが・どれだけ・何が変わったかを書く。直すのは、津波（区分ごとの件数、上がった区域、下がった区域）、津波の観測（最大の高さ）、震度速報（区域と時刻）、緊急地震速報（強く揺れる地方、電文の全体の最大予測震度）、土砂（新しくレベル 4・5 になった市町村）、火山の解説（火山の名前）、南海トラフの取り直しの題（日付と今の段）。前提: P4-NOTICE-QUEUE-001、P4-NOTICE-MARK-001（発注 1・2 の両方）、P4-TSUNAMI-RECORD-001、P4-QUAKE-RECORD-001、P4-NOTICE-TEXT-SOUND-001 の発注 3 が先に入った後の木で作る。発注 1 は AC02・AC03、発注 2 は AC04・AC05（P4-VOLCANO-RECORD-001 も入った後）、発注 3 は AC06（P4-WARNING-UNION-001 が入った後）。P4-NOTICE-TEXT-SOUND-001 の発注 2 のうち AC02（津波の並び）と AC04（仮定震源）は、この契約が置き換える。残りの AC05 はそのまま",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-notice-text-sound.json",
+      "reconstruction/contracts/p4-notice-mark.json",
+      "reconstruction/contracts/p4-tsunami-record.json",
+      "reconstruction/contracts/p4-terminal-text.json",
+      "reconstruction/contracts/p4-quake-record.json",
+      "reconstruction/contracts/p4-nankai-state.json",
+      "reconstruction/contracts/p3-tsunami-unit.json",
+      "reconstruction/contracts/p2-eew-unit.json",
+      "reconstruction/contracts/p2-notification-delivery.types.ts",
+      "reconstruction/contracts/p4-warning-union.json",
+      "reconstruction/contracts/p4-area-name.json",
+      "reconstruction/src/domains/tsunami/tsunami.ts",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts",
+      "reconstruction/src/units/seismic/seismic-unit.ts",
+      "reconstruction/src/domains/eew/eew.ts",
+      "reconstruction/src/units/volcano/volcano-unit.ts",
+      "reconstruction/src/units/nankai/nankai-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/src/notification-delivery/adapter.ts",
+      "reconstruction/contracts/p4-notice-text.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/domains/tsunami/tsunami.ts（電文の前の区分を、受信の候補にだけ持たせる）",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts（通知の本文を組む所だけ: 警報等、観測、取り直しの引上げと引下げ）",
+      "reconstruction/src/units/seismic/seismic-unit.ts（震度速報の本文だけ）",
+      "reconstruction/src/domains/eew/eew.ts（通知の本文だけ）",
+      "reconstruction/src/units/volcano/volcano-unit.ts（火山の解説の本文だけ）",
+      "reconstruction/src/units/nankai/nankai-unit.ts（取り直しの通知の題だけ）",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts（発注 3。VPWW56 で上がった時の本文だけ）",
+      "試験: testMapping の試験の file と、AC01 (7) の字の置き換え",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 既存の契約の字の改め"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M01",
+      "M02",
+      "M04",
+      "M05",
+      "M06",
+      "M14"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-NOTICE-TEXT-SOUND-001",
+      "P3-TSUNAMI-UNIT-001",
+      "P2-EEW-UNIT-001",
+      "P3-WEATHER-NOTICE-001",
+      "P3-NOTICE-LEDGER-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-notification-delivery.types.ts#NotificationAttempt"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__32-39_11_09_250206_VTSE41",
+      "test__fixtures__32-39_11_11_250206_VTSE41",
+      "test__fixtures__32-39_13_07_250206_VTSE41",
+      "test__fixtures__32-39_11_10_250206_VTSE51",
+      "test__fixtures__38-39_02_03_250206_VTSE51",
+      "test__fixtures__61_11_01_250206_VTSE52",
+      "test__fixtures__61_11_02_250206_VTSE52",
+      "test__fixtures__32-35_07_01_100915_VXSE51",
+      "test__fixtures__32-35_08_03_100915_VXSE51",
+      "test__fixtures__44_02_01_200522_VFVO51",
+      "test__fixtures__selected_xml__78_01_01_240613_VXSE62",
+      "test__fixtures__selected_xml__80_01_01_240821_VYSE60",
+      "test__fixtures__selected_xml__74_01_04_200512_VYSE50",
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__77_02_01_260101_VXSE45_PLUM",
+      "test__fixtures__15_16_01_241031_VPWW56"
+    ],
+    "sequenceIds": [
+      "O05",
+      "O07",
+      "O09"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "津波の区域の、電文の前の区分（受信の候補だけが持つ）"
+    ],
+    "outOfScope": [
+      "通知を出すか・音・段・待ちの順（P4-NOTICE-QUEUE-001、P4-NOTICE-TEXT-SOUND-001 の発注 3）",
+      "記録的短時間大雨の通知の分野（weather と briefing）の見分け（P7-10 の通知の側）。今の決まりのままにして、後の契約で直す（残る差は AC08 (20)）",
+      "P4-NOTICE-TEXT-SOUND-001 の AC05 の字（処理できなかった情報、容量、記録的短時間大雨の末尾、遅れて通知、続報なし）",
+      "津波の通知の題。種別の名前が空の区域から作る題は P4-TSR-AC02 (6)",
+      "気象の通知の題・府県名・並べる市町村と、取り直しの府県の名前（P4-AREA-NAME-001）。大雨などほかの種別の「新たに」（作者の答えが無い）",
+      "端末と画面の字",
+      "取り直しで知らせる取消と噴火速報の本文（P4-NOTICE-MARK-001）",
+      "通知を OS へ渡す命令（Windows の古い型、Linux の急ぎの印）",
+      "竜巻の有効期限を読めない時に、通知から期限が黙って抜ける事（合成だけ）",
+      "洪水の取り直しで重い河川を選ぶ事と、その試験（P5-47 の洪水の分。P4-NTS-T08）",
+      "津波の本文の全体を切る上限"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-NTX-AC01",
+        "requirement": "【全部の発注】(1) 直すのは、デスクトップ通知の本文と、南海トラフの取り直しの題だけ。通知を出すか・分野・段・音の有無・番号・期限・待ちの順は変えない (2) 「【訓練】」「[訂正]」「訂正: 」「続報: 」「最終報: 」と訓練・試験の注記の行は、今の場所と字のまま。取消の題と本文も変えない (3) 音の試行の中身は、今と同じくデスクトップ通知と同じ字を持つ (4) 電文の名前と見出し文は書き替えない。部品の間は「 / 」、名前の間は「、」、越えた数は「 ほか n 地域」。書く部品が 1 つも無い報は、今と同じく題と同じ字にし、本文を空にしない (5) 保存する欄と画面へ送る値を変えない。電文の前の区分は、どちらにも載せない (6) 足す計算は、報 1 通の区域の数の並べ替えまで (7) 着手の時に、本文の期待が変わる今の試験を、名前・旧い字・新しい字の一覧で返す。起草で見つけた物: eew-unit.test.ts の P2-A4-T11 と仮定震源の本文、seismic-unit.test.ts の「最大震度5弱以上」。字の置き換えは直してよい。通知の数・段・音の期待が変わるなら、変えずに止めて報告する (8) 配送の前に統合担当が、実配信の津波警報等 7 通・津波の観測 46 件・震度速報 70 件・土砂 152 件と、手元の緊急地震速報の警報を製品に流し、起草の記録の「後」の字と 1 字ずつ照らす。起草の字は電文から組んだ物で、製品のコードは通していない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-notice-text-sound.json",
+          "reconstruction/contracts/p2-notification-delivery.types.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/domains/eew/eew.ts"
+        ]
+      },
+      {
+        "id": "P4-NTX-AC02",
+        "requirement": "【発注 1】津波警報等（VTSE41）。例（実配信 2024-01-01 16:22）: 前「大津波警報：発表・津波警報・津波注意報・津波予報（若干の海面変動） / 石川県能登, 山形県, 福井県 / 見出し文」→ 後「大津波警報 1地域 石川県能登 / 津波警報 7地域（新たに 山形県、福井県、兵庫県北部）・津波注意報 13地域 / 見出し文」。(1) 並びは、今の区分、下がった区域、見出し文（見出し文の場所は Q-NTX-VISIBLE の答えで確定） (2) 今の区分は「<区分> n地域」の組で、大津波警報、津波警報、区分の分からない区域（種別の名前ごとに 1 組）、津波注意報の順。最も重い組の後は「 / 」、ほかの組どうしは「・」でつなぐ。津波予報の組は、注意報以上も下がった区域も無い報でだけ書く (3) 最も重い組は、上がった区域とそうでない区域が混ざる時は、件数の後ろに「（新たに <上がった区域>）」だけを書く。例（見本 32-39_11_11）: 「大津波警報 6地域（新たに 茨城県、千葉県九十九里・外房）」。混ざらない時は「石川県能登」のように区域の名前を書く。ただし、下がった区域があり、上がった区域が報のどこにも無い時は、件数だけ (4) 大津波警報がある報の津波警報は、上がった区域があれば「（新たに …）」を付ける。(3) と (4) のほかの組は件数だけ (5) 下がった区域は、重い区分から、同じ字になる動きを 1 組にして「大津波警報から津波警報に引き下げ 石川県能登」、今が注意報より下なら「津波注意報を解除 福岡県日本海沿岸、佐賀県北部」。名前はどの並びも電文の順（番号の無い区域は、今と同じく最後）に 3 つまで (6) 上がった・下がったは、電文が書く前の区分と今の区分の比べ。上がった区域は今の区分が津波注意報以上の物だけ、下がった区域は前の区分が津波注意報以上の物だけ（「津波なし」から津波予報になった区域は数えない）。前の区分が全部の区域で「津波なし」か無い報は、どちらも無い物とする。前の区分か今の区分が、無いか、読めないか、表に無い番号の区域は、上がった・下がったに入れず、数にだけ入れる。そのために報を断ったり、印を付けたりしない (7) 区分の名は、題と同じ「大津波警報」「津波警報」「津波注意報」。区分の分からない区域と津波予報は電文の種別の名前で、空なら「（読めず）」「津波予報」。区域の名前が空なら「（読めず）」。番号の無い区域も入る (8) 取り直しの 2 つの通知は、電文の前の区分を持たないので、「新たに」「引き下げ」「解除」を書かない。題と、見出し文を書かない事は今のまま。引上げは、今と同じ「上がった区域」（音の段を決めるのと同じ、採用の直前の記録との比べ。P4-NMK-AC04 の起こした後の 1 回では、今出ている区域の全部）を区分ごとに分け、名前を 3 つまで書く。件数は書かない。例（16:12 の記録がある所へ 16:22 の報を採る）: 「大津波警報 石川県能登 / 津波警報 山形県、福井県、兵庫県北部 / 津波注意報 北海道太平洋沿岸西部、北海道日本海沿岸北部、福岡県日本海沿岸 ほか 2 地域」。津波予報の組は、上がった区域に注意報以上が 1 つも無い時だけ書く。引下げは、今出ている区域を (2) の形で、最も重い組にだけ名前を付けて書く",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p3-tsunami-unit.json",
+          "reconstruction/contracts/p4-notice-text-sound.json",
+          "test/fixtures/32-39_11_11_250206_VTSE41.xml"
+        ]
+      },
+      {
+        "id": "P4-NTX-AC03",
+        "requirement": "【発注 1】津波の観測（VTSE51・52）。例（実配信 2024-01-01 20:06）: 前「利尻島沓形港, 小樽市忍路, 江差 / 見出し文」→ 後「観測の最大 輪島港 1.2m以上 / 観測中の所あり / 見出し文」。(1) 相手は、この報に載る観測点の全部。高さの数が最も大きい 1 点の名前と、電文の高さの字（半角にそろえる。字が無ければ数に「m」を付ける）。同じ高さなら電文で先の点。「以上」の付く高さは、その数で比べる (2) 「観測中」の点が 1 つでもあれば「観測中の所あり」 (3) 高さの数が 1 つも無く「観測中」があれば「観測中 大船渡」と、観測中の点の名前を 3 つまで。越えた数は「 ほか n 地点」 (4) どちらも無い報（微弱、欠測、第 1 波だけ）は、観測点の名前 3 つまでと「 ほか n 地点」 (5) 「重要」「欠測」「上昇中」は書かない (6) 沖合の津波情報（VTSE52）も同じ形。題は今のまま、推定の区域は入れない",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/contracts/p4-notice-mark.json",
+          "test/fixtures/32-39_11_10_250206_VTSE51.xml",
+          "test/fixtures/61_11_01_250206_VTSE52.xml"
+        ]
+      },
+      {
+        "id": "P4-NTX-AC04",
+        "requirement": "【発注 2】震度速報・火山の解説・南海トラフ。(1) 震度速報（VXSE51）: 前「最大震度6強」→ 後「最大震度6強 / 石川県能登 / 16:10ころ発生」（実配信 2024-01-01 16:11）。区域は、値が全体の最大と同じ細分区域の名前を、電文の順に 3 つまでと「 ほか n 地域」。時刻は、電文の Head の対象の時刻（日本時間の時と分）。「5弱以上」も同じ。当たる区域が無ければ区域を、時刻が無ければ時刻を書かない。ほかの地震情報と長周期地震動の字は変えない (2) 火山の状況に関する解説情報（VFVO51）: 火山が 1 つで、その名前が見出し文に無い時だけ、先頭に「浅間山 / 」を足す（実配信 2021-05-14 16:00）。名前を読めなかった印があれば「（読めず） / 」。ほかの火山の電文は変えない (3) 南海トラフの取り直しの通知の題: 発表の日が今日（日本時間）でなければ「5月12日」と月日を足し、今の段が、報が出した段と違えば今の段も書く。例（見本 74_01_04 を 8 日 17 時間半後に取り直す）: 前「南海トラフ地震臨時情報（巨大地震警戒）（16:28 発表）」→ 後「南海トラフ地震臨時情報（巨大地震警戒）（5月12日 16:28 発表、今は巨大地震注意）」。今日の発表で段も同じなら今の字のまま",
+        "evidenceRefs": [
+          "reconstruction/src/units/seismic/seismic-unit.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/contracts/p4-quake-record.json",
+          "reconstruction/contracts/p4-nankai-state.json",
+          "test/fixtures/32-35_08_03_100915_VXSE51.xml"
+        ]
+      },
+      {
+        "id": "P4-NTX-AC05",
+        "requirement": "【発注 2】緊急地震速報。(1) 警報: 前「豊後水道 / M6.6 / 最大予測震度6弱」→ 後「最大予測震度6弱 / 四国 九州 中国で強い揺れ / 豊後水道 M6.6」（見本 37_01_02。並びは Q-NTX-VISIBLE の答えで確定）。地方は、見出し文の「…で強い揺れ」の前に並ぶ名前で、端末の行と同じ読み。空白 1 つでつなぎ、数を止めない。見出し文に無ければその部品を書かない。震源名と M は、読めた物だけを空白でつなぐ (2) 予報の並びは今と同じ「震源名 / M / 最大予測震度」 (3) 最大予測震度は、警報でも予報でも電文の全体の値の字にする（続報を知らせるかの比べに使う値は変えない）。区域が「5弱〜7」でも、全体が 1 つの震度なら「7」（今は「5弱〜7」と出る）、幅なら「5強〜6弱」、上が「over」なら「5弱程度以上」。全体を読めない時、震度を読めない区域が 1 つでもある時、全体が区域の最大より小さい時、「程度以上」の区域があって全体にその印が無い時（どちらも合成）は、今の字のまま。例: 1 区域だけ「不明」なら「6弱以上の可能性・一部不明」 (4) 仮定震源の報は、震源名と M の代わりに「震源は調査中」: 予報「震源は調査中 / 最大予測震度5弱」、警報「最大予測震度5弱 / 四国 九州 中国で強い揺れ / 震源は調査中」 (5) 震源の要素が無い報は、今と同じく題と同じ字",
+        "evidenceRefs": [
+          "reconstruction/src/domains/eew/eew.ts",
+          "reconstruction/contracts/p2-eew-unit.json",
+          "reconstruction/src/terminal/format.ts",
+          "test/fixtures/37_01_02_240613_VXSE43.xml",
+          "test/fixtures/77_02_01_260101_VXSE45_PLUM.xml"
+        ]
+      },
+      {
+        "id": "P4-NTX-AC06",
+        "requirement": "【発注 3】土砂の府県の報（VPWW56）で上がった時の通知の本文。P4-WU-AC03 (2) が今のまま移した字に、新しくレベル 4・5 になった市町村の名前を足す。(1) 例（実配信 2026-09-21 13:44、東京都）: 前「レベル４土砂災害危険警報 5地域」→ 後「レベル４土砂災害危険警報 5地域（新たに 品川区、大田区）」（場所は Q-NTX-VISIBLE の答えで確定）。見本 15_16_01 の最初の報は「レベル４土砂災害危険警報 1地域（新たに 稚内市） / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域 / 見出し文」 (2) 名前は、その報で市町村等の段がレベル 4 か 5 に上がった所の全部（レベル 4 から 5 も入る）。上がったかは、通知を鳴らす条件と同じ比べ。今の種別の件数の後ろに、電文の順に書き、数を止めない。上がった市町村の無い種別には足さない。名前が空なら「（読めず）」 (3) 題・段・音・通知の件数・種別の並び・512 字で切る決まりは変えない。全国の報で上がった時の字、取り直しの字、大雨などほかの種別の字も変えない (4) 配送の前に比べる実配信 152 件（AC01 (8)）は、通知の件数が統合で変わるので、同じ報どうしで比べ、合わない報を理由と一緒に返す",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p4-warning-union.json",
+          "reconstruction/contracts/p4-area-name.json",
+          "test/fixtures/15_16_01_241031_VPWW56.xml"
+        ]
+      },
+      {
+        "id": "P4-NTX-AC08",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。津波: (1) 最も重い組のほかの区域の名前は、大津波警報がある報で上がった津波警報のほかは、消えて数だけになる。名前は 1 つの並びで 3 つまで (2) 津波注意報に上がった区域は、大津波警報か津波警報がある報では名前が出ない（16:22 の 5 区域。端末には出る） (3) 最も重い組に、上がった区域と続いている区域が混ざる時、続いている区域の名前は出ず、数だけになる（見本 32-39_11_06 の岩手県など 3 区域、32-39_11_11 の 4 区域。作者に見せて選ばれた。津波警報か津波注意報が最も重い時も同じで、こちらは合成だけ）。前の区分を読めない区域が混ざる時も数だけになる（合成だけ）。混ざらない時は「新たに」を付けない (4) 「：発表」の字が消える。「津波予報（若干の海面変動）」の字と区域は、注意報以上か、下がった区域がある報で消える（2024-01-02 10:00 の全部解除を含む。端末には出る） (5) 下がるだけの報では、続いている区域の名前が消える (6) 1 通届かなかった時、その間に上がった・下がった区域は「新たに」「引き下げ」に出ない。音は手元の記録で決めるので、最も重い音なのに「新たに」が無い事がある (7) 「ただちに避難してください。」は最後にあり、実配信で 61・80 字目から、見本で最も遅くて 187 字目から。短く切る OS では見えない (8) 取り直しの引上げの通知は、続いている区域と下がった区域、注意報以上も上がった時の津波予報の区域を書かない。引下げの通知は、下がった区域と、最も重い組のほかの名前を書かない。観測: (9) 後から届いたほかの海岸の名前、沖合の推定、「重要」「欠測」は出ない。最大が替わらない続報は、時刻のほか同じ字になる (10) 最大だった観測点が次の報に載らなければ、低い値になる。地震・火山・南海トラフ: (11) 震度速報で 4 つ目からの区域と、2 番目に強い震度の区域は出ない (12) 複数の火山の解説には名前が付かない (13) 南海トラフの取り直しの題が長くなる。緊急地震速報: (14) 幅の下の値（「5弱〜」）は通知から消える。端末の表に残る (15) 地方が多い報では、震源と M が 30 字目より後ろになる (16) 予報と警報で部品の並びが違う (17) 仮定震源の地名は出ない。土砂: (18) 新しい区域は 41〜47 字目（2026-09-21 13:44）で、短く切る OS では見えない (19) 実配信で最長 147 字、福岡県 60 区域の合成で 310 字。土砂のほかの残る差は P4-WU-AC08。気象防災速報: (20) 番号の頭に K の無い記録的短時間大雨は、今と同じく既定の設定で通知も音も出ない。見本と合成だけで、実配信の 7 通は全部 K がある。全部: (21) macOS・Windows・Linux はそれぞれの行数で切る。GNOME は改行を空白にする (22) 版を上げた直後に残っていた待ちの通知は、古い字で出る (23) 遅れる物は無い",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-notice-text-sound.json",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p2-notification-delivery.types.ts",
+          "reconstruction/src/notification-delivery/adapter.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-NTX-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC02",
+          "P4-NTX-AC01"
+        ],
+        "behavior": "受入条件（見本）と、値の違う区域で字を見る試験（P5-47）。tsunami-unit.test.ts に 1 本、本文の全部を比べる表。11_11 は「大津波警報 6地域（新たに 茨城県、千葉県九十九里・外房） / 津波警報 7地域（新たに 北海道太平洋沿岸東部、北海道太平洋沿岸西部、青森県日本海沿岸 ほか 2 地域）・津波注意報 23地域 / 見出し文」で、前の報を受けずに 1 通だけ流しても同じ。11_02 と 11_09 は「新たに」が無く、名前 3 つ。32-39_13_07 は「津波注意報を解除 千葉県内房、東京湾内湾、伊豆諸島 ほか 2 地域」。前の区分を書き換えた 11_11 の合成: 大津波警報の 6 区域の全部が上がった形は「新たに」が無く名前 3 つ、1 区域だけが大津波警報から津波警報に下がり上がった区域が無い形は、件数だけと「大津波警報から津波警報に引き下げ …」。前の区分を消した区域と読めない字にした区域があっても報は受け、件数に入る。種別の名前を空にした合成は元と同じ字、区域の名前を空にした合成と、番号 99 で種別の名前も空の合成は「（読めず）」。受けた後の記録は、電文の前の区分を消した同じ報の記録と等しく、同じ報をもう 1 度受けても通知は増えず、印も付かない。前の区分を見ない・3 つで止めない・続いている区域を見ない壊し方で落ちる"
+      },
+      {
+        "testId": "P4-NTX-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC02"
+        ],
+        "behavior": "受入条件。tsunami-unit.test.ts に 1 本。取り直しの 2 つの通知。32-39_11_09 の記録の後に 11_11 を取り直すと、引上げの本文が「大津波警報 茨城県、千葉県九十九里・外房 / 津波警報 北海道太平洋沿岸東部、北海道太平洋沿岸西部、青森県日本海沿岸 ほか 2 地域 / 津波注意報 北海道日本海沿岸南部、陸奥湾、東京湾内湾 ほか 10 地域」で、津波予報の組は無い。段が下がった取り直しの本文は、件数と最も重い区分の名前（この通知が出るのは、期限の内の待ちの通知が取り直しで外れた時だけなので、待ちを残した状態から始める）。どちらにも「新たに」「引き下げ」が無い。直す前の木では、区分の無い名前の並びで落ちる"
+      },
+      {
+        "testId": "P4-NTX-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC03"
+        ],
+        "behavior": "受入条件（見本）。tsunami-unit.test.ts に 1 本。32-39_11_10 は「観測の最大 釜石 3.2m / 観測中の所あり / 見出し文」、38-39_02_03 は「観測の最大 中之島 0.3m / 見出し文」、61_11_01 は「観測中 岩手釜石沖、岩手宮古沖、岩手沖９０ｋｍＡ」、61_11_02 は「観測の最大 青森八戸沖 1.0m / 観測中の所あり / 見出し文」。1 点を「1.2m以上」に替えると、1.0m の点に勝つ"
+      },
+      {
+        "testId": "P4-NTX-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC04"
+        ],
+        "behavior": "受入条件と P5-47。seismic-unit.test.ts: 32-35_08_03 は「最大震度4 / 岩手県沿岸南部、岩手県内陸北部、宮城県北部 ほか 1 地域 / 06:55ころ発生」、32-35_07_01 は「最大震度6弱 / 静岡県中部、静岡県西部 / 05:07ころ発生」。同じ字を 2 回見ている取消の試験（P3-NL-T07 の AC10 の行）を、長周期地震動の取消に替え、長周期の訂正の題と本文を 1 行足す。volcano-unit.test.ts: 44_02_01 の本文が「草津白根山（白根山（湯釜付近）） / 」で始まり、見出し文に名前を入れた合成では始まらない"
+      },
+      {
+        "testId": "P4-NTX-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC04"
+        ],
+        "behavior": "受入条件。nankai-unit.test.ts に 1 本。74_01_04 を、発表の日の内に取り直すと今の題のまま、翌日なら「5月12日」も付き、8 日 17 時間半後なら「今は巨大地震注意」も付く。後発地震注意と巨大地震警戒を一緒に取り直した時、知らせるのは警戒の 1 件（後発を先に当てる順。P5-47）"
+      },
+      {
+        "testId": "P4-NTX-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC05"
+        ],
+        "behavior": "受入条件と P5-47。eew-unit.test.ts に 1 本の表。37_01_02（四国 九州 中国、6弱）の警報の本文の全部。全体を 7、区域を「5弱〜7」にした合成で「7」。全体が「5強〜6弱」なら幅のまま。区域を「5強〜6弱」と「6弱」の 2 種類にし、全体が 6弱 なら「6弱」。1 区域だけ「不明」なら「6弱以上の可能性・一部不明」。1 区域だけ「5弱程度以上」で全体が 5弱 なら「5弱程度以上」。見出し文から「…で強い揺れ」を消した合成は、その部品が無い。77_02_01 の予報は「震源は調査中 / 最大予測震度5弱」"
+      },
+      {
+        "testId": "P4-NTX-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NTX-AC06"
+        ],
+        "behavior": "受入条件と P5-47。weather-notice.test.ts に 1 本（統合の契約が入った木で足す）。15_16_01 の最初の報の本文の全部。続けて猿払村をレベル 4 に上げた合成で「2地域（新たに 猿払村）」。レベル 5 の区域を足した後でも、新しいレベル 4 の名前が出る。別表に無い番号 45 と名前「レベル４土砂災害危険警報」に替えた市町村は、レベル 4 と同じ段で鳴り、名前が「新たに」に入る。大雨の府県の報で、上がった区域の名前だけが出て、段の同じ区域の名前は出ない事を 1 行。P4-WU-T03 の本文の期待は、ここで「1地域（新たに 稚内市）」に替わる。直す前の木では、名前が無いので落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待の変え方は AC01 (7) に従う"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NTX-VISIBLE",
+        "owner": "user",
+        "blocks": [
+          "発注 1 の、見出し文の場所（AC02 (1)、問い 27）",
+          "発注 2 の、緊急地震速報の警報の並び（AC05 (1)、問い 29）",
+          "発注 3 の、土砂の新しい区域の場所（AC06 (1)、問い 28）"
+        ],
+        "resolveBy": "それぞれの発注の前",
+        "requiredEvidence": [
+          "作者の Mac で、字数を数える通知・津波の 92 字・緊急地震速報の 50 字を 1 回ずつ出し、出た直後・広げた時・通知センターの 3 つで何字まで読めたか",
+          "その字数を見た作者の答え 3 つ（問い 27〜29）。今の条文は、問い 27 の「最後に置く」、問い 28 の「件数の後ろに置く」、問い 29 の「最大予測震度を先に」の形。ほかの方が選ばれたら、統合担当が当たる条文（AC02 (1)、AC06 (1)、AC05 (1)(4)）と、AC08・T01・T06・T07 の字を書き直してから、その分を発注する"
+        ]
+      }
+    ]
+  }
+}
