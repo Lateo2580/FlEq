@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "450c827898a636f717f6a128b187f42768690052719db3472e4c08ed2b50f449",
+    "sha256": "7e66a52716c85ac48f727865b9a78e7365f99ae717d2cb75fa6dd497019dc32e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -213,6 +213,18 @@
         "status": "統合担当の決め（案、2026-12-25）",
         "ruling": "A（統合担当の決め〔案〕。作者には聞いていない）。P4-NTS-AC02 (4)「並びは変えない」を替える",
         "reason": "区分や向きで形を分けない。津波警報が最も重くて混ざる報は、実配信と見本に無い"
+      },
+      {
+        "id": "P4-NTX-D-LIMIT",
+        "kind": "作者",
+        "question": "通知の待ちか保存が上限の間際の時、本文が長くなった分だけ、通知・音・報が入らない差（合成だけ。今の main でも起き、起き始める所が手前になる）をどうするか",
+        "A": "残る差として受ける",
+        "B": "上限の数え方を別の契約で直してから入れる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-26）",
+        "ruling": "A。作者の答え「Aでどうぞ！」",
+        "reason": "残る差は P4-NTX-AC08 (24)(25)。見せたのは、待ちの上限で大津波警報の音が鳴らない場面と、津波の保存の上限で報が画面に出ない場面、ほかの分野でも待ちの上限で同じ事が起きる事"
       }
     ],
     "questionResolutions": [],
