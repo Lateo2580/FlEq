@@ -20,7 +20,7 @@ export type NotificationAttempt = Readonly<{
   channel: NotificationChannel;
   priorityGroup: NotificationPriorityGroup;
   payload: NotificationIntent["payload"];
-  soundAsset: `reconstruction/assets/sounds/${NotificationDomain}-${NotificationLevel}.wav` | null;
+  soundAsset: `reconstruction/assets/sounds/${NotificationDomain}-${NotificationLevel}.wav` | "reconstruction/assets/sounds/earthquake-eew-critical-final.wav" | null; // 最終報で鳴らす警報の音（P4-EFS-AC01）
   selectedAtMonotonicMs: number;
   timeoutAtMonotonicMs: number;
   expiresAt: number;

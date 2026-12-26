@@ -1190,10 +1190,10 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
     return kind !== "最終報" ? named : named.replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2024-04-17T14:15:02Z</DateTime>")
       .replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>");
   };
-  // 列を流し、音の道具の呼び出し・中断・起動の失敗を時刻の順に、鳴らしたファイルと並べて返す。道具は tool の ms で閉じ、負なら起動の失敗。デスクトップ通知はすぐ済む。
+  // 列を流し、音の道具の呼び出し・中断・起動の失敗を時刻の順に、鳴らしたファイルと並べて返す。道具は tool の ms で閉じ、負なら起動の失敗。tool の fileMs は、渡されたファイルの実の長さ。デスクトップ通知はすぐ済む。
   // 評価の時刻は、電文・道具の終わり・1 秒ごとの tick。
-  async function played(lane: readonly (readonly [seconds: number, event: string, kind: Kind, place?: number])[], tool: (label: string, nth: number) => number) {
-    const fake = adapter(), rows: string[] = [], files: string[] = [], events = new Map<string, string>(), counts = new Map<string, number>();
+  async function played(lane: readonly (readonly [seconds: number, event: string, kind: Kind, place?: number])[], tool: (label: string, fileMs: number) => number) {
+    const fake = adapter(), rows: string[] = [], files: string[] = [], events = new Map<string, string>();
     let now = at(0), seen = 0, stopped = 0, sequence = 0;
     const speaker: { running: Readonly<{ attempt: NotificationAttempt; label: string; endsAt: number; failed: boolean }> | null } = { running: null };
     const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake });
@@ -1204,11 +1204,10 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
         for (; seen < fake.attempts.length; seen += 1) {
           const attempt = fake.attempts[seen];
           if (attempt.channel === "desktop") { fake.complete.get(attempt.attemptId)!(delivered(attempt, now)); continue; }
-          const label = `${events.get(attempt.subject.split("/")[2])} ${attempt.payload.level}`, nth = (counts.get(label) ?? 0) + 1, ms = tool(label, nth);
-          counts.set(label, nth);
+          const label = `${events.get(attempt.subject.split("/")[2])} ${attempt.payload.level}`, file = attempt.soundAsset!, ms = tool(label, Math.round((readFileSync(file).length - 44) / 88.2));
           speaker.running = { attempt, label, endsAt: now.monotonicMs + Math.abs(ms), failed: ms < 0 };
           rows.push(`${now.monotonicMs / 1_000} ${label}`);
-          files.push(attempt.soundAsset!.replace(/^.*\//, ""));
+          files.push(file.replace(/^.*\//, ""));
         }
         await h.settle();
       }
@@ -1241,11 +1240,11 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
   const short = (label: string) => label === "A warning" ? 4_000 : 700;
   it.each<[string, Parameters<typeof played>[0], Parameters<typeof played>[1], readonly string[], readonly string[]]>([
     ["(a) waiting for its turn", [[0, "A", "予報"], [1, "B", "警報"], [3, "B", "最終報"]], short,
-      ["0 A warning", "4 B normal"], ["warning", "critical"]],
+      ["0 A warning", "4 B normal"], ["warning", "critical-final"]],
     ["(b) sounding", [[0, "B", "警報"], [0.5, "B", "最終報"]], short,
-      ["0 B critical", "0.5 B critical 中断", "0.5 B normal"], ["critical", "critical"]],
+      ["0 B critical", "0.5 B critical 中断", "0.5 B normal"], ["critical", "critical-final"]],
     ["(c) waiting for its retry", [[0, "B", "警報"], [0.5, "B", "最終報"]], (label) => label === "B critical" ? -100 : 700,
-      ["0 B critical", "0.1 B critical 起動の失敗", "0.5 B normal"], ["critical", "critical"]],
+      ["0 B critical", "0.1 B critical 起動の失敗", "0.5 B normal"], ["critical", "critical-final"]],
     ["(d) already finished: the normal file", [[0, "B", "警報"], [1, "B", "最終報"]], short,
       ["0 B critical", "1 B normal"], ["critical", "normal"]],
   ])("P4-EFS-T03 acceptance / AC01: %s", async (_, lane, tool, rows, levels) => {
@@ -1268,6 +1267,12 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
     // 待ちの 131,072 byte の境。欄 tone の 18 byte を数えると、B の 2 件が入らない。
     ["the byte limit of the pending notices", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [5, "B", "警報", 14_902]],
       (label) => label === "O warning" ? 4_000 : 3_000, ["0 O warning", "4 A normal", "7 B critical"]],
+    // 音の長さが順番に効く 2 列。最終報の音は、渡されたファイルの実の長さで閉じる。元の警報の音（659 ms）を鳴らすと、普通の音（562 ms）の終わりとの間に来た B で順番が変わる。
+    ["the byte limit, a warning just after the final sound ends", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [4.6, "B", "警報", 16_000]],
+      (label, fileMs) => label === "O warning" ? 4_000 : fileMs, ["0 O warning", "4 A normal", "4.6 B critical"]],
+    ["a major tsunami warning that starts just after the final sound ends", [[0, "P", "予報"], [0.5, "T", "大津波警報"], [8, "Q", "予報"], [17, "R", "予報"], [26, "S", "予報"], [35, "U", "予報"], [44, "V", "予報"], [50, "A", "警報"], [51, "A", "最終報"], [54.6, "B", "警報"]],
+      (label, fileMs) => label.endsWith("warning") ? 9_000 : label === "B critical" ? 7_000 : fileMs,
+      ["0 P warning", "9 Q warning", "18 R warning", "27 S warning", "36 U warning", "45 V warning", "54 A normal", "54.562 T critical", "54.6 T critical 中断", "54.6 B critical", "61.6 T critical"]],
   ])("P4-EFS-T04 regression / AC02 (1): the order and the times stay as before: %s", async (_, lane, tool, rows) => {
     expect((await played(lane, tool)).rows).toEqual(rows);
   });
