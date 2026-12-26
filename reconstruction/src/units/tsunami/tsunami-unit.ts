@@ -979,21 +979,21 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
   };
   // forms は同じ予報の知らせの形で、前の物から試す。通知と音の組がどの形でも入らない時だけ、音、通知の順に 1 件ずつ足す。
   // 同じ予報の知らせをこの採用で先に足していれば、それと置き換わる。先の組が両方入っているなら、組で替えられる時だけ替える（片方だけ替えない）。
-  const put = (...forms: readonly Form[]): Form | undefined => {
+  const put = (...forms: readonly Form[]): void => {
     const subject = forms[0]?.intents[0]?.subject, prior = made.filter((item) => item.subject === subject);
     const whole = forms.find((item) => add(item, item.intents));
-    if (whole == null && prior.length !== 0 && prior.every((item) => adopted.intents.includes(item))) return undefined;
+    if (whole == null && prior.length !== 0 && prior.every((item) => adopted.intents.includes(item))) return;
     const one = whole ?? forms.find((item) => add(item, item.intents.slice(-1))) ?? forms[0];
     if (whole == null && one != null) add(one, one.intents.slice(0, 1));
     made = [...made.filter((item) => item.subject !== subject), ...one?.intents ?? []];
-    return one;
   };
   // 上がった物（上がった区域だけ）・読めない報・今の段を先に全部足す（P4-NMK-AC04 (5)）。大きくなる形（未通知の予報の区域の全部、重くした段）は、その後で、先に足した物が残る時だけ替える。
   if (raised != null) put(...form(raised.record, raised.news, false));
   put({ intents: unread });
   put({ intents: lowered?.intents ?? [] });
   if (raised?.all != null) put(...form(raised.record, raised.all, true), ...form(raised.record, raised.news, false, true));
-  if (lost != null && lost !== raised && put(...form(lost.record, lost.all, true)) != null && lowered?.subject === lost.record) // 今の段の音がこの予報の物だった時は 1 組にまとまったので、ほかの下がった予報も知らせる
+  if (lost != null && lost !== raised) put(...form(lost.record, lost.all, true));
+  if (lost != null && lost !== raised && lowered?.subject === lost.record) // 今の段の音がこの予報の物だった時は、まとまらなくても、ほかの下がった予報を知らせる
     put({ intents: loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject && subject !== lost.record.subject, now)?.intents ?? [] });
   for (const intents of cancels) put({ intents });
   return { ...adopted, ...awaiting(adopted.undelivered, adopted.forecasts, made.filter((item) => !unread.includes(item))) };

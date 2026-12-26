@@ -1792,6 +1792,14 @@ it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (3)(5): the wide notice of an unto
   // 名前 1 字で 12 byte。まとめた組と、もう 1 つの予報の組は、両方入るか、まとめずに両方知らせるか。
   expect([...new Set(Array.from({ length: 21 }, (_, index) => adopt(10_400 + index * 25, true)))]).toEqual([JSON.stringify([wide, pair, false]), JSON.stringify([pair, pair, true])]);
   expect(adopt(11_000, false)).toBe(JSON.stringify([pair, [], true]));
+  // まとめた組が入らなくても、もう 1 つの予報の解除は知らせる（3 巡目の指摘）。
+  const areas = (length: number, first: string, rest: string) => [["311", "短い名前", first], ["312", "海".repeat(length), rest], ["313", "海".repeat(length), rest]].map(([code, name, kind]) => ({ code, name, kind }));
+  const both = [vtse41({ eventId: A, at: "2099-01-01T09:00:00+09:00", areas: areas(1, "52", "52") }), report(B, "00:05", other, "51")], start = Date.parse("2099-01-01T09:00:25+09:00");
+  const live = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(both.reduce((state, xml) => taken(state, xml).state, emptyState())), clock: clock(start) }).state;
+  const candidate = [vtse41({ eventId: A, at: "2099-01-01T09:00:20+09:00", areas: areas(11_000, "51", "62") }), report(B, "00:21", other, "50")]
+    .reduce((state, xml) => receive(state, decodeXml(xml, "VTSE41", undefined, "recovery"), clock(start)).state, live);
+  const next = recoveryNotices(live, candidate, "recovery", null, clock(start), live);
+  expect(next.intents.filter((item) => item.subject.endsWith(B)).map((item) => `${item.channel}:${item.payload.level}`)).toEqual(["desktop:info", "sound:info"]);
 });
 
 it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (3): the untold mark is only true, and only on a forecast", () => {

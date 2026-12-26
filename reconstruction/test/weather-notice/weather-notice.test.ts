@@ -488,7 +488,7 @@ it("P4-NMK-T05 contractBoundary / P4-NMK-AC07 (5): a recovered cancel joins the 
   expect([adopt(0), adopt(126)]).toEqual([[true, "desktop", "sound"], [true]]);
 });
 
-// acceptance: P4-NMK-T05（P4-NMK-AC04 (5)）。待ちが一杯でも、止まっている間に上がった県の組が外した分に収まるので、未通知の県も同じ 1 組で知らせる。
+// acceptance: P4-NMK-T05（P4-NMK-AC04 (5)）。待ちが一杯でも、止まっている間に上がった県の組が外した分に収まるので、未通知の県も同じ 1 組で知らせる（この直しの前からの動きを守る試験）。
 it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with the waiting list full, the pair of the prefecture raised while stopped also tells the untold one", () => {
   const at = NOW + 200_000, saved = weatherCurrentUnitCodec.encode(receive(empty(), decode(L5, "VPWW55")).state);
   const started = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: saved, clock: clock(at) }).state;
