@@ -487,3 +487,31 @@ it("P4-NMK-T05 contractBoundary / P4-NMK-AC07 (5): a recovered cancel joins the 
   };
   expect([adopt(0), adopt(126)]).toEqual([[true, "desktop", "sound"], [true]]);
 });
+
+// acceptance: P4-NMK-T05（P4-NMK-AC04 (5)）。まとめた組が入らない時は、止まっている間に上がった県だけの組にして、未通知を残す。
+it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with the waiting list full, the prefecture raised while stopped is told and the untold one stays untold", () => {
+  const at = NOW + 200_000, saved = weatherCurrentUnitCodec.encode(receive(empty(), decode(L5, "VPWW55")).state);
+  const started = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: saved, clock: clock(at) }).state;
+  const [model] = receive(empty(), decode(L5, "VPWW55")).intents;
+  const adopt = (count: number) => {
+    const live = { ...started, intents: Array.from({ length: count }, (_, index): NotificationIntent => ({ ...model, id: `~${index}`, payload: { ...model.payload, level: "info", body: "" }, createdAt: at, expiresAt: at + 180_000, nextAttemptAt: at })) };
+    const next = weatherCurrentUnit.recoveryNotices(live, receive(live, decode(L5, "VPWW55", tochigi, "rec-tochigi", "recovery"), clock(at)).state, { recoveryId: "r", clock: clock(at), basis: "verified", live, card: null });
+    const made = next.intents.filter((item) => !item.id.startsWith("~"));
+    return [made.some((item) => item.channel === "sound"), [...new Set(made.flatMap(prefecturesOf))].sort(), next.notices.some((item) => item.notice.untold === true)];
+  };
+  expect([started.notices.map((item) => item.notice.untold), adopt(126), adopt(127), adopt(128)]).toEqual([[true], [true, ["09", "18"], false], [true, ["09"], true], [true, ["09"], true]]);
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC06 (4)）。取消の印の分だけで保存 1 世代を越える時は、取消だけを足さず、上がった県の知らせは残す。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC06 (4): when only the cancel mark overflows the save, the raised warning is still told", () => {
+  const live = delivered(receive(empty(), decode(L5, "VPWW55")).state);
+  const base = receive(receive(live, decode(L5, "VPWW55", cancel, "rec-cancel", "recovery")).state, decode(L5, "VPWW55", tochigi, "rec-tochigi", "recovery")).state;
+  const padded = (length: number): WeatherCurrentUnitState => ({ ...base, partials: [...base.partials, { ...base.partials[0], subject: "normal/VPWW55/詰め物",
+    office: "詰め物", source: { ...base.partials[0].source, subject: "normal/VPWW55/詰め物", inputId: "pad" }, phenomena: { padding: "x".repeat(length) } }] });
+  const adopt = (state: WeatherCurrentUnitState) => weatherCurrentUnit.recoveryNotices(live, state, { recoveryId: "r", clock: clock(), basis: "verified", live, card: null });
+  const levels = (length: number) => { const next = adopt(padded(length)); expect(() => weatherCurrentUnitCodec.encode(next)).not.toThrow(); return next.intents.map((item) => item.payload.level); };
+  // 4 件とも入る最も長い詰め物を探す。1 byte 足すと取消だけが外れる。
+  let most = 0, high = LIMIT;
+  while (most < high) { const middle = Math.ceil((most + high) / 2); if (adopt(padded(middle)).intents.length === 4) most = middle; else high = middle - 1; }
+  expect([levels(most), levels(most + 1)]).toEqual([["info", "info", "cancel", "cancel"], ["info", "info"]]);
+});

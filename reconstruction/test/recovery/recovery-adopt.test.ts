@@ -2446,7 +2446,7 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
       const made = said(t.recover(...bodies)), left = untold(t); readable(t);
       return [made, left];
     };
-    const drill = "training desktop:critical";
+    const drill = "training desktop:critical", NORMAL = ["desktop:normal", "sound:normal"];
     expect({
       training: tsunami([report(EVENT, 0, "52", "training")], 200_000, report(NEW, 2, "52")),
       sameLevel: tsunami([report(EVENT, 0, "52")], 200_000, report(NEW, 2, "52")),
@@ -2457,8 +2457,13 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
       twoUntold: tsunami([report(EVENT, 0, "52", "training"), report(NEW, 1, "51")], 200_000),
       // 期限の内に起こし、止まっている間に下がった時は、今の段の音（普通の段）より軽くしない。
       lowered: tsunami([report(EVENT, 0, "52")], 20_000, report(EVENT, 2, "62")),
+      // 同じ報で別の区域に注意報が新しく出ていても同じ。
+      loweredWider: tsunami([report(EVENT, 0, "52")], 20_000, ["VTSE41", vtse41({ eventId: EVENT, at: iso(T + 2 * MINUTE), areas: [area("62"), area("62", "312")] })]),
+      // 下がった予報が 2 つで、どちらも未通知の時は、選ばれた方も軽くしない。
+      loweredTwo: tsunami([report(EVENT, 0, "51"), report(NEW, 0.1, "52")], 20_000, report(EVENT, 2, "62"), report(NEW, 2.1, "62")),
     }).toEqual({ training: [told(normal(CRITICAL), [drill]), 0], sameLevel: [told(normal(CRITICAL), normal(CRITICAL)), 0], lighter: [told(normal(CRITICAL), normal(WARNING)), 0],
-      sameSeries: [told(normal(WARNING)), 0], twoUntold: [told(normal(WARNING)), 0], lowered: [["normal desktop:normal", "normal sound:normal"], 0] });
+      sameSeries: [told(normal(WARNING)), 0], twoUntold: [told(normal(WARNING)), 0], lowered: [told(normal(NORMAL)), 0], loweredWider: [told(normal(NORMAL)), 0],
+      loweredTwo: [told(normal(NORMAL), normal(NORMAL)), 0] });
     const volcano = fixture("45_01_01_200522_VFVO50"), flood = fixture("16_06_01_220728_VXKO50"), slide = fixture("15_16_01_241031_VPWW56");
     for (const [unit, [oldType, old], [newType, newer]] of [
       ["U-V", ["VFVO50", volcano], ["VFVO50", volcano.replaceAll("<EventID>306<", "<EventID>314<").replaceAll("<Code>306<", "<Code>314<").replaceAll("浅間山", "富士山")]],

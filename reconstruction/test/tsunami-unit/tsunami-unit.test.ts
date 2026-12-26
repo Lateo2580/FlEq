@@ -1766,6 +1766,11 @@ it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with room for one pair only, the ne
   const live = { ...started, intents: waiting }, candidate = taken(live, report("20990101000002", 2, "62"), "recovery").state;
   const next = recoveryNotices(live, candidate, "recovery", null, clock(at), live);
   expect([next.intents.length, next.intents.slice(126).map((item) => `${item.channel}:${item.payload.level}`), next.forecasts.map((item) => item.notice?.untold)]).toEqual([128, ["desktop:info", "sound:info"], [true, undefined]]);
+  // 外せる軽い待ちなら、先に足した注意報の組でなく、前からの待ちを 2 件外して両方が入る（P4-NMK-AC07 (24)）。
+  const light = { ...started, intents: waiting.map((item): TsunamiIntent => ({ ...item, payload: { ...item.payload, level: "info" }, priorityGroup: "other", createdAt: at - 1_000, expiresAt: at + 179_000 })) };
+  const both = recoveryNotices(light, taken(light, report("20990101000002", 2, "62"), "recovery").state, "recovery", null, clock(at), light);
+  expect([both.intents.length, both.intents.filter((item) => !item.id.startsWith("wait-")).map((item) => `${item.channel}:${item.payload.level}`), both.forecasts.map((item) => item.notice?.untold)])
+    .toEqual([128, ["desktop:info", "sound:info", "desktop:critical", "sound:critical"], [undefined, undefined]]);
 });
 
 it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (3): the untold mark is only true, and only on a forecast", () => {
