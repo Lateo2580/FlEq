@@ -1,4 +1,4 @@
-import { executionPlaces } from "../../src/runtime/composition-root"; import { executionPlaces } from "../../src/runtime/unit-coverage";
+import { executionPlaces } from "../../src/runtime/unit-coverage";
 import { ingestXmlData } from "../../src/ingress/ingress";
 import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "03a350ed22d5d88eaa1aa01fb99f16073f0531006943e6535a82fb9f579072e8",
+    "sha256": "9ee5b02473b8934ed41d3a1da5180a78ee7b70590b2a78546d167f8ced51663f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -615,13 +615,13 @@
           "reconstruction/src/units/notice-mark.ts:288 «daaeed6282bbbe5d»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:952 «09b2167aa65bde7a»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1210 «b2e3b2137e677cc2»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:746 «91bf1ccb14fc4ecf»",
-          "reconstruction/src/units/tsunami/tsunami-unit.ts:183 «91bf1ccb14fc4ecf»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1094 «b1e3cf2ca36799aa»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:753 «91bf1ccb14fc4ecf»",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts:182 «91bf1ccb14fc4ecf»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1101 «b1e3cf2ca36799aa»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:663 «b1e3cf2ca36799aa»",
           "reconstruction/src/units/briefing/briefing-unit.ts:41 «6dac783bb83026b1»",
           "reconstruction/src/units/briefing/briefing-unit.ts:260 «f60eaf7841e7b39d»",
-          "reconstruction/src/units/seismic/seismic-unit.ts:1104 «5946ad7425b909b0»",
+          "reconstruction/src/units/seismic/seismic-unit.ts:1111 «5946ad7425b909b0»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:672 «5946ad7425b909b0»",
           "reconstruction/src/units/flood/flood-unit.ts:423 «bb4715a8a7b3493f»"
         ]
