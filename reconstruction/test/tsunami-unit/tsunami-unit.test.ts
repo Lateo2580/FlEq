@@ -1766,11 +1766,11 @@ it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with room for one pair only, the ne
   const live = { ...started, intents: waiting }, candidate = taken(live, report("20990101000002", 2, "62"), "recovery").state;
   const next = recoveryNotices(live, candidate, "recovery", null, clock(at), live);
   expect([next.intents.length, next.intents.slice(126).map((item) => `${item.channel}:${item.payload.level}`), next.forecasts.map((item) => item.notice?.untold)]).toEqual([128, ["desktop:info", "sound:info"], [true, undefined]]);
-  // 外せる軽い待ちなら、先に足した注意報の組でなく、前からの待ちを 2 件外して両方が入る（P4-NMK-AC07 (24)）。
+  // 待ちが軽い物でも外さない（P4-NMK-AC04 (3)）。
   const light = { ...started, intents: waiting.map((item): TsunamiIntent => ({ ...item, payload: { ...item.payload, level: "info" }, priorityGroup: "other", createdAt: at - 1_000, expiresAt: at + 179_000 })) };
-  const both = recoveryNotices(light, taken(light, report("20990101000002", 2, "62"), "recovery").state, "recovery", null, clock(at), light);
-  expect([both.intents.length, both.intents.filter((item) => !item.id.startsWith("wait-")).map((item) => `${item.channel}:${item.payload.level}`), both.forecasts.map((item) => item.notice?.untold)])
-    .toEqual([128, ["desktop:info", "sound:info", "desktop:critical", "sound:critical"], [undefined, undefined]]);
+  const yielded = recoveryNotices(light, taken(light, report("20990101000002", 2, "62"), "recovery").state, "recovery", null, clock(at), light);
+  expect([yielded.intents.slice(0, 126), yielded.intents.slice(126).map((item) => `${item.channel}:${item.payload.level}`), yielded.forecasts.map((item) => item.notice?.untold)])
+    .toEqual([light.intents, ["desktop:info", "sound:info"], [true, undefined]]);
 });
 
 // P4-NMK-T05（P4-NMK-AC04 (3)(5)、2 巡目の指摘）: 待ちの byte の際。区域名を延ばして、まとめた組（区域の全部）の大きさを上限の前後に動かす。
@@ -1811,7 +1811,7 @@ it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (3): the untold mark is only true,
 
 // ---- P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC10（P4-NMK-AC04 (10)） ----
 const pairs = (step: TsunamiUnitStep) => step.intents.map((item) => `${item.channel}:${item.payload.level}`);
-const outcome = (state: TsunamiUnitState, change: Partial<TsunamiIntent>, match: (item: TsunamiIntent) => boolean = () => true) => run(state, { kind: "intentUpdate", clock: clock(state.intents[0].createdAt),
+const outcome = (state: TsunamiUnitState, change: Partial<TsunamiIntent> & Readonly<{ gated?: true }>, match: (item: TsunamiIntent) => boolean = () => true) => run(state, { kind: "intentUpdate", clock: clock(state.intents[0].createdAt),
   intentUpdate: state.intents.filter(match).map((item) => ({ ...item, attempts: 1, lossReason: null, ...change })) }).state;
 const lapsed = (state: TsunamiUnitState) => run(state, { kind: "deadline", clock: clock(state.intents[0].createdAt + 180_000) }).state;
 
@@ -1861,6 +1861,21 @@ it("ledger 240 regression: a forecast cancel sent again with a later sent time k
   expect([waiting, outcome(waiting, { disposition: "delivered" })].map((state) => { const again = taken(state, sentLater(cancel, 10));
     return [changed(again).decision, again.intents, again.state.intents.map((item) => item.payload.body)]; }))
     .toEqual([["changed", [], waiting.intents.map((item) => item.payload.body)], ["changed", [], []]]);
+});
+
+// 実不具合の再発防止 P4-NMK-T01（P4-NMK-AC01 (9)、総合レビューの P2-1）: 外へ出なかった取消の知らせは、送り直しで知らせる。
+it("P4-NMK-T01 regression / P4-NMK-AC01 (9): a forecast cancel sent again is told when its first notice was gated or never joined the waiting list", () => {
+  const cancel = fixtureXml("synthetic_VTSE41_cancel"), told = outcome(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, { disposition: "delivered" });
+  const waiting = taken(told, cancel).state, gated = { disposition: "delivered", gated: true } as const, ONCE = ["desktop:cancel", "sound:cancel"];
+  // 取り直しで採った取消が、待ちが一杯で入らない。
+  const full = { ...told, intents: Array.from({ length: 128 }, (_, index): TsunamiIntent => ({ ...waiting.intents[0], id: `wait-${index}`, subject: `normal/wait-${index}` })) }, at = clock(waiting.intents[0].createdAt);
+  const refused = recoveryNotices(full, taken(full, cancel, "recovery").state, "recovery", null, at, full);
+  expect(refused.intents).toEqual(full.intents);
+  for (const [name, state] of [["mute", outcome(waiting, gated)], ["sound off", outcome(outcome(waiting, gated, (item) => item.channel === "sound"), { disposition: "delivered" })], ["no room", { ...refused, intents: [] }]] as const) {
+    const again = taken(state, sentLater(cancel, 10));
+    expect([name, pairs(again)]).toEqual([name, ONCE]);
+    expect([name, pairs(taken(outcome(again.state, { disposition: "delivered" }), sentLater(cancel, 20)))]).toEqual([name, []]);
+  }
 });
 
 // ---- P4-NOTICE-TEXT-002（発注 1） ----

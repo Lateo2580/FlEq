@@ -20,7 +20,7 @@ import {
   FAILURE_MARKS_MAX_BYTES, readFailureMarks, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice, applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed, raiseEvidence,
   readIntentState, readNoticeMark, recoveredCancels, rememberCancel, restoreStarted, shown, updateEvidence, versionDigest,
 } from "../notice-mark";
-import { chosen, dropEnded, dropUntold, outranks, renewed, restoreUntold, ringUntold } from "../pending"; import type { UntoldUnit } from "../pending";
+import { chosen, dropEnded, dropUntold, renewed, restoreUntold, ringUntold } from "../pending"; import type { UntoldUnit } from "../pending";
 import { PENDING_MARK_BYTES, cachedMin } from "../expiry";
 import {
   RAW_BUDGET, UNREAD_TEXT, droppedIn, fitRawBudget, hasPart, rawTotal, readUnreadableMark, stripAll,
@@ -193,7 +193,7 @@ function intentsFor(source: ReportRef, transition: TsunamiIntent["transition"], 
 }
 
 // P3-C5-REPLACEMENT=A と Q-NOTICE.capacity。置換は同じ subject・channel で同群以上の pending だけ、取消は subject の全 pending。lowered（区分の最大が直前の記録より下がった報の subject）は、新しい intent が容量で入るかによらず、その subject の緊急群の pending を外す（P3-C5-REPLACEMENT の ruling、作者の裁定 2026-10-29「保存待ちの古い音を残さない」。r1 の統合担当の決め）。
-function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[], cancelSubject: string | null, sounding = false, lowered: string | null = null, room = Infinity, spared: (item: TsunamiIntent) => boolean = () => false, held: readonly TsunamiIntent[] = []):
+function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[], cancelSubject: string | null, sounding = false, lowered: string | null = null, room = Infinity):
   Readonly<{ intents: readonly TsunamiIntent[]; admitted: readonly TsunamiIntent[]; dropped: number }> {
   const pending = current;
   const superseded = new Set(cancelSubject == null ? [] : pending.filter((item) => item.subject === cancelSubject));
@@ -203,7 +203,7 @@ function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[
   for (const intent of fresh) { if (!sounding && intent.source.origin === "recovery") { for (const item of pending) if (item.subject === intent.subject && item.channel === intent.channel && groupRank(item) >= groupRank(intent)) superseded.add(item); continue; }
     const rank = groupRank(intent);
     const live = pending.filter((item) => !superseded.has(item) && !evicted.has(item));
-    const replaced = live.filter((item) => item.subject === intent.subject && item.channel === intent.channel && groupRank(item) >= rank && !spared(item)); // spared: 新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)。群でなく音の段で見る）
+    const replaced = live.filter((item) => item.subject === intent.subject && item.channel === intent.channel && groupRank(item) >= rank);
     // P4-TRL-AC01・AC04 (1)(2)(3): live の続報が同じ channel の緊急群の未配送を置き換えるときは、その段との重いほうを保つ（緊急群を置き換えるのは緊急群の続報だけ〔同群以上〕。容量もこの形で数える、AC04 (5)）。取り直しの採用の音には当てない（P4-TRL-D-RECOVERY=A）。
     let level = intent.payload.level;
     if (!sounding && level !== "cancel")
@@ -218,8 +218,8 @@ function admit(current: readonly TsunamiIntent[], fresh: readonly TsunamiIntent[
     let count = values.length, size = listBytes(values) + reserve(values);
     const fits = () => count <= PENDING_ITEMS && size <= Math.min(PENDING_BYTES, room);
     if (!fits()) {
-      // 下位群だけを A7 の選択順の逆（期限・生成時刻・ID の遅い順）で必要数だけ退去する。同群以上と、同じ採用で先に足した物（held、P4-NMK-AC07 (24)）は退去しない。
-      const lower = kept.filter((item) => groupRank(item) > rank && !held.includes(item)).sort((left, right) => right.expiresAt - left.expiresAt
+      // 下位群だけを A7 の選択順の逆（期限・生成時刻・ID の遅い順）で必要数だけ退去する。同群以上は退去しない。
+      const lower = kept.filter((item) => groupRank(item) > rank).sort((left, right) => right.expiresAt - left.expiresAt
         || right.createdAt - left.createdAt || (left.id < right.id ? 1 : left.id > right.id ? -1 : 0));
       for (const item of lower) {
         if (fits()) break;
@@ -460,7 +460,9 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     && isDeepStrictEqual(existing.areas, next.areas) && isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
   // P4-NTS-AC10・P4-NMK-AC04 (10): 有効な予報の同じ中身の続報は、最も新しい知らせが全部届いた系列では知らせない。到達の字だけの違いは数えない。
   const repeated = same && wasActive && next.effective === "active" && candidate.infoRank !== 2 && state.undelivered?.get(candidate.subject)?.length === 0;
-  const resent = resentCancel(existing, candidate);
+  // 台帳 240・P4-NMK-AC01 (9): 取消の送り直しを黙らせるのは、前の取消の知らせの全部が、待っているか外へ出た時だけ（門が止めた・待ちに入らなかった・期限で消えた時は知らせる）。起動の後は出たか分からないので、待ちだけで見る。
+  const told = state.undelivered?.get(candidate.subject), waits = (id?: string) => state.intents.some((item) => item.subject === candidate.subject && item.transition === "cancelled" && (id == null || item.id === id));
+  const resent = resentCancel(existing, candidate) && (recovering || (told == null ? waits() : told.every((id) => waits(id))));
   let fresh: TsunamiIntent[] = [];
   const raisedToWarning = raised.some((item) => AREA_RANK[item.to] >= AREA_RANK.warning);
   if (candidate.cancelled) {
@@ -935,6 +937,7 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
   });
   const { raised, lost } = chosen(found), unread: TsunamiIntent[] = [];
   const lowered = loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject, now);
+  const urgent = raised?.news?.level === "warning" || raised?.news?.level === "critical";
   // drop を持つ形は未通知の知らせ。選んだ未通知を知らせた時は、選ばれなかった予報の未通知も外す（P4-NMK-AC04 (4)）。
   type Form = Readonly<{ intents: readonly TsunamiIntent[]; drop?: (series: string) => boolean }>;
   const form = (record: TsunamiForecastSubject, told: Risen | null, untold: boolean, floor = untold): Form[] => {
@@ -945,7 +948,7 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
       // P4-NTX-AC02 (8): 取り直しは電文が書く前の区分を持たないので、上がった区域を区分ごとに分けるだけで「新たに」と書かない。
       classGroups(told.areas).map(([label, areas]) => `${label} ${areaNames(areas)}`).join(" / "), false);
     const made = intentsFor(record.source, "updated", { ...payload, reportDateTime: record.source.reportDateTimeRaw, recovered: true }, now,
-      { mark: untold ? undefined : record.notice, version: versionDigest(record.source) }, level === "warning" || level === "critical");
+      { mark: untold ? undefined : record.notice, version: versionDigest(record.source) }, urgent && record === raised?.record); // 割り込むのは、上がった区域を含む組だけ（P4-NMK-AC04 (3)）
     return [untold ? { intents: renewed(made, candidate.intents, recoveryId, now), drop: (series) => record === lost?.record || series === record.subject } : { intents: made }];
   };
   if (unreadable != null) {
@@ -963,39 +966,45 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
   // P4-NMK-AC01: 新しく取消になった予報の知らせ。
   const cancels = recoveredCancels(live.forecasts, candidate.forecasts).map(({ record, source, title, body }) => intentsFor(source, "cancelled",
     payloadOf(record.operation, "cancel", title, body, false), now, { mark: record.notice, version: versionDigest(source) }));
-  let adopted = candidate, told: readonly TsunamiIntent[] = [], made: readonly TsunamiIntent[] = []; // P4-TSR-AC03 (5)・AC06 (13): 候補はもう決まっていて断れないので、通知の側を上限に合わせる。live の受信と違い、世代の残りも admit の上限に渡す（渡さないと、世代だけが詰まった時に軽い待ちが退かず、大津波警報が鳴らない）。
-  const add = ({ intents, drop }: Form, batch: readonly TsunamiIntent[]): boolean => {
+  let adopted = candidate, made: readonly TsunamiIntent[] = []; // P4-TSR-AC03 (5)・AC06 (13): 候補はもう決まっていて断れないので、通知の側を上限に合わせる。live の受信と違い、世代の残りも admit の上限に渡す（渡さないと、世代だけが詰まった時に軽い待ちが退かず、大津波警報が鳴らない）。
+  // own を渡すのは未通知の予報の知らせ: 待っている知らせを 1 件も外さず、空きに入る時だけ足す（P4-NMK-AC04 (3)）。替えるのは、この採用で先に足した同じ予報の知らせ（own）だけ。
+  const add = ({ intents, drop }: Form, batch: readonly TsunamiIntent[], own: readonly TsunamiIntent[] | null): boolean => {
     if (batch.length === 0) return false;
     // P4-NMK-AC04 (4)(5): 引上げの音（訓練・試験はデスクトップ通知）が入る組だけ、知らせたとして未通知を外した大きさで見る。入らなければ残り、次の採用で作る。
     const from = drop != null && batch[batch.length - 1] === intents[intents.length - 1] ? dropUntold(adopted, UNTOLD, drop) : adopted;
     const forecasts = from.forecasts.map((value) => value.subject !== batch[0].subject ? value // P3-NL-AC02 (3): 版と種類を系列の印に足す（読めない報は系列の印を持たない）
       : { ...value, notice: markNotice(value.notice, versionDigest(value.source), noticeKind(batch[0].transition)) });
     const room = GENERATION_LIMIT - generationBytes(forecasts, from.observations, [], from) + 2; // 2: admit は配列の括弧も数える
-    const notices = admit(from.intents, batch, null, true, null, room, drop == null ? undefined : (item) => outranks(item, String(batch[0].payload.level)), told);
-    if (notices.admitted.length !== batch.length) return false;
-    adopted = { ...from, forecasts, intents: notices.intents };
-    told = [...told, ...batch];
+    if (own == null) {
+      const notices = admit(from.intents, batch, null, true, null, room);
+      if (notices.admitted.length !== batch.length) return false;
+      adopted = { ...from, forecasts, intents: notices.intents };
+    } else {
+      const joined = [...from.intents.filter((item) => !own.includes(item) || batch.every((other) => other.channel !== item.channel)), ...batch];
+      if (joined.length > PENDING_ITEMS || listBytes(joined) + reserve(joined) > Math.min(PENDING_BYTES, room)) return false;
+      adopted = { ...from, forecasts, intents: joined };
+    }
     return true;
   };
   // forms は同じ予報の知らせの形で、前の物から試す。通知と音の組がどの形でも入らない時だけ、音、通知の順に 1 件ずつ足す。
-  // 同じ予報の知らせをこの採用で先に足していれば、それと置き換わる。先の組が両方入っているなら、組で替えられる時だけ替える（片方だけ替えない）。
-  const put = (...forms: readonly Form[]): void => {
-    const subject = forms[0]?.intents[0]?.subject, prior = made.filter((item) => item.subject === subject);
-    const whole = forms.find((item) => add(item, item.intents));
+  // 未通知の予報で、この採用の先の組が両方入っているなら、組で替えられる時だけ替える（片方だけ替えない）。
+  const put = (untold: boolean, ...forms: readonly Form[]): void => {
+    const subject = forms[0]?.intents[0]?.subject, prior = made.filter((item) => item.subject === subject), own = untold ? prior : null;
+    const whole = forms.find((item) => add(item, item.intents, own));
     if (whole == null && prior.length !== 0 && prior.every((item) => adopted.intents.includes(item))) return;
-    const one = whole ?? forms.find((item) => add(item, item.intents.slice(-1))) ?? forms[0];
-    if (whole == null && one != null) add(one, one.intents.slice(0, 1));
+    const one = whole ?? forms.find((item) => add(item, item.intents.slice(-1), own)) ?? forms[0];
+    if (whole == null && one != null) add(one, one.intents.slice(0, 1), own);
     made = [...made.filter((item) => item.subject !== subject), ...one?.intents ?? []];
   };
   // 上がった物（上がった区域だけ）・読めない報・今の段を先に全部足す（P4-NMK-AC04 (5)）。大きくなる形（未通知の予報の区域の全部、重くした段）は、その後で、先に足した物が残る時だけ替える。
-  if (raised != null) put(...form(raised.record, raised.news, false));
-  put({ intents: unread });
-  put({ intents: lowered?.intents ?? [] });
-  if (raised?.all != null) put(...form(raised.record, raised.all, true), ...form(raised.record, raised.news, false, true));
-  if (lost != null && lost !== raised) put(...form(lost.record, lost.all, true));
+  if (raised != null) put(false, ...form(raised.record, raised.news, false));
+  put(false, { intents: unread });
+  put(false, { intents: lowered?.intents ?? [] });
+  if (raised?.all != null) put(true, ...form(raised.record, raised.all, true), ...form(raised.record, raised.news, false, true));
+  if (lost != null && lost !== raised) put(true, ...form(lost.record, lost.all, true));
   if (lost != null && lost !== raised && lowered?.subject === lost.record) // 今の段の音がこの予報の物だった時は、まとまらなくても、ほかの下がった予報を知らせる
-    put({ intents: loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject && subject !== lost.record.subject, now)?.intents ?? [] });
-  for (const intents of cancels) put({ intents });
+    put(false, { intents: loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject && subject !== lost.record.subject, now)?.intents ?? [] });
+  for (const intents of cancels) put(false, { intents });
   return { ...adopted, ...awaiting(adopted.undelivered, adopted.forecasts, made.filter((item) => !unread.includes(item))) };
 }
 // P4-NTS-AC10: 作った知らせの系列は、全部が届くまで「届いていない」。待ちに入らなかった物も、取り直しの候補で作らなかった物も、届かないので残る。無くなった予報の系列は外す

@@ -1296,6 +1296,31 @@ it("P4-NMK-T05 (d) acceptance / P4-NMK-AC04: with a clock that is behind, the ad
   await h.root.diagnostics.flush();
 });
 
+// ---- P4-NMK-T05 (j) regression / P4-NMK-AC04 (3)、総合レビューの P1-1: 起こした後の津波警報は割り込まない。中断した通知は出し直さないので、sound off だと気象の特別警報が通知も音も出ないまま終わる ----
+it("P4-NMK-T05 (j) regression / P4-NMK-AC04 (3): with the sound off, the adoption's tsunami warning does not stop the special warning whose desktop notice has begun", async () => {
+  const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };
+  const before = harnessedRoot(config, linkedUnitCodecs, { clock: () => first, notificationAdapter: adapter() });
+  await startProbed(before, first, { desktop: unavailable, sound: unavailable });
+  await submit(before, envelope("t11", "VTSE41", "j-1", Buffer.from(vtse41({ eventId: "20261028120000", at: new Date(ISSUED).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind: "51" }] })), first));
+  await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+  const now: ClockReading = { wallTimeMs: ISSUED + 200_000, monotonicMs: 0 }, fake = adapter(), run = fake.run;
+  // 音の門は、試行を子を作らずに delivered で返す。
+  fake.run = (attempt) => attempt.channel === "sound" ? Promise.resolve({ kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: now }) : run(attempt);
+  const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, notificationGate: (item) => item.channel === "sound" ? { allow: false, stage: "sound", settingsVersion: 1 } : { allow: true } });
+  await startProbed(h, now, idleChannels);
+  const special = readFileSync("test/fixtures/18_00_01_260830_VPWW55_fukui_L5.xml", "utf8").replace(/(<(?:Report)?DateTime>)[^<]*/g, `$1${new Date(now.wallTimeMs).toISOString()}`);
+  await submit(h, envelope("t11", "VPWW55", "j-2", Buffer.from(special), now));
+  h.root.attachRecovery({ classifications: ["telegram.earthquake"], walk: async (plan) => plan.map(({ unit }) => ({ unit, kind: "listed" as const, heads: [] })), fetchBody: async () => ({ kind: "lost" }), notBefore: () => -Infinity },
+    { "U-T": walkStart(null, "empty", now.wallTimeMs) }, Promise.resolve([{ unit: "U-T", kind: "listed", heads: [] }]));
+  for (let turn = 0; turn < 30; turn += 1) { await h.settle(); await new Promise((done) => setTimeout(done, 0)); }
+  const tried = () => fake.attempts.map((item) => `${item.unit} ${item.payload.level}`);
+  expect([tried(), fake.aborts, h.unit("U-T").intents.map((item) => item.channel)]).toEqual([["U-W critical"], [], ["desktop"]]);
+  const [begun] = fake.attempts;
+  fake.complete.get(begun.attemptId)!({ kind: "delivered", attemptId: begun.attemptId, intentId: begun.intentId, channel: begun.channel, completedAt: now }); await h.settle();
+  expect(tried()).toEqual(["U-W critical", "U-T warning"]);
+  await h.root.diagnostics.flush();
+});
+
 // ---- P4-NMK-T05 (c) acceptance / P4-NMK-AC04 (4): 音を予約して保存の返事を待つ間（最長 1 秒）に、同じ段の新しい報の取り直しが元の待ちを置き換える ----
 it("P4-NMK-T05 (c) acceptance / P4-NMK-AC04: an advisory whose reserved sound is replaced by the adoption before the tool starts is still heard once", async () => {
   const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };

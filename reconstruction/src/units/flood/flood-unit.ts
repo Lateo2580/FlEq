@@ -265,14 +265,14 @@ function intentsFor(source: Readonly<{ subject: string; operation: Operation; so
 const channelsOf = (operation: Operation) => operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
 // Q-NOTICE.capacity と P3-C11-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
 // P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える。
-// gone は通知を作らない報でも両方の channel とも外す待ち（(1)(う)・(2)、P4-NTS-AC07 (4)）。spared は新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)）。
-function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, gone: (item: FloodIntent) => boolean = () => false, spared: (item: FloodIntent) => boolean = () => false):
+// gone は通知を作らない報でも両方の channel とも外す待ち（(1)(う)・(2)、P4-NTS-AC07 (4)）。
+function admit(current: readonly FloodIntent[], fresh: readonly FloodIntent[], cancelled: string | null, replacing: readonly FloodIntent[] = fresh, gone: (item: FloodIntent) => boolean = () => false):
   Readonly<{ intents: readonly FloodIntent[]; admitted: readonly FloodIntent[]; dropped: number }> {
   const superseded = new Set<FloodIntent>();
   const keyOf = (intent: FloodIntent) => `${intent.subject}\n${intent.channel}`;
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
-    if (item.subject === cancelled || gone(item) || !spared(item) && (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
+    if (item.subject === cancelled || gone(item) || (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -762,7 +762,7 @@ function recoveryNotices(live: FloodUnitState, candidate: FloodUnitState, clock:
     const payload: FloodNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[current.operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
       body: cut(riversText(current) || current.title, NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
     return intentsFor(current, "updated", payload, now, channelsOf(current.operation), lost ? undefined : current.notice, version);
-  }, (current, fresh, spared) => admit(current, fresh, null, fresh, undefined, spared),
+  }, (current, fresh) => admit(current, fresh, null), bytes,
   // P3-NL-AC02 (3): 引上げの版と種類を EventID の系列の印に足す。
   (state, { current, version }) => ({ ...state, currents: state.currents.map((item) => item.subject !== current.subject ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) }) }));
 }

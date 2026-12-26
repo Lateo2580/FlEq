@@ -633,17 +633,17 @@ const MARINE_PART = "VFSV", LAND_PART = "VFVO50";
 // Q-NOTICE.capacity と P3-C9-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
 // 部分だけの取消（part）の通知は、同じ subject のその側の pending だけを置き換える（海上は Q-C9-IMPL-AMEND(9)、陸は P3-UV2-D-WITHDRAW-SIDE=A）。
 // P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える。
-// lowered は陸の警報のレベルが下がった subject で、その critical は通知を作らない報でも外す（(2)。海上の側の通知は critical にならない）。spared は新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)）。
+// lowered は陸の警報のレベルが下がった subject で、その critical は通知を作らない報でも外す（(2)。海上の側の通知は critical にならない）。
 function admit(current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[], cancelled: ReadonlySet<string>, part: string | null = null, replacing: readonly VolcanoIntent[] = fresh,
-  lowered: ReadonlySet<string> = new Set(), spared: (item: VolcanoIntent) => boolean = () => false):
+  lowered: ReadonlySet<string> = new Set()):
   Readonly<{ intents: readonly VolcanoIntent[]; admitted: readonly VolcanoIntent[]; dropped: number }> {
   const superseded = new Set<VolcanoIntent>();
   const keyOf = (intent: VolcanoIntent) => `${intent.subject}\n${intent.channel}`;
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current) {
     const side = isMarine(item.source.family) ? MARINE_PART : LAND_PART;
-    if (cancelled.has(item.subject) || cancelled.has(`${item.subject}\n${side}`) || (item.payload.level === "critical" ? !spared(item) && loud.has(keyOf(item)) || lowered.has(item.subject)
-      : !spared(item) && (part == null || part === side) && replaced.has(keyOf(item)))) superseded.add(item);
+    if (cancelled.has(item.subject) || cancelled.has(`${item.subject}\n${side}`) || (item.payload.level === "critical" ? loud.has(keyOf(item)) || lowered.has(item.subject)
+      : (part == null || part === side) && replaced.has(keyOf(item)))) superseded.add(item);
   }
   return fitPending(current, superseded, fresh, bytes);
 }
@@ -1771,7 +1771,7 @@ function alertNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, clock
       payload: { domain: "volcano", level: "info", title: `${PREFIX[alert.operation]}噴火警報・予報（${at} 発表）`,
         body: join([alert.volcanoName, lv, kind.name]), reportDateTime: source.reportDateTimeRaw, recovered: true } };
     return intentsFor(notice, now, lost ? undefined : alert.notice, version);
-  }, admitTold, markTold, isAlertSeries);
+  }, admitTold, bytes, markTold, isAlertSeries);
 }
 // P4-NMK-AC04 (9): 噴火速報の本文は取り直さないので、手元の記録で決める。文面は噴火警報の取り直しの知らせと同じ形で、本文は受けた時と同じ並び。
 function flashNotices(candidate: VolcanoUnitState, now: number, recoveryId: string): VolcanoUnitState {
@@ -1782,9 +1782,9 @@ function flashNotices(candidate: VolcanoUnitState, now: number, recoveryId: stri
     const notice: Notice = { subject: item.subject, series: "", operation, source, transition: "updated", payload: { domain: "volcano", level: "info",
       title: `${PREFIX[operation]}噴火速報（${at} 発表）`, body: eruptionBody(item, item.unreadable ?? null), reportDateTime: source.reportDateTimeRaw, recovered: true } };
     return intentsFor(notice, now, undefined, version);
-  }, admitTold, markTold, (series, { item }) => series === item.subject);
+  }, admitTold, bytes, markTold, (series, { item }) => series === item.subject);
 }
-const admitTold = (current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[], spared: (item: VolcanoIntent) => boolean) => admit(current, fresh, new Set(), null, fresh, undefined, spared);
+const admitTold = (current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[]) => admit(current, fresh, new Set());
 // P3-NL-AC02 (3): 引上げの版と種類を陸上の系列の印に足す。
 const markTold = (state: VolcanoUnitState, { series, version }: Readonly<{ series: string; version: string }>) => remark(state, series, false, (mark) => markNotice(mark, version, noticeKind("updated")));
 const isAlertSeries = (series: string): boolean => series.includes("/volcano:alert/");

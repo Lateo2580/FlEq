@@ -127,9 +127,6 @@ function dropEnded<T extends NotificationIntent, S extends Carrying<T>>(state: S
   const active = unit.active(state, basis === "awaiting" ? { ...clock, wallTimeMs: -Infinity } : clock);
   return dropUntold(state, unit, (series) => !active.has(series));
 }
-// (3): 未通知から作る知らせは、自分より重い段の待ちを外さない。段は音の段で、取消は重い側に数えない（AC07 (3)）。
-const LOUDNESS = ["info", "normal", "warning", "critical"];
-const outranks = (item: NotificationIntent, level: string): boolean => LOUDNESS.indexOf(String(item.payload.level)) > LOUDNESS.indexOf(level);
 // (6): pending は今の待ち。戻った時計で前の回と同じ時刻になっても、残っている待ちと重ならない ID にする。
 function renewed<T extends NotificationIntent>(intents: readonly T[], pending: readonly T[], recoveryId: string, now: number): T[] {
   const taken = new Set(pending.map((item) => item.id));
@@ -151,26 +148,28 @@ function heaviest<F>(found: readonly F[], rank: (item: F) => number | null): F |
 const chosen = <F extends Found>(found: readonly F[]): Chosen<F> => ({ raised: heaviest(found, (item) => item.raised),
   lost: heaviest(found, (item) => item.operation === "normal" ? item.lost : null) ?? heaviest(found, (item) => item.lost) });
 /**
- * 選んだ物を待ちへ足す。上がった物を先に全部足し、未通知は、先に在る待ちを外さず、保存の上限の内に入る時だけ足す。上がった系列が未通知でもあれば、足した 1 件を未通知の形
- * （今の段の全部）に替え、入らなければそのままにして未通知を残す（大きい形を先に足すと、後の上がった物が入らなくなる）。covers は、未通知の 1 件を足した時に一緒に外す系列（選ばれなかった物、AC04 (4)）。
+ * 選んだ物を待ちへ足す。上がった物は分野の決まり（admit）で先に全部足し、未通知は、先に在る待ちを 1 件も外さず、保存の上限の内に入る時だけ足す。上がった系列が未通知でもあれば、足した
+ * 1 件を未通知の形（今の段の全部）に替え、入らなければそのままにして未通知を残す（大きい形を先に足すと、後の上がった物が入らなくなる）。covers は、未通知の 1 件を足した時に一緒に外す系列（選ばれなかった物、AC04 (4)）。
  */
 function tellRecovered<T extends NotificationIntent, S extends Carrying<T>, F extends Found & Readonly<{ series: string }>>(state: S, picks: readonly Chosen<F>[], unit: UntoldUnit<S, T>,
   at: Readonly<{ recoveryId: string; now: number }>, make: (item: F, lost: boolean) => readonly T[],
-  admit: (current: readonly T[], fresh: readonly T[], spared: (item: T) => boolean) => Readonly<{ intents: readonly T[]; admitted: readonly T[]; dropped: number }>,
+  admit: (current: readonly T[], fresh: readonly T[]) => Readonly<{ intents: readonly T[]; admitted: readonly T[] }>, bytes: (item: T) => number,
   mark: (state: S, item: F) => S, covers: (series: string, item: F) => boolean = () => true): S {
-  const tell = (from: S, item: F, drop: ((series: string) => boolean) | null): S | null => {
-    const made = make(item, drop != null), fresh = drop == null ? made : renewed(made, from.intents, at.recoveryId, at.now);
-    const notices = admit(from.intents, fresh, (other) => drop != null && outranks(other, String(fresh[0].payload.level)));
-    if (notices.admitted.length === 0 || drop != null && (notices.dropped !== 0 || notices.admitted.length < fresh.length)) return null;
-    const told = { ...mark(from, item), intents: notices.intents }, next = drop == null ? told : dropUntold(told, unit, drop);
-    return unit.fits(next) ? next : null;
-  };
   let next = state;
-  for (const { raised } of picks) if (raised != null) next = tell(next, raised, null) ?? next;
-  for (const { raised, lost } of picks) if (raised?.lost != null) next = tell(next, raised, (series) => raised === lost ? covers(series, raised) : series === raised.series) ?? next;
-  for (const { raised, lost } of picks) if (lost != null && lost !== raised) next = tell(next, lost, (series) => covers(series, lost)) ?? next;
+  const adopt = (told: S): boolean => { const fits = unit.fits(told); if (fits) next = told; return fits; };
+  const added = new Map<F, readonly T[]>();
+  for (const { raised } of picks) if (raised != null) {
+    const notices = admit(next.intents, make(raised, false));
+    if (notices.admitted.length !== 0 && adopt({ ...mark(next, raised), intents: notices.intents })) added.set(raised, notices.admitted);
+  }
+  const tell = (item: F, drop: (series: string) => boolean): void => {
+    const own = added.get(item) ?? [], notices = fitPending(next.intents.filter((other) => !own.includes(other)), new Set<T>(), renewed(make(item, true), next.intents, at.recoveryId, at.now), bytes);
+    if (notices.admitted.length !== 0 && notices.dropped === 0) adopt(dropUntold({ ...mark(next, item), intents: notices.intents }, unit, drop));
+  };
+  for (const { raised, lost } of picks) if (raised?.lost != null) tell(raised, (series) => raised === lost ? covers(series, raised) : series === raised.series);
+  for (const { raised, lost } of picks) if (lost != null && lost !== raised) tell(lost, (series) => covers(series, lost));
   return next;
 }
 
-export { admitCancels, adoptUpdates, chosen, dropEnded, dropUntold, fitPending, joins, markCancel, outranks, renewed, restoreUntold, ringUntold, tellRecovered };
+export { admitCancels, adoptUpdates, chosen, dropEnded, dropUntold, fitPending, joins, markCancel, renewed, restoreUntold, ringUntold, tellRecovered };
 export type { UntoldUnit };

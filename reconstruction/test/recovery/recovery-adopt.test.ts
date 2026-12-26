@@ -2299,7 +2299,7 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
     expect(named.text(named.recover())[0].body).toBe("大津波警報 区域312、番号の無い区域 / 津波警報 区域311 / 津波注意報 区域313");
   });
 
-  it("(c) started again within the minute: the old wait that rings is the only pair, and one still waiting is replaced by the adoption's", () => {
+  it("(c) started again within the minute: the old wait that rings is the only pair, and one still waiting stays beside the adoption's", () => {
     const start = () => { const t = owned("U-T", T); t.live("VTSE41", wave(0, [area("51")])); t.restart(20_000); return t; };
     const rang = start(), old = rang.pending().map((item) => item.id);
     // 外すのは鳴り終えた時だけ。予約と試行の開始では残る。
@@ -2309,7 +2309,9 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
     // 前の保存で既に立っていた印は、この回の待ちが鳴り終えても外れない。
     const again = start(); again.restart(5_000); again.update({ disposition: "delivered" }); expect(untold(again)).toBe(1);
     const waiting = start();
-    expect([levelsOf(waiting.recover()), waiting.levels(), waiting.pending().some((item) => old.includes(item.id))]).toEqual([WARNING, WARNING, false]);
+    // 起こした後の知らせは譲る: 同じ予報の待ちも外さず、割り込む群に入らない（AC04 (3)、AC07 (12)）。
+    expect([levelsOf(waiting.recover()), waiting.levels(), waiting.pending().map((item) => [old.includes(item.id), item.priorityGroup])])
+      .toEqual([WARNING, [...WARNING, ...WARNING], [[true, "normalTsunamiEmergency"], [true, "normalTsunamiEmergency"], [false, "other"], [false, "other"]]]);
     // 起動の後に受けた報の知らせが鳴っても外れない。同じ段の続報の後の採用は、今の段の音で 1 組。
     const later = owned("U-T", T);
     later.live("VTSE41", wave(0, [area("52")])); later.restart(200_000); later.deadline();

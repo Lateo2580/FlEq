@@ -204,14 +204,14 @@ function intentsFor(candidate: Readonly<{ subject: string; operation: Operation;
     ...freshState("U-L", candidate.operation) }));
 }
 // Q-NOTICE.capacity と P3-C10-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
-// P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える（レベル 5 の区域が無くなった報は、呼ぶ側が先に外す）。spared は新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)）。
-function admit(current: readonly LandslideIntent[], fresh: readonly LandslideIntent[], cancelled: string | null, replacing: readonly LandslideIntent[] = fresh, spared: (item: LandslideIntent) => boolean = () => false):
+// P4-NQ-AC02 (1)(4): 待っている critical は、軽い通知と取り直しでは置き換えず、新しく作った critical でだけ置き換える（レベル 5 の区域が無くなった報は、呼ぶ側が先に外す）。
+function admit(current: readonly LandslideIntent[], fresh: readonly LandslideIntent[], cancelled: string | null, replacing: readonly LandslideIntent[] = fresh):
   Readonly<{ intents: readonly LandslideIntent[]; admitted: readonly LandslideIntent[]; dropped: number }> {
   const superseded = new Set<LandslideIntent>();
   const keyOf = (intent: LandslideIntent) => `${intent.subject}\n${intent.channel}`;
   const replaced = new Set(replacing.map(keyOf)), loud = new Set(fresh.filter((intent) => intent.payload.level === "critical").map(keyOf));
   for (const item of current)
-    if (item.subject === cancelled || !spared(item) && (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
+    if (item.subject === cancelled || (item.payload.level === "critical" ? loud : replaced).has(keyOf(item))) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -646,7 +646,7 @@ function recoveryNotices(live: LandslideUnitState, candidate: LandslideUnitState
     const payload: LandslideNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${current.title}（${at} 発表）`, NOTICE_BOUNDS.title),
       body: cut(current.kinds.map((group) => `${group.name === "" && hasPart(current.unreadable, "kindName") ? UNREAD_TEXT : group.name} ${group.areas.length}地域`).join(" / ") + (offices > 1 ? ` / ほか ${offices - 1} 府県` : ""), NOTICE_BOUNDS.body), reportDateTime: source.reportDateTimeRaw, recovered: true };
     return intentsFor(current, "updated", payload, now, lost ? undefined : current.notice, version);
-  }, (current, fresh, spared) => admit(current, fresh, null, fresh, spared),
+  }, (current, fresh) => admit(current, fresh, null), bytes,
   // P3-NL-AC02 (3): 引上げの版と種類を官署の系列の印に足す。
   (state, { current, version }) => ({ ...state, currents: state.currents.map((item) => item.subject !== current.subject ? item : { ...item, notice: markNotice(item.notice, version, noticeKind("updated")) }) }),
   (series, { operation }) => subjectOperation(series) === operation);

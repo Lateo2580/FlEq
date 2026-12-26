@@ -255,13 +255,12 @@ function noticesOf(source: ReportRef, transition: NankaiIntent["transition"], pa
     disposition: "pending", ...freshState("U-N", operation) }));
 }
 // Q-NOTICE.capacity と P3-C8-REPLACEMENT=A。新しい intent は同じ subject・channel の pending を、取消は対象 subject の全 pending を置き換える。
-// spared は新しい知らせが置き換えない待ち（P4-NMK-AC04 (3)）。
-function admit(current: readonly NankaiIntent[], fresh: readonly NankaiIntent[], cancelled: ReadonlySet<string>, replacing: readonly NankaiIntent[] = fresh, spared: (item: NankaiIntent) => boolean = () => false):
+function admit(current: readonly NankaiIntent[], fresh: readonly NankaiIntent[], cancelled: ReadonlySet<string>, replacing: readonly NankaiIntent[] = fresh):
   Readonly<{ intents: readonly NankaiIntent[]; admitted: readonly NankaiIntent[]; dropped: number }> {
   const superseded = new Set<NankaiIntent>();
   const replaced = new Set(replacing.map((intent) => `${intent.subject}\n${intent.channel}`));
   for (const item of current)
-    if (cancelled.has(item.subject) || !spared(item) && replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
+    if (cancelled.has(item.subject) || replaced.has(`${item.subject}\n${item.channel}`)) superseded.add(item);
   return fitPending(current, superseded, fresh, bytes);
 }
 
@@ -863,7 +862,7 @@ function recoveryNotices(live: NankaiUnitState, candidate: NankaiUnitState, cloc
     const payload: NankaiNotificationPayload = { domain: "earthquake-eew", level: "info", title: `${PREFIX[operation]}${current.title}（${at}）`,
       body: current.headline ?? current.title, reportDateTime: source.reportDateTimeRaw, recovered: true };
     return noticesOf(source, "updated", payload, now);
-  }, (current, fresh, spared) => admit(current, fresh, new Set(), fresh, spared),
+  }, (current, fresh) => admit(current, fresh, new Set()), bytes,
   // P3-NL-AC02 (3): 引上げの版と種類を現況の系列の印に足す。
   (state, { current }) => ({ ...state, currents: state.currents.map((item) => item.subject !== current.subject ? item : { ...item, notice: markNotice(item.notice, versionDigest(current.source), noticeKind("updated")) }) }));
 }
