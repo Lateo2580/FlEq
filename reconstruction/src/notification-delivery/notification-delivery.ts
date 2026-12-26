@@ -132,7 +132,9 @@ function applyNotificationResult(state: NotificationDeliveryState, result: Notif
       diagnostics.push({ level: "INFO", component: "notification-delivery", reason: "notificationExpired", unit: intent.unit, count: 1 });
     } else if (channel.kind === "running" && result.kind === "delivered" && !timedOut)
       changed = { ...intent, disposition: "delivered" };
-    else if (result.kind === "failed" && result.reason === "notStarted")
+    // P3-NL-AC06 (2): 上位の群が止めた desktop は、出たか分からなくても元の期限の内で出し直す（二重より、出ないままを避ける）。
+    else if (result.kind === "failed" && result.reason === "notStarted"
+      || stopped && higherPriority && intent.channel === "desktop" && result.kind !== "delivered")
       changed = { ...intent, lastAttempt: "failed", nextAttemptAt: retry() };
     else if (replayable) {
       // 期限は終わった時から元の長さを数え直し、作成から元の長さの 2 倍（monotonic は元の期限＋元の長さ）を上界にする。
