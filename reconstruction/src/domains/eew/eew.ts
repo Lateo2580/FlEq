@@ -847,9 +847,9 @@ export { reduceEew, gateDeadline, nextEewDeadline, reclaimEewLifetime, expiredOu
 // P4-NTX-AC05 (1): 見出し文の「<震源名>で地震　四国　九州　中国で強い揺れ」の地方。震源名の後で改行する実配信がある（2026-10-16 の千島列島）。
 function strongRegions(headline: XmlElement | null): string {
   const node = headline == null ? null : first(headline, "Text"), text = (node == null ? null : scalar(node)) ?? "", end = text.indexOf("で強い揺れ");
-  if (end < 0) return "";
-  const said = text.slice(0, end), quake = said.lastIndexOf("で地震");
-  return (quake < 0 ? said : said.slice(quake + "で地震".length)).trim().replace(/\s+/g, " ");
+  const said = text.slice(0, Math.max(end, 0)), quake = said.lastIndexOf("で地震");
+  if (quake < 0) return ""; // 震源名の終わりが分からない文では、震源名を強く揺れる地方に混ぜない
+  return said.slice(quake + "で地震".length).trim().replace(/\s+/g, " ");
 }
 
 // P4-DW-AC09: 区域の Category/Kind（到達の状況は Kind/Code の下 1 桁、地震火山関連コード表）。Category が無ければ null。

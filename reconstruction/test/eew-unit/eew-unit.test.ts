@@ -2526,7 +2526,7 @@ it("P4-NTX-T06 acceptance / P4-NTX-AC05: the warning body says the whole value, 
     ["5-", (index: number) => index === 0 ? "6-" : "5-", "6弱"],
     ["5-", (index: number) => index === 0 ? "5弱以上未入電" : "5-", "5弱以上未入電"],
   ] as const) expect(body(levels(whole, area)), `${whole} ${label}`).toEqual(both(label));
-  expect(body((xml) => xml.replace("で強い揺れ", ""))).toEqual(Array(2).fill("最大予測震度6弱 / 豊後水道 M6.6"));
+  for (const said of ["で強い揺れ", "で地震"]) expect(body((xml) => xml.replace(said, "")), said).toEqual(Array(2).fill("最大予測震度6弱 / 豊後水道 M6.6"));
   expect(body((xml) => xml.replace("豊後水道で地震", "豊後水道\nで地震"))).toEqual(both("6弱")); // 実配信 2026-10-16 の千島列島の改行
   expect(receive(emptyState(), decodeFixture("77_02_01_260101_VXSE45_PLUM", "VXSE45")).intents.map((item) => item.payload.body))
     .toEqual(Array(2).fill("震源は調査中 / 最大予測震度5弱"));

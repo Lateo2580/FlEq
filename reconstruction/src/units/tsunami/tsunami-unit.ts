@@ -1379,6 +1379,14 @@ function movesOf({ areas, unkeyedAreas, lastClasses }: ForecastCandidate): Reado
     const moved = all.filter((area) => lastClasses.get(area) === from && (to == null ? AREA_RANK[classOf(area)] < AREA_RANK.advisory : classOf(area) === to));
     if (moved.length !== 0) lowered.push(`${CLASS_NAME[from]}${to == null ? "を解除" : `から${CLASS_NAME[to]}に引き下げ`} ${areaNames(moved)}`);
   }
+  // 今の種別が解除（50・60）と書く区域は、前の区分が無いか決められなくても、電文の種別の名前で書く（AC02 (6)）。
+  const released = new Map<string, NoticeArea[]>();
+  for (const area of all) {
+    const from = lastClasses.get(area);
+    if (classOf(area) !== "released" || from === "majorWarning" || from === "warning" || from === "advisory") continue;
+    released.set(area.kindName, [...released.get(area.kindName) ?? [], area]);
+  }
+  for (const [kindName, group] of released) lowered.push(`${readable(kindName)} ${areaNames(group)}`);
   return { raised, lowered };
 }
 // 今の区分の組の字（AC02 (3)(4)）。1 つ目が最も重い組で、名前を付けるのはその組と、大津波警報がある報の津波警報だけ。

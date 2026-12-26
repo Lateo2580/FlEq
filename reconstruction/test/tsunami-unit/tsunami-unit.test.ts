@@ -1748,6 +1748,11 @@ it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the area
   // 解除の報は、前の報を受けていなくても解除の区域を書く。
   expect(bodyOf(taken(emptyState(), fixtureXml("32-39_13_07_250206_VTSE41"))))
     .toBe("訓練の電文です。通常運用の警報ではありません。\n津波注意報を解除 千葉県内房、東京湾内湾、伊豆諸島 ほか 2 地域 / ＊＊＊これは訓練です＊＊＊\n津波注意報を解除しました。");
+  // 前の区分が無くても、電文が解除と書く区域は消えない。一部だけの解除でも同じ。
+  const noLast = (xml: string) => inBody(xml, (body) => body.replaceAll(/<LastKind>.*?<\/LastKind>/gs, ""));
+  expect(bodyOf(taken(emptyState(), fixtureXml("synthetic_VTSE41_e01_released")))).toBe("警報解除 千葉県内房、東京湾内湾 / 大津波警報・津波警報を解除しました。");
+  expect(bodyOf(taken(emptyState(), noLast(inBody(E1109, (body) => body.replace(/(<Name>岩手県<\/Name>.*?)<Kind>.*?<\/Kind>/s, "$1<Kind><Name>警報解除</Name><Code>50</Code></Kind>"))))))
+    .toBe(`大津波警報 3地域 / ${EVACUATE} / 津波警報 4地域・津波注意報 15地域 / 警報解除 岩手県 / 津波到達予想時刻・予想される津波の高さに関する情報を更新しました。`);
 
   // 前の区分は記録に残らない。同じ報の受け直しは知らせず、印も付かない。
   const before = taken(emptyState(), E1109).state, first = taken(before, E1111);
