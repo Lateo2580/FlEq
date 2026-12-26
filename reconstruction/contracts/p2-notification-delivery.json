@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "297c6848ed5512e91b8cf74b39338a149395907dfcb501f0e969a5841e5e3a5c",
+    "sha256": "e1f6dea6ac9865063611bb2cca57340f777870f265e10d4e77ae564e02745ae5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -85,7 +85,7 @@
         "reason": "P2-A7-AC04/AC05/R26: pending対応の有界mapと更新式が無いと、再評価で再試行が先延ばしになり、終端の期限がrun中に増え続ける。",
         "keyAndBound": "deadlines[channel][JSON.stringify([unit,intentId])]の値は、所有するU-E/U-W/U-Fの実pendingに一対一で対応する。両channel合計は3単位×128=384値以下。operation/subject/channelは既存intentで照合し、mapへ複製しない。Partial lookupはundefinedを返せる。選択対象からの一時除外を所有unitからの削除と混同しない。",
         "adoption": "新規intentを保存世代へ採用した同じClockReadingをW=wallTimeMs、M=monotonicMsとする。createdAt=nextAttemptAt=W、retryAtMonotonicMs=M、expiresAtMonotonicMs=M+max(0,expiresAt-W)。A1の同じ入力処理でA7へ渡し、初回markerもこのMを使う。",
-        "failure": "相関一致した失敗確定のcompletedAtをWf/Mf、完了した試行のattemptsをn>=1とする。d(n)=1000,2000,4000,8000（n=1..4）、n>=5は10000ms。nextAttemptAt=Wf+d(n)、retryAtMonotonicMs=Mf+d(n)。expiresAt/createdAt/expiresAtMonotonicMsは維持する。stopped=falseのtimeoutはchannel隔離を先に適用し、新たな試行をしない。（P3-NOTICE-LEDGER-001: 再試行はresultのfailed/notStartedと、soundの起動した後に結果の分からずに終わった試行〔failed/adapterRejected・起動後のfailed/adapterError・timeout・aborted/higherPriority〕の1回の鳴らし直しだけ。鳴らし直しは期限を終わった時から元の長さで数え直す〔createdAt＋元の長さの2倍まで〕。ほかは通知したか不明で終端〔P3-NL-AC06の(2)〕。expiresAt/expiresAtMonotonicMsを変えるのはこの1回だけ）",
+        "failure": "相関一致した失敗確定のcompletedAtをWf/Mf、完了した試行のattemptsをn>=1とする。d(n)=1000,2000,4000,8000（n=1..4）、n>=5は10000ms。nextAttemptAt=Wf+d(n)、retryAtMonotonicMs=Mf+d(n)。expiresAt/createdAt/expiresAtMonotonicMsは維持する。stopped=falseのtimeoutはchannel隔離を先に適用し、新たな試行をしない。（P3-NOTICE-LEDGER-001: 再試行はresultのfailed/notStartedと、soundの起動した後に結果の分からずに終わった試行〔failed/adapterRejected・起動後のfailed/adapterError・timeout・aborted/higherPriority〕の1回の鳴らし直しと、上位群に止められたdesktopの出し直し〔待たずに順へ戻し、元の期限の内、P3-NL-D-DESKTOP-RETRY〕だけ。鳴らし直しは期限を終わった時から元の長さで数え直す〔createdAt＋元の長さの2倍まで〕。ほかは通知したか不明で終端〔P3-NL-AC06の(2)〕。expiresAt/expiresAtMonotonicMsを変えるのはこの1回だけ）",
         "restore": "hostの状態が\"verified\"の評価のW/M（以下W0/M0、P3-CLOCK-CHECK-001のP3-CK-AC03）でW0>=expiresAtならexpiredとして回収する。残るpendingはretryAtMonotonicMs=M0+max(0,nextAttemptAt-W0)、expiresAtMonotonicMs=M0+max(0,expiresAt-W0)。保存createdAt/expiresAt/nextAttemptAtは変更しない。前runの単調値を持ち越さない。復元由来の通知は、hostの状態が\"awaiting\"の間は壁時計の回収も表の回収も選択も試行の開始も当てず、\"unverified\"なら鳴らさずexpired（notificationExpiredClockUnverified）にする。停止のとき\"verified\"でないまま残るもの（試行中のものを除く）は最終保存の前にexpiredにする（P3-CLOCK-CHECK-001のP3-CK-AC03の(2)(3)）。lastAttemptがstartedのpendingはunitが復元で通知したか不明にし、ここに来ない（P3-NOTICE-LEDGER-001のP3-NL-AC08）。",
         "ordinaryReevaluation": "receive後の再評価、結果後の選択、channel解放、期限前tickでは既存値を保ち（soundの1回の鳴らし直しを除く、P3-NOTICE-LEDGER-001のP3-NL-AC06の(2)）、壁時計残余から張り直さない。生成・復元で作り、失敗確定でretryだけを更新する。停止理由だけの変化でもexpiryを張り直さない。",
         "order": "各再評価で所有unitの取消/置換/終端を反映し、壁時計W>=expiresAtの絶対TTLを最初に適用する（保留中の復元由来の通知を除く、P3-CLOCK-CHECK-001のP3-CK-AC03の(2)）。残るpendingでもM>=expiresAtMonotonicMsならexpiredとし、壁時計後退で寿命を延長しない。期限内だけretryAtMonotonicMsを到来判定し、試行期限=min(Mselect+channelTimeoutMs,expiresAtMonotonicMs)。TTLと試行timeoutが同時ならcause=expiredを優先し、TTL内の試行期限到来はcause=timeout。結果照合にも同じ順を適用する。 選択時の期限回収はattemptの有無によらずpending→expiredのintentUpdateを返し、A1が所有unitへ採用する。試行開始だけの更新はdispositionを維持する。 A1は受信・期限入力・結果再評価で選択除外中を含む全所有pendingを同じ順で回収し、選択制限を維持する。",
