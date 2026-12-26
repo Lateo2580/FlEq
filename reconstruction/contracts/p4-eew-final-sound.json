@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "71a90a7205a0c07624c8cdaffcca0ac95418f322",
-    "sha256": "c53e3db52b9b173906846df9bec1897831466646a68a7f64b6cd511a94734930",
+    "sha256": "a826d29155488862f307fcab37ac971a82417165864f6be100d8637148130235",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -64,7 +64,7 @@
     "contractId": "P4-EEW-FINAL-SOUND-001",
     "mode": "implementation",
     "objective": "緊急地震速報の警報の音がまだ終わっていない間に、同じ地震の、危険の増えない最終報が届いても、警報の音を失わないようにする。今は、警報の音が最終報の普通の音に置き換わり、待っていた警報の音は 1 度も鳴らず、鳴っていた警報の音は途中で切れる（合成だけ）。直した後は、警報の音が終わってから、最終報の普通の音が鳴る。変わるのは音の待ちだけで、デスクトップ通知・カード・端末・保存の形は変えない。作者の答えが出るまで main へ入れない（P4-EFS-D-KEEP）。発注は 1 つ。前提は main 1c78737a の木。P4-NOTICE-COMMAND-001 と P4-EEW-WARNING-ROOM-001 とは、どちらが先に入ってもよい",
-    "baseOid": "unassigned",
+    "baseOid": "42b68d3dcee9b56594a9ac9a05b486f4c782dbab",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
