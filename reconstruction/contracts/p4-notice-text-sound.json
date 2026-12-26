@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "9ee5b02473b8934ed41d3a1da5180a78ee7b70590b2a78546d167f8ced51663f",
+    "sha256": "0a7fcdbea78b1f6b67ff54497cb51dd0f579f68969e19ff995a439a07fe24277",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -658,7 +658,7 @@
       },
       {
         "id": "P4-NTS-AC10",
-        "requirement": "【発注 3 から外し、P4-NOTICE-MARK-001 の発注 1 と同じ配送で入れた。2026-12-25 の統合担当の決め（配送 4 の総合レビューの P1-1）】（実装の担い手の読み、統合担当の確かめ待ち: 「届いた」は、最も新しい知らせの通知と音の全部が届いた事。片方だけ届いた時は知らせる。予報の系列ごとに起動の間だけ持ち、保存しないので、起動の後は 1 回知らせる）その時は、最も新しい警報の知らせが届いていない（または分からない）系列では、同じ中身の続報でも知らせる。理由: 大津波警報の初報の通知と音がどちらも起動に失敗し続けて期限で消えると、続報でも鳴らず、1 度も知らせないまま終わる（合成）。届いたかを見分ける印は、その発注 1 が作る。それまでの不変条件: 有効な予報の続報は、同じ中身でも毎回、普通の段のデスクトップ通知と音の 1 組を作る（P4-NTS-T11）。以下の (1)〜(5) は、入れる時の中身。通知の量（P4-NTS-D-VOLUME=A、作者裁定 2026-11-21 07:57）: (1) U-T の受信の予報で、今の採用の semantic が偽（effective・観測の変化・unavailable・warningComment・areas・unkeyedAreas が前の記録と同じ）で、前の記録も次の記録も active で、訂正（infoRank 2）でも取消でもない報は intent を作らない。間に受けた津波情報（VTSE51）の到達の字があるか、外れたかは数えない（P4-TSW-AC04 (6)(8)）。これは remaining（予報が active なら normal）の経路で、何も上がらない続報が毎回 normal の desktop＋音になっていた所 (2) 残るもの: 引き下げ（区分の最大が下がる報は areas が変わるので semantic が真）、区域の増減、発令・解除・取消・訂正、観測（VTSE51・VTSE52、別の経路の info）、余震の新しい EventID の注意報の発令 (3) 変えるのは、受けた予報から通知を作るかどうかだけ。題・本文・段・記録・画面は変えない (4) 既存の試験 tsunami-unit.test.ts の continued の期待（desktop:normal・sound:normal の pending）は、この裁定で意味が変わる期待なので、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える (5) 効きの見込み: 統合担当の数え（repo の外の ~/dev/p4-n0-volume-count.md）で、N2 の全区間の同じ中身の大津波警報の続報 14 件（desktop 14・音 14）が消え、引き下げの 2 件は残る。2 回目の歩きの 60 秒 32 件は全部 U-E なので減らない（Q-NTS-VOLUME-COUNT）",
+        "requirement": "【発注 3 から外し、P4-NOTICE-MARK-001 の発注 1 と同じ配送で入れた。2026-12-25 の統合担当の決め（配送 4 の総合レビューの P1-1）】（統合担当の決め、2026-12-26: 「届いた」は、最も新しい知らせの通知と音の全部が届いた事。片方だけ届いた時は知らせる。予報の系列ごとに起動の間だけ持ち、保存しないので、起動の後は 1 回知らせる）その時は、最も新しい警報の知らせが届いていない（または分からない）系列では、同じ中身の続報でも知らせる。理由: 大津波警報の初報の通知と音がどちらも起動に失敗し続けて期限で消えると、続報でも鳴らず、1 度も知らせないまま終わる（合成）。届いたかを見分ける印は、その発注 1 が作る。それまでの不変条件: 有効な予報の続報は、同じ中身でも毎回、普通の段のデスクトップ通知と音の 1 組を作る（P4-NTS-T11）。以下の (1)〜(5) は、入れる時の中身。通知の量（P4-NTS-D-VOLUME=A、作者裁定 2026-11-21 07:57）: (1) U-T の受信の予報で、今の採用の semantic が偽（effective・観測の変化・unavailable・warningComment・areas・unkeyedAreas が前の記録と同じ）で、前の記録も次の記録も active で、訂正（infoRank 2）でも取消でもない報は intent を作らない。間に受けた津波情報（VTSE51）の到達の字があるか、外れたかは数えない（P4-TSW-AC04 (6)(8)）。これは remaining（予報が active なら normal）の経路で、何も上がらない続報が毎回 normal の desktop＋音になっていた所 (2) 残るもの: 引き下げ（区分の最大が下がる報は areas が変わるので semantic が真）、区域の増減、発令・解除・取消・訂正、観測（VTSE51・VTSE52、別の経路の info）、余震の新しい EventID の注意報の発令 (3) 変えるのは、受けた予報から通知を作るかどうかだけ。題・本文・段・記録・画面は変えない (4) 既存の試験 tsunami-unit.test.ts の continued の期待（desktop:normal・sound:normal の pending）は、この裁定で意味が変わる期待なので、変える前に試験名・旧の期待・理由を報告し、統合担当の承認の後に書き換える (5) 効きの見込み: 統合担当の数え（repo の外の ~/dev/p4-n0-volume-count.md）で、N2 の全区間の同じ中身の大津波警報の続報 14 件（desktop 14・音 14）が消え、引き下げの 2 件は残る。2 回目の歩きの 60 秒 32 件は全部 U-E なので減らない（Q-NTS-VOLUME-COUNT）",
         "evidenceRefs": [
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
           "reconstruction/test/tsunami-unit/tsunami-unit.test.ts"
