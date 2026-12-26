@@ -1881,6 +1881,9 @@ it("P4-NMK-T01 regression / P4-NMK-AC01 (9): a forecast cancel sent again is tol
   const half = (state: TsunamiUnitState) => run(run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(state), clock: later }).state, { kind: "deadline", clock: later }).state;
   const restarted = half(waiting), again = taken(restarted, sentLater(cancel, 10));
   expect([restarted.intents.map((item) => item.channel), pairs(again), again.state.intents.length, bodyOf(again)]).toEqual([["desktop"], ONCE, 2, "大津波警報・津波警報・津波注意報・津波予報を取り消しました"]);
+  // 起動の後、通知と音が揃って待つ時も知らせる（前の回の待ちは、時計を確かめられないと鳴らずに消える。総合レビュー 3 回目の P2）。
+  const soon = clock(waiting.intents[0].createdAt + 10_000), both = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(waiting), clock: soon }).state;
+  expect([both.intents.length, pairs(taken(both, sentLater(cancel, 10)))]).toEqual([2, ONCE]);
   // 警報の通知が 1 度も試されていなければ作らないが、待っている取消の通知は外さない。
   const unheard = half(taken(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, cancel).state), kept = taken(unheard, sentLater(cancel, 10));
   expect([unheard.intents.length, pairs(kept), kept.state.intents]).toEqual([1, [], unheard.intents]);

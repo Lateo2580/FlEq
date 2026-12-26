@@ -460,10 +460,10 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     && isDeepStrictEqual(existing.areas, next.areas) && isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
   // P4-NTS-AC10・P4-NMK-AC04 (10): 有効な予報の同じ中身の続報は、最も新しい知らせが全部届いた系列では知らせない。到達の字だけの違いは数えない。
   const repeated = same && wasActive && next.effective === "active" && candidate.infoRank !== 2 && state.undelivered?.get(candidate.subject)?.length === 0;
-  // 台帳 240・P4-NMK-AC01 (9): 取消の送り直しを黙らせるのは、前の取消の知らせの全部が、待っているか外へ出た時だけ（門が止めた・待ちに入らなかった・期限で消えた時は知らせる）。起動の後は出たか分からないので、通知と音（訓練・試験は通知だけ）が揃って待っている時だけ黙る。
+  // 台帳 240・P4-NMK-AC01 (9): 取消の送り直しを黙らせるのは、前の取消の知らせの全部が、待っているか外へ出た時だけ（門が止めた・待ちに入らなかった・期限で消えた時は知らせる）。起動の後は出たか分からないので知らせる（前の回の待ちは、時計を確かめられないと鳴らずに消える）。
   const told = state.undelivered?.get(candidate.subject), again = resentCancel(existing, candidate);
   const waiting = !again ? [] : state.intents.flatMap((item) => item.subject === candidate.subject && item.transition === "cancelled" ? [item.id] : []);
-  const resent = again && (told == null ? waiting.length === (candidate.operation === "normal" ? 2 : 1) : told.every((id) => waiting.includes(id)));
+  const resent = again && told != null && told.every((id) => waiting.includes(id));
   let fresh: TsunamiIntent[] = [];
   const raisedToWarning = raised.some((item) => AREA_RANK[item.to] >= AREA_RANK.warning);
   if (candidate.cancelled) {
