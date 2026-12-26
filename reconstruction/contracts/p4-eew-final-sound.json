@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "71a90a7205a0c07624c8cdaffcca0ac95418f322",
-    "sha256": "e6bf8b2508aff5b50afe1ee88fc8f64c62232a7b70fde96b650ef1f971a3b843",
+    "sha256": "ea71033c0bc733e3008189a6edc8d7c8ce54a4507939906f095fc3fac5106f16",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -40,6 +40,18 @@
         "status": "確定（統合担当の決め、2026-12-26）",
         "ruling": "A",
         "reason": "題が予報なのに警報の音が鳴ると、題と音が合わない。警報の区分のまま最大予測震度だけが下がった最終報では、警報の音のファイルで鳴らす"
+      },
+      {
+        "id": "P4-EFS-D-LENGTH",
+        "kind": "統合担当",
+        "question": "最終報で鳴らす警報の音は、普通の音より約 0.10 秒長い。その 0.10 秒のために、main では鳴る大津波警報か別の地震の警報が鳴らなくなる列（合成だけ）をどうするか",
+        "A": "残る差として受ける（元の警報の音のファイルをそのまま鳴らす）",
+        "B": "最終報で鳴らす警報の音を、普通の音と同じ長さの別のファイルにする",
+        "recommended": "B",
+        "provisional": "B",
+        "status": "確定（統合担当の決め、作者の答えの説明の字に合わせた、2026-12-26）",
+        "ruling": "B",
+        "reason": "P4-EFS-D-KEEP の選択肢の説明に「鳴る回数と順番は今の main と同じ」と書いて見せた。A では順番が main と違う列が残り、その字に合わない。切れるのは後ろの約 0.10 秒で、残る差は P4-EFS-AC04 (5)"
       }
     ],
     "questionResolutions": [],
@@ -51,7 +63,7 @@
   "contract": {
     "contractId": "P4-EEW-FINAL-SOUND-001",
     "mode": "implementation",
-    "objective": "緊急地震速報の警報の音がまだ終わっていない間に、同じ地震の、危険の増えない最終報が届いた時、最終報の音を警報の音のファイルで 1 回だけ鳴らす。今は、警報の音が最終報の普通の音に置き換わり、待っていた警報の音は 1 度も鳴らず、鳴っていた警報の音は途中で切れる（合成だけ）。変わるのは、最終報の音 1 件がどのファイルを鳴らすかだけ。待ちの件数・置き換え・外し方・段・順番・期限・ミュートの判定、デスクトップ通知、カード、端末は変えない。発注は 1 つ。前提は main 71a90a72 の木",
+    "objective": "緊急地震速報の警報の音がまだ終わっていない間に、同じ地震の、危険の増えない最終報が届いた時、最終報の音を、普通の音と同じ長さに切った警報の音のファイルで 1 回だけ鳴らす。今は、警報の音が最終報の普通の音に置き換わり、待っていた警報の音は 1 度も鳴らず、鳴っていた警報の音は途中で切れる（合成だけ）。変わるのは、最終報の音 1 件がどのファイルを鳴らすかだけ。待ちの件数・置き換え・外し方・段・順番・期限・ミュートの判定、デスクトップ通知、カード、端末は変えない。発注は 1 つ。前提は main 71a90a72 の木",
     "baseOid": "42b68d3dcee9b56594a9ac9a05b486f4c782dbab",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -68,18 +80,23 @@
       "reconstruction/contracts/p2-eew-unit.types.ts",
       "reconstruction/contracts/p2-shared-runtime.types.ts",
       "reconstruction/contracts/p2-notification-delivery.json",
+      "reconstruction/contracts/p2-notification-delivery.types.ts",
+      "docs/specs/sound-design-system.md",
       "reconstruction/assets/sounds/**"
     ],
     "allowedPaths": [
       "reconstruction/src/domains/eew/eew.ts（最終報の段を決めてから通知を作る所だけ。admitIntents の中は変えない。行を増やさない。同じ file を «» で引く契約があるため）",
       "reconstruction/src/units/eew/eew-unit.ts（保存した待ちの読み戻しで、tone を確かめる所だけ）",
       "reconstruction/src/notification-delivery/notification-delivery.ts（鳴らすファイルを決める所だけ）",
+      "reconstruction/assets/sounds/earthquake-eew-critical-final.wav（足すだけ。ほかの音のファイルと生成器 render-sounds.mjs は変えない）",
       "reconstruction/src/notification-delivery/delivery-growth.ts（tone の 18 byte を上限に数えない所だけ）",
       "reconstruction/contracts/p2-shared-runtime.types.ts（NotificationIntent に tone を足すだけ）",
+      "reconstruction/contracts/p2-notification-delivery.types.ts（soundAsset の型に、足したファイルの名前を加えるだけ。行を増やさない）",
       "reconstruction/contracts/p2-eew-unit.types.ts（段 normal の音のファイルの注記だけ）",
       "reconstruction/test/eew-unit/eew-unit.test.ts（P4-EFS-T01・T02 を足すだけ。今の試験の期待は変えない）",
       "reconstruction/test/integration/notification-wiring.test.ts（P4-EFS-T03・T04 を足すだけ）",
-      "配送の commit で、この契約に合わせて字だけを改める物: P2-EEW-UNIT-001 の Q-NOTICE.payloadRules.level と Q-NOTICE.capacity、P2-NOTIFICATION-DELIVERY-001 の音のファイルの条と保存の欄の一覧、P2-SHARED-RUNTIME-001 の型の境界の一覧、P3-NOTICE-LEDGER-001 の P3-NL-AC12、P3-INTENT-UPDATE-RESERVE-001 の P3-IUR-AC01 と P3-IUR-RES-01、P3-EEW-WARNING43-001 の減る側 Y、P4-NOTICE-COMMAND-001 の P4-NC-AC08 と、それぞれの meta.sha256。docs/specs/reconstruction-p0-contracts.md の H06 の行"
+      "reconstruction/test/notification-delivery/notification-delivery.test.ts（P4-EFS-T05 を足す。今の試験の期待で変えるのは 1 つだけ: P2-A7-T05 の、音のファイルの数 20 → 21）",
+      "配送の commit で、この契約に合わせて字だけを改める物: P2-EEW-UNIT-001 の Q-NOTICE.payloadRules.level と Q-NOTICE.capacity、P2-NOTIFICATION-DELIVERY-001 の音のファイルの条と P2-A7-T05 と保存の欄の一覧、P2-SHARED-RUNTIME-001 の型の境界の一覧、P3-NOTICE-LEDGER-001 の P3-NL-AC12、P3-INTENT-UPDATE-RESERVE-001 の P3-IUR-AC01 と P3-IUR-RES-01、P3-EEW-WARNING43-001 の減る側 Y、P4-NOTICE-COMMAND-001 の P4-NC-AC08 と、それぞれの meta.sha256。docs/specs/reconstruction-p0-contracts.md の H06 の行。docs/specs/sound-design-system.md の音のファイルの数の条"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -150,7 +167,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-EFS-AC01",
-        "requirement": "最終報の音を、警報の音のファイルで鳴らす時。\n(1) 入力: 通常運用で、その地震の警報の音がまだ終わっていない所へ、同じ地震の最終報が届き、待ちの警報の音と置き換わる。その最終報は、警報の区分のままで、段が普通の音になる物（第 1 報・警報への切替・危険が増した続報のどれにも当たらない。P3-NL-AC12）。訂正の最終報と、最大予測震度だけが下がった最終報を含む。警報と最終報の電文の種類（VXSE43・VXSE45）は違ってよい。\n(2) 出力: 最終報の音は、段は普通のまま、earthquake-eew-critical.wav を鳴らす。最終報のデスクトップ通知は今と同じ。\n(3) 「まだ終わっていない」は 4 つとも同じに扱う: 順番を待つ、保存の返事を待つ、鳴っている、失敗してやり直しを待つ。\n(4) 警報の音のファイルで鳴らすと決めた最終報の音がまだ終わっていない間に、訂正の最終報が届いた時も、(2) と同じ。\n(5) 場面（合成）: 21:00:00.0 に地震 A の予報の音が始まり、音の道具が 4 秒閉じない。21:00:01.0 に地震 B の警報。21:00:03.0 に B の最終報（区域も震度も同じ）。前: 21:00:04.0 に B の普通の音が 1 回。後: 21:00:04.0 に B の警報の音が 1 回（保存がすぐ終わる時の時刻）",
+        "requirement": "最終報の音を、警報の音のファイルで鳴らす時。\n(1) 入力: 通常運用で、その地震の警報の音がまだ終わっていない所へ、同じ地震の最終報が届き、待ちの警報の音と置き換わる。その最終報は、警報の区分のままで、段が普通の音になる物（第 1 報・警報への切替・危険が増した続報のどれにも当たらない。P3-NL-AC12）。訂正の最終報と、最大予測震度だけが下がった最終報を含む。警報と最終報の電文の種類（VXSE43・VXSE45）は違ってよい。\n(2) 出力: 最終報の音は、段は普通のまま、earthquake-eew-critical-final.wav を鳴らす。普通の警報の音は earthquake-eew-critical.wav のまま。最終報のデスクトップ通知は今と同じ。\n(3) 「まだ終わっていない」は 4 つとも同じに扱う: 順番を待つ、保存の返事を待つ、鳴っている、失敗してやり直しを待つ。\n(4) 警報の音のファイルで鳴らすと決めた最終報の音がまだ終わっていない間に、訂正の最終報が届いた時も、(2) と同じ。\n(5) 場面（合成）: 21:00:00.0 に地震 A の予報の音が始まり、音の道具が 4 秒閉じない。21:00:01.0 に地震 B の警報。21:00:03.0 に B の最終報（区域も震度も同じ）。前: 21:00:04.0 に B の普通の音が 1 回。後: 21:00:04.0 に B の警報の音が 1 回（保存がすぐ終わる時の時刻）。\n(6) earthquake-eew-critical-final.wav は、earthquake-eew-normal.wav と同じ 24,770 標本・49,584 byte（約 0.56 秒）。作り方: earthquake-eew-critical.wav（29,059 標本、約 0.66 秒）の頭から 24,770 標本を取り、最後の 220 標本（約 5 ミリ秒）に (24,769 − 標本の番号) ÷ 220 を掛けて四捨五入し、最後の標本を 0 にする。その前の標本は元と同じ値。WAV の頭の 44 byte は earthquake-eew-normal.wav と同じ。\n(7) (6) のファイルが無い時と読めない時は、ほかの音のファイルと同じ扱い",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",
@@ -160,7 +177,7 @@
       },
       {
         "id": "P4-EFS-AC02",
-        "requirement": "変えない事。\n(1) 不変条件: 待ちの件数・置き換え・外し方・段・群・期限・順番・ミュートと off の判定・通知の印の進め方は、main 71a90a72 と同じ。tone の 18 byte は、待ちの上限（131,072 byte）に数えない（受理と読み戻しで同じ式）。main と違いうるのは、音のファイルの長さから出る AC04 (5) だけ。\n(2) 次の時の音のファイルは今と同じ: 警報の区分でなくなった最終報、取消、予報の地震の最終報、第 1 報が最終報の時、警報の音が終わった後か、警報の音の期限（通知を作ってから 15 秒、鳴らし直しで延びた音は延びた期限）が過ぎた後に届いた最終報、警報の音のファイルで鳴らした最終報の音が終わった後の訂正の最終報。\n(3) 訓練・試験は音の待ちを持たないので、変わらない",
+        "requirement": "変えない事。\n(1) 不変条件: 待ちの件数・置き換え・外し方・段・群・期限・順番・ミュートと off の判定・通知の印の進め方は、main 71a90a72 と同じ。tone の 18 byte は、待ちの上限（131,072 byte）に数えない（受理と読み戻しで同じ式）。音のファイルの長さも、main で鳴る普通の音と同じ（AC01 (6)）。\n(2) 次の時の音のファイルは今と同じ: 警報の区分でなくなった最終報、取消、予報の地震の最終報、第 1 報が最終報の時、警報の音が終わった後か、警報の音の期限（通知を作ってから 15 秒、鳴らし直しで延びた音は延びた期限）が過ぎた後に届いた最終報、警報の音のファイルで鳴らした最終報の音が終わった後の訂正の最終報。\n(3) 訓練・試験は音の待ちを持たないので、変わらない",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",
@@ -178,7 +195,7 @@
       },
       {
         "id": "P4-EFS-AC04",
-        "requirement": "残る差の全部。どれも、警報の音が終わる前に、危険の増えない最終報が届いた時だけ。合成だけ。実配信の 1 例（2024-04-17 23:14 の地震）では、最後に警報の通知を作る報から最終報まで 115 秒あり、起きない。\n【main と違う物】(1) 最終報の普通の音が鳴らず、代わりに警報の音が鳴る。画面と通知に「最終報」が出た後に、警報の音が鳴る事がある (2) 鳴っている警報の音は、main と同じに途中で切れ、警報の音が初めから鳴り直す（main では普通の音が鳴る） (3) 警報の音が鳴り終えた直後、終わった事が場所に届く前に最終報が来ると、警報の音が 2 回になる（main では警報の音と普通の音） (4) 最終報の音が失敗か中断でやり直しになる時は、main で普通の音をやり直す所で、警報の音をやり直す (5) 警報の音のファイルは約 0.66 秒、普通の音は約 0.56 秒。後ろで待つほかの音は約 0.10 秒遅れる。その 0.10 秒のために鳴らなくなる音がある: (ア) 期限がその間に切れる音 (イ) 期限の近い大津波警報。最終報の音が終わる直前の 0.10 秒に別の地震の警報が来ると、main では大津波警報が先に始まり、中断されて期限が延び、後で鳴り直す。後では別の地震の警報が先に始まり、大津波警報は 1 度も鳴らずに期限が切れる (ウ) 待ちが 131,072 byte か 128 件の境にあり、その 0.10 秒に来た別の地震の警報。まだ待ちに在る最終報の音のために、音もデスクトップ通知も入らない。(イ)(ウ) は、道具の長さを 0.60 秒と 0.70 秒にして流し、起きるのを見た。(5) を受け入れるかは、作者の答えを待つ（P4-EFS-Q-LENGTH）\n【main と同じで直らない物】(6) 最も重い通知だけを出す設定（mute eew:critical）では、待っていた警報の音は無くなり、最終報の音も通知も出ない (7) 別の地震の警報の音が待っていれば、それが先に鳴り、この最終報の音は後になる。最終報から 15 秒の期限が切れると鳴らない (8) 警報の区分でなくなった最終報・訂正と、取消では、まだ鳴っていない警報の音は鳴らない (9) 待っている警報のデスクトップ通知は、最終報の字の 1 件に替わる (10) 予報の音は、予報の最終報で普通の音に替わる (11) 警報の音は、別の地震の鳴っている音が終わるまで待つ",
+        "requirement": "残る差の全部。どれも、警報の音が終わる前に、危険の増えない最終報が届いた時だけ。合成だけ。実配信の 1 例（2024-04-17 23:14 の地震）では、最後に警報の通知を作る報から最終報まで 115 秒あり、起きない。\n【main と違う物】(1) 最終報の普通の音が鳴らず、代わりに警報の音が鳴る。画面と通知に「最終報」が出た後に、警報の音が鳴る事がある (2) 鳴っている警報の音は、main と同じに途中で切れ、警報の音が初めから鳴り直す（main では普通の音が鳴る） (3) 警報の音が鳴り終えた直後、終わった事が場所に届く前に最終報が来ると、警報の音が 2 回になる（main では警報の音と普通の音） (4) 最終報の音が失敗か中断でやり直しになる時は、main で普通の音をやり直す所で、警報の音をやり直す (5) この時の警報の音は、後ろの約 0.10 秒が切れる（切れる所の最大の振幅は、音全体の最大の約 2%）\n【main と同じで直らない物】(6) 最も重い通知だけを出す設定（mute eew:critical）では、待っていた警報の音は無くなり、最終報の音も通知も出ない (7) 別の地震の警報の音が待っていれば、それが先に鳴り、この最終報の音は後になる。最終報から 15 秒の期限が切れると鳴らない (8) 警報の区分でなくなった最終報・訂正と、取消では、まだ鳴っていない警報の音は鳴らない (9) 待っている警報のデスクトップ通知は、最終報の字の 1 件に替わる (10) 予報の音は、予報の最終報で普通の音に替わる (11) 警報の音は、別の地震の鳴っている音が終わるまで待つ",
         "evidenceRefs": [
           "reconstruction/src/domains/eew/eew.ts",
           "reconstruction/src/notification-delivery/notification-delivery.ts",
@@ -213,7 +230,7 @@
         "referenceIds": [
           "P4-EFS-AC01"
         ],
-        "behavior": "notification-wiring.test.ts、実の root と偽の道具。警報の音が (a) 順番を待つ間（AC01 (5) の列） (b) 鳴っている間 (c) 起動の失敗の後のやり直しを待つ間の最終報は、段 normal のまま earthquake-eew-critical.wav、(d) 済んだ後は earthquake-eew-normal.wav。呼び出しの時刻・段・中断も並べて見る。直す前の木では、(a)〜(c) がファイルの違いだけで落ちる"
+        "behavior": "notification-wiring.test.ts、実の root と偽の道具。警報の音が (a) 順番を待つ間（AC01 (5) の列） (b) 鳴っている間 (c) 起動の失敗の後のやり直しを待つ間の最終報は、段 normal のまま earthquake-eew-critical-final.wav、(d) 済んだ後は earthquake-eew-normal.wav。呼び出しの時刻・段・中断も並べて見る。直す前の木では、(a)〜(c) がファイルの違いだけで落ちる"
       },
       {
         "testId": "P4-EFS-T04",
@@ -221,7 +238,15 @@
         "referenceIds": [
           "P4-EFS-AC02"
         ],
-        "behavior": "notification-wiring.test.ts の表。音の待ちが 1 件増える前の形で main より悪くなった 4 列（別の地震の警報が 2 列、大津波警報が 2 列）と、待ちの 131,072 byte の境の 1 列で、音の道具の呼び出しの順・時刻・段・中断・起動の失敗が、main 71a90a72 で流して取った値と同じ。直す前の木でも通る。待ちが増えるか、段か順番が変わる実装で落ちる（段を警報に上げる形で前の 4 列とも落ちた。tone の byte を数える形で境の 1 列が落ちた）"
+        "behavior": "notification-wiring.test.ts の表。音の待ちが 1 件増える前の形で main より悪くなった 4 列（別の地震の警報が 2 列、大津波警報が 2 列）と、待ちの 131,072 byte の境の 1 列と、最終報の音が終わる直後（普通の音の長さと、元の警報の音の長さの間）に別の地震の警報が来る 2 列（byte の境、大津波警報の期限の近く）で、音の道具の呼び出しの順・時刻・段・中断・起動の失敗が、main 71a90a72 で流して取った値と同じ。直す前の木でも通る。待ちが増えるか、段か順番が変わる実装で落ちる（段を警報に上げる形で前の 4 列とも落ちた。tone の byte を数える形で境の 1 列が落ちた）。後の 2 列は、偽の道具が渡されたファイルの実の長さで閉じる。元の earthquake-eew-critical.wav を鳴らす形で 2 列とも落ちた"
+      },
+      {
+        "testId": "P4-EFS-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EFS-AC01"
+        ],
+        "behavior": "notification-delivery.test.ts。earthquake-eew-critical-final.wav が AC01 (6) の長さと標本の値で、頭の 44 byte が earthquake-eew-normal.wav と同じ"
       }
     ],
     "requiredCommands": [
@@ -237,19 +262,6 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験は、直す前の木で狙った理由で落ちるか、main と同じ値で通るのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "P4-EFS-Q-LENGTH",
-        "owner": "user",
-        "blocks": [
-          "配送。最終報で鳴らす警報の音が普通の音より約 0.10 秒長いために、main では鳴る大津波警報か別の地震の警報が鳴らなくなる列（P4-EFS-AC04 (5) の (イ)(ウ)、合成だけ）を受け入れるか。「鳴る回数と順番は今の main と同じ」という選択肢の説明に当たらない"
-        ],
-        "resolveBy": "配送の前",
-        "requiredEvidence": [
-          "作者の答え: (甲) (イ)(ウ) を残る差として受ける、(乙) 最終報で鳴らす警報の音を、普通の音と同じ長さの別のファイルにする（後ろの約 0.10 秒を切る）",
-          "答えを meta.decisionBranches に書く。乙の時は、音のファイルを足し、(5) を消し、(イ)(ウ) の 2 列が main と同じになる試験を P4-EFS-T04 に足す"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

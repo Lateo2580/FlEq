@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "5746eac13947fdb83392ba5c232ec636a4541c7fe3243abb102b4061aa5bd49b",
+    "sha256": "297c6848ed5512e91b8cf74b39338a149395907dfcb501f0e969a5841e5e3a5c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -484,7 +484,7 @@
       },
       {
         "id": "P2-A7-AC06",
-        "requirement": "soundはcheckout内根音表v1のweather/volcano/earthquake-eew/tsunami×info/normal/warning/critical/cancelだけをreconstruction/assets/sounds/<domain>-<level>.wavへ解決し（intentにtoneが在る時は、levelの代わりにtoneで解決する。payload・順番・群は変えない、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）、domain不明のfallbackを作らない。Linux probeと再生はffplay→paplay→aplayを同順にする（再生の同じ試行の中で列の次へ進むのはnotStartedのときだけ。deliveryはprobeで鳴ったbackendから始め、起動した後の失敗とtimeoutの後は列の次へ進める、P3-NOTICE-LEDGER-001のP3-NL-AC06の(3)・分岐P3-NL-D-SOUND-BACKENDの裁定B）。旧築assets/soundsとscripts/render-sounds.mjsは編集しない。生成WAVの全20ファイルのsha256と使用レンダラhashを配送証拠に固定する 旧スクリプトはimport/実行せず、合成式とWAV処理のみ最小移植。20本共通ピークで正規化し、生成コマンド・参照元hash・新生成器hash・20 WAV hashを配送証拠にする。",
+        "requirement": "soundはcheckout内根音表v1のweather/volcano/earthquake-eew/tsunami×info/normal/warning/critical/cancelだけをreconstruction/assets/sounds/<domain>-<level>.wavへ解決し（intentにtoneが在る時だけ、levelによらずearthquake-eew-critical-final.wav。payload・順番・群は変えない、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）、domain不明のfallbackを作らない。Linux probeと再生はffplay→paplay→aplayを同順にする（再生の同じ試行の中で列の次へ進むのはnotStartedのときだけ。deliveryはprobeで鳴ったbackendから始め、起動した後の失敗とtimeoutの後は列の次へ進める、P3-NOTICE-LEDGER-001のP3-NL-AC06の(3)・分岐P3-NL-D-SOUND-BACKENDの裁定B）。旧築assets/soundsとscripts/render-sounds.mjsは編集しない。生成WAVの全20ファイルのsha256と使用レンダラhashを配送証拠に固定する 旧スクリプトはimport/実行せず、合成式とWAV処理のみ最小移植。20本共通ピークで正規化し、生成コマンド・参照元hash・新生成器hash・20 WAV hashを配送証拠にする。21本目のearthquake-eew-critical-final.wavは生成器の出力ではなく、earthquake-eew-critical.wavから切り出す（P4-EFS-AC01 (6)）。",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "docs/specs/sound-design-system.md"
@@ -539,7 +539,7 @@
           "P2-A7-AC06",
           "P2-A7-AC07"
         ],
-        "behavior": "20 WAVの解決・共通ピーク・hash証拠、training/test sound 0、unknown domain fallback 0、旧築生成器のimport/実行0を確認する"
+        "behavior": "20 WAVの解決・共通ピーク・hash証拠（fileの数は、earthquake-eew-critical-final.wavを足して21、P4-EEW-FINAL-SOUND-001）、training/test sound 0、unknown domain fallback 0、旧築生成器のimport/実行0を確認する"
       }
     ],
     "requiredCommands": [

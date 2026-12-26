@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "aeae11c67e6626fa9cf171e1782e812ffa142b03e288aba5f1b1fa62fbbeda58",
+    "sha256": "726c4cca6058f9f8a165a6e96f045a9b3456dc26bc35f7abbba055147c95abb1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -191,7 +191,7 @@
           "reason": "P2-A4-AC11: 音段階・タイトル・本文の型と文言がA4に無いと、A7が同じEEWを別の警報段階や運用区分で配送する。EewUnitState/PersistedEewUnit/EewUnitStepのintents.payloadをこの型へ結び、未接続の説明用型にしない。",
           "ownership": "型にある4キーだけを両channelへ同一内容で渡す。A4の生成とcodec復元境界でこの型/値域を保証し、A1/A7は内部で再検証・文言再生成・既定値補完をしない。全family共通schemaへ拡張しない。",
           "warning": "src/dmdata/telegram-parser.tsのxmlWarning（headType=VXSE43、警報区域Kind、警報Headline codeのいずれか）だけを意味受理時に一度判定し、level・baseTitle・warningNotifiedで共用する。VXSE45を常に予報と決めつけない。",
-          "level": "取消はcancel、それ以外は警報ならcritical、予報ならwarning。domainは型のリテラルearthquake-eew。（P3-NOTICE-LEDGER-001で改訂: 最終報〔取消でなくNextAdvisoryのある報〕は、第1報・警報への切替・危険が増した続報に当たらなければnormal〔音はearthquake-eew-normal.wav。警報の区分のままで、まだ終わっていない警報の音と置き換わる時だけ、levelはnormalのままearthquake-eew-critical.wav（intentのtone、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）〕、当たれば今の音のまま〔分岐P3-NL-D-FINAL-OVERLAP=A〕、H06、P3-NL-AC12）",
+          "level": "取消はcancel、それ以外は警報ならcritical、予報ならwarning。domainは型のリテラルearthquake-eew。（P3-NOTICE-LEDGER-001で改訂: 最終報〔取消でなくNextAdvisoryのある報〕は、第1報・警報への切替・危険が増した続報に当たらなければnormal〔音はearthquake-eew-normal.wav。警報の区分のままで、まだ終わっていない警報の音と置き換わる時だけ、levelはnormalのままearthquake-eew-critical-final.wav（intentのtone、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）〕、当たれば今の音のまま〔分岐P3-NL-D-FINAL-OVERLAP=A〕、H06、P3-NL-AC12）",
           "title": "operationPrefixはnormalが空、trainingが【訓練】、testが【試験】。baseTitleは警報なら緊急地震速報（警報）、予報なら緊急地震速報（予報）。titleはoperationPrefix＋（取消なら「[取消] <種類>（<震源名> HH:MM 発表）」〔<種類>は取消の報のHead/Titleを128文字で切った値、震源名と時刻は取り消したgateのnoticeSource.hypocenterとsource。gateが無く印だけなら印のfamilyの記録の時刻だけ、gateも印も無い取消は「[取消] <種類>」。H16、P3-NOTICE-LEDGER-001のP3-NL-AC10〕、訂正なら[訂正] ＋baseTitle、その他はbaseTitle）。",
           "body": "取消は「<震源名> HH:MM 発表の<種類>を取り消しました」（震源名・時刻の無いときは省き、gateも印も無い取消は「<種類>を取り消しました」、P3-NOTICE-LEDGER-001のP3-NL-AC10）。それ以外は旧notifier.ts:401-416の震源名・notificationMagnitude・最大予測震度ラベルを欠損項目省略で / 連結し、地震諸元が無ければ区分接頭辞を付ける前の通知タイトルを本文にする。訂正はその本文の冒頭に訂正: を付ける。仮定震源要素なら震源名とMを「仮定震源」一語に置き換え、最大予測震度を残す。hazardIncreaseは本文先頭に「続報: 」を付け、警報title/criticalを使う。最終報は本文の頭（訓練・試験の注記行の後）に「最終報: 」を付け、訂正の最終報は「最終報: 訂正: 」。危険が増した続報と重なる最終報は「最終報: 続報: 」を注記行より前に置く（続報の頭書きの位置はP2のまま。H06、P3-NOTICE-LEDGER-001のP3-NL-AC12、分岐P3-NL-D-FINAL-OVERLAP=A）。",
           "operationLead": "最後にtrainingは「訓練の電文です。通常運用の警報ではありません。」、testは「試験の電文です。通常運用の警報ではありません。」と改行を本文冒頭へ付ける。normalは付けない。取消・訂正でもこの本文冒頭とタイトルの区分接頭辞を維持する。title/bodyは空でない文字列で、容量は既存pending byte上限で判定する。 hazardIncreaseでは「続報: 」を最終本文の先頭に置き、その後にtraining/testの区分leadを続ける。訂正との重複では訂正接頭辞を優先する。",
