@@ -1019,8 +1019,8 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-NOTICE-MARK-001 | §16 の H27 | |
 | P4-NOTICE-MARK-001 | 必須系列 O05（§9.3） | |
 | P4-NOTICE-COMMAND-001 | §6.2 の音の項 | |
-| P4-NOTICE-COMMAND-001 | §6.3 の 2 | |
-| P4-NOTICE-COMMAND-001 | §6.3「緊急 intent 到着時」 | |
+| P4-NOTICE-COMMAND-001 | §6.3 の 2 | 当てない（発注 3 の取り下げ、2026-12-26） |
+| P4-NOTICE-COMMAND-001 | §6.3「緊急 intent 到着時」 | 当てない（同上） |
 | P4-NOTICE-COMMAND-001 | §6.4 の表「abort 後の停止確認猶予」 | |
 | P4-CLOCK-MUTE-001 | §16.2.2「起動し直した後もミュートのまま続ける」 | |
 | P4-CLOCK-MUTE-001 | §16.5「追加の裁定（2026-10-20 夜）」 | |
