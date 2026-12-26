@@ -863,3 +863,16 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when anoth
     ["desktop:critical", "sound:critical"]]);
   expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: again.state.intents } });
 });
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)、2 巡目の指摘）。待ちの byte の際で、通常の官署を未通知の形で知らせるために、訓練の上がった官署が落ちない（5 つの分野の共通の足し方）。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (5): telling an untold office of one operation never costs another operation its raised office", () => {
+  const now = clock(T0 + 200_000), told = send(emptyState(), F.soya).state, restored = reduceLandslideUnit(emptyState(), { kind: "restore", persisted: landslideUnitCodec.encode(told), clock: now }).state;
+  const raise = (xml: string) => retime(iso(T0 + 60_000))(areas(soya(["39", ...ORIGINAL.slice(1)]))(xml)), take = (state: LandslideUnitState, xml: string, id: string) => receive(state, decodeXml(xml, id, "recovery"), now).state;
+  const adopt = (length: number) => {
+    const live: LandslideUnitState = { ...restored, intents: [{ ...told.intents[0], id: "~", subject: "normal/VPWW56/ほか", payload: { ...told.intents[0].payload, body: "x".repeat(length) }, createdAt: now.wallTimeMs, expiresAt: now.wallTimeMs + 180_000 }] };
+    const next = recoveryNotices(live, take(take(live, raise(fixtureXml(F.soya)), "rec-normal"), status("訓練")(raise(fixtureXml(F.soya))), "rec-training"), now, live, "r");
+    return JSON.stringify([...next.intents.slice(1).map((item) => `${item.operation} ${item.channel}`).sort(), recordOf(next)?.notice?.untold === true]);
+  };
+  const all = ["normal desktop", "normal sound", "training desktop"];
+  expect([...new Set(Array.from({ length: 300 }, (_, index) => adopt(125_500 + index * 10)))].slice(0, 2)).toEqual([JSON.stringify([...all, false]), JSON.stringify([...all, true])]);
+});

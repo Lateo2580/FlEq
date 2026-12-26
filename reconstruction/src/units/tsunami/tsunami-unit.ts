@@ -934,14 +934,13 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
     return [{ record, operation: record.operation, news, all, raised: news == null ? null : LEVELS.indexOf(news.level), lost: all == null ? null : LEVELS.indexOf(all.level) }];
   });
   const { raised, lost } = chosen(found), unread: TsunamiIntent[] = [];
-  // 今の段の音は、上がった予報だけを除いて選ぶ。選ばれたのが未通知の予報なら 1 件にまとめる（P4-NMK-AC04 (3)）。
-  const lowered = loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject, now), merged = lost != null && lowered?.subject.subject === lost.record.subject;
+  const lowered = loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject, now);
   // drop を持つ形は未通知の知らせ。選んだ未通知を知らせた時は、選ばれなかった予報の未通知も外す（P4-NMK-AC04 (4)）。
   type Form = Readonly<{ intents: readonly TsunamiIntent[]; drop?: (series: string) => boolean }>;
-  const form = (record: TsunamiForecastSubject, told: Risen | null, untold: boolean): Form[] => {
+  const form = (record: TsunamiForecastSubject, told: Risen | null, untold: boolean, floor = untold): Form[] => {
     if (told == null) return [];
-    // 引下げが元の待ちを外した未通知の予報は、今の段の音に選ばれなくても（上がった区域もある・別の予報が選ばれた）、その音より軽くしない（P4-NMK-AC04 (3)）。
-    const level = untold && loweredNotice(live, candidate, (subject) => subject === record.subject, now) != null ? maxLevel(told.level, "normal") : told.level, at = jstClock(record.source.reportDateTimeRaw);
+    // floor: 引下げが元の待ちを外した未通知の予報は、今の段の音に選ばれなくても（上がった区域もある・別の予報が選ばれた）、その音より軽くしない（P4-NMK-AC04 (3)）。
+    const level = floor && loweredNotice(live, candidate, (subject) => subject === record.subject, now) != null ? maxLevel(told.level, "normal") : told.level, at = jstClock(record.source.reportDateTimeRaw);
     const payload = payloadOf(record.operation, level, `${forecastTitle(record, true)}（${at} 発表）`,
       // P4-NTX-AC02 (8): 取り直しは電文が書く前の区分を持たないので、上がった区域を区分ごとに分けるだけで「新たに」と書かない。
       classGroups(told.areas).map(([label, areas]) => `${label} ${areaNames(areas)}`).join(" / "), false);
@@ -979,21 +978,23 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
     return true;
   };
   // forms は同じ予報の知らせの形で、前の物から試す。通知と音の組がどの形でも入らない時だけ、音、通知の順に 1 件ずつ足す。
+  // 同じ予報の知らせをこの採用で先に足していれば、それと置き換わる。先の組が両方入っているなら、組で替えられる時だけ替える（片方だけ替えない）。
   const put = (...forms: readonly Form[]): Form | undefined => {
-    const whole = forms.find((item) => add(item, item.intents)), one = whole ?? forms.find((item) => add(item, item.intents.slice(-1))) ?? forms[0];
+    const subject = forms[0]?.intents[0]?.subject, prior = made.filter((item) => item.subject === subject);
+    const whole = forms.find((item) => add(item, item.intents));
+    if (whole == null && prior.length !== 0 && prior.every((item) => adopted.intents.includes(item))) return undefined;
+    const one = whole ?? forms.find((item) => add(item, item.intents.slice(-1))) ?? forms[0];
     if (whole == null && one != null) add(one, one.intents.slice(0, 1));
-    made = [...made, ...one?.intents ?? []];
+    made = [...made.filter((item) => item.subject !== subject), ...one?.intents ?? []];
     return one;
   };
-  // 上がった物・読めない報・今の段を先に、未通知と取消を後に足す（待ちか保存が一杯の時に、前の 3 つを落とさない）。
-  if (raised != null) put(...form(raised.record, raised.all, true), ...form(raised.record, raised.news, false));
+  // 上がった物（上がった区域だけ）・読めない報・今の段を先に全部足す（P4-NMK-AC04 (5)）。大きくなる形（未通知の予報の区域の全部、重くした段）は、その後で、先に足した物が残る時だけ替える。
+  if (raised != null) put(...form(raised.record, raised.news, false));
   put({ intents: unread });
-  if (merged) {
-    if (put(...form(lost.record, lost.all, true), { intents: lowered.intents })?.drop != null) put({ intents: loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject && subject !== lost.record.subject, now)?.intents ?? [] });
-  } else {
-    put({ intents: lowered?.intents ?? [] });
-    if (lost != null && lost !== raised) put(...form(lost.record, lost.all, true));
-  }
+  put({ intents: lowered?.intents ?? [] });
+  if (raised?.all != null) put(...form(raised.record, raised.all, true), ...form(raised.record, raised.news, false, true));
+  if (lost != null && lost !== raised && put(...form(lost.record, lost.all, true)) != null && lowered?.subject === lost.record) // 今の段の音がこの予報の物だった時は 1 組にまとまったので、ほかの下がった予報も知らせる
+    put({ intents: loweredNotice(live, candidate, (subject) => subject !== raised?.record.subject && subject !== lost.record.subject, now)?.intents ?? [] });
   for (const intents of cancels) put({ intents });
   return { ...adopted, ...awaiting(adopted.undelivered, adopted.forecasts, made.filter((item) => !unread.includes(item))) };
 }

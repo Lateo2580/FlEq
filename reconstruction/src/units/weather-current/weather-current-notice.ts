@@ -403,30 +403,31 @@ function recoveryNotices(open: State, candidate: State, live: State, clock: Cloc
   }
   // operation ごとに 1 組（統合担当の決め 2026-11-01、r1）。代表は最も重い段、同じ段は府県の Code の昇順（区域は層・Code・現象の順）。
   // 題は代表の Kind、本文は上がった Kind の全部（P4-ARN-AC03）。targets はその operation の上がった cell 全部。
-  let intents = pending, notices = candidate.notices;
-  const sets = (["normal", "training", "test"] as const).map((operation) => { const all = raised.filter((item) => item.cell.source.operation === operation);
-    return { operation, all, risen: all.filter((item) => item.risen) }; });
-  // 上がった cell のある運用区分を先に足す（待ちが一杯の時に、未通知だけの組のために落とさない）。
-  for (const { operation, all, risen } of [...sets.filter((item) => item.risen.length !== 0), ...sets.filter((item) => item.risen.length === 0)]) {
-    if (all.length === 0) { told.add(operation); continue; }
-    for (const own of lost.has(operation) ? [all, risen] : [risen]) {
-      if (own.length === 0) continue;
-      const untold = lost.has(operation) && own === all;
-      const best = [...own].sort((left, right) => right.level - left.level || compareText(left.prefecture, right.prefecture)
-        || left.layer - right.layer || compareText(left.areaCode, right.areaCode) || compareText(left.phenomenon, right.phenomenon))[0];
-      const { source } = best.cell, kinds = kindsOf(own), kind = kinds.find((item) => item.code === best.cell.code)!;
-      const at = new Date(Date.parse(source.reportDateTimeRaw) + 32_400_000).toISOString().slice(11, 16);
-      const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${kind.name}（${at} 発表）`, NOTICE_BOUNDS.title),
-        body: fitBody("", kinds.map(recoveredLine)), reportDateTime: source.reportDateTimeRaw, recovered: true, targets: targetsOf(own) };
-      const made = intentsOf(candidate, source, "updated", payload, clock.wallTimeMs), fresh = untold ? renewed(made, intents, recoveryId, clock.wallTimeMs) : made;
-      const admitted = admit(intents, fresh);
-      if (admitted.admitted.length === 0 || untold && admitted.dropped !== 0) continue;
-      if (untold) told.add(operation);
-      intents = admitted.intents;
-      notices = marked({ ...candidate, notices }, source, versions.get(source)!, "report");
-      break;
-    }
+  let intents = pending;
+  const made = new Map<Operation, Readonly<{ source: ReportRef; fresh: readonly NotificationIntent[] }>>();
+  const put = (operation: Operation, own: readonly Raised[], untold: boolean): void => {
+    if (own.length === 0) return;
+    const best = [...own].sort((left, right) => right.level - left.level || compareText(left.prefecture, right.prefecture)
+      || left.layer - right.layer || compareText(left.areaCode, right.areaCode) || compareText(left.phenomenon, right.phenomenon))[0];
+    const { source } = best.cell, kinds = kindsOf(own), kind = kinds.find((item) => item.code === best.cell.code)!;
+    const at = new Date(Date.parse(source.reportDateTimeRaw) + 32_400_000).toISOString().slice(11, 16);
+    const payload: WeatherCurrentNotificationPayload = { domain: "weather", level: "info", title: cut(`${PREFIX[operation]}${kind.name}（${at} 発表）`, NOTICE_BOUNDS.title),
+      body: fitBody("", kinds.map(recoveredLine)), reportDateTime: source.reportDateTimeRaw, recovered: true, targets: targetsOf(own) };
+    const notice = intentsOf(candidate, source, "updated", payload, clock.wallTimeMs), fresh = untold ? renewed(notice, intents, recoveryId, clock.wallTimeMs) : notice;
+    const prior = made.get(operation)?.fresh ?? [], admitted = admit(prior.length === 0 ? intents : intents.filter((item) => !prior.includes(item)), fresh);
+    if (admitted.admitted.length === 0 || untold && admitted.dropped !== 0) return;
+    if (untold) told.add(operation);
+    intents = admitted.intents;
+    made.set(operation, { source, fresh });
+  };
+  // 上がった cell の組を先に全部足し、その後で、入る時だけ未通知の運用区分の組（合わせの全部）に替える（大きい組を先に足すと、後の運用区分の上がった cell が入らなくなる）。
+  const operations = ["normal", "training", "test"] as const, cellsOf = (operation: Operation) => raised.filter((item) => item.cell.source.operation === operation);
+  for (const operation of operations) put(operation, cellsOf(operation).filter((item) => item.risen), false);
+  for (const operation of operations) if (lost.has(operation)) {
+    const all = cellsOf(operation);
+    if (all.length === 0) told.add(operation); else put(operation, all, true);
   }
+  let notices = [...made.values()].reduce((marks, { source }) => marked({ ...candidate, notices: marks }, source, versions.get(source)!, "report"), candidate.notices);
   // P4-NMK-AC01: 新しく取消になった系列の知らせ。取消の後に値の行が無い系列だけ（出し直しまで採れていれば、最後の報は取消でない）。
   const rows = (state: State) => [...state.tombstones, ...Object.values(state.national).filter((item) => item != null), ...state.partials]
     .map((item) => ({ subject: seriesKey(item), source: item.source, notice: markOf(state, item) }));

@@ -151,8 +151,8 @@ function heaviest<F>(found: readonly F[], rank: (item: F) => number | null): F |
 const chosen = <F extends Found>(found: readonly F[]): Chosen<F> => ({ raised: heaviest(found, (item) => item.raised),
   lost: heaviest(found, (item) => item.operation === "normal" ? item.lost : null) ?? heaviest(found, (item) => item.lost) });
 /**
- * 選んだ物を待ちへ足す。上がった物を先に全部足し、未通知は、先に在る待ちを外さず、保存の上限の内に入る時だけ足す。上がった系列が未通知でもあれば、未通知の形
- * （今の段の全部）の 1 件にし、入らなければ上がった物の形で足して未通知を残す。covers は、未通知の 1 件を足した時に一緒に外す系列（選ばれなかった物、AC04 (4)）。
+ * 選んだ物を待ちへ足す。上がった物を先に全部足し、未通知は、先に在る待ちを外さず、保存の上限の内に入る時だけ足す。上がった系列が未通知でもあれば、足した 1 件を未通知の形
+ * （今の段の全部）に替え、入らなければそのままにして未通知を残す（大きい形を先に足すと、後の上がった物が入らなくなる）。covers は、未通知の 1 件を足した時に一緒に外す系列（選ばれなかった物、AC04 (4)）。
  */
 function tellRecovered<T extends NotificationIntent, S extends Carrying<T>, F extends Found & Readonly<{ series: string }>>(state: S, picks: readonly Chosen<F>[], unit: UntoldUnit<S, T>,
   at: Readonly<{ recoveryId: string; now: number }>, make: (item: F, lost: boolean) => readonly T[],
@@ -166,8 +166,8 @@ function tellRecovered<T extends NotificationIntent, S extends Carrying<T>, F ex
     return unit.fits(next) ? next : null;
   };
   let next = state;
-  for (const { raised, lost } of picks) if (raised != null)
-    next = (raised.lost == null ? null : tell(next, raised, (series) => raised === lost ? covers(series, raised) : series === raised.series)) ?? tell(next, raised, null) ?? next;
+  for (const { raised } of picks) if (raised != null) next = tell(next, raised, null) ?? next;
+  for (const { raised, lost } of picks) if (raised?.lost != null) next = tell(next, raised, (series) => raised === lost ? covers(series, raised) : series === raised.series) ?? next;
   for (const { raised, lost } of picks) if (lost != null && lost !== raised) next = tell(next, lost, (series) => covers(series, lost)) ?? next;
   return next;
 }

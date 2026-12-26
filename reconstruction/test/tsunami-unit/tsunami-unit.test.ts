@@ -1773,6 +1773,27 @@ it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with room for one pair only, the ne
     .toEqual([128, ["desktop:info", "sound:info", "desktop:critical", "sound:critical"], [undefined, undefined]]);
 });
 
+// P4-NMK-T05（P4-NMK-AC04 (3)(5)、2 巡目の指摘）: 待ちの byte の際。区域名を延ばして、まとめた組（区域の全部）の大きさを上限の前後に動かす。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (3)(5): the wide notice of an untold forecast never costs another forecast its lowered notice, and its short form is no lighter than normal", () => {
+  const A = "20990101000001", B = "20990101000002", names = (length: number) => ["311", "313"].map((code) => ({ code, name: "海".repeat(length) }));
+  const report = (eventId: string, at: string, areas: readonly Omit<Area, "kind">[], kind: string) => vtse41({ eventId, at: `2099-01-01T09:${at}+09:00`, areas: areas.map((item) => ({ ...item, kind })) });
+  const wider = { code: "312", name: "短い名前" }, other = [{ code: "314", name: "ほかの区域" }];
+  const adopt = (length: number, two: boolean) => {
+    const first = taken(emptyState(), report(A, "00:00", names(1), "52")).state, before = two ? taken(first, report(B, "00:05", other, "52")).state : first, at = Date.parse("2099-01-01T09:00:25+09:00");
+    const live = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(before), clock: clock(at) }).state;
+    const one = receive(live, decodeXml(report(A, "00:20", [...names(length), wider], "62"), "VTSE41", undefined, "recovery"), clock(at)).state;
+    const candidate = two ? receive(one, decodeXml(report(B, "00:21", other, "62"), "VTSE41", undefined, "recovery"), clock(at)).state : one;
+    const next = recoveryNotices(live, candidate, "recovery", null, clock(at), live);
+    expect(saved(reloaded(next))).toEqual(saved(next));
+    const said = (eventId: string) => next.intents.filter((item) => item.subject.endsWith(eventId)).map((item) => `${item.channel}:${item.payload.level}${item.payload.body.includes("海") ? " all" : ""}`);
+    return JSON.stringify([said(A), said(B), forecast(next, `normal/VTSE41/${A}`)?.notice?.untold === true]);
+  };
+  const pair = ["desktop:normal", "sound:normal"], wide = pair.map((item) => `${item} all`);
+  // 名前 1 字で 12 byte。まとめた組と、もう 1 つの予報の組は、両方入るか、まとめずに両方知らせるか。
+  expect([...new Set(Array.from({ length: 21 }, (_, index) => adopt(10_400 + index * 25, true)))]).toEqual([JSON.stringify([wide, pair, false]), JSON.stringify([pair, pair, true])]);
+  expect(adopt(11_000, false)).toBe(JSON.stringify([pair, [], true]));
+});
+
 it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (3): the untold mark is only true, and only on a forecast", () => {
   const state = receive(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, decodeFixture("synthetic_VTSE51_fragmentA", "VTSE51"), clock(1_299_823_320_000)).state;
   const kind = (untold: unknown, key: "forecasts" | "observations") => { const value = tsunamiUnitCodec.encode(state);
