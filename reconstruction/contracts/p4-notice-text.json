@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "6818fcd2f0394eb33fd8b6f8daeecd8a682986f91f8c4b3b942c03e6d90378a8",
+    "sha256": "2a5ab2045fe1bf0ab970a9bbce5b351cab7347c01a65f6d50d53184fad56e963",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -203,7 +203,7 @@
     "contractId": "P4-NOTICE-TEXT-002",
     "mode": "implementation",
     "objective": "デスクトップ通知の本文に、どこが・どれだけ・何が変わったかを書く。直すのは、津波（区分ごとの件数、上がった区域、下がった区域）、津波の観測（最大の高さ）、震度速報（区域と時刻）、緊急地震速報（強く揺れる地方、電文の全体の最大予測震度）、土砂（新しくレベル 4・5 になった市町村）、火山の解説（火山の名前）、南海トラフの取り直しの題（日付と今の段）。前提: P4-NOTICE-QUEUE-001、P4-NOTICE-MARK-001（発注 1・2 の両方）、P4-TSUNAMI-RECORD-001、P4-QUAKE-RECORD-001、P4-NOTICE-TEXT-SOUND-001 の発注 3 が先に入った後の木で作る。発注 1 は AC02・AC03、発注 2 は AC04・AC05（P4-VOLCANO-RECORD-001 も入った後）、発注 3 は AC06（P4-WARNING-UNION-001 が入った後）。P4-NOTICE-TEXT-SOUND-001 の発注 2 のうち AC02（津波の並び）と AC04（仮定震源）は、この契約が置き換える。残りの AC05 はそのまま",
-    "baseOid": "unassigned",
+    "baseOid": "9c112278d1adf746e929d2b15ea1ebfbf7bb9caf",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
