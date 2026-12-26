@@ -297,5 +297,12 @@ function inspect(material: DecodedMaterial): Result {
     ...outer ? [diagnostic("WARN", "weatherTimeseriesScopeUnclear", periods.length)] : []] };
 }
 
-export { EMPTY, inspect };
+// 端末の「読めなかった所」（P4-TLT-AC04 (2)）も同じ報を読むので、結果を報ごとに持つ。無いと、届くたびに同じ本文を 2 回読む（1 通 22〜39 ms、P4-TLT-AC08 (17)）。
+const inspected = new WeakMap<DecodedMaterial, Result>();
+function inspectOnce(material: DecodedMaterial): Result {
+  const known = inspected.get(material), result = known ?? inspect(material);
+  if (known == null) inspected.set(material, result);
+  return result;
+}
+export { EMPTY, inspectOnce as inspect };
 export type { Candidate, Result };
