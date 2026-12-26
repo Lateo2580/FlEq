@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "72fbdfcb2376cc66dbcc48e825ed92ffddc3c2e6d1c3600b52b897eb0dda82e4",
+    "sha256": "61cc75e48a24dfa264013b213d7d33fb04166b48fb82d72f0e54091a9e1cfaa8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -35,7 +35,7 @@
         "question": "見直しパート 7 の問い 13（候補 24 を含む）: 値は取れたが最新か分からない時の、端末の字を分ける",
         "ruling": "「全部入れる」",
         "status": "確定（作者、2026-12-24）",
-        "reason": "AC04 (2)。状態の分け方はこの回の 05 の発注 3、行の字はこの契約が持つ。2026-12-26 に 05 の発注 3・4 を止めたので、この字は 05 の後に入れる（P4-RDG-D-WITHOUT-05）"
+        "reason": "AC04 (2)。状態の分け方はこの回の 05 の発注 3、行の字はこの契約が持つ。2026-12-26 に 05 の発注 3・4 を止めたので、この字は 05 の後に入れる（P4-RDG-D-WITHOUT-05-SHAPE）"
       },
       {
         "id": "P4-RDG-D-RESIDUAL",
@@ -99,9 +99,19 @@
         "id": "P4-RDG-D-WITHOUT-05",
         "kind": "作者",
         "question": "2026-12-26 22:20 の問い rcf-split: 05（P4-RECOVERY-CONFIRM-001 の発注 3・4）が止まったので、その上に作った 03 の発注 2 と 29 をどうするか",
-        "ruling": "A「03 の発注 2 と 29 を 05 から離し、2 つだけで入れられる形をローカルで作る。push はしない」",
+        "ruling": "A「03 の発注 2 と 29 を 05 から離し、2 つだけで入れられる形をローカルで作る。push はしない」（字は発注の文から写した）",
         "status": "確定（作者、2026-12-26）",
-        "reason": "この契約は、main の今の取り直し（分野を順に 1 回、時間では取り直さない）の上で成り立つ物だけを入れる。入れないのは、進み具合の新しい語（bodySkipped・newerVersionListed）が要る AC04 (2) だけ。「05 の後」と書いた字は、05 の発注 3 が入った後に当てる"
+        "reason": "答えが決めたのは、離して作る事だけ。何を外すかは P4-RDG-D-WITHOUT-05-SHAPE"
+      },
+      {
+        "id": "P4-RDG-D-WITHOUT-05-SHAPE",
+        "kind": "統合担当",
+        "A": "main の今の取り直し（分野を順に 1 本で回し、本文が 1 件でも取れなければその分野を採らず、時間では取り直さない）の上で成り立つ物だけを入れ、AC04 (2) は 05 の発注 3 の後にする",
+        "B": "05 の発注 3 が入るまで、AC04 の全部を入れない",
+        "recommended": "A",
+        "ruling": "起草の案: A（統合担当が確かめる）",
+        "status": "案（2026-12-26。配送の前に統合担当が確かめる）",
+        "reason": "AC04 (2) は、進み具合の新しい語（bodySkipped・newerVersionListed）が無いと決められない。作者にまだ見せていない差は、AC06 の (カ)(ケ)(テ) の 05 の無い間の形と、(ナ)。どれも今の main より見えなくなる物は無い。B は、取れたと言う行も出ない"
       },
       {
         "id": "P4-RDG-D-MATERIAL",
