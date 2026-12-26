@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "0824be9c2da2d80e5cd83a60fa9829f1a99702a9091f821d32e11bc81e38bb05",
+    "sha256": "e813969107f2d495a035db8653e314735c303a7c3e7886d2723b9073d6fe1cb2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -111,7 +111,7 @@
         "recommended": "A",
         "ruling": "A。AC04 (2) だけを 05 の後にする",
         "status": "確定（統合担当の決め、2026-12-26）",
-        "reason": "AC04 (2) は、進み具合の新しい語（bodySkipped・newerVersionListed）が無いと決められない。作者にまだ見せていない差は、AC06 の (カ)(ケ)(テ) の 05 の無い間の形と、(ナ)。どれも今の main より見えなくなる物は無い。B は、取れたと言う行も出ない"
+        "reason": "AC04 (2) は、進み具合の新しい語（bodySkipped・newerVersionListed）が無いと決められない。作者にまだ見せていない差は、AC06 の (カ)(ケ)(テ) の 05 の無い間の形と、。逆に、詳報が先で強い速報が後の時も同じで、1 回目に「最大震度7」が出た後、2 回目に古い詳報の「最大震度6弱」が 1 行増える（例: 前の日の 12:00 に詳報 6 弱、12:03 に速報 7。12:02 と 12:04 の 2 回取り直す。合成、コードの読み。作者に見せていない）(ナ)。どれも今の main より見えなくなる物は無い。B は、取れたと言う行も出ない"
       },
       {
         "id": "P4-RDG-D-MATERIAL",
@@ -412,14 +412,10 @@
     "unresolvedQuestions": [
       {
         "id": "Q-RDG-WITHOUT-05",
-        "owner": "integrator",
-        "blocks": [
-          "配送"
-        ],
-        "resolveBy": "配送の前",
-        "requiredEvidence": [
-          "05 の発注 3・4 の無い木で、Q-RDG-REAL と同じ形を 1 回流した端末の字: 能登の 2024-01-01 の 16:08〜16:25 の切断と、一覧が 25 秒失敗する起動"
-        ]
+        "status": "closed",
+        "source": "Mac mini（M2、node v26.12.1）で、製品を起動し、偽の dmdata から流した記録（統合担当、2026-12-27 00:06〜00:30。版 a040dfbc、05 の発注 3・4 の無い木。切断の時刻は仮）",
+        "closed": "能登の 2024-01-01 の 16:08〜16:25 の切断: 「16:10ころ発生 石川県能登地方 M7.6 最大震度7（再取得）」が 1 行（繋がり直してから約 75 秒）。直す前の版 ca3041bb の端末と並べて、増えた行はこれだけ。一覧が 25 秒失敗する起動: 「起動時に再取得できなかった情報を、再取得しました（分野）」が 10 分野分",
+        "remaining": "気象の時系列は本文を取り直さないので、取れた事の行が出ない（Q-RDG-REAL と同じ）。当て直しの時間は、ほかの作業の動く Mac mini で測った参考値で、津波 28 通の最大 39.17 ms、火山 28 通 9.3 ms、地震 28 通 226.06 ms（同じ時の main 6001acfd は 68.21・14.54・231.41 ms）"
       }
     ]
   }
