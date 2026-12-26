@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "0173a9fdf241836d4961faac4eca1a6e9049d1eaf0c00ee77a2c0a952131ca0b",
+    "sha256": "04d67a55422dab50400ef01d3a07447e3b984c5dedfb47c701f440fa6e1d5b70",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -484,7 +484,7 @@
       },
       {
         "id": "P2-A7-AC06",
-        "requirement": "soundはcheckout内根音表v1のweather/volcano/earthquake-eew/tsunami×info/normal/warning/critical/cancelだけをreconstruction/assets/sounds/<domain>-<level>.wavへ解決し、domain不明のfallbackを作らない。Linux probeと再生はffplay→paplay→aplayを同順にする（再生の同じ試行の中で列の次へ進むのはnotStartedのときだけ。deliveryはprobeで鳴ったbackendから始め、起動した後の失敗とtimeoutの後は列の次へ進める、P3-NOTICE-LEDGER-001のP3-NL-AC06の(3)・分岐P3-NL-D-SOUND-BACKENDの裁定B）。旧築assets/soundsとscripts/render-sounds.mjsは編集しない。生成WAVの全20ファイルのsha256と使用レンダラhashを配送証拠に固定する 旧スクリプトはimport/実行せず、合成式とWAV処理のみ最小移植。20本共通ピークで正規化し、生成コマンド・参照元hash・新生成器hash・20 WAV hashを配送証拠にする。",
+        "requirement": "soundはcheckout内根音表v1のweather/volcano/earthquake-eew/tsunami×info/normal/warning/critical/cancelだけをreconstruction/assets/sounds/<domain>-<level>.wavへ解決し（intentにtoneが在る時は、levelの代わりにtoneで解決する。payload・順番・群は変えない、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）、domain不明のfallbackを作らない。Linux probeと再生はffplay→paplay→aplayを同順にする（再生の同じ試行の中で列の次へ進むのはnotStartedのときだけ。deliveryはprobeで鳴ったbackendから始め、起動した後の失敗とtimeoutの後は列の次へ進める、P3-NOTICE-LEDGER-001のP3-NL-AC06の(3)・分岐P3-NL-D-SOUND-BACKENDの裁定B）。旧築assets/soundsとscripts/render-sounds.mjsは編集しない。生成WAVの全20ファイルのsha256と使用レンダラhashを配送証拠に固定する 旧スクリプトはimport/実行せず、合成式とWAV処理のみ最小移植。20本共通ピークで正規化し、生成コマンド・参照元hash・新生成器hash・20 WAV hashを配送証拠にする。",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "docs/specs/sound-design-system.md"
