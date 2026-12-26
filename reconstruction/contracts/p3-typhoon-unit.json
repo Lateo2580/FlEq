@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "cf56b53225f744f4d454ebae237d1bc4430e7cb44f7525c32ccc81c5f4b5c1dd",
+    "sha256": "04ff628f6df37a2f90f825fc4ff82285d11af5a00563bcfd1b776150703fffda",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -198,7 +198,7 @@
         "B": "C14で確認scopeを作る",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（C5・C7・C9〜C13のN2と同じ分担）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C14はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は VPTW60〜65・VPTA50〜55 の型×EventID ごとの最新（受信の順に当てる）、窓 7 日（RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
+        "ruling": "統合担当が起草で確定（C5・C7・C9〜C13のN2と同じ分担）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C14はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は VPTW60〜65・VPTA50〜55 の型×EventID ごとの最新（受信の順に当てる）、窓 7 日（RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
         "reason": "Bでは回復の経路が無いまま台風が長く「未確認」に残る"
       },
       {
@@ -296,7 +296,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に記録が見えた（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
+            "condition": "取消を採用し、取消の前に記録が見えた（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknown（possible は P4-NMK-AC02 で無くなり、unknown と読む）なら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -1100,7 +1100,7 @@
       },
       {
         "id": "P3-C14-AC14",
-        "requirement": "E22のU-Y範囲をP3-C14-N2で固定し（VPTW60〜65・VPTA50〜55 の EventID ごとの最新、窓 7 日）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。解析・確率の slice とも同じ。H27 は無し（カードだけ、P3-REC-D-N2-RAISE-4B=A）。受入は P3-C14-T12。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
+        "requirement": "E22のU-Y範囲をP3-C14-N2で固定し（VPTW60〜65・VPTA50〜55 の EventID ごとの最新、窓 7 日）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。解析・確率の slice とも同じ。H27 は無し（カードだけ、P3-REC-D-N2-RAISE-4B=A）。受入は P3-C14-T12。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
@@ -1293,7 +1293,7 @@
     "artifactRequirements": [
       "allowed_paths限定のpatch、変更file一覧、build/test/shuffleの結果、未実行の検証と理由、残存リスク",
       "最小実装・最小テスト: 追加・変更した各試験が受入条件／契約境界／実不具合／corpus履歴のどれに当たるかの1行（どれにも当たらない試験は削る）。仕組みを一つ足すときは、要求する契約IDと無いと壊れる振る舞いを1行で添える。1実装のinterface・factory・registry・将来用の拡張点を足さない。sliceを2つの配列で持つのはI-U-Y.slices、確率の40の値を持たないのはP3-C14-PROB-FACTSで、別の帳簿・別のcodecを足さない",
-      "既存試験・試験helperを変える箇所は、変える前に理由を報告する。少なくとも: unit-table/type-contract.tsのN5b・N6a・N6b（「まだruntimeに無いunit」の代表のU-Y。U-YでUnitIdが全部そろうので、存在しないunit名（例「U-Z」）に替える、reconstruction/test/unit-table/type-contract.ts:73 «a6f3c0a7dcb7292d»・reconstruction/test/unit-table/type-contract.ts:77 «941a6b7c212ccba4»・reconstruction/test/unit-table/type-contract.ts:81 «55ec9d39a5ad19cd»）、unit-table/unit-table.test.tsのnotPortedの代表（VPTW60・U-Y→notPortedのまま残るVPBS51・U-B、reconstruction/test/unit-table/unit-table.test.ts:50 «ea0534ef57086f88»と同じ行のblankの例）、shared-runtime/shared-runtime.test.tsのrouteの無い入力の代表（VPTW60→VPBS51、reconstruction/test/shared-runtime/shared-runtime.test.ts:133 «07b181745aeedcb0»とP2-A1-T04のreconstruction/test/shared-runtime/shared-runtime.test.ts:714 «6a012770ba3d2bd8»）、owner-harness.ts（unitごとの代表入力にU-Yの行）、runtime-fixture.ts（RuntimeUnitIdの網羅にU-Y）、deferredのrestoreOwnerのrestoredにU-Yの行、unsavedUnitsの数（11→12）とdeferredの数（5→6）、各unitの試験（unitの数・一覧の機械的な追加だけ）",
+      "既存試験・試験helperを変える箇所は、変える前に理由を報告する。少なくとも: unit-table/type-contract.tsのN5b・N6a・N6b（「まだruntimeに無いunit」の代表のU-Y。U-YでUnitIdが全部そろうので、存在しないunit名（例「U-Z」）に替える、reconstruction/test/unit-table/type-contract.ts:73 «a6f3c0a7dcb7292d»・reconstruction/test/unit-table/type-contract.ts:77 «941a6b7c212ccba4»・reconstruction/test/unit-table/type-contract.ts:81 «55ec9d39a5ad19cd»）、unit-table/unit-table.test.tsのnotPortedの代表（VPTW60・U-Y→notPortedのまま残るVPBS51・U-B、reconstruction/test/unit-table/unit-table.test.ts:50 «ea0534ef57086f88»と同じ行のblankの例）、shared-runtime/shared-runtime.test.tsのrouteの無い入力の代表（VPTW60→VPBS51、reconstruction/test/shared-runtime/shared-runtime.test.ts:135 «07b181745aeedcb0»とP2-A1-T04のreconstruction/test/shared-runtime/shared-runtime.test.ts:767 «6a012770ba3d2bd8»）、owner-harness.ts（unitごとの代表入力にU-Yの行）、runtime-fixture.ts（RuntimeUnitIdの網羅にU-Y）、deferredのrestoreOwnerのrestoredにU-Yの行、unsavedUnitsの数（11→12）とdeferredの数（5→6）、各unitの試験（unitの数・一覧の機械的な追加だけ）",
       "AC13のR45一覧（file:lineと区分）。unit・domain・testのdirectoryの外で足した行・caseの数と、型で漏れを止められない箇所",
       "AC12の干渉の数値（Mac、試行数・最大・中央値）と、AC06の確率の報1通の所要。正式E01と呼ばない",
       "TyphoonUnitCodec一つだけを実装する。無いと保存と復元のschema選択が曖昧になる",

@@ -719,7 +719,7 @@ function netChanges<K extends RuntimeUnitId>(units: UnitTable, unit: K, live: Ow
 }
 
 // 採用の step の音（P3-REC-AC12）。音の intent は候補の採用と同じ世代に入れる（候補が世代を進めていなければ 1 つ進める、P3-NL-AC14 (5) の形）。
-// 行の無い unit（U-Q・U-B・U-M・U-Y はカードだけ、P3-REC-D-N2-RAISE=A・-4B=A）は鳴らさない。U-T の card は P3-UM-AC12 (10): 候補の origin=recovery の
+// U-Q・U-B・U-M・U-Y の行は取消の知らせだけを作る（引上げはカードだけ、P3-REC-D-N2-RAISE=A・-4B=A、P4-NMK-AC01）。行の無い unit は鳴らさない。U-T の card は P3-UM-AC12 (10): 候補の origin=recovery の
 // 読めないカードの最初の 1 枚（ほかの unit の行は使わない）。
 type RecoverySound = Readonly<{ live: OwnerState; open: OwnerState; adopted: OwnerState; recoveryId: string; inputIds: readonly string[]; clock: ClockReading; basis: WallBasis; reports?: readonly RecoveryReport[] }>;
 function noticed<K extends RuntimeUnitId>(units: UnitTable, unit: K, at: RecoverySound): OwnerState {

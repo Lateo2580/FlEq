@@ -2,7 +2,7 @@ import type { AcquisitionOrigin, DecodedMaterial, MaterialValue, Operation } fro
 import type {
   AdmissionEvidence,
   CurrentConfirmationEvidence,
-  ClockReading, WallBasis,
+  CarriedNotice, ClockReading, WallBasis,
   DiagnosticDetails,
   FailureMark,
   NoticeMark,
@@ -146,6 +146,9 @@ export type TsunamiUnitState = Readonly<{
   intents: readonly TsunamiIntent[];
   failureMarks: readonly FailureMark[];
   unreadableNotices: readonly UnreadableNoticeMark[]; // P3-UM-AC12 (4): 読めない報の通知を重ねない印（operation ごとに 1 つ）
+  // P4-NTS-AC10: 予報の系列ごとに、最後に作った知らせのうち、まだ届いたと分かっていない物の ID（空なら全部届いた）。保存しないので、起動の後の無い系列は分からない。
+  undelivered?: ReadonlyMap<string, readonly string[]>;
+  carried?: readonly CarriedNotice[]; // P4-NMK-AC04 (4): 保存しない。無いのは、印を立てた待ちが無い時
   persistence: PersistenceStatus;
 }>;
 

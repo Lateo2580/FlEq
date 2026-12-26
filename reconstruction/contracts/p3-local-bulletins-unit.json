@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "17034f0d589ffe699e3974b0b6ac29f97694fbf8dedc0d2905aced596064ba53",
+    "sha256": "454bf5094fc473e997dd51b1e04d344fd04e0ebf1e0355f6c5e33c3a5e0f1acd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -245,7 +245,7 @@
         "B": "C13で確認scopeを作る",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（C5・C7・C9〜C12のN2と同じ分担。計画:22のE22はC16がunitごとのsubsetで集める）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C13はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は 15 型の subject ごとの最新（竜巻は型ごとに官署と題で VPHW50・51 の両方を受信の順に当てる、VPAW51 は絞らない、ほかは EventID）、短命の解説は報から 3 時間（VISIBLE_TRANSIENT）より古い報を取らない、窓 3 日（HEAT_RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
+        "ruling": "統合担当が起草で確定（C5・C7・C9〜C12のN2と同じ分担。計画:22のE22はC16がunitごとのsubsetで集める）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C13はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は 15 型の subject ごとの最新（竜巻は型ごとに官署と題で VPHW50・51 の両方を受信の順に当てる、VPAW51 は絞らない、ほかは EventID）、短命の解説は報から 3 時間（VISIBLE_TRANSIENT）より古い報を取らない、窓 3 日（HEAT_RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
         "reason": "Bでは回復の経路が無いまま、再起動のたびに竜巻・熱中症が長く「未確認」に残る"
       }
     ],
@@ -290,7 +290,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に記録が見えた（active）。記憶だけの取消では作らない。同じ版の竜巻の対の後着（VPHW50の後のVPHW51、P3-C13-TORNADO-PAIR=A）では作らない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
+            "condition": "取消を採用し、取消の前に記録が見えた（active）。記憶だけの取消では作らない。同じ版の竜巻の対の後着（VPHW50の後のVPHW51、P3-C13-TORNADO-PAIR=A）では作らない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknown（possible は P4-NMK-AC02 で無くなり、unknown と読む）なら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -1167,7 +1167,7 @@
       },
       {
         "id": "P3-C13-AC14",
-        "requirement": "E22のU-M範囲をP3-C13-N2で固定し（竜巻は型ごとの官署と題、VPFT50 と短命の解説は EventID ごとの最新、VPAW51 は絞らない。短命の解説は報から 3 時間より古い頭を本文にしない。窓 3 日）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。三つの slice とも同じ。意味検証に外れた報は今どおり拒否の reason を返す。H27 は無し（カードだけ、P3-REC-D-N2-RAISE-4B=A）。受入は P3-C13-T12。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
+        "requirement": "E22のU-M範囲をP3-C13-N2で固定し（竜巻は型ごとの官署と題、VPFT50 と短命の解説は EventID ごとの最新、VPAW51 は絞らない。短命の解説は報から 3 時間より古い頭を本文にしない。窓 3 日）、origin=recoveryの入力（C16 の候補の作成のときだけ owner から届く）は live と同じ意味を当てるが intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）（live と同じに作った intent は置換の判定にだけ使い、live なら新しい intent が置き換える保存待ちの古い pending を外す）。版の比べが決まらない本文（held）は採らず、印も WARN も表示差分も置かずに unchanged/noChange（owner が held にする、P3-REC-AC05 の (a)）。older・duplicate は既存の判定のまま。三つの slice とも同じ。意味検証に外れた報は今どおり拒否の reason を返す。H27 は無し（カードだけ、P3-REC-D-N2-RAISE-4B=A）。受入は P3-C13-T12。P3-RECOVERY-001 の発注 4b-1 で「origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）」から改めた。P3-REC-AC12 により統合担当が改訂",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

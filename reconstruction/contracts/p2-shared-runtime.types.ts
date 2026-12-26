@@ -137,13 +137,16 @@ export type NotificationResult = Readonly<{
 // P3-NL-AC06 (1): expiresAt は 1 回の鳴らし直しでだけ変わる。lossReason は終端にする更新にだけ付く（H39 の通知の理由）。
 export type NotificationLossReason = "notificationExpired" | "notificationExpiredClockUnverified" | "notificationOutcomeUnknown";
 export type NotificationIntentUpdate = Pick<NotificationIntent, "id" | "attempts" | "nextAttemptAt" | "disposition" | "lastAttempt" | "replayed" | "expiresAt">
-  & Readonly<{ lossReason: NotificationLossReason | null }>;
+  & Readonly<{ lossReason: NotificationLossReason | null; gated?: true }>; // gated: 設定の門（ミュート・分野の off・sound off）が止めて、外へ出さずに delivered で終えた（P4-NTS-AC10）。待ちにも保存にも残さない
 
 // P3-NL-AC02: 系列の通知の印。version は版の鍵（versionKey）の sha256 の先頭 16 桁、kinds はその版で作った種類（この順・重複なし）、
-// evidence はその系列の通知が外へ出たかの証拠（下げない）、fragments は U-M の竜巻の目撃の鍵（P3-EF-AC07 (3)）。
+// evidence はその系列の通知が外へ出たかの証拠で、unattempted は出ていない、unknown は出たかもしれない（届いた物も含む。下げない、P4-NMK-AC02）、fragments は U-M の竜巻の目撃の鍵（P3-EF-AC07 (3)）。
 export type NoticeKind = "report" | "cancel" | "expiry";
-export type NoticeEvidence = "unattempted" | "possible" | "unknown";
-export type NoticeMark = Readonly<{ version: string; kinds: readonly NoticeKind[]; evidence: NoticeEvidence; fragments?: readonly string[] }>;
+export type NoticeEvidence = "unattempted" | "unknown";
+// untold（P4-NMK-AC04）は、鳴る前に FlEq が終わった系列の印。起動の読み戻しでだけ立て、U-T の予報・U-V の陸の噴火警報と噴火速報・U-N の現況・U-W・U-L・U-R だけが持つ。
+export type NoticeMark = Readonly<{ version: string; kinds: readonly NoticeKind[]; evidence: NoticeEvidence; untold?: true; fragments?: readonly string[] }>;
+// P4-NMK-AC04 (4): 前の回から残っていた待ちのうち、未通知の印を立てた系列の音（音の無い知らせはデスクトップ通知）。鳴り終えた物から外す。unit の state が持ち、保存しない。
+export type CarriedNotice = Readonly<{ id: string; series: string }>;
 // P3-NL-AC02 (6): U-T・U-Q の失敗の印（unit×operation ごと）。最後に作った失敗警報の段階と expiresAt。until まで同じか軽い段階の
 // 失敗警報を作らない（終端の intent を外しても、鳴り終えた直後の同じ段階の拒否で鳴り直さない）。
 export type FailureMark = Readonly<{ operation: Operation; level: "info" | "warning" | "critical"; until: number }>;

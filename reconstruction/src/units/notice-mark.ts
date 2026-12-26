@@ -14,7 +14,6 @@ import { markView } from "./unreadable";
 // 検査を別々に持ち、規則の直しが 10 か所に散る（P3-VM-AC02 の version.ts と同じ理由）。
 
 const KINDS: readonly NoticeKind[] = ["report", "cancel", "expiry"];
-const EVIDENCE_RANK: Readonly<Record<NoticeEvidence, number>> = { unattempted: 0, possible: 1, unknown: 2 };
 // P3-NL-RES-02（置き値）: fragment の鍵は系列・版ごとに 16 件まで。今の印で持つのは U-M の竜巻の目撃だけで、U-T の観測は前の版の保存を読む時だけ（P4-NMK-AC06 (2)）。
 const FRAGMENT_LIMIT = 16;
 const HEX16 = /^[0-9a-f]{16}$/;
@@ -55,21 +54,34 @@ function markNotice(mark: NoticeMark | undefined, version: string, kind: NoticeK
   const kept = same ? mark.fragments ?? [] : [];
   const fragments = fragment == null ? same ? mark.fragments : undefined
     : [...kept.filter((item) => item !== fragment), fragment].slice(-FRAGMENT_LIMIT);
-  return { version, kinds, evidence: mark?.evidence ?? "unattempted", ...fragments == null ? {} : { fragments } };
+  return { version, kinds, evidence: mark?.evidence ?? "unattempted", ...mark?.untold === true ? { untold: true } : {}, ...fragments == null ? {} : { fragments } };
 }
 
-// unattempted → possible → unknown の向きだけ（下げない）。U-E の latch の証拠も同じ規則。
+// unattempted → unknown の向きだけ（下げない）。U-E の latch の証拠も同じ規則。
 function strongerEvidence(current: NoticeEvidence, evidence: NoticeEvidence): NoticeEvidence {
-  return EVIDENCE_RANK[evidence] > EVIDENCE_RANK[current] ? evidence : current;
+  return current === "unknown" ? current : evidence;
+}
+// P4-NMK-AC02 (4): 前の保存の possible は unknown と読む（短い字へ替えるので、上限ちょうどの前の保存も断らない）。形の外は null。
+function readEvidence(value: unknown): NoticeEvidence | null {
+  return value === "possible" || value === "unknown" ? "unknown" : value === "unattempted" ? value : null;
 }
 function raiseEvidence(mark: NoticeMark, evidence: NoticeEvidence): NoticeMark {
   const next = strongerEvidence(mark.evidence, evidence);
   return next === mark.evidence ? mark : { ...mark, evidence: next };
 }
 
-// P3-NL-AC02 (3): 試行の開始（lastAttempt started の採用）と delivered の採用で possible。
+// P4-NMK-AC04: 未通知の印を立てる・外す。起動の後の報の知らせでは外さないので、markNotice は引き継ぐ。
+function withUntold(mark: NoticeMark, untold: boolean): NoticeMark {
+  if ((mark.untold === true) === untold) return mark;
+  const { untold: _untold, ...rest } = mark;
+  return untold ? { ...rest, untold: true } : rest;
+}
+// P4-NMK-AC04 (6): 作り直す知らせの ID。同じ版のほかの知らせとも、前の回の作り直しとも重ならない（recoveryId は起動ごとに同じ番号へ戻るので、作った時刻も入れる）。
+const renewedId = (id: string, recoveryId: string, now: number): string => JSON.stringify([id, recoveryId, now]);
+
+// P3-NL-AC02 (3): 試行の開始（lastAttempt started の採用）と delivered の採用で「出たかもしれない」。
 function updateEvidence(intent: NotificationIntent): NoticeEvidence | null {
-  return intent.lastAttempt === "started" || intent.disposition === "delivered" ? "possible" : null;
+  return intent.lastAttempt === "started" || intent.disposition === "delivered" ? "unknown" : null;
 }
 
 // P3-NL-AC05 (1)・AC06 (1): 更新を intent に写す。変化が無ければ null（採らない）。disposition が pending でなければ呼ぶ側が intents から外す。
@@ -100,7 +112,7 @@ function freshState(unit: UnitId, operation: Operation, emergency = false): Pick
   return { lastAttempt: null, replayed: false, priorityGroup: priorityGroupOf(unit, operation, emergency) };
 }
 
-// P3-NL-AC09 (1): 取消を通知する条件の後ろ半分。系列の印の証拠が possible か unknown（通知が外へ出たかもしれない）。
+// P3-NL-AC09 (1): 取消を通知する条件の後ろ半分。系列の印の証拠が unknown（通知が外へ出たかもしれない）。
 function heard(mark: NoticeMark | undefined): boolean {
   return mark != null && mark.evidence !== "unattempted";
 }
@@ -108,13 +120,42 @@ function heard(mark: NoticeMark | undefined): boolean {
 // P3-NL-AC10 (3): 取消の title（接頭辞の前）と body。kind は取消の報の Head/Title（末尾の「の取消」は除く。付けたままだと「…の取消を
 // 取り消しました」になり、承認した表の形と食い違う）、at は取り消した記録の ReportDateTime（JST の HH:MM、読めなければ書かない）、
 // name は震源名・火山名（無ければ書かない）。
+const cancelKind = (kind: string): string => kind.replace(/\s+/g, " ").trim().replace(/の取消$/, "") || kind.trim();
+function jstTime(raw: string | null): string | null {
+  const ms = raw == null ? Number.NaN : Date.parse(raw);
+  return Number.isFinite(ms) ? new Date(ms + 32_400_000).toISOString().slice(11, 16) : null;
+}
+const cancelledWhat = (at: string | null, name: string | null): string => {
+  const time = jstTime(at);
+  return [name, time == null ? null : `${time} 発表`].filter((part) => part != null && part !== "").join(" ");
+};
 function cancelText(kind: string, at: string | null, name: string | null = null): Readonly<{ title: string; body: string }> {
-  const type = kind.replace(/\s+/g, " ").trim().replace(/の取消$/, "") || kind.trim();
-  const ms = at == null ? Number.NaN : Date.parse(at);
-  const what = [name, Number.isFinite(ms) ? `${new Date(ms + 32_400_000).toISOString().slice(11, 16)} 発表` : null]
-    .filter((part) => part != null && part !== "").join(" ");
+  const type = cancelKind(kind), what = cancelledWhat(at, name);
   return what === "" ? { title: `[取消] ${type}`, body: `${type}を取り消しました` }
     : { title: `[取消] ${type}（${what}）`, body: `${what}の${type}を取り消しました` };
+}
+
+// P4-NMK-AC01 (4): 取り直しで採った取消の Head/Title。記録は題を持たず、候補の間は通知を作れないので、記録の source に結び付けて採用の時まで持つ（保存しない）。
+const cancelTitles = new WeakMap<ReportRef, string>();
+function rememberCancel(source: ReportRef, title: string): void {
+  if (source.origin === "recovery") cancelTitles.set(source, title);
+}
+type CancelRow = Readonly<{ subject: string; source: ReportRef | null; notice?: NoticeMark }>;
+const isCancel = (source: ReportRef): boolean => source.infoTypeRaw.trim() === "取消";
+/**
+ * P4-NMK-AC01 (1)(4)(5): 取り直しの採用で新しく取消になった系列のうち、通知が 1 度でも外へ出たかもしれない物の文面。live は採用の直前の記録、candidate は
+ * 採用する記録。取り消した報の時刻と名前（nameOf）は live の記録から取る（切れている間の続報は、手元で知らせていないので数えない）。
+ */
+function recoveredCancels<L extends CancelRow, R extends CancelRow>(live: readonly L[], candidate: readonly R[], nameOf: (was: L) => string | null = () => null):
+  Readonly<{ record: R; source: ReportRef; title: string; body: string }>[] {
+  const before = new Map(live.map((item) => [item.subject, item]));
+  return candidate.flatMap((record) => {
+    const { source } = record, was = before.get(record.subject);
+    if (source == null || source.origin !== "recovery" || !isCancel(source) || was?.source == null || isCancel(was.source) || !heard(record.notice)) return [];
+    const kind = cancelTitles.get(source) ?? "情報", at = was.source.reportDateTimeRaw, name = nameOf(was), what = cancelledWhat(at, name), time = jstTime(source.reportDateTimeRaw);
+    return [{ record, source, title: cancelText(kind, at, name).title,
+      body: `${what === "" ? "" : `${what}の`}${cancelKind(kind)}は、${time == null ? "" : `${time} に`}取り消されました` }];
+  });
 }
 
 type Fields = Readonly<Record<string, unknown>>;
@@ -133,18 +174,20 @@ function readIntentState(row: Fields, unit: UnitId, operation: Operation, level:
   return { lastAttempt, replayed: row.replayed, priorityGroup };
 }
 
-// P3-NL-AC02 (5): 印の読み戻し。version は 16 桁の 16 進、kinds は 1〜3 件の決まった順、fragments は竜巻の目撃と、前の版の U-T の観測の保存だけで 16 件以下。形の外は null。
-function readNoticeMark(value: unknown, fragmentsAllowed = false): NoticeMark | null {
+// P3-NL-AC02 (5): 印の読み戻し。version は 16 桁の 16 進、kinds は 1〜3 件の決まった順、fragments は竜巻の目撃と、前の版の U-T の観測の保存だけで 16 件以下。
+// untold は AC04 (1) の対象の印だけで true だけ（P4-NMK-AC06 (3)）。形の外は null。
+function readNoticeMark(value: unknown, allowed: "fragments" | "untold" | null = null): NoticeMark | null {
   if (value == null || typeof value !== "object" || Array.isArray(value)) return null;
   const row: Fields = Object.fromEntries(Object.entries(value));
-  const { version, kinds, evidence, fragments } = row;
+  const { version, kinds, evidence, untold, fragments } = row;
   if (typeof version !== "string" || !HEX16.test(version) || !Array.isArray(kinds) || kinds.length === 0
-    || Object.keys(row).some((key) => key !== "version" && key !== "kinds" && key !== "evidence" && key !== "fragments")) return null;
+    || Object.keys(row).some((key) => key !== "version" && key !== "kinds" && key !== "evidence" && key !== "untold" && key !== "fragments")
+    || "untold" in row && (untold !== true || allowed !== "untold")) return null;
   const read = KINDS.filter((item) => kinds.includes(item));
-  const proof = evidence === "unattempted" || evidence === "possible" || evidence === "unknown" ? evidence : null;
+  const proof = readEvidence(evidence);
   if (proof == null || read.length !== kinds.length || read.some((item, index) => kinds[index] !== item)) return null;
-  if (fragments === undefined) return { version, kinds: read, evidence: proof };
-  if (!fragmentsAllowed || !Array.isArray(fragments) || fragments.length === 0 || fragments.length > FRAGMENT_LIMIT
+  if (fragments === undefined) return { version, kinds: read, evidence: proof, ...untold === true ? { untold } : {} };
+  if (allowed !== "fragments" || !Array.isArray(fragments) || fragments.length === 0 || fragments.length > FRAGMENT_LIMIT
     || !fragments.every((item): item is string => typeof item === "string" && HEX16.test(item)) || new Set(fragments).size !== fragments.length) return null;
   return { version, kinds: read, evidence: proof, fragments: [...fragments] };
 }
@@ -256,5 +299,5 @@ function recoveredPayload(payload: Fields): Readonly<Record<never, never>> | Rea
 export {
   FAILURE_MARKS_MAX_BYTES, readFailureMarks, recoveredPayload, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice,
   alertRetainUntil, applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
-  priorityGroupOf, raiseEvidence, readIntentState, readNoticeMark, restoreStarted, shown, strongerEvidence, updateEvidence, versionDigest, withoutMemory,
+  priorityGroupOf, raiseEvidence, readEvidence, readIntentState, readNoticeMark, recoveredCancels, rememberCancel, renewedId, restoreStarted, shown, strongerEvidence, updateEvidence, versionDigest, withUntold, withoutMemory,
 };

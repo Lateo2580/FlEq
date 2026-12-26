@@ -207,9 +207,9 @@ const sameIntent = (left: NotificationIntent, right: Pick<NotificationIntent, "i
   && left.subject === right.subject && left.channel === right.channel;
 const isParser = (envelope: MailboxEnvelope): envelope is ParserEnvelope => envelope.payload.kind === "parser";
 // owner へ送る intent の更新（P3-NL-AC06 (1)）。lossReason は終端にする更新にだけ付ける。
-const updateOf = (intent: NotificationIntent, lossReason: NotificationIntentUpdate["lossReason"] = null): NotificationIntentUpdate => ({
+const updateOf = (intent: NotificationIntent, lossReason: NotificationIntentUpdate["lossReason"] = null, gated = false): NotificationIntentUpdate => ({
   id: intent.id, attempts: intent.attempts, nextAttemptAt: intent.nextAttemptAt, disposition: intent.disposition,
-  lastAttempt: intent.lastAttempt, replayed: intent.replayed, expiresAt: intent.expiresAt, lossReason });
+  lastAttempt: intent.lastAttempt, replayed: intent.replayed, expiresAt: intent.expiresAt, lossReason, ...gated ? { gated } : {} });
 
 function viewOf(unit: MirrorUnit) { return unit.view; }
 
@@ -1128,6 +1128,8 @@ class RuntimeCompositionRoot {
     const previous = this.notificationOperations[attempt.channel];
     if (previous != null) throw new Error("notification channel already has an operation");
     // The executor catches a synchronous run throw; only adapter errors become failed terminals.
+    // 門が止めた delivered を、届いた物と分ける（P4-NTS-AC10）。host の包みの門と同じ条件を、その直前に読む: 間にミュートが明けて外へ出ても、届いていないと数えて続報を知らせる側になる。
+    const gated = this.gateStop(attempt) != null;
     const operation = new Promise<NotificationResult>((resolve) => {
       resolve(this.notificationAdapter.run(attempt, this.clock, this.soundBackend));
     }).catch((): NotificationResult => ({ kind: "failed", reason: "adapterError",
@@ -1135,7 +1137,7 @@ class RuntimeCompositionRoot {
       .then((result) => {
         if (this.notificationOperations[attempt.channel]?.attemptId === attempt.attemptId)
           this.notificationOperations[attempt.channel] = null;
-        try { this.notificationResult(result); }
+        try { this.notificationResult(result, gated); }
         catch (error) {
           if (this.onNotificationDispatchFailure != null) this.onNotificationDispatchFailure(error);
           // An old shutdown waiter may still observe terminal; keep failures after return unhandled.
@@ -1153,17 +1155,20 @@ class RuntimeCompositionRoot {
     return keys;
   }
 
-  // P3-CK-AC03 (2)(3): 保留中の復元由来の intent は wall でも表でも回収せず、"unverified" で鳴らさず失効させる。stopping は停止の前の
-  // 1 回で、"verified" でない間に残るものだけを失効させる。理由は停止の前の held で分ける（stopExpired が試行を止めると attempting が変わる）。
-  private reclaimExpired(clock: ClockReading, units: readonly RuntimeUnitId[] = runtimeUnits, stopping = false): void {
+  // reclaimExpired が終える待ちか。P3-CK-AC03 (2): 保留中の復元由来の intent は wall でも表でも回収せず、"unverified" で鳴らさず失効させる。P4-NMK-AC03 (4): 停止を求めた後は、確かめていない手元の時計の期限を今回の起動で受けた待ちに当てない（飛んでいると、鳴らなかった警報が保存から消える）。heldBasis は復元由来の待ちが無いと "verified" なので使わない。
+  private overdue(intent: NotificationIntent, clock: ClockReading, basis: WallBasis): boolean {
+    return this.held(intent, basis) ? basis === "unverified" : clock.wallTimeMs >= intent.expiresAt && (this.state.shutdown.stage === "running" || this.wallBasis(clock) === "verified")
+      || clock.monotonicMs >= (this.state.notificationDeadlines[intent.channel][intentKey(intent)]?.expiresAtMonotonicMs ?? Infinity);
+  }
+
+  // 理由は停止の前の held で分ける（stopExpired が試行を止めると attempting が変わる）。
+  private reclaimExpired(clock: ClockReading, units: readonly RuntimeUnitId[] = runtimeUnits): void {
     const state = this.state;
     if (state.shutdown.finalizationAt != null || this.requestsStopped) return;
     const reserved = this.reservedKeys();
-    const basis = this.heldBasis(clock), clockExpired = stopping ? basis !== "verified" : basis === "unverified";
+    const basis = this.heldBasis(clock);
     const expired = units.flatMap((unit) => this.stoppedUnit(unit) ? [] : state.mirror[unit].pendingIntents).filter((intent) =>
-      !this.inFlightKeys.has(intentKey(intent)) && !reserved.has(intentKey(intent)) && (this.held(intent, basis) ? clockExpired
-        : !stopping && (clock.wallTimeMs >= intent.expiresAt
-        || clock.monotonicMs >= (state.notificationDeadlines[intent.channel][intentKey(intent)]?.expiresAtMonotonicMs ?? Infinity))));
+      !this.inFlightKeys.has(intentKey(intent)) && !reserved.has(intentKey(intent)) && this.overdue(intent, clock, basis));
     if (expired.length === 0) return;
     const counts: Record<"notificationExpired" | "notificationExpiredClockUnverified", Partial<Record<NotificationIntent["unit"], number>>> = {
       notificationExpired: {}, notificationExpiredClockUnverified: {} };
@@ -1179,11 +1184,13 @@ class RuntimeCompositionRoot {
     for (const intent of expired) {
       const unit = runtimeUnits.find((candidate) => candidate === intent.unit);
       if (unit == null) continue;
-      const group = groups.get(JSON.stringify([unit, intent.channel]))
+      // owner は 1 回分をまとめて採るか断るので、started の待ちは 1 件で送る（ほかの待ちが先に消えて断られると、started のまま残る。P4-NMK-AC04 (4)）。
+      const slot = JSON.stringify([unit, intent.channel, intent.lastAttempt === "started" ? intent.id : null]);
+      const group = groups.get(slot)
         ?? { unit, channel: intent.channel, updates: [], decisionClock: clock, keys: [] };
       group.updates.push(updateOf({ ...intent, disposition: "expired" }, reasons.get(intent)));
       group.keys.push(intentKey(intent));
-      groups.set(JSON.stringify([unit, intent.channel]), group);
+      groups.set(slot, group);
     }
     for (const group of groups.values()) this.queueUpdate(group);
     for (const reason of ["notificationExpired", "notificationExpiredClockUnverified"] as const) for (const unit of runtimeUnits) {
@@ -1415,22 +1422,22 @@ class RuntimeCompositionRoot {
     if (request.reserved != null) this.failReserved(placeUnits(request.place), request.reserved, request.channel, clock);
   }
 
-  // 期限（wall か monotonic）の外のものは reclaimExpired が expired で終えるので送らない（Q-NL-PRECHECK-2 (1)(a)）。結果の決まった更新が
-  // もう出ている intent にも送らない。印の evidence は下げない（unit の規則）。
+  // reclaimExpired が expired で終える物には送らない（Q-NL-PRECHECK-2 (1)(a)）。結果の決まった更新がもう出ている intent にも送らない。印の evidence は下げない
+  // （unit の規則）。
+  // P4-NMK-AC03 (4): 確かめていない手元の時計で期限の外の物にも送る（送らないと、鳴らなかった物が次の起動で通知したか不明になる）。
   private failReserved(units: readonly RuntimeUnitId[], key: string, channel: NotificationChannel, clock: ClockReading): void {
     if (this.inFlightKeys.has(key)) return;
     for (const unit of units) {
       const intent = this.state.mirror[unit].pendingIntents.find((item) => intentKey(item) === key);
       if (intent == null) continue;
-      if (intent.lastAttempt === "started" && clock.wallTimeMs < intent.expiresAt
-        && clock.monotonicMs < (this.state.notificationDeadlines[channel][key]?.expiresAtMonotonicMs ?? Infinity))
+      if (intent.lastAttempt === "started" && !this.overdue(intent, clock, this.heldBasis(clock)))
         this.queueUpdate({ unit, channel, decisionClock: clock, keys: [key], updates: [updateOf({ ...intent, lastAttempt: "failed" })] });
       return;
     }
   }
 
   // A7 settles the channel at once; the intent's update goes to its owner with the result's completedAt.
-  private notificationResult(result: NotificationResult): void {
+  private notificationResult(result: NotificationResult, gated: boolean): void {
     if (this.current == null || this.state.shutdown.finalizationAt != null) return;
     const clock = result.completedAt;
     if (!Number.isFinite(clock.wallTimeMs) || !Number.isFinite(clock.monotonicMs)) throw new RangeError("runtime clock must be finite");
@@ -1458,7 +1465,7 @@ class RuntimeCompositionRoot {
             || original.disposition !== candidate.disposition || original.lastAttempt !== candidate.lastAttempt
             || original.replayed !== candidate.replayed || original.expiresAt !== candidate.expiresAt))
           this.queueUpdate({ unit, channel: result.channel, decisionClock: result.completedAt, keys: [intentKey(original)],
-            updates: [updateOf(candidate, lossReason)] });
+            updates: [updateOf(candidate, lossReason, gated && candidate.disposition === "delivered")] });
       }
       for (const details of step.diagnostics) this.enqueueDiagnostic(completeDiagnostic(details, clock, state.runId));
       // An attempt of a stopped owner ends here: its result has no owner to go to (P3-C3B-AC02).
@@ -1614,16 +1621,12 @@ class RuntimeCompositionRoot {
     // 待ちの前に置く: 段が期限で終わっても、未確定の unit は最終保存の外になり、期限の後の返信は late で数えるだけになる。
     const finalization: NonNullable<RuntimeCompositionRoot["finalization"]> = { cutoff: null, fixed: new Set(), closed: false };
     this.finalization = finalization;
-    // P3-CK-AC03 (3): 確かめられないまま残る復元由来の intent は、試行の終わりとその結果の更新・返信待ちを反映した後に鳴らさず失効させ、
-    // その採用を待ってから要求を止める（試行中は回収の外なので、終わりを待たないと結果の更新が送れず、最終保存に pending で残って
-    // 次の起動で待ちがやり直しになる）。
+    // P4-NMK-AC03 (1)(2): 確かめられないまま残る復元由来の intent は、待ちのまま最終保存に残す（次の起動が、保存した期限の内なら試す）。試行中の物は、
+    // 終わりを待って結果の更新を送る（待たないと最終保存に pending で残り、鳴らし始めた物が次の起動でもう 1 度鳴る）。
     const settled = () => [...this.intentRequests.values()].every((request) => this.shutdownExcluded(request.place))
       && this.heldUpdates.every((update) => this.shutdownExcluded(executionPlaces[update.unit]));
-    if (this.restoredKeys.size !== 0 && this.heldBasis(this.clock()) !== "verified") {
+    if (this.restoredKeys.size !== 0 && this.heldBasis(this.clock()) !== "verified")
       await Promise.all(Object.values(this.notificationOperations).flatMap((pending) => pending == null ? [] : [pending.terminal]));
-      await this.until(settled, active);
-      if (active()) this.reclaimExpired(this.clock(), runtimeUnits, true);
-    }
     // P3-NL-AC07 (6)(b): 捨てた予約の failed の更新（送出済みの予約の返信が遅れて採用で返ったときの分を含む）と、枠が使用中で待つ更新が
     // 解決するまで、要求を止めない（止めると heldUpdates が消され、復元で通知したか不明になる）。段の期限の内（P3-C3A-AC09）。
     await this.until(settled, active);
@@ -1676,6 +1679,7 @@ class RuntimeCompositionRoot {
     try {
       const requested = requestShutdown(this.state, clock, acceptedThroughSequence);
       this.current = requested.state; this.failDetails();
+      this.reclaimExpired(clock); // 期限の外の予約は failReserved が送らない。停止の返信が遅いと、この後に回収が走らないまま要求を止める（P4-NMK-AC04 (4)）
       // Every reservation is void from the shutdown request on (P3-C3A-NOTIFY-ADOPT). P3-NL-AC07 (6)(b): ack を待っていた予約は adapter を
       // 呼ばず、消す前に lastAttempt を failed に戻す更新を送る（消した後は予約が分からない）。
       for (const name of channelNames) {
@@ -2406,12 +2410,15 @@ class RuntimeCompositionRoot {
   }
 
   private notificationGate: import("../../contracts/p3-cli-repl.types").NotificationGate | undefined;
+  // 門が止める時だけ、その段を返す。門が投げたら外へ出る側に倒す（P3-CLI-AC13 (5)、host の包みと同じ）。
+  private gateStop(attempt: NotificationIntent | NotificationAttempt) {
+    try { const verdict = this.notificationGate?.(attempt); return verdict == null || verdict.allow ? null : verdict; } catch { return null; }
+  }
 
   // P4-NGA-D-WHERE=A: 選択が候補に数える上の群の pending のうち、門が外へ出ないと答えた intent を選択の前に delivered で終え、選択に渡さない。
   // 外へ出ない上位が下の群の試行を中断しない（P4-NGA-D-IR03=A）。走っている試行の intent は終えない（AC03 (1)）。門の読みは候補 1 つに 1 回（P4-NGA-RES-01）。
   private endSuppressed(state: NotificationDeliveryState, clock: ClockReading): NotificationDeliveryState {
-    const gate = this.notificationGate;
-    if (gate == null) return state;
+    if (this.notificationGate == null) return state;
     const stages = { sound: 1, category: 2, mute: 3 } as const;
     const ended = new Set<NotificationIntent>(), reserved = this.reservedKeys();
     for (const intent of state.intents) {
@@ -2423,14 +2430,12 @@ class RuntimeCompositionRoot {
         || state.channels[intent.channel].kind === "unavailable" || clock.monotonicMs < deadline.retryAtMonotonicMs
         || clock.wallTimeMs >= intent.expiresAt || clock.monotonicMs >= deadline.expiresAtMonotonicMs
         || intent.operation !== "normal" && intent.channel === "sound" || this.attempting(intent)) continue;
-      let verdict: ReturnType<typeof gate>;
-      // 門が投げたら外へ出る側に倒す（P3-CLI-AC13 (5)、host の包みと同じ）。
-      try { verdict = gate(intent); } catch { continue; }
-      if (verdict.allow) continue;
+      const verdict = this.gateStop(intent);
+      if (verdict == null) continue;
       ended.add(intent);
-      // AC03 (9): intent 1 つに 1 つの更新。今の門で止めた delivered と同じ形（lossReason なし、印の証拠は owner の採用で possible）。
+      // AC03 (9): intent 1 つに 1 つの更新。host の門で止めた delivered と同じ形（lossReason なし、gated、印の証拠は owner の採用で unknown）。
       this.queueUpdate({ unit: runtimeUnits.find((unit) => unit === intent.unit)!, channel: intent.channel, decisionClock: clock,
-        keys: [key], updates: [updateOf({ ...intent, disposition: "delivered" })] });
+        keys: [key], updates: [updateOf({ ...intent, disposition: "delivered" }, null, true)] });
       // AC03 (5): P3-NFR-D-SET=A・P3-NFR-D-MUTE=A。probe の前は channel が仮の idle なので、使えるかが決まる前に印を動かさない（probe の結果に任せる）。
       if (this.state.notificationProbeComplete) this.channelFailing[intent.channel] = false;
       this.enqueueDiagnostic(completeDiagnostic({ level: "INFO", component: "host", reason: "notificationSuppressed", unit: intent.unit,

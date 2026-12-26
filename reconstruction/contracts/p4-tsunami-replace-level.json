@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c663cccb610219a326b14c1c47c788a5c366d0da",
-    "sha256": "604ab376eb3983756dd6e9b7b1f0dfbba432759b6d9c6a23b7c753c060aed8b4",
+    "sha256": "c3324aad1a61738da628a127b363b7dd2986ef6c70f35e60e41952df264b74f6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -42,7 +42,7 @@
       {
         "id": "P4-TRL-D-RECOVERY",
         "kind": "作者",
-        "A": "本契約は live の受信だけに当てる。取り直しの候補を作るときの置き換えと、取り直しの採用で足す音（取り直しで拾った引上げの音・引き下げの音）の段は今のまま（P3-REC-D-RAISE-SOUND=A）。取り直しで区域拡大を受けて未配送の critical が外れる場面は残る差にする（台帳 202 に書く）",
+        "A": "本契約は live の受信だけに当てる。取り直しの候補を作るときの置き換えと、取り直しの採用で足す音（取り直しで拾った引上げの音・引き下げの音）の段は今のまま（P3-REC-D-RAISE-SOUND=A。FlEq が終わって鳴らなかった大津波警報だけは、起動の後の採用で最も重い音になる、P4-NMK-AC04 (3)）。取り直しで区域拡大を受けて未配送の critical が外れる場面は残る差にする（台帳 202 に書く）",
         "B": "（採らない）取り直しの採用で足す引上げの音を、候補を作るときに外した同じ系列の緊急群の critical の pending があり、その系列の区分の最大が下がっていないときだけ critical にする",
         "recommended": "A",
         "provisional": "A",

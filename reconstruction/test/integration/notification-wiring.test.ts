@@ -15,7 +15,7 @@ import type { NotificationAbortRequest, NotificationAttempt, NotificationDeliver
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { linkedRuntimeCalls, linkedUnitCodecs, nodeCheckpointFileSystem } from "../../src/runtime/composition-root";
 import type { ShutdownHooks } from "../../src/runtime/composition-root"; import { initialUnits } from "../../src/runtime/owner-runtime";
-import { applyNotificationResult } from "../../src/notification-delivery/notification-delivery";
+import { applyNotificationResult } from "../../src/notification-delivery/notification-delivery"; import { walkStart } from "../../src/recovery/recovery";
 import { at, eewEnvelope } from "../notification-delivery/delivery-fixture";
 import { envelope, harnessedRoot as ownedRoot, idleChannels, park, seeded, startHarness, submit, unitBodies } from "../execution-split/owner-harness";
 import type { Harness } from "../execution-split/owner-harness";
@@ -84,7 +84,7 @@ it("P2-A3-T11 acceptance / AC11: a dirty owner reservation dispatches without th
     intentId: attempt.intentId, channel: attempt.channel, completedAt: now });
   await h.settle();
   // P3-NL-AC05: delivered の intent は intents から外れ、結果は EventID の印に残る。
-  expect([h.unit("U-E").intents.some((item) => item.id === attempt.intentId), h.unit("U-E").notices[0].deliveryEvidence]).toEqual([false, "possible"]);
+  expect([h.unit("U-E").intents.some((item) => item.id === attempt.intentId), h.unit("U-E").notices[0].deliveryEvidence]).toEqual([false, "unknown"]);
   expect(h.root.state.mirror["U-E"].persistence.savedGeneration).toBe(0);
   await h.root.diagnostics.flush();
 });
@@ -585,14 +585,14 @@ async function restoredEew(config: Awaited<ReturnType<typeof settings>>, start: 
   const fake = adapter();
   let now = start;
   const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, shutdownHooks,
-    ...(basis == null ? {} : { wallBasis: () => basis.value }) });
+    ...(basis == null ? {} : { wallBasis: () => basis.value, contentBasis: () => basis.value }) });
   await startHarness(h, "k9", now, false);
   expect(h.root.state.mirror["U-E"].pendingIntents).toHaveLength(2);
   const probe = async (clock = now) => { h.root.dispatch({ kind: "notificationProbeCompleted", channels: idleChannels, clock }); await h.settle(); };
   const tick = async (clock: ClockReading) => { now = clock; h.root.tick(clock); await h.settle(); };
   const lines = async () => { await h.root.diagnostics.flush();
     return (await h.root.readDiagnostics({ limit: 100 })).records.filter((item) => item.reason === "notificationExpiredClockUnverified"); };
-  return { h, fake, probe, tick, lines, set: (clock: ClockReading) => { now = clock; }, restoredIds: h.root.state.mirror["U-E"].pendingIntents.map((item) => item.id) };
+  return { h, fake, probe, tick, lines, set: (clock: ClockReading) => { now = clock; }, restored: h.root.state.mirror["U-E"].pendingIntents, restoredIds: h.root.state.mirror["U-E"].pendingIntents.map((item) => item.id) };
 }
 const rows = (h: Harness) => Object.keys(h.root.state.notificationDeadlines.desktop).length + Object.keys(h.root.state.notificationDeadlines.sound).length;
 
@@ -656,7 +656,7 @@ describe("P3-CK-T02 contractBoundary / AC02・AC03: the publisher holds a restor
     await r.h.root.diagnostics.flush();
   });
 
-  it("(f) stopping while awaiting or with the reservation answers pending: expired before the final save", async () => {
+  it("(f) P4-NMK-T03 acceptance / P4-NMK-AC03 (1): stopping while awaiting or with the reservation answers pending keeps the wait, and the next start tries it once verified", async () => {
     const cases: readonly [string, WallBasis, (basis: { value: WallBasis }, release: () => void) => void][] = [
       ["awaiting", "awaiting", () => {}],
       ["reservation answers pending", "verified", (basis, release) => { basis.value = "awaiting"; release(); }],
@@ -670,15 +670,24 @@ describe("P3-CK-T02 contractBoundary / AC02・AC03: the publisher holds a restor
       release = () => { unhold(); r.h.release(); };
       await r.probe();
       await r.h.root.shutdownRuntime(0, k9At(1_000));
-      expect([name, r.fake.attempts.length, (await r.lines()).map((line) => line.count)]).toEqual([name, 0, [2]]);
-      const next = harnessedRoot(config, linkedUnitCodecs, { clock: () => k9At(2_000), notificationAdapter: adapter() });
-      await startHarness(next, "k9-after", k9At(2_000), false);
-      expect([name, next.root.state.mirror["U-E"].pendingIntents]).toEqual([name, []]);
-      await next.root.diagnostics.flush();
+      expect([name, r.fake.attempts.length, await r.lines()]).toEqual([name, 0, []]);
+      // 次の起動は、保存した期限（計算し直さない）の内なら確かめた後に試し、過ぎていれば試さない。緊急地震速報は 15 秒。
+      for (const [ms, tried] of [[2_000, 2], [16_000, 0]] as const) {
+        const copied = await settings(), later = { value: "awaiting" as WallBasis };
+        await fs.cp(config.stateDirectory, copied.stateDirectory, { recursive: true });
+        const next = await restoredEew(copied, k9At(ms), later);
+        await next.probe();
+        const waiting = next.h.root.state.mirror["U-E"].pendingIntents.map((intent) => [intent.id, intent.expiresAt]);
+        expect([name, ms, waiting, next.fake.attempts.length]).toEqual([name, ms, r.restored.map((intent) => [intent.id, intent.expiresAt]), 0]);
+        later.value = "verified";
+        await next.tick(k9At(ms));
+        expect([name, ms, next.fake.attempts.length]).toEqual([name, ms, tried]);
+        await next.h.root.diagnostics.flush();
+      }
     }
   });
 
-  it("(f) regression: a try begun while verified whose end arrives after the stop began is reconciled, then expired before the final save", async () => {
+  it("(f) P4-NMK-T03 regression / P4-NMK-AC03 (2): a try begun while verified whose end arrives after the stop began is reconciled and not tried again", async () => {
     const config = await savedEewPending();
     const basis = { value: "verified" as WallBasis };
     let finishLate = () => {};
@@ -703,42 +712,21 @@ describe("P3-CK-T02 contractBoundary / AC02・AC03: the publisher holds a restor
     await next.root.diagnostics.flush();
   });
 
-  it("(f) regression: when the expiry answers miss the finalization limit, no unit gets a final save right and the late answers change nothing", async () => {
+  // 止める時の失効が無くなり、その返信が間に合わない場面も無くなった。段の後の遅い返信は P3-NFR-T04、段に間に合わない時に保存の権利を出さない事は P3-C3A-T13 の (3) が見る。
+  it("(f) P4-NMK-T03 regression / P4-NMK-AC03 (1): the stop sends no expiry for the waiting ones, so the other units still get their final save", async () => {
     const hooks: { drain: () => Promise<void> } = { drain: async () => {} };
-    const basis = { value: "awaiting" as WallBasis };
-    const r = await restoredEew(await savedEewPending(), k9At(1_000), basis, { drainMailbox: () => hooks.drain() });
+    const config = await savedEewPending();
+    const r = await restoredEew(config, k9At(1_000), { value: "awaiting" }, { drainMailbox: () => hooks.drain() });
     await r.probe();
-    // 別の健全な owner（weatherCurrent）の U-W に、停止の時点で未保存の変更を作る（その inputDone を停止の後まで留保し、保存権を出させない）。
+    // 別の健全な owner（weatherCurrent）の U-W に、停止の時点で未保存の変更を作る（その inputDone を停止の後まで留保する）。
     const unholdInput = r.h.hold((_place, reply) => reply.kind === "inputDone");
     expect(r.h.root.mailbox.enqueue(envelope(r.h.root.state.runId, unitBodies["U-W"].headType, "k9-w", unitBodies["U-W"].body, k9At(1_000), 9)).kind).toBe("accepted");
     r.h.root.pump();
     await r.h.settle();
     hooks.drain = async () => { unholdInput(); r.h.release(); await r.h.settle(); };
-    // 失効の更新への返信を、副作用の最終化の段（drain の後 5 秒）より後まで留保する。
-    const unholdUpdates = r.h.hold((_place, reply) => reply.kind === "intentUpdateDone");
-    const grantsBefore = r.h.sent.filter((item) => item.request.kind === "checkpointGrant").length;
-    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
-    try {
-      const stopping = r.h.root.shutdownRuntime(0, k9At(1_000));
-      for (let turn = 0; turn < 200 && r.h.held.length === 0; turn++) await new Promise((done) => setImmediate(done));
-      expect([r.h.root.state.shutdown.stage, r.h.held.length > 0]).toEqual(["sideEffectFinalization", true]);
-      const mirror = r.h.root.state.mirror["U-E"];
-      r.set(k9At(6_000));
-      await vi.advanceTimersByTimeAsync(5_000);
-      await vi.advanceTimersByTimeAsync(20_000);
-      const summary = await stopping;
-      expect(r.h.sent.filter((item) => item.request.kind === "checkpointGrant").length).toBe(grantsBefore);
-      expect([summary.persistence["U-W"]?.kind, r.h.root.state.shutdown.stageResults.sideEffectFinalization?.result.kind]).toEqual(["pending", "deadlineExceeded"]);
-      // 段の後は要求を止めている: 遅れた返信の後の評価が unverified でも、失効の更新を新しく送らない。
-      basis.value = "unverified";
-      const updates = () => r.h.sent.filter((item) => item.request.kind === "intentUpdate").length;
-      const updatesBefore = updates();
-      unholdUpdates();
-      r.h.release();
-      expect(updates()).toBe(updatesBefore);
-      expect(r.h.root.state.mirror["U-E"]).toBe(mirror);
-      expect(r.h.root.lateReplyCount).toBeGreaterThan(0);
-    } finally { vi.useRealTimers(); }
+    const summary = await r.h.root.shutdownRuntime(0, k9At(1_000));
+    expect([summary.persistence["U-W"]?.kind, r.h.sent.filter((item) => item.request.kind === "intentUpdate"), r.h.unit("U-E").intents.map((intent) => intent.id)])
+      .toEqual(["saved", [], r.restoredIds]);
     await r.h.root.diagnostics.flush();
   });
 
@@ -1279,3 +1267,219 @@ describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warn
 });
 
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+
+// ---- P4-NMK-T05 (d) acceptance / P4-NMK-AC04 (3)(6): 手元の時計が遅れて、前の回の待ちが期限の内に見えるまま取り直しを採用する（停電の後の Pi など） ----
+it("P4-NMK-T05 (d) acceptance / P4-NMK-AC04: with a clock that is behind, the adoption's pair is tried at once and the old wait never rings after the clock is corrected", async () => {
+  const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };
+  const before = harnessedRoot(config, linkedUnitCodecs, { clock: () => first, notificationAdapter: adapter() });
+  await startProbed(before, first, { desktop: unavailable, sound: unavailable });
+  await submit(before, envelope("t11", "VTSE41", "d-1", Buffer.from(vtse41({ eventId: "20261028120000", at: new Date(ISSUED).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind: "51" }] })), first));
+  await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+  // 本当は 200 秒後。手元の時計は 20 秒後を指す。
+  let now: ClockReading = { wallTimeMs: ISSUED + 20_000, monotonicMs: 0 };
+  let basis: WallBasis = "awaiting";
+  const fake = adapter(), h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, wallBasis: () => basis, contentBasis: () => basis });
+  await startHarness(h, "behind", now, false);
+  const old = h.root.state.mirror["U-T"].pendingIntents.map((item) => item.id);
+  h.root.dispatch({ kind: "notificationProbeCompleted", channels: idleChannels, clock: now }); await h.settle();
+  expect([old.length, fake.attempts.length]).toEqual([2, 0]);
+  h.root.attachRecovery({ classifications: ["telegram.earthquake"], walk: async (plan) => plan.map(({ unit }) => ({ unit, kind: "listed" as const, heads: [] })), fetchBody: async () => ({ kind: "lost" }), notBefore: () => -Infinity },
+    { "U-T": walkStart(null, "empty", now.wallTimeMs) }, Promise.resolve([{ unit: "U-T", kind: "listed", heads: [] }]));
+  for (let turn = 0; turn < 30; turn += 1) { await h.settle(); await new Promise((done) => setTimeout(done, 0)); }
+  const tried = () => fake.attempts.map((item) => [item.channel, item.payload.level, old.includes(item.intentId)]);
+  expect(tried()).toEqual([["desktop", "warning", false], ["sound", "warning", false]]);
+  for (const attempt of fake.attempts) fake.complete.get(attempt.attemptId)!({ kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: now });
+  await h.settle();
+  basis = "verified"; now = { wallTimeMs: ISSUED + 201_000, monotonicMs: 1_000 };
+  h.root.tick(now); await h.settle();
+  expect([tried().length, h.root.state.mirror["U-T"].pendingIntents]).toEqual([2, []]);
+  await h.root.diagnostics.flush();
+});
+
+// ---- P4-NMK-T05 (j) regression / P4-NMK-AC04 (3)、総合レビューの P1-1: 起こした後の津波警報は割り込まない。中断した通知は出し直さないので、sound off だと気象の特別警報が通知も音も出ないまま終わる ----
+it("P4-NMK-T05 (j) regression / P4-NMK-AC04 (3): with the sound off, the adoption's tsunami warning does not stop the special warning whose desktop notice has begun", async () => {
+  const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };
+  const before = harnessedRoot(config, linkedUnitCodecs, { clock: () => first, notificationAdapter: adapter() });
+  await startProbed(before, first, { desktop: unavailable, sound: unavailable });
+  await submit(before, envelope("t11", "VTSE41", "j-1", Buffer.from(vtse41({ eventId: "20261028120000", at: new Date(ISSUED).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind: "51" }] })), first));
+  await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+  const now: ClockReading = { wallTimeMs: ISSUED + 200_000, monotonicMs: 0 }, fake = adapter(), run = fake.run;
+  // 音の門は、試行を子を作らずに delivered で返す。
+  fake.run = (attempt) => attempt.channel === "sound" ? Promise.resolve({ kind: "delivered", attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: now }) : run(attempt);
+  const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, notificationGate: (item) => item.channel === "sound" ? { allow: false, stage: "sound", settingsVersion: 1 } : { allow: true } });
+  await startProbed(h, now, idleChannels);
+  const special = readFileSync("test/fixtures/18_00_01_260830_VPWW55_fukui_L5.xml", "utf8").replace(/(<(?:Report)?DateTime>)[^<]*/g, `$1${new Date(now.wallTimeMs).toISOString()}`);
+  await submit(h, envelope("t11", "VPWW55", "j-2", Buffer.from(special), now));
+  h.root.attachRecovery({ classifications: ["telegram.earthquake"], walk: async (plan) => plan.map(({ unit }) => ({ unit, kind: "listed" as const, heads: [] })), fetchBody: async () => ({ kind: "lost" }), notBefore: () => -Infinity },
+    { "U-T": walkStart(null, "empty", now.wallTimeMs) }, Promise.resolve([{ unit: "U-T", kind: "listed", heads: [] }]));
+  for (let turn = 0; turn < 30; turn += 1) { await h.settle(); await new Promise((done) => setTimeout(done, 0)); }
+  const tried = () => fake.attempts.map((item) => `${item.unit} ${item.payload.level}`);
+  expect([tried(), fake.aborts, h.unit("U-T").intents.map((item) => item.channel)]).toEqual([["U-W critical"], [], ["desktop"]]);
+  const [begun] = fake.attempts;
+  fake.complete.get(begun.attemptId)!({ kind: "delivered", attemptId: begun.attemptId, intentId: begun.intentId, channel: begun.channel, completedAt: now }); await h.settle();
+  expect(tried()).toEqual(["U-W critical", "U-T warning"]);
+  await h.root.diagnostics.flush();
+});
+
+// ---- P4-NMK-T05 (c) acceptance / P4-NMK-AC04 (4): 音を予約して保存の返事を待つ間（最長 1 秒）に、同じ段の新しい報の取り直しが元の待ちを置き換える ----
+it("P4-NMK-T05 (c) acceptance / P4-NMK-AC04: an advisory whose reserved sound is replaced by the adoption before the tool starts is still heard once", async () => {
+  const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };
+  const advisory = (ms: number) => vtse41({ eventId: "20261028120000", at: new Date(ms).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind: "62" }] });
+  const before = harnessedRoot(config, linkedUnitCodecs, { clock: () => first, notificationAdapter: adapter() });
+  await startProbed(before, first, { desktop: unavailable, sound: unavailable });
+  await submit(before, envelope("t11", "VTSE41", "c-1", Buffer.from(advisory(ISSUED)), first));
+  await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+  let now: ClockReading = { wallTimeMs: ISSUED + 20_000, monotonicMs: 0 };
+  const saves = savesControl(), fake = adapter(), h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, checkpointFileSystem: saves.system });
+  saves.control.hold();
+  await startHarness(h, "reserved", now, false);
+  h.root.dispatch({ kind: "notificationProbeCompleted", channels: idleChannels, clock: now }); await h.settle();
+  expect([fake.attempts.length, h.unit("U-T").intents.map((item) => item.lastAttempt)]).toEqual([0, ["started", "started"]]);
+  h.root.attachRecovery({ classifications: ["telegram.earthquake"], walk: async (plan) => plan.map(({ unit }) => ({ unit, kind: "listed" as const, heads: [] })),
+    fetchBody: async () => ({ kind: "ok", bytes: Buffer.from(advisory(ISSUED + 10_000)), contentType: "application/xml" }), notBefore: () => -Infinity }, { "U-T": walkStart(null, "empty", now.wallTimeMs) },
+    Promise.resolve([{ unit: "U-T", kind: "listed", heads: [{ id: "newer", unit: "U-T", headType: "VTSE41", receivedAtMs: ISSUED + 10_000, operation: "normal", title: "津波注意報", headline: null, reportDateTime: null,
+      infoType: "発表", serial: null, eventId: "20261028120000", controlDateTime: null, controlStatus: "通常", test: false, editorialOffice: null }] }]));
+  for (let turn = 0; turn < 30; turn += 1) { await h.settle(); await new Promise((done) => setTimeout(done, 0)); }
+  saves.control.release(); now = { wallTimeMs: ISSUED + 21_000, monotonicMs: 1_000 };
+  h.root.tick(now); await h.settle();
+  expect(fake.attempts.map((item) => [item.channel, item.payload.level, item.payload.recovered])).toEqual([["desktop", "info", true], ["sound", "info", true]]);
+  await h.root.diagnostics.flush();
+});
+
+// ---- P4-NMK-T05 (c) contractBoundary / P4-NMK-AC04 (4)・AC07 (15): 予約しただけの待ちを started のまま保存に残すと、次の起動が「知らせたか不明」と読んで未通知を外す ----
+it("P4-NMK-T05 (c) contractBoundary / P4-NMK-AC04: a normal stop while the sound is only reserved saves no started wait and keeps the warning untold, even past its deadline on an unverified clock", async () => {
+  const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };
+  const shown = adapter(), before = harnessedRoot(config, linkedUnitCodecs, { clock: () => first, notificationAdapter: shown });
+  await startProbed(before, first, { desktop: { kind: "idle" }, sound: unavailable });
+  await submit(before, envelope("t11", "VTSE41", "s-1", Buffer.from(vtse41({ eventId: "20261028120000", at: new Date(ISSUED).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind: "51" }] })), first));
+  await before.root.driveCheckpoint(); await before.settle();
+  shown.complete.get(shown.attempts[0].attemptId)!(delivered(shown.attempts[0], first)); await before.settle();
+  await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+  // 期限は、手元の時計（wall）と経過の時計（mono）のどちらか片方だけが越える事もある（手元の時計が戻るか進む時）。
+  for (const stopped of ["verified", "awaiting", "unverified"] as const) for (const [wall, mono] of [[0, 0], [1_500, 1_500], [0, 1_500], [1_500, 0]] as const) {
+    const copied = await settings(); await fs.cp(config.stateDirectory, copied.stateDirectory, { recursive: true });
+    let now: ClockReading = { wallTimeMs: ISSUED + 59_000, monotonicMs: 0 }, basis: WallBasis = "verified";
+    const saves = savesControl(), fake = adapter(), h = harnessedRoot(copied, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, checkpointFileSystem: saves.system, wallBasis: () => basis, contentBasis: () => basis });
+    saves.control.hold();
+    await startHarness(h, "stop", now, false);
+    h.root.dispatch({ kind: "notificationProbeCompleted", channels: idleChannels, clock: now }); await h.settle();
+    expect(h.unit("U-T").intents.map((item) => item.lastAttempt)).toEqual(["started"]);
+    now = { wallTimeMs: now.wallTimeMs + wall, monotonicMs: mono }; basis = stopped;
+    // 停止の返信が遅い時は、publisher の期限の回収がもう走らない。
+    const unhold = h.hold((_, reply) => reply.kind === "shutdownInputDone");
+    const stopping = h.root.shutdownRuntime(0, now); await h.settle(); saves.control.release(); await h.settle();
+    unhold(); h.release(); await stopping;
+    const waits = h.unit("U-T").intents.map((item) => item.lastAttempt);
+    expect([stopped, wall, mono, fake.attempts.length, waits.includes("started"), h.unit("U-T").forecasts[0].notice?.untold]).toEqual([stopped, wall, mono, 0, false, true]);
+    // 最後の保存を次の起動が読む。
+    const next = harnessedRoot(copied, linkedUnitCodecs, { clock: () => now });
+    now = { wallTimeMs: ISSUED + 200_000, monotonicMs: 0 };
+    await startHarness(next, "next", now, false);
+    expect([stopped, wall, mono, next.unit("U-T").forecasts[0].notice?.untold]).toEqual([stopped, wall, mono, true]);
+  }
+}, 60_000);
+
+// 期限の回収は unit と channel ごとにまとめて送る。その中の 1 件が先に取り消されて owner が全部を断っても、予約しただけの津波警報は started のまま残らない。
+it("P4-NMK-T05 (c) contractBoundary / P4-NMK-AC04: a reserved warning whose expiry is refused together with a cancelled advisory's is not saved as started by a stop", async () => {
+  const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings(), first = { wallTimeMs: ISSUED, monotonicMs: 0 };
+  const report = (eventId: string, kind: string, extra = {}) => Buffer.from(vtse41({ eventId, at: new Date(ISSUED).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind }], ...extra }));
+  const before = harnessedRoot(config, linkedUnitCodecs, { clock: () => first, notificationAdapter: adapter() });
+  await startProbed(before, first, { desktop: unavailable, sound: unavailable });
+  await submit(before, envelope("t11", "VTSE41", "w-1", report("20261028120000", "51"), first, 1));
+  await submit(before, envelope("t11", "VTSE41", "a-1", report("20261028120001", "62"), first, 2));
+  await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+  let now: ClockReading = { wallTimeMs: ISSUED + 55_000, monotonicMs: 0 };
+  const saves = savesControl(), fake = adapter(), h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, checkpointFileSystem: saves.system });
+  saves.control.hold();
+  await startHarness(h, "refused", now, false);
+  h.root.dispatch({ kind: "notificationProbeCompleted", channels: { desktop: unavailable, sound: { kind: "idle" } }, clock: now }); await h.settle();
+  const sounds = () => h.unit("U-T").intents.filter((item) => item.channel === "sound").map((item) => [item.subject.slice(-1), item.lastAttempt]);
+  expect(sounds()).toEqual([["0", "started"], ["1", null]]);
+  // 注意報の取消を owner が採り、その返信が届く前に、手元の時計だけが両方の期限を越えて戻る。
+  const unhold = h.hold((_, reply) => reply.kind === "inputDone" || reply.kind === "intentUpdateDone");
+  await submit(h, envelope("refused", "VTSE41", "a-2", report("20261028120001", "62", { infoType: "取消" }), now, 3));
+  now = { wallTimeMs: ISSUED + 60_500, monotonicMs: 100 };
+  // 予約の待ちの締切の timer（実の 1 秒）が評価を始め、2 件の期限切れを送る。tick では owner が先に自分の期限で外す。
+  await vi.waitFor(() => { expect(JSON.stringify(h.sent)).toContain('"disposition":"expired"'); }, 5_000); await h.settle();
+  now = { wallTimeMs: ISSUED + 55_200, monotonicMs: 200 };
+  const stopping = h.root.shutdownRuntime(3, now); unhold(); h.release(); await h.settle(); saves.control.release(); await h.settle(); await stopping;
+  const warning = (state: TsunamiUnitState) => state.forecasts.find((item) => item.subject.includes("20261028120000"))?.notice?.untold;
+  expect([fake.attempts.length, sounds().some(([event, last]) => event === "0" && last === "started"), warning(h.unit("U-T"))]).toEqual([0, false, true]);
+  const next = harnessedRoot(config, linkedUnitCodecs, { clock: () => now });
+  now = { wallTimeMs: ISSUED + 200_000, monotonicMs: 0 };
+  await startHarness(next, "next", now, false);
+  expect(warning(next.unit("U-T"))).toBe(true);
+}, 60_000);
+
+// 緊急地震速報の unit は、手元の時計で期限の外の failed を期限切れとして採る。owner がそれを照合の不一致として止まると、津波・南海トラフ・火山の最後の保存も残らない。
+for (const stopped of ["verified", "awaiting"] as const)
+  it(`P4-NMK-T05 (c) contractBoundary / P4-NMK-AC04: a stop after a reserved EEW sound passed its deadline leaves the urgent owner alive and saved (${stopped})`, async () => {
+    const basis: { value: WallBasis } = { value: "verified" }, r = await restoredEew(await savedEewPending(), k9At(14_500), basis);
+    // 保存の返信から後を届いた順のまま止める（保存の返信だけを遅らせると、publisher の写しが古い世代へ戻る）。
+    let blocked = false;
+    const unhold = r.h.hold((place, reply) => place === "urgent" && (blocked ||= reply.kind === "checkpointDone"));
+    await r.probe();
+    expect([r.fake.attempts.length, r.h.unit("U-E").intents.map((item) => item.lastAttempt)]).toEqual([0, ["started", "started"]]);
+    const now = k9At(15_100); r.set(now); basis.value = stopped;
+    const stopping = r.h.root.shutdownRuntime(0, now); await r.h.settle(); unhold(); r.h.release(); await r.h.settle(); await stopping;
+    const { savedGeneration, currentGeneration } = r.h.unit("U-E").persistence;
+    expect([r.fake.attempts.length, savedGeneration]).toEqual([0, currentGeneration]);
+  }, 60_000);
+
+// ---- P4-NMK-T03 regression / P4-NMK-AC03 (1)(4): 前の回の待ちが無い起動では、受けたばかりの待ちに時計の保留が当たらない。停止の中の回収（始めと、予約の返信の後の評価）が手元の時計の期限を当てると、鳴らなかった警報が次の起動で未通知にならない ----
+for (const basis of ["awaiting", "unverified"] as const) for (const reserved of ["none", "replyPending", "savePending"] as const)
+  it(`P4-NMK-T03 regression / P4-NMK-AC03: a stop while the clock is ${basis} keeps this run's silent waits when only the wall clock jumped past their deadlines (reservation: ${reserved})`, async () => {
+    const ISSUED = Date.parse("2026-10-28T03:00:00Z"), config = await settings();
+    let now: ClockReading = { wallTimeMs: ISSUED, monotonicMs: 0 };
+    const saves = savesControl(), fake = adapter(), h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, checkpointFileSystem: saves.system, wallBasis: () => basis, contentBasis: () => basis });
+    if (reserved === "none") await startHarness(h, "t11", now, false);
+    else await startProbed(h, now, { desktop: { kind: "idle" }, sound: unavailable });
+    saves.control.hold();
+    const unhold = h.hold((_, reply) => reserved === "replyPending" && reply.kind === "intentUpdateDone");
+    await submit(h, envelope("t11", "VTSE41", "j-1", Buffer.from(vtse41({ eventId: "20261028120000", at: new Date(ISSUED).toISOString(), areas: [{ code: "311", name: "千葉県内房", kind: "51" }] })), now));
+    const waits = () => h.unit("U-T").intents.map((item) => [item.channel, item.lastAttempt]);
+    expect(waits()).toEqual([["desktop", reserved === "none" ? null : "started"], ["sound", null]]);
+    now = { wallTimeMs: ISSUED + 200_000, monotonicMs: 100 };
+    const stopping = h.root.shutdownRuntime(1, now); await h.settle(); unhold(); h.release(); await h.settle(); saves.control.release(); await h.settle(); await stopping;
+    expect([fake.attempts.length, waits()]).toEqual([0, [["desktop", reserved === "none" ? null : "failed"], ["sound", null]]]);
+    const next = harnessedRoot(config, linkedUnitCodecs, { clock: () => now });
+    await startHarness(next, "next", now, false);
+    expect(next.unit("U-T").forecasts[0].notice?.untold).toBe(true);
+  }, 60_000);
+
+// 緊急地震速報の unit は、手元の時計で期限の外の更新を期限切れとして採る。捨てた予約を failed に戻せないと、鳴っていないのに次の起動が「知らせたか不明」と読んで鳴らさない。
+for (const basis of ["awaiting", "unverified"] as const) for (const reserved of ["replyPending", "savePending"] as const)
+  it(`P4-NMK-T03 regression / P4-NMK-AC03 (1)(4): a stop while the clock is ${basis} saves this run's reserved EEW as untried when only the wall clock jumped past its deadline, and the next start tries it (reservation: ${reserved})`, async () => {
+    const config = await settings();
+    let now = at(0);
+    const saves = savesControl(), h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: adapter(), checkpointFileSystem: saves.system, wallBasis: () => basis, contentBasis: () => basis });
+    await startProbed(h, now, idleChannels);
+    saves.control.hold();
+    const unhold = h.hold((_, reply) => reserved === "replyPending" && reply.kind === "intentUpdateDone");
+    await eew(h, now);
+    const waits = () => h.unit("U-E").intents.map((item) => [item.channel, item.lastAttempt]);
+    expect(waits()).toEqual([["desktop", "started"], ["sound", "started"]]);
+    now = { wallTimeMs: at(0).wallTimeMs + 20_000, monotonicMs: at(0).monotonicMs + 100 };
+    const stopping = h.root.shutdownRuntime(1, now); await h.settle(); unhold(); h.release(); await h.settle(); saves.control.release(); await h.settle(); await stopping;
+    expect(waits()).toEqual([["desktop", "failed"], ["sound", "failed"]]);
+    // 時計が正しく戻った次の起動は、保存した元の 15 秒の内なので試す。
+    now = { wallTimeMs: at(0).wallTimeMs + 2_000, monotonicMs: 0 };
+    const fake = adapter(), next = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: fake });
+    await startProbed(next, now, idleChannels);
+    expect(fake.attempts.map((item) => item.channel)).toEqual(["desktop", "sound"]);
+  }, 60_000);
+
+// 経過の時計の期限は停止でも当てる（P2-A7-TIME.order。手元の時計が戻っても待ちの寿命を延ばさない）。残すと、次の起動が古い緊急地震速報を鳴らしうる。
+for (const basis of ["verified", "awaiting"] as const)
+  it(`P4-NMK-T03 regression / P4-NMK-AC03 (4): a stop drops this run's EEW whose monotonic deadline passed while the wall clock went back (${basis})`, async () => {
+    let now = at(0);
+    const fake = adapter(), h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake, wallBasis: () => basis, contentBasis: () => basis });
+    await startProbed(h, now, { desktop: unavailable, sound: unavailable });
+    await eew(h, now);
+    expect(h.unit("U-E").intents.length).toBe(2);
+    now = { wallTimeMs: at(0).wallTimeMs + 1_000, monotonicMs: at(0).monotonicMs + 15_100 };
+    // 停止の返信が遅いと、始めの回収の後に評価が走らない。
+    const unhold = h.hold((_, reply) => reply.kind === "shutdownInputDone");
+    const stopping = h.root.shutdownRuntime(1, now); await h.settle(); unhold(); h.release(); await stopping;
+    expect([fake.attempts.length, h.unit("U-E").intents]).toEqual([0, []]);
+  }, 60_000);

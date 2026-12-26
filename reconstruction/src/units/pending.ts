@@ -1,7 +1,8 @@
-import type { NoticeEvidence, NotificationIntent, NotificationIntentUpdate } from "../../contracts/p2-shared-runtime.types";
+import type { Operation } from "../../contracts/p1-parser-boundary.types";
+import type { CarriedNotice, ClockReading, NoticeEvidence, NoticeMark, NotificationIntent, NotificationIntentUpdate, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import { deliveryGrowth } from "../notification-delivery/delivery-growth";
 import { deliveryOrder, heavy } from "../notification-delivery/notification-delivery";
-import { applyIntentUpdate, updateEvidence } from "./notice-mark";
+import { applyIntentUpdate, markNotice, noticeKind, renewedId, updateEvidence, versionDigest, withUntold } from "./notice-mark";
 
 // P4-NOTICE-SHARE-001: 分野ごとに持つ通知の待ち（intents）の、分野によらない処理。無いと落とす順を 1 つ変えるのに 9 分野を同じに直す事になる。
 // どの待ちを外すか・byte の数え方・通知の印の付け方は分野が持つ。
@@ -59,7 +60,7 @@ function adoptUpdates<T extends NotificationIntent>(current: readonly T[], input
     return updated == null ? [item] : updated.disposition === "pending" ? [updated] : [];
   });
   const adopted = [...changed.values()];
-  return { intents, raised, step: {
+  return { intents, raised, adopted, step: {
     decisions: adopted.map((item) => ({ subject: item.subject, operation: item.operation, decision: "changed" as const, reason: null,
       change: "deliveryOnly" as const, currentEstablished: null })),
     intents: adopted.filter((item) => item.disposition === "pending"),
@@ -68,4 +69,107 @@ function adoptUpdates<T extends NotificationIntent>(current: readonly T[], input
       source: item.source, facts: { intentId: item.id, channel: item.channel }, changedFields: ["intents"] }] })) } };
 }
 
-export { adoptUpdates, fitPending };
+// P4-NMK-AC04 (5)・AC07 (5): 取り直しの採用で足す取消は、先に待っている知らせを外さずに入る時だけ足す（津波の P4-TSR-AC03 (5) と同じ）。外すと、同じ採用で未通知を外したばかりの警報が、知らせないまま消える。
+const joins = <T>(current: readonly T[], notices: Readonly<{ intents: readonly T[]; admitted: readonly T[] }>): boolean =>
+  notices.admitted.length !== 0 && notices.intents.length === current.length + notices.admitted.length;
+// P4-NMK-AC01 (1): 取り直しの採用で作った取消の知らせを、報ごとに 1 組ずつ待ちへ足す。入らない取消は印も付けない（AC07 (5)）。mark は系列の印へ版と種類を足す。
+function admitCancels<T extends NotificationIntent, S extends Readonly<{ intents: readonly T[] }>>(state: S, groups: readonly (readonly T[])[], bytes: (item: T) => number,
+  mark: (state: S, subject: string, version: string) => S): S {
+  return groups.reduce((next, fresh) => {
+    const notices = fitPending(next.intents, new Set<T>(), fresh, bytes);
+    return !joins(next.intents, notices) ? next : { ...mark(next, fresh[0].subject, versionDigest(fresh[0].source)), intents: notices.intents };
+  }, state);
+}
+const markCancel = (mark: NoticeMark, version: string): NoticeMark => markNotice(mark, version, "cancel");
+
+// ---- 鳴る前に終わった警報（P4-NMK-AC04） ----
+
+// 分野ごとの読み書き。series は対象の系列の知らせか（対象の外は null）、marks は対象の系列の印、active はその系列の警報がまだ有効か、fits は保存 1 世代の上限の内か。
+type UntoldUnit<S, T> = Readonly<{ series: (intent: T) => string | null; marks: (state: S) => readonly (readonly [series: string, mark: NoticeMark | undefined])[];
+  change: <V>(state: S, values: ReadonlyMap<string, V>, change: (mark: NoticeMark, value: V) => NoticeMark) => S;
+  active: (state: S, clock: ClockReading) => ReadonlySet<string>; fits: (state: S) => boolean }>;
+type Carrying<T> = Readonly<{ intents: readonly T[]; carried?: readonly CarriedNotice[] }>;
+// 前の回の待ちが鳴れば知らせたと見る系列（取消と期限切れの知らせは見ない。通常は音、音の無い訓練・試験はデスクトップ通知）。
+const soundSeries = <T extends NotificationIntent, S>(item: T, unit: UntoldUnit<S, T>): string | null =>
+  noticeKind(item.transition) === "report" && item.channel === (item.operation === "normal" ? "sound" : "desktop") ? unit.series(item) : null;
+
+/** (2)(8): 起動の読み戻しで、まだ鳴り始めていない知らせの残る系列に印を立てる（途中まで鳴った音の鳴らし直し〔replayed〕は鳴った物）。立てる物が上限を越えるなら足さない（AC06 (4)）。
+ *  started は読み戻しで外した、鳴らし始めた記録のある待ち。知らせたか不明として出し直さない（AC07 (15)）ので、保存に立っていた印をここだけで外す。 */
+function restoreUntold<T extends NotificationIntent, S extends Carrying<T>>(saved: S, started: readonly T[], unit: UntoldUnit<S, T>): S {
+  const state = unit.change(saved, new Map(started.flatMap((item) => { const series = soundSeries(item, unit); return series == null ? [] : [[series, false] as const]; })), withUntold);
+  const marks = new Map(unit.marks(state));
+  const carried = state.intents.flatMap((item): CarriedNotice[] => {
+    const series = item.replayed ? null : soundSeries(item, unit), mark = series == null ? undefined : marks.get(series);
+    // (4): 読み戻した保存で既に立っていた印は、この回の待ちが鳴っても外さないので覚えない。
+    return series == null || mark == null || mark.untold === true ? [] : [{ id: item.id, series }];
+  });
+  if (carried.length === 0) return state;
+  const next = { ...unit.change(state, new Map(carried.map((item) => [item.series, true])), withUntold), carried };
+  return unit.fits(next) ? next : state;
+}
+/** (4) の 3 つ目: 前の回の待ちの音が全部鳴り終えた（delivered）系列の印を外す。予約・試行の開始・失敗・期限・置き換えでは触らない（鳴ったと決まらない）。待ちの一覧を 1 回なめるだけにする（配送の結果 1 回ごとに走る）。 */
+function ringUntold<T extends NotificationIntent, S extends Carrying<T>>(state: S, unit: UntoldUnit<S, T>, updated: readonly T[]): S {
+  const before = state.carried ?? [], rang = new Set(updated.flatMap((item) => item.disposition === "delivered" ? [item.id] : []));
+  const carried = before.filter((item) => !rang.has(item.id));
+  if (carried.length === before.length) return state;
+  const left = new Set(carried.map((item) => item.series));
+  return { ...unit.change(state, new Map(before.flatMap((item) => left.has(item.series) ? [] : [[item.series, false] as const])), withUntold), carried };
+}
+/** (4) の 1 つ目と 2 つ目: 取り直しの採用で、drop に当たる系列の未通知を外す。 */
+function dropUntold<T extends NotificationIntent, S extends Carrying<T>>(state: S, unit: UntoldUnit<S, T>, drop: (series: string) => boolean = () => true): S {
+  const gone = new Map(unit.marks(state).flatMap(([series, mark]) => mark?.untold === true && drop(series) ? [[series, false] as const] : []));
+  if (gone.size === 0) return state;
+  return { ...unit.change(state, gone, withUntold), ...state.carried == null ? {} : { carried: state.carried.filter((item) => !gone.has(item.series)) } };
+}
+/** (4) の 2 つ目: 採用の時に有効でない警報の未通知を外す。時計を確かめる前は、画面と同じく期限切れと見ない（進んだ時計で外すと、続いている警報を後で知らせられない）。 */
+function dropEnded<T extends NotificationIntent, S extends Carrying<T>>(state: S, unit: UntoldUnit<S, T>, clock: ClockReading, basis: WallBasis): S {
+  if (!unit.marks(state).some(([, mark]) => mark?.untold === true)) return state;
+  const active = unit.active(state, basis === "awaiting" ? { ...clock, wallTimeMs: -Infinity } : clock);
+  return dropUntold(state, unit, (series) => !active.has(series));
+}
+// (6): pending は今の待ち。戻った時計で前の回と同じ時刻になっても、残っている待ちと重ならない ID にする。
+function renewed<T extends NotificationIntent>(intents: readonly T[], pending: readonly T[], recoveryId: string, now: number): T[] {
+  const taken = new Set(pending.map((item) => item.id));
+  let at = now;
+  while (intents.some((item) => taken.has(renewedId(item.id, recoveryId, at)))) at++;
+  return intents.map((item) => ({ ...item, id: renewedId(item.id, recoveryId, at) }));
+}
+
+// ---- 取り直しの採用で知らせる物（P4-NMK-AC04 (5)） ----
+
+// 1 つの系列の候補。raised は、未通知の印を見ずに前の記録と比べて上がった段（上がっていないか、知らせ済みなら null）。lost は、未通知の系列の今の段（未通知でなければ null）。
+type Found = Readonly<{ operation: Operation; raised: number | null; lost: number | null }>;
+type Chosen<F> = Readonly<{ raised: F | null; lost: F | null }>;
+// 同じ段は先頭が勝つ。
+function heaviest<F>(found: readonly F[], rank: (item: F) => number | null): F | null {
+  return found.reduce<F | null>((best, item) => { const value = rank(item); return value != null && value > (best == null ? -Infinity : rank(best) ?? -Infinity) ? item : best; }, null);
+}
+/** 上がった物と未通知を 1 つの比べに入れると、停止中に新しく出た警報が、古い未通知に負けて消える。別々に 1 件ずつ選び、未通知は通常を訓練・試験より先にする。 */
+const chosen = <F extends Found>(found: readonly F[]): Chosen<F> => ({ raised: heaviest(found, (item) => item.raised),
+  lost: heaviest(found, (item) => item.operation === "normal" ? item.lost : null) ?? heaviest(found, (item) => item.lost) });
+/**
+ * 選んだ物を待ちへ足す。上がった物は分野の決まり（admit）で先に全部足し、未通知は、先に在る待ちを 1 件も外さず、保存の上限の内に入る時だけ足す。上がった系列が未通知でもあれば、足した
+ * 1 件を未通知の形（今の段の全部）に替え、入らなければそのままにして未通知を残す（大きい形を先に足すと、後の上がった物が入らなくなる）。covers は、未通知の 1 件を足した時に一緒に外す系列（選ばれなかった物、AC04 (4)）。
+ */
+function tellRecovered<T extends NotificationIntent, S extends Carrying<T>, F extends Found & Readonly<{ series: string }>>(state: S, picks: readonly Chosen<F>[], unit: UntoldUnit<S, T>,
+  at: Readonly<{ recoveryId: string; now: number }>, make: (item: F, lost: boolean) => readonly T[],
+  admit: (current: readonly T[], fresh: readonly T[]) => Readonly<{ intents: readonly T[]; admitted: readonly T[] }>, bytes: (item: T) => number,
+  mark: (state: S, item: F) => S, covers: (series: string, item: F) => boolean = () => true): S {
+  let next = state;
+  const adopt = (told: S): boolean => { const fits = unit.fits(told); if (fits) next = told; return fits; };
+  const added = new Map<F, readonly T[]>();
+  for (const { raised } of picks) if (raised != null) {
+    const notices = admit(next.intents, make(raised, false));
+    if (notices.admitted.length !== 0 && adopt({ ...mark(next, raised), intents: notices.intents })) added.set(raised, notices.admitted);
+  }
+  const tell = (item: F, drop: (series: string) => boolean): void => {
+    const own = added.get(item) ?? [], notices = fitPending(next.intents.filter((other) => !own.includes(other)), new Set<T>(), renewed(make(item, true), next.intents, at.recoveryId, at.now), bytes);
+    if (notices.admitted.length !== 0 && notices.dropped === 0) adopt(dropUntold({ ...mark(next, item), intents: notices.intents }, unit, drop));
+  };
+  for (const { raised, lost } of picks) if (raised?.lost != null) tell(raised, (series) => raised === lost ? covers(series, raised) : series === raised.series);
+  for (const { raised, lost } of picks) if (lost != null && lost !== raised) tell(lost, (series) => covers(series, lost));
+  return next;
+}
+
+export { admitCancels, adoptUpdates, chosen, dropEnded, dropUntold, fitPending, joins, markCancel, renewed, restoreUntold, ringUntold, tellRecovered };
+export type { UntoldUnit };

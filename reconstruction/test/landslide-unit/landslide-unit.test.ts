@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { LONGEST_NOTICE, expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { LONGEST_UNTOLD, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
@@ -447,7 +447,8 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     expect(restored.intents).toEqual([]);
     expect(restored.state.intents).toEqual(state.intents.filter((item) => item.expiresAt > restoredAt));
     expect(restored.state.intents.length).toBeGreaterThan(0);
-    expect(restored.state.currents).toEqual(state.currents);
+    // 鳴る前の待ちが残る系列には未通知の印が立つ（P4-NMK-AC04 (2)）。
+    expect(restored.state.currents).toEqual(state.currents.map((item) => item.subject !== SUBJECT ? item : { ...item, notice: { ...item.notice, untold: true } }));
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-L"], coverage: [SUBJECT] }]);
   });
 
@@ -722,7 +723,7 @@ function budgetState(bounded: boolean): LandslideUnitState {
       : seed.kinds.map((group, at) => ({ ...group, areas: Array.from({ length: at < 2 ? 1 : (index < 44 ? 28 : 27) - 2 }, area) }));
     // P3-NL-AC15 (2): 上界は最長の通知の印も持つ。
     // P3-EF-AC10 (2): 上界は期限切れの保留の印（expiryPending）も持つ。
-    return { ...seed, subject, operation, office: name, source, ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_NOTICE, expiryPending: true } : {},
+    return { ...seed, subject, operation, office: name, source, ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_UNTOLD, expiryPending: true } : {},
       retainUntil: Date.parse(reportDateTimeRaw) + 48 * HOUR,
       title: bounded ? wide(128) : seed.title, kinds };
   });
@@ -861,4 +862,17 @@ it("P4-NQ-T02 acceptance / P4-NQ-AC02: a waiting level-5 notice stays when anoth
   expect([queued(back), again.intents, queued(again.state)]).toEqual([["desktop:critical", "sound:critical", "desktop:info", "sound:info"], [],
     ["desktop:critical", "sound:critical"]]);
   expect(roundTrip(again.state)).toMatchObject({ kind: "restored", state: { intents: again.state.intents } });
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)、2 巡目の指摘）。待ちの byte の際で、通常の官署を未通知の形で知らせるために、訓練の上がった官署が落ちない（5 つの分野の共通の足し方）。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (5): telling an untold office of one operation never costs another operation its raised office", () => {
+  const now = clock(T0 + 200_000), told = send(emptyState(), F.soya).state, restored = reduceLandslideUnit(emptyState(), { kind: "restore", persisted: landslideUnitCodec.encode(told), clock: now }).state;
+  const raise = (xml: string) => retime(iso(T0 + 60_000))(areas(soya(["39", ...ORIGINAL.slice(1)]))(xml)), take = (state: LandslideUnitState, xml: string, id: string) => receive(state, decodeXml(xml, id, "recovery"), now).state;
+  const adopt = (length: number) => {
+    const live: LandslideUnitState = { ...restored, intents: [{ ...told.intents[0], id: "~", subject: "normal/VPWW56/ほか", payload: { ...told.intents[0].payload, body: "x".repeat(length) }, createdAt: now.wallTimeMs, expiresAt: now.wallTimeMs + 180_000 }] };
+    const next = recoveryNotices(live, take(take(live, raise(fixtureXml(F.soya)), "rec-normal"), status("訓練")(raise(fixtureXml(F.soya))), "rec-training"), now, live, "r");
+    return JSON.stringify([...next.intents.slice(1).map((item) => `${item.operation} ${item.channel}`).sort(), recordOf(next)?.notice?.untold === true]);
+  };
+  const all = ["normal desktop", "normal sound", "training desktop"];
+  expect([...new Set(Array.from({ length: 300 }, (_, index) => adopt(125_500 + index * 10)))].slice(0, 2)).toEqual([JSON.stringify([...all, false]), JSON.stringify([...all, true])]);
 });

@@ -2,7 +2,7 @@ import type { DecodedMaterial, Operation } from "./p1-parser-boundary.types";
 import type {
   AdmissionEvidence,
   CurrentConfirmationEvidence,
-  ClockReading, WallBasis,
+  CarriedNotice, ClockReading, WallBasis,
   DiagnosticDetails,
   FreshnessRecord,
   JsonValue,
@@ -53,6 +53,7 @@ export type WeatherCurrentUnitState = Readonly<{
   unavailable: readonly Readonly<{ subject: string; operation: Operation; reason: WeatherCurrentUnavailableReason; source: ReportRef; lastKnown: WeatherCurrentSnapshot | null; affectedScope: readonly string[] }>[];
   intents: readonly NotificationIntent[]; unconfirmed: readonly ReportRef[]; // P3-VM-AC04: 系列（subject・operation）ごとに 1 つの未確認の印。今の値の無い系列（墓標・unavailable）にも付くので、snapshot とは別に持つ
   notices: readonly WeatherCurrentNotice[]; // P3-WN-AC05: 系列ごとの通知の印（unconfirmed と同じ系列の集合で生き、同じ所で消える）
+  carried?: readonly CarriedNotice[]; // P4-NMK-AC04 (4): 保存しない。無いのは、印を立てた待ちが無い時
   persistence: PersistenceStatus;
 }>;
 

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4e8e3ab8b58b7cbf8fe7c653767d6633cb51fe2",
-    "sha256": "8a6d129692c296959a70e2e614cc623cd516b87546834781c1cca59f493b6504",
+    "sha256": "1f51fc94694813539ecc7ae011d8303805e70f8b4e9e0e7fa34500b751cbbeca",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -211,7 +211,7 @@
         "target": "U-Vのdecoder形状の静的上界",
         "limit": 5180592,
         "unit": "JSON UTF-8 byte、envelopeと配送予約込み",
-        "scope": "K5のRES-04の4,753,484に警報128件×164 byte（landEventId・marineEventId各64字）を足す。世代の上限5,242,880は変えない（余り468,404）。K7の発注2aでControl/DateTimeと系列ごとの未確認の印を足して5,180,592（余り62,288、Q-VM-IMPL-2A）。P3-UNIT-V-002 で marineKind 128 件分を足して静的上界 5,219,760、世代の上限 10,006,615（P4-VOLCANO-RECORD-001 の後は、数え直した最大 4,714,211、世代の上限 10,056,279）（今の器は U-V 10,056,279 byte、P3-UNREADABLE-MARK-001 の RES-09・P3-RESTORE-DROPPED-TEXT-001 の AC03・P3-UNIT-V-002 の RES-01・P4-VOLCANO-RECORD-001 の RES-01 で広げた）",
+        "scope": "K5のRES-04の4,753,484に警報128件×164 byte（landEventId・marineEventId各64字）を足す。世代の上限5,242,880は変えない（余り468,404）。K7の発注2aでControl/DateTimeと系列ごとの未確認の印を足して5,180,592（余り62,288、Q-VM-IMPL-2A）。P3-UNIT-V-002 で marineKind 128 件分を足して静的上界 5,219,760、世代の上限 10,006,615（P4-VOLCANO-RECORD-001 の後は、数え直した最大 4,714,211、P4-NOTICE-MARK-001 の発注 1 の後は 4,717,795、世代の上限 10,056,279）（今の器は U-V 10,056,279 byte、P3-UNREADABLE-MARK-001 の RES-09・P3-RESTORE-DROPPED-TEXT-001 の AC03・P3-UNIT-V-002 の RES-01・P4-VOLCANO-RECORD-001 の RES-01 で広げた）",
         "source": "P3-CODEC-RES-04・Q-AUTH-BOUND"
       },
       {

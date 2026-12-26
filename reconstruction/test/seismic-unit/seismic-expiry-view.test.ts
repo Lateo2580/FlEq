@@ -3,7 +3,9 @@ import { describe, expect, it } from "vitest";
 import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { PersistedSeismicUnit, SeismicUnitState } from "../../contracts/p3-seismic-unit.types";
-import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
+import { reduceSeismicUnit, seismicUnit, seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
+import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../src/checkpoint/checkpoint";
+import { delivered } from "../notice-ledger/notice-fixture";
 import { clock, decodeFixture, emptyState, receive, replaceTag } from "./seismic-fixture";
 
 // P3-SEISMIC-EXPIRY-VIEW-001: 時計を確かめられない間の表示の期限切れ（AC01〜AC04、AC08 の場面）。
@@ -30,8 +32,8 @@ const event = () => receive(emptyState(), quake(), at(quake())).state;
 // 同じ地震の取消。Control/DateTime を手で揃える（新旧は Control/DateTime で決まる）。
 const cancel = (reportMs: number, control: string) => decodeFixture(CANCEL,
   (xml) => replaceTag("DateTime", control)(replaceTag("ReportDateTime", iso(reportMs))(replaceTag("EventID", EVENT)(xml))));
-const heard = (state: SeismicUnitState): SeismicUnitState => ({ ...state, earthquakes: state.earthquakes.map((item) => ({ ...item,
-  contributions: item.contributions.map((entry) => ({ ...entry, notice: { ...entry.notice!, evidence: "possible" as const } })) })) });
+const heard = (state: SeismicUnitState): SeismicUnitState =>
+  reduceSeismicUnit(state, { kind: "intentUpdate", intentUpdate: delivered(state.intents), clock: clock(R + 2_000) }).state;
 const FAR = R + 37 * HOUR;
 
 describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
@@ -110,6 +112,16 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
     expect(take(heard(marked), sameTime(), R + 31 * HOUR, "unverified").intents.map((item) => item.payload.level)).toEqual(["cancel", "cancel"]);
   });
 
+  // regression: P4-NMK-T02（P4-NMK-AC02 (6)、P5-46）。「一度知らせた」の印は、同じ中身の続報の後も期限切れの後も残る。
+  it("P4-NMK-T02 regression / P4-NMK-AC02 (6): told, repeated and expired, the cancel still notifies once", () => {
+    const later = decodeFixture(W4, replaceTag("DateTime", iso(R + 5 * 60_000)));
+    const repeated = take(heard(event()), later, R + 6 * 60_000, "verified"), wall = R + 25 * HOUR;
+    expect([repeated.decisions[0].decision, repeated.intents]).toEqual(["changed", []]);
+    const memory = deadline(repeated.state, wall, "verified").state, step = take(memory, cancel(wall, iso(wall)), wall, "verified");
+    expect([memory.earthquakes[0].contributions[0].effective, step.intents.map((item) => item.payload.level)]).toEqual(["expired", ["cancel", "cancel"]]);
+    expect(take(step.state, cancel(wall, iso(wall)), wall, "verified").intents).toEqual([]);
+  });
+
   it("P3-SEV-T03 acceptance / AC04,AC08: one family cancelled keeps the mark, the other family hidden and the day's row not cancelled", () => {
     const both = receive(receive(emptyState(), decodeFixture(W3), clock(R)).state, quake(), clock(R + 1_000)).state;
     // 進んだ時計で印を付け、同じ日の手元の時計で取消を受ける（当日の履歴の行に触れる道）。
@@ -131,12 +143,11 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
       [...new Set(newer.intents.map((item) => item.transition))]]).toMatchObject([undefined, 1, { change: "semantic" }, ["activated"]]);
     const cancelled = () => decodeFixture(LP, (xml) => replaceTag("ReportDateTime", iso(R))(xml).replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>")
       .replace(/<Body([^>]*)>[\s\S]*<\/Body>/, "<Body$1><Text>取消</Text></Body>"));
-    const heardLong = (state: SeismicUnitState): SeismicUnitState => ({ ...state, longPeriods: state.longPeriods.map((item) => ({ ...item, notice: { ...item.notice!, evidence: "possible" as const } })) });
     const outcomeOf = (step: ReturnType<typeof take>) => [step.intents.map((item) => item.payload.level), step.state.longPeriods[0].effective,
       step.state.longPeriods[0].retainUntil, step.state.longPeriods[0].expiryPending];
-    const pendingOrder = take(heardLong(marked), cancelled(), wall, "unverified");
+    const pendingOrder = take(heard(marked), cancelled(), wall, "unverified");
     expect(outcomeOf(pendingOrder)).toEqual([["cancel", "cancel"], "cancelled", R + 42 * HOUR, undefined]);
-    expect(outcomeOf(take(deadline(heardLong(seed), wall, "verified").state, cancelled(), wall, "verified"))).toEqual(outcomeOf(pendingOrder));
+    expect(outcomeOf(take(deadline(heard(seed), wall, "verified").state, cancelled(), wall, "verified"))).toEqual(outcomeOf(pendingOrder));
     expect(take(marked, cancelled(), wall, "unverified").intents).toEqual([]);
   });
 
@@ -174,4 +185,21 @@ describe("P3-SEISMIC-EXPIRY-VIEW-001 the display expiry of U-Q", () => {
     expect(deadline(quiet, due - 1, "verified").state).toBe(quiet);
     expect(toSeismicView(deadline(quiet, due, "verified").state).longPeriods.map((item) => item.eventId)).toEqual([OTHER]);
   });
+});
+
+// contractBoundary: P4-NMK-T07（P4-NMK-AC06 (3)(4)）。
+it("P4-NMK-T07 contractBoundary / P4-NMK-AC06: the cancel of a recovery is left out when the save would pass the limit, and an earthquake mark cannot be untold", () => {
+  const told = heard(event()), wall = R + HOUR, recovered = { ...cancel(wall, iso(wall)), origin: "recovery" as const };
+  const candidate = take(told, recovered, wall, "verified").state;
+  const size = (state: SeismicUnitState) => serializedEnvelope({ schemaVersion: seismicUnitCodec.schemaVersion, unit: "U-Q", generation: 0, capturedAt: 0,
+    payload: seismicUnitCodec.encode(state) as unknown as JsonValue, sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES;
+  // 余りは、別の地震の見出しで合わせる（計量だけを見る）。
+  const filled = (spare: number) => { const other = event().earthquakes[0], pad = (length: number): SeismicUnitState => ({ ...candidate, earthquakes: [...candidate.earthquakes,
+    { ...other, eventId: "20990101000000", contributions: other.contributions.map((item) => ({ ...item, headline: "x".repeat(length) })) }] });
+  return pad(seismicUnitCodec.maxEnvelopeBytes! - size(pad(0)) - spare); };
+  const adopt = (state: SeismicUnitState) => seismicUnit.recoveryNotices(told, state, { recoveryId: "1/1", clock: clock(wall), basis: "verified", live: told, card: null });
+  expect([adopt(filled(10_000)).intents.map((item) => item.payload.level), adopt(filled(500)).intents]).toEqual([["cancel", "cancel"], []]);
+  const saved = JSON.stringify(seismicUnitCodec.encode(told));
+  const marked = JSON.parse(saved.replace('"evidence":"unknown"', '"evidence":"unknown","untold":true')) as JsonValue;
+  expect([seismicUnitCodec.decode(JSON.parse(saved) as JsonValue).kind, seismicUnitCodec.decode(marked).kind]).toEqual(["restored", "invalid"]);
 });

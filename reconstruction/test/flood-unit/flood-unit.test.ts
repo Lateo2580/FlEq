@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 
-import { LONGEST_NOTICE, expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { LONGEST_UNTOLD, delivered, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type { FloodCurrent, FloodIntent, FloodStation, FloodUnitState, FloodUnitStep } from "../../contracts/p3-flood-unit.types";
@@ -10,7 +10,7 @@ import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition
 import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
 import { parseFlood } from "../../src/domains/flood/flood";
-import { floodUnitCodec, recoveryNotices, reduceFloodUnit, toFloodView } from "../../src/units/flood/flood-unit";
+import { floodUnit, floodUnitCodec, recoveryNotices, reduceFloodUnit, toFloodView } from "../../src/units/flood/flood-unit";
 import { cancelText } from "../../src/units/notice-mark";
 import {
   SAMPLE_RIVERS, clock, decodeFixture, decodeXml, emptyState, eventId, fixtureXml, receive, replaceTag, retime, rivers, send, serial, stationsXml,
@@ -515,7 +515,8 @@ describe("P3-UNIT-R-001 U-R reducer", () => {
     // 復元で intent を作らず、pending の期限を延ばさない（期限を過ぎた intent と記録は復元の後の最初の期限処理で回収する）。
     const restoredAt = T0 + 61_000;
     const restored = reduceFloodUnit(emptyState(), { kind: "restore", persisted: floodUnitCodec.encode(state), clock: clock(restoredAt) });
-    expect([restored.intents, restored.state.intents, restored.state.currents]).toEqual([[], state.intents, floodUnitCodec.encode(state).currents]);
+    expect([restored.intents, restored.state.intents, restored.state.currents]).toEqual([[], state.intents, floodUnitCodec.encode(state).currents
+      .map((item) => item.notice == null ? item : { ...item, notice: { ...item.notice, untold: true } })]); // 鳴る前の待ちが残る系列には未通知の印が立つ（P4-NMK-AC04 (2)）
     expect(tick(restored.state, restoredAt).state.intents).toEqual(state.intents.filter((item) => item.expiresAt > restoredAt));
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-R"], coverage: [SUBJECT] }]);
   });
@@ -649,7 +650,7 @@ function budgetState(bounded: boolean): FloodUnitState {
       reportDateTimeRaw, controlDateTimeRaw: reportDateTimeRaw,
       serialRaw: bounded ? "1234567890" : "3", infoTypeRaw: bounded ? `${"\u000b".repeat(6)}訂正` : "発表" };
     const base = { subject, operation, headType: "VXKO50", eventId: id, source, retainUntil: Date.parse(reportDateTimeRaw) + RETAIN,
-      ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_NOTICE } : {} }; // P3-NL-AC15 (2): 上界は最長の通知の印も持つ
+      ...bounded ? { unconfirmed: { ...source }, notice: LONGEST_UNTOLD } : {} }; // P3-NL-AC15 (2): 上界は最長の通知の印も持つ
     if (!bounded) return { ...seed, ...base };
     const kinds = Array.from({ length: 16 }, (_, at) => ({ code: String(60 + at), name: kanji(32), level: null,
       rivers: Array.from({ length: 2 }, () => ({ code: digits(code++, 16), name: kanji(32) })) }));
@@ -872,6 +873,16 @@ it("P4-NTS-T09 acceptance / P4-NTS-AC14: a cancel and the 36 h expiry notify onl
     .toEqual([CANCEL, CANCEL, CANCEL, ["desktop:info"]]);
 });
 
+// regression: P4-NMK-T02（P4-NMK-AC02 (6)、P5-46）。
+it("P4-NMK-T02 regression / P4-NMK-AC02 (6): told, repeated and expired, the flood keeps its evidence and the cancel notifies once", () => {
+  const fourth = send(emptyState(), F.level4).state;
+  const told = reduceFloodUnit(fourth, { kind: "intentUpdate", intentUpdate: delivered(fourth.intents), clock: clock(T0 + 1) }).state;
+  const repeated = follow(told, (xml) => xml), later = iso(T0 + 37 * HOUR), memory = tick(repeated.state, T0 + 37 * HOUR).state;
+  expect([repeated.decisions[0].decision, repeated.intents, recordOf(memory)?.effective, recordOf(memory)?.notice?.evidence]).toEqual(["changed", [], "expired", "unknown"]);
+  const step = send(memory, F.cancel, retime(later), T0 + 37 * HOUR);
+  expect([levels(step), levels(send(step.state, F.cancel, retime(later), T0 + 37 * HOUR))]).toEqual([["desktop:cancel", "sound:cancel"], []]);
+});
+
 // 受入条件 P4-NTS-T10（P4-NTS-AC15・AC07 (4)）。
 it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once more, survives a restore and stays out of the view", () => {
   const CRITICAL = ["desktop:critical", "sound:critical"], IMMINENT = "16_11_01_260312_VXKO50", OVERFLOW = "16_11_02_260312_VXKO50", RAGING = "16_04_01_220728_VXKO50";
@@ -910,4 +921,20 @@ it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once
   const record = overflow.state.currents[0];
   expect([record, floodUnitCodec.encode(overflow.state).currents[0]]).toEqual([expect.objectContaining({ overflow: true }), expect.objectContaining({ overflow: true })]);
   expect([toFloodView(overflow.state).currents[0], overflow.displayChanges[0].after?.current].map((value) => value != null && "overflow" in value)).toEqual([false, false]);
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)・AC07 (5)）。待ちが一杯の時に、同じ採用で足す取消が、未通知を外したばかりの警報の知らせを押し出さない。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (5): 128 recovered cancels do not push out the untold warning's pair", () => {
+  const others = Array.from({ length: 128 }, (_, index) => String(200_000_000_000 + index)), later = iso(T0 + HOUR), wall = T0 + HOUR;
+  const told = others.reduce((state, id) => {
+    const step = send(state, F.level4, (xml) => eventId(id)(retime(iso(T0))(xml)), T0);
+    return reduceFloodUnit(step.state, { kind: "intentUpdate", intentUpdate: delivered(step.intents), clock: clock(T0 + 1) }).state;
+  }, emptyState());
+  const saved = floodUnitCodec.encode(send(told, F.level4, retime(iso(T0)), T0).state);
+  const live = tick(reduceFloodUnit(emptyState(), { kind: "restore", persisted: saved, clock: clock(wall) }).state, wall).state;
+  expect([live.intents, live.currents.filter((item) => item.notice?.untold === true).map((item) => item.subject)]).toEqual([[], [SUBJECT]]);
+  const candidate = others.reduce((state, id, index) => receive(state, decodeXml(eventId(id)(retime(later)(fixtureXml(F.cancel))), "VXKO50", `rec-${index}`, "recovery"), clock(wall)).state, live);
+  const adopted = floodUnit.recoveryNotices(live, candidate, { recoveryId: "1/1", clock: clock(wall), basis: "verified", live, card: null });
+  const own = adopted.intents.filter((item) => item.subject === SUBJECT).map((item) => `${item.channel}:${item.payload.level}`);
+  expect([own, recordOf(adopted)?.notice?.untold, adopted.intents.length]).toEqual([["desktop:info", "sound:info"], undefined, 128]);
 });

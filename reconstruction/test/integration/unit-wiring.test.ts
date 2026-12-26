@@ -200,7 +200,7 @@ describe("P2 unit wiring (A1 route, A3 composition root)", () => {
     const restarted = wired(settings, { clock: () => at });
     await startHarness(restarted, "second", at, false);
     expect(restarted.root.state.restoration["U-W"]).toEqual({ kind: "restored" });
-    expect(restarted.root.state.mirror["U-W"].persistence).toMatchObject({ kind: "saved", currentGeneration: received, savedGeneration: received });
+    expect(restarted.root.state.mirror["U-W"].persistence).toMatchObject({ kind: "pending", currentGeneration: received + 1, savedGeneration: received }); // 鳴る前に終わった警報の未通知の印を、起動の後の最初の保存に入れる（P4-NMK-AC04 (8)）
     await Promise.all([h.root.diagnostics.flush(), restarted.root.diagnostics.flush()]);
   });
 
@@ -324,7 +324,7 @@ describe("P2 unit wiring (A1 route, A3 composition root)", () => {
     expect(uwView().subjects.filter((item) => item.transition === "active")).toMatchObject([{ subject: "normal/area/26" }]);
     // No caller correlation: the owner attributes the routed input, so normal shutdown saves it.
     expect((await restarted.root.shutdownRuntime(1, clock())).code).toBe(0);
-    expect(slot(settings, "U-W")).toMatchObject({ kind: "restored", envelope: { generation: generation + 1 } });
+    expect(slot(settings, "U-W")).toMatchObject({ kind: "restored", envelope: { generation: generation + 2 } }); // 起動の未通知の印（P4-NMK-AC04 (8)）と third
     const finalRoot = wired(settings, options);
     await startHarness(finalRoot, "run-3", clock(), false);
     expect(finalRoot.unit("U-W").partials[0].source.inputId).toBe("third");
@@ -407,7 +407,7 @@ describe("P2 unit wiring (A1 route, A3 composition root)", () => {
     // P3-NL-AC04 (6): 期限の来た U-E の記録は通知の印（retainUntil）。
     const state: RuntimeState = { ...initial, units: { ...initial.units, "U-E": { ...initial.units["U-E"],
       notices: [{ eventId: "20240417231454", operation: "normal", firstReportNotified: true, warningNotified: true, vxse45Accepted: false,
-        deliveryEvidence: "possible", closed: false, notifiedMaximumRank: -1, notifiedWarningAreas: "0", retainUntil: clock.wallTimeMs, families: [] }] } },
+        deliveryEvidence: "unknown", closed: false, notifiedMaximumRank: -1, notifiedWarningAreas: "0", retainUntil: clock.wallTimeMs, families: [] }] } },
       deadlines: { "U-E": { wallTimeMs: clock.wallTimeMs, monotonicMs: null }, "U-W": null, "U-F": null, "U-T": null, "U-Q": null, "U-N": null,
         "U-V": null, "U-L": null, "U-R": null, "U-B": null, "U-M": null, "U-Y": null } };
     const material = decode("37_01_01_240613_VXSE43", "VXSE44", (xml) => xml

@@ -13,7 +13,7 @@ import type {
 import { dirty, expiredOutcome, gateDeadline, nextEewDeadline, noticeAt, notificationArrayBytes, reclaimEewLifetime, reduceEew as reduceEewCore } from "../../domains/eew/eew";
 import { deliveryGrowth } from "../../notification-delivery/delivery-growth"; import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES } from "../../checkpoint/checkpoint"; import { controlDateTimeOf, readReportRef } from "../../contracts-revision/version"; import { finite } from "../codec-base";
 import type { UnitModule } from "../../../contracts/p3-unit-table.types";
-import { applyIntentUpdate, extendUnreadableNotices, freshState, readIntentState, readUnreadableNotices, restoreStarted, strongerEvidence, unreadableBody, unreadableNoticeDue, unreadableSource, updateEvidence, withUnreadableNotice } from "../notice-mark";
+import { applyIntentUpdate, extendUnreadableNotices, freshState, readEvidence, readIntentState, readUnreadableNotices, restoreStarted, strongerEvidence, unreadableBody, unreadableNoticeDue, unreadableSource, updateEvidence, withUnreadableNotice } from "../notice-mark";
 
 const SCHEMA = "p2-eew-unit-v5" as const;
 // P3-NL-AC04 (8)（置き値）: 2,048 件の印の上界と pending（予約込み 128 KiB）と H39 の欄と envelope・inputBoundary の上限を 64 KiB の倍数に切り上げる。
@@ -74,9 +74,8 @@ function noticeFamily(value: unknown): EewNoticeFamily | null {
 function noticeMark(value: unknown): EewNoticeMark | null {
   const record = object(value);
   const families = Array.isArray(record?.families) ? record.families.map(noticeFamily) : null;
-  const evidence = record?.deliveryEvidence === "unattempted" || record?.deliveryEvidence === "possible" || record?.deliveryEvidence === "unknown"
-    ? record.deliveryEvidence : null;
-  if (record == null || families == null || evidence == null || families.length === 0 || families.length > 2
+  const evidence = readEvidence(record?.deliveryEvidence);
+  if (record == null || "untold" in record || families == null || evidence == null || families.length === 0 || families.length > 2
     || !families.every((item): item is EewNoticeFamily => item != null) || families.length === 2 && families[0].family !== "VXSE43"
     || families.length === 2 && families[1].family !== "VXSE45"
     || typeof record.eventId !== "string" || !/^\d{14}$/.test(record.eventId) || !operation(record.operation)
@@ -195,7 +194,7 @@ function intentUpdate(state: EewUnitState,
   let persistence = state.persistence;
   for (const update of updates) {
     const current = originals.get(update.id);
-    const disposition = current != null && input.clock.wallTimeMs >= current.expiresAt ? "expired" as const : update.disposition;
+    const disposition = current != null && update.lastAttempt !== "failed" && input.clock.wallTimeMs >= current.expiresAt ? "expired" as const : update.disposition; // P4-NMK-AC03 (4): 捨てた予約の failed は、手元の時計が飛んでいても期限切れに替えない（期限は期限の処理が当てる）
     const updated = current == null ? null : applyIntentUpdate(current, { ...update, disposition });
     if (updated == null) continue;
     changed.set(updated.id, updated);
@@ -205,7 +204,7 @@ function intentUpdate(state: EewUnitState,
     state, nextDeadline: nextEewDeadline(state), decisions: [], intents: [], outcomes: [], diagnostics: [],
   };
   const adopted = [...changed.values()];
-  // P3-NL-AC05 (1): pending でなくなった intent は外し、結果は EventID の印（試行の開始と delivered で possible）に残す。
+  // P3-NL-AC05 (1): pending でなくなった intent は外し、結果は EventID の印（試行の開始と delivered で unknown）に残す。
   const next: EewUnitState = { ...state,
     intents: state.intents.flatMap((item) => {
       const updated = changed.get(item.id);

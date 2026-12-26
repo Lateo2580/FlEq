@@ -18,10 +18,11 @@ import {
 } from "../../domains/volcano/volcano";
 import type { AlertFacts, VolcanoCandidate, VolcanoEntry } from "../../domains/volcano/volcano";
 import {
-  alertRetainUntil, applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredPayload, restoreStarted,
+  alertRetainUntil, applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredCancels, recoveredPayload, rememberCancel, restoreStarted,
   shown, updateEvidence, versionDigest, withoutMemory,
 } from "../notice-mark";
-import { fitPending } from "../pending";
+import { admitCancels, chosen, dropEnded, fitPending, markCancel, restoreUntold, ringUntold, tellRecovered } from "../pending";
+import type { UntoldUnit } from "../pending";
 import { cachedMin } from "../expiry";
 import {
   RAW_BUDGET, UNREAD_TEXT, compareColumns, droppedIn, fitRawBudget, hasPart, inheritMark, rawTotal, readUnreadableMark, stripAll,
@@ -591,14 +592,18 @@ function plumeText(value: MaterialValue, condition?: string): string | null {
   if (value.kind === "range") return `噴煙${value.value}m${value.bound === "lower" ? "以上" : "以下"}`;
   return value.kind === "unknown" ? "噴煙高度不明" : null;
 }
+const eruptionBody = (facts: Pick<ActiveEruption, "volcanoName" | "phenomenon" | "plumeAboveCrater" | "plumeAboveCraterCondition">, mark: UnreadableMark | null): string =>
+  join([named(facts.volcanoName, mark, "volcano"), named(facts.phenomenon.name, mark, "kind"), plumeText(facts.plumeAboveCrater, facts.plumeAboveCraterCondition)]);
 const join = (parts: readonly (string | null)[]) => parts.filter((part): part is string => part != null && part !== "").join(" / ");
 // P3-NL-AC01: ID は世代番号を含まない。系列の印に同じ版の鍵と種類があれば作らない（定時の batch の通知は記録を持たない）。
 function intentsFor(notice: Notice, now: number, mark: NoticeMark | undefined, version: string): VolcanoIntent[] {
   if (noticed(mark, version, noticeKind(notice.transition))) return [];
   // P3-C9-TRAINING=A: training/test は desktop だけ。
   const channels = notice.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
+  // P4-NMK-AC06 (3): 名前の欠けた報は本文が空になる。空のまま保存すると、次の起動で火山の世代の全部が読めない。
+  const payload = notice.payload.body === "" ? { ...notice.payload, body: notice.payload.title } : notice.payload;
   return channels.map((channel) => ({ id: noticeId("U-V", notice.subject, notice.series, notice.source, notice.transition, channel), unit: "U-V",
-    subject: notice.subject, operation: notice.operation, source: notice.source, transition: notice.transition, channel, payload: notice.payload,
+    subject: notice.subject, operation: notice.operation, source: notice.source, transition: notice.transition, channel, payload,
     createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
     ...freshState("U-V", notice.operation) }));
 }
@@ -737,6 +742,7 @@ function place<T extends Shown>(applied: Applied, values: readonly T[], store: (
   // 海上の警報の記録に取消を覚えても、表示は変わらない（P4-VREC-AC04 (6)(ロ)）。
   const semantic = fields.length !== 0 || candidate.cancelled && before?.effective === "active" && !(isAlert(after) && remembered(after));
   if (placed.evicted != null) applied.evicted++;
+  if (candidate.cancelled && after.source != null) rememberCancel(after.source, candidate.title);
   applied.state = store(placed.values);
   if (placed.evicted != null) applied.changes.push([placed.evicted, null, "evicted"]);
   applied.changes.push([before, after, after.effective === "cancelled" ? "cancelled" : after.effective === "expired" || pending(after) ? "expired" : "ended"]); // 遅着の期限切れの形は expired（P4-RL-D-LATE=B）
@@ -888,7 +894,7 @@ function receiveEruption(state: VolcanoUnitState, candidate: Candidate<"eruption
     || (plume.kind === "number" || plume.kind === "range" && plume.bound === "lower") && plume.value >= 3_000;
   const level = candidate.family === "VFVO56" ? "critical" : strong ? "normal" : "info";
   applied.notice = noticeOf(candidate, subject, candidate.infoRank === 2 || before != null ? "updated" : "activated", level,
-    join([named(facts.volcanoName, candidate.unreadable, "volcano"), named(facts.phenomenon.name, candidate.unreadable, "kind"), plumeText(plume, facts.plumeAboveCraterCondition)]));
+    eruptionBody(facts, candidate.unreadable));
   return applied;
 }
 
@@ -1324,11 +1330,11 @@ function intentUpdate(state: VolcanoUnitState, input: Extract<VolcanoInput, { ki
   }
   if (changedIntents.size === 0) return { changes: [], step: idle(state) };
   // 所有配列は一括で索引化して一度だけ置き換える（P2-A4・C5・C7・C8 の先例）。pending でなくなった intent は外す（P3-NL-AC05 (1)）。
-  const next = { ...raiseNotices(state, raised), intents: state.intents.flatMap((item) => {
+  const adopted = [...changedIntents.values()];
+  const next = { ...ringUntold(raiseNotices(state, raised), UNTOLD, adopted), intents: state.intents.flatMap((item) => {
     const updated = changedIntents.get(item.id);
     return updated == null ? [item] : updated.disposition === "pending" ? [updated] : [];
   }), persistence: dirty(state.persistence, input.clock.monotonicMs) };
-  const adopted = [...changedIntents.values()];
   return { changes: [], step: { ...idle(next),
     decisions: adopted.map((item) => ({ subject: item.subject, operation: item.operation, decision: "changed" as const, reason: null,
       change: "deliveryOnly" as const, currentEstablished: null })),
@@ -1346,8 +1352,10 @@ function restore(state: VolcanoUnitState, persisted: PersistedVolcanoUnit, clock
   // Q-NOTICE.restart: 復元で intent を作らず、pending は元の createdAt/expiresAt のまま戻る。定時・batch・解説は空から始まる。
   // P3-NL-AC08 (1): started のまま残った pending は通知したか不明として外し、系列の印の証拠を unknown にする。
   const restored = restoreStarted(decoded.state.intents);
-  const base = { ...raiseNotices(decoded.state, restored.started.map((intent) => ({ intent, evidence: "unknown" as const }))),
-    intents: restored.intents, persistence: restored.started.length === 0 ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
+  const settled = { ...raiseNotices(decoded.state, restored.started.map((intent) => ({ intent, evidence: "unknown" as const }))), intents: restored.intents };
+  // P4-NMK-AC04 (2)(8): 鳴る前に終わった警報の印を立て、起動の後の最初の保存に入れる。
+  const told = restoreUntold(settled, restored.started, UNTOLD);
+  const base = { ...told, persistence: restored.started.length === 0 && told === settled ? state.persistence : dirty(state.persistence, clock.monotonicMs) };
   const applied = collect(base, clock, basis);
   const active: Shown[] = [...applied.state.alerts, ...applied.state.eruptions, ...applied.state.ashfalls].filter(visible);
   const diagnostics: DiagnosticDetails[] = applied.expiredIntents === 0 ? [] : [{ level: "INFO", component: "volcano",
@@ -1523,7 +1531,7 @@ function alertRecord(value: unknown): VolcanoAlert | null {
   const landMark = markOf(row, "unconfirmed", subject, alertFamily, source != null);
   const seaMark = markOf(row, "marineUnconfirmed", subject, isMarine, marineSource != null);
   // P3-NL-AC02 (5): 陸上・海上の通知の印も、その側の版がある側だけが持つ。
-  const notice = "notice" in row ? source == null ? null : readNoticeMark(row.notice) : undefined;
+  const notice = "notice" in row ? source == null ? null : readNoticeMark(row.notice, "untold") : undefined;
   const marineNotice = "marineNotice" in row ? marineSource == null ? null : readNoticeMark(row.marineNotice) : undefined;
   if (landMark === undefined || seaMark === undefined || notice === null || marineNotice === null) return null;
   // P4-VREC-AC04 (9): 本文の下限は、陸の版が解説か VFVO50 の取消（覚え）の記録だけが、読める時刻で持つ。
@@ -1565,7 +1573,7 @@ function eruptionRecord(value: unknown): VolcanoEruption | null {
   if (row.subject !== subject) return null;
   const families = subjectFamily(subject);
   const source = reportRef(row.source, subject, families), mark = markOf(row, "unconfirmed", subject, families, true);
-  const notice = "notice" in row ? readNoticeMark(row.notice) : undefined;
+  const notice = "notice" in row ? readNoticeMark(row.notice, observed ? null : "untold") : undefined;
   if (source == null || mark === undefined || notice === null || row.retainUntil !== reportMs(source) + ERUPTION_RETAIN_MS) return null;
   const base = { subject, operation, eventId: row.eventId, source, retainUntil: row.retainUntil, ...mark == null ? {} : { unconfirmed: mark },
     ...notice == null ? {} : { notice } };
@@ -1703,7 +1711,10 @@ const volcanoUnit = {
   persistence: { kind: "durable", codec: volcanoUnitCodec },
   confirmationScopeLimit: 512,
   reclaimDeadlineBeforeReceive: true,
-  recoveryNotices: (open, adopted, at) => recoveryNotices(at.live, adopted, at.clock, open),
+  recoveryNotices: (open, adopted, at) => {
+    const kept = dropEnded(adopted, UNTOLD, at.clock, at.basis);
+    return withCancels(at.live, recoveryNotices(at.live, kept, at.clock, open, at.recoveryId), at.clock.wallTimeMs);
+  },
   recoveryChanges,
 } satisfies UnitModule<"U-V">;
 
@@ -1737,30 +1748,64 @@ const raiseLevel = (value: VolcanoAlert | undefined): number => value?.effective
  * 候補の部分集合の検査の後に、採用の step で作る H27 の intent（P3-REC-AC10）。live は採用の直前の state（P3-H27-LIVE-UNITS-001）で、live に subject の記録が無いときだけ open（取り直しを始めた時の state）と比べる（P3-H27L-D-EVICT=A）、
  * candidate は採用する state。警報の段（raiseLevel）が比べる記録より上がり、いまも active な火山のうちレベルの最も高い 1 件に info を 1 回（取り直し 1 回で
  * unit に 1 件）。本文は段を決めた Kind を読む（P3-VR-D-BODY=A）。降灰は鳴らさない。通知済みの版（K8 の印）は選ぶ前に除く。無ければ candidate をそのまま返す。
+ * 未通知の火山（P4-NMK-AC04 (3)〜(6)）は、比べる相手を無しとし、除かずに、別に 1 件選ぶ（tellRecovered）。未通知の噴火速報は、さらに別に記録ごとに 1 件（(9)）。
  */
-function recoveryNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, clock: ClockReading, open: VolcanoUnitState = live): VolcanoUnitState {
+function recoveryNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, clock: ClockReading, open: VolcanoUnitState = live, recoveryId = ""): VolcanoUnitState {
+  return flashNotices(alertNotices(live, candidate, clock, open, recoveryId), clock.wallTimeMs, recoveryId);
+}
+function alertNotices(live: VolcanoUnitState, candidate: VolcanoUnitState, clock: ClockReading, open: VolcanoUnitState, recoveryId: string): VolcanoUnitState {
   const now = clock.wallTimeMs, before = new Map([...open.alerts, ...live.alerts].map((item) => [item.subject, item]));
   // P4-NQ-AC02: 記録は退去して印も失ったが critical がまだ待っている版は、印と同じに扱う（無いと、待っている通知がもう知らせる版を選び、軽い知らせを重ねるか、ほかの引上げを知らせない）。
   const waiting = new Set(candidate.intents.filter((item) => item.payload.level === "critical").map((item) => `${item.subject}\n${versionDigest(item.source)}`));
-  let best: Readonly<{ alert: ActiveAlert; source: ReportRef; level: number }> | null = null;
-  for (const alert of candidate.alerts) {
-    const level = raiseLevel(alert);
-    if (alert.effective !== "active" || alert.source == null || remembered(alert) || level <= raiseLevel(before.get(alert.subject))) continue;
-    const version = versionDigest(alert.source);
-    if (noticed(alert.notice, version, noticeKind("updated")) || waiting.has(`${alert.subject}\n${version}`)) continue;
-    if (best == null || level > best.level) best = { alert, source: alert.source, level };
-  }
-  if (best == null) return candidate;
-  const { alert, source, level } = best, version = versionDigest(source);
-  const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
-  const kind = noticeLevel(alert.kind.code) < level && alert.landKind != null ? alert.landKind : alert.kind, lv = /^1[1-5]$/.test(kind.code) ? `Lv${Number(kind.code) - 10}` : null;
-  const notice: Notice = { subject: alert.subject, series: "", operation: alert.operation, source, transition: "updated",
-    payload: { domain: "volcano", level: "info", title: `${PREFIX[alert.operation]}噴火警報・予報（${at} 発表）`,
-      body: join([alert.volcanoName, lv, kind.name]), reportDateTime: source.reportDateTimeRaw, recovered: true } };
-  const notices = admit(candidate.intents, intentsFor(notice, now, alert.notice, version), new Set());
-  if (notices.admitted.length === 0) return candidate;
-  // P3-NL-AC02 (3): 引上げの版と種類を陸上の系列の印に足す。
-  return { ...remark(candidate, alert.subject, false, (mark) => markNotice(mark, version, noticeKind("updated"))), intents: notices.intents };
+  const found = candidate.alerts.flatMap((alert) => {
+    if (alert.effective !== "active" || alert.source == null || remembered(alert)) return [];
+    const level = raiseLevel(alert), version = versionDigest(alert.source);
+    const raised = level > raiseLevel(before.get(alert.subject)) && !noticed(alert.notice, version, noticeKind("updated")) && !waiting.has(`${alert.subject}\n${version}`);
+    return [{ series: alert.subject, operation: alert.operation, alert, source: alert.source, level, version, raised: raised ? level : null,
+      lost: alert.notice?.untold === true && landLevel(alert) !== 0 ? level : null }];
+  });
+  return tellRecovered(candidate, [chosen(found)], UNTOLD, { recoveryId, now }, ({ alert, source, level, version }, lost) => {
+    const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
+    const kind = noticeLevel(alert.kind.code) < level && alert.landKind != null ? alert.landKind : alert.kind, lv = /^1[1-5]$/.test(kind.code) ? `Lv${Number(kind.code) - 10}` : null;
+    const notice: Notice = { subject: alert.subject, series: "", operation: alert.operation, source, transition: "updated",
+      payload: { domain: "volcano", level: "info", title: `${PREFIX[alert.operation]}噴火警報・予報（${at} 発表）`,
+        body: join([alert.volcanoName, lv, kind.name]), reportDateTime: source.reportDateTimeRaw, recovered: true } };
+    return intentsFor(notice, now, lost ? undefined : alert.notice, version);
+  }, admitTold, bytes, markTold, isAlertSeries);
+}
+// P4-NMK-AC04 (9): 噴火速報の本文は取り直さないので、手元の記録で決める。文面は噴火警報の取り直しの知らせと同じ形で、本文は受けた時と同じ並び。
+function flashNotices(candidate: VolcanoUnitState, now: number, recoveryId: string): VolcanoUnitState {
+  const picks = candidate.eruptions.flatMap((item) => item.notice?.untold !== true || !flashActive(item, now) ? []
+    : [{ raised: null, lost: { series: item.subject, operation: item.operation, item, version: versionDigest(item.source), raised: null, lost: 1 } }]);
+  return tellRecovered(candidate, picks, UNTOLD, { recoveryId, now }, ({ item, version }) => {
+    const { source, operation } = item, at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
+    const notice: Notice = { subject: item.subject, series: "", operation, source, transition: "updated", payload: { domain: "volcano", level: "info",
+      title: `${PREFIX[operation]}噴火速報（${at} 発表）`, body: eruptionBody(item, item.unreadable ?? null), reportDateTime: source.reportDateTimeRaw, recovered: true } };
+    return intentsFor(notice, now, undefined, version);
+  }, admitTold, bytes, markTold, (series, { item }) => series === item.subject);
+}
+const admitTold = (current: readonly VolcanoIntent[], fresh: readonly VolcanoIntent[]) => admit(current, fresh, new Set());
+// P3-NL-AC02 (3): 引上げの版と種類を陸上の系列の印に足す。
+const markTold = (state: VolcanoUnitState, { series, version }: Readonly<{ series: string; version: string }>) => remark(state, series, false, (mark) => markNotice(mark, version, noticeKind("updated")));
+const isAlertSeries = (series: string): boolean => series.includes("/volcano:alert/");
+const flashActive = (item: VolcanoEruption, now: number): item is ActiveEruption => item.effective === "active" && item.flash && !pending(item) && item.validUntil > now;
+// 未通知の対象は、陸の噴火警報と噴火速報（海上の側・観測報・降灰は対象の外、P4-NMK-AC06 (3)）。
+const UNTOLD: UntoldUnit<VolcanoUnitState, VolcanoIntent> = { series: (intent) => isMarine(intent.source.family) ? null : intent.subject,
+  marks: (state) => [...state.alerts, ...state.eruptions.filter((item) => item.source.family === "VFVO56")].map((item) => [item.subject, item.notice]),
+  change: (state, values, change) => [...values].reduce((next, [subject, value]) => remark(next, subject, false, (mark) => mark == null ? mark : change(mark, value)), state),
+  active: (state, clock) => new Set([...state.alerts.filter((item) => item.effective === "active" && item.source != null && !remembered(item) && landLevel(item) > 0),
+    ...state.eruptions.filter((item) => flashActive(item, clock.wallTimeMs))].map((item) => item.subject)),
+  fits: (state) => reservedGenerationBytes(state) <= GENERATION_LIMIT };
+
+// P4-NMK-AC01: 新しく取消になった陸の噴火警報（海上の警報が残っていても）と降灰予報の知らせを足す。海上の警報・噴火速報・観測報は取り直さない（AC07 (3)）。
+// 足した世代が上限を越えれば、取消を 1 件も足さない（P4-NMK-AC06 (4)）。
+function withCancels(live: VolcanoUnitState, raised: VolcanoUnitState, now: number): VolcanoUnitState {
+  const rows = (state: VolcanoUnitState): readonly (VolcanoAlert | VolcanoAshfall)[] => [...state.alerts, ...state.ashfalls];
+  const groups = recoveredCancels(rows(live), rows(raised), (was) => "volcanoName" in was ? was.volcanoName : null).map(({ record, source, title, body }) =>
+    intentsFor({ subject: record.subject, series: "", operation: record.operation, source, transition: "cancelled",
+      payload: { domain: "volcano", level: "cancel", title: PREFIX[record.operation] + title, body } }, now, record.notice, versionDigest(source)));
+  const next = admitCancels(raised, groups, bytes, (state, subject, version) => remark(state, subject, false, (mark) => mark == null ? mark : markCancel(mark, version)));
+  return next === raised || UNTOLD.fits(next) ? next : raised;
 }
 
 // P3-REC-AC07（投影の直し、Q-REC-PRECHECK-7 の N2）: 取り直しの採用の step の正味の表示の変化（採用の直前の live → 最終の state）。

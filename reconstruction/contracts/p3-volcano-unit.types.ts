@@ -2,7 +2,7 @@ import type { DecodedMaterial, MaterialValue, Operation } from "./p1-parser-boun
 import type {
   AdmissionEvidence,
   CurrentConfirmationEvidence,
-  ClockReading, WallBasis,
+  CarriedNotice, ClockReading, WallBasis,
   DiagnosticDetails,
   NoticeMark,
   NotificationIntent,
@@ -219,6 +219,7 @@ export type VolcanoUnitState = Readonly<{
   bulletins: readonly VolcanoBulletin[];
   // Pending only (P3-NL-AC05): a terminal intent leaves and its result stays in the series' notice mark.
   intents: readonly VolcanoIntent[];
+  carried?: readonly CarriedNotice[]; // P4-NMK-AC04 (4): 保存しない。無いのは、印を立てた待ちが無い時
   persistence: PersistenceStatus;
 }>;
 

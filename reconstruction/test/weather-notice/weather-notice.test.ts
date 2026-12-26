@@ -154,7 +154,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect(receive(plain.state, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents).toEqual([]);
     const series = plain.state.partials[0];
     const heard: WeatherCurrentUnitState = { ...plain.state, notices: [{ subject: series.subject, operation: series.operation,
-      notice: { version: "0".repeat(16), kinds: ["report"], evidence: "possible" } }] };
+      notice: { version: "0".repeat(16), kinds: ["report"], evidence: "unknown" } }] };
     expect(shape(receive(heard, decode(MATSUE, "VPWW55", cancel, "m-cancel")).intents)).toEqual([["desktop", "cancel"], ["sound", "cancel"]]);
   });
 
@@ -216,7 +216,7 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     const [desktop] = issued.intents;
     const started = reduceWeatherCurrentUnit(issued, { kind: "intentUpdate", clock: clock(), intentUpdate: { id: desktop.id, attempts: 1,
       nextAttemptAt: desktop.nextAttemptAt, disposition: "pending", lastAttempt: "started", replayed: false, expiresAt: desktop.expiresAt, lossReason: null } }).state;
-    expect(started.notices[0].notice.evidence).toBe("possible");
+    expect(started.notices[0].notice.evidence).toBe("unknown");
     const restored = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: weatherCurrentUnitCodec.encode(started), clock: clock(NOW + 1) });
     expect([restored.state.intents.map((item) => item.channel), restored.state.notices[0].notice.evidence, restored.diagnostics]).toEqual([["sound"], "unknown",
       [{ level: "INFO", component: "weather-current", reason: "notificationOutcomeUnknown", unit: "U-W", count: 1 }]]);
@@ -475,4 +475,56 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     }
     expect(order).toEqual(["U-E:normalEew", "U-T:normalTsunamiEmergency", "U-W:other"]);
   });
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)・AC07 (5)）。気象の取消は共通の admitCancels を通らないので、別に見る。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC07 (5): a recovered cancel joins the waiting notices only when it pushes none of them out", () => {
+  const told = receive(delivered(receive(empty(), decode(L5, "VPWW55")).state), decode(L5, "VPWW55", tochigi, "tochigi")).state;
+  const adopt = (copies: number) => {
+    const live = { ...told, intents: [...told.intents, ...Array.from({ length: copies }, (_, index) => ({ ...told.intents[0], id: `~${index}`, payload: { ...told.intents[0].payload, level: "info", body: "" } }))] };
+    const intents = weatherCurrentUnit.recoveryNotices(live, receive(live, decode(L5, "VPWW55", cancel, "rec-cancel", "recovery")).state, { recoveryId: "r", clock: clock(), basis: "verified", live, card: null }).intents;
+    return [live.intents.every((item) => intents.some((kept) => kept.id === item.id)), ...shape(intents).filter(([, level]) => level === "cancel").map(([channel]) => channel)];
+  };
+  expect([adopt(0), adopt(126)]).toEqual([[true, "desktop", "sound"], [true]]);
+});
+
+// acceptance: P4-NMK-T05（P4-NMK-AC04 (5)）。待ちが一杯でも、止まっている間に上がった県の組が外した分に収まるので、未通知の県も同じ 1 組で知らせる（この直しの前からの動きを守る試験）。
+it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with the waiting list full, the pair of the prefecture raised while stopped also tells the untold one", () => {
+  const at = NOW + 200_000, saved = weatherCurrentUnitCodec.encode(receive(empty(), decode(L5, "VPWW55")).state);
+  const started = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: saved, clock: clock(at) }).state;
+  const [model] = receive(empty(), decode(L5, "VPWW55")).intents;
+  const adopt = (count: number) => {
+    const live = { ...started, intents: Array.from({ length: count }, (_, index): NotificationIntent => ({ ...model, id: `~${index}`, payload: { ...model.payload, level: "info", body: "" }, createdAt: at, expiresAt: at + 180_000, nextAttemptAt: at })) };
+    const next = weatherCurrentUnit.recoveryNotices(live, receive(live, decode(L5, "VPWW55", tochigi, "rec-tochigi", "recovery"), clock(at)).state, { recoveryId: "r", clock: clock(at), basis: "verified", live, card: null });
+    const made = next.intents.filter((item) => !item.id.startsWith("~"));
+    return [made.some((item) => item.channel === "sound"), [...new Set(made.flatMap(prefecturesOf))].sort(), next.notices.some((item) => item.notice.untold === true)];
+  };
+  expect([started.notices.map((item) => item.notice.untold), adopt(126), adopt(127), adopt(128)]).toEqual([[true], [true, ["09", "18"], false], [true, ["09", "18"], false], [true, ["09", "18"], false]]);
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)、2 巡目の指摘）。待ちの byte の際で、通常をまとめた組のために、訓練の上がった県が落ちない。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (5): the wide pair of one operation never costs another operation its raised prefecture", () => {
+  const at = NOW + 200_000, saved = weatherCurrentUnitCodec.encode(receive(empty(), decode(L5, "VPWW55")).state), [model] = receive(empty(), decode(L5, "VPWW55")).intents;
+  const started = reduceWeatherCurrentUnit(empty(), { kind: "restore", persisted: saved, clock: clock(at) }).state;
+  const adopt = (length: number) => {
+    const live = { ...started, intents: [{ ...model, id: "~", payload: { ...model.payload, body: "x".repeat(length) }, createdAt: at, expiresAt: at + 180_000, nextAttemptAt: at }] };
+    const candidate = [tochigi, (xml: string) => training(tochigi(xml))].reduce((state, change, index) => receive(state, decode(L5, "VPWW55", change, `rec-${index}`, "recovery"), clock(at)).state, live as WeatherCurrentUnitState);
+    const next = weatherCurrentUnit.recoveryNotices(live, candidate, { recoveryId: "r", clock: clock(at), basis: "verified", live, card: null });
+    return JSON.stringify([...next.intents.filter((item) => item.id !== "~").map((item) => `${item.operation} ${item.channel} ${prefecturesOf(item).sort().join()}`).sort(), next.notices.some((item) => item.notice.untold === true)]);
+  };
+  expect([...new Set(Array.from({ length: 100 }, (_, index) => adopt(110_000 + index * 200)))].slice(0, 2)).toEqual([JSON.stringify(["normal desktop 09,18", "normal sound 09,18", "training desktop 09", false]), JSON.stringify(["normal desktop 09", "normal sound 09", "training desktop 09", true])]);
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC06 (4)）。取消の印の分だけで保存 1 世代を越える時は、取消だけを足さず、上がった県の知らせは残す。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC06 (4): when only the cancel mark overflows the save, the raised warning is still told", () => {
+  const live = delivered(receive(empty(), decode(L5, "VPWW55")).state);
+  const base = receive(receive(live, decode(L5, "VPWW55", cancel, "rec-cancel", "recovery")).state, decode(L5, "VPWW55", tochigi, "rec-tochigi", "recovery")).state;
+  const padded = (length: number): WeatherCurrentUnitState => ({ ...base, partials: [...base.partials, { ...base.partials[0], subject: "normal/VPWW55/詰め物",
+    office: "詰め物", source: { ...base.partials[0].source, subject: "normal/VPWW55/詰め物", inputId: "pad" }, phenomena: { padding: "x".repeat(length) } }] });
+  const adopt = (state: WeatherCurrentUnitState) => weatherCurrentUnit.recoveryNotices(live, state, { recoveryId: "r", clock: clock(), basis: "verified", live, card: null });
+  const levels = (length: number) => { const next = adopt(padded(length)); expect(() => weatherCurrentUnitCodec.encode(next)).not.toThrow(); return next.intents.map((item) => item.payload.level); };
+  // 4 件とも入る最も長い詰め物を探す。1 byte 足すと取消だけが外れる。
+  let most = 0, high = LIMIT;
+  while (most < high) { const middle = Math.ceil((most + high) / 2); if (adopt(padded(middle)).intents.length === 4) most = middle; else high = middle - 1; }
+  expect([levels(most), levels(most + 1)]).toEqual([["info", "info", "cancel", "cancel"], ["info", "info"]]);
 });

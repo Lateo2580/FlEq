@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { delivered, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import type { JsonValue } from "../../contracts/p2-shared-runtime.types";
 import type {
   TsunamiAreaClass, TsunamiForecastSubject, TsunamiIntent, TsunamiObservationSubject, TsunamiTransitionRecord, TsunamiUnitState,
@@ -311,6 +311,23 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     })).toEqual([["changed", 0, ["desktop", "sound"], "unchanged"], ["changed", 0, [], "unchanged"]]);
   });
 
+  // regression: P4-NMK-T02（P4-NMK-AC02 (4)(6)、P5-46）。
+  it("P4-NMK-T02 regression / P4-NMK-AC02 (6): a told observation keeps its evidence through a repeat and the 24 h expiry; an untold one stays silent", () => {
+    const T = Date.parse("2099-01-01T09:01:00+09:00"), DAY = 86_400_000;
+    const report = (control: string) => decodeXml(observation({ at: "2099-01-01T09:01:00+09:00", serial: 1, stations: [{ code: "21001" }], control }), "VTSE51");
+    const cancelled = (state: TsunamiUnitState, wall: number) => receive(state, decodeXml(observation({ at: new Date(wall).toISOString(), serial: 9, infoType: "取消" }), "VTSE51"), clock(wall));
+    const kinds = (step: TsunamiUnitStep) => step.intents.map((item) => `${item.channel}:${item.transition}`), ONCE = ["desktop:cancelled", "sound:cancelled"];
+    const untold = receive(emptyState(), report("2099-01-01T00:01:01Z"), clock(T)).state;
+    const told = run(untold, { kind: "intentUpdate", intentUpdate: delivered(untold.intents), clock: clock(T) }).state;
+    const memory = (state: TsunamiUnitState) => run(state, { kind: "deadline", clock: clock(T + DAY) }).state;
+    const repeated = memory(receive(told, report("2099-01-01T00:01:05Z"), clock(T)).state), step = cancelled(repeated, T + DAY + 1);
+    expect([repeated.observations[0].effective, kinds(step), kinds(cancelled(step.state, T + DAY + 1))]).toEqual(["expired", ONCE, []]);
+    expect([kinds(cancelled(memory(untold), T + DAY + 1)), kinds(cancelled(untold, T + 60_000))]).toEqual([[], ONCE]);
+    // AC02 (4): 前の保存の possible は unknown と読む。
+    const saved = JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(told)).replaceAll('"evidence":"unknown"', '"evidence":"possible"')) as JsonValue;
+    expect([JSON.stringify(saved).includes("possible"), tsunamiUnitCodec.decode(saved)]).toMatchObject([true, { kind: "restored", state: { observations: told.observations } }]);
+  });
+
   // contractBoundary: P4-NMK-T07 の観測の欄（P4-NMK-AC06 (1)(2)(4)）。前の版の保存の形は saved-slots/U-T-B.json（main a0156b68 の保存）と同じ欄。
   it("P4-NMK-T07 contractBoundary / P4-NMK-AC06: a save with station revisions, the compared time and fragment keys reads back, and the next save drops them", () => {
     expect(GENERATION).toBe(11_354_432); // P4-NMK-RES-02
@@ -469,7 +486,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T reducer", () => {
     const payload = JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(both))) as JsonValue;
     expect(Object.keys(payload as object).sort()).toEqual(["failureMarks", "forecasts", "intents", "observations", "schemaVersion", "unreadableNotices"]);
     const decoded = tsunamiUnitCodec.decode(payload);
-    expect(decoded).toEqual({ kind: "restored", state: { ...both, contentRevision: 0, persistence: { kind: "saved", currentGeneration: 0,
+    expect(decoded).toEqual({ kind: "restored", state: { ...both, undelivered: undefined, contentRevision: 0, persistence: { kind: "saved", currentGeneration: 0,
       savedGeneration: 0, savedCapturedAt: null, savedAckAt: null, dirtySince: null } } });
     const value = payload as { forecasts: Record<string, unknown>[]; observations: Record<string, unknown>[]; intents: Record<string, unknown>[] };
     const area0 = (value.forecasts[0].areas as Record<string, unknown>[])[0];
@@ -1339,11 +1356,11 @@ it("P3-NL-T01 acceptance / AC01・AC02・AC05: a resent warning makes no intent 
   const updated = intentUpdateOwner({ ...empty, units: { ...empty.units, "U-T": first.state } }, "U-T", first.intents.map((item) => ({ ...item, attempts: 1,
     nextAttemptAt: at.wallTimeMs, disposition: "delivered" as const, lossReason: null })), at, linkedUnitTable);
   const unit = updated.state.units["U-T"]!;
-  expect([updated.adopted, unit.intents, forecast(unit, first.intents[0].subject)?.notice?.evidence]).toEqual([true, [], "possible"]);
+  expect([updated.adopted, unit.intents, forecast(unit, first.intents[0].subject)?.notice?.evidence]).toEqual([true, [], "unknown"]);
 });
 
 // P3-NL-T01 の H19 の行（P3-NL-AC09・AC10・AC13）: owner を通し、synthetic_VTSE41_e01_311warning の警報への取消（synthetic_VTSE41_cancel の
-// EventID と時刻をこの警報の後に替えたもの）は、警報が active のときと、解除で記憶になった後でも印の証拠（possible）があれば通知し、文面に種類
+// EventID と時刻をこの警報の後に替えたもの）は、警報が active のときと、解除で記憶になった後でも印の証拠（unknown）があれば通知し、文面に種類
 // （取消の報の Head/Title）と取り消した記録の発表時刻を書く。印の証拠が unattempted の解除の後と、記録の無い系列の取消は通知しない。
 it("P3-NL-T01 acceptance / AC09・AC10・AC13: a cancel notifies while active or after a release with notice evidence, never for an unknown series", () => {
   const warning = decodeFixture("synthetic_VTSE41_e01_311warning", "VTSE41");
@@ -1361,13 +1378,13 @@ it("P3-NL-T01 acceptance / AC09・AC10・AC13: a cancel notifies while active or
   const expected = ["[取消] 大津波警報・津波警報・津波注意報・津波予報（11:59 発表）", "11:59 発表の大津波警報・津波警報・津波注意報・津波予報を取り消しました"];
   const active = owner(empty, warning);
   expect(cancels(owner(active, cancel))).toEqual([["desktop", "cancel", ...expected], ["sound", "cancel", ...expected]]);
-  // 解除で記憶になった系列。通知を試みた印（possible）なら取消を通知し、試みていなければ通知しない。
+  // 解除で記憶になった系列。通知を試みた印（unknown）なら取消を通知し、試みていなければ通知しない。
   const tried = intentUpdateOwner(active, "U-T", active.units["U-T"]!.intents.map((item) => ({ ...item, attempts: 1, lastAttempt: "started" as const,
     lossReason: null })), at, linkedUnitTable).state;
   for (const [base, notified] of [[tried, true], [active, false]] as const) {
     const released = owner(base, release);
     const record = released.units["U-T"]!.forecasts.find((item) => item.eventId === "20260101115800");
-    expect([record?.effective, record?.notice?.evidence]).toEqual(["released", notified ? "possible" : "unattempted"]);
+    expect([record?.effective, record?.notice?.evidence]).toEqual(["released", notified ? "unknown" : "unattempted"]);
     expect(cancels(owner(released, cancel)).length).toBe(notified ? 2 : 0);
   }
   expect(cancels(owner(empty, cancel))).toEqual([]);
@@ -1701,6 +1718,175 @@ it("P4-NTS-T11 regression / P4-NTS-AC10: a same-content follow-up notifies after
   const gone = end(end(first.state, 0, "pending"), 3, "expired");
   expect([gone.intents, gone.forecasts[0].effective]).toEqual([[], "active"]);
   expect(taken(gone, report(4)).intents.map((item) => `${item.channel}:${item.payload.level}`)).toEqual(["desktop:normal", "sound:normal"]);
+});
+
+// ---- P4-NOTICE-MARK-001（発注 1） ----
+// 世代の余り（読み戻しと同じ数え方）。
+const roomIn = (payload: JsonValue, intents: readonly TsunamiIntent[]) => GENERATION - (serializedEnvelope({ schemaVersion: tsunamiUnitCodec.schemaVersion, unit: "U-T", generation: 0, capturedAt: 0,
+  payload: withoutArrivals(payload), sha256: "0".repeat(64) }).byteLength + 62 + INPUT_BOUNDARY_MAX_BYTES + LOSS_TALLY_MAX_BYTES + UNREADABLE_CARDS_MAX_BYTES + intents.reduce((sum, item) => sum + deliveryGrowth(item), 0));
+
+it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (1)(4): an old save filled to the limit reads back without the new mark, and the next save reads back too", () => {
+  const xml = fixtureXml("32-39_11_02_250206_VTSE41"), first = taken(emptyState(), xml).state, state = taken(first, shifted(xml, 0.5).replaceAll(/<EventID>[^<]*</g, "<EventID>20110311999999<")).state;
+  // 前の版の証拠を 1 件ずつ。余りは、可変の区域名で合わせる。
+  const old = (spare: number) => { const saved = tsunamiUnitCodec.encode(state), of = (pad: string) => JSON.parse(JSON.stringify({ ...saved, forecasts: saved.forecasts.map((item, at) => ({ ...item,
+    notice: { ...item.notice, evidence: at === 0 ? "possible" : "unknown" }, areas: at === 0 ? item.areas : [{ ...item.areas[0], name: item.areas[0].name + pad }, ...item.areas.slice(1)] })) })) as JsonValue;
+  return of("x".repeat(roomIn(of(""), saved.intents) - spare)); };
+  const started = (payload: JsonValue) => run(emptyState(), { kind: "restore", persisted: payload as unknown as ReturnType<typeof tsunamiUnitCodec.encode>, clock: clock(state.intents[0].createdAt + 1) }).state;
+  expect(tsunamiUnitCodec.decode(old(-1 - "possible".length + "unknown".length)).kind).toBe("invalid");
+  for (const [spare, marks] of [[0, 0], [26, 0], [27, 2]] as const) { // 印 2 件で 28 byte。possible を unknown と読んで 1 byte 空く
+    const restored = started(old(spare));
+    expect([spare, restored.forecasts.map((item) => item.notice?.evidence), restored.intents.length, restored.forecasts.filter((item) => item.notice?.untold === true).length])
+      .toEqual([spare, ["unknown", "unknown"], 4, marks]);
+    expect([spare, saved(reloaded(restored))]).toEqual([spare, saved(restored)]);
+  }
+});
+
+it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (4): the notice of an untold warning is added only while the save still reads back; otherwise the mark stays", () => {
+  const first = taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, at = first.intents[0].createdAt + 200_000;
+  const started = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(first), clock: clock(at) }).state;
+  const filled = (spare: number): TsunamiUnitState => { const pad = "x".repeat(roomIn(tsunamiUnitCodec.encode(started) as unknown as JsonValue, []) - spare);
+    return { ...started, forecasts: started.forecasts.map((item) => ({ ...item, areas: item.areas.map((area, index) => index === item.areas.length - 1 ? { ...area, name: area.name + pad } : area) })) }; };
+  const adopted = (state: TsunamiUnitState) => recoveryNotices(state, state, "recovery", null, clock(at), state);
+  const need = 100_000 - roomIn(tsunamiUnitCodec.encode(adopted(filled(100_000))) as unknown as JsonValue, adopted(filled(100_000)).intents);
+  for (const [spare, wanted] of [[need, ["desktop:critical", "sound:critical", undefined]], [need - 1, ["sound:critical", undefined]], [0, [true]]] as const) { // 組が入らなければ音だけ（P4-TSR-AC03 (5)）。音が入れば知らせた物とする
+    const next = adopted(filled(spare));
+    expect([spare, [...next.intents.map((item) => `${item.channel}:${item.payload.level}`), next.forecasts[0].notice?.untold]]).toEqual([spare, [...wanted]]);
+    expect([spare, saved(reloaded(next))]).toEqual([spare, saved(next)]);
+    const late = run(next, { kind: "deadline", clock: clock(at + 60_000) }).state; // 音だけ期限切れ
+    expect([spare, saved(reloaded(late))]).toEqual([spare, saved(late)]);
+  }
+});
+
+it("P4-NMK-T05 acceptance / P4-NMK-AC04 (5): with room for one pair only, the newly raised warning keeps it and the heavier untold one stays untold", () => {
+  const report = (eventId: string, minute: number, kind: string) => vtse41({ eventId, at: `2099-01-01T09:0${minute}:00+09:00`, areas: [{ code: "311", name: "千葉県内房", kind }] });
+  const first = taken(emptyState(), report("20990101000001", 0, "52")).state, at = first.intents[0].createdAt + 200_000;
+  const started = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(first), clock: clock(at) }).state;
+  // 外せない（警報以上の）待ちが 126 件。
+  const waiting = Array.from({ length: 126 }, (_, index): TsunamiIntent => ({ ...first.intents[0], id: `wait-${index}`, subject: `normal/wait-${index}`, createdAt: at, expiresAt: at + 180_000, nextAttemptAt: at }));
+  const live = { ...started, intents: waiting }, candidate = taken(live, report("20990101000002", 2, "62"), "recovery").state;
+  const next = recoveryNotices(live, candidate, "recovery", null, clock(at), live);
+  expect([next.intents.length, next.intents.slice(126).map((item) => `${item.channel}:${item.payload.level}`), next.forecasts.map((item) => item.notice?.untold)]).toEqual([128, ["desktop:info", "sound:info"], [true, undefined]]);
+  // 待ちが軽い物でも外さない（P4-NMK-AC04 (3)）。
+  const light = { ...started, intents: waiting.map((item): TsunamiIntent => ({ ...item, payload: { ...item.payload, level: "info" }, priorityGroup: "other", createdAt: at - 1_000, expiresAt: at + 179_000 })) };
+  const yielded = recoveryNotices(light, taken(light, report("20990101000002", 2, "62"), "recovery").state, "recovery", null, clock(at), light);
+  expect([yielded.intents.slice(0, 126), yielded.intents.slice(126).map((item) => `${item.channel}:${item.payload.level}`), yielded.forecasts.map((item) => item.notice?.untold)])
+    .toEqual([light.intents, ["desktop:info", "sound:info"], [true, undefined]]);
+});
+
+// P4-NMK-T05（P4-NMK-AC04 (3)(5)、2 巡目の指摘）: 待ちの byte の際。区域名を延ばして、まとめた組（区域の全部）の大きさを上限の前後に動かす。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (3)(5): the wide notice of an untold forecast never costs another forecast its lowered notice, and its short form is no lighter than normal", () => {
+  const A = "20990101000001", B = "20990101000002", names = (length: number) => ["311", "313"].map((code) => ({ code, name: "海".repeat(length) }));
+  const report = (eventId: string, at: string, areas: readonly Omit<Area, "kind">[], kind: string) => vtse41({ eventId, at: `2099-01-01T09:${at}+09:00`, areas: areas.map((item) => ({ ...item, kind })) });
+  const wider = { code: "312", name: "短い名前" }, other = [{ code: "314", name: "ほかの区域" }];
+  const adopt = (length: number, two: boolean) => {
+    const first = taken(emptyState(), report(A, "00:00", names(1), "52")).state, before = two ? taken(first, report(B, "00:05", other, "52")).state : first, at = Date.parse("2099-01-01T09:00:25+09:00");
+    const live = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(before), clock: clock(at) }).state;
+    const one = receive(live, decodeXml(report(A, "00:20", [...names(length), wider], "62"), "VTSE41", undefined, "recovery"), clock(at)).state;
+    const candidate = two ? receive(one, decodeXml(report(B, "00:21", other, "62"), "VTSE41", undefined, "recovery"), clock(at)).state : one;
+    const next = recoveryNotices(live, candidate, "recovery", null, clock(at), live);
+    expect(saved(reloaded(next))).toEqual(saved(next));
+    const said = (eventId: string) => next.intents.filter((item) => item.subject.endsWith(eventId)).map((item) => `${item.channel}:${item.payload.level}${item.payload.body.includes("海") ? " all" : ""}`);
+    return JSON.stringify([said(A), said(B), forecast(next, `normal/VTSE41/${A}`)?.notice?.untold === true]);
+  };
+  const pair = ["desktop:normal", "sound:normal"], wide = pair.map((item) => `${item} all`);
+  // 名前 1 字で 12 byte。まとめた組と、もう 1 つの予報の組は、両方入るか、まとめずに両方知らせるか。
+  expect([...new Set(Array.from({ length: 21 }, (_, index) => adopt(10_400 + index * 25, true)))]).toEqual([JSON.stringify([wide, pair, false]), JSON.stringify([pair, pair, true])]);
+  expect(adopt(11_000, false)).toBe(JSON.stringify([pair, [], true]));
+  // まとめた組が入らなくても、もう 1 つの予報の解除は知らせる（3 巡目の指摘）。
+  const areas = (length: number, first: string, rest: string) => [["311", "短い名前", first], ["312", "海".repeat(length), rest], ["313", "海".repeat(length), rest]].map(([code, name, kind]) => ({ code, name, kind }));
+  const both = [vtse41({ eventId: A, at: "2099-01-01T09:00:00+09:00", areas: areas(1, "52", "52") }), report(B, "00:05", other, "51")], start = Date.parse("2099-01-01T09:00:25+09:00");
+  const live = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(both.reduce((state, xml) => taken(state, xml).state, emptyState())), clock: clock(start) }).state;
+  const candidate = [vtse41({ eventId: A, at: "2099-01-01T09:00:20+09:00", areas: areas(11_000, "51", "62") }), report(B, "00:21", other, "50")]
+    .reduce((state, xml) => receive(state, decodeXml(xml, "VTSE41", undefined, "recovery"), clock(start)).state, live);
+  const next = recoveryNotices(live, candidate, "recovery", null, clock(start), live);
+  expect(next.intents.filter((item) => item.subject.endsWith(B)).map((item) => `${item.channel}:${item.payload.level}`)).toEqual(["desktop:info", "sound:info"]);
+});
+
+it("P4-NMK-T07 contractBoundary / P4-NMK-AC06 (3): the untold mark is only true, and only on a forecast", () => {
+  const state = receive(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, decodeFixture("synthetic_VTSE51_fragmentA", "VTSE51"), clock(1_299_823_320_000)).state;
+  const kind = (untold: unknown, key: "forecasts" | "observations") => { const value = tsunamiUnitCodec.encode(state);
+    return tsunamiUnitCodec.decode(JSON.parse(JSON.stringify({ ...value, [key]: value[key].map((item) => ({ ...item, notice: { ...item.notice, untold } })) })) as JsonValue).kind; };
+  expect([kind(true, "forecasts"), kind(false, "forecasts"), kind("true", "forecasts"), kind(null, "forecasts"), kind(true, "observations")]).toEqual(["restored", "invalid", "invalid", "invalid", "invalid"]);
+});
+
+// ---- P4-NOTICE-TEXT-SOUND-001 の P4-NTS-AC10（P4-NMK-AC04 (10)） ----
+const pairs = (step: TsunamiUnitStep) => step.intents.map((item) => `${item.channel}:${item.payload.level}`);
+const outcome = (state: TsunamiUnitState, change: Partial<TsunamiIntent> & Readonly<{ gated?: true }>, match: (item: TsunamiIntent) => boolean = () => true) => run(state, { kind: "intentUpdate", clock: clock(state.intents[0].createdAt),
+  intentUpdate: state.intents.filter(match).map((item) => ({ ...item, attempts: 1, lossReason: null, ...change })) }).state;
+const lapsed = (state: TsunamiUnitState) => run(state, { kind: "deadline", clock: clock(state.intents[0].createdAt + 180_000) }).state;
+
+it("P4-NTS-T07 regression / P4-NTS-AC10: once its notice was delivered, a repeat of the same areas and classes makes none; a lower or higher class does", () => {
+  const major = fixtureXml("32-39_11_09_250206_VTSE41"), first = outcome(taken(emptyState(), major).state, { disposition: "delivered" });
+  const repeat = taken(first, shifted(major, 4));
+  expect([changed(repeat).decision, repeat.intents, repeat.state.forecasts[0].source.reportDateTimeRaw]).toEqual(["changed", [], "2011-03-11T15:04:00+09:00"]);
+  // 到達の字を持つ津波情報を間に挟んでも、同じ中身の続報は作らない。
+  const informed = receive(first, decodeFixture("32-39_11_10_250206_VTSE51", "VTSE51"), clock(Date.parse("2011-03-11T15:02:00+09:00"))).state;
+  expect([informed.forecasts[0].arrivals != null, taken(informed, shifted(major, 4)).intents]).toEqual([true, []]);
+  const area = (kind: string) => vtse41({ at: "2099-01-01T09:00:00+09:00", areas: [{ code: "311", name: "千葉県内房", kind }] });
+  const warned = outcome(taken(emptyState(), area("51")).state, { disposition: "delivered" });
+  expect([area("62"), area("52"), area("51").replace("<InfoType>発表", "<InfoType>訂正")].map((xml) => pairs(taken(warned, shifted(xml, 4)))))
+    .toEqual([["desktop:normal", "sound:normal"], ["desktop:critical", "sound:critical"], ["desktop:normal", "sound:normal"]]);
+});
+
+it("P4-NTS-T07 regression / P4-NTS-AC10・P4-NMK-AC04 (10): a repeat is told while the newest notice of the series was not delivered, or is not known to be", () => {
+  const major = fixtureXml("32-39_11_02_250206_VTSE41"), first = taken(emptyState(), major).state, NORMAL = ["desktop:normal", "sound:normal"];
+  const repeat = (state: TsunamiUnitState, minutes = 4) => taken(state, shifted(major, minutes));
+  // 通知と音がどちらも起動に失敗し続けて、期限で待ちから消える。
+  const failed = lapsed(outcome(outcome(first, { lastAttempt: "started" }), { lastAttempt: "failed" }));
+  expect([failed.intents, pairs(repeat(failed))]).toEqual([[], NORMAL]);
+  // 片方だけ届いた・前の版だけ届いて引上げの知らせが届かなかった・待ちがまだ在る。
+  const half = lapsed(outcome(first, { disposition: "delivered" }, (item) => item.channel === "desktop"));
+  const advisory = major.replaceAll("<Code>53</Code>", "<Code>62</Code>").replaceAll("<Name>大津波警報：発表</Name>", "<Name>津波注意報</Name>");
+  const raised = lapsed(taken(outcome(taken(emptyState(), shifted(advisory, -3)).state, { disposition: "delivered" }), major).state);
+  expect([half, raised, first].map((state) => pairs(repeat(state)))).toEqual([NORMAL, NORMAL, NORMAL]);
+  // 起動の後は分からないので 1 回知らせ、それが届けば止める。
+  const told = outcome(first, { disposition: "delivered" }), again = repeat(run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(told), clock: clock(first.intents[0].createdAt + 1) }).state);
+  expect([pairs(again), pairs(repeat(outcome(again.state, { disposition: "delivered" }), 8))]).toEqual([NORMAL, []]);
+  // 取り直しで採った、知らせを作らない新しい中身の後も知らせる。
+  const lowered = taken(told, shifted(advisory, 2), "recovery").state;
+  expect(pairs(taken(lowered, shifted(advisory, 4)))).toEqual(NORMAL);
+});
+
+// ---- 台帳 239・240 ----
+it("ledger 239 regression: a report of the version whose warning still waits, after its record was evicted, does not add the same notice id", () => {
+  const at = "2099-01-01T09:00:00+09:00", of = (kind: string) => vtse41({ at, areas: [{ code: "311", name: "千葉県内房", kind }] });
+  const waiting = { ...taken(emptyState(), of("51")).state, forecasts: [] };
+  const again = taken(waiting, of("62"));
+  expect([again.state.intents.map((item) => item.id), saved(reloaded(again.state))]).toEqual([waiting.intents.map((item) => item.id), saved(again.state)]);
+});
+
+it("ledger 240 regression: a forecast cancel sent again with a later sent time keeps the waiting cancel, and is not told twice", () => {
+  const cancel = fixtureXml("synthetic_VTSE41_cancel"), told = outcome(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, { disposition: "delivered" });
+  const waiting = taken(told, cancel).state;
+  expect([waiting, outcome(waiting, { disposition: "delivered" })].map((state) => { const again = taken(state, sentLater(cancel, 10));
+    return [changed(again).decision, again.intents, again.state.intents.map((item) => item.payload.body)]; }))
+    .toEqual([["changed", [], waiting.intents.map((item) => item.payload.body)], ["changed", [], []]]);
+});
+
+// 実不具合の再発防止 P4-NMK-T01（P4-NMK-AC01 (9)、総合レビューの P2-1）: 外へ出なかった取消の知らせは、送り直しで知らせる。
+it("P4-NMK-T01 regression / P4-NMK-AC01 (9): a forecast cancel sent again is told when its first notice was gated or never joined the waiting list", () => {
+  const cancel = fixtureXml("synthetic_VTSE41_cancel"), told = outcome(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, { disposition: "delivered" });
+  const waiting = taken(told, cancel).state, gated = { disposition: "delivered", gated: true } as const, ONCE = ["desktop:cancel", "sound:cancel"];
+  // 取り直しで採った取消が、待ちが一杯で入らない。
+  const full = { ...told, intents: Array.from({ length: 128 }, (_, index): TsunamiIntent => ({ ...waiting.intents[0], id: `wait-${index}`, subject: `normal/wait-${index}` })) }, at = clock(waiting.intents[0].createdAt);
+  const refused = recoveryNotices(full, taken(full, cancel, "recovery").state, "recovery", null, at, full);
+  expect(refused.intents).toEqual(full.intents);
+  for (const [name, state] of [["mute", outcome(waiting, gated)], ["sound off", outcome(outcome(waiting, gated, (item) => item.channel === "sound"), { disposition: "delivered" })], ["no room", { ...refused, intents: [] }]] as const) {
+    const again = taken(state, sentLater(cancel, 10));
+    expect([name, pairs(again)]).toEqual([name, ONCE]);
+    expect([name, pairs(taken(outcome(again.state, { disposition: "delivered" }), sentLater(cancel, 20)))]).toEqual([name, []]);
+  }
+  // 起動の後、音だけが期限で消えて通知が待つ時も知らせる。本文に、取消そのものの時刻を「取り消した発表」と書かない。
+  const later = clock(waiting.intents[0].createdAt + 61_000);
+  const half = (state: TsunamiUnitState) => run(run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(state), clock: later }).state, { kind: "deadline", clock: later }).state;
+  const restarted = half(waiting), again = taken(restarted, sentLater(cancel, 10));
+  expect([restarted.intents.map((item) => item.channel), pairs(again), again.state.intents.length, bodyOf(again)]).toEqual([["desktop"], ONCE, 2, "大津波警報・津波警報・津波注意報・津波予報を取り消しました"]);
+  // 起動の後、通知と音が揃って待つ時も知らせる（前の回の待ちは、時計を確かめられないと鳴らずに消える。総合レビュー 3 回目の P2）。
+  const soon = clock(waiting.intents[0].createdAt + 10_000), both = run(emptyState(), { kind: "restore", persisted: tsunamiUnitCodec.encode(waiting), clock: soon }).state;
+  expect([both.intents.length, pairs(taken(both, sentLater(cancel, 10)))]).toEqual([2, ONCE]);
+  // 警報の通知が 1 度も試されていなければ作らないが、待っている取消の通知は外さない。
+  const unheard = half(taken(taken(emptyState(), fixtureXml("32-39_11_02_250206_VTSE41")).state, cancel).state), kept = taken(unheard, sentLater(cancel, 10));
+  expect([unheard.intents.length, pairs(kept), kept.state.intents]).toEqual([1, [], unheard.intents]);
 });
 
 // ---- P4-NOTICE-TEXT-002（発注 1） ----

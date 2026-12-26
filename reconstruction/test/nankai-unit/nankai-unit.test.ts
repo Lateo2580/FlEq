@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 import { withLongestMarks } from "../unreadable-mark/longest-mark";
 
-import { LONGEST_NOTICE, expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { LONGEST_NOTICE, LONGEST_UNTOLD, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { JsonValue, ReportRef, WallBasis } from "../../contracts/p2-shared-runtime.types";
 import type { NankaiCurrent, NankaiInformation, NankaiIntent, NankaiUnitState, NankaiUnitStep } from "../../contracts/p3-nankai-unit.types";
@@ -542,7 +542,7 @@ describe("P3-UNIT-N-001 U-N reducer", () => {
       const currents = budget.currents.map((item): NankaiCurrent => {
         if (item.effective !== "active") throw new Error("the bounded currents are active");
         const source = { ...item.source, origin, inputId: "i".repeat(64), controlDateTimeRaw: time40, infoTypeRaw: infoType };
-        return { ...item, source, unconfirmed: { ...source, serialRaw: "1234567890", infoTypeRaw: "取消" }, notice: LONGEST_NOTICE, expiryPending: true,
+        return { ...item, source, unconfirmed: { ...source, serialRaw: "1234567890", infoTypeRaw: "取消" }, notice: LONGEST_UNTOLD, expiryPending: true,
           title: wide(128), headline: wide(512), infoSerial: { code: wide(8), name: wide(32) } };
       });
       const information = Array.from({ length: 64 }, (_, index): NankaiInformation => {
@@ -875,7 +875,7 @@ describe("P3-UNIT-N-001 U-N reducer", () => {
       .toEqual(["megaquakeAdvisory", false, t + 10 * DAY]);
   });
 
-  // P3-NS-T03 の共通部: 75_01_01 を t に受け、通知を配送で片付けると印の証拠が possible になる。取消は報の family・EventID・時刻を替えて作る。
+  // P3-NS-T03 の共通部: 75_01_01 を t に受け、通知を配送で片付けると印の証拠が unknown になる。取消は報の family・EventID・時刻を替えて作る。
   const T03 = at("2020-05-12T16:38:00+09:00"), C1 = "normal/VYSE51/20200512163800";
   const delivered = (step: NankaiUnitStep, now: number) => reduceNankaiUnit(step.state, { kind: "intentUpdate", clock: clock(now),
     intentUpdate: step.intents.map((item) => ({ id: item.id, attempts: 1, nextAttemptAt: now, disposition: "delivered" as const, lastAttempt: null,
@@ -891,7 +891,7 @@ describe("P3-UNIT-N-001 U-N reducer", () => {
     const marked = send(issued.state, F.c1, (xml) => xml.replace(/<Headline>\s*<Text>[^<]*/, "<Headline><Text>別の見出し"));
     expect(infoOf(marked.state, C1)?.unconfirmed).toBeDefined();
     const tick = (state: NankaiUnitState, ms: number) => reduceNankaiUnit(state, { kind: "deadline", clock: clock(T03 + ms) });
-    for (const [evidence, state] of [["possible", delivered({ ...issued, state: marked.state }, T03)], ["unattempted", marked.state]] as const) {
+    for (const [evidence, state] of [["unknown", delivered({ ...issued, state: marked.state }, T03)], ["unattempted", marked.state]] as const) {
       const memory = tick(state, 7 * DAY);
       const record = infoOf(memory.state, C1);
       expect([record?.effective, record?.unconfirmed, record?.notice?.evidence, toNankaiView(memory.state).information], evidence)
@@ -903,7 +903,7 @@ describe("P3-UNIT-N-001 U-N reducer", () => {
       const resend = send(memory.state, F.c1, undefined, T03 + 10 * DAY);
       expect([shape(resend), resend.intents], evidence).toEqual([[[C1, "unchanged", "duplicate"]], []]);
       const cancel = cancelAt(memory.state, "20200512163800", "VYSE51", T03 + 10 * DAY);
-      expect([infoOf(cancel.state, C1)?.effective, levels(cancel)], evidence).toEqual(["cancelled", evidence === "possible" ? ["desktop:cancel", "sound:cancel"] : []]);
+      expect([infoOf(cancel.state, C1)?.effective, levels(cancel)], evidence).toEqual(["cancelled", evidence === "unknown" ? ["desktop:cancel", "sound:cancel"] : []]);
       expect([infoOf(tick(cancel.state, 40 * DAY - 1).state, C1)?.effective, infoOf(tick(cancel.state, 40 * DAY).state, C1)], evidence).toEqual(["cancelled", undefined]);
       expect([infoOf(tick(memory.state, 30 * DAY - 1).state, C1)?.effective, infoOf(tick(memory.state, 30 * DAY).state, C1)], evidence).toEqual(["expired", undefined]);
     }
@@ -913,7 +913,7 @@ describe("P3-UNIT-N-001 U-N reducer", () => {
   it("P3-NS-T03 acceptance / P3-NS-AC04 (7): an expired current keeps its notice mark and its cancel after a restart is notified", () => {
     const t5 = at("2020-05-12T16:32:00+09:00");
     const lapsed = reduceNankaiUnit(delivered(send(emptyState(), F.advisory), t5), { kind: "deadline", clock: clock(t5 + 7 * DAY) }).state;
-    expect([status(lapsed), currentOf(lapsed)?.notice?.evidence]).toEqual(["expired", "possible"]);
+    expect([status(lapsed), currentOf(lapsed)?.notice?.evidence]).toEqual(["expired", "unknown"]);
     const late = cancelAt(restartAt(lapsed, t5 + 10 * DAY), "20200512163200", "VYSE50", t5 + 10 * DAY);
     expect([status(late.state), late.intents.map((item) => [item.subject, item.payload.level])]).toEqual(["cancelled",
       [[NANKAI, "cancel"], [NANKAI, "cancel"]]]);

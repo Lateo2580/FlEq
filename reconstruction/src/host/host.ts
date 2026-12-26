@@ -597,7 +597,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-CLI-D-O2-DISPLAY: 閉じている間は最新の 1 枚と worker の値を持つだけにし、開いた直後に渡す（次の電文まで /snapshot と /events が空にならない）。
   function publishDisplay(snapshot: DisplaySnapshot): void { latestSnapshot = snapshot; server?.publish(snapshot); config.terminal?.digest(snapshot.recovery.digest, snapshot.recovery.progress); } // P3-TO-AC14 (1): 端末は最初の digest だけを出す。progress はその後も見る（P4-RDG-AC04）
   function setDisplayWorker(worker: DisplayWorkerView): void { latestWorker = worker; server?.setWorker(worker); }
-  // P3-CLI-D-O2-GATE: 門が false なら子を作らずに delivered で終え（印の evidence は possible）、止めた段と設定の版を INFO の 1 行に書く。門が投げたら鳴らす側に倒す。
+  // P3-CLI-D-O2-GATE: 門が false なら子を作らずに delivered で終え（印の evidence は unknown）、止めた段と設定の版を INFO の 1 行に書く。門が投げたら鳴らす側に倒す。
   function gatedAdapter(gate: NotificationGate): Readonly<{ run: typeof runNotificationAttempt; abort: typeof abortNotificationAttempt }> {
     const stages = { sound: 1, category: 2, mute: 3 } as const;
     return { abort: abortNotificationAttempt, run: async (attempt, adapterClock, soundBackend) => {

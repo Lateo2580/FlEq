@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "45395afa98fe6fe2221937bfc0b8f4540ee0c01cc9904900b6e2c0a6f7d89858",
+    "sha256": "59064e3d84b6ddda36095b186a0b9cd9cc8b12d9eb212828b6a425b6fe7b4bf3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -221,7 +221,7 @@
           },
           {
             "opportunity": "cancellation",
-            "condition": "取消を採用し、取消の前に対象がactiveだった（定時の降灰は、batchに入っていたか記録がactive）。P3-C9-CANCEL-SCOPEの(3)の記憶だけの取消は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknownなら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
+            "condition": "取消を採用し、取消の前に対象がactiveだった（定時の降灰は、batchに入っていたか記録がactive）。P3-C9-CANCEL-SCOPEの(3)の記憶だけの取消は通知しない（intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形〔unit・subject・系列・版の鍵・遷移・channel〕で保存の世代番号を含まず、同じ版の同じ種類〔報・取消・期限〕は系列の印で作り直さない）（P3-NOTICE-LEDGER-001で改訂: 取消の前にactiveでなくても、その系列の印のevidenceがpossibleかunknown（possible は P4-NMK-AC02 で無くなり、unknown と読む）なら〔解除・期限切れ・記憶になった後も記録を覚えている系列〕通知する。記録〔印〕の無い系列の取消は今どおり通知しない、H19、P3-NL-AC09）",
             "normalChannels": [
               "desktop",
               "sound"
@@ -1107,7 +1107,7 @@
       },
       {
         "id": "P3-C9-AC15",
-        "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02）。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕〔P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は、stale でなく changed になる。確認が止まらないのは同じ。同 AC04 (6)(ロ) で覚える警報の取消も同じ〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は src/units/volcano/volcano-unit.ts の定数 SCHEMA。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
+        "requirement": "E22のU-V範囲を「VFVO50の警報とVFVO54/55の降灰の火山ごとの最新状態だけ、候補採用はC16」として固定し（P3-C9-N2）、origin=recoveryを適用しない（unchanged/noChange、state同一参照、intents/outcomes空）（P3-RECOVERY-001 の発注 4a で入口を置き換えた: 取り直しは VFVO50・VFVO54・VFVO55 だけを受け、ほかの型は noChange。origin=recovery は C16 の候補の作成のときだけ owner から届き、live と同じ意味を当てるが intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）（live と同じに作った intent は置換の判定にだけ使い、live なら置き換える古い pending を外す（地震・火山・洪水・土砂の待っている critical は、取消・下がった報・期限だけ、P4-NQ-AC02）。4a の品質レビュー r0 の P2）。版の比べが決まらない本文は採らず、印も WARN も表示差分も置かずに noChange（owner が held にする、P3-REC-AC05 の (a)）。取消の相手が 2 件以上〔P3-UM-AC19 の undecided〕も印を置かずに noChange、相手が 0 件の取消は手元に効く記録が無いので stale〔確認を止めない〕〔P4-VOLCANO-RECORD-001 の AC08 で覚える降灰の取消は、stale でなく changed になる。確認が止まらないのは同じ。同 AC04 (6)(ロ) で覚える警報の取消も同じ〕で、どちらも WARN を積まない〔4a の契約適合レビュー r0 の P2・P3〕。H27 は採用の step の recoveryNotices: 陸上の警報のレベル〔P3-C9-NOTICE-LEVELS=C の対応の後、active でない火山と記録の無い火山は 1〕が起点（P3-H27-LIVE-UNITS-001 で採用の直前の live）より上がり、いまも active な火山のうち最も高い 1 件に info を 1 回、降灰は鳴らさない。前の回に鳴らないまま終わった、有効な噴火速報は、別に 1 件ずつ info で知らせる（P4-NMK-AC04 (9)）〔P3-REC-D-N2-RAISE=A〕。payload の 2 欄は codec が対で読み、版は src/units/volcano/volcano-unit.ts の定数 SCHEMA。受入は P3-C9-T11・P3-REC-T15・P3-REC-T19。P3-REC-AC12 により統合担当が改訂）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/contracts/p3-order-plan.md",

@@ -509,7 +509,7 @@ describe("P3-C3A execution split (TEST-PATH (2): publisher with in-process owner
       await h.settle();
       // P3-NL-AC05: delivered の intent は intents から外れ、結果は EventID の印に残る。
       expect([h.unit("U-E").intents.filter((intent) => adapter.runs.some((run) => run.attempt.intentId === intent.id)),
-        h.unit("U-E").notices.map((mark) => mark.deliveryEvidence)]).toEqual([[], ["possible"]]);
+        h.unit("U-E").notices.map((mark) => mark.deliveryEvidence)]).toEqual([[], ["unknown"]]);
       await h.root.diagnostics.flush();
     }
   });

@@ -1,5 +1,5 @@
 import { mkdtempSync, readdirSync, rmSync, statSync } from "node:fs";
-import { LONGEST_NOTICE, expectRestoreStarted } from "../notice-ledger/notice-fixture";
+import { LONGEST_NOTICE, LONGEST_UNTOLD, expectRestoreStarted } from "../notice-ledger/notice-fixture";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
@@ -797,8 +797,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
   it("P3-CODEC-T01 regression / AC01,AC02: F08 — a state saved under 4 MiB restores, takes one VFVO50 and saves and restores within 5 MiB", () => {
     // 開始の件数は K2 の identity の鍵で 109 から 108 へ、K7 の Control/DateTime で 101 へ、終端記録（98,304 byte）を外し通知の印を足して 107 へ
     // （開始 ≤ 4 MiB・1 報後 > 4 MiB の意味は同じ、P3-AUTH-AC08(5)・P3-VM-AC08・P3-NL-AC05）。警報の marineKind で 99 へ（P3-UV2-RES-01）。
-    // 復旧不足 128 件を外し、本文の下限と噴煙の字を足して 97 へ（P4-VREC-RES-01）。
-    const start = f08State(97, true);
+    // 復旧不足 128 件を外し、本文の下限と噴煙の字を足して 97 へ（P4-VREC-RES-01）。未通知の印を足して 96 へ（P4-NMK-RES-01）。
+    const start = f08State(96, true);
     const now = clock(at(F08_AT));
     const restored = reduceVolcanoUnit(emptyState(), { kind: "restore", persisted: volcanoUnitCodec.encode(start), clock: now });
     expect(restored.outcomes).toMatchObject([{ kind: "recoveryApplied", scope: ["U-V"] }]);
@@ -841,8 +841,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
     console.info("P3-CODEC RES-04 maximum (reserved bytes)", JSON.stringify(sizes));
     // K2 の family ごとの identity（64 字×2）を足した上界（P3-AUTH-RES-02）4,774,476 に、K7 の Control/DateTime と系列ごとの未確認の印
     // （decoder の最大で印 512 件 364,416 byte、印の外の Control/DateTime 41,700 byte）を足した 5,180,592（P3-VM-AC08）に、警報の marineKind 128 件（1 件 306 byte、39,168 byte）を足した 5,219,760（P3-UV2-RES-01、5 MiB まで 23,120）だった。
-    // 終端記録と復旧不足が無くなり、足した欄を最大で埋めた形で数え直した最大（P4-VREC-RES-01）。
-    expect(Math.max(...sizes)).toBeLessThanOrEqual(4_714_211);
+    // 終端記録と復旧不足が無くなり、足した欄を最大で埋めた形で数え直した最大（P4-VREC-RES-01）に、未通知の印 256 件（1 件 14 byte、P4-NMK-RES-01）を足した。
+    expect(Math.max(...sizes)).toBeLessThanOrEqual(4_717_795);
     // P3-UM-AC03 (6)・RES-09: decoder の形の最大の全部の記録に読み戻しの上限いっぱいの印（警報は陸と海の 2 つで一覧の欄 2 つ、噴火は 1 つ、
     // 降灰は 0）と予算いっぱいの原文を足した上界も、広げた器の内で decode が受ける。
     const max = f08State(128, false, true), active = (item: { effective: string }) => item.effective === "active";
@@ -929,8 +929,8 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       const stats = (values: readonly number[]) => { const sorted = [...values].sort((left, right) => left - right);
         return { median: Number(sorted[Math.floor(sorted.length / 2)].toFixed(3)), max: Number(sorted.at(-1)!.toFixed(3)) }; };
       console.info("P3-CODEC AC07", JSON.stringify({ node: process.version, platform: `${process.platform} ${process.arch}`, trials, warmup,
-        serializedEnvelope: encodedBytes, generationBytes: generation(state), reserved: reserved(state), staticBound: 4_714_211,
-        boundMinusReserved: 4_714_211 - reserved(state), encodeMs: stats(encode), captureMs: stats(captureTotal), writeToDirectorySyncMs: stats(durable),
+        serializedEnvelope: encodedBytes, generationBytes: generation(state), reserved: reserved(state), staticBound: 4_717_795,
+        boundMinusReserved: 4_717_795 - reserved(state), encodeMs: stats(encode), captureMs: stats(captureTotal), writeToDirectorySyncMs: stats(durable),
         reduceVfvo50FirstMs: Number(reduceMs[0].toFixed(3)), reduceVfvo50WarmMs: stats(reduceMs.slice(warmup)),
         beforeRename, afterRename, rssBefore, rssAfter: process.memoryUsage().rss, maxRssKiB: process.resourceUsage().maxRSS }));
     } finally { rmSync(directory, { recursive: true, force: true }); }
@@ -1134,7 +1134,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
     const groups = (count: number, codes: number) => Array.from({ length: count }, (_, at) => ({ kindName: wide(32),
       codes: Array.from({ length: at === 0 ? codes : 0 }, (_, item) => `${"8".repeat(12)}${String(item).padStart(4, "0")}`) }));
     // P3-NL-AC15 (2): 上界は陸上・海上の系列の最長の通知の印も持つ。
-    return { ...base, bodyDateTime: "2020-05-22T15:00:00.00000000000000+09:00", notice: LONGEST_NOTICE, marineNotice: LONGEST_NOTICE, volcanoName: wide(32), kind: { code: "12345678", name: wide(32), condition: wide(8) },
+    return { ...base, bodyDateTime: "2020-05-22T15:00:00.00000000000000+09:00", notice: LONGEST_UNTOLD, marineNotice: LONGEST_NOTICE, volcanoName: wide(32), kind: { code: "12345678", name: wide(32), condition: wide(8) },
       lastKind: { code: "12345678", name: wide(32) },
       landKind: { code: "12345678", name: wide(32), condition: wide(8) }, marineKind: { code: "12345678", name: wide(32), condition: wide(8) },
       level: null, headline: wide(256), municipalities: groups(8, 128), marineAreas: groups(4, 32), coordinate: "+".repeat(40), truncated: false };
@@ -1143,7 +1143,7 @@ function budgetState(bounded: boolean): VolcanoUnitState {
     const subject = `${operation(index)}/volcano:eruption/${eventId(index)}`;
     const base = { ...real.eruption, subject, operation: operation(index), eventId: eventId(index), volcanoCode: code(index),
       source: ref(subject, "VFVO56", operation(index)), retainUntil: reported + 2 * DAY, validUntil: reported + DAY, flash: true };
-    return bounded ? { ...base, notice: LONGEST_NOTICE, volcanoName: wide(32), phenomenon: { code: "12345678", name: wide(16) }, eventDateTimeRaw: "+".repeat(40),
+    return bounded ? { ...base, notice: LONGEST_UNTOLD, volcanoName: wide(32), phenomenon: { code: "12345678", name: wide(16) }, eventDateTimeRaw: "+".repeat(40),
       craterName: wide(32), plumeAboveCrater: value(wide(32)), plumeAboveSeaLevel: value(wide(32)), plumeDirection: wide(16), headline: wide(256),
       plumeAboveCraterCondition: wide(16), plumeAboveSeaLevelCondition: wide(16), eventDateTimeDubious: wide(8),
       municipalities: Array.from({ length: 128 }, (_, item) => `${"7".repeat(12)}${String(item).padStart(4, "0")}`) } : base;
