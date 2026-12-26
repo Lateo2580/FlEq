@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6c0fcf6019eca446611ae3df729d70b52ee5e298",
-    "sha256": "fe11dff65ad1c8c16d466b43156cc1f15e9ac72ea45c702b77a3c881f79f1c1b",
+    "sha256": "64cb38bc96ed538d5356ea801b642f8f701f79eea28a812d2328cb92b10fcf63",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -42,7 +42,7 @@
       {
         "id": "P3-TO-D-ORIGIN",
         "kind": "統合担当",
-        "A": "端末に出すのは origin が live か replay の採った報と、P3-TL5-AC01 の満潮の報だけ。取り直し（origin recovery、owner-host の recoveryInput）の報は、対象の段の警報の元になった報と、それを下げた・終わらせた・取り消した報だけを採用の時に出し、ほかは出さない（P4-TERMINAL-RECOVERED-WARNING-001、作者の答え 2026-12-20）。起動の復元の outcome は出さない。止まっていた間の分は起動時のまとめ（AC14）で出す",
+        "A": "端末に出すのは origin が live か replay の採った報と、P3-TL5-AC01 の満潮の報だけ。取り直し（origin recovery、owner-host の recoveryInput）の報は、対象の段の警報の元になった報と、それを下げた・終わらせた・取り消した報を採用の時に出し、最大震度 6 弱以上の地震は 1 行だけ出す（P4-RECOVERY-DIGEST-001）。ほかは出さない（P4-TERMINAL-RECOVERED-WARNING-001、作者の答え 2026-12-20）。起動の復元の outcome は出さない。止まっていた間の分は起動時のまとめ（AC14）で出す",
         "B": "取り直しの報も 1 報ずつ出す",
         "recommended": "A",
         "provisional": "A",
@@ -75,7 +75,7 @@
       {
         "id": "P3-TO-D-DIGEST",
         "kind": "統合担当",
-        "A": "起動時のまとめは host の publishDisplay（snapshot を受ける所）で、snapshot の recovery.digest が null から値になった最初の 1 回だけ端末へ渡す。以後は渡さない",
+        "A": "起動時のまとめは host の publishDisplay（snapshot を受ける所）で、snapshot の recovery.digest が null から値になった最初の 1 回だけ端末へ渡す。以後は渡さない。まとめに失敗と出した分野の進み具合は、その後も渡し、取れた時に 1 行出す（P4-RDG-AC04）",
         "B": "composition root の showRecoveryDigest に端末の callback を足す",
         "recommended": "A",
         "provisional": "A",
@@ -492,7 +492,7 @@
       "REPL の入口・値の検査・設定の key と保存・prompt への当て方（C18 の発注 3、P3-TO-D-PROMPT）。分野 connection の key（P3-TO-D-CONN-NOTIFY、作者裁定 A。C18 の発注 3）",
       "設定した地域が一覧に載るときの印（H50 の区域の対応表の契約、Q-TO-REGION-MARK）",
       "画面（P4）の見せ方、当日地震履歴（Q-TO-H18）、新築の起動の script と配布の形（P3-TO-D-LOWMEM）",
-      "取り直しの報と起動の復元の報を 1 報ずつ出すこと（P3-TO-D-ORIGIN。対象の段の警報とその解除・下がり・取消だけは P4-TERMINAL-RECOVERED-WARNING-001 で出す）",
+      "取り直しの報と起動の復元の報を 1 報ずつ出すこと（P3-TO-D-ORIGIN。対象の段の警報とその解除・下がり・取消は P4-TERMINAL-RECOVERED-WARNING-001、最大震度 6 弱以上の地震の 1 行は P4-RECOVERY-DIGEST-001 で出す）",
       "watch.mjs・telegram-gen・replay.mjs の変更（Q-TO-RW2）、spec 本体と計画の編集（AC18 の統合担当の分を除く）",
       "package.json・package-lock.json・tsconfig・vitest config の変更と新しい npm 依存"
     ],
@@ -624,7 +624,7 @@
       },
       {
         "id": "P3-TO-AC14",
-        "requirement": "【発注 2】起動時のまとめ（spec の §6.6、Q-TO-D-1、P3-TO-D-DIGEST）: (1) host の publishDisplay（host.ts:591 の行の中身）で、snapshot.recovery.digest が null でない最初の 1 回だけ端末へ渡す (2) 形は spec の図（分野の順は digest の units の順〔P3-REC-D-ORDER-AND-LIMIT=A の U-T → U-V → U-Q → … → U-Y〕、分野ごとに件数、新しい順の見出し 3 件、「ほか <種類のコード> n 件」。種類のコードは omitted の key〔headType〕のまま、2 つ以上なら全角の空白で並べる。題名を引く表は足さない〔作者裁定 Q-TO-D-2、2026-11-03〕）。unsatisfied の分野は「再取得に失敗しました」で 0 件と書かない。beforeWindow なら見出しの罫線の下に「7 日より前の情報は再取得していません」を薄い字で。時刻は reportDateTime、無ければ receivedAt (3) digest が作られない起動（{ wsUrl }、telegram.* を購読しない）では何も出さない 【P3-TERMINAL-LAYOUT-007 で改めた（配送の commit で当てた）】(2) の「ほか <種類のコード> n 件」は種類の題名にする（同じ題名は件数を足して多い順、表に無い種類は「その他」）。見出しの行は時刻と題名だけで見出し文を出さず、題名の末尾の [truncated:fieldLimit] は … にする。分野の名前は太字、件数は右揃え、0 件の分野は出さず、全部 0 件なら帯ごと出さない（Q-TO-D-2 の改め・Q-TO8-NO-CODE・Q-TO8-DIGEST、P3-TL7-AC01・AC02）",
+        "requirement": "【発注 2】起動時のまとめ（spec の §6.6、Q-TO-D-1、P3-TO-D-DIGEST）: (1) host の publishDisplay（host.ts:591 の行の中身）で、snapshot.recovery.digest が null でない最初の 1 回だけ端末へ渡す。まとめに失敗と出した分野の進み具合は、その後も渡し、取れた時に 1 行出す（P4-RDG-AC04） (2) 形は spec の図（分野の順は digest の units の順〔P3-REC-D-ORDER-AND-LIMIT=A の U-T → U-V → U-Q → … → U-Y〕、分野ごとに件数、新しい順の見出し 3 件、「ほか <種類のコード> n 件」。種類のコードは omitted の key〔headType〕のまま、2 つ以上なら全角の空白で並べる。題名を引く表は足さない〔作者裁定 Q-TO-D-2、2026-11-03〕）。unsatisfied の分野は「再取得に失敗しました」で 0 件と書かない。beforeWindow なら見出しの罫線の下に「7 日より前の情報は再取得していません」を薄い字で。時刻は reportDateTime、無ければ receivedAt (3) digest が作られない起動（{ wsUrl }、telegram.* を購読しない）では何も出さない 【P3-TERMINAL-LAYOUT-007 で改めた（配送の commit で当てた）】(2) の「ほか <種類のコード> n 件」は種類の題名にする（同じ題名は件数を足して多い順、表に無い種類は「その他」）。見出しの行は時刻と題名だけで見出し文を出さず、まとめを出す日と違う日の報は「  20日 21:50  <題名>」、取消の報は題名の後ろに「 取消」（P4-RDG-AC03）、題名の末尾の [truncated:fieldLimit] は … にする。分野の名前は太字、件数は右揃え、0 件の分野は出さず、全部 0 件なら帯ごと出さない（Q-TO-D-2 の改め・Q-TO8-NO-CODE・Q-TO8-DIGEST、P3-TL7-AC01・AC02）",
         "evidenceRefs": [
           "docs/specs/cli-terminal-output.md",
           "reconstruction/src/host/host.ts",

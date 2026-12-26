@@ -1656,12 +1656,12 @@ describe("P3-H27-LIVE-UNITS-001: the U-T・U-N・U-V・U-R recovery H27 compares
 import { createRenderer } from "../../src/terminal/format";
 import { createTerminalOutput } from "../../src/terminal/output";
 
-const DAY_MS = 24 * 60 * MINUTE;
+const DAY_MS = 24 * 60 * MINUTE, HOUR = 60 * MINUTE;
 const tagOf = (tag: string, text: string) => new RegExp(`<${tag}>([^<]*)</${tag}>`).exec(text)?.[1] ?? null;
 const atOf = (text: string) => Date.parse(tagOf("ReportDateTime", text)!);
-const typeOf = (text: string) => /<Title>津波警報/.test(text) ? "VTSE41" : /<Title>火山現象に関する海上警報/.test(text) ? "VFSV52" : /<Title>噴火警報/.test(text) ? "VFVO50" : /<Title>指定河川/.test(text) ? "VXKO50" : /<Title>北海道/.test(text) ? "VYSE60"
+const typeOf = (text: string) => /<Title>震度速報/.test(text) ? "VXSE51" : /<Title>震源・震度に関する情報/.test(text) ? "VXSE53" : /<Title>津波警報/.test(text) ? "VTSE41" : /<Title>火山現象に関する海上警報/.test(text) ? "VFSV52" : /<Title>噴火警報/.test(text) ? "VFVO50" : /<Title>指定河川/.test(text) ? "VXKO50" : /<Title>北海道/.test(text) ? "VYSE60"
   : /<Title>南海トラフ/.test(text) ? "VYSE50" : /（集約通報）/.test(text) ? "VPWS50" : /（土砂）/.test(text) ? "VPWW56" : /（暴風）/.test(text) ? "VPWW58" : /特別警報報知/.test(text) ? "VPNO50" : "VPWW55";
-const TR_UNITS: Readonly<Record<string, RuntimeUnitId>> = { VTSE41: "U-T", VFVO50: "U-V", VXKO50: "U-R", VYSE60: "U-N", VYSE50: "U-N", VPWW56: "U-L" };
+const TR_UNITS: Readonly<Record<string, RuntimeUnitId>> = { VTSE41: "U-T", VFVO50: "U-V", VXKO50: "U-R", VYSE60: "U-N", VYSE50: "U-N", VPWW56: "U-L", VXSE51: "U-Q", VXSE53: "U-Q" };
 // 発表と送信の時刻（Control/DateTime）を一緒に替える（新旧は送信の時刻でも比べる）。
 const timed = (text: string, time: string) => uwAt(text, time).replace(/<DateTime>[^<]*<\/DateTime>/, `<DateTime>${new Date(Date.parse(time)).toISOString()}</DateTime>`);
 const bandTitle = (line: string) => /^━ (.*?) ━/.exec(line)?.[1] ?? null;
@@ -1682,15 +1682,15 @@ async function trWorld(startMs: number, probe = true, files?: MemoryFiles) {
     t, added,
     moveTo(ms: number) { if (ms > t.now.wallTimeMs) t.advance(ms - t.now.wallTimeMs); },
     async live(text: string): Promise<readonly string[]> { w.moveTo(atOf(text) + 1_000); await uwLive(t, typeOf(text), text); return added(); },
-    // 取り直しの一覧に texts（受けた順）を載せて採用まで回す。before は最後の本文の応答を止めている間にすること。
-    async recover(texts: readonly string[], before?: () => Promise<unknown>): Promise<readonly string[]> {
+    // 取り直しの一覧に texts（受けた順）を載せて採用まで回す。before は最後の本文の応答を止めている間にすること。noEvent は一覧の頭の EventID が欠けた形（本文を絞らずに取る）。
+    async recover(texts: readonly string[], before?: () => Promise<unknown>, noEvent = false): Promise<readonly string[]> {
       const unit = TR_UNITS[typeOf(texts[0])] ?? "U-W", replies = t.recoveryReplies().length;
       if (attached) { t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now }); t.advance(1_000); t.h.root.recordConnected(t.now.wallTimeMs); t.advance(60_000); }
       let release = () => {};
       const heads = texts.map((text, at): ListHead => {
         const id = `tr${count += 1}`, status = tagOf("Status", text), operation = status === "訓練" ? "training" : status === "試験" ? "test" : "normal", body = xml(text);
         t.bodies.set(id, before == null || at < texts.length - 1 ? body : () => new Promise((done) => { release = () => done(body); }));
-        return { ...head(id, "", t.now.wallTimeMs - 1_000 + at, operation), unit, headType: typeOf(text), eventId: tagOf("EventID", text), editorialOffice: tagOf("EditorialOffice", text), controlStatus: status ?? "" };
+        return { ...head(id, "", t.now.wallTimeMs - 1_000 + at, operation), unit, headType: typeOf(text), eventId: noEvent ? null : tagOf("EventID", text), editorialOffice: tagOf("EditorialOffice", text), controlStatus: status ?? "" };
       });
       const listed: UnitWalkResult = { unit, kind: "listed", heads };
       if (attached) { t.listed = (plan) => plan.map((walk) => walk.unit === unit ? listed : { unit: walk.unit, kind: "listed", heads: [] }); t.h.root.tick(t.now); }
@@ -2099,4 +2099,129 @@ describe("P4-WEATHER-RESTART-CONFIRM-001: the special warning after a restart", 
       g: [[["adopted", "adopted"]], ["capacityExceeded"], []], g2: [[["adopted", "adopted"], ["adopted", "adopted"]], ["capacityExceeded"], []],
       h: [["n0650", "k0649", "undo"], [["adopted", "adopted", "adopted"]], [], true, [], false] });
   }, 120_000);
+});
+
+// P4-RECOVERY-DIGEST-001: 取り直した最大震度 6 弱以上の地震の 1 行と、材料を作るための本文の読みの回数。trWorld の端末（製品の owner・publisher・端末の出力）で書いた行を見る。
+const decodes = vi.hoisted(() => ({ recovery: [] as string[] }));
+vi.mock("../../src/decode-material/decode-material", async (original) => {
+  const real = await original<typeof import("../../src/decode-material/decode-material")>();
+  return { ...real, decodeMaterial: (...args: Parameters<typeof real.decodeMaterial>) => { if (args[0].origin === "recovery") decodes.recovery.push(args[0].inputId); return real.decodeMaterial(...args); } };
+});
+
+describe("P4-RECOVERY-DIGEST-001: strong earthquakes taken again", () => {
+  afterEach(closeTerminals);
+  const kumamoto = (name: string) => uwText(`telegram-foundation/phase7_5_${name}`);
+  const QUICK = kumamoto("VXSE51_20260728162718_059a2b392646"), DETAIL = kumamoto("VXSE53_20260728162718_99e82c812e72");
+  const AFTER = Date.parse("2026-07-28T16:36:00+09:00"), WHOLE = "16:27ころ発生 熊本県熊本地方 M7.1 最大震度7（再取得）";
+
+  it("P4-RDG-T01 acceptance / AC01・AC02: the Kumamoto earthquake is one line, once, without a notice", async () => {
+    // (a) 震度速報と震源・震度の報を 1 回で。(c) その後の同じ本文は 0 行。
+    const a = await trWorld(AFTER), intents = a.t.h.unit("U-Q").intents.length;
+    expect([await a.recover([QUICK, DETAIL]), a.last, a.t.h.unit("U-Q").intents.length]).toEqual([[WHOLE], "adopted", intents]);
+    expect([await a.recover([QUICK, DETAIL]), a.last]).toEqual([[], "adopted"]);
+    // (b) 震度速報だけ: 地域の名前。
+    expect(await (await trWorld(AFTER)).recover([QUICK])).toEqual(["16:27ころ発生 熊本県熊本 最大震度7（再取得）"]);
+    // (c) 受け続けて受けた報と同じ本文。
+    const c = await trWorld(atOf(DETAIL));
+    expect(await c.live(DETAIL)).not.toEqual([]);
+    expect([await c.recover([DETAIL]), c.last]).toEqual([[], "adopted"]);
+    // (d) 6 弱の見本を、次の日の 04:00 に取り直す。
+    expect(await (await trWorld(Date.parse("2009-08-12T04:00:00+09:00"))).recover([uwText("32-35_07_01_100915_VXSE51")])).toEqual(["11日 05:07ころ発生 静岡県中部　静岡県西部 最大震度6弱（再取得）"]);
+    // (e) 端末の列が詰まった時は、緊急地震速報・津波・地震の組（後で落とす側）に入る（AC06 (ク)、統合担当の決め 2026-12-25）。
+    const adopted = a.t.recoveryReplies().find((reply) => reply.result.kind === "adopted")!, written: string[] = [], renderer = createRenderer(0);
+    let free = () => {};
+    const stuck = createTerminalOutput({ clock: () => a.t.now, tipInterval: 0, notify: async () => {}, write: (batch, done) => { written.push(renderer.render({ ...batch, columns: 80 })); free = done; } });
+    trOpen.push(() => stuck.close());
+    stuck.line("先に書く行");
+    stuck.sink.recoveryDone(adopted);
+    for (let at = 0; at < 6; at += 1) stuck.line("x".repeat(300 * 1024));
+    free();
+    expect(written.join("")).toContain(WHOLE);
+  }, 60_000);
+
+  // 合成の列。どれも 12:00 の地震で、minute は発表と送信の時刻。
+  const EVENT = "20261028120000";
+  type Made = Readonly<{ operation?: "訓練"; infoType?: "取消"; eventId?: string }>;
+  const detail = (maxInt: string, minute: number, made: Made = {}) => vxse53({ eventId: EVENT, at: jst(T0 + minute * MINUTE), origin: jst(T0), control: iso(T0 + minute * MINUTE), maxInt, ...made });
+  const quick = (maxInt: string, minute: number, made: Made = {}) => detail(maxInt, minute, made).replace("<Title>震源・震度に関する情報</Title>", "<Title>震度速報</Title>")
+    .replace(/<Earthquake>[\s\S]*<\/Earthquake>/, "").replace(/<TargetDateTime>[^<]*/, `<TargetDateTime>${jst(T0)}`);
+  const byQuick = (max: string, day = "") => [`${day}12:00ころ発生 合成地域 最大震度${max}（再取得）`], byDetail = (max: string) => [`12:00ころ発生 合成震央 M5.0 最大震度${max}（再取得）`];
+
+  it("P4-RDG-T02 contractBoundary / AC01・AC02: which report gives the intensity", async () => {
+    const LATER = 30 * HOUR;
+    // 保存する送信の時刻は 25 字まで（越えると空になり、発表の時刻で比べる）。速報の送信は、震源・震度の報の発表と送信の間。
+    const sent = (text: string, time: string) => text.replace(/<DateTime>[^<]*/, `<DateTime>${time}`);
+    const LONG_SENT = sent(detail("5+", 1), jst(T0 + MINUTE + 40_000).replace("+09:00", ".000+09:00")), SENT_BETWEEN = sent(quick("7", 1), jst(T0 + MINUTE + 20_000));
+    const DECOY = (text: string) => text.replace("<EventID>", "<x:EventID>1</x:EventID><EventID>");
+    type Row = Readonly<{ name: string; live?: string; texts: readonly string[]; at?: number; noEvent?: true; before?: number; lines: readonly string[] }>;
+    const rows: readonly Row[] = [
+      { name: "震源・震度の報 5 弱を受けた後の、後の速報 6 強", live: detail("5-", 1), texts: [quick("6+", 2)], lines: byQuick("6強") },
+      { name: "震源・震度の報 7 と後の速報 3", texts: [detail("7", 1), quick("3", 2)], lines: byDetail("7") },
+      { name: "先の速報 6 弱と後の震源・震度の報 5 強", texts: [quick("6-", 1), detail("5+", 2)], lines: [] },
+      { name: "速報 6 弱と、送信が同じ秒の震源・震度の報 5 強", texts: [detail("5+", 1), quick("6-", 1)], lines: [] },
+      { name: "速報 7 と、後の震度の無い震源・震度の報", texts: [quick("7", 1), detail("7", 2).replace(/<Intensity>[\s\S]*<\/Intensity>/, "")], lines: byQuick("7") },
+      { name: "震源・震度の報 7 を受けた後の、後の速報 6 弱", live: detail("7", 1), texts: [quick("6-", 2)], lines: byQuick("6弱") },
+      { name: "震源・震度の報 7 を受けた後の、後の速報 5 強", live: detail("7", 1), texts: [quick("5+", 2)], lines: [] },
+      { name: "震源・震度の報 5 強を受けた後の、前に送信された速報 7", live: detail("5+", 2), texts: [quick("7", 1)], lines: [] },
+      { name: "30 時間前の、速報 7 と後の震源・震度の報 5 強", texts: [quick("7", 0), detail("5+", 1)], at: LATER, lines: [] },
+      { name: "当てた後、採用までに 24 時間を過ぎた速報 7", texts: [quick("7", 0), detail("3", 1, { eventId: "20261028110000" })], at: 24 * HOUR - 2 * MINUTE, before: 5 * MINUTE, lines: byQuick("7", "28日 ") },
+      { name: "30 時間前の、速報 7 と後の速報の取消（一覧の頭の EventID が欠ける）", texts: [quick("7", 0), quick("7", 1, { infoType: "取消" })], at: LATER, noEvent: true, lines: [] },
+      { name: "震源・震度の報 7 と後の震源・震度の報 5 強（一覧の頭の EventID が欠ける）", texts: [detail("7", 1), detail("5+", 2)], noEvent: true, lines: [] },
+      { name: "震源・震度の報の取消だけ", texts: [detail("7", 1, { infoType: "取消" })], lines: [] },
+      { name: "5 強", texts: [detail("5+", 1)], lines: [] },
+      { name: "6未満（上の端しか分からない）", texts: [detail("6未満", 1)], lines: [] },
+      { name: "6弱以上", texts: [detail("6弱以上", 1)], lines: byDetail("6弱以上") },
+      { name: "速報 7 と、後の 6未満の震源・震度の報", texts: [quick("7", 1), detail("6未満", 2)], lines: byQuick("7") },
+      { name: "範囲で書いた 6未満の震源・震度の報を受けた後の、前に送信された速報 7", live: detail("<To>6未満</To>", 2), texts: [quick("7", 1)], lines: byQuick("7") },
+      { name: "その 2 通を一緒に取る", texts: [quick("7", 1), detail("<To>6未満</To>", 2)], lines: byQuick("7") },
+      { name: "送信の時刻が 25 字を越える震源・震度の報 5 強を受けた後の、速報 7", live: LONG_SENT, texts: [SENT_BETWEEN], lines: byQuick("7") },
+      { name: "同じ 2 通を一緒に取る", texts: [LONG_SENT, SENT_BETWEEN], lines: byQuick("7") },
+      { name: "別の名前空間の同じ番号が先にある、2 つの地震", texts: [DECOY(detail("7", 1)), DECOY(detail("6-", 1, { eventId: "20261028115900" }))], lines: [...byDetail("7"), ...byDetail("6弱")] },
+      { name: "震源の名前の欄が空の震源・震度の報 7", texts: [detail("7", 1).replace("合成震央", "")], lines: ["12:00ころ発生 合成地域 M5.0 最大震度7（再取得）"] },
+      { name: "発生時刻を世界時で書いた（字の日付は前の日の）震源・震度の報 7", texts: [detail("7", 1).replaceAll(jst(T0), iso(T0 - 4 * HOUR))], lines: ["08:00ころ発生 合成震央 M5.0 最大震度7（再取得）"] },
+      { name: "発生時刻が無い暦日の、震源・震度の報 7", texts: [detail("7", 1).replaceAll(jst(T0), "2026-02-30T12:00:00+09:00")], lines: ["合成震央 M5.0 最大震度7（再取得）"] },
+      { name: "訓練の 7", texts: [detail("7", 1, { operation: "訓練" })], lines: [] },
+      { name: "2 つの地震は受けた順", texts: [detail("7", 1), quick("6-", 2, { eventId: "20261028115900" })], lines: [...byDetail("7"), ...byQuick("6弱")] },
+    ];
+    const results: [string, readonly string[], string | null][] = [];
+    for (const row of rows) {
+      const w = await trWorld(T0 + MINUTE);
+      if (row.live != null) await w.live(row.live);
+      w.moveTo(T0 + (row.at ?? 5 * MINUTE));
+      results.push([row.name, await w.recover(row.texts, row.before == null ? undefined : async () => { w.t.advance(row.before!); }, row.noEvent), w.last]);
+      await closeTerminals();
+    }
+    expect(results).toEqual(rows.map((row) => [row.name, row.lines, "adopted"]));
+    // 地震の記録に残らない 30 時間前の速報 7: 日の付いた 1 行で、同じ端末にもう 1 度取り直しても出ない。
+    const old = await trWorld(T0 + LATER), text = quick("7", 0);
+    expect([await old.recover([text]), old.t.h.unit("U-Q").earthquakes, await old.recover([text]), old.last]).toEqual([byQuick("7", "28日 "), [], [], "adopted"]);
+    // 発表から 24 時間の境をまたいで同じ 2 通を取り直す: 速報だけが記録から外れていても、出した震源・震度の報より前の速報の行は増えない。後に送信された速報は出る（送信の時刻が 25 字を越える報は、発表の時刻で比べる）。
+    {
+      const edge = await trWorld(T0 + 24 * HOUR + 2 * MINUTE), both = [quick("6-", 0), detail("7", 3)];
+      expect([await edge.recover(both), edge.last]).toEqual([byDetail("7").map((line) => `28日 ${line}`), "adopted"]);
+      edge.moveTo(T0 + 24 * HOUR + 4 * MINUTE);
+      expect([await edge.recover(both), edge.last]).toEqual([[], "adopted"]);
+      expect(await edge.recover([quick("6+", 5)])).toEqual(byQuick("6強", "28日 "));
+      const long = await trWorld(T0 + 5 * MINUTE);
+      expect(await long.recover([LONG_SENT.replaceAll("5+", "6-")])).toEqual(byDetail("6弱"));
+      expect(await long.recover([SENT_BETWEEN])).toEqual(byQuick("7"));
+    }
+    // 当て直せずに捨てた取り直し: 当て直し用に持つ本文が 16 MiB を越え、本文を待つ間に live で基点が変わる。
+    const dropped = await trWorld(T0 + 5 * MINUTE), wide = (n: number) => detail("7", 1, { eventId: `2026102812000${n}` }).replace("</Report>", `${" ".repeat(6 * 1024 * 1024)}</Report>`);
+    const lines = await dropped.recover([wide(1), wide(2), wide(3)], async () => { await uwLive(dropped.t, "VXSE53", detail("3", 4, { eventId: "20261028110000" })); });
+    expect([dropped.last, lines.filter((line) => line.includes("（再取得）"))]).toEqual(["generationConflict", []]);
+  }, 120_000);
+
+  it("P4-RDG-T05 contractBoundary / AC05: a recovered body is read once, and once more only when it is applied again", async () => {
+    const counts = () => { const seen = new Map<string, number>(); for (const id of decodes.recovery.splice(0)) seen.set(id, (seen.get(id) ?? 0) + 1); return [...seen.values()]; };
+    counts();
+    const tsunami = uwText("32-39_11_02_250206_VTSE41"), volcano = uwText("45_02_01_200522_VFVO50");
+    for (const [text, other] of [[tsunami, trForecast("20110311144600", atOf(tsunami), "62")], [volcano, volcano.replaceAll("315", "500")]] as const) {
+      const once = await trWorld(atOf(text) + MINUTE);
+      expect([recoveredTitles(await once.recover([text])).length, once.last, counts()]).toEqual([1, "adopted", [1]]);
+      const twice = await trWorld(atOf(text) + MINUTE);
+      const shown = recoveredTitles(await twice.recover([text], async () => { await uwLive(twice.t, typeOf(other), other); }));
+      expect([shown.filter((title) => title.endsWith("（再取得）")).length, twice.last, counts()]).toEqual([1, "adopted", [2]]);
+    }
+  }, 60_000);
 });

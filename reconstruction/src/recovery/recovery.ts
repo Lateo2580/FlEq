@@ -472,16 +472,22 @@ function walkDiagnostics(results: readonly UnitWalkResult[]): readonly Diagnosti
 const jsonBytes = (value: unknown): number => Buffer.byteLength(JSON.stringify(value));
 
 // 文字列 1 本を escape 込み 256 byte（印を含む）に切る（P3-REC-RES-06、P2-A8-RES-05）。
-function bounded(text: string): string {
-  if (jsonBytes(text) - 2 <= STRING_BYTES) return text;
+function bounded(text: string, limit = STRING_BYTES): string {
+  if (jsonBytes(text) - 2 <= limit) return text;
   let prefix = "", bytes = 0;
   for (const character of text) {
     const size = jsonBytes(character) - 2;
-    if (bytes + size > STRING_BYTES - TRUNCATED_MARKER.length) break;
+    if (bytes + size > limit - TRUNCATED_MARKER.length) break;
     prefix += character;
     bytes += size;
   }
   return prefix + TRUNCATED_MARKER;
+}
+// P4-RDG-AC03 (1): 取消の報の題の後ろに「 取消」を付け、付けた後の長さを 256 byte までにする。残した題に「取消」の字があれば付けない。
+const CANCEL_WORD = " 取消";
+function digestTitle(text: string, cancelled: boolean): string {
+  const title = bounded(text);
+  return !cancelled || title.includes("取消") ? title : bounded(text, STRING_BYTES - Buffer.byteLength(CANCEL_WORD)) + CANCEL_WORD;
 }
 
 /**
@@ -506,7 +512,7 @@ function buildDigest(results: readonly UnitWalkResult[], starts: Readonly<Partia
   // bytes は最後の digest の byte の上界のまま枠の内に留まる（型は 122 で、件数だけの形は枠に十分収まる）。
   let bytes = jsonBytes({ units }), shown = 0;
   fill: for (const entry of listed) for (const head of entry.candidates.slice(0, DIGEST_UNIT_HEADS)) {
-    const view: RecoveryDigestHead = { headType: head.headType, operation: head.operation, title: bounded(head.title.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " ")), // 題名は取り直しの一覧の行とディスプレイの digest へ字のまま出るので、制御の字を 1 つにつき半角の空白 1 字に替える。bodyKey は一覧と本文で同じ字を見るので生の字のまま（台帳 138、P4-TERMINAL-EXTERNAL-TEXT-002、P3-TCC-D-SUBSTITUTE）
+    const view: RecoveryDigestHead = { headType: head.headType, operation: head.operation, title: digestTitle(head.title.replace(/[\u0000-\u001f\u007f-\u009f\u2028\u2029]/g, " "), head.infoType === "取消"), // 題名は取り直しの一覧の行とディスプレイの digest へ字のまま出るので、制御の字を 1 つにつき半角の空白 1 字に替える。bodyKey は一覧と本文で同じ字を見るので生の字のまま（台帳 138、P4-TERMINAL-EXTERNAL-TEXT-002、P3-TCC-D-SUBSTITUTE）
       headline: head.headline == null ? null : bounded(head.headline), reportDateTime: head.reportDateTime == null ? null : bounded(head.reportDateTime),
       receivedAt: head.receivedAtMs };
     const size = jsonBytes(view) + 1;
