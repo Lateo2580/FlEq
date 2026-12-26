@@ -844,9 +844,13 @@ function recoveryNotices(live: NankaiUnitState, candidate: NankaiUnitState, cloc
     if (best == null || rank > best.rank) best = { current, rank };
   }
   if (best == null) return candidate;
-  const { current } = best, { operation, source } = current, version = versionDigest(source);
-  const at = new Date(reportMs(source) + 32_400_000).toISOString().slice(11, 16);
-  const payload: NankaiNotificationPayload = { domain: "earthquake-eew", level: "info", title: `${PREFIX[operation]}${current.title}（${at} 発表）`,
+  const { current, rank } = best, { operation, source } = current, version = versionDigest(source);
+  // P4-NTX-AC04 (3): 何日も前の報を取り直した時に、きょうの発表・今の段と読ませない。warningUntil は、巨大地震警戒を出した報だけが持つ（移った後も残る）。
+  const jst = (ms: number) => new Date(ms + 32_400_000).toISOString(), reported = jst(reportMs(source));
+  const day = reported.slice(0, 10) === jst(now).slice(0, 10) ? "" : `${Number(reported.slice(5, 7))}月${Number(reported.slice(8, 10))}日 `;
+  const moved = current.line === "nankai" && current.warningUntil != null && rank === RAISE_RANK.megaquakeAdvisory ? "、今は巨大地震注意" : "";
+  const at = `${day}${reported.slice(11, 16)} 発表${moved}`;
+  const payload: NankaiNotificationPayload = { domain: "earthquake-eew", level: "info", title: `${PREFIX[operation]}${current.title}（${at}）`,
     body: current.headline ?? current.title, reportDateTime: source.reportDateTimeRaw, recovered: true };
   const channels = operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
   const fresh: NankaiIntent[] = channels.map((channel) => ({ id: noticeId("U-N", current.subject, "", source, "updated", channel), unit: "U-N",

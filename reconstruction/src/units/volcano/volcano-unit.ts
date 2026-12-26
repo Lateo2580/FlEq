@@ -301,6 +301,11 @@ function noticeChange<T extends Shown>(before: T | null, after: T, marine = fals
 const named = (value: string | null, mark: UnreadableMark | null, scope: string): string | null =>
   value === "" && hasPart(mark ?? undefined, "name", (item) => item === scope) ? UNREAD_TEXT : value;
 
+// P4-NTX-AC04 (2): 見出し文に名前の無い解説は、どの火山の事か通知から分からない。
+const headingName = ({ entries, facts, unreadable }: Candidate<"bulletin">): string | null => {
+  const name = entries.length === 1 ? named(entries[0].volcanoName, unreadable, `volcano:${entries[0].volcanoCode}`) : null;
+  return name == null || facts?.headline?.includes(name) === true ? null : name;
+};
 const inactive = (value: VolcanoAlert | null): "ended" | "cancelled" => value?.effective === "cancelled" ? "cancelled" : "ended"; const preventionKey = (value: string | null | undefined) => value == null ? {} : { prevention: value }; const withoutPrevention = ({ prevention: _text, ...facts }: ActiveAlert) => facts;
 // late は、陸の版（解説）より古いか同じ秒の警報の本文だけを当てた採用。floor は当てない報で進む本文の下限、cleared は遅れた取消で本文を消すか。
 type AlertVerdict = Readonly<{ kind: "adopt"; next: VolcanoAlert; conflict: boolean; missing: boolean; late: boolean }>
@@ -1039,7 +1044,7 @@ function receiveBulletin(state: VolcanoUnitState, candidate: Candidate<"bulletin
         const facts = candidate.facts!;
         const level = candidate.family === "VFVO51" && facts.extraordinary ? "normal" : "info";
         const summary = candidate.family === "VFVO60" ? `${named(facts.volcanoName, candidate.unreadable, "volcano") ?? ""} 推定噴煙流向報`.trim()
-          : facts.headline ?? candidate.title;
+          : join([headingName(candidate), facts.headline ?? candidate.title]);
         notice = noticeOf(candidate, subject, candidate.infoRank === 2 || before != null ? "updated" : "activated", level, summary);
       }
     } else if (kept && before != null) applied.cancelled.add(subject);

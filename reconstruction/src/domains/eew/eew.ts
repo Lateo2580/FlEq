@@ -626,6 +626,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   let maximumPriority = -1;
   let maximumOpen = false;
   let uncertain = 0;
+  let whole: string | null = null, areaUnread = false, areaOpen = false; // P4-NTX-AC05 (3)
   const predictions = candidate.prediction == null || forecast == null ? []
     : [...candidate.prediction.areas.map((area) => area.intensity), candidate.prediction.maximum];
   // Arrival/PLUM conditions on Area remain raw prediction evidence, not intensity qualifiers.
@@ -643,7 +644,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
       .map((value) => value?.normalize("NFKC").trim().replace(/^震度(?=5弱以上未入電$|未入電$)/, ""))
       .find((value) => value != null && ["5弱以上未入電", "不明", "不詳", "観測できず", "未入電", "解析不能"].includes(value));
     const qualitative = special === "5弱以上未入電";
-    if (from == null && to == null && condition == null && description == null) continue;
+    if (from == null && to == null && condition == null && description == null) { areaUnread = true; continue; }
     const lower = intensityLabels.indexOf(from ?? to ?? "");
     const upper = intensityLabels.indexOf(to ?? from ?? "");
     const open = lower >= 0 && to?.toLowerCase() === "over";
@@ -653,6 +654,9 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
       : lower >= 0 && upper >= 0 ? lower === upper ? intensityLabels[lower] : `${from}〜${to}`
       : condition || description || [...new Set([from, to].filter((value) => value != null && value !== ""))].join("〜") || "空欄");
     const priority = qualitative ? 3 : range || rank < 0 && label !== "空欄" ? 2 : 1;
+    // P4-NTX-AC05 (3): 最後の 1 つが電文の全体の値。全体の字だけにすると、読めない区域・全体より強い区域・「程度以上」の区域が隠れる報では使わない。
+    if (index < predictions.length - 1) { areaUnread ||= special != null; areaOpen ||= open; }
+    else if (special == null && rank >= 0 && rank >= maximumRank && !areaUnread && (open || !areaOpen)) whole = label;
     if (rank < 0) uncertain++;
     if (rank > maximumRank || rank === maximumRank && priority > maximumPriority) {
       maxIntensity = label;
@@ -663,6 +667,7 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   }
   if (maximumRank >= 0 && uncertain !== 0)
     maxIntensity += maximumOpen ? "・一部不明" : "以上の可能性・一部不明";
+  else if (whole != null) maxIntensity = whole; // 続報を知らせるかの比べ（maximumRank）は変えない
   const notifiedAreas = BigInt(`0x${mark?.notifiedWarningAreas ?? "0"}`);
   let newWarningAreas = 0n;
   for (const area of warningAreas) if (/^\d{3}$/.test(area)) {
@@ -675,8 +680,11 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   // P3-NL-AC04 (4): その family の記録に同じ版の鍵と種類があれば作らない（再起動・取り直しの後に受け直した同じ報）。
   const kind = candidate.cancelled ? "cancel" as const : "report" as const;
   if (noticed(mark, candidate.family, candidate.source, kind)) opportunity = false;
-  const parts = [assumed ? "仮定震源" : noticeSource.hypocenter, noticeSource.magnitude,
-    `最大予測震度${maxIntensity}`].filter((part): part is string => part != null && part !== "");
+  // P4-NTX-AC05 (1)(2)(4): 警報は最大予測震度と強く揺れる地方を、短く切る OS でも見える前の方に置く（P4-NTX-D-EEW-ORDER）。
+  const place = assumed ? ["震源は調査中"] : [noticeSource.hypocenter, noticeSource.magnitude].filter((part) => part != null && part !== "");
+  const regions = warning ? strongRegions(headline) : "", strongest = `最大予測震度${maxIntensity}`;
+  const parts = !warning ? [...place, strongest]
+    : [strongest, ...regions === "" ? [] : [`${regions}で強い揺れ`], ...place.length === 0 ? [] : [place.join(" ")]];
   let bodyText = earthquake == null ? title : parts.join(" / ");
   if (correction) bodyText = `訂正: ${bodyText}`;
   // P3-NL-AC12・P3-NL-D-FINAL-OVERLAP=A: 最終報は本文の頭に「最終報: 」（続報の頭書きより前）。第 1 報・警報への切替・危険が増した続報に当たらない
@@ -835,6 +843,14 @@ function withReport(subject: SubjectOutcome, report: EewReportFacts): SubjectOut
 }
 
 export { reduceEew, gateDeadline, nextEewDeadline, reclaimEewLifetime, expiredOutcome, dirty, notificationArrayBytes, noticeAt };
+
+// P4-NTX-AC05 (1): 見出し文の「<震源名>で地震　四国　九州　中国で強い揺れ」の地方。震源名の後で改行する実配信がある（2026-10-16 の千島列島）。
+function strongRegions(headline: XmlElement | null): string {
+  const node = headline == null ? null : first(headline, "Text"), text = (node == null ? null : scalar(node)) ?? "", end = text.indexOf("で強い揺れ");
+  if (end < 0) return "";
+  const said = text.slice(0, end), quake = said.lastIndexOf("で地震");
+  return (quake < 0 ? said : said.slice(quake + "で地震".length)).trim().replace(/\s+/g, " ");
+}
 
 // P4-DW-AC09: 区域の Category/Kind（到達の状況は Kind/Code の下 1 桁、地震火山関連コード表）。Category が無ければ null。
 function categoryKind(area: XmlElement): XmlElement | null {
