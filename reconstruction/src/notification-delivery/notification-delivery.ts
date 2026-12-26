@@ -116,14 +116,17 @@ function applyNotificationResult(state: NotificationDeliveryState, result: Notif
   if (!stopped) diagnostics.push({ level: "ERROR", component: "notification-delivery", reason: "notificationAdapterIsolated", attemptId: attempt.attemptId });
   if (intent != null && intent.disposition === "pending") {
     let changed: NotificationIntent | null = null;
-    const delay = Math.min(10_000, 1_000 * 2 ** Math.min(intent.attempts - 1, 4));
+    const higherPriority = cause === "higherPriority" || cause == null && result.kind === "aborted" && result.reason === "higherPriority";
+    // P3-NL-AC06 (2): 上位の群が止めた desktop は、出たか分からなくても元の期限の内で出し直す（二重より、出ないままを避ける）。
+    // 待たずに順番へ戻す（待つと、一部を解除した続報が先に出て、解除済みの区域を含む前の通知が後から出る）。
+    const preempted = stopped && higherPriority && intent.channel === "desktop" && result.kind !== "delivered";
+    const delay = preempted ? 0 : Math.min(10_000, 1_000 * 2 ** Math.min(intent.attempts - 1, 4));
     const deadline = state.deadlines[result.channel][key(intent)];
     const retry = (expiresAtMonotonicMs = deadline?.expiresAtMonotonicMs) => {
       if (deadline != null && expiresAtMonotonicMs != null) deadlines = { ...state.deadlines, [result.channel]: { ...state.deadlines[result.channel],
         [key(intent)]: { retryAtMonotonicMs: result.completedAt.monotonicMs + delay, expiresAtMonotonicMs } } };
       return result.completedAt.wallTimeMs + delay;
     };
-    const higherPriority = cause === "higherPriority" || cause == null && result.kind === "aborted" && result.reason === "higherPriority";
     // P3-NL-AC06 (2): 起動した後に結果の分からずに終わった sound（起動後の失敗・timeout・上位群の中断）は 1 回だけ鳴らし直す。
     const replayable = stopped && intent.channel === "sound" && !intent.replayed
       && (timedOut || higherPriority || cause == null && result.kind === "failed");
@@ -132,9 +135,7 @@ function applyNotificationResult(state: NotificationDeliveryState, result: Notif
       diagnostics.push({ level: "INFO", component: "notification-delivery", reason: "notificationExpired", unit: intent.unit, count: 1 });
     } else if (channel.kind === "running" && result.kind === "delivered" && !timedOut)
       changed = { ...intent, disposition: "delivered" };
-    // P3-NL-AC06 (2): 上位の群が止めた desktop は、出たか分からなくても元の期限の内で出し直す（二重より、出ないままを避ける）。
-    else if (result.kind === "failed" && result.reason === "notStarted"
-      || stopped && higherPriority && intent.channel === "desktop" && result.kind !== "delivered")
+    else if (result.kind === "failed" && result.reason === "notStarted" || preempted)
       changed = { ...intent, lastAttempt: "failed", nextAttemptAt: retry() };
     else if (replayable) {
       // 期限は終わった時から元の長さを数え直し、作成から元の長さの 2 倍（monotonic は元の期限＋元の長さ）を上界にする。

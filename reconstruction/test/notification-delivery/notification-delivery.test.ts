@@ -95,7 +95,8 @@ describe("P2-A7 notification delivery", () => {
       }
       active = following;
     }
-    expect(active.map(item => item.intentId)).toEqual(["retry-desktop", "retry-sound"]);
+    // P3-NL-AC06 (2): 止められた desktop は、上位の群の後に、待たずに戻る。
+    expect(active.map(item => item.intentId)).toEqual(["lower-desktop", "retry-sound"]);
     expect(starts.map(item => item.elapsed)).toEqual([50, 50, 140, 140]);
     console.info("A7 C1 generation-to-call markers", starts);
   });
@@ -361,7 +362,7 @@ it("P3-NL-T04 contractBoundary / AC06 (e): notStarted retries, a started sound r
   const aborted = (stopped: boolean) => (attempt: NotificationAttempt): NotificationResult => ({ kind: "aborted", reason: "higherPriority", stopped, ...of(attempt) });
   const again = end(desktop, aborted(true)).state.intents[0];
   for (const intent of [again, end(again, aborted(true)).state.intents[0]])
-    expect(intent).toMatchObject({ disposition: "pending", lastAttempt: "failed", replayed: false, expiresAt: desktop.expiresAt });
+    expect(intent).toMatchObject({ disposition: "pending", lastAttempt: "failed", replayed: false, expiresAt: desktop.expiresAt, nextAttemptAt: at(1_000).wallTimeMs });
   expect(unknown(end(desktop, aborted(false)))).toEqual(["expired", true]);
   const running = selectNotificationAttempt({ intents: [desktop], channels: { desktop: { kind: "idle" }, sound: { kind: "idle" } },
     deadlines: { desktop: { [key(desktop)]: { retryAtMonotonicMs: 0, expiresAtMonotonicMs: 1e12 } }, sound: {} } }, at(0));

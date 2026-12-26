@@ -175,7 +175,7 @@ describe("P3-TSUNAMI-UNIT-001 U-T through the composition root", () => {
       }
       const groups = withEew ? ["normalEew", "normalTsunamiEmergency", "other"] : ["normalTsunamiEmergency", "other"];
       for (const channel of ["desktop", "sound"]) expect(order.filter((item) => item.startsWith(channel)).map((item) => item.split(":")[1]))
-        .toEqual(groups);
+        .toEqual(channel === "desktop" ? [...groups, "other"] : groups); // P3-NL-AC06 (2): 止められた desktop も、上位の群の後に出し直す
       expect(Math.max(...waits)).toBeLessThanOrEqual(1_000);
       console.info(`P3-C5 E21 T1 (${withEew ? "with EEW A" : "tsunami only"}) generation-to-call ms`, waits);
     }
