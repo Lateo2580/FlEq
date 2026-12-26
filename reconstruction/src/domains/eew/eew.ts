@@ -496,12 +496,12 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   const lead = candidate.operation === "normal" ? "" : candidate.operation === "training"
     ? "訓練の電文です。通常運用の警報ではありません。\n" : "試験の電文です。通常運用の警報ではありません。\n";
   const channels = candidate.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
-  const intentsOf = (payload: EewNotificationPayload, transition: EewIntent["transition"]): EewIntent[] => channels.map((channel) => ({
+  const intentsOf = (payload: EewNotificationPayload, transition: EewIntent["transition"], alarm = false): EewIntent[] => channels.map((channel) => ({
     id: noticeId("U-E", candidate.subject, "", candidate.source, transition, channel),
     unit: "U-E", subject: candidate.subject, operation: candidate.operation, source: candidate.source, transition,
     channel, payload, createdAt: input.clock.wallTimeMs, expiresAt: input.clock.wallTimeMs + 15_000,
     nextAttemptAt: input.clock.wallTimeMs, attempts: 0, configRevision: "p2-eew-unit-v1", disposition: "pending" as const,
-    ...freshState("U-E", candidate.operation),
+    ...freshState("U-E", candidate.operation), ...alarm && channel === "sound" ? { tone: "critical" as const } : {},
   }));
   // P3-NL-AC10: 取消の種類は取消の報の Head/Title（128 文字で切る）。時刻と震源名は取り消した記録（gate、無ければ印の family の記録の
   // 時刻だけ）から。どちらも無い取消は種類だけ（AC10 の (3)）。
@@ -680,15 +680,15 @@ function reduceEew(state: EewUnitState, input: Extract<EewInput, { kind: "receiv
   let bodyText = earthquake == null ? title : parts.join(" / ");
   if (correction) bodyText = `訂正: ${bodyText}`;
   // P3-NL-AC12・P3-NL-D-FINAL-OVERLAP=A: 最終報は本文の頭に「最終報: 」（続報の頭書きより前）。第 1 報・警報への切替・危険が増した続報に当たらない
-  // 最終報だけ普通の音。
+  // 最終報だけ普通の音。P4-EFS-AC01: まだ終わっていない警報の音と置き換わる時は、段は normal のまま、鳴らすファイルだけを警報の物にする（alarm）。
   const finalHead = candidate.terminal ? "最終報: " : "";
   const finalOnly = candidate.terminal && mark?.firstReportNotified === true && !(warning && !mark.warningNotified) && !hazardIncrease;
   const payload: EewNotificationPayload = candidate.cancelled ? cancelPayload : { domain: "earthquake-eew",
     level: finalOnly ? "normal" : warning ? "critical" : "warning",
     title: prefix + title, body: hazardIncrease && !correction ? `${finalHead}続報: ${lead}${bodyText}` : lead + finalHead + bodyText };
   const transition = candidate.cancelled ? "cancelled" : candidate.terminal ? "released" : previous == null ? "activated" : "updated";
-  const placed = admitIntents(state, candidate, eventId, opportunity ? intentsOf(payload, transition) : [], evicted, opportunity,
-    input.clock.wallTimeMs);
+  const alarm = warning && payload.level === "normal" && state.intents.some((item) => item.channel === "sound" && (item.payload.level === "critical" || item.tone != null) && item.operation === candidate.operation && item.subject.split("/")[2] === eventId && item.expiresAt > input.clock.wallTimeMs);
+  const placed = admitIntents(state, candidate, eventId, opportunity ? intentsOf(payload, transition, alarm) : [], evicted, opportunity, input.clock.wallTimeMs);
   const admitted = placed.admitted;
   const notified = admitted && opportunity;
   // P3-NL-AC04 (1)(2): EventID の印。latch は採用で進め、retainUntil は今回の版の起点＋24 時間を下げない（別 family の遅い報で短くしない）。

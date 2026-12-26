@@ -60,6 +60,7 @@ node scripts/render-sounds.mjs /tmp/out   # 聴き比べ用
 - training／test は鳴らさない（P0 spec §5.1 の開始案、P2 計画 D7=A）
 - 聴き比べの経緯: 分野の根音は最初「津波 C4・気象 F5」だったが、津波が 4 分野で最も危険度が高いので丸ごと入れ替えた。津波の不協和音は 6 種（0,1,6／0,1／0,6／0,3,6／0,4,8／0,3,7,8）を比較して 0,1,6 を採用
 - 新築での実装（P2 契約 A7 notification の範囲）: 資産は `reconstruction/assets/sounds/<domain>-<level>.wav` の 20 本。`scripts/render-sounds.mjs` は合成式と WAV 処理を読み取り、必要最小限だけ新築生成器へ移植する。旧スクリプトを import・実行・改修しない。根音表 × 段階形で20本を生成し、全20本の共通ピークで −3 dBFS に正規化する。生成コマンド、参照元と新生成器の hash、20 WAV の hash を配送証拠に残す。分野不明の intent は作らない。Linux の probe・再生は ffplay → paplay → aplay。
+- 21 本目の `reconstruction/assets/sounds/earthquake-eew-critical-final.wav` は、最終報で鳴らす警報の音。生成器の出力ではなく、`earthquake-eew-critical.wav` を `earthquake-eew-normal.wav` と同じ 24,770 標本で切り、最後の 220 標本を直線で 0 へ下げた物（`P4-EEW-FINAL-SOUND-001` の P4-EFS-AC01 (6)）。元のファイルを作り直したら、この手順で作り直す。
 
 ## 変更履歴
 

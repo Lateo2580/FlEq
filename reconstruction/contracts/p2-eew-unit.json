@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "a7257022b13775cf82746db0956a94194fa9b79bd344fa4b84acd08471507e2b",
+    "sha256": "726c4cca6058f9f8a165a6e96f045a9b3456dc26bc35f7abbba055147c95abb1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -183,7 +183,7 @@
           }
         ],
         "overlap": "一つの受理報が複数機会を満たしても各channel最大1 intentとする。取消を優先し、それ以外はpayloadRulesの訂正接頭辞を適用する。",
-        "capacity": "保存世代採用前にQ-NOTICE.generationTableの置換と新intent集合を合わせた候補を作り、三区分・両channelのpendingをJSON UTF-8で128件/131072 byte以内にする。上位新intentの収容に必要なら下位群をA7選択順の逆順で必要分だけ退去する。同群以上を退去しない。通常機会は対象channel集合を全採用できた場合だけ置換/退去を確定し、未採用なら古いpendingを維持する。有効取消による両channelのsupersededは収容可否と独立に確定する。退去はnotificationCapacityEvictedと件数を返し、意味取消/R20正常採用根拠にしない。終端の記録は持たない（pendingでなくなったintentはintentsから外し、結果はEventIDごとの印に残す）。世代の上限は2,162,688 byte（P3-NOTICE-LEDGER-001のP3-NL-AC04・AC05、P3-EEW-WARNING43-001 で上げた）。（今の器は U-E 2,256,471 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げ、P3-EEW-WARNING43-001 で上げた）",
+        "capacity": "保存世代採用前にQ-NOTICE.generationTableの置換と新intent集合を合わせた候補を作り、三区分・両channelのpendingをJSON UTF-8で128件/131072 byte以内にする（任意の欄toneの18 byteは数えない、P4-EEW-FINAL-SOUND-001のP4-EFS-AC02 (1)）。上位新intentの収容に必要なら下位群をA7選択順の逆順で必要分だけ退去する。同群以上を退去しない。通常機会は対象channel集合を全採用できた場合だけ置換/退去を確定し、未採用なら古いpendingを維持する。有効取消による両channelのsupersededは収容可否と独立に確定する。退去はnotificationCapacityEvictedと件数を返し、意味取消/R20正常採用根拠にしない。終端の記録は持たない（pendingでなくなったintentはintentsから外し、結果はEventIDごとの印に残す）。世代の上限は2,162,688 byte（P3-NOTICE-LEDGER-001のP3-NL-AC04・AC05、P3-EEW-WARNING43-001 で上げた）。（今の器は U-E 2,256,471 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げ、P3-EEW-WARNING43-001 で上げた）",
         "generationRule": "EventIDはA4が意味境界で検証した14桁eventIdを使う。operation＋eventIdはfamilyを含むsubjectとは別keyで、両familyの通知を束ねる。VXSE45を意味受理した後の同event VXSE43は通知候補外（区分を読めた dmdata の接続で eew.forecast を受けていれば、VXSE43 は host で捨てて U-E に届かない。eew.warning だけの接続と区分の読めない起動では、この候補外と P3-EEW-WARNING43-001 の例外が当たる。P3-EEW-DROP43-001）。ただし、その EventID でまだ警報の通知を作っておらず、取消か最終報を採った事実も無いときの、取消・訂正・最終報でない VXSE43 は候補にする（P3-EEW-WARNING43-001）。取消の通知は P4-EEW-D-CROSS-FAMILY-SOUND=B。通常の続報が通知機会を満たさなければ既存pendingを維持する。origin=recoveryの入力はP3の候補採用実装まではcurrent/gate/latch/intent/records/persistenceへ適用しない。意味検証後にstate同一参照、decision=unchanged/reason=noChange、intents/outcomes空で未適用を返す。recoveryの適用はP3の候補採用契約で行う。。intentのIDはP3-NOTICE-LEDGER-001のP3-NL-AC01の形（JSON.stringify([unit, subject, 系列, 版の鍵, 遷移, channel])。系列は空文字、版の鍵はversionKeyでSerialを含む）で保存の世代番号を含まない",
         "replacementRationale": "統合担当決定: 旧築は即時送信で待ち行列を持たず、15秒TTL内に古い予報を遅れて鳴らす価値はないため、各channelの最新採用一件を残す。通知機会のない続報はこの決定の対象外。",
         "payloadRules": {
@@ -191,7 +191,7 @@
           "reason": "P2-A4-AC11: 音段階・タイトル・本文の型と文言がA4に無いと、A7が同じEEWを別の警報段階や運用区分で配送する。EewUnitState/PersistedEewUnit/EewUnitStepのintents.payloadをこの型へ結び、未接続の説明用型にしない。",
           "ownership": "型にある4キーだけを両channelへ同一内容で渡す。A4の生成とcodec復元境界でこの型/値域を保証し、A1/A7は内部で再検証・文言再生成・既定値補完をしない。全family共通schemaへ拡張しない。",
           "warning": "src/dmdata/telegram-parser.tsのxmlWarning（headType=VXSE43、警報区域Kind、警報Headline codeのいずれか）だけを意味受理時に一度判定し、level・baseTitle・warningNotifiedで共用する。VXSE45を常に予報と決めつけない。",
-          "level": "取消はcancel、それ以外は警報ならcritical、予報ならwarning。domainは型のリテラルearthquake-eew。（P3-NOTICE-LEDGER-001で改訂: 最終報〔取消でなくNextAdvisoryのある報〕は、第1報・警報への切替・危険が増した続報に当たらなければnormal〔音はearthquake-eew-normal.wav〕、当たれば今の音のまま〔分岐P3-NL-D-FINAL-OVERLAP=A〕、H06、P3-NL-AC12）",
+          "level": "取消はcancel、それ以外は警報ならcritical、予報ならwarning。domainは型のリテラルearthquake-eew。（P3-NOTICE-LEDGER-001で改訂: 最終報〔取消でなくNextAdvisoryのある報〕は、第1報・警報への切替・危険が増した続報に当たらなければnormal〔音はearthquake-eew-normal.wav。警報の区分のままで、まだ終わっていない警報の音と置き換わる時だけ、levelはnormalのままearthquake-eew-critical-final.wav（intentのtone、P4-EEW-FINAL-SOUND-001のP4-EFS-AC01）〕、当たれば今の音のまま〔分岐P3-NL-D-FINAL-OVERLAP=A〕、H06、P3-NL-AC12）",
           "title": "operationPrefixはnormalが空、trainingが【訓練】、testが【試験】。baseTitleは警報なら緊急地震速報（警報）、予報なら緊急地震速報（予報）。titleはoperationPrefix＋（取消なら「[取消] <種類>（<震源名> HH:MM 発表）」〔<種類>は取消の報のHead/Titleを128文字で切った値、震源名と時刻は取り消したgateのnoticeSource.hypocenterとsource。gateが無く印だけなら印のfamilyの記録の時刻だけ、gateも印も無い取消は「[取消] <種類>」。H16、P3-NOTICE-LEDGER-001のP3-NL-AC10〕、訂正なら[訂正] ＋baseTitle、その他はbaseTitle）。",
           "body": "取消は「<震源名> HH:MM 発表の<種類>を取り消しました」（震源名・時刻の無いときは省き、gateも印も無い取消は「<種類>を取り消しました」、P3-NOTICE-LEDGER-001のP3-NL-AC10）。それ以外は旧notifier.ts:401-416の震源名・notificationMagnitude・最大予測震度ラベルを欠損項目省略で / 連結し、地震諸元が無ければ区分接頭辞を付ける前の通知タイトルを本文にする。訂正はその本文の冒頭に訂正: を付ける。仮定震源要素なら震源名とMを「仮定震源」一語に置き換え、最大予測震度を残す。hazardIncreaseは本文先頭に「続報: 」を付け、警報title/criticalを使う。最終報は本文の頭（訓練・試験の注記行の後）に「最終報: 」を付け、訂正の最終報は「最終報: 訂正: 」。危険が増した続報と重なる最終報は「最終報: 続報: 」を注記行より前に置く（続報の頭書きの位置はP2のまま。H06、P3-NOTICE-LEDGER-001のP3-NL-AC12、分岐P3-NL-D-FINAL-OVERLAP=A）。",
           "operationLead": "最後にtrainingは「訓練の電文です。通常運用の警報ではありません。」、testは「試験の電文です。通常運用の警報ではありません。」と改行を本文冒頭へ付ける。normalは付けない。取消・訂正でもこの本文冒頭とタイトルの区分接頭辞を維持する。title/bodyは空でない文字列で、容量は既存pending byte上限で判定する。 hazardIncreaseでは「続報: 」を最終本文の先頭に置き、その後にtraining/testの区分leadを続ける。訂正との重複では訂正接頭辞を優先する。",

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "923d2a6e1db588f171b6da980f9b10958c5a64a2",
-    "sha256": "79f860c2db107394a7a9ce802917eebe1682b24472e566095809ee715065fb6d",
+    "sha256": "5e37c59aa797b54799679d2a536d5867be3b0286268a877f0c2139bd03a730c1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -567,7 +567,7 @@
       },
       {
         "id": "P3-NL-AC12",
-        "requirement": "【発注 2】H06 EEW の最終報（spec:3033）: (1) 最終報（取消でなく NextAdvisory のある報、eew.ts:180 の terminal）の通知の level を normal にし、body の頭に「最終報: 」を書く（訓練・試験の注記行の後）。EewNotificationPayload.level（p2-eew-unit.types.ts:104）に \"normal\" を足す（音は earthquake-eew-normal.wav、今ある資材） (2) 第 1 報・警報への切替・危険が増した続報に当たる最終報は分岐 P3-NL-D-FINAL-OVERLAP（作者裁定 A: 今の音で鳴らし、本文に「最終報」と書く） (3) 最終報を通知するか（eew.ts:608 の notify の条件、最終報は今どおり鳴らす）・取消の cancel・群（normalEew）は変えない",
+        "requirement": "【発注 2】H06 EEW の最終報（spec:3033）: (1) 最終報（取消でなく NextAdvisory のある報、eew.ts:180 の terminal）の通知の level を normal にし、body の頭に「最終報: 」を書く（訓練・試験の注記行の後）。EewNotificationPayload.level（p2-eew-unit.types.ts:104）に \"normal\" を足す（音は earthquake-eew-normal.wav、今ある資材。警報の区分のままで、まだ終わっていない警報の音と置き換わる時だけ earthquake-eew-critical-final.wav、P4-EEW-FINAL-SOUND-001 の P4-EFS-AC01） (2) 第 1 報・警報への切替・危険が増した続報に当たる最終報は分岐 P3-NL-D-FINAL-OVERLAP（作者裁定 A: 今の音で鳴らし、本文に「最終報」と書く） (3) 最終報を通知するか（eew.ts:608 の notify の条件、最終報は今どおり鳴らす）・取消の cancel・群（normalEew）は変えない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "reconstruction/src/domains/eew/eew.ts",

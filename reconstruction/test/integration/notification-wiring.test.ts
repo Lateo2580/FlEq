@@ -1179,4 +1179,103 @@ describe("P4-EEW-T01 acceptance / P4-EEW-AC01 (7): a cancel at full notification
   }, 60_000);
 });
 
+// ---- P4-EEW-FINAL-SOUND-001: 警報の音がまだ終わっていない間の、危険の増えない最終報。実の root と偽の道具、列は全部合成 ----
+describe("P4-EEW-FINAL-SOUND-001 a final report that replaces an unfinished warning sound", () => {
+  type Kind = "予報" | "警報" | "最終報" | "大津波警報";
+  const fixture = (file: string) => readFileSync(`test/fixtures/${file}.xml`, "utf8");
+  // place は震源名の字の数（既定は「豊後水道」のまま）。
+  const report = (event: string, kind: Kind, place: number) => {
+    const xml = fixture(kind === "予報" ? "77_01_01_240613_VXSE45" : "37_01_01_240613_VXSE43").replace(/<EventID>[^<]*<\/EventID>/, `<EventID>209901010000${event.charCodeAt(0)}</EventID>`);
+    const named = place === 0 ? xml : xml.replace("<Name>豊後水道</Name>", `<Name>${"あ".repeat(place)}</Name>`);
+    return kind !== "最終報" ? named : named.replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2024-04-17T14:15:02Z</DateTime>")
+      .replace("</Body>", "<NextAdvisory>この情報をもって、緊急地震速報：最終報とします。</NextAdvisory></Body>");
+  };
+  // 列を流し、音の道具の呼び出し・中断・起動の失敗を時刻の順に、鳴らしたファイルと並べて返す。道具は tool の ms で閉じ、負なら起動の失敗。tool の fileMs は、渡されたファイルの実の長さ。デスクトップ通知はすぐ済む。
+  // 評価の時刻は、電文・道具の終わり・1 秒ごとの tick。
+  async function played(lane: readonly (readonly [seconds: number, event: string, kind: Kind, place?: number])[], tool: (label: string, fileMs: number) => number) {
+    const fake = adapter(), rows: string[] = [], files: string[] = [], events = new Map<string, string>();
+    let now = at(0), seen = 0, stopped = 0, sequence = 0;
+    const speaker: { running: Readonly<{ attempt: NotificationAttempt; label: string; endsAt: number; failed: boolean }> | null } = { running: null };
+    const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: fake });
+    await startProbed(h, now, idleChannels);
+    const drain = async () => {
+      while (seen < fake.attempts.length || stopped < fake.aborts.length) {
+        for (; stopped < fake.aborts.length; stopped += 1) { rows.push(`${now.monotonicMs / 1_000} ${speaker.running?.label} 中断`); speaker.running = null; }
+        for (; seen < fake.attempts.length; seen += 1) {
+          const attempt = fake.attempts[seen];
+          if (attempt.channel === "desktop") { fake.complete.get(attempt.attemptId)!(delivered(attempt, now)); continue; }
+          const label = `${events.get(attempt.subject.split("/")[2])} ${attempt.payload.level}`, file = attempt.soundAsset!, ms = tool(label, Math.round((readFileSync(file).length - 44) / 88.2));
+          speaker.running = { attempt, label, endsAt: now.monotonicMs + Math.abs(ms), failed: ms < 0 };
+          rows.push(`${now.monotonicMs / 1_000} ${label}`);
+          files.push(file.replace(/^.*\//, ""));
+        }
+        await h.settle();
+      }
+    };
+    const inputs = lane.map(([seconds, event, kind, place]) => ({ ms: seconds * 1_000, event, kind, place: place ?? 0 }));
+    const last = inputs.at(-1)!.ms + 15_000;
+    for (let time = 0; time <= last;) {
+      now = at(time);
+      if (speaker.running?.endsAt === time) {
+        const { attempt, label, failed } = speaker.running;
+        speaker.running = null;
+        if (failed) rows.push(`${time / 1_000} ${label} 起動の失敗`);
+        fake.complete.get(attempt.attemptId)!(failed ? { ...delivered(attempt, now), kind: "failed", reason: "notStarted" } : delivered(attempt, now));
+        await h.settle();
+        await drain();
+      }
+      for (const input of inputs.filter((item) => item.ms === time)) {
+        const xml = input.kind === "大津波警報" ? vtse41({ at: "2024-04-17T23:15:00+09:00", areas: [{ code: "100", name: "合成の区域", kind: "52" }] }) : report(input.event, input.kind, input.place);
+        events.set(/<EventID>([^<]*)</.exec(xml)![1], input.event);
+        await submit(h, envelope("t11", input.kind === "大津波警報" ? "VTSE41" : input.kind === "予報" ? "VXSE45" : "VXSE43", `efs-${++sequence}`, Buffer.from(xml), now, sequence));
+        await drain();
+      }
+      if (time % 1_000 === 0) { h.root.tick(now); await h.settle(); await drain(); }
+      time = Math.min((Math.floor(time / 1_000) + 1) * 1_000, speaker.running?.endsAt ?? Infinity, ...inputs.filter((item) => item.ms > time).map((item) => item.ms));
+    }
+    return { rows, files };
+  }
+
+  // rows（順番・時刻・段・中断）は main 71a90a72 で流して取った値と同じ。変わるのは files だけ。
+  const short = (label: string) => label === "A warning" ? 4_000 : 700;
+  it.each<[string, Parameters<typeof played>[0], Parameters<typeof played>[1], readonly string[], readonly string[]]>([
+    ["(a) waiting for its turn", [[0, "A", "予報"], [1, "B", "警報"], [3, "B", "最終報"]], short,
+      ["0 A warning", "4 B normal"], ["warning", "critical-final"]],
+    ["(b) sounding", [[0, "B", "警報"], [0.5, "B", "最終報"]], short,
+      ["0 B critical", "0.5 B critical 中断", "0.5 B normal"], ["critical", "critical-final"]],
+    ["(c) waiting for its retry", [[0, "B", "警報"], [0.5, "B", "最終報"]], (label) => label === "B critical" ? -100 : 700,
+      ["0 B critical", "0.1 B critical 起動の失敗", "0.5 B normal"], ["critical", "critical-final"]],
+    ["(d) already finished: the normal file", [[0, "B", "警報"], [1, "B", "最終報"]], short,
+      ["0 B critical", "1 B normal"], ["critical", "normal"]],
+  ])("P4-EFS-T03 acceptance / AC01: %s", async (_, lane, tool, rows, levels) => {
+    expect(await played(lane, tool)).toEqual({ rows, files: levels.map((level) => `earthquake-eew-${level}.wav`) });
+  });
+
+  // 前の形（警報の音を最終報の音と並べて残す）で、main より悪くなった 4 列。P1①・P2① は別の地震の警報が鳴らず、P1②・P2② は大津波警報の音が鳴らないか途中で終わった。
+  it.each<[string, Parameters<typeof played>[0], Parameters<typeof played>[1], readonly string[]]>([
+    ["P1① a long pending text before the warning of another earthquake", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [8, "B", "警報", 16_000]],
+      (label) => label === "O warning" ? 4_000 : 3_000, ["0 O warning", "4 A normal", "8 B critical"]],
+    ["P1② a major tsunami warning near its deadline", [[0, "P", "予報"], [0.5, "T", "大津波警報"], [8, "Q", "予報"], [17, "R", "予報"], [26, "S", "予報"], [35, "U", "予報"], [44, "V", "予報"], [50, "A", "警報"], [51, "A", "最終報"]],
+      (label) => label.endsWith("warning") ? 9_000 : 1_000,
+      ["0 P warning", "9 Q warning", "18 R warning", "27 S warning", "36 U warning", "45 V warning", "54 A normal", "55 T critical"]],
+    ["P2① three earthquakes", [[0, "O", "予報"], [1, "A", "警報"], [3, "A", "最終報"], [7.2, "B", "警報"], [8.5, "C", "警報"], [9.5, "B", "最終報"]],
+      (label) => label === "O warning" ? 4_000 : label.startsWith("A") ? 3_000 : 1_000,
+      ["0 O warning", "4 A normal", "7.2 B critical", "8.5 C critical", "9.5 B normal"]],
+    ["P2② the replay of an interrupted major tsunami warning", [[0, "T", "大津波警報"], [0.2, "A", "警報"], [0.7, "A", "最終報"]],
+      (label) => label === "A critical" ? -400 : label === "T critical" ? 1_500 : 700,
+      ["0 T critical", "0.2 T critical 中断", "0.2 A critical", "0.6 A critical 起動の失敗", "0.7 A normal", "1.4 T critical"]],
+    // 待ちの 131,072 byte の境。欄 tone の 18 byte を数えると、B の 2 件が入らない。
+    ["the byte limit of the pending notices", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [5, "B", "警報", 14_902]],
+      (label) => label === "O warning" ? 4_000 : 3_000, ["0 O warning", "4 A normal", "7 B critical"]],
+    // 音の長さが順番に効く 2 列。最終報の音は、渡されたファイルの実の長さで閉じる。元の警報の音（659 ms）を鳴らすと、普通の音（562 ms）の終わりとの間に来た B で順番が変わる。
+    ["the byte limit, a warning just after the final sound ends", [[0, "O", "予報"], [1, "A", "警報", 13_000], [3, "A", "最終報", 13_000], [4.6, "B", "警報", 16_000]],
+      (label, fileMs) => label === "O warning" ? 4_000 : fileMs, ["0 O warning", "4 A normal", "4.6 B critical"]],
+    ["a major tsunami warning that starts just after the final sound ends", [[0, "P", "予報"], [0.5, "T", "大津波警報"], [8, "Q", "予報"], [17, "R", "予報"], [26, "S", "予報"], [35, "U", "予報"], [44, "V", "予報"], [50, "A", "警報"], [51, "A", "最終報"], [54.6, "B", "警報"]],
+      (label, fileMs) => label.endsWith("warning") ? 9_000 : label === "B critical" ? 7_000 : fileMs,
+      ["0 P warning", "9 Q warning", "18 R warning", "27 S warning", "36 U warning", "45 V warning", "54 A normal", "54.562 T critical", "54.6 T critical 中断", "54.6 B critical", "61.6 T critical"]],
+  ])("P4-EFS-T04 regression / AC02 (1): the order and the times stay as before: %s", async (_, lane, tool, rows) => {
+    expect((await played(lane, tool)).rows).toEqual(rows);
+  });
+});
+
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";

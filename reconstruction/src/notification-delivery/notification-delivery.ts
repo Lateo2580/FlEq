@@ -71,7 +71,7 @@ function selectNotificationAttempt(state: NotificationDeliveryState, clock: Cloc
       }
     } else if (channel.kind === "idle" && best != null) {
       const deadline = state.deadlines[channelName][key(best)]!;
-      const soundAsset = channelName === "sound" ? resolveSoundAsset(best.payload) : null;
+      const soundAsset = channelName !== "sound" ? null : best.tone == null ? resolveSoundAsset(best.payload) : "reconstruction/assets/sounds/earthquake-eew-critical-final.wav"; // P4-EFS-AC01: 変わるのはファイルだけ（順番・mute は payload.level）。普通の音と同じ長さの警報の音
       if (channelName === "sound" && soundAsset == null) {
         diagnostics.push({ level: "WARN", component: "notification-delivery", reason: "notificationAttemptFailed", unit: best.unit });
         continue;

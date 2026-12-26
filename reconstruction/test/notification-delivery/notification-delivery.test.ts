@@ -294,7 +294,7 @@ describe("P2-A7 notification delivery", () => {
 
   it("T05 contractBoundary: every WAV uses the same normalization multiplier and sound operation/domain boundaries hold", async () => {
     const files = readdirSync("reconstruction/assets/sounds").filter(file => file.endsWith(".wav"));
-    expect(files).toHaveLength(20);
+    expect(files).toHaveLength(21); // 分野 × 段の 20 本と、最終報で鳴らす警報の音（P4-EFS-T05）
     let multiplier: number | undefined, peak = 0;
     // Independent first-note sample from sound-design-system: before a second hit and before release.
     // One multiplier is inferred once, then checked across all domains/levels (individual normalization fails).
@@ -324,6 +324,15 @@ describe("P2-A7 notification delivery", () => {
     await d.tick(at(0));
     expect(d.started(0)).toEqual([]);
   });
+});
+
+// 普通の音と同じ長さでないと、後ろで待つ別の地震の警報や大津波警報が鳴らない列が出る（P4-EFS-D-LENGTH）。
+it("P4-EFS-T05 contractBoundary / AC01 (6): the final-report warning sound is the warning sound cut to the length of the normal sound", () => {
+  const [cut, critical, normal] = ["critical-final", "critical", "normal"].map((name) => readFileSync(`reconstruction/assets/sounds/earthquake-eew-${name}.wav`));
+  expect([cut.length, cut.subarray(0, 44).equals(normal.subarray(0, 44))]).toEqual([normal.length, true]);
+  const count = (cut.length - 44) / 2, off: number[] = [];
+  for (let i = 0; i < count; i++) if (cut.readInt16LE(44 + i * 2) !== Math.round(critical.readInt16LE(44 + i * 2) * Math.min(1, (count - 1 - i) / 220))) off.push(i);
+  expect(off).toEqual([]);
 });
 
 // P3-NL-T04 (e)（P3-NL-AC06 (2)）: notStarted は再試行（lastAttempt failed）。sound の起動した後の失敗・timeout・上位群の中断は 1 回だけ
