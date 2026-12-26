@@ -456,16 +456,16 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
       fresh = intentsFor(candidate.source, "cancelled", payloadOf(candidate.operation, "cancel", text.title, text.body, false), now, notice);
     }
   } else {
-    const rising = new Set(raised.map((item) => item.areaCode));
     const change = raised.reduce<Exclude<Level, "cancel">>((level, item) => maxLevel(level, riseLevel(item.to)), "info");
     const remaining = next.effective === "active" ? "normal" : "info";
     const title = forecastTitle(next, wasActive);
-    const entries = [...candidate.areas.map((area) => ({ name: area.name, kind: area.kindName, raised: rising.has(area.code) })),
-      ...candidate.unkeyedAreas.map((area) => ({ name: area.name, kind: area.kindName, raised: false }))];
-    // escalation では上がった区域を先に並べる（Q-NOTICE.payload）。
-    const ordered = rising.size === 0 ? entries : [...entries.filter((item) => item.raised), ...entries.filter((item) => !item.raised)];
-    const parts = [[...new Set(ordered.map((item) => item.kind))].join("・"), ordered.slice(0, 3).map((item) => readable(item.name)).join(", "),
-      candidate.headline ?? ""].filter((part) => part !== "");
+    // P4-NTX-D-LASTKIND: 本文の「新たに」「引き下げ」「解除」は電文が書く前の区分で、音の段は手元の前の記録（transitions）で決める。
+    const moves = movesOf(candidate);
+    // P4-NTX-AC02 (2): 津波予報の組は、注意報以上の区域も下がった区域も無い報でだけ書く。
+    const [top, ...others] = next.effective === "active" || moves.lowered.length === 0
+      ? currentParts([...candidate.areas, ...candidate.unkeyedAreas], moves.raised, moves.lowered.length !== 0) : [];
+    const [evacuate, headline] = top == null ? ["", candidate.headline ?? ""] : splitEvacuation(candidate.headline ?? "");
+    const parts = [top ?? "", evacuate, others.join("・"), ...moves.lowered, headline].filter((part) => part !== "");
     const transition = !wasActive && next.effective === "active" ? "activated" : wasActive && next.effective !== "active" ? "released" : "updated";
     fresh = intentsFor(candidate.source, transition, payloadOf(candidate.operation, maxLevel(change, remaining), title,
       parts.length === 0 ? title : parts.join(" / "), candidate.infoRank === 2), now, notice, raisedToWarning);
@@ -539,7 +539,7 @@ function receiveObservation(state: TsunamiUnitState, candidate: ObservationCandi
     ? cancel != null ? intentsFor(candidate.source, "cancelled", payloadOf(candidate.operation, "cancel", cancel.title, cancel.body, false),
       now, notice) : []
     : visible(next) && !late && !repeated ? intentsFor(candidate.source, wasActive ? "updated" : "activated", payloadOf(candidate.operation,
-      "info", title, [candidate.stations.slice(0, 3).map((item) => item.name).join(", "), candidate.headline ?? ""]
+      "info", title, [...observedParts(candidate.stations), candidate.headline ?? ""]
         .filter((part) => part !== "").join(" / ") || title, candidate.infoRank === 2), now, notice) : [];
   const observations = index < 0 ? [...state.observations, next] : state.observations.map((item, at) => at === index ? next : item);
   // P4-TSW-AC04 (7): 予報区に見える字が変わった時だけ、予報の表示の変化に積む。
@@ -896,30 +896,30 @@ function recoveryNotices(open: TsunamiUnitState, candidate: TsunamiUnitState, re
   unreadable: Readonly<{ operation: Operation | null; receivedAt: number; inputId: string; headType: string }> | null, clock: ClockReading, live: TsunamiUnitState): TsunamiUnitState {
   const now = clock.wallTimeMs;
   const before = new Map([...open.forecasts, ...live.forecasts].map((item) => [item.subject, item]));
-  let best: Readonly<{ subject: TsunamiForecastSubject; level: Exclude<Level, "cancel">; names: string[]; kinds: string[] }> | null = null;
+  let best: Readonly<{ subject: TsunamiForecastSubject; level: Exclude<Level, "cancel">; areas: readonly TsunamiForecastArea[] }> | null = null;
   for (const subject of candidate.forecasts) {
     if (subject.effective !== "active") continue;
     const prior = before.get(subject.subject);
     const from = new Map((prior == null || prior.effective === "cancelled" ? [] : prior.areas).map((area) => [area.code, area.areaClass]));
     let level: Exclude<Level, "cancel"> | null = null;
-    const names: string[] = [], kinds: string[] = [];
+    const areas: TsunamiForecastArea[] = [];
     for (const area of subject.areas) {
       const transition = transitionOf(from.get(area.code) ?? "none", area.areaClass, prior?.effective === "active");
       if (transition !== "issued" && transition !== "expanded" && transition !== "upgraded") continue;
       level = level == null ? raiseSound(area.areaClass) : maxLevel(level, raiseSound(area.areaClass));
-      names.push(readable(area.name));
-      if (!kinds.includes(area.kindName)) kinds.push(area.kindName);
+      areas.push(area);
     }
     // 通知済みの版（K8 の印）は選ぶ前に除く（除かないと、通知済みの系列が別の系列の未通知の引上げを消す）。
     if (level == null || noticed(subject.notice, versionDigest(subject.source), noticeKind("updated"))) continue;
-    if (best == null || LEVELS.indexOf(level) > LEVELS.indexOf(best.level)) best = { subject, level, names, kinds };
+    if (best == null || LEVELS.indexOf(level) > LEVELS.indexOf(best.level)) best = { subject, level, areas };
   }
   const raisedRecord: TsunamiForecastSubject | undefined = best?.subject, lowered = loweredNotice(live, candidate, raisedRecord?.subject, now), raised: TsunamiIntent[] = [], unread: TsunamiIntent[] = [];
   if (best != null) {
     const { subject, level } = best;
     const at = jstClock(subject.source.reportDateTimeRaw);
     const payload = payloadOf(subject.operation, level, `${forecastTitle(subject, true)}（${at} 発表）`,
-      `${best.kinds.join("・")} / ${best.names.slice(0, 3).join(", ")}`, false);
+      // P4-NTX-AC02 (8): 取り直しは電文が書く前の区分を持たないので、上がった区域を区分ごとに分けるだけで「新たに」と書かない。
+      classGroups(best.areas).map(([label, areas]) => `${label} ${areaNames(areas)}`).join(" / "), false);
     raised.push(...intentsFor(subject.source, "updated", { ...payload, reportDateTime: subject.source.reportDateTimeRaw, recovered: true }, now,
       { mark: subject.notice, version: versionDigest(subject.source) }, level === "warning" || level === "critical"));
   }
@@ -1242,7 +1242,7 @@ function loweredNotice(live: TsunamiUnitState, candidate: TsunamiUnitState, rais
   if (best == null) return null;
   const { next, transition } = best, areas = [...next.areas, ...next.unkeyedAreas];
   const title = `${forecastTitle(next, best.was.effective === "active")}（${jstClock(next.source.reportDateTimeRaw)} 発表）`;
-  const parts = [[...new Set(areas.map((area) => area.kindName))].join("・"), areas.slice(0, 3).map((area) => readable(area.name)).join(", ")].filter((part) => part !== "");
+  const [top, ...others] = currentParts(areas, new Set(), false), parts = [top ?? "", others.join("・")].filter((part) => part !== ""); // P4-NTX-AC02 (8)
   const payload = payloadOf(next.operation, next.effective === "active" ? "normal" : "info", title, parts.length === 0 ? title : parts.join(" / "), false);
   return { subject: next, intents: intentsFor(next.source, transition, { ...payload, reportDateTime: next.source.reportDateTimeRaw, recovered: true }, now,
     { mark: next.notice, version: versionDigest(next.source) }) };
@@ -1341,4 +1341,69 @@ function readable(name: string): string {
 // P4-TSR-AC05: 取り消した発表の時刻。もう取消の記録からは載せない（前の取消の時刻を、取り消した発表と読ませない）。
 function cancelledFact(candidate: ForecastCandidate | ObservationCandidate, existing: Subject | null): Readonly<{ cancelledAt?: string }> {
   return candidate.cancelled && existing != null && existing.effective !== "cancelled" ? { cancelledAt: existing.source.reportDateTimeRaw } : {};
+}
+
+// ---- P4-NOTICE-TEXT-002（発注 1）: 津波の通知の本文 ----
+type NoticeArea = TsunamiForecastArea | TsunamiUnkeyedArea;
+const CLASS_NAME = { majorWarning: "大津波警報", warning: "津波警報", advisory: "津波注意報" } as const;
+// P4-NTX-D-THREE: 津波の本文の全体を切る所は無いので、名前はどの並びも 3 つで止める。
+function threeNames(names: readonly string[], unit: "地域" | "地点"): string {
+  return names.slice(0, 3).map(readable).join("、") + (names.length > 3 ? ` ほか ${names.length - 3} ${unit}` : "");
+}
+const areaNames = (areas: readonly NoticeArea[]): string => threeNames(areas.map((area) => area.name), "地域");
+// 重い区分から 1 組ずつ（AC02 (2)(7)）。区分の分からない区域と津波予報は電文の種別の名前ごと。津波予報は、注意報以上の区域が 1 つも無い時だけ。
+function classGroups(areas: readonly NoticeArea[]): readonly (readonly [label: string, areas: readonly NoticeArea[]])[] {
+  const of = (value: "majorWarning" | "warning" | "unknown" | "advisory" | "forecast") => {
+    const groups = new Map<string, NoticeArea[]>();
+    for (const area of areas) {
+      if (classOf(area) !== value) continue;
+      const label = value === "unknown" ? readable(area.kindName) : value === "forecast" ? area.kindName || "津波予報" : CLASS_NAME[value];
+      const group = groups.get(label);
+      if (group == null) groups.set(label, [area]); else group.push(area);
+    }
+    return [...groups];
+  };
+  const groups = [...of("majorWarning"), ...of("warning"), ...of("unknown"), ...of("advisory")];
+  return groups.length === 0 ? of("forecast") : groups;
+}
+// 電文が書く前の区分と今の区分の比べ（AC02 (5)(6)）。前の区分が全部「津波なし」か無い報（その津波の最初の報）は、どちらも無い物とする。
+function movesOf({ areas, unkeyedAreas, lastClasses }: ForecastCandidate): Readonly<{ raised: ReadonlySet<NoticeArea>; lowered: readonly string[] }> {
+  const all = [...areas, ...unkeyedAreas], first = all.every((area) => (lastClasses.get(area) ?? "none") === "none");
+  const raised = new Set(all.filter((area) => {
+    const from = lastClasses.get(area), to = classOf(area);
+    return !first && from != null && from !== "unknown" && to !== "unknown" && AREA_RANK[to] >= AREA_RANK.advisory && AREA_RANK[to] > AREA_RANK[from];
+  }));
+  const lowered: string[] = [];
+  for (const from of ["majorWarning", "warning", "advisory"] as const) for (const to of ["warning", "advisory", null] as const) {
+    if (to != null && AREA_RANK[to] >= AREA_RANK[from]) continue;
+    const moved = all.filter((area) => lastClasses.get(area) === from && (to == null ? AREA_RANK[classOf(area)] < AREA_RANK.advisory : classOf(area) === to));
+    if (moved.length !== 0) lowered.push(`${CLASS_NAME[from]}${to == null ? "を解除" : `から${CLASS_NAME[to]}に引き下げ`} ${areaNames(moved)}`);
+  }
+  return { raised, lowered };
+}
+// 今の区分の組の字（AC02 (3)(4)）。1 つ目が最も重い組で、名前を付けるのはその組と、大津波警報がある報の津波警報だけ。
+function currentParts(areas: readonly NoticeArea[], raised: ReadonlySet<NoticeArea>, anyLowered: boolean): readonly string[] {
+  return classGroups(areas).map(([label, group], index, groups) => {
+    const count = `${label} ${group.length}地域`, fresh = group.filter((area) => raised.has(area));
+    if (index !== 0) return fresh.length !== 0 && label === CLASS_NAME.warning && groups[0][0] === CLASS_NAME.majorWarning ? `${count}（新たに ${areaNames(fresh)}）` : count;
+    if (fresh.length !== 0 && fresh.length !== group.length) return `${count}（新たに ${areaNames(fresh)}）`;
+    return anyLowered && raised.size === 0 ? count : `${count} ${areaNames(group)}`;
+  });
+}
+// 避難の文を、通知の見える行数の中（最も重い組のすぐ後）に置くために見出し文から抜く。残りの字は変えない（P4-NTX-D-EVACUATE、AC02 (1)）。文の頭から始まる物だけで、長い文の終わりに同じ字がある物は別の文なので動かさない。
+function splitEvacuation(headline: string): readonly [evacuate: string, rest: string] {
+  const rest = headline.replace(/(?:^|\n|(?<=。))ただちに避難してください。/g, "");
+  return rest === headline ? ["", headline] : ["ただちに避難してください。", rest.replace(/^\n+/, "")];
+}
+// 観測の本文（AC03）。「観測中」は「観測中　欠測」のように並ぶ事がある。
+function observedParts(stations: readonly TsunamiStation[]): readonly string[] {
+  const waiting = stations.filter((item) => item.maxHeight.condition?.split(/\s+/).includes("観測中"));
+  const highest = stations.reduce<Readonly<{ value: number; text: string }> | null>((best, { name, maxHeight: { height } }) => {
+    if (height == null || height.value.kind !== "number" && height.value.kind !== "range" || best != null && best.value >= height.value.value) return best;
+    const said = (height.description ?? "").normalize("NFKC").trim();
+    return { value: height.value.value, text: `${readable(name)} ${said === "" ? `${height.value.raw.normalize("NFKC").trim()}m` : said}` };
+  }, null);
+  if (highest != null) return [`観測の最大 ${highest.text}`, ...waiting.length === 0 ? [] : ["観測中の所あり"]];
+  const names = (values: readonly TsunamiStation[]) => threeNames(values.map((item) => item.name), "地点");
+  return waiting.length !== 0 ? [`観測中 ${names(waiting)}`] : [names(stations)].filter((part) => part !== "");
 }
