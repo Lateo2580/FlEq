@@ -460,15 +460,16 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
     && isDeepStrictEqual(existing.areas, next.areas) && isDeepStrictEqual(existing.unkeyedAreas, next.unkeyedAreas);
   // P4-NTS-AC10・P4-NMK-AC04 (10): 有効な予報の同じ中身の続報は、最も新しい知らせが全部届いた系列では知らせない。到達の字だけの違いは数えない。
   const repeated = same && wasActive && next.effective === "active" && candidate.infoRank !== 2 && state.undelivered?.get(candidate.subject)?.length === 0;
-  // 台帳 240・P4-NMK-AC01 (9): 取消の送り直しを黙らせるのは、前の取消の知らせの全部が、待っているか外へ出た時だけ（門が止めた・待ちに入らなかった・期限で消えた時は知らせる）。起動の後は出たか分からないので、待ちだけで見る。
-  const told = state.undelivered?.get(candidate.subject), waits = (id?: string) => state.intents.some((item) => item.subject === candidate.subject && item.transition === "cancelled" && (id == null || item.id === id));
-  const resent = resentCancel(existing, candidate) && (recovering || (told == null ? waits() : told.every((id) => waits(id))));
+  // 台帳 240・P4-NMK-AC01 (9): 取消の送り直しを黙らせるのは、前の取消の知らせの全部が、待っているか外へ出た時だけ（門が止めた・待ちに入らなかった・期限で消えた時は知らせる）。起動の後は出たか分からないので、通知と音（訓練・試験は通知だけ）が揃って待っている時だけ黙る。
+  const told = state.undelivered?.get(candidate.subject), again = resentCancel(existing, candidate);
+  const waiting = !again ? [] : state.intents.flatMap((item) => item.subject === candidate.subject && item.transition === "cancelled" ? [item.id] : []);
+  const resent = again && (told == null ? waiting.length === (candidate.operation === "normal" ? 2 : 1) : told.every((id) => waiting.includes(id)));
   let fresh: TsunamiIntent[] = [];
   const raisedToWarning = raised.some((item) => AREA_RANK[item.to] >= AREA_RANK.warning);
   if (candidate.cancelled) {
     // P3-NL-AC09 (1): 取消の前に active だったか、系列の印に通知の証拠がある subject だけ通知する（H19）。文面は AC10。
     if (!recovering && !resent && existing != null && (wasActive || heard(existing.notice))) {
-      const text = cancelText(candidate.title ?? CANCEL_TITLE, existing.source.reportDateTimeRaw);
+      const text = cancelText(candidate.title ?? CANCEL_TITLE, existing.effective === "cancelled" ? null : existing.source.reportDateTimeRaw); // もう取消の記録の時刻は、取り消した報の時刻ではない（P3-NL-AC10 (1)）
       fresh = intentsFor(candidate.source, "cancelled", payloadOf(candidate.operation, "cancel", text.title, text.body, false), now, notice);
     }
   } else if (!repeated) {
@@ -489,7 +490,7 @@ function receiveForecast(state: TsunamiUnitState, candidate: ForecastCandidate, 
   changes.push([existing, next, candidate.cancelled ? "cancelled" : "ended"]);
   const forecasts = index < 0 ? [...state.forecasts, next] : state.forecasts.map((item, at) => at === index ? next : item);
   const semantic = !same || !isDeepStrictEqual(existing?.arrivals, next.arrivals);
-  const result = adopt(state, candidate, clock, basis, { forecasts, observations, fresh, cancelSubject: candidate.cancelled && !resent ? candidate.subject : null,
+  const result = adopt(state, candidate, clock, basis, { forecasts, observations, fresh, cancelSubject: candidate.cancelled && !(again && fresh.length === 0) ? candidate.subject : null, // 送り直しは、替わりの知らせを作った時だけ待ちを外す（台帳 240）
     semantic, changes, target: next, facts: { areaTransitions: transitions, series, ...cancelledFact(candidate, existing) }, missing: version.missing, notice,
     emergency: raisedToWarning && !recovering, lowered: !candidate.cancelled && existing != null && existing.effective !== "cancelled" && topRank(next) < topRank(existing) ? candidate.subject : null });
   // uncovered があるのは拒否の結果だけ（refuse）。採用できたときだけ、外した印を unit の未確認へ移す。
