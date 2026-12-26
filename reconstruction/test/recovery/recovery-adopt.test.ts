@@ -2151,7 +2151,7 @@ function owned(unit: RuntimeUnitId, startMs: number, basis: WallBasis = "verifie
       if (updates.length !== 0) state = intentUpdateOwner(state, unit, updates, now(), linkedUnitTable).state;
     },
     deadline() { state = deadlineOwner(state, now(), linkedUnitTable, basis).state; },
-    // 本文の列を候補に当てて採用し、採用で足した待ちを返す。between は候補の間の live。
+    // 本文の列を候補に当てて採用し、採用で足した待ちを返す。
     recover(...bodies: readonly (readonly [headType: string, xml: string])[]) {
       const before = new Set(pending().map((item) => item.id));
       const shadow = bodies.reduce((from, [headType, xml]) => take(from, headType, xml, "recovery"), state);
@@ -2460,6 +2460,9 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
     expect(made).toEqual(["desktop", "sound"].map((channel) => ({ channel, level: "info", title: "噴火速報（12:00 発表）", body: live.text(live.pending())[0].body })));
     expect([t.recover(), untold(t)]).toEqual([[], 0]); readable(t);
     expect(levelsOf(start(200_000, true).recover())).toEqual([...INFO, ...INFO]);
+    // 火山名も現象名も無い報は、題を本文にする。空の本文は、保存の全部を読み戻せなくする。
+    const bare = owned("U-V", F); bare.live("VFVO56", flash.replaceAll(/<Name>(噴火|御嶽山)<\/Name>/g, "")); bare.restart(200_000); bare.deadline();
+    expect(bare.text(bare.recover())).toEqual(["desktop", "sound"].map((channel) => ({ channel, level: "info", title: "噴火速報（12:00 発表）", body: "噴火速報（12:00 発表）" }))); readable(bare);
     expect([start(200_000, false, true).recover(), start(24 * 60 * MINUTE).recover()]).toEqual([[], []]);
     const cancelled = start(200_000); cancelled.live("VFVO56", issuedAt(cancelOf(flash), F + 3 * MINUTE)); cancelled.update({ disposition: "delivered" });
     expect([cancelled.recover(), untold(cancelled)]).toEqual([[], 0]);

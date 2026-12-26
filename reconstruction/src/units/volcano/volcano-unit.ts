@@ -600,8 +600,10 @@ function intentsFor(notice: Notice, now: number, mark: NoticeMark | undefined, v
   if (noticed(mark, version, noticeKind(notice.transition))) return [];
   // P3-C9-TRAINING=A: training/test は desktop だけ。
   const channels = notice.operation === "normal" ? ["desktop", "sound"] as const : ["desktop"] as const;
+  // P4-NMK-AC06 (3): 名前の欠けた報は本文が空になる。空のまま保存すると、次の起動で火山の世代の全部が読めない。
+  const payload = notice.payload.body === "" ? { ...notice.payload, body: notice.payload.title } : notice.payload;
   return channels.map((channel) => ({ id: noticeId("U-V", notice.subject, notice.series, notice.source, notice.transition, channel), unit: "U-V",
-    subject: notice.subject, operation: notice.operation, source: notice.source, transition: notice.transition, channel, payload: notice.payload,
+    subject: notice.subject, operation: notice.operation, source: notice.source, transition: notice.transition, channel, payload,
     createdAt: now, expiresAt: now + TTL[channel], nextAttemptAt: now, attempts: 0, configRevision: SCHEMA, disposition: "pending",
     ...freshState("U-V", notice.operation) }));
 }
