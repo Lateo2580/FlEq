@@ -330,7 +330,7 @@ function displaySubject(value: Subject): Extract<RuntimeDisplaySubject, Readonly
     current: shown(value), subjects: [subjectOutcome(value)] };
 }
 
-// P4-NMK-AC05 (6)・台帳 240: 発表時刻と報番号（予報は空のまま）が同じ取消の送り直しは、比べる時刻だけを進める。待っている取消の知らせを外さず、もう 1 度は知らせない。
+// P4-NMK-AC05 (6)・台帳 240: 発表時刻と報番号（予報は空のまま）が同じ取消の送り直しは、比べる時刻だけを進める。待っている取消の知らせを外さず、もう 1 度は知らせない（予報は、前の知らせが待っているか外へ出た時だけ、P4-NMK-AC01 (9)）。
 const resentCancel = (existing: Subject | null, { cancelled, source }: ForecastCandidate | ObservationCandidate): boolean => cancelled && existing?.effective === "cancelled"
   && Number(existing.source.serialRaw) === Number(source.serialRaw) && Date.parse(existing.source.reportDateTimeRaw) === Date.parse(source.reportDateTimeRaw);
 
