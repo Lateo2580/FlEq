@@ -2293,6 +2293,10 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
     cancelled.live("VTSE41", wave(0, [area("51")])); cancelled.update({ disposition: "delivered" }, (item) => item.channel === "desktop");
     cancelled.restart(200_000); cancelled.deadline();
     expect([levelsOf(cancelled.recover(["VTSE41", cancel])), untold(cancelled)]).toEqual([["desktop:cancel", "sound:cancel"], 0]);
+    // P4-NTX-AC02 (8): 今出ている区域の全部を区分ごとに書く。番号の無い区域の名も落とさない。
+    const named = owned("U-T", T);
+    named.live("VTSE41", wave(0, [area("51"), area("52", "312"), { name: "番号の無い区域", kind: "52" }, area("62", "313")])); named.restart(200_000); named.deadline();
+    expect(named.text(named.recover())[0].body).toBe("大津波警報 区域312、番号の無い区域 / 津波警報 区域311 / 津波注意報 区域313");
   });
 
   it("(c) started again within the minute: the old wait that rings is the only pair, and one still waiting is replaced by the adoption's", () => {
@@ -2410,6 +2414,9 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
         readable(t);
       }
     }
+    // P4-NTX-AC04 (3): 何日も後に起こした時の題は、日付と今の段を書く。
+    const late = owned("U-N", reportMs(alert)); late.live("VYSE50", alert); late.restart(8 * 24 * 60 * MINUTE); late.deadline();
+    expect(late.text(late.recover())[0].title).toBe("南海トラフ地震臨時情報（巨大地震警戒）（5月12日 16:28 発表、今は巨大地震注意）");
     // 元の音の待ちが期限の内に残ったまま採用する: 元の音と軽い音が 1 回ずつ。
     const nankai = owned("U-N", reportMs(alert)); nankai.live("VYSE50", alert); nankai.restart(20_000);
     expect([levelsOf(nankai.recover()), nankai.levels()]).toEqual([INFO, [...CRITICAL, ...INFO]]);
