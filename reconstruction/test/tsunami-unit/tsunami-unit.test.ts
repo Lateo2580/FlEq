@@ -1735,6 +1735,8 @@ it("P4-NTX-T01 acceptance / P4-NTX-AC02・AC01: a warning notice counts the area
     ["1 区域だけ下がり、最も重い組に前の区分の無い区域がある", last("220", "", oneDown), `大津波警報 5地域 青森県太平洋沿岸、宮城県、福島県 ほか 2 地域 / ${EVACUATE} / 津波警報 8地域・津波注意報 23地域 / 大津波警報から津波警報に引き下げ 岩手県 / ${HEAD}`],
     ["1 区域だけ解除され、今の区分が表に無い番号の区域だけが残る", released, `新しい区分 1地域 東京湾内湾 / 津波警報を解除 千葉県内房 / 警報を切り替えました。`],
     ["前の区分の無い津波なし", released.replaceAll(/<LastKind>.*?<\/LastKind>/gs, "").replaceAll(/<Kind><Name>[^<]*<\/Name><Code>\d+</g, "<Kind><Name>津波なし</Name><Code>00<"), "津波なし 千葉県内房、東京湾内湾 / 警報を切り替えました。"],
+    ["前の区分の無い津波なしと津波予報", fixtureXml("synthetic_VTSE41_e01_released").replace("<Kind><Name>警報解除</Name><Code>50<", "<Kind><Name>津波なし</Name><Code>00<").replace("<Kind><Name>警報解除</Name><Code>50<", "<Kind><Name>津波予報（若干の海面変動）</Name><Code>71<"),
+      "津波予報（若干の海面変動） 1地域 東京湾内湾 / 津波なし 千葉県内房 / 大津波警報・津波警報を解除しました。"],
     // 前の区分を決められない区域は、報を断らず数にだけ入る。
     ["前の区分が無い", last("300", ""), lessOne],
     ["前の区分を読めない", last("300", "<LastKind><Name><b/></Name><Code><b/></Code></LastKind>"), lessOne],
