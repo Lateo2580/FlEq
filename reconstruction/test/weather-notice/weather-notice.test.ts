@@ -476,3 +476,14 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect(order).toEqual(["U-E:normalEew", "U-T:normalTsunamiEmergency", "U-W:other"]);
   });
 });
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)・AC07 (5)）。気象の取消は共通の admitCancels を通らないので、別に見る。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC07 (5): a recovered cancel joins the waiting notices only when it pushes none of them out", () => {
+  const told = receive(delivered(receive(empty(), decode(L5, "VPWW55")).state), decode(L5, "VPWW55", tochigi, "tochigi")).state;
+  const adopt = (copies: number) => {
+    const live = { ...told, intents: [...told.intents, ...Array.from({ length: copies }, (_, index) => ({ ...told.intents[0], id: `~${index}`, payload: { ...told.intents[0].payload, level: "info", body: "" } }))] };
+    const intents = weatherCurrentUnit.recoveryNotices(live, receive(live, decode(L5, "VPWW55", cancel, "rec-cancel", "recovery")).state, { recoveryId: "r", clock: clock(), basis: "verified", live, card: null }).intents;
+    return [live.intents.every((item) => intents.some((kept) => kept.id === item.id)), ...shape(intents).filter(([, level]) => level === "cancel").map(([channel]) => channel)];
+  };
+  expect([adopt(0), adopt(126)]).toEqual([[true, "desktop", "sound"], [true]]);
+});

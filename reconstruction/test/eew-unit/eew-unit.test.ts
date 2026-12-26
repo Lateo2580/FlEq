@@ -861,6 +861,8 @@ describe("P2 EEW unit", () => {
     expect(formula + UNREADABLE_CARDS_MAX_BYTES).toBeLessThanOrEqual(eewUnitCodec.maxEnvelopeBytes!);
     expect(eewUnitCodec.decode(JSON.parse(JSON.stringify(fullPayload))).kind).toBe("restored");
     expect(eewUnitCodec.decode({ ...fullPayload, notices: [...fullPayload.notices, longest(2_048)] }).kind).toBe("invalid");
+    // P4-NMK-AC06 (3): 未通知の印は緊急地震速報の対象の外。
+    expect([{}, { untold: true }].map((extra) => eewUnitCodec.decode(JSON.parse(JSON.stringify({ ...fullPayload, notices: [{ ...longest(0), ...extra }] }))).kind)).toEqual(["restored", "invalid"]);
     for (const count of [127, 128, 129]) {
       const many = { ...emptyState(), intents: Array.from({ length: count }, (_, index) =>
         pendingIntent(`normal/VXSE43/${String(index).padStart(14, "0")}`)) };

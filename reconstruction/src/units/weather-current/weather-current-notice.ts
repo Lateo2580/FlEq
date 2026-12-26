@@ -14,7 +14,7 @@ import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "
 import {
   cancelText, freshState, heard, markNotice, noticeId, noticed, readNoticeMark, recoveredCancels, recoveredPayload, rememberCancel, versionDigest,
 } from "../notice-mark";
-import { dropUntold, fitPending, renewed } from "../pending";
+import { dropUntold, fitPending, joins, renewed } from "../pending";
 import { areaEntry, weatherCurrentAreas } from "./weather-current-public";
 
 // P3-WEATHER-NOTICE-001（C20、H11・H16・H19・H27）: U-W の通知 intent・系列ごとの通知の印・pending の上限と外す規則。
@@ -426,7 +426,7 @@ function recoveryNotices(open: State, candidate: State, live: State, clock: Cloc
   for (const { source, title, body } of cancels) {
     const admitted = admit(intents, intentsOf(candidate, source, "cancelled", { domain: "weather", level: "cancel",
       title: cut(PREFIX[source.operation] + title, NOTICE_BOUNDS.title), body: cut(body, NOTICE_BOUNDS.body) }, clock.wallTimeMs));
-    if (admitted.admitted.length === 0) continue;
+    if (!joins(intents, admitted)) continue;
     intents = admitted.intents;
     notices = marked({ ...candidate, notices }, source, versionDigest(source), "cancel");
   }

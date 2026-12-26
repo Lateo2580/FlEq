@@ -68,12 +68,15 @@ function adoptUpdates<T extends NotificationIntent>(current: readonly T[], input
       source: item.source, facts: { intentId: item.id, channel: item.channel }, changedFields: ["intents"] }] })) } };
 }
 
+// P4-NMK-AC04 (5)・AC07 (5): 取り直しの採用で足す取消は、先に待っている知らせを外さずに入る時だけ足す（津波の P4-TSR-AC03 (5) と同じ）。外すと、同じ採用で未通知を外したばかりの警報が、知らせないまま消える。
+const joins = <T>(current: readonly T[], notices: Readonly<{ intents: readonly T[]; admitted: readonly T[] }>): boolean =>
+  notices.admitted.length !== 0 && notices.intents.length === current.length + notices.admitted.length;
 // P4-NMK-AC01 (1): 取り直しの採用で作った取消の知らせを、報ごとに 1 組ずつ待ちへ足す。入らない取消は印も付けない（AC07 (5)）。mark は系列の印へ版と種類を足す。
 function admitCancels<T extends NotificationIntent, S extends Readonly<{ intents: readonly T[] }>>(state: S, groups: readonly (readonly T[])[], bytes: (item: T) => number,
   mark: (state: S, subject: string, version: string) => S): S {
   return groups.reduce((next, fresh) => {
     const notices = fitPending(next.intents, new Set<T>(), fresh, bytes);
-    return notices.admitted.length === 0 ? next : { ...mark(next, fresh[0].subject, versionDigest(fresh[0].source)), intents: notices.intents };
+    return !joins(next.intents, notices) ? next : { ...mark(next, fresh[0].subject, versionDigest(fresh[0].source)), intents: notices.intents };
   }, state);
 }
 const markCancel = (mark: NoticeMark, version: string): NoticeMark => markNotice(mark, version, "cancel");
@@ -134,5 +137,5 @@ function renewed<T extends NotificationIntent>(intents: readonly T[], pending: r
   return intents.map((item) => ({ ...item, id: renewedId(item.id, recoveryId, at) }));
 }
 
-export { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, markCancel, outranks, renewed, restoreUntold, ringUntold };
+export { admitCancels, adoptUpdates, dropEnded, dropUntold, fitPending, joins, markCancel, outranks, renewed, restoreUntold, ringUntold };
 export type { UntoldUnit };

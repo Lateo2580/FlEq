@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "37d8b6771d0c1fe0102a7ecc20a46cd7f7739742b427dcf8e943944721ebf175",
+    "sha256": "04ff628f6df37a2f90f825fc4ff82285d11af5a00563bcfd1b776150703fffda",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -198,7 +198,7 @@
         "B": "C14で確認scopeを作る",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（C5・C7・C9〜C13のN2と同じ分担）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C14はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は VPTW60〜65・VPTA50〜55 の型×EventID ごとの最新（受信の順に当てる）、窓 7 日（RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
+        "ruling": "統合担当が起草で確定（C5・C7・C9〜C13のN2と同じ分担）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C14はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は VPTW60〜65・VPTA50〜55 の型×EventID ごとの最新（受信の順に当てる）、窓 7 日（RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
         "reason": "Bでは回復の経路が無いまま台風が長く「未確認」に残る"
       },
       {

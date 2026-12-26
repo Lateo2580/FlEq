@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "60818f8d003340360b93c1efce2a86b5cc4d88d697b4dd18c7a3da42e8d27391",
+    "sha256": "454bf5094fc473e997dd51b1e04d344fd04e0ebf1e0355f6c5e33c3a5e0f1acd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -245,7 +245,7 @@
         "B": "C13で確認scopeを作る",
         "recommended": "A",
         "provisional": "A",
-        "ruling": "統合担当が起草で確定（C5・C7・C9〜C12のN2と同じ分担。計画:22のE22はC16がunitごとのsubsetで集める）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C13はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は 15 型の subject ごとの最新（竜巻は型ごとに官署と題で VPHW50・51 の両方を受信の順に当てる、VPAW51 は絞らない、ほかは EventID）、短命の解説は報から 3 時間（VISIBLE_TRANSIENT）より古い報を取らない、窓 3 日（HEAT_RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
+        "ruling": "統合担当が起草で確定（C5・C7・C9〜C12のN2と同じ分担。計画:22のE22はC16がunitごとのsubsetで集める）。（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5）「C13はorigin=recoveryの入力を適用せず」は C16 の発注 4b で、候補の作成のときだけ意味を当てて intent を作らない（採用の時の取消の知らせを除く、P4-NMK-AC01）入口に置き換える（P3-REC-AC12・P3-REC-D-UNIT-ENTRANCE=A）。範囲は 15 型の subject ごとの最新（竜巻は型ごとに官署と題で VPHW50・51 の両方を受信の順に当てる、VPAW51 は絞らない、ほかは EventID）、短命の解説は報から 3 時間（VISIBLE_TRANSIENT）より古い報を取らない、窓 3 日（HEAT_RETAIN）。版の決まらない報は印も WARN も置かずに noChange、admit は取り直しでは intent を足さず置換の判定にだけ効かせる。確認 scope は今のまま作らない（確認は unit 全体）。H27 は P3-REC-D-N2-RAISE-4B（作者）",
         "reason": "Bでは回復の経路が無いまま、再起動のたびに竜巻・熱中症が長く「未確認」に残る"
       }
     ],

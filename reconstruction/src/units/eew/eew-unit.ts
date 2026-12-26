@@ -75,7 +75,7 @@ function noticeMark(value: unknown): EewNoticeMark | null {
   const record = object(value);
   const families = Array.isArray(record?.families) ? record.families.map(noticeFamily) : null;
   const evidence = readEvidence(record?.deliveryEvidence);
-  if (record == null || families == null || evidence == null || families.length === 0 || families.length > 2
+  if (record == null || "untold" in record || families == null || evidence == null || families.length === 0 || families.length > 2
     || !families.every((item): item is EewNoticeFamily => item != null) || families.length === 2 && families[0].family !== "VXSE43"
     || families.length === 2 && families[1].family !== "VXSE45"
     || typeof record.eventId !== "string" || !/^\d{14}$/.test(record.eventId) || !operation(record.operation)

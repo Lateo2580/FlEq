@@ -10,7 +10,7 @@ import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition
 import { intentUpdateOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { classifyHeadType, placeOfHeadType } from "../../src/runtime/unit-coverage";
 import { parseFlood } from "../../src/domains/flood/flood";
-import { floodUnitCodec, recoveryNotices, reduceFloodUnit, toFloodView } from "../../src/units/flood/flood-unit";
+import { floodUnit, floodUnitCodec, recoveryNotices, reduceFloodUnit, toFloodView } from "../../src/units/flood/flood-unit";
 import { cancelText } from "../../src/units/notice-mark";
 import {
   SAMPLE_RIVERS, clock, decodeFixture, decodeXml, emptyState, eventId, fixtureXml, receive, replaceTag, retime, rivers, send, serial, stationsXml,
@@ -921,4 +921,20 @@ it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once
   const record = overflow.state.currents[0];
   expect([record, floodUnitCodec.encode(overflow.state).currents[0]]).toEqual([expect.objectContaining({ overflow: true }), expect.objectContaining({ overflow: true })]);
   expect([toFloodView(overflow.state).currents[0], overflow.displayChanges[0].after?.current].map((value) => value != null && "overflow" in value)).toEqual([false, false]);
+});
+
+// contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)・AC07 (5)）。待ちが一杯の時に、同じ採用で足す取消が、未通知を外したばかりの警報の知らせを押し出さない。
+it("P4-NMK-T05 contractBoundary / P4-NMK-AC04 (5): 128 recovered cancels do not push out the untold warning's pair", () => {
+  const others = Array.from({ length: 128 }, (_, index) => String(200_000_000_000 + index)), later = iso(T0 + HOUR), wall = T0 + HOUR;
+  const told = others.reduce((state, id) => {
+    const step = send(state, F.level4, (xml) => eventId(id)(retime(iso(T0))(xml)), T0);
+    return reduceFloodUnit(step.state, { kind: "intentUpdate", intentUpdate: delivered(step.intents), clock: clock(T0 + 1) }).state;
+  }, emptyState());
+  const saved = floodUnitCodec.encode(send(told, F.level4, retime(iso(T0)), T0).state);
+  const live = tick(reduceFloodUnit(emptyState(), { kind: "restore", persisted: saved, clock: clock(wall) }).state, wall).state;
+  expect([live.intents, live.currents.filter((item) => item.notice?.untold === true).map((item) => item.subject)]).toEqual([[], [SUBJECT]]);
+  const candidate = others.reduce((state, id, index) => receive(state, decodeXml(eventId(id)(retime(later)(fixtureXml(F.cancel))), "VXKO50", `rec-${index}`, "recovery"), clock(wall)).state, live);
+  const adopted = floodUnit.recoveryNotices(live, candidate, { recoveryId: "1/1", clock: clock(wall), basis: "verified", live, card: null });
+  const own = adopted.intents.filter((item) => item.subject === SUBJECT).map((item) => `${item.channel}:${item.payload.level}`);
+  expect([own, recordOf(adopted)?.notice?.untold, adopted.intents.length]).toEqual([["desktop:info", "sound:info"], undefined, 128]);
 });
