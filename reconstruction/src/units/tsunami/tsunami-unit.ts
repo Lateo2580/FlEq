@@ -1379,13 +1379,13 @@ function movesOf({ areas, unkeyedAreas, lastClasses }: ForecastCandidate): Reado
     const moved = all.filter((area) => lastClasses.get(area) === from && (to == null ? AREA_RANK[classOf(area)] < AREA_RANK.advisory : classOf(area) === to));
     if (moved.length !== 0) lowered.push(`${CLASS_NAME[from]}${to == null ? "を解除" : `から${CLASS_NAME[to]}に引き下げ`} ${areaNames(moved)}`);
   }
-  // 下がった区域がある報で、前の区分と比べて上がっていないと分かる区域（AC02 (3)）。前の区分が無いか決められない区域は、新しく出たかもしれないので入れない。
-  const settled = new Set(lowered.length === 0 ? [] : all.filter((area) => !raised.has(area) && (lastClasses.get(area) ?? "unknown") !== "unknown"));
-  // 今の種別が解除（50・60）と書く区域は、前の区分が無いか決められなくても、電文の種別の名前で書く（AC02 (6)）。
+  // 下がった区域がある報で、前の区分と比べて上がっていないと分かる区域（AC02 (3)）。前か今の区分が無いか決められない区域は、新しく出たかもしれないので入れない。
+  const settled = new Set(lowered.length === 0 ? [] : all.filter((area) => !raised.has(area) && classOf(area) !== "unknown" && (lastClasses.get(area) ?? "unknown") !== "unknown"));
+  // 今の種別が解除（50・60）か津波なし（00）と書く区域は、前の区分が無いか決められなくても、電文の種別の名前で書く（AC02 (6)）。
   const released = new Map<string, NoticeArea[]>();
   for (const area of all) {
     const from = lastClasses.get(area);
-    if (classOf(area) !== "released" || from === "majorWarning" || from === "warning" || from === "advisory") continue;
+    if (AREA_RANK[classOf(area)] !== 0 || from === "majorWarning" || from === "warning" || from === "advisory") continue;
     const group = released.get(area.kindName);
     if (group == null) released.set(area.kindName, [area]); else group.push(area);
   }
