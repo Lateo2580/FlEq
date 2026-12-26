@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "c9fd8501cb5be0c9c3cfcabab979055a4e37eb9faf20ee5e0fec568f75f3c146",
+    "sha256": "156260978c92414e2aff6a3616c36a262de4db92fe4c9d20b5bbecbd5fe277fd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -581,7 +581,7 @@
       "津波の通知に地震（震源・規模）を出すこと（2 回目の N1:32）: U-T の parser と記録に震源の値が無い（Q-NTS-VALUE-OWNER）",
       "河川の通知に県名・市区町村を出すこと（W1-06-03:24）: 値の有無を確かめていない。カードの側は計画の C1-4。通知の側は Q-NTS-VALUE-OWNER",
       "津波の通知の区域の並びと区分の名、緊急地震速報の仮定震源の字（R3・R5・R6）: P4-NOTICE-TEXT-002。震源に近い津波予報区を先に並べること（3 回目の N1#4 の後半）: 予報区の位置の資料（G0）が要る",
-      "取り直しの引下げの通知（tsunami-unit.ts の loweredNotice）の題と並び: 変えない",
+      "取り直しの引下げの通知（tsunami-unit.ts の loweredNotice）の題と並び: 変えない。並びは P4-NOTICE-TEXT-002 の AC02 (8) で区分ごとに割った",
       "区分の mute の見つけやすさ（W1-06-03:40）と地域設定: R0。通知の履歴（W1-09-21:25）: C2。音を使わない人に津波警報の引上げを届けること（T2-saori#6）: R0・S1（画面を起こす報の範囲）",
       "余震ごとの新しい EventID の津波注意報の発令や地震の報の通知を減らすこと: 新しい事実なので D-VOLUME の外",
       "旧築（src/）の通知と音（assets/sounds の 5 本と scripts/render-sounds.mjs）: 変えない",
