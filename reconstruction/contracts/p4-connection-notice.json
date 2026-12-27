@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "cde8ce02205767d2c3b8baefa3f819b2e8fc043c",
-    "sha256": "13d0c2b07f55b8182b985512797ad4324a7424ee01461efcba23a6e29681534f",
+    "sha256": "5af47e9f5e1ec7d6a1f4be762298ac216606ce4177d3cee596c2fee9acad35cb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -52,7 +52,7 @@
     "contractId": "P4-CONNECTION-NOTICE-001",
     "mode": "implementation",
     "objective": "動いている間に dmdata が API キーを断って受信が止まった時は、端末に理由と次にする事を 1 行出す（P6-12）。知らせていない切断が 30 分続いたら、デスクトップ通知を 1 回出す（P6-13）。変えるのは端末の字と通知だけで、受信・繋ぎ直し・保存・画面の動きは変えない",
-    "baseOid": "unassigned",
+    "baseOid": "ccf42e2732ab905df8bdb747199c7e2d999aedf4",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
