@@ -64,7 +64,7 @@ const rows: readonly Row[] = [
     own: (step) => { const s = step.state.units["U-Y"]!; return { records: s.analysis, contentRevision: s.contentRevision, intents: s.intents.length }; },
     shown: (step) => step.views.flatMap((view) => view.unit === "U-Y" ? view.analysis : []),
     decide: (before, material, now) => receiveY(before.state.units["U-Y"]!, material, at(now)).decisions },
-  { unit: "U-N", place: "urgent", fixture: "selected_xml/74_01_05_200512_VYSE50", headType: "VYSE50",
+  { unit: "U-N", place: "urgent", fixture: "selected_xml/74_01_05_200512_VYSE50", headType: "VYSE50", other: (xml) => xml.replace(/<EventID>[^<]*</, "<EventID>20200512160000<").replace("<Code>130</Code>", "<Code>190</Code>"),
     own: (step) => { const s = step.state.units["U-N"]!;
       return { records: [...s.currents, ...s.information], contentRevision: s.contentRevision, intents: s.intents.length }; },
     shown: (step) => step.views.flatMap((view) => view.unit === "U-N" ? [...view.currents, ...view.information] : []),

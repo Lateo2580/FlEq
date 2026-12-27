@@ -1321,3 +1321,12 @@ it("P4-NTX-T05 acceptance / P4-NTX-AC04 (3): a recovered title carries the date 
   expect(mixed.currents.map((item) => [item.line, item.effective])).toEqual([["VYSE60", "active"], ["nankai", "active"]]);
   expect(said(mixed, now)).toEqual(both(`${WARNED}（16:28 発表）`));
 });
+
+it("P4-TUK-T10 regression / P4-TUK-AC10: an expired VYSE60 does not stop the valid warning from coming back after a restart", () => {
+  const issued = "2024-07-21T16:30:00+09:00", vyse60 = send(emptyState(), F.vyse60).state;
+  const state = send(vyse60, F.warning, (xml) => replaceTag("EventID", "20240721163000")(retime(issued)(xml))).state;
+  const now = clock(at(issued) + 5 * DAY), saved = reduceNankaiUnit(state, { kind: "deadline", clock: now }).state;
+  const restored = reduceNankaiUnit(emptyState(), { kind: "restore", persisted: nankaiUnitCodec.encode(saved), clock: now }).state;
+  expect([status(restored), infoOf(restored, "normal/VYSE50/20240721163000")?.effective, status(restored, "normal/VYSE60/current"), restored.information.filter((item) => item.family === "VYSE60").map((item) => item.effective)])
+    .toEqual(["megaquakeWarning", "active", "expired", ["expired"]]);
+});

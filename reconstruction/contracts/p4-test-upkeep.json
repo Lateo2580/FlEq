@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "14cc1fa94c85163b3c0b527b9d181f3d810418548746f071390f70102be7fdb6",
+    "sha256": "e7b20a6af66c03d55a7cf3fdeea697fdb4aba85e7a95f61c554fcaac931cc64f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -146,7 +146,7 @@
   "contract": {
     "contractId": "P4-TEST-UPKEEP-001",
     "mode": "implementation",
-    "objective": "試験の手入れ。発注 1 で、試験に手で書いた「何も受けていない状態」を製品の initialUnits に寄せ、後の契約が保存の版を上げる時に触る試験を減らす。発注 2 で、数や名前を写しただけの確かめを外し、時間切れの文に残っている物を出し、初期設定と起動の引数の確かめを足す。発注 3 で、待つだけの時間とくり返しを減らす。発注 4 はやめた（P4-TUK-D-ORDER4）。その中身だった物: 普段は走らない処理時間の測定を 9 本から 5 本にし、ほかの試験と重なる確かめを、壊して確かめてから外す。画面・通知・音・保存の形・画面へ送る値は変えない。製品の側で変えるのは、試しに電文を流す道具 fleq watch の、合図の間隔を決める環境変数 1 つと、それを読む関数 1 つだけ。前提: 発注 1 は P4-REPORT-FAULT-001（1 件の不具合でほかを止めない契約）より先に入れる。保存の形を変えるほかの契約は後でも入るが、発注 1 が先なら、その契約が触る試験が減る。発注 2・3 は、同じ試験の file を開いている契約があれば、その配送の後に当てる。AC04 は、設定を触る P4-CLOCK-MUTE-001 の配送の後に当てる（発注 2 の時にまだなら、AC04 だけを後の発注に回す）。発注 4 は、この回のほかの契約の後の形を前提に書く（P4-RECEIVE-QUEUE-001 が処理中の番号の一覧を消し、P4-CHECKPOINT-UNREADABLE-001 が、捨ててよい旧い版の一覧と「その起動の間は保存しない」を消した後。P4-WARNING-UNION-001 もやめたので、土砂の単位とその試験は残る）。発注 4 の条文にある分野・測定・欠けの数は main 45bc0d76 で数えた物なので、着手の時の木で数え直す",
+    "objective": "試験の手入れ。発注 1 で、試験に手で書いた「何も受けていない状態」を製品の initialUnits に寄せ、後の契約が保存の版を上げる時に触る試験を減らす。発注 2 で、数や名前を写しただけの確かめを外し、時間切れの文に残っている物を出し、初期設定と起動の引数の確かめを足す。発注 3 で、待つだけの時間とくり返しを減らす。発注 5 で、南海トラフの保存と未確認の印を見る試験を 2 つ足す。発注 4 はやめた（P4-TUK-D-ORDER4）。その中身だった物: 普段は走らない処理時間の測定を 9 本から 5 本にし、ほかの試験と重なる確かめを、壊して確かめてから外す。画面・通知・音・保存の形・画面へ送る値は変えない。製品の側で変えるのは、試しに電文を流す道具 fleq watch の、合図の間隔を決める環境変数 1 つと、それを読む関数 1 つだけ。前提: 発注 1 は P4-REPORT-FAULT-001（1 件の不具合でほかを止めない契約）より先に入れる。保存の形を変えるほかの契約は後でも入るが、発注 1 が先なら、その契約が触る試験が減る。発注 2・3 は、同じ試験の file を開いている契約があれば、その配送の後に当てる。AC04 は、設定を触る P4-CLOCK-MUTE-001 の配送の後に当てる（発注 2 の時にまだなら、AC04 だけを後の発注に回す）。発注 4 は、この回のほかの契約の後の形を前提に書く（P4-RECEIVE-QUEUE-001 が処理中の番号の一覧を消し、P4-CHECKPOINT-UNREADABLE-001 が、捨ててよい旧い版の一覧と「その起動の間は保存しない」を消した後。P4-WARNING-UNION-001 もやめたので、土砂の単位とその試験は残る）。発注 4 の条文にある分野・測定・欠けの数は main 45bc0d76 で数えた物なので、着手の時の木で数え直す",
     "baseOid": "31d388285e8ca41e03e77454b4eb56f1e8198e43",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -175,6 +175,7 @@
       "【発注 2】reconstruction/test/ の parser-boundary/p1-parser-boundary・mailbox/mailbox・screen/client・notification-delivery/notification-delivery・notification-delivery/gate-abort・notification-delivery/real-backend・weather-current-unit/weather-current-unit・eew-unit/eew-unit・display-wire/removal-loss・host/host・final-gate/persona-scenes・unreadable-mark/unreadable-order4・shared-runtime/shared-runtime・integration/shutdown・cli/cli・cli/repl の各 test.ts と execution-split/owner-harness.ts（owner-harness.ts は行の数を変えない）",
       "【発注 3】reconstruction/cli/watch.mjs（ping の間隔を環境変数から決める関数 1 つと、それを使う所だけ）・reconstruction/cli/watch.d.mts（新しい file。その関数の型だけ）、reconstruction/test/ の replay-watch/watch・recovery/rain-recovery-cancel・recovery/recovery-host・host/host・eew-e01/run・terminal/stall・seismic-unit/seismic-capacity・disaster/disaster・typhoon-unit/typhoon-runtime・snapshot-sse/cost の各 test.ts と eew-e01/chrome.mjs・chrome.d.mts（要求の期限を引数で受ける所だけ）",
       "【発注 4】消す: reconstruction/test/ の landslide-unit/landslide-host・flood-unit/flood-host・briefing-unit/briefing-host・typhoon-unit/typhoon-host の各 test.ts。直す: volcano-host・nankai-host・local-bulletins-host の各 test.ts、AC08 が名指す試験の file",
+      "【発注 5】reconstruction/test/ の hold-mark-units/hold-mark-units（南海トラフの行だけ）・nankai-unit/nankai-unit（末尾に足すだけ）の各 test.ts",
       "【統合担当だけ】reconstruction/contracts/ の次の条文（前と後の字は起草の記録 ~/dev/fleq-fix1/notes/k38.md の 4）と、行の引用がずれた契約（字と行の付け直し、meta.sha256 の取り直し）。発注 2: P4-PWT-AC05・P4-PWT-T05、p4-persona-walk-tools3.json の persona-scenes.test.ts の行の引用 2 か所と、P4-PWT3-AC03 が引く前の 2 つの行、p2-notification-delivery-002.json の requiredCommands、P4-RL-T05 (d)、P2-A2-T04、P3-CLI-T04・T07・T11・T21。発注 3: P3-RW2-AC06・T06・T08・DLV-01 と requiredCommands、Q-RRC-TEST・P3-RRC-T01 と requiredCommands、P3-TO-T07、P3-DC-T01・T04・T09、P2-A8-COST（回数を減らした時だけ）。発注 4: 測定の P3-C11-AC11・P3-C12-AC11・P3-C14-AC12・P3-C9-AC13・P3-C8-AC11・P3-DC-AC07・P4-DS-T09 と p4-display-shell-tables.md、所要の行の P3-C14-AC06。外した時だけ: P2-A8-T04・P2-A2-T03・P2-A3-T10・P3-C3A-AC11 (a)・P3-NL-T07・P3-UM-T01・P3-WN-T09・P4-UMB-T02・P3-REC-T24・P3-CODEC-T01・P3-C9-T05・P3-C8-T03、保存の途中の続報の P3-C11-AC10・T09、P3-C12-AC10・T10、P3-C13-AC11・T11、P3-C8-AC10・T09、P3-C7-AC11・T10、P3-C5-AC11・T11"
     ],
     "allowedGitCommands": [
@@ -369,6 +370,15 @@
           "reconstruction/test/final-gate/oracle.test.ts",
           "reconstruction/test/eew-e01/tsunami.mjs"
         ]
+      },
+      {
+        "id": "P4-TUK-AC10",
+        "requirement": "【発注 5】見直しのパート 5 の候補 32・34 のうち、南海トラフの分（作者の答え「全部足す」、P4-TUK-D-ADD と同じ問い）。製品は変えない。(1) 1 件の情報に未確認の印を付けた時、先に在った別の情報の記録は変わらない (2) 後発地震注意が 7 日で期限切れになった後に保存して起動しても、有効な巨大地震警戒の現況と情報が戻る。1 件の記録の形で南海トラフの保存が全部読めなくなる誤りを見る。どちらも、足す前の試験では落ちない壊し方が在る事を確かめてから足す",
+        "evidenceRefs": [
+          "reconstruction/test/hold-mark-units/hold-mark-units.test.ts",
+          "reconstruction/test/nankai-unit/nankai-unit.test.ts",
+          "reconstruction/src/units/nankai/nankai-unit.ts"
+        ]
       }
     ],
     "testMapping": [
@@ -427,6 +437,22 @@
           "P4-TUK-AC08"
         ],
         "behavior": "【発注 4、やめた（作者 2026-12-27）】client.test.ts の 1 本。41 通りの欠けを順に渡し、どれも状態を変えない。落ちた時に、どの欄の欠けかが分かる字を出す。1 分野を確かめから外した写しで落ちる"
+      },
+      {
+        "testId": "P4-TUK-T09",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TUK-AC10"
+        ],
+        "behavior": "【発注 5】hold-mark-units.test.ts の南海トラフの行（P3-HMU-T06）に、対象の前に受ける別の情報（同じ見本の EventID を替え、番号を 190 にした写し。現況は作られず、情報だけになる）を足す。印の後も、その記録の中身が同じ。同じ一覧のほかの記録にも、読み戻せる形で印を付ける写しで落ちる"
+      },
+      {
+        "testId": "P4-TUK-T10",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-TUK-AC10"
+        ],
+        "behavior": "【発注 5】nankai-unit.test.ts の末尾に 1 本。80_01_01（後発地震注意）を受け、その 3 日後の時刻に替えた 74_01_04（巨大地震警戒）を受け、後発地震注意の 7 日目の後に保存して起動する。巨大地震警戒の現況と情報が戻り、後発地震注意は期限切れの記憶のまま。後発地震注意の期限切れの現況を読み戻しで断る写しで落ちる"
       }
     ],
     "requiredCommands": [
