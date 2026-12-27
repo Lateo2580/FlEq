@@ -1,0 +1,322 @@
+{
+  "meta": {
+    "draftedFromOid": "8ac235a395ab0fc01a37879c5b899f33f4b4e9c1",
+    "sha256": "43be33ce29093983e96d11de1b0976c019c7a41fc80587f7aa8a301e30b33398",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TSO-D-FIXED-ROW",
+        "kind": "作者",
+        "question": "問い 4: 津波のカードの、いちばん高い予想と観測の行を、2 段にしますか？",
+        "ruling": "「2 段にする」",
+        "status": "確定（作者、2026-12-27）",
+        "reason": "見せた形は、2 段目が「観測 1.2m以上 輪島港」。観測点の名前は、今は画面へ届かない（予報区ごとの最大の高さだけ）。この契約は値を届けるだけで、描くのは津波のカードの契約"
+      },
+      {
+        "id": "P4-TSO-D-DETAIL",
+        "kind": "作者",
+        "ruling": "P4-DW-D-TSUNAMI-DETAIL=A のまま。作者の原文「群2も推奨でお願いします。」（2026-11-21 08:24）",
+        "status": "確定（作者、2026-11-21）",
+        "reason": "観測点の全部は、いつも送る値に入れない。画面が、そのページに来たら裏で取りに行く"
+      },
+      {
+        "id": "P4-TSO-D-TOP",
+        "kind": "統合担当",
+        "A": "「いちばん高い」は、高さの値を持つ観測点だけから選ぶ。1 つも無ければ null",
+        "B": "高さの値が無い時は、「観測中」の観測点を代わりに入れる",
+        "status": "確定（統合担当の決め 2026-12-27）",
+        "recommended": "A",
+        "reason": "B は、高さの分からない所を「いちばん高い」と書く事になる。比べ方は、今ある予報区ごとの最大（P4-TSW-AC03 (5)）にそろえる"
+      },
+      {
+        "id": "P4-TSO-D-KEEP",
+        "kind": "統合担当",
+        "A": "海岸と沖合のそれぞれで 3 件まで。残す順は、通常の報が訓練・試験より先、いちばん高い観測が高い順、発表の新しい順",
+        "B": "画面へ送る予報の 3 件と同じ EventID の観測だけを送る",
+        "status": "確定（統合担当の決め 2026-12-27）",
+        "recommended": "A",
+        "reason": "3 は予報の件数（P4-DW-D-TSUNAMI-COUNT=A）と同じ。B は、津波警報の報を受け取れていない時の観測が出ない。発表の新しい順だけだと、3m を測った報が、0.2m の新しい報 3 つに押し出される。4 件が並ぶのは合成だけ"
+      },
+      {
+        "id": "P4-TSO-D-MARKS",
+        "kind": "統合担当",
+        "A": "見出しに、読めない所の印と状態の印を、津波の予報の見出しと同じ形で入れる",
+        "B": "入れない",
+        "status": "確定（統合担当の決め 2026-12-27）",
+        "recommended": "A",
+        "reason": "観測点の表の詳細の応答も印を返さない。入れないと、観測の報が未確認か、読めない所があるかを、画面が知る手段が無い"
+      },
+      {
+        "id": "P4-TSO-D-VERSION",
+        "kind": "統合担当",
+        "status": "確定（統合担当の決め 2026-12-27）",
+        "A": "wire の版は p4-display-wire-v3 のまま",
+        "recommended": "A",
+        "reason": "欄を足すだけで、今ある欄の形は変わらない（P4-TSW-D-WIRE-FORM・P4-SN-D-VERSION と同じ）"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分をまたいで合算しない。訓練・試験の観測も見出しは送る（区分つき）。地図の塗りと予報区ごとの最大に入るのは、今と同じ通常の報だけ"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TSUNAMI-OBSERVATION-001",
+    "mode": "implementation",
+    "objective": "新しい画面へ送る津波の値に、津波観測の報ごとの見出し（海岸か沖合か、訓練か、発表の時刻、観測点の数、いちばん高い観測点の名前・高さ・時刻・状態、観測点の表を開く番号）と、沖合の報の「沿岸の推定」を足す。今は、予報区ごとの最大の高さしか届かないので、作者が選んだ津波のカードの 2 段目「観測 1.2m以上 輪島港」の観測点の名前と、「沿岸の推定　巨大」が描けない。観測点の全部は、今までどおり詳細の要求で取る。配送は 1 回。保存・通知・端末・古い画面（/）は変えない。津波のカードと線はまだ描かれていないので、新しい画面（/display）の見え方も変わらない。前提になる契約は全部 main に在る。津波のカードの契約より先に入れる。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      ".claude/rules/message-pipeline.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-tsunami-observation.json",
+      "reconstruction/contracts/p4-tsunami-wire.json",
+      "reconstruction/contracts/p4-display-wire.json",
+      "reconstruction/contracts/p4-display-wire-tables.md",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire-max.mjs",
+      "reconstruction/contracts/p4-display-capacity.json",
+      "reconstruction/contracts/p3-tsunami-unit.json",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/src/domains/tsunami/tsunami.ts",
+      "reconstruction/src/units/tsunami/tsunami-unit.ts",
+      "reconstruction/src/units/notice-mark.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/view-projector/display-vocab.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/display-wire/display-wire-detail.test.ts",
+      "reconstruction/test/display-wire/display-wire-fixture.ts",
+      "reconstruction/test/display-wire/display-capacity.test.ts",
+      "reconstruction/test/tsunami-unit/tsunami-fixture.ts",
+      "test/fixtures/61_11_01_250206_VTSE52.xml",
+      "test/fixtures/61_11_02_250206_VTSE52.xml",
+      "test/fixtures/32-39_11_10_250206_VTSE51.xml",
+      "test/fixtures/32-39_12_05_250206_VTSE52.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p4-display-wire.types.ts（TsunamiWire に欄 2 つと、見出し・観測点・推定の行の型）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（津波の数え方だけ）",
+      "reconstruction/src/view-projector/display-wire.ts（津波の射影と、NEW_PATH_FIXED_BOUND の値だけ）",
+      "reconstruction/test/display-wire/display-wire.test.ts（T01〜T03 を足す。今ある P4-DW-T01 は、型から組む津波の値に欄を足す）",
+      "reconstruction/test/display-wire/display-wire-detail.test.ts（T04 を足すだけ）",
+      "reconstruction/test/display-wire/display-capacity.test.ts（保護 3 分野の最大 292,306 の字と数を、新しい最大に替えるだけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "B08"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TSUNAMI-UNIT-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-CAPACITY-001",
+      "P4-TSUNAMI-WIRE-001",
+      "P4-NOTICE-MARK-001",
+      "P4-STATUS-NOTICES-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#TsunamiWire",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayValueText",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayDetailRef",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiObservationSubject"
+    ],
+    "publicFunctions": [
+      "TsunamiWire に、observations と omittedObservations を足す。無いと、観測点の名前と沿岸の推定が画面に届かない",
+      "見出しの型: { eventId, operation, family, reportTime: string | null, stations: number, top: 観測点 | null, unread: boolean, marks, unknownAreas: number, ref: DisplayDetailRef, estimations: 推定の行の並び }",
+      "観測点の型: { name: DisplayCutText, h: DisplayValueText, rise: DisplayCutText | null, cond: DisplayCutText | null, at: string | null }",
+      "推定の行の型: { c: string, first: { raw: string | null, cond: DisplayCutText | null }, h: DisplayValueText | null, cond: DisplayCutText | null }。first は予報区の行の first と同じ形",
+      "新しい関数の export は足さない。projectDisplayWire・WIRE_COUNTS・WIRE_LIMITS・NEW_PATH_FIXED_BOUND の名前は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__61_11_01_250206_VTSE52",
+      "test__fixtures__61_11_02_250206_VTSE52",
+      "test__fixtures__32-39_11_10_250206_VTSE51",
+      "test__fixtures__32-39_12_05_250206_VTSE52"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TSO-RES-01",
+        "target": "保護 3 分野・お知らせ・共通部の最大の和（newPath.sum と NEW_PATH_FIXED_BOUND）",
+        "limit": 572985,
+        "unit": "UTF-8 JSON bytes",
+        "scope": "前 → 後（2026-12-27 に流した値。後は、script の写しにこの契約の型を足して流した）: 津波 93,348 → 177,419、保護 3 分野 292,306 → 376,377、和 488,914 → 572,985、9 分野を全部要約にした時の全体の余り 524,724 → 440,653。見出しの最大は 1 件 1,066、推定の 1 行は 391。海岸 3 件（推定は空）と沖合 3 件（推定 66 行ずつ）で組む。欄の名か形を変えたら数が変わるので、script の数と違う時は担い手が報告し、検収で統合担当がこの行を直す",
+        "source": "p4-display-wire-max.mjs"
+      },
+      {
+        "id": "P4-TSO-RES-02",
+        "target": "観測の見出しの件数",
+        "limit": 6,
+        "unit": "件",
+        "scope": "海岸 3・沖合 3 で、互いに貸さない。unit が持てる観測は、海岸・沖合それぞれ 512 件・観測点 3,072 まで。越えた時に落ちる物は AC06 (5)",
+        "source": "AC05 (1)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "見出しと推定の値（保存してある観測の記録から、表示の変化のたびに作る）"
+    ],
+    "outOfScope": [
+      "津波のカードと地図の線を描く事、固定の行の 2 段・ページ・字の言い方（「観測中」だけの時に何を書くか、訓練の見せ方）。津波のカードの契約が決める",
+      "観測点の表を裏で取る処理と、取れるまでの見え方（津波のカードの契約）",
+      "解除・取消で消えた津波の区分・時刻・理由と、若干の海面変動だけの報の有効期限（作者に聞く前。津波の終わり方の契約）",
+      "推定した最大の時刻と「追加」「更新」の印を記録に足す事（保存の形が変わる）",
+      "観測の報の受け方・新旧の比べ・期限・通知の字、端末の字",
+      "詳細の要求と応答の形（part \"stations\" は今のまま。推定を返す part は足さない）",
+      "地図の塗りの合成と、予報区ごとの観測の最大",
+      "古い経路（/events・/snapshot）の値"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TSO-AC01",
+        "requirement": "観測の見出し。(1) 津波の値に、津波観測の報（海岸の VTSE51、沖合の VTSE52）1 件ごとの見出しの並び observations と、件数の上限で送らなかった見出しの数 omittedObservations を足す。並びは海岸が先、沖合が後 (2) 1 件の中身: eventId、operation（通常・訓練・試験）、family（VTSE51 か VTSE52）、reportTime（その報の発表の時刻）、stations（その報の観測点の数）、top（いちばん高い観測点。AC02）、unread・marks（予報の見出しと同じ意味の印）、ref（観測点の表を開く番号。AC04 (5)）、estimations・unknownAreas（AC03） (3) 見出しを出すのは、今の記録で画面に出してよい観測（予報区ごとの最大に入るのと同じ集まり）と、訓練・試験の同じ物。津波警報の報（VTSE41）が届いていない観測も出す (4) 場面（見本 61_11_01 → 61_11_02 → 32-39_11_10、同じ EventID）: 14:50 の後は沖合 1 件（3 地点、top は null）。14:55 の後は沖合 1 件（4 地点、青森八戸沖）。15:01 の後は海岸 1 件（15:01 発表、5 地点、釜石）と、14:55 のままの沖合 1 件 (5) 場面（実配信 2024-01-01）: 16:35 の後は海岸 1 件（2 地点、輪島港）。20:30 の後は海岸 1 件（26 地点、輪島港）。沖合は 0 件",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts"
+        ]
+      },
+      {
+        "id": "P4-TSO-AC02",
+        "requirement": "いちばん高い観測点 top。(1) 中身: name（名前）、h（高さ。今ある { v, desc, cut } の形）、rise（高さに付く字。「上昇中」）、cond（最大波に付く字。「重要」など）、at（最大の時刻）。どれも電文の字のままで、無ければ null。「上昇中」と「重要」は別の欄で、片方だけの時も両方の時もある (2) 選ぶ相手は、その報の観測点の全部。予報区の番号が無い所（沖合）や、表に無い番号の所も入る。訓練の報も同じ (3) 選び方と境界の値。(イ) 数の大きい方。(ロ) 同じ数なら、説明の字に「以上」か「超」がある方（1.2 の「１．２ｍ」と「１．２ｍ以上」なら後者。電文の並びによらない）。(ハ) それも同じなら、記録の並びで先の方（電文の並びと同じ。前の版の保存を読み戻した時だけ違いうる）。(ニ) 数と読めない高さ（\"NaN\"）は、どの数よりも下。(ホ) 高さの値が無い所（「観測中」「微弱」「欠測」だけ）は選ばない。全部がそうなら top は null で、stations は数のまま (4) 例。16:35（実配信）: 輪島港、v \"1.2\"・desc \"１．２ｍ以上\"、at 16:21、rise と cond は null。20:30（実配信、26 地点のうち「微弱」2・「観測中」1）: 同じ輪島港。15:01（32-39_11_10、5 地点のうち 4 つが「観測中」）: 釜石、\"３．２ｍ\"、rise \"上昇中\"、cond \"重要\"、at 14:56。14:55（61_11_02）: 青森八戸沖、\"１．０ｍ\"、rise null、cond \"重要\"、at 14:52。14:50（61_11_01、3 地点とも「観測中」）: null。訓練（32-39_12_05）: 三重尾鷲沖、\"２．０ｍ\" (5) 海岸と沖合の高さは比べない（見出しごとに 1 つ）",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-tsunami-wire.json"
+        ]
+      },
+      {
+        "id": "P4-TSO-AC03",
+        "requirement": "沖合の報の「沿岸の推定」estimations。(1) 1 予報区 1 行で、記録の並び（電文の並び）のまま: c（予報区の番号。名前は画面が番号の表から引く）、first（到達。予報区の行と同じ、時刻 raw と字 cond）、h（推定の高さ。{ v, desc, cut }。電文に値が無ければ null）、cond（最大波に付く字。「重要」「推定中」など。無ければ null） (2) 海岸の報ではいつも空。推定の欄が無い沖合の報でも空 (3) 番号が今の表（66 予報区）に無い行は送らず、unknownAreas に数える (4) 例（61_11_02、14:55）: 2 行。青森県太平洋沿岸（201）は、到達が 14:56 と「早いところでは既に津波到達と推定」、高さが v \"NaN\"・desc \"巨大\"、cond \"重要\"。岩手県（210）は、到達が 14:55 と同じ字、高さが同じ「巨大」、cond は null。訓練の 32-39_12_05 は 5 行で、どれも「巨大」 (5) 推定の高さは、地図の塗り・予報区ごとの観測の最大・top に混ぜない",
+        "evidenceRefs": [
+          "reconstruction/src/domains/tsunami/tsunami.ts",
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts"
+        ]
+      },
+      {
+        "id": "P4-TSO-AC04",
+        "requirement": "いつ替わり、いつ消えるか。どれも今の観測の記録の動きのままで、見出しはそれを写す。(1) 続報と訂正: その報で丸ごと替わる。前の報の観測点・推定は残らない。例（実配信）: 16:29 の \"１．２ｍ\" は、16:35 に \"１．２ｍ以上\" になる (2) 取消: その報の見出しだけが消える。海岸の取消で沖合の見出しは消えない (3) 津波警報・注意報の全部解除か取消: 海岸も沖合も消える。その後に届いた観測でも出ない（実配信: 2024-01-02 10:00 の解除の後の、10:03 の報）。同じ津波に警報がまた出て、発表から 24 時間の内なら、戻る (4) 発表から 24 時間: 見出しが消える。閉じた印（closed）の出方は変えない。観測の欄が無い津波情報（能登の 16:13・16:23）は、見出しを足さず、前の見出しも時刻も変えない (5) ref で、詳細の要求（part \"stations\"）がそのまま開き、同じ報の観測点の全部が返る。表の中身が替われば ref の rev も替わる (6) 起動で保存を読み戻した後も、同じ見出しが出る (7) 観測の報だけが届いた時も、その報の見出しは次の公開に載る。待たせる時間の決まり（P4-DC-AC03）は変えない (8) 今ある forecasts・omittedEvents・composites・closed の形と値、観測の通知・端末・保存・古い経路の値は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p3-tsunami-unit.json"
+        ]
+      },
+      {
+        "id": "P4-TSO-AC05",
+        "requirement": "上限と、残す順。(1) 見出しは海岸 3 件・沖合 3 件まで（P4-TSO-D-KEEP）。海岸が多くても沖合は押し出されない。越えた分は omittedObservations に、海岸と沖合の和で数える。残す順は、通常の報が訓練・試験より先 → いちばん高い観測が高い順（比べ方は AC02 (3) の (イ)(ロ)(ニ)、top が null の報は最後）→ 発表の新しい順 → 記録の名前の順 (2) 推定の行は既知の 66 予報区まで (3) 字の上限（escape 後の byte。越えたら字の境で切り、cut を true にする）は、今ある数を使う: 名前 192、高さの数 32・説明 96、到達の字と「上昇中」「重要」の欄 48、時刻 40（越えたら null） (4) 津波は要約にしない分野のまま。型の最大は P4-TSO-RES-01。script と NEW_PATH_FIXED_BOUND を、値と同じ commit で直す（P4-TSW-AC02 (5)） (5) 手間: 観測 1 件が変わった時に観測点と推定の行を読むのは、変わった 1 件の前と後だけ。ref の rev も、変わった 1 件の記録だけから作る。ほかの報の観測点を読まず、保持している全部の報を直列化しない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire-max.mjs",
+          "reconstruction/src/view-projector/display-vocab.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-display-wire.json"
+        ]
+      },
+      {
+        "id": "P4-TSO-AC06",
+        "requirement": "残る差（見えなくなる物・違って見える物は、ここだけに書く）。(1) 津波のカードができるまで、画面の見え方は変わらない (2) 全部の観測点が「観測中」か「微弱」の間は、見出しから分かるのは地点の数だけ。どこが「観測中」かは、観測点の表を取るまで読めない（見本 14:50 の沖合） (3) 見出しの観測点には予報区を付けない。輪島港が石川県能登の観測点である事は、観測点の表を取るまで読めない (4) 通知の「観測の最大」は、同じ数なら電文で先の所を選び、「以上」を見ない。同じ数の 2 地点の片方だけに「以上」が付くと、通知と画面で観測点の名前が違う（合成だけ。通知は変えない） (5) 海岸か沖合の観測が同時に 4 件以上ある時（合成だけ）: 4 件目からは、観測点の名前・地点の数・発表の時刻が出ず、件数だけになる。通常の報の予報区ごとの最大には入ったまま。観測点の表は詳細の索引から開けるが、沿岸の推定は詳細にも無いので読めない (6) 推定の行のうち、推定した最大の時刻（61_11_02 の岩手県の 15:02）と「追加」「更新」の印は送らない。今の記録が持っていない（足すと保存の形が変わる） (7) 表に無い番号の予報区の推定は、件数だけになる（合成だけ） (8) 津波の値の最大が 84,071 byte 増える。全体が 1 MiB を越える日は、緊急地震速報・地震・津波を残し、ほかの 9 分野を、今の決まりの順（65,536 byte を越える分野が先。その中は、気象の時系列 → 地方の情報 → 台風 → 気象防災速報 → 土砂災害 → 洪水 → 気象警報 → 火山 → 南海トラフ）で、入る所まで件数と時刻だけにする。観測の見出しが増えた分だけ、早くそうなりうる。実の見出しは、能登の 20:30 で約 500 byte、見本 61_11_02 で約 930 byte（起草の計算）",
+        "evidenceRefs": [
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/contracts/p4-display-capacity.json"
+        ]
+      },
+      {
+        "id": "P4-TSO-AC07",
+        "requirement": "配送の commit で、統合担当が、この変更で古くなる字と数を直す: p4-display-wire-tables.md（§1.2・§1.4・§1.5・§1.6・付録 A）、p4-display-wire.json・p4-display-vocab.json・p4-display-vocab-tables.md・p4-display-capacity.json・p4-display-capacity-tables.md の最大の数、p4-tsunami-wire.json の範囲の外の「沿岸の推定」と余りの数、計画（p4-order-plan.md）の T0 の行・display-wire.ts の直列・契約の順の表。配送の後に、上の file を「292,306」「488,914」「523,852」「524,724」で引き、残りが「その契約の時の数」と読める所だけである事を見る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire-tables.md",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-tsunami-wire.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TSO-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TSO-AC01",
+          "P4-TSO-AC02",
+          "P4-TSO-AC03",
+          "P4-TSO-AC04"
+        ],
+        "behavior": "受入条件。display-wire.test.ts に 1 本。同じ射影の state で 61_11_01 → 61_11_02 → 32-39_11_10 を 1 通ずつ公開し、毎回、見出しの並び・top・推定の行の全部を、AC01 (4)・AC02 (4)・AC03 (4) の電文の字と照らす（前の公開の値が残らない事も、これで見る）。最後の state を保存の形にして読み戻しても、同じ見出しが出る。訓練の 32-39_12_05 は、年が違うので別の空の state で流す: 訓練の沖合の見出しが 1 件（三重尾鷲沖、推定 5 行）で、塗りと予報区ごとの最大は空"
+      },
+      {
+        "testId": "P4-TSO-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSO-AC02",
+          "P4-TSO-AC03",
+          "P4-TSO-AC05"
+        ],
+        "behavior": "契約境界。display-wire.test.ts に表の it 1 つ（手製の報。字は能登の実配信から写す）。(a) 16:35 の 2 地点に「観測中」「微弱」の 2 地点を足す → 輪島港「１．２ｍ以上」、4 地点 (b) 1.2 の「１．２ｍ」と「１．２ｍ以上」を両方の並びで → 「以上」の方 (c) 同じ 0.5 が 2 つ → 先の方 (d) \"NaN\" と 0.1 → 0.1、\"NaN\" だけ → \"NaN\" (e) 「観測中」と「微弱」だけ → null と地点の数 (f) 192 byte を越える名前 → 切れて cut が true (g) 沖合の報で、表に無い番号の推定 1 行と、高さが無く「推定中」の 1 行 → 前者は unknownAreas 1、後者は h null・cond「推定中」"
+      },
+      {
+        "testId": "P4-TSO-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSO-AC04",
+          "P4-TSO-AC05"
+        ],
+        "behavior": "契約境界。display-wire.test.ts に 1 本（手製）。(a) 海岸の取消で海岸だけが消え、沖合は残る (b) 全部解除で両方が消え、その後の観測でも出ない (c) 海岸の通常 4 件（1 つは古い発表の 3.0、3 つは新しい 0.2）・訓練 1 件・沖合 1 件 → 送るのは 3.0 を含む海岸の通常 3 件と沖合 1 件で、omittedObservations は 2 (d) 多くの観測を持つ所で 1 件だけ替えると、読んだ数（counts.read）はその 1 件の前と後の分だけで、rev を作るのは 1 回"
+      },
+      {
+        "testId": "P4-TSO-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSO-AC04"
+        ],
+        "behavior": "契約境界。display-wire-detail.test.ts に 1 本。32-39_11_10 を公開した見出しの ref で part \"stations\" を開くと ok で、5 地点が返り、釜石の高さが top と同じ字。続報の後は、前の ref では開けず（変わったという答え）、新しい ref で開ける"
+      },
+      {
+        "testId": "P4-DW-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSO-AC05"
+        ],
+        "behavior": "契約境界（今ある試験を直す）。型から組んだ津波の最大に見出しと推定を足し、script の数と一致し、和が NEW_PATH_FIXED_BOUND 以下である事を見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク。script の出力（津波・保護 3 分野・newPath）を、直す前と後で並べる",
+      "最小の実装にする。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ",
+      "display-wire.ts・p4-display-wire.types.ts は、ほかの契約に行の番号で引かれている。行の中か file の末尾に書ける所は、そうする",
+      "足した試験が狙った理由で落ちるのを、製品の直しを戻すか欠陥を 1 つ入れて確かめ、報告する。allowedPaths に書いた物のほかに期待の変わる試験が出たら、変えずに止めて報告する",
+      "統合担当の確かめ（Mac mini。能登の電文は repo の外に在るので、試験には入れない）: 2024-01-01〜02 の能登の津波の電文 56 通を時刻の順に流し、公開ごとの見出しを電文と照らす。16:13・16:23 の後は 0 件。16:29 は「１．２ｍ」、16:35 から 01-02 の解除までは輪島港「１．２ｍ以上」、地点の数は 16:35 が 2、20:30 が 26、最多が 31。01-02 10:00 の解除の後と 10:03 の後は 0 件。訓練・沖合は 0 件",
+      "統合担当の確かめ: 観測点 3,072 の 1 報（手製）で、射影 1 回の時間を直す前と後で並べる（ref の rev が、その 1 件の記録を 1 回直列化する）。display-capacity-manifest.test.ts の E6 で、要約になる分野が変わらない事",
+      "割り当ての時に統合担当が確かめる: 計画の display-wire.ts の直列。P4-STATUS-NOTICES-001 の後（main に在る）で、P4-REPORT-FAULT-001 の発注 2 (ロ) と同時に進めない（どちらも display-wire.ts を触る。あちらは C2 の 2 本目を待つので、この契約が先の見込み）。C2 の 2 本目が display-wire.ts・型・script を触る事になったら、同時に進めず、後に入る方が script を流し直して数を直す。津波のカードの契約より先"
+    ],
+    "unresolvedQuestions": []
+  }
+}
