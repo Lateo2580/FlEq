@@ -536,6 +536,9 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
       const silent = follow(emptyState(), named(text));
       expect([text, levels(silent), body(silent)]).toEqual([text, ["desktop:warning", "sound:warning"], `${L4} 1地域 / ${L3} / レベル２土砂災害注意報 8地域`]);
     }
+    // 「継続」なら、前の区分が無くても、今より軽くても入らない。
+    for (const last of [undefined, "09"])
+      expect(body(follow(emptyState(), named("49").map((area) => area.area === "稚内市" ? { ...area, last } : area)))).toBe(`${L4} 1地域 / ${L3} / レベル２土砂災害注意報 8地域`);
     // 別表に無い番号 45 はレベル 4 と同じ段で鳴る。
     const unlisted = follow(first.state, named("49", "45<09").map((area) => area.kind === "45" ? { ...area, name: L4 } : area));
     expect([levels(unlisted), body(unlisted)]).toEqual([["desktop:warning", "sound:warning"],
