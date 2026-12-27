@@ -267,7 +267,7 @@ A `p4-display-wire-v3` のまま（推奨）。行を読む描画（C0）はま�
 ### 8.4 «» の付け直し（配送の commit、統合担当）
 
 - §8.1 で字を変える行を引く «»（11 本）: p4-display-wire-tables.md:60（p4-display-wire.json:574）、:99（p4-display-wire.json:583）、:206（p4-display-wire.json:550・p4-display-vocab.json:488）、:242（p4-display-wire.json:687）。p4-display-vocab-tables.md:219（p4-display-vocab.json:441）、:226（p4-display-vocab.json:442）。p4-display-capacity-tables.md:65（p4-uw-area-kind.json:313・p4-uw-area-kind-tables.md:115）。p4-order-plan.md:124（p4-display-shell-tables.md:488）、:223（p4-uw-area-kind-tables.md:69）。
-- 実装で中身が変わる行を引く «»（3 本）: reconstruction/src/view-projector/display-wire.ts の NEW_PATH_FIXED_BOUND（p4-display-capacity.json:408）、reconstruction/src/runtime/owner-runtime.ts:84（p3-unit-q-capacity.json:476）、reconstruction/contracts/p4-display-wire-max.mjs:163（p4-display-wire.json:688）。
+- 実装で中身が変わる行を引く «»（3 本）: reconstruction/src/view-projector/display-wire.ts の NEW_PATH_FIXED_BOUND（p4-display-capacity.json:408）、reconstruction/src/runtime/owner-runtime.ts:84（p3-unit-q-capacity.json:476）、reconstruction/contracts/p4-display-wire-max.mjs の seismicRecent（p4-display-wire.json:688）。
 - 本契約の JSON と表の «» のうち、実装と §8.1 で中身が変わる行（seismic-unit.ts の :36・:54・:59・:470・:479・:481・:1599、display-wire.ts の quakeRow の深さと津波の 2 行と NEW_PATH_FIXED_BOUND、型の :77・:158、max の script の :86・:94・:163、owner-runtime.ts:84、試験の行、p4-display-capacity-tables.md の :28・:65、p4-display-wire-tables.md の :60・:99・:242、p4-display-wire.json:684、計画の 4 行）。
 - p3-seismic-unit.json:310・:305 は §8.2 で字を変えないので、引く 10 本は動かない。:63・:69 を引く契約（p3-c7t05-fill・p3-currency-coverage・p3-disaster-capacity・p3-seismic-event-limit・p3-unit-q-capacity・p3-seismic-reserve-close）の «» も、行の字を変えないので動かない。
 - 旧築（src/）は改める対象にしない。

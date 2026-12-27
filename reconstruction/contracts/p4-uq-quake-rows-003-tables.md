@@ -62,7 +62,7 @@
 | reconstruction/contracts/p4-display-wire.types.ts:161 «dc243d8dffb46cbd» | `WireDetailResponse` | `WirePage<"rows", EarthquakeRowWire>` を足す |
 | reconstruction/contracts/p3-seismic-unit.types.ts:162 «01ed6e4273e6f53d» | `dayKey: string \| null` | 外す |
 | reconstruction/contracts/p3-seismic-unit.types.ts:165 «0e2cf53457725940» | 組 `[eventId, stage]` | `[eventId, stage, keyMs]` |
-| reconstruction/contracts/p4-display-wire-max.mjs:94 «aa4aa18184d783b9» | 型の最大の行 27 | 55、`heldRows`・`droppedOld` を足す、`seismicRecent` は 274 行 |
+| reconstruction/contracts/p4-display-wire-max.mjs の earthquake の rows | 型の最大の行 27 | 55、`heldRows`・`droppedOld` を足す、`seismicRecent` は 274 行 |
 | reconstruction/src/view-projector/view-projector.ts:799 «dfd67e946867f9e7» | 旧の経路の U-Q は view（daily を含む）をそのまま載せる | §2.12 |
 
 ## 2. 決めること

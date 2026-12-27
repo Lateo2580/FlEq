@@ -32,7 +32,7 @@ B0 は区域を次の規則で wire にする。
 |---|---|---|---|---|
 | 既知コード（細分区域 188〔G0:31〕、津波予報区 66〔G0:37〕、市区町村 1,894〔G0:51 の I-1〕） | 塗る | 行を出す | — | wire |
 | 同じ報の中で同じコードが重なる | 最も重い段で 1 回数える | 1 行にまとめる（最も重い段の行、同じ段なら到達予想時刻の早い行） | `dupAreas` | wire（まとめた行）と詳細の `areas`（全行） |
-| 既知でないコード | 塗らない | 行を出さない | `unknownAreas` と印（字は DS の板） | 詳細（U-E・U-T は `areas`、U-Q は `event`。§2） |
+| 既知でないコード | 塗らない | 行を出さない | `unknownAreas` と印（字は DS の板） | 詳細（U-E・U-T は `areas`、U-Q は `event`。§2）。津波の沿岸の推定の行は件数だけで、詳細にも無い（P4-TSUNAMI-OBSERVATION-001） |
 | コードの無い区域（津波のコードなし予報区） | 塗らない | 名前の行を 8 行まで | 9 行目からは `omittedUnkeyed` | U-T の詳細の `areas` |
 
 - 無いと壊れる振る舞い: 既知でない区域を黙って外すと spec:1587 と H51 に反し、地理資材の件数を上界にすると受理できる 1 報で wire の上界が破れる。
@@ -56,7 +56,7 @@ B0 は区域を次の規則で wire にする。
 | tsunami | コードの無い予報区の行（名前・区分のコード） | EventID ごとに 8（案。unit に件数の上限は無い） | 9 行目からは件数。残す順は区分の重い順 |
 | tsunami | 予報の塗りの合成・観測の予報区ごとの最大の合成 | 各 66、塗る区分ごとに 1 組 | 超えない |
 | tsunami | 観測の表が期限で閉じた印（`closedObservations`、§5.5） | 3 区分とも、区分ごとに新しい 4 件（塗る区分の選び方によらない） | 5 件目からは件数 |
-| tsunami | 観測の表（観測点ごとの値） | wire に載せず詳細へ（r3 §1.2: 611 点で ＋296,946） | — |
+| tsunami | 観測の表（観測点ごとの値）と、報ごとの観測の見出し（EventID・区分・海岸か沖合か・発表時刻・観測点の数・いちばん高い観測点・読めない印・状態の印・`unknownAreas`・`ref`・沿岸の推定の行。P4-TSUNAMI-OBSERVATION-001） | 表は wire に載せず詳細へ（r3 §1.2: 611 点で ＋296,946）。見出しは海岸 3 件・沖合 3 件、推定の行は見出しごとに既知の 66 | 見出しは、越えた分を件数 `omittedObservations` にする。残す順は、通常が訓練・試験より先、送っている予報と運用区分・EventID が同じ観測が先、新しい発表が先 |
 | earthquake | 今日の地震の行（最大震度・震源名・M か description・深さと深さの bound・発生時刻・津波の評価の文と固定付加文のコード・取消・震度速報だけの行の最も強い地域のコード・状態の印・`unknownAreas`・`ref`〔rev は欠けうる、§5.6〕） | 区分ごとに 9 行、3 区分で 27 行（`seismic-unit.ts:54`。P4-UQ-QUAKE-ROWS-001 の P4-UQR-RET-01、発生の新しい順。P4-UQ-QUAKE-ROWS-003 で改めた: unit は通常 256 行・訓練と試験 9 行を持ち、wire は 3 区分を混ぜた新しい順の先頭 55 行と `heldRows`） | 10 行目は unit が持たない（P4-UQ-QUAKE-ROWS-003 の後は、通常の 257 行目から unit が持たず、上限で外れた地震の数を `daily[].droppedOld` に載せる。wire の 56 行目からは `part: "rows"`） |
 | earthquake | 当日の件数と最大震度（取消を除く、H18。P4-UQ-QUAKE-ROWS-003 で発生から 24 時間の件数と最大震度に改め、`droppedOld` を足した） | 区分ごとに 1 | 超えない |
 | earthquake | 観測の震度の塗りの合成と、合成ごとの `unknownAreas`（行に出ない地震〔前の日・10 件目から（行の上限 9、:60）〕の既知でない区域も数える） | 既知の市区町村 1,894（仮。M0-1 は閉じた、DS-MAP-53・DS-OPEN-104）、塗る区分ごと | 超えない |
@@ -86,8 +86,8 @@ wire に載せない欄: view の `semanticRevision`、U-Q の `daily.counted`�
 | 番号・件数 | 最大の安全整数 | `eew.ts:162`〜`:167` | — |
 | 詳細の参照 `ref` | id 64・rev 64（sha256 の hex。rev はその part が返す view の object の JSON の sha256、§2.1） | U-F・U-W の id（`p2-weather-timeseries-unit.types.ts:126`〜`:127`、`p3-uw-canon.types.ts:16`〜`:17`） | — |
 | 津波の WarningComment | D-B0-TSUNAMI-COMMENT。A: 2,048 byte。B: unit が持つ 4,096 字（`tsunami.ts:197`、P3-VAT-D-T-LIMIT）を escape の最悪で 24,576 byte | 同左 | A は 2,049 byte 目から後（全文は詳細の `comment`） |
-| 津波の第 1 波の状況／高さの字 | 48 byte／数 32・説明 96（P4-TSUNAMI-WIRE-001） | parser の 16,384 字 | 上限から後 |
-| コードの無い予報区の名前 | 192 byte | 同上 | 上限から後 |
+| 津波の第 1 波の状況・観測と推定の状態の字（`hCond`・`cond`）／高さの字 | 48 byte／数 32・説明 96（P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001） | parser の 16,384 字 | 上限から後 |
+| コードの無い予報区の名前・いちばん高い観測点の名前 | 192 byte | 同上 | 上限から後 |
 | 今日の地震の津波の評価の文 | 384 byte | event の view の `tsunamiComment.text`。津波のコードの文だけ（読み通し Q53-09） | 上限から後 |
 | 読めない報のカードの題／見出し（wire だけ） | D-B0-CARD-TEXT。A: 96 byte／384 byte で、題と見出しはどちらも {text, cut}。B: 1,536 byte のまま | `checkpoint.ts:688`・`runtime-diagnostic.ts:14` | A は題の 33 字目ほど・見出しの 129 字目ほどから後（目安。境界は escape 後の byte） |
 
@@ -96,7 +96,7 @@ wire に載せない欄: view の `semanticRevision`、U-Q の `daily.counted`�
 | 組 | 地図を塗る区分 | 津波 | 地震の塗り | カード | 付加文 | EEW | 津波 | 地震 | wrapper＋カード | 合計 | 余り |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | **A** | 通常だけ | 3 件 | 市区町村 | 今 | 2,048 byte | 37,387 | 62,460 | 126,339 | 96,474 | **322,660** | **−60,516** |
-| A短 | 通常だけ | 3 件 | 市区町村 | 短 | 2,048 byte | 37,387 | 93,348 | 126,297 | 35,274 | 292,306（P4-TSUNAMI-WIRE-001 の後。ほかの組は前の数） | —（262,144 は失敗の条件にしない） |
+| A短 | 通常だけ | 3 件 | 市区町村 | 短 | 2,048 byte | 37,387 | 193,265 | 126,297 | 35,274 | 392,223（P4-TSUNAMI-OBSERVATION-001 の後。ほかの組は前の数） | —（262,144 は失敗の条件にしない） |
 | A-B | 通常だけ | 3 件 | 細分区域 | 今 | 2,048 byte | 37,387 | 62,460 | 99,997 | 96,474 | 296,318 | −34,174 |
 | A-C | 通常だけ | 2 件 | 市区町村 | 今 | 2,048 byte | 37,387 | 43,393 | 126,339 | 96,474 | 303,593 | −41,449 |
 | R | 区分ごと | 3 件 | 市区町村 | 今 | 2,048 byte | 37,387 | 70,172 | 187,471 | 96,474 | 391,504 | −129,360 |
@@ -121,7 +121,7 @@ wire に載せない欄: view の `semanticRevision`、U-Q の `daily.counted`�
 |---|---|---|---|
 | 津波の WarningComment | A: 頭から 2,048 byte と印／B: unit が持つ 4,096 字の全部 | 4,096 字の全部（U-T の `comment`） | D-B0-TSUNAMI-COMMENT |
 | コードの無い予報区の 9 行目から | 件数 | 全部（U-T の `areas`） | D-B0-TSUNAMI-DETAIL |
-| 津波の観測の表 | 予報区ごとの最大の合成 | 全部（U-T の `stations`） | 同上 |
+| 津波の観測の表 | 予報区ごとの最大の合成と、報ごとの見出し（地点の数・いちばん高い観測点。P4-TSUNAMI-OBSERVATION-001） | 全部（U-T の `stations`） | 同上 |
 | 4 件目から（COUNT=B なら 3 件目から）の津波の予報区の行 | 件数と予報の塗り | 全部（U-T の `index` → `areas`） | 同上 |
 | 既知でない区域 | 件数と印 | 全部（U-E・U-T は `areas`、U-Q は `event`） | 印からの操作 |
 | EEW の未知の Condition の字 | 「区分不明」の印（→ P4-EEW-DISPLAY-002 の AC01・AC09 (5) で電文の字を 2 行目に出す） | 字（U-E の `areas`。current の view に原文の字がある、`p2-eew-unit.types.ts:19`〜`:24`） | 印からの操作 |
@@ -139,7 +139,7 @@ owner は、表示差分があるか内容版が変わったときだけ view �
 | EEW の札の字・出ているカード | EEW の表示差分 | projector の state で、表示差分のたびに決め直す | 無し |
 | EEW の状態の印「未確認」 | 版を決められない報（held）で gate に印が付く（`eew.ts:489`〜`:495`） | **動かさない**（gate だけを変え、current も表示差分も変えない） | §4: held の分岐で、current のある subject は印を写した current を作って `changed` を呼ぶ。:489（1 ref）・:495（3 refs）の reanchor が要る。r11: 採用の版でも印を current に写す（:596・:598 の行の中、AC07 (2)）。印を EEW のカードに出さない形もある（今の view にこの印は無い） |
 | 津波の予報の欄（行・付加文・`unknownAreas`・`dupAreas`・`omittedUnkeyed`・`ref`） | 版を採る・取消・解除 | 動かす（`tsunami-unit.ts:927`〜`:930`、内容版は :943） | 無し |
-| 津波の観測の最大の合成 | 観測の版を採る・期限切れ・期限待ち | 動かす（見える↔見えないが変わる、`:131` の `visible`） | 無し |
+| 津波の観測の最大の合成と、観測の見出し | 観測の版を採る・期限切れ・期限待ち | 動かす（見える↔見えないが変わる、`:131` の `visible`） | 無し |
 | 津波の閉じた観測の印 | active → expired | 動かす（見えるから見えないへ） | 無し |
 | 同上 | 期限待ち → expired、expired → 記録の削除（保持期限、`:778`〜`:781`） | **動かさない**（両側とも見えないので `:929` で飛ばし、:943 は内容版を上げない） | §4: :943 の内容版の条件に「閉じた印の集合が変わった」を足す（U-Q の当日履歴と同じ形、`seismic-unit.ts:1376`）。:943 は 1 ref |
 | 同上 | expired → active（同じ観測の報が来た） | 動かす | 無し |
@@ -452,7 +452,7 @@ metadata だけの更新は今の参照の使い回し（`view-projector.ts:571`
 - EEW の大カードの区域の行: `{"c":"622","f":null,"t":null,"cd":"arrived","ks":null,"at":"<40>","lg":{"f":null,"t":null}}`
 - 小さいカードの最小の欄 `["622",null]`、合成の 1 区域 `["622",-1]`、市区町村の合成 `["2230600",-1]`
 - 津波の予報の見出し: `{"eventId":"<40>","operation":"training","serial":MS,"reportTime":"<40>","comment":{"text":"<2048>","cut":false},"unread":false,"marks":[…],"omittedUnkeyed":MS,"unknownAreas":MS,"dupAreas":MS,"ref":{…}}`
-- 津波の予報区の行: `{"c":"100","k":"majorWarning","first":{"raw":"<40>","cond":{"text":"<48>","cut":false}},"h":{"v":"<32>","desc":"<96>","cut":false}}`、観測の最大 `["100",{"v":"<32>","desc":"<96>","cut":false}]`
+- 津波の予報区の行: `{"c":"100","k":"majorWarning","first":{"raw":"<40>","cond":{"text":"<48>","cut":false}},"h":{"v":"<32>","desc":"<96>","cut":false}}`、観測の最大 `["100",{"v":"<32>","desc":"<96>","cut":false}]`、観測の見出し（P4-TSUNAMI-OBSERVATION-001）`{"eventId":"<40>","operation":"training","family":"VTSE51","reportTime":"<40>","stations":MS,"top":{"name":{"text":"<192>","cut":false},"h":{…高さと同じ},"hCond":{"text":"<48>","cut":false},"cond":{…同じ},"at":"<40>"},"unread":false,"marks":[…],"unknownAreas":MS,"ref":{…},"estimations":[…推定の行]}`、推定の行 `{"c":"100","first":{…予報区の行と同じ},"h":{…高さと同じ},"hCond":{"text":"<48>","cut":false},"cond":{…同じ}}`
 - 閉じた観測の印: `{"eventId":"<40>","family":"VTSE51","closedAt":MS}`（r11 で `ref` を外した）
 - 今日の地震の行（`unknownAreas` と、rev が欠けうる `ref` を含む）: `{"eventId":"<40>","operation":"training","origin":"<40>","reportTime":"<40>","hypo":{…},"mag":{…},"depth":{…},"maxInt":null,"cancelled":false,"tsunami":{"text":"<384>","cut":false},"tsunamiCodes":["<4 桁>",…4 つ],"omittedTsunamiCodes":MS,"depthBound":"lower" か "upper" か null,"overseas":false,"maxLg":段の番号 か null,"strongest":["<8 桁>",…8 つ],"omittedStrongest":MS,"marks":[…],"unknownAreas":MS,"ref":{"id":"<64>","rev":"<64> か null"}}`
 

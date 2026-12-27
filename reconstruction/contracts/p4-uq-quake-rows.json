@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e5e65ac5cc817815eef1d69203a3d56f3dfc0225",
-    "sha256": "099ef98957f218bdf362b18b84167e01edd94c21ad5978c170e76c9563b6fd7c",
+    "sha256": "14fc4823a0f51cc0022440a659003b04eab49ba498c9a959232e1b16ee82bcd6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -166,7 +166,7 @@
         "id": "Q-UQR-WIRE-CAP-FACT",
         "status": "closed",
         "source": "起草の子が基点 e5e65ac5 で読んだ（表 §1）",
-        "closed": "依頼の「display-wire.ts:501 の 15 行」に当たる定数は display-wire.ts に無い。:501 は通常・訓練・試験の recent を繋ぐだけで、15 は unit の RECENT_LIMIT（5）×3 から出る。15 の字があるのは型の最大の script（p4-display-wire-max.mjs:94・:163）と表（p4-display-wire-tables.md:60・:242・:411）と試験（display-wire.test.ts:73・:507）。P4-UQR-D-WIRE-CAP",
+        "closed": "依頼の「display-wire.ts:501 の 15 行」に当たる定数は display-wire.ts に無い。:501 は通常・訓練・試験の recent を繋ぐだけで、15 は unit の RECENT_LIMIT（5）×3 から出る。15 の字があるのは型の最大の script（p4-display-wire-max.mjs の earthquake の rows と seismicRecent）と表（p4-display-wire-tables.md:60・:242・:411）と試験（display-wire.test.ts:73・:507）。P4-UQR-D-WIRE-CAP",
         "remaining": ""
       },
       {
@@ -441,7 +441,7 @@
       },
       {
         "id": "P4-UQR-AC08",
-        "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 足す物は、並べ替えの比べ 1 つ（unit の中）・保存の行の 2 欄・wire の行の 3 欄・定数の書き換え（RECENT_LIMIT・RECENT_GROWTH・NEW_PATH_FIXED_BOUND・版）だけ。新しい module・helper の file・設定・抽象を足さない。無いと何が壊れるか: 行の数と並びが無いと見本の図の 9 行と発生順のカードが作れず、コードと bound が無いと C0 が札と深さの字を電文の値から作れない (2) 試験は testMapping の 3 本で、どれに当たるかを成果物に 1 行で書く。既存の試験の期待は表 §9 の所のほかに変えない (3) allowedPaths の中だけ。seismic-unit.ts・display-wire.ts・p3-seismic-unit.types.ts・p4-display-wire.types.ts・p4-display-wire-max.mjs・owner-runtime.ts・seismic-unit.test.ts・seismic-fixture.ts は行の数を変えない。seismic-capacity.test.ts は :691 まで、display-capacity-manifest.test.ts は :254 まで行の数を変えない。中身を変えた行のうち他の契約の «» が引く行（display-wire.ts:544、owner-runtime.ts:84、p4-display-wire-max.mjs:163）と、ほかに動いた «» を成果物に列挙する (4) ほかの契約・計画・spec の字は統合担当が配送で改める（表 §8）",
+        "requirement": "最小実装・最小試験・範囲（AGENTS.md）。(1) 足す物は、並べ替えの比べ 1 つ（unit の中）・保存の行の 2 欄・wire の行の 3 欄・定数の書き換え（RECENT_LIMIT・RECENT_GROWTH・NEW_PATH_FIXED_BOUND・版）だけ。新しい module・helper の file・設定・抽象を足さない。無いと何が壊れるか: 行の数と並びが無いと見本の図の 9 行と発生順のカードが作れず、コードと bound が無いと C0 が札と深さの字を電文の値から作れない (2) 試験は testMapping の 3 本で、どれに当たるかを成果物に 1 行で書く。既存の試験の期待は表 §9 の所のほかに変えない (3) allowedPaths の中だけ。seismic-unit.ts・display-wire.ts・p3-seismic-unit.types.ts・p4-display-wire.types.ts・p4-display-wire-max.mjs・owner-runtime.ts・seismic-unit.test.ts・seismic-fixture.ts は行の数を変えない。seismic-capacity.test.ts は :691 まで、display-capacity-manifest.test.ts は :254 まで行の数を変えない。中身を変えた行のうち他の契約の «» が引く行（display-wire.ts:544、owner-runtime.ts:84、p4-display-wire-max.mjs の seismicRecent）と、ほかに動いた «» を成果物に列挙する (4) ほかの契約・計画・spec の字は統合担当が配送で改める（表 §8）",
         "evidenceRefs": [
           "AGENTS.md",
           "reconstruction/test/seismic-unit/seismic-unit.test.ts"
