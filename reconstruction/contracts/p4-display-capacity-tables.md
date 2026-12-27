@@ -14,7 +14,7 @@
 - 分野の予算 65,536 は配り直さない（§3）。土砂の 92,323（新しい経路、64 官署の合成）と気象速報の 42 subject 目の超えは、全体が 1 MiB 以下の間は full のまま出る。
 - 公開は、通常の更新を最大 1 秒待ってまとめ、緊急の更新は待たない（§4）。保留は http-sse の新しい経路の 1 枠で持ち、射影は今どおり毎 step 走る（保留するのは直列化と書き込みだけ）。停止の完了は root の stopped で判定し、表示が同じ（unchanged）でも保留を出す（r1、ヘルツの H1）。
 - 遅い客は、版を 1 つでも飛ばした客（待ちが書かれないまま上書きされた）だけを慢性の候補にし、上書きが 5 秒続けば切る。上書きの無い間は 1 回の write が 5 秒 drain しない客を切る（§5、r1 でヘルツの H2 の決めに替えた）。直すのは新しい経路だけ。
-- `NEW_PATH_FIXED_BOUND = 458_068`（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002 で改訂）は export し、script の `newPath.sum` と等しいことを試験で止める（§6）。
+- `NEW_PATH_FIXED_BOUND = 588_831`（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）は export し、script の `newPath.sum` と等しいことを試験で止める（§6）。
 - D-H37-EXPECT は B0 の Q-DW-H37-EXPECT で閉じている。O09:21 と津波の 5 本の期待を「要約に落ちず、型の上限を超えた分は件数と詳細の取得に回る」へ書き換える（§7、sequences.json の編集は統合担当）。
 
 ## 1. 分野ごとの表（計画 §4.3 の 1）

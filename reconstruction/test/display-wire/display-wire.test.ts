@@ -1698,6 +1698,11 @@ describe("P4-TSO-T02 contractBoundary: choosing the highest station and the miss
       item("201", height("1.2", 'condition="1.2m以上"')), item("220", height("NaN", 'condition="不明" description="巨大"'))))).toMatchObject({ unknownAreas: 1, unread: false, estimations: [
       { c: "210", first: none, h: null, hCond: null, cond: kept("推定中") }, { c: "201", first: none, h: heightOf("1.2", null), hCond: kept("1.2m以上"), cond: null },
       { c: "220", first: none, h: heightOf("NaN", "巨大"), hCond: kept("不明"), cond: null }] });
+    // 数の字も説明の字も空の高さは、condition が付いていても「高さが無い」。説明の字だけの高さは残る。
+    const blank: Point = { height: "", attributes: 'condition="不明"' };
+    expect(await headOf([blank], "VTSE52", estimated(item("210", height("", 'condition="不明"')), item("220", height("", 'condition="不明" description="巨大"'))))).toMatchObject({ stations: 1, top: null,
+      estimations: [{ c: "210", h: null, hCond: kept("不明") }, { c: "220", h: heightOf("", "巨大"), hCond: kept("不明") }] });
+    expect((await headOf([blank, nan])).top?.name).toEqual(kept("数でない点"));
     // 観測点と推定の行の、名前・状態の字・時刻の上限。字は切り、時刻は null にする。
     const over = (limit: number) => "字".repeat(limit / 3 + 1), short = (limit: number): DisplayCutText => ({ text: "字".repeat(limit / 3), cut: true });
     const words = over(WIRE_LIMITS.firstWave), time = `${AT}${"0".repeat(WIRE_LIMITS.time)}`, state = short(WIRE_LIMITS.firstWave), max = `<Condition>${words}</Condition>`;

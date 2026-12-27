@@ -557,7 +557,7 @@ function observationEntry(observation: MarkViewed<TsunamiObservationSubject>, co
     counts.read++;
     const height = station.maxHeight.height, wire = height == null ? null : heightText(height);
     if (height == null || wire == null) continue;
-    const value = heightValue(height.value), openEnded = /以上|超/.test(height.description ?? ""); if (highest == null || value > highest.value || value === highest.value && openEnded && !highest.openEnded) highest = { value, openEnded, top: topStation(station, height, wire) }; // 同じ高さなら並びが先の方（P4-TSO-AC02 (3)。higher は最後に字の順で決めるので使わない）
+    const value = heightValue(height.value), openEnded = /以上|超/.test(height.description ?? ""); if (!blankHeight(height) && (highest == null || value > highest.value || value === highest.value && openEnded && !highest.openEnded)) highest = { value, openEnded, top: topStation(station, height, wire) }; // 同じ高さなら並びが先の方（P4-TSO-AC02 (3)。higher は最後に字の順で決めるので使わない）
     if (station.areaCode != null && TSUNAMI_SET.has(station.areaCode)) heights.push([station.areaCode, { key: JSON.stringify([value, openEnded, wire]), wire, value, openEnded }]);
   }
   return { subject: observation.subject, operation: observation.operation, heights, reportMs: Date.parse(observation.source.reportDateTimeRaw), wire: observationWire(observation, highest?.top ?? null, counts) };
@@ -1232,6 +1232,8 @@ const sameHost = (left: DisplayHostView, right: DisplayHostView): boolean => lef
 // ---- 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001） ----
 
 const filled = (value: string | null): string | null => value === "" ? null : value;
+// 数の字も説明の字も空の高さは、condition が付くと読み取りが「不明」や範囲の値にするので、見出しと推定の行ではここで「高さが無い」に数える（P4-TSO-AC02 (1)(3)・AC03 (1)）。
+const blankHeight = (height: TsunamiHeight): boolean => rawOf(height.value)?.trim() === "" && filled(height.description) == null;
 function topStation(station: TsunamiStation, height: TsunamiHeight, h: DisplayValueText): TsunamiTopStation {
   return { name: cutText(station.name, WIRE_LIMITS.unkeyedName), h, hCond: cutOrNull(filled(height.condition), WIRE_LIMITS.firstWave),
     cond: cutOrNull(filled(station.maxHeight.condition), WIRE_LIMITS.firstWave), at: bounded(filled(station.maxHeight.dateTimeRaw), WIRE_LIMITS.time) };
@@ -1242,7 +1244,7 @@ function observationWire(observation: MarkViewed<TsunamiObservationSubject>, top
     counts.read++;
     if (!TSUNAMI_SET.has(areaCode)) continue;
     estimations.push({ c: areaCode, first: { raw: bounded(firstHeight.arrivalTimeRaw, WIRE_LIMITS.time), cond: cutOrNull(firstHeight.condition, WIRE_LIMITS.firstWave) },
-      h: maxHeight.height == null ? null : heightText(maxHeight.height), hCond: cutOrNull(filled(maxHeight.height?.condition ?? null), WIRE_LIMITS.firstWave),
+      h: maxHeight.height == null || blankHeight(maxHeight.height) ? null : heightText(maxHeight.height), hCond: cutOrNull(filled(maxHeight.height?.condition ?? null), WIRE_LIMITS.firstWave),
       cond: cutOrNull(filled(maxHeight.condition), WIRE_LIMITS.firstWave) });
   }
   return { eventId: observation.eventId, operation: observation.operation, family: observation.family,
