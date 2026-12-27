@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "draftedFromOid": "cde8ce02205767d2c3b8baefa3f819b2e8fc043c",
+    "sha256": "13d0c2b07f55b8182b985512797ad4324a7424ee01461efcba23a6e29681534f",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-CN-D-ADD",
+        "kind": "作者",
+        "question": "契約 P4-CONNECTION-STATE-001 から離した 2 つ（見直しの P6-12・P6-13）: 「キーを断られて止まった事の 1 行（場面 A）と、切れたままの通知（場面 B）を足し、残る差が上の 3 つだけなら push してよい？」（両方足す／場面 A の 1 行だけ足す／どちらも足さない）",
+        "ruling": "「どちらも推奨でお願いします！」（推奨は「両方足す」）",
+        "status": "確定（作者、2026-12-27 11:03）",
+        "reason": "見せた字は AC01 と AC02 の字。見せた残る差は 3 つで、AC04 (1)〜(3)。ほかの差が在れば、push の前に作者へ見せる"
+      },
+      {
+        "id": "P4-CN-D-WAIT",
+        "kind": "作者",
+        "question": "資料「2026-12-24-直しの契約の問い」の問い 23: まだ知らせていない長い切断を、何分で通知しますか（音なし・1 回）",
+        "ruling": "問い 23 の答え「30 分」",
+        "status": "確定（作者、2026-12-25）",
+        "reason": "AC02"
+      },
+      {
+        "id": "P4-CN-D-CLEAR",
+        "kind": "統合担当",
+        "A": "知らせていない切断は、「回線が戻りました」の帯を出す時に終わる",
+        "B": "WebSocket が開いた時に終わる",
+        "recommended": "A",
+        "ruling": "A",
+        "status": "確定（実装の担い手の案、2026-12-27。統合担当が検収で見る）",
+        "reason": "B では、開いてはすぐ閉じる接続が続くと、何時間切れていても通知が出ない。A で残る差は AC04 (7)"
+      },
+      {
+        "id": "P4-CN-D-ORDER",
+        "kind": "統合担当",
+        "A": "同じ読みで切断と理由の両方を読んだ時は、切断の行、理由の行の順に出す。契約なし（noContract）も同じ",
+        "B": "今の順（理由が先）のまま",
+        "recommended": "A",
+        "ruling": "A",
+        "status": "確定（実装の担い手の案、2026-12-27。統合担当が検収で見る）",
+        "reason": "B では、受信の列があふれて自分から切り、すぐの繋ぎ直しで断られた時に、「受信を止めています」の後に「自動で繋ぎ直しています。」が出る"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-CONNECTION-NOTICE-001",
+    "mode": "implementation",
+    "objective": "動いている間に dmdata が API キーを断って受信が止まった時は、端末に理由と次にする事を 1 行出す（P6-12）。知らせていない切断が 30 分続いたら、デスクトップ通知を 1 回出す（P6-13）。変えるのは端末の字と通知だけで、受信・繋ぎ直し・保存・画面の動きは変えない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/cli-terminal-output.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-terminal-output.json",
+      "reconstruction/contracts/p3-dmdata-no-contract.json",
+      "reconstruction/contracts/p3-cli-repl.types.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/src/cli/repl.ts",
+      "reconstruction/src/terminal/output.ts",
+      "reconstruction/src/terminal/format.ts",
+      "reconstruction/test/terminal/connection.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/terminal/output.ts（回線の節と bind）",
+      "reconstruction/src/terminal/format.ts（FAILURE_TEXT の authRejected の字だけ）",
+      "reconstruction/test/terminal/connection.test.ts",
+      "reconstruction/test/host/host.test.ts（末尾に P4-CN-T04 を足すだけ）",
+      "docs/specs/cli-terminal-output.md・docs/specs/reconstruction-p0-contracts.md・reconstruction/contracts/p3-terminal-output.json・reconstruction/contracts/p3-dmdata-no-contract.json・reconstruction/contracts/p4-order-plan.md（AC05 の字）",
+      "行の引用がずれたほかの契約の、引用と meta.sha256 だけ"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "B12"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-TERMINAL-OUTPUT-001",
+      "P3-DMDATA-CONNECT-002",
+      "P3-DMDATA-NO-CONTRACT-001",
+      "P3-CLI-REPL-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-CN-RES-01",
+        "target": "知らせていない切断を通知するまで",
+        "limit": 1800,
+        "unit": "秒（端末が切断を読んだ時から。読みは 1 秒ごと）",
+        "source": "作者の答え（問い 23「30 分」、2026-12-25）"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "知らせていない切断の始まりと、終了を指示されたか。1 回の起動の中だけで持つ"
+    ],
+    "outOfScope": [
+      "キーを断られた後の自動の繋ぎ直し（作者 2026-12-27「入れない」。1 回断られたら、retry か起動し直しまで受信は止まったまま）",
+      "「受信中」の決まり、画面へ送る接続の値、最後に受信した時刻、緊急地震速報の未確認の区間（P4-CONNECTION-STATE-001 の残り）",
+      "host の動きと HostStatus の欄。起動の最初の試みで断られた時の終わり方と字（「dmdata の認証に失敗しました。APIキーを確かめてください」）",
+      "切断ごとの通知、30 分で 3 回のまとめと、その後 30 分続けて繋がるまで出さない決まり、切断と戻りの帯、入力の行、status、retry の返事",
+      "旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-CN-AC01",
+        "requirement": "キーを断られて受信が止まった事の 1 行（P4-CN-D-ADD）。字は「dmdata.jp が API キーを受け付けなかったため、受信を止めています。retry と打つと、もう 1 度試します。キーを変えた時は、fleq config set apiKey <key> で設定して、FlEq を起動し直してください。」。場面（合成）: 22:00:00 に回線が切れ、22:00:05 の繋ぎ直しで dmdata が 401 を返す。今: 端末は「22:00:00 から受信できていません。自動で繋ぎ直しています。」のままで、受信は止まっている。後: 22:00:05 から 1 秒ほどで、この字が 1 行出る。(1) 受信の後も、断られるたびでなく、ほかの状態から断られた状態に変わった時に 1 回出す。retry で戻った後や、ほかの理由の失敗の後にまた断られた時は、また 1 行出す。断られたまま retry を打ってまた断られた時は出さない (2) 切断の行と同じ読みになった時は、切断の行の後に出す（P4-CN-D-ORDER） (3) まだ 1 度も受信していない間に断られた時（起動の最初の試みがほかの理由で失敗し、次の試みで断られた時）は、出す条件は今と同じで、字だけがこの字になる。この時も受信は止まっている (4) 契約なし（noContract）とほかの 4 種の理由の字と、出す条件は変えない。通知と音は足さない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/host/host.ts"
+        ]
+      },
+      {
+        "id": "P4-CN-AC02",
+        "requirement": "知らせていない切断が 30 分続いたら、通知を 1 回出す（P4-CN-D-ADD・P4-CN-D-WAIT）。音なしで「回線が切れたままです（HH:MM:SS から受信できていません）」。時刻は端末の切断の行と同じ。場面（合成）: (ア) 13:00〜16:00 をミュートにし、13:10 に切れて戻らない。今は何も出ない。後は、16:00 から 1 秒ほどで 1 回 (イ) 21:15 に「回線が不安定です」と知らせた後、21:40 に切れて戻らない。後は 22:10 に 1 回 (ウ) ミュート中の 14:00〜14:20 に 3 回切れて繋がり直し、14:25 にミュートを解き、14:30 に切れて戻らない。後は 15:00 に 1 回。(1) 知らせていない切断とは、ミュート（条件つきも）・回線の通知の off・「不安定です」の後の抑えのどれかで、通知の命令を出さなかった切断。命令を出した切断は、何時間続いても 2 回目を出さない (2) 「回線が戻りました」の帯が出たら終わり。次に切れたら 0 から数える（P4-CN-D-CLEAR） (3) ミュート中と、回線の通知が off の間は出さない。30 分を過ぎてから解いたら、1 秒ほどで 1 回出す (4) キーを断られて止まった時も同じ",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/contracts/p3-terminal-output.json"
+        ]
+      },
+      {
+        "id": "P4-CN-AC03",
+        "requirement": "終了を指示した後（quit・exit・Ctrl+C・Ctrl+D・標準入力の終わり・終了の signal）は、後始末の間に AC01 の受信の後の行も AC02 の通知も出さない",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/cli/repl.ts"
+        ]
+      },
+      {
+        "id": "P4-CN-AC04",
+        "requirement": "見えなくなる・遅れる・違って見える物の全部（配送の後も残る）。作者に見せた 3 つ: (1) 切れてから 30 分たつまでは出ず、出るのは 1 回だけ (2) 電文が多すぎて FlEq が自分で切った時も同じ字で、原因は出ない (3) 断られたまま retry を打ってまた断られても、2 回目の行は出ない。まだ見せていない物: (4) キーを断られて止まった切断も、通知の字は「回線が切れたままです」だけで、キーの事は端末の行でしか分からない。通知を出した切断なら、30 分たっても次の通知は無い〔作者に見せていない〕 (5) 断られた後も、入力の行は「切断中・繋ぎ直し N 回目」のままで、断られる前に出た「自動で繋ぎ直しています。」の行も残る（今と同じ）〔作者に見せていない〕 (6) まだ 1 度も受信していない間に断られた時の字が、「API キーが dmdata.jp に受け付けられませんでした。fleq init か fleq config set apiKey <key> で設定し直してください。」から AC01 の字に替わる。fleq init の案内は無くなる〔作者に見せていない〕 (7) 開始の知らせの形が違う接続で電文を受けている間も、端末は切断中と数えたままなので（今と同じ）、ミュートなどで知らせていなければ、受信しているのに「回線が切れたままです」と出る（合成。dmdata がこの形で送った記録は無い）〔作者に見せていない〕 (8) 受信の列があふれて切り、すぐの繋ぎ直しで契約なしと分かった時に、契約なしの行が切断の行の後になる（今は前。合成）〔作者に見せていない〕",
+        "evidenceRefs": [
+          "reconstruction/src/terminal/output.ts",
+          "reconstruction/src/terminal/format.ts",
+          "reconstruction/src/host/host.ts"
+        ]
+      },
+      {
+        "id": "P4-CN-AC05",
+        "requirement": "改める字（行の中の置き換えで、行を足さない）: (1) cli-terminal-output.md §6.1 の「30 分の間に 3 回切れたら」の行に AC02 の通知、理由の表の authRejected の行を AC01 の字と「受信の後も出す」に、§8 の Q-TO-C-3・Q-TO-C-4 の行に作者の答え (2) P0 spec §16.2.4 の「何度も切れるときは」の行に AC02 (3) P3-TO-AC10 の (4) に AC02、(5) に authRejected を受信の後も出す事 (4) P3-NC-AC04 (2) の「ほかの 5 種」を 4 種に (5) p4-order-plan.md の §8 にこの契約の行、§11 に §16.2.4 の行",
+        "evidenceRefs": [
+          "docs/specs/cli-terminal-output.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p3-terminal-output.json",
+          "reconstruction/contracts/p3-dmdata-no-contract.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-CN-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CN-AC01"
+        ],
+        "behavior": "受入条件。connection.test.ts。受信の後に network → authRejected で 1 行、同じままなら増えず、null の後と network の後でまた 1 行。契約なしの行とは別に 1 行ずつ。切断と断りを同じ読みで読むと切断の行の後に出る"
+      },
+      {
+        "testId": "P4-CN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CN-AC02"
+        ],
+        "behavior": "受入条件。connection.test.ts。AC02 の (ア)〜(ウ)、回線の通知の off を 30 分の後に解いた時、断られて止まったまま 30 分の時に、1 回ずつ出る。間に開いてはすぐ閉じる接続が入っても出る。30 分の手前で戻った時、普段の数秒の切断、通知を出した切断では増えない"
+      },
+      {
+        "testId": "P4-CN-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-CN-AC03"
+        ],
+        "behavior": "契約境界。connection.test.ts。端末の readline が閉じた後は、断りを読んでも、知らせていない切断が 30 分になっても、何も出ない"
+      },
+      {
+        "testId": "P4-CN-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CN-AC01"
+        ],
+        "behavior": "受入条件。host.test.ts の末尾。本物の host を端末の出力に繋ぎ、切断の後の繋ぎ直しで 401 を返すと AC01 の行が 1 行出て、host は次の試みをしない。retry でまた断られても増えず、retry で繋がると「回線が戻りました」が出る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、関わる試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、製品の直しだけを戻すと狙った理由で落ちるのを確かめて報告する",
+      "期待を変えてよい今ある試験は P3-TO-T11 の authRejected の字だけ。ほかに出たら、変えずに止めて報告する",
+      "push の前に、AC04 の「作者に見せていない」差を作者に見せる"
+    ],
+    "unresolvedQuestions": []
+  }
+}

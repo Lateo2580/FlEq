@@ -952,6 +952,7 @@ P4 は板の往復と Pi の実機の確かめの比率が P3 より高く、作
 | `P4-VOLCANO-RECORD-001` | 発注 1・3 は先に入れる契約が無い。発注 2 は P4-TSUNAMI-WIRE-001 の発注 1 と P4-WEATHER-HISTORY-001 の後。火山のカードの契約（C1。噴煙の状態の字と「頃」、後から来た海上の警報が主になる形を描く）より先に入れる |
 | `P4-TSUNAMI-RECORD-001` | P4-TSUNAMI-WIRE-001 の発注 2 の後（同じ tsunami.ts・tsunami-unit.ts）。津波の通知の字の契約（P4-NOTICE-TEXT-002）と、端末の字の契約（P4-TERMINAL-TEXT-001）の発注 1・2 より先に入れる |
 | `P4-NOTICE-MARK-001` | 発注 2（津波の観測の丸ごと置き換え）は P4-TSUNAMI-WIRE-001 の発注 2 の後に入れた。発注 1 は P4-NOTICE-SHARE-001・P4-NOTICE-QUEUE-001 の発注 2・P4-WEATHER-HISTORY-001 の後。津波の観測の通知に高さを書く契約（P4-NOTICE-TEXT-002）は発注 2 の後 |
+| `P4-CONNECTION-NOTICE-001` | 先に入れる契約は無い。やめた P4-CONNECTION-STATE-001 から離した、端末の字と通知の 2 つ（見直しの P6-12・P6-13） |
 
 ## 9. 配送済みの P4 契約（2026-11-18 までに）
 
@@ -1000,6 +1001,7 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-RECEIVE-QUEUE-001 | §9.9 の E07 | |
 | P4-RECEIVE-QUEUE-001 | §16.3 の（案）「気象が詰まっても」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-CONNECTION-STATE-001 | §16.2.4「何度も切れるときは」 | 当てない（やめた、作者 2026-12-27） |
+| P4-CONNECTION-NOTICE-001 | §16.2.4「何度も切れるときは」 | |
 | P4-CONNECTION-STATE-001 | §16 の H24 | 当てない（やめた、作者 2026-12-27） |
 | P4-RECOVERY-CONFIRM-001 | §7.2 の表「REST同時本文取得」 | 当てない（発注 3 はやめた、作者 2026-12-27） |
 | P4-RECOVERY-CONFIRM-001 | §10.5 の 3 | 当てない（発注 3 はやめた、作者 2026-12-27） |
