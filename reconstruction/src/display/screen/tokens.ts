@@ -9,7 +9,7 @@ const LAYOUT = {
   left: { x: 40, w: 540, top: 40, usable: 903 },
   right: { x: 1340, w: 540, top: 40, h: 1000 },
   clock: { w: 540, h: 80, x: 40, y: 960, sixX: 824, sixW: 272 },
-  status: { centerX: 960, top: 40, gap: 16, one: 48, two: 88 }, // gap・one・two は状態の行の間、1 行の字と 2 行に折った字の高さ（P4-SN-AC04）。高さは仮の値で、Pi の画面で決め直す
+  status: { centerX: 960, top: 40, gap: 16, one: 48, two: 88, alert: 80 }, // gap・one・two・alert は状態の行の間、1 行の字と 2 行に折った字と赤い 1 行の高さ（P4-SN-AC04）。高さは仮の値で、Pi の画面で決め直す
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
   pageMarkGap: 8,
@@ -98,8 +98,8 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   // 震度の札（DS-CSS-03・04）: 大きさ × 段・破線・0 ちょうど・訓練・取消
   ...Object.fromEntries((["large", "mid", "small", "xs"] as const).flatMap((size) => ["i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7", "pending", "zero", "train", "cancel"]
     .map((kind) => [`chip-${size}-${kind}`, `fx-int is-${size} ${kind.startsWith("i") ? kind : `is-${kind}`}`]))),
-  // 上の中央の状態の行（P4-SN-AC04 (3)）: 目立たせる白い行と、控えめな灰色の行
-  "status-strong": "is-strong", "status-quiet": "is-quiet",
+  // 上の中央の状態の行（P4-SN-AC04 (3)）: 目立たせる白い行と、控えめな灰色の行。赤い 1 行と、その訓練・試験の形（P4-SN-AC05 (3)）
+  "status-strong": "is-strong", "status-quiet": "is-quiet", "status-alert": "is-alert", "status-drill": "is-drill",
 };
 
 // 予測の地図の区域の境の線の色（P4-COLOR-D-EDGE-TABLE、表 p4-display-color-tables.md §2）。塗りの色から計算しない（相対輝度 0.24 の境で丸めにより向きが変わるため）。

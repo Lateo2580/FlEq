@@ -51,6 +51,11 @@
   #status .row { flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--space-s3); border-radius: var(--card-radius); }
   #status .is-strong { background: var(--c-ink); color: var(--c-ink-dark); font-weight: 700; }
   #status .is-quiet { background: var(--c-surface); color: var(--c-ink-muted); }
+  /* 赤い 1 行（P4-SN-AC05）: 枠は行の字の色 */
+  #status .is-alert, #status .is-drill { background: var(--c-surface); border: var(--card-border) solid; }
+  #status .is-alert { color: var(--c-alert); }
+  #status .is-drill { color: var(--c-ink-muted); }
+  #status .fx-eew-train { display: inline-block; margin-right: var(--space-s3); }
   /* 地図の層（P4-MAP-AC03）: 画面全体で、カードと時計の下。押下は window の listener が受けるので、地図は押した点の相手にならない。
      形の path は画面の px で持ち、線の太さは表 p4-map-tables.md §3 の値（tokens.ts の LAYOUT.map）。色は token の CSS の変数 */
   #map, #map-marks { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); z-index: 0; pointer-events: none; }

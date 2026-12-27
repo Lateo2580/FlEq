@@ -3,7 +3,7 @@
 import type {
   ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
 } from "../../../contracts/p4-display-shell.types";
-import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView } from "../../../contracts/p4-display-wire.types";
+import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js";
@@ -202,7 +202,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [CARD_SOURCES[item.entry].title])))];
-  const added = hostRows(state, nowMs), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : [])];
+  const added = hostRows(state, nowMs), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
@@ -247,11 +247,19 @@ function receivingRow({ failure, lostFrameAt }: DisplayHostView, nowMs: number):
   return strong(`切断中・再接続を試行中／最終受信 ${lost.date === clockText(nowMs, false).date ? "" : `${Number(month)}月${Number(day)}日 `}${lost.time}`);
 }
 
+// 緊急地震速報が警報に変わった時の 1 行（P4-SN-AC05）。時刻は発表の時刻で、無ければ字だけ（P4-SN-D-RED-NO-TIME）。訓練・試験は、頭の表示と灰色で通常の報と見分ける
+function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][number]): ShellRow {
+  const normal = operation === "normal";
+  const texts: ShellText[] = [...(normal ? [] : [{ kind: "text", text: operation === "training" ? "訓練" : "試験", token: "eew-train" } as const]), { kind: "text", text, token: "eew-bold" },
+    ...(source?.reportTime == null ? [] : [{ kind: "text", text: `　${formatJstTime(source.reportTime, "second")}`, token: normal ? "ink" : null } as const])];
+  return { id: null, height: LAYOUT.status.alert, token: normal ? "status-alert" : "status-drill", texts: [{ kind: "group", token: null, texts }], continuation: [] };
+}
+
 // host の値と wire の共通部から作る行。まだ 1 通も届いていない間・版が合わない間・終了の後は出さない（P4-SN-D-STOPPED）。
-// client.ts の外形の確かめは host・connection・channels・recovery を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
-function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number): { strong: ShellRow[]; quiet: ShellRow[] } {
-  if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [] };
-  const { host, connection, channels, recovery } = snapshot;
+// client.ts の外形の確かめは host・connection・channels・recovery・notices を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
+function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
+  if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [], alerts: [] };
+  const { host, connection, channels, recovery, notices } = snapshot;
   const failing = (channel: "desktop" | "sound"): boolean => channels?.[channel] === "isolated" || channels?.[channel] === "failing";
   const unverified = recovery?.eewUnverified;
   return {
@@ -259,6 +267,7 @@ function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number): {
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
     quiet: unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)],
+    alerts: (notices ?? []).filter((notice) => notice.kind === "eewWarning").map(alertRow),
   };
 }
 

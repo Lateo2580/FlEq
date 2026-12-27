@@ -593,6 +593,16 @@ async function run() {
     widths.push({ name, ok: rows != null && rows.length === 1 && rows[0].height === height && rows[0].center && rows[0].inside, width: rows?.[0]?.width ?? null, lines: rows?.[0]?.lines ?? null });
   }
   check("P4-SN-T05 音・通知・日付の付いた切断・上限・契約・キーの行は 1 つずつ出て、字が箱の中に入る", widths.every((row) => row.ok), JSON.stringify(widths));
+  // 赤い 1 行（P4-SN-AC05）: 白・灰色の行の下に 16px 空けて高さ 80。枠と字は alert #f33820（訓練は ink-muted）、時刻は ink
+  const redNotice = (operation) => ({ id: operation, targetId: operation, unit: "U-E", kind: "eewWarning", operation, text: "緊急地震速報が警報に変わりました",
+    source: { id: "s", family: "VXSE45", office: null, officeTruncated: false, reportTime: Date.parse("2099-01-01T03:12:05+09:00") }, expiresAt: 0 });
+  const reds = await statusRows({ host: hostOf("network", Date.now()), connection: DOWN, recovery: { eewUnverified: { fromWallMs: 0, toWallMs: 0 } }, notices: [redNotice("normal"), redNotice("training")] });
+  const redLook = await evaluate(`[...document.querySelectorAll("#status > *")].slice(2).map((node) => [getComputedStyle(node).borderTopWidth, getComputedStyle(node).borderTopColor, ...[...node.querySelectorAll("span > span")].map((span) => span.textContent + " " + getComputedStyle(span).color)])`);
+  const ALERT = "rgb(243, 56, 32)", MUTED = "rgb(172, 178, 192)", RED_TEXT = "緊急地震速報が警報に変わりました";
+  check("P4-SN-T05 赤い 1 行と訓練の 1 行は、白・灰色の行の下に高さ 80 で出て、枠と字の色は token のとおり、字は箱の中", reds != null && JSON.stringify(reds.map((row) => row.height)) === "[48,48,80,80]"
+    && reds.every((row, i) => row.center && row.inside && (i === 0 || Math.abs(row.top - reds[i - 1].bottom - 16) < 0.1)) && reds.slice(2).every((row) => row.look.startsWith("rgb(20, 23, 35) "))
+    && JSON.stringify(redLook) === JSON.stringify([["2px", ALERT, `${RED_TEXT} ${ALERT}`, "　03:12:05 rgb(233, 235, 241)"], ["2px", MUTED, "訓練 rgb(0, 0, 0)", `${RED_TEXT} ${MUTED}`, `　03:12:05 ${MUTED}`]]), JSON.stringify({ reds, redLook }));
+  widths.push({ name: "赤い 1 行", width: reds?.[2]?.width ?? null }, { name: "訓練の 1 行", width: reds?.[3]?.width ?? null });
   results.push({ id: "P4-SN-T05 行の幅（px）", status: "Record", detail: JSON.stringify(Object.fromEntries(widths.map(({ name, width }) => [name, width]))) });
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る

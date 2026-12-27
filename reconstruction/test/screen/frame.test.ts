@@ -209,6 +209,36 @@ describe("P4-SN-T01 the status lines", () => {
   });
 });
 
+// P4-SN-T02 受入条件（P4-SN-AC05）: 予報から警報に変わった時の赤い 1 行
+describe("P4-SN-T02 the red line", () => {
+  type Notice = DisplayWireSnapshot["notices"][number];
+  const RED = "緊急地震速報が警報に変わりました", AT = Date.parse("2099-01-01T03:12:05+09:00");
+  const source: NonNullable<Notice["source"]> = { id: "s", family: "VXSE45", office: null, officeTruncated: false, reportTime: AT };
+  const notice = (extra: Partial<Notice> = {}): Notice => ({ id: "n", targetId: "t", unit: "U-E", kind: "eewWarning", operation: "normal", text: RED, source, expiresAt: AT + 15_000, ...extra });
+  const [BOLD, TIME] = [["eew-bold", RED], ["ink", "　03:12:05"]] as const;
+  const red = (...texts: (readonly [string | null, string])[]) => ["status-alert", 80, texts], drill = (...texts: (readonly [string | null, string])[]) => ["status-drill", 80, texts];
+  const host = { failure: "network", lostFrameAt: AT, faults: [] }, recovery = { eewUnverified: { fromWallMs: AT, toWallMs: AT } };
+
+  it("届いたお知らせから、赤い 1 行の字・見た目・高さが決まり、ほかの行の下に並びのまま出る", () => {
+    use();
+    const table: readonly (readonly [name: string, notices: readonly Notice[], want: readonly unknown[], values?: object, extra?: Partial<ShellFrameInput>])[] = [
+      ["1 件", [notice()], [red(BOLD, TIME)]],
+      ["2 件は届いた並びのまま", [notice({ source: { ...source, reportTime: AT + 2_000 } }), notice()], [red(BOLD, ["ink", "　03:12:07"]), red(BOLD, TIME)]],
+      ["訓練", [notice({ operation: "training" })], [drill(["eew-train", "訓練"], BOLD, [null, "　03:12:05"])]],
+      ["試験", [notice({ operation: "test" })], [drill(["eew-train", "試験"], BOLD, [null, "　03:12:05"])]],
+      ["発表の時刻が無い", [notice({ source: { ...source, reportTime: null } }), notice({ source: null })], [red(BOLD), red(BOLD)]],
+      ["ほかの種類だけ", [notice({ kind: "eewNew", text: "緊急地震速報を確認" }), notice({ kind: "unavailable" })], []],
+      ["白い行と灰色の行の下", [notice()], ["切断中・再接続を試行中／最終受信 03:12", "緊急地震速報 03:12–03:12 は未確認", red(BOLD, TIME)], { host, recovery, connection: { state: "reconnecting" } }],
+      ["無受信", [notice()], ["画面の更新が止まっています"], {}, { silent: true }],
+      ["終了した", [notice()], [], { connection: { state: "stopped" } }],
+    ];
+    for (const [name, notices, want, values, extra] of table) {
+      const frame = screenFrame(input({ ...live, snapshot: { ...snapshot, ...values, notices } as DisplayWireSnapshot }, { nowMs: AT + 1_000, ...extra }));
+      expect([name, frame.status.map((row) => { const [part] = row.texts; return part.kind === "text" ? part.text : [row.token, row.height, part.texts.map((text) => [text.token, text.text])]; })]).toEqual([name, want]);
+    }
+  });
+});
+
 // T07 受入条件（P4-DS-AC09）: 日本時間の整形。端末の時差に依らない。
 describe("P4-DS-T07 formatJst・clockText", () => {
   it("epoch・Z・±hh:mm は同じ日本時間になり、時差の無い字・null・読めない字は「時刻不明」", () => {
