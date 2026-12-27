@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "d4258bba731cd30aff5adc05fda7ead636191cb656f385409e3d7f55fcf685cb",
+    "sha256": "02ed5b2e809cd7c272233faa2fdbb8c99470bb350ae714f0fa7cb9817fde7997",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -390,7 +390,7 @@
       "http-sse.ts と composition-root.ts の変更（B1 で配送済みの publishWire・flushWire・urgent を使うだけ）",
       "Pi の OS への書体の入れ方と版の確かめ（P4-DS-D-FONT=A、Pi の配送の手順）",
       "E04 の正式の測定と Pi の Chromium の 72 時間の資源（PM）",
-      "状態の札の中身・同時に出す数・形と強さ（C2）",
+      "状態の札の中身・同時に出す数・形と強さ（P4-STATUS-NOTICES-001）",
       "spec・計画・表示設計 spec の本文の編集（統合担当）",
       "旧築（src/）と test/fixtures"
     ],
@@ -493,7 +493,7 @@
       },
       {
         "id": "P4-DS-AC10",
-        "requirement": "状態の札の置き場（H01・H02、表 §1.1）: (1) ヘッダの帯を作らない（H02、DS-ALL-10） (2) 状態の札の置き場は画面の上端の中央で、横の中心 960px・上端 40px（作者の裁定 13:52〔送信 13:51:15〕の字「状態の印は上端中央としてください。」、位置の数は統合担当の読み DS-LAYOUT-22。「上 40px」を上端と読むのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。出すものがあるときだけ、要る大きさで地図の上に浮かせる。平常時は何も出さない（H01・H02）。受信が止まっている表示の場所もここ（DS-LAYOUT-27） (3) （P4-SCREEN-CARD-FAULT-001 で、作れなかったカードがある時の 1 行を 2 つの間に足した）S0 が出すのは 2 つ（P4-SR-AC01 が、無受信の札「画面の更新が止まっています」を足した。順は版違い、無受信、作れなかったカードの 1 行、詳細）: 版が合わない（unsupported）ときの札と、詳細を読めなかった（state.detail.status が failed）ときの札。両方なら版が合わない方を先に置く。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える（AC03 (5)）。字は、版が合わないときは「受け取った情報を表示できません」、詳細を読めなかったときは「詳細を表示できません」（作者の裁定 2026-11-25 19:09）。中身の種類・同時に出す数・形と強さは C2 (4) frame の status が空なら DOM に札の要素を置かない",
+        "requirement": "状態の札の置き場（H01・H02、表 §1.1）: (1) ヘッダの帯を作らない（H02、DS-ALL-10） (2) 状態の札の置き場は画面の上端の中央で、横の中心 960px・上端 40px（作者の裁定 13:52〔送信 13:51:15〕の字「状態の印は上端中央としてください。」、位置の数は統合担当の読み DS-LAYOUT-22。「上 40px」を上端と読むのは統合担当の決め（2026-11-25 07:05 に起草の読みを今の字のまま確定）で、作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS））。出すものがあるときだけ、要る大きさで地図の上に浮かせる。平常時は何も出さない（H01・H02）。受信が止まっている表示の場所もここ（DS-LAYOUT-27） (3) （P4-SCREEN-CARD-FAULT-001 で、作れなかったカードがある時の 1 行を 2 つの間に足した）S0 が出すのは 2 つ（P4-SR-AC01 が、無受信の札「画面の更新が止まっています」を足した。順は版違い、無受信、作れなかったカードの 1 行、詳細）: 版が合わない（unsupported）ときの札と、詳細を読めなかった（state.detail.status が failed）ときの札。両方なら版が合わない方を先に置く。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える（AC03 (5)）。字は、版が合わないときは「受け取った情報を表示できません」、詳細を読めなかったときは「詳細を表示できません」（作者の裁定 2026-11-25 19:09）。中身の種類・順・形と強さは P4-STATUS-NOTICES-001 の AC02〜AC05 (4) frame の status が空なら DOM に札の要素を置かない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "docs/specs/reconstruction-display-design.md",
@@ -531,7 +531,7 @@
       },
       {
         "id": "P4-DS-AC14",
-        "requirement": "全部のカードの契約の 2 行（計画の原則）: S0 が画面に出す字は時計の字、「時刻不明」（P2-A9-AC10 の字）、ページの表示の字（「2/4」の形、AC08 (11)）、版が合わないときの「受け取った情報を表示できません」と、詳細を読めなかったときの「詳細を表示できません」（作者の裁定 2026-11-25 19:09）だけ（P4-SR-AC01 で、無受信の札の字を足した）。（P4-SCREEN-CARD-FAULT-001 で 1 行を足した）呼びかけの文言を出さない（H10）、利用者の目に触れる字に開発の中の言い換えを使わない、は本契約の差分にほかの字が無いことで満たす（試験の名前・コメントは利用者の目に触れない）",
+        "requirement": "全部のカードの契約の 2 行（計画の原則）: S0 が画面に出す字は時計の字、「時刻不明」（P2-A9-AC10 の字）、ページの表示の字（「2/4」の形、AC08 (11)）、版が合わないときの「受け取った情報を表示できません」と、詳細を読めなかったときの「詳細を表示できません」（作者の裁定 2026-11-25 19:09）だけ（P4-SR-AC01 で、無受信の札の字を足した）。（P4-SCREEN-CARD-FAULT-001 と P4-STATUS-NOTICES-001 で行を足した。赤い 1 行の字は後者の AC05）呼びかけの文言を出さない（H10）、利用者の目に触れる字に開発の中の言い換えを使わない、は本契約の差分にほかの字が無いことで満たす（試験の名前・コメントは利用者の目に触れない）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md",
           "docs/specs/reconstruction-display-design.md",
@@ -540,7 +540,7 @@
       },
       {
         "id": "P4-DS-AC15",
-        "requirement": "O11:6・7・8 の S0 分（表 §2.3、計画:72）: (1) O11:6: 画面の側は snapshot を最新の 1 枚に合流する（AC03 (7)）。SSE の側（遅い客の切断）は B1 (2) O11:7: metadata だけの更新を 1,000 回続けても changed は空のままで、開いているか・ページの番号・詳細が初期化されない（AC03 (5)(7)）。ページの滞在の時間と手動の停止は S1 (3) O11:8: 取消の notice の直後に別の分野が更新されても、最新の snapshot の notices をそのまま持ち、通知の履歴を貯めない（AC03 (6)）。notice の出し方は C2 (4) 3 本とも expectation の decision は null のまま（FG が製品の経路で 7 本を通すとき、計画:72）",
+        "requirement": "O11:6・7・8 の S0 分（表 §2.3、計画:72）: (1) O11:6: 画面の側は snapshot を最新の 1 枚に合流する（AC03 (7)）。SSE の側（遅い客の切断）は B1 (2) O11:7: metadata だけの更新を 1,000 回続けても changed は空のままで、開いているか・ページの番号・詳細が初期化されない（AC03 (5)(7)）。ページの滞在の時間と手動の停止は S1 (3) O11:8: 取消の notice の直後に別の分野が更新されても、最新の snapshot の notices をそのまま持ち、通知の履歴を貯めない（AC03 (6)）。notice のうち、警報に変わったお知らせの出し方は P4-STATUS-NOTICES-001 の AC05、ほかは C2 の 2 本目 (4) 3 本とも expectation の decision は null のまま（FG が製品の経路で 7 本を通すとき、計画:72）",
         "evidenceRefs": [
           "reconstruction/tools/corpus/sequences.json#unmet:O11:6",
           "reconstruction/tools/corpus/sequences.json#unmet:O11:7",

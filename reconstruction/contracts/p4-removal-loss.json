@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "37fbd7f3cf6a175af75067c0ad34efb590b1971d",
-    "sha256": "e9d7401623e472078d5b087e3ad6dfae3aa29e20c472e1584c46e475b59c6c47",
+    "sha256": "253b699748c64f75a6b8e0ae94f39897742749e0b7805ded2d7a90d5ad755761",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -295,7 +295,7 @@
         "target": "新しい経路の共通部（本契約が足す消えた理由の一覧・H39 の欄・欠けの値・H28 の区間を含む）",
         "limit": 65536,
         "unit": "UTF-8 JSON bytes",
-        "scope": "共通部の最大は型から組んで script p4-display-wire-max.mjs と照らし（今は 53,340）、全体の余りが負なら exit 1。65,536 を越えても失敗にせず、越えた分は NEW_PATH_FIXED_BOUND に入れる（P4-TSUNAMI-WIRE-001 の AC02）。P4-DISPLAY-VOCAB-001 が共通部に足すものと合わせて数える",
+        "scope": "共通部の最大は型から組んで script p4-display-wire-max.mjs と照らし（今の数は P4-SN-RES-01）、全体の余りが負なら exit 1。65,536 を越えても失敗にせず、越えた分は NEW_PATH_FIXED_BOUND に入れる（P4-TSUNAMI-WIRE-001 の AC02）。P4-DISPLAY-VOCAB-001 が共通部に足すものと合わせて数える",
         "source": "表 §3、P4-DISPLAY-WIRE-001 の RES-03"
       }
     ],
