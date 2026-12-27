@@ -2,7 +2,7 @@
 // 旧築の key のうち互換必須の入口が使うものを、旧築と同じ名前・同じ値の形で持つ。効き先は【発注 2】【発注 3】（P3-CLI-D-KEYS）。
 import type { DmdataClassification, DmdataConnectFailure, DmdataTestMode } from "./p3-dmdata-connect.types";
 import type { NotificationAttempt } from "./p2-notification-delivery.types";
-import type { ShutdownSummary } from "./p2-shared-runtime.types"; import type { ExecutionPlace } from "./p3-execution-split.types";
+import type { RuntimeUnitId, ShutdownSummary } from "./p2-shared-runtime.types"; import type { ExecutionPlace } from "./p3-execution-split.types";
 
 // 旧築 src/types.ts の NotifyCategory の 18 個。値の形は旧築のまま運び、unit への読み替えと H11 の既定は【発注 2】が決める。
 export type LegacyNotifyCategory =
@@ -78,8 +78,9 @@ export type NotificationGate = (attempt: Pick<NotificationAttempt, "unit" | "sub
 
 // P4-RF-AC05: 止まった場所か、応答しない場所。fromWallMs は、停止はその時刻、無応答は判じた時の最後の返信の時刻。
 export type OwnerFault = Readonly<{ place: ExecutionPlace; kind: "stopped" | "unresponsive"; fromWallMs: number }>;
-// 端末へ 1 回ずつ渡す知らせ。responded は、無応答を知らせた後に正常へ戻った時（toWallMs）。
-export type OwnerNotice = OwnerFault | Readonly<{ place: ExecutionPlace; kind: "responded"; fromWallMs: number; toWallMs: number }>;
+// 端末へ 1 回ずつ渡す知らせ。responded は、無応答を知らせた後に正常へ戻った時（toWallMs）。viewStopped は、1 回の公開で画面の表示が止まった分野（P4-RF-AC06 (8)。HostStatus には入れない）。
+export type OwnerNotice = OwnerFault | Readonly<{ place: ExecutionPlace; kind: "responded"; fromWallMs: number; toWallMs: number }>
+  | Readonly<{ kind: "viewStopped"; units: readonly RuntimeUnitId[]; fromWallMs: number }>;
 
 export type HostStatus = Readonly<{
   connection: "connected" | "connecting" | "disconnected";

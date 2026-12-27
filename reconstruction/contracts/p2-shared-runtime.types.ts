@@ -301,7 +301,7 @@ export type InfrastructureDiagnosticReason =
   // P4-REPORT-FAULT-001 (AC07): 無応答と判じた場所が正常に戻った。
   | "ownerStopped" | "ownerResponded"
   // P4-REPORT-FAULT-001 (AC02・AC03): 1 通の受信の計算の失敗と、端末の材料を作る計算の失敗。
-  | "unitReceiveFailed" | "terminalTextFailed";
+  | "unitReceiveFailed" | "terminalTextFailed" | "displayViewFailed";
 
 export type DiagnosticReason = ParserDiagnosticReason | RejectionReason | InfrastructureDiagnosticReason
   | "weatherCurrentCapacityEvicted" | "eewCapacityEvicted" | "eewHorizonStale" | "hostClockAhead" | "hostClockBehind" | "hostClockUnverified"

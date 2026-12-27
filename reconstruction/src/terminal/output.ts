@@ -18,7 +18,7 @@ import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-del
 import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { FAULT_ADVICE, faultTitle, jsonRecord, jstOf, jsonString, localClock, width } from "./format";
+import { FAULT_ADVICE, faultTitle, jsonRecord, jstOf, jsonString, localClock, viewStoppedTitle, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -778,6 +778,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-OSN-AC02 (1)(3)・P4-RF-AC05 (5)(6): host の worker の listener と毎秒の判定の中で同期に呼ばれるので投げない。帯は設定によらずいつも出し、戻りは帯だけ。
       notice({ kind: "owner", notice: item });
       if (item.kind === "responded") return;
+      if (item.kind === "viewStopped") { ring("FlEq", `${viewStoppedTitle(item.units)}。${FAULT_ADVICE.stopped}`, item.units.flatMap((unit) => UNIT_NOTIFY[unit])); return; }
       ring("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`, placeNotify(item.place));
     }, digest(view, progress) {
       // P3-TO-D-DIGEST: null から値になった最初の 1 回だけ。

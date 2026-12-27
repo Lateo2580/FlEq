@@ -14,7 +14,7 @@ import { at, decodeFixture, harness, inputDoneOf, reportOf } from "./terminal-fi
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(at(21, 13, 30)); });
 afterEach(() => { vi.useRealTimers(); });
 
-type Place = OwnerNotice["place"];
+type Place = Exclude<OwnerNotice, { kind: "viewStopped" }>["place"];
 const WAV = "reconstruction/assets/sounds/weather-warning.wav";
 const PLACES: readonly Place[] = ["urgent", "seismic", "weatherCurrent", "deferred"];
 const stopped = (place: Place): OwnerNotice => ({ place, kind: "stopped", fromWallMs: at(21, 12, 0) });
@@ -76,6 +76,21 @@ describe("P4-RF-T06 受入条件 場所の停止・無応答・戻りの知ら�
     expect([broken.lines.length, tried]).toEqual([4, ["notify", "sound"]]);
     const rejected = await shown(stopped("seismic"), {}, { notify: async () => { throw new Error("no notifier"); }, sound: async () => { throw new Error("no player"); } });
     expect(rejected.lines.length).toBe(4);
+  });
+});
+
+describe("P4-RF-T05・T06 受入条件 画面の表示の停止の知らせ（P4-RF-AC06 (8)・AC05 (5)）", () => {
+  const stoppedView = (...units: readonly RuntimeUnitId[]): OwnerNotice => ({ kind: "viewStopped", units, fromWallMs: at(21, 12, 0) });
+  // 期待の字は契約の AC06 の場面と (8) から。
+  it.each([[["U-R"], "洪水"], [["U-W", "U-T", "U-R"], "気象警報・津波・洪水"], [["U-E", "U-W", "U-T", "U-R"], "緊急地震速報など 4 分野"]] as const)(
+    "%j: 帯・通知・音が 1 回で、3 つまでは名前を並べる", async (units, name) => {
+      expect(await shown(stoppedView(...units))).toEqual({ lines: framed(`${name}の画面の表示が止まりました`, `21:12:00 から、画面の${name}は新しくなりません。端末と通知は続きます。`, "FlEq を起動し直してください。"),
+        notices: [`${name}の画面の表示が止まりました。FlEq を起動し直してください。`], sounds: [WAV] });
+    });
+
+  it("ミュートの間は、条件に止まった分野の分類が 1 つでもある時だけ鳴り、帯はいつも出る。sound off は音だけを止める", async () => {
+    const rings = async (settings: Partial<NotificationSettings>) => { const { lines, notices, sounds } = await shown(stoppedView("U-T", "U-R"), settings); return [lines.length, notices.length, sounds.length]; };
+    expect([await rings(only("floodForecast")), await rings(only("tsunami")), await rings(only("eew")), await rings({ sound: false })]).toEqual([[4, 1, 1], [4, 1, 1], [4, 0, 0], [4, 1, 0]]);
   });
 });
 

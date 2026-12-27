@@ -949,12 +949,18 @@ const lostText = (count: number): string => `（表示できなかった情報�
 const PLACE_NAMES: Readonly<Record<ExecutionPlace, string>> = { urgent: "緊急地震速報など", seismic: "地震", weatherCurrent: "気象警報", deferred: "洪水など" };
 const FAULT_ADVICE: Readonly<Record<OwnerFault["kind"], string>> = { stopped: "FlEq を起動し直してください。", unresponsive: "続く時は FlEq を起動し直してください。" };
 const faultTitle = ({ place, kind }: OwnerFault): string => `${PLACE_NAMES[place]}の処理が${kind === "stopped" ? "止まりました" : "応答していません"}`;
+// P4-RF-AC06 (8): 3 分野までは名前を並べ、4 分野からは先頭と数。
+const viewNames = (units: readonly RuntimeUnitId[]): string => units.length > 3 ? `${UNIT_NAMES[units[0]]}など ${units.length} 分野` : units.map((unit) => UNIT_NAMES[unit]).join("・");
+const viewStoppedTitle = (units: readonly RuntimeUnitId[]): string => `${viewNames(units)}の画面の表示が止まりました`;
 // P3-OSN-D-COLOR=A: 停止と無応答は回線が切れた帯、戻りは回線が戻った帯の形と色。
 function ownerLines(item: OwnerNotice, ctx: Ctx): Line[] {
   const from = localClock(item.fromWallMs);
   if (item.kind === "responded") return [...band(`${PLACE_NAMES[item.place]}の処理の応答が戻りました`, CONN_RESTORED, null, ctx, ""),
     line(seg(`${from} から ${localClock(item.toWallMs)} まで処理できていませんでした。その間に届いた情報は、出ないことがあります。`, "connRestored")),
     line(seg("━".repeat(ctx.total), "connRestored"))];
+  if (item.kind === "viewStopped") return [...band(viewStoppedTitle(item.units), CONN_LOST, null, ctx, ""),
+    line(seg(`${from} から、画面の${viewNames(item.units)}は新しくなりません。端末と通知は続きます。`, "connLost")),
+    line(seg(FAULT_ADVICE.stopped, "connLost")), line(seg("━".repeat(ctx.total), "connLost"))];
   const names = runtimeUnits.filter((unit) => executionPlaces[unit] === item.place).map((unit) => UNIT_NAMES[unit]).join("・");
   return [...band(faultTitle(item), CONN_LOST, null, ctx, ""),
     line(seg(`${from} から、${names}の情報を処理${item.kind === "stopped" ? "していません" : "できていません"}。`, "connLost")),
@@ -1239,6 +1245,6 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
 
 export {
   createRenderer, depthText, FAULT_ADVICE, faultTitle, jstOf, list as jsonList, localClock, magnitudeText, PLACE_NAMES, rawValue, record as jsonRecord, seismicLevel,
-  string as jsonString, tsunamiLevel, typeName, width,
+  string as jsonString, tsunamiLevel, typeName, viewStoppedTitle, width,
 };
 export type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit };

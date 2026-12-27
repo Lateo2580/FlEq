@@ -60,9 +60,9 @@ import { typhoonUnit } from "../units/typhoon/typhoon-unit";
 import { tsunamiUnit } from "../units/tsunami/tsunami-unit";
 import { weatherCurrentUnit } from "../units/weather-current/weather-current-unit";
 import { weatherTimeseriesUnit } from "../units/weather-timeseries/weather-timeseries-unit";
-import { dateValue, projectSnapshot } from "../view-projector/view-projector";
-import { WIRE_INDEX_PAGE, placeUnits, wireChanged, wirePage } from "./owner-runtime";
-import { completeDiagnostic } from "./runtime-diagnostic";
+import { dateValue, projectSnapshot } from "../view-projector/view-projector"; import type { StoppableState, ViewFailed } from "../view-projector/view-projector";
+import { WIRE_INDEX_PAGE, initialUnits, placeUnits, wireChanged, wirePage } from "./owner-runtime";
+import { completeDiagnostic, errorText } from "./runtime-diagnostic";
 import {
   applyDeltas, confirmOutput, initialConfirmation, isEmptyOutput, lostConfirmation, observeStage, requestShutdown,
   suspectFreshness, verifyCoverage,
@@ -433,7 +433,7 @@ class RuntimeCompositionRoot {
   private snapshotWorker: DisplayWorkerView = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
   private readonly display: CompositionOptions["display"];
   private streamId = "";
-  private projection: SnapshotProjectionState | null = null; private wireProjection: DisplayWireState | null = null; private wireChanges: readonly RuntimeDisplayChange[] = []; // P4-DW-AC01: 新しい経路の射影の state と、停止の確定で採った表示差分（どちらも保存しない）
+  private projection: StoppableState | null = null; private wireProjection: DisplayWireState | null = null; private wireChanges: readonly RuntimeDisplayChange[] = []; // P4-DW-AC01: 新しい経路の射影の state と、停止の確定で採った表示差分（どちらも保存しない）
   private noticeTimer: NodeJS.Timeout | null = null;
   // P3-NL-AC07 (7): 保存の ack を待つ予約の最短の締切の timer（noticeTimer とは別の 1 本。project が noticeTimer を毎回外すので共用しない）。
   private ackTimer: NodeJS.Timeout | null = null; private readonly startedUnread = new Set<RuntimeUnitId>(); // P4-CKU-AC08: その起動の間、通知が保存を待たない unit（最初の保存が済んでも外さない）
@@ -980,15 +980,26 @@ class RuntimeCompositionRoot {
     }
   }
 
+  // P4-RF-AC06 (5)(8)(10): 診断を出した分野と、分けられない部分（経路ごと）。診断も知らせも 1 回の起動で 1 つ 1 回。
+  private readonly viewFailures = new Set<string>();
+  private viewFailed(path: "view-projector" | "display-wire", stopped: Set<RuntimeUnitId>, clock: ClockReading): ViewFailed {
+    return (at, error) => {
+      const unit = runtimeUnits.find((item) => item === at), key = unit ?? `${path}.${at}`;
+      if (this.viewFailures.has(key)) return;
+      this.viewFailures.add(key); if (unit != null) stopped.add(unit);
+      this.enqueueDiagnostic(completeDiagnostic({ level: "ERROR", component: `${unit == null ? key : path}: ${errorText(error)}`, reason: "displayViewFailed", ...unit == null ? {} : { unit } }, clock, this.state.runId));
+    };
+  }
+
   // P2-A3-A8-LINK: every step is projected; rejected/unchanged states are kept, only projected is published.
   private project(outcomes: readonly RuntimePublishedOutcome[], displayChanges: readonly RuntimeDisplayChange[], clock: ClockReading, restored = false): void { // restored: 起動の restored の返信の差分（P4-RL-AC04 (2)）
-    const state = this.state;
+    const state = shownState(this.state, places.filter((place) => this.monitors[place].stopped)), viewStopped = new Set<RuntimeUnitId>();
     // P2-A10-AC13: the host maps the mailbox judgement in; only shutdown completion is decided here.
     const stopped = state.shutdown.stage === "completed";
     const worker: DisplayWorkerView = stopped ? { ...this.snapshotWorker, state: "stopped" } : this.snapshotWorker;
     const result = projectSnapshot(snapshotInput({ state, outcomes, displayChanges }, this.streamId, clock.wallTimeMs,
-      this.connectionView(state), worker, { digest: this.recoveryDigest, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView }, this.channelFailing), this.projection);
-    this.eewLost = keptEewLost(this.eewLost, clock.wallTimeMs); this.projection = result.state; const wireChanges = this.wireChanges.length === 0 ? displayChanges : [...this.wireChanges, ...displayChanges]; this.wireChanges = []; const wire = projectDisplayWire(wireInput(state, wireChanges, this.streamId, clock.wallTimeMs, this.connectionView(state), worker, { digest: this.recoveryDigest?.digest ?? null, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView ?? null }, this.channelFailing, result.state, { at: clock.wallTimeMs, restored, mirror: state.mirror, hole: (unit) => this.checkpoint.boundaries.lossHole(unit), eewWindow: eewLostView(this.eewLost) }, this.display?.hostView?.()), this.wireProjection); this.wireProjection = wire.state; // P4-DW-AC01: 新しい射影は旧の結果の種類に依らず毎 step 走る。入力は新しい経路が読む欄だけを組む
+      this.connectionView(state), worker, { digest: this.recoveryDigest, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView }, this.channelFailing), this.projection, { failed: this.viewFailed("view-projector", viewStopped, clock), empty: () => emptyViews(this.units) });
+    this.eewLost = keptEewLost(this.eewLost, clock.wallTimeMs); this.projection = result.state; const wireChanges = this.wireChanges.length === 0 ? displayChanges : [...this.wireChanges, ...displayChanges]; this.wireChanges = []; const wire = projectDisplayWire(wireInput(state, wireChanges, this.streamId, clock.wallTimeMs, this.connectionView(state), worker, { digest: this.recoveryDigest?.digest ?? null, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView ?? null }, this.channelFailing, result.state, { at: clock.wallTimeMs, restored, mirror: state.mirror, hole: (unit) => this.checkpoint.boundaries.lossHole(unit), eewWindow: eewLostView(this.eewLost) }, this.display?.hostView?.()), this.wireProjection, this.viewFailed("display-wire", viewStopped, clock)); this.wireProjection = wire.state; // P4-DW-AC01: 新しい射影は旧の結果の種類に依らず毎 step 走る。入力は新しい経路が読む欄だけを組む
     for (const details of result.diagnostics) this.enqueueDiagnostic(completeDiagnostic(details, clock, state.runId));
     const display = this.display;
     if (display != null) {
@@ -1002,6 +1013,9 @@ class RuntimeCompositionRoot {
         guard(() => display.publish(result.snapshot));
       }
     }
+    // P4-RF-AC06 (8): 分野の止まりは、起動の途中でも 1 回の公開に 1 回で知らせる。停止を求めた後は、場所の停止と同じに知らせない。
+    if (viewStopped.size !== 0 && state.shutdown.stage === "running")
+      this.onOwnerNotice?.({ kind: "viewStopped", units: runtimeUnits.filter((unit) => viewStopped.has(unit)), fromWallMs: clock.wallTimeMs });
     // P2-A8-NOTICE.ttl: the earliest expiry re-enters the existing tick; scans <= 64 notices.
     if (this.noticeTimer != null) clearTimeout(this.noticeTimer);
     this.noticeTimer = null;
@@ -2603,3 +2617,18 @@ function keptEewLost(lost: EewLost | null, wallTimeMs: number): EewLost | null {
 function eewLostView(lost: EewLost | null): DisplayEewWindow {
   return lost == null ? { count: 0, from: null, to: null } : { count: lost.count, from: lost.from, to: lost.to };
 }
+
+// P4-RF-AC06 (9): 場所ごと止まった分野も、画面へ送る値だけは表示を止めた分野と同じ印で未確認にする。確認の状態の本体は変えない（P3-EEW-CONFIRM-001）。
+function shownState(state: PublisherState, stopped: readonly ExecutionPlace[]): PublisherState {
+  if (stopped.length === 0) return state;
+  const unverified = (slot: PublisherState["confirmation"]["units"][RuntimeUnitId]["normal"]) =>
+    ({ ...slot, counts: { ...slot.counts, freshnessSuspect: (slot.counts.freshnessSuspect ?? 0) + 1 }, confirmedScopeCount: 0, confirmedAt: null });
+  const units = { ...state.confirmation.units };
+  for (const unit of stopped.flatMap(placeUnits)) units[unit] = { normal: unverified(units[unit].normal), training: unverified(units[unit].training), test: unverified(units[unit].test) };
+  return { ...state, confirmation: { ...state.confirmation, units } };
+}
+// P4-RF-AC06 (2): まだ 1 度も送っていない分野を止める時に送る、0 件の view。
+const emptyViews = (units: UnitTable) => ({ eew: units["U-E"].toView(initialUnits["U-E"]), weatherCurrent: units["U-W"].toView(initialUnits["U-W"]), weatherTimeseries: units["U-F"].toView(initialUnits["U-F"]),
+  tsunami: units["U-T"].toView(initialUnits["U-T"]), earthquake: units["U-Q"].toView(initialUnits["U-Q"]), nankai: units["U-N"].toView(initialUnits["U-N"]), volcano: units["U-V"].toView(initialUnits["U-V"]),
+  landslide: units["U-L"].toView(initialUnits["U-L"]), flood: units["U-R"].toView(initialUnits["U-R"]), briefing: units["U-B"].toView(initialUnits["U-B"]),
+  localBulletins: units["U-M"].toView(initialUnits["U-M"]), typhoon: units["U-Y"].toView(initialUnits["U-Y"]) });

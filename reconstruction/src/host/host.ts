@@ -117,7 +117,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   // P3-C3B-OWNER-STOP (A): an owner's error, or an exit before endOwners, stops that owner only; the process goes on.
   // Before the runtime has started, the recorded stop rejects startRuntime (and so startP2Host) instead.
   // root is unassigned only if its constructor threw; the catch below then ends the owners. A stop can empty the mailbox (its items leave it) while the WS is cut for overload: that is a drain too.
-  const ownerNotice = (notice: OwnerNotice) => { if (notice.kind === "responded") ownerFaults.delete(notice.place); else ownerFaults.set(notice.place, notice); config.terminal?.ownerNotice(notice); }; // P4-RF-AC05 (7): 帯は 1 回で流れるので、続いている間は status() にも残す
+  const ownerNotice = (notice: OwnerNotice) => { if (notice.kind === "responded") ownerFaults.delete(notice.place); else if (notice.kind !== "viewStopped") ownerFaults.set(notice.place, notice); config.terminal?.ownerNotice(notice); }; // P4-RF-AC05 (7): 帯は 1 回で流れるので、続いている間は status() にも残す。画面の表示の停止は残さない（残すと画面・status・入力の行に処理の停止と出る、AC06 (6)）
   const ownerFailed = (place: ExecutionPlace, cause: unknown) => {
     if (root == null) return;
     const stoppedAt = root.ownerFailed(place, cause);

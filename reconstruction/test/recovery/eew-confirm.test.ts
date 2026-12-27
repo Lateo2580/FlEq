@@ -279,7 +279,7 @@ describe("P3-ECF-T07 contractBoundary: the later of the connection and the owner
     expect(t.both()).toEqual(["unconfirmed", "unconfirmed"]);
   });
 
-  it("(vii) with a confirmed EEW card the line becomes partial and stays partial", async () => {
+  it("(vii) with a confirmed EEW card the stopped owner turns the line unconfirmed and it stays so (P4-RF-AC06 (9))", async () => {
     const t = await setup();
     t.connect("07:00:00");
     await t.tick("07:10:00");
@@ -288,9 +288,9 @@ describe("P3-ECF-T07 contractBoundary: the later of the connection and the owner
     t.stop("07:11:30");
     expect(t.both()).toEqual(["confirmed", "confirmed"]);
     expect(t.refuse("07:11:59")).toBe(true);
-    expect(t.line()).toBe("partial");
+    expect(t.line()).toBe("unconfirmed");
     await t.tick("07:40:00");
-    expect(t.line()).toBe("partial");
+    expect(t.line()).toBe("unconfirmed");
   });
 
   it("(viii) the overload's refusal is a cut as now, and alone it unconfirms nothing", async () => {
