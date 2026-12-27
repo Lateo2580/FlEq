@@ -203,7 +203,7 @@ async function screen() {
   };
   publish([]);
   const take = (step: ReturnType<typeof reduceEewUnit>) => { eew = step.state; return step.displayChanges; };
-  return { publish, failures,
+  return { publish, failures, state: () => wire!,
     eew: (xml: string, family: "VXSE43" | "VXSE45" = "VXSE43") => take(eewStep(eew, xml, family)),
     tick: (seconds: number) => take(reduceEewUnit(eew, { kind: "deadline", clock: { wallTimeMs: AT + seconds * 1_000, monotonicMs: 0 } })),
     quake: (index: number, seconds: number) => {
@@ -270,8 +270,30 @@ describe("P4-RF-T09 受入条件 新しい画面の緊急地震速報は、止�
     s.publish(s.eew(finalOf(1, 10)));
     s.publish(s.quake(1, 20));
     expect(shown(s.publish([], true))).toEqual({ cards: ["2:A:right0", "3:B:right1"], painted: true, omitted: 0 });
-    expect(s.tick(140).length).toBe(1);
+    const expired = s.tick(140);
+    expect(expired.map((change) => [change.subject, change.after])).toEqual([[`normal/VXSE43/${id(1)}`, null]]);
+    expect(shown(s.publish(expired))).toEqual({ cards: ["2:A:right0", "3:B:right1"], painted: true, omitted: 0 });
     expect(shown(s.publish(s.eew(live(3, 150, { serial: 9, cancel: true, status: "訓練" }))))).toEqual({ cards: ["2:A:right0"], painted: true, omitted: 0 });
+  });
+
+  it("8 件続いてカードが 6 枚の時に、カードに出ていない地震の 1 つが終わると、カードは残り、塗りが空になり、出ない件数が 1 減る", async () => {
+    const s = await screen();
+    for (let index = 1; index <= 8; index += 1) s.publish(s.eew(live(index, index)));
+    const stopped = shown(s.publish([], true));
+    expect([stopped.cards.length, stopped.painted, stopped.omitted]).toEqual([6, true, 2]);
+    const hidden = [1, 2, 3, 4, 5, 6, 7, 8].filter((index) => !stopped.cards.some((card) => card.startsWith(`${index}:`)));
+    expect(shown(s.publish(s.eew(cancelOf(hidden[0], 20))))).toEqual({ cards: stopped.cards, painted: false, omitted: 1 });
+  });
+
+  // 失効した記録ごとに残り全部を読むと、多い時に件数の 2 乗になる（ヘルツのレビューの P2-4）。
+  it("止まった後にまとめて期限が切れても、続いている地震の全部を読むのは、件数によらず 1 回の公開に 2 回（終わった物を外す計算と、お知らせを隠す計算）", async () => {
+    const s = await screen();
+    for (let index = 1; index <= 6; index += 1) s.publish(s.eew(live(index, index)));
+    s.publish([], true);
+    const reads = vi.spyOn(s.state().stops.eew!.live, "values"), expired = s.tick(700);
+    expect(expired).toHaveLength(6);
+    expect(shown(s.publish(expired)).cards).toEqual([]);
+    expect(reads).toHaveBeenCalledTimes(2);
   });
 
   it("投げた公開で閉じた地震は続いている地震に数え、期限が来ればカードも塗りも消える（計算の途中で投げた時）", async () => {
@@ -291,6 +313,10 @@ describe("P4-RF-T09 受入条件 新しい画面の緊急地震速報は、止�
 // 読めない報のカードの区域で、分野の包みを重くする（display-capacity.test.ts と同じ組み方。区域 1 つは 45 byte）。
 const heavy = (inputId: string, areas: number): readonly UnreadableCardView[] => [{ kind: "unreadable", inputId, headType: "VPWW54", operation: "normal", receivedAt: 1, reason: "xmlInvalid",
   title: null, headline: null, reportDateTimeRaw: null, rawCut: false, count: 1, hasRaw: true, areas: Array.from({ length: areas }, () => ({ code: "1000000", name: "地域", value: 0 })) }];
+
+// 市町村の名前だけで全体の上限を越える地震の報。
+const hugeQuake = () => receiveQuake(emptyQuake(), decodeQuake(vxse53({ at: at(0), city: Array.from({ length: 12_000 }, (_, index) =>
+  `<City><Name>市町村${index}</Name><Code>${1_000_000 + index}</Code><MaxInt>3</MaxInt></City>`).join("") }), "VXSE53"), { wallTimeMs: AT + 1_000, monotonicMs: 0 });
 
 describe("P4-RF-T09 契約境界 止めた分野の全文と要約（P4-RF-AC06 (4)）", () => {
   // 洪水の包みは約 300 KB。気象が約 1 MB の間だけ全体が 1 MiB を越える（要約の順は洪水が先）。
@@ -324,6 +350,17 @@ describe("P4-RF-T09 契約境界 止めた分野の全文と要約（P4-RF-AC06 
     const stopped = publish(20_000, true);
     expect(deliveries(stopped)).toEqual(["summary", "summary"]);
     expect(publish(0)).toEqual(stopped);
+  });
+
+  it("/ 向けで要約のまま止まった地震は、送る要約の byte で数えるので、ほかの分野を要約にしない（ヘルツのレビューの P2-2）", async () => {
+    const { input, old } = await baseInput(), step = hugeQuake(), faults = { failed: () => {}, empty: () => input };
+    const quake = { ...input, earthquake: linkedUnitTable["U-Q"].toView(step.state) }, flood = { ...input.flood, contentRevision: "1", unreadableCards: heavy("r", 2_000) };
+    const first = projectSnapshot({ ...quake, displayChanges: step.displayChanges }, old, faults);
+    const stopped = projectSnapshot({ ...quake, displayChanges: [], confirmation: broken(input.confirmation, "U-Q") }, first.state, faults);
+    const after = projectSnapshot({ ...quake, flood, displayChanges: [] }, stopped.state, faults).state.snapshot!.current;
+    expect([first, stopped].map(({ state }) => state.snapshot!.current.earthquake)).toMatchObject([{ delivery: "summary" }, { delivery: "summary" }]);
+    expect(after.earthquake).toEqual(stopped.state.snapshot!.current.earthquake);
+    expect([after.flood.delivery, bytes(after.flood) > 65_536]).toEqual(["full", true]);
   });
 });
 
@@ -360,7 +397,7 @@ describe("P4-RF-T10 受入条件 分野に分けられない計算の失敗は�
   }
   const change = (unit: RuntimeUnitId, edit: (value: RuntimeDisplayChange) => RuntimeDisplayChange) => (input: DisplayWireInput): DisplayWireInput =>
     ({ ...input, projection: { ...input.projection, displayChanges: input.projection.displayChanges.map((item) => item.unit === unit ? edit(item) : item) } });
-  
+
   it("急ぐかの判定: 待ってよい洪水の新しい報でも、急ぐ公開になる", async () => {
     const { input } = await baseInput(), xml = String(retimed(readFileSync("test/fixtures/16_06_01_220728_VXKO50.xml", "utf8"), AT));
     const up = linkedUnitTable["U-R"].reduce(initialUnits["U-R"], { kind: "receive", material: material(xml, "VXKO50"), clock: { wallTimeMs: AT + 1_000, monotonicMs: 0 } });
@@ -411,8 +448,7 @@ describe("P4-RF-T10 受入条件 分野に分けられない計算の失敗は�
 
   it("要約の選び（/ 向け）: 市町村の名前だけで上限を越える地震の報で、地震が要約になり、上限に収まる", async () => {
     const { input, old } = await baseInput(), failures: unknown[] = [];
-    const xml = vxse53({ at: at(0), city: Array.from({ length: 12_000 }, (_, index) => `<City><Name>市町村${index}</Name><Code>${1_000_000 + index}</Code><MaxInt>3</MaxInt></City>`).join("") });
-    const step = receiveQuake(emptyQuake(), decodeQuake(xml, "VXSE53"), { wallTimeMs: AT + 1_000, monotonicMs: 0 });
+    const step = hugeQuake();
     const first = projectSnapshot({ ...input, earthquake: linkedUnitTable["U-Q"].toView(step.state), displayChanges: step.displayChanges }, old, { failed: () => {}, empty: () => input });
     // 変わらない分野は前の控えをそのまま使うので、控えの byte を読む所で投げる。
     const again = projectSnapshot({ ...input, earthquake: linkedUnitTable["U-Q"].toView(step.state), displayChanges: [], connection: { ...input.connection, lastInputAt: 1 } },

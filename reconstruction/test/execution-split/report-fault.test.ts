@@ -117,21 +117,22 @@ describe("P4-RF-T03 受入条件 1 通の処理の例外は、その 1 通で止
 });
 
 // 停止の期限の後の返信は、状態も診断も採らない（数えるだけ）のに、端末が通知と音を出していた（ヘルツのレビューの P2）。
-describe("P4-RF-T05 不具合の再発防止 採らなかった返信の失敗は端末へ渡さない（P4-RF-AC03・AC04）", () => {
-  // 緊急の場所の 1 通を製品の publisher と端末に通す。late は、返信を止めたまま停止の期限を過ぎさせてから届ける。
-  async function shown(inputId: string, headType: string, xml: string, late: boolean) {
-    let now = NOW;
+describe("P4-RF-T05 不具合の再発防止 採らなかった返信の失敗は端末に出さない（P4-RF-AC03・AC04）", () => {
+  // 1 通を製品の publisher と端末に通し、端末を閉じるまでに出た物を返す。late は、返信を止めたまま停止の期限を過ぎさせてから届ける。before は、その前に普段どおり採る 1 通。
+  async function shown(inputId: string, headType: string, xml: string, late: boolean, start = NOW, before?: readonly [headType: string, xml: string]) {
+    let now = start;
     const seen: string[] = [], replies: string[] = [];
     const terminal = createTerminalOutput({ tipInterval: 0, clock: () => now, notify: async () => { seen.push("通知"); }, sound: async () => { seen.push("音"); },
       write: (batch, end) => { seen.push(...batch.units.map((unit) => unit.kind === "notice" ? unit.notice.kind : unit.kind)); end(); } });
     const h: Harness = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: manualAdapter().adapter, runtimeCalls: { ...calls, units: faulty({ broken: "throw" }) },
       shutdownHooks: { drainMailbox: async (_deadline, active) => h.root.drainInputs(active) },
-      onInputDone: (reply) => { replies.push(reply.settlement.inputId); terminal.sink.inputDone(reply); } });
+      onInputDone: (reply, adopted) => { replies.push(reply.settlement.inputId); terminal.sink.inputDone(reply, adopted); } });
     await startHarness(h, "rf", now);
+    if (before != null) await submit(h, envelope("rf", before[0], "before", Buffer.from(before[1]), now, 1));
     const unhold = late ? h.hold((_place, reply) => reply.kind === "inputDone") : () => {};
-    await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), now, 1));
+    await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), now, 2));
     if (late) {
-      const stopping = h.root.shutdownRuntime(1, now);
+      const stopping = h.root.shutdownRuntime(2, now);
       now = { wallTimeMs: now.wallTimeMs + 10_500, monotonicMs: now.monotonicMs + 10_500 };
       h.root["wake"]();
       for (let turn = 0; turn < 5; turn += 1) await new Promise((end) => setImmediate(end));
@@ -140,7 +141,8 @@ describe("P4-RF-T05 不具合の再発防止 採らなかった返信の失敗�
       for (let turn = 0; turn < 10; turn += 1) await h.settle();
       await stopping;
     }
-    expect(replies).toEqual([inputId]);
+    expect(replies).toEqual([...before == null ? [] : ["before"], inputId]);
+    await terminal.close();
     return seen;
   }
 
@@ -154,6 +156,14 @@ describe("P4-RF-T05 不具合の再発防止 採らなかった返信の失敗�
     const alert = fixture("45_01_01_200522_VFVO50");
     expect(await shown("alert", "VFVO50", alert, false)).toEqual(["lostText"]);
     expect(await shown("alert", "VFVO50", alert, true)).toEqual([]);
+  });
+
+  it("対応報の材料の失敗: 停止の期限の後の返信でも、待っていた記録的短時間大雨の報は終わる時に出る（ヘルツのレビューの P2-1）", async () => {
+    const make = material.inputTerminal, rain = fixture("phase6b_VPOA50_JPTC202608211633_202608211633"), answer = fixture("phase6b_VPBS50_KJPTC202608211633_202608211633");
+    vi.spyOn(material, "inputTerminal").mockImplementation((...args) => { if (JSON.stringify(args).includes('"inputId":"answer"')) throw new TypeError("合成の故障"); return make(...args); });
+    const start = { wallTimeMs: Date.parse(/<ReportDateTime>([^<]+)/.exec(rain)![1]) + 10_000, monotonicMs: 1_000 };
+    expect(await shown("answer", "VPBS50", answer, false, start, ["VPOA50", rain])).toEqual(["lostText", "report"]);
+    expect(await shown("answer", "VPBS50", answer, true, start, ["VPOA50", rain])).toEqual(["report"]);
   });
 });
 

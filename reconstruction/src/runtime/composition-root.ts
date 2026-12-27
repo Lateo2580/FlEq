@@ -136,7 +136,7 @@ type CompositionOptions = Readonly<{
   onMeasurements?: (measurements: readonly CheckpointMeasurement[]) => void;
   onOwnerNotice?: (notice: import("../../contracts/p3-cli-repl.types").OwnerNotice) => void; onReceiving?: () => void; // onOwnerNotice は P4-RF-AC05: 応答しないまま決めた長さが過ぎた時と、それを知らせた後に戻った時に 1 回ずつ（停止は ownerFailed の戻り）。onReceiving は P4-RCF-AC06 (1): 1 回の繋がりで受信中になった時に 1 回。繋がった後の取り直しを頼む直前に呼ぶ
   // Each parser input once its owner answered and the mailbox settled it (the host's T2/decode/processing records).
-  onInputDone?: (reply: InputDone) => void; onRecoveryDone?: (reply: RecoveryDone) => void; // P4-TR-D-GATE=A: 反映した取り直しの返信だけ（数えるだけにした遅い返信は渡さない）
+  onInputDone?: (reply: InputDone, adopted: boolean) => void; onRecoveryDone?: (reply: RecoveryDone) => void; // adopted は中身を採ったか（停止の期限の後の返信と、空の返信は false。P4-RF-AC03・AC04）。P4-TR-D-GATE=A: 反映した取り直しの返信だけ（数えるだけにした遅い返信は渡さない）
   // P3-C4-AC04（E14・E15）の観測。測定の時（host の config.observe があるとき）だけ渡し、無ければ時刻取得・包み・記録を作らない。
   measure?: (observation: Extract<P2HostObservation, { kind: "checkpointGrant" | "writeCount" | "shutdownSummaryWrite" | "notificationAdoption" | "generationRaised" }>) => void;
   // P2-A3-A8-LINK: without it snapshots are still projected (state kept) but not published.
@@ -394,7 +394,7 @@ class RuntimeCompositionRoot {
   private readonly soundBackend: SoundBackend = { index: 0 };
   private readonly onMeasurements: (measurements: readonly CheckpointMeasurement[]) => void;
   private readonly onReceiving: (() => void) | undefined; // 接続の層の無い root（試験）では無い
-  private readonly onOwnerNotice: CompositionOptions["onOwnerNotice"]; private readonly onInputDone: (reply: InputDone) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
+  private readonly onOwnerNotice: CompositionOptions["onOwnerNotice"]; private readonly onInputDone: (reply: InputDone, adopted: boolean) => void; private readonly onRecoveryDone: (reply: RecoveryDone) => void;
   private current: PublisherState | null = null;
   private runId: string | null = null;
   // An owner that stopped before startRuntime completed rejects it (P3-C3A-AC01); later stops are per owner (C3b AC02).
@@ -935,8 +935,8 @@ class RuntimeCompositionRoot {
     const body = settlement.runId === state.runId ? this.bodies.get(settlement.inputSequence) : undefined;
     if (body != null) {
       this.endBody(settlement.inputSequence, body);
-      this.ownerOutput(place, reply.output, null);
-      this.onInputDone(reply);
+      const adopted = this.ownerOutput(place, reply.output, null);
+      this.onInputDone(reply, adopted);
       this.reevaluate();
       this.sendDelayedInputs();
       this.pump();
@@ -952,7 +952,7 @@ class RuntimeCompositionRoot {
     const reflectedAt = this.measuring == null ? null : performance.now(); // E14 の起点は反映の時点（通知の評価・射影の時間を含めない）
     const adopted = this.ownerOutput(place, reply.output, settlement.runId === state.runId ? settlement.inputSequence : null); if (!adopted && reconnected) this.project([], [], this.clock());
     if (current && this.onReceiving != null && this.recovering()) this.receiving(); // 停止の始まりの後に終わった入力では始めない（P4-RCF-AC06 (3)）
-    this.onInputDone(adopted ? reply : withoutFailures(reply)); if (this.measuring != null && adopted && reflectedAt != null) observeGenerationRaised(this.measuring, settlement.runId, reply, reflectedAt);
+    this.onInputDone(reply, adopted); if (this.measuring != null && adopted && reflectedAt != null) observeGenerationRaised(this.measuring, settlement.runId, reply, reflectedAt);
     // P3-UWR-AC02・AC03: 処理を終えた owner の unit へ、次の入力を送る前に権を出す。
     this.reevaluate();
     this.sendDelayedInputs();
@@ -2548,11 +2548,6 @@ function unsavedMarks(): Record<RuntimeUnitId, UnsavedMark> {
   const mark = (): UnsavedMark => ({ oldestMs: null, sinceGrantMs: null, afterGrant: false });
   return { "U-E": mark(), "U-W": mark(), "U-F": mark(), "U-T": mark(), "U-Q": mark(), "U-N": mark(), "U-V": mark(), "U-L": mark(), "U-R": mark(),
     "U-B": mark(), "U-M": mark(), "U-Y": mark() };
-}
-
-// P4-RF-AC03・AC04: 採らなかった返信（停止の期限の後など）の失敗は端末へ知らせない。空で採らなかった返信は、失敗も診断も持たないので中身が変わらない。
-function withoutFailures({ failedReports: _failed, ...reply }: InputDone): InputDone {
-  return { ...reply, output: { ...reply.output, diagnostics: [] } };
 }
 
 // P3-C4-AC13(3)②（工程2c）: 反映した inputDone の inputGenerations にある unit ごとに 1 行（E14 の束の起点）。at は反映（absorb）の前に

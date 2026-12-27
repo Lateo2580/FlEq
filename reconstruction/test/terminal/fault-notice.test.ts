@@ -145,7 +145,7 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
       expect(h.lines).toEqual([LOST]);
     });
 
-  it("対応報の材料を作れなかった時は、待っていた記録的短時間大雨の報が 60 秒の待ちの後に出る", async () => {
+  it.each([["採った返信", true, [LOST]], ["採らなかった返信（失敗の 1 行は出さない）", false, []]] as const)("対応報の材料を作れなかった時は、待っていた記録的短時間大雨の報が 60 秒の待ちの後に出る: %s", async (_name, adopted, told) => {
     const material = decodeFixture("phase6b_VPOA50_JPTC202608211633_202608211633.xml"), answer = decodeFixture("phase6b_VPBS50_KJPTC202608211633_202608211633.xml");
     const clock = { wallTimeMs: Date.parse(material.reportDateTimeRaw) + 10_000, monotonicMs: 0 }, { reduce } = linkedUnitTable["U-B"];
     const waiting = reduce(initialUnits["U-B"], { kind: "receive", material, clock }), bound = reduce(waiting.state, { kind: "receive", material: answer, clock });
@@ -154,8 +154,8 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
     h.attach();
     h.output.sink.inputDone(inputDoneOf(material.inputId, report, received));
     expect(h.lines).toEqual([]);
-    h.output.sink.inputDone(lost("U-B", answered));
-    expect(h.lines).toEqual([LOST]);
+    h.output.sink.inputDone(lost("U-B", answered), adopted);
+    expect(h.lines).toEqual(told);
     vi.advanceTimersByTime(61_000);
     expect(heads(h.lines)).toHaveLength(1);
     expect(h.lines.at(-1)).toContain("VPOA50");

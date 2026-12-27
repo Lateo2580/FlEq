@@ -64,7 +64,7 @@ const LOUD_TYPES = /^(?:VFVO5[06]|VFSV(?:5\d|6[01])|VYSE(?:5[0-2]|60))$/, TOLD_L
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest と分野ごとの進み具合は publishDisplay が snapshot ごとに渡す（AC14 (1)、P4-RDG-AC04）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
-type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null, progress?: readonly RecoveryProgressUnit[] | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
+type TerminalSink = Readonly<{ inputDone(reply: InputDone, adopted?: boolean): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null, progress?: readonly RecoveryProgressUnit[] | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
 // AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。failed は整形に失敗した単位の、batch の中の位置（P4-TOUT-AC03 (2)）。
 type TerminalWriter = (batch: TerminalBatch, done: (failed?: readonly number[]) => void) => void;
 type TerminalOutput = Readonly<{
@@ -617,7 +617,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   // P4-RDG-AC02 (1): 行を出した取り直しの地震の報。無いと、発表から 24 時間を過ぎて地震の記録に残らない報の行が、繋ぎ直すたびに出る。
   const quakesShown = new Map<string, Readonly<{ eventId: string | null; headType: string; at: number }>>();
   return {
-    sink: { inputDone(reply) {
+    sink: { inputDone(reply, adopted = true) { // adopted: 採らなかった返信では、失敗の 1 行・通知・音を出さない。待ちの扱いは採った時と同じ（P4-RF-AC03・AC04）
       // AC08 (1): 返信の terminal の参照と、その返信の outcomes のうち U-E のもの（facts.report を持つ）を積み、地震の取消の報では同じ outcomes の U-Q の facts から震源名と発生時刻の字を読む（P3-TL9-AC06 (3)）だけ。
       // P3-CLI-AC27 (1): 区切りを過ぎていれば、前の時間の要約を報より先に積む。時刻はこの 1 回だけ読む。
       const now = clock(), nowMs = now.wallTimeMs;
@@ -742,7 +742,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         }
       }
       if (textLost != null) {
-        tellLostText(textLost);
+        if (adopted) tellLostText(textLost);
         // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
         for (const { unit, outcome } of reply.output.outcomes) {
           if (outcome.kind !== "accepted") continue;
@@ -756,7 +756,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           }
         }
       }
-      tellFailed(reply.failedReports);
+      if (adopted) tellFailed(reply.failedReports);
       // P3-TO-D-UNREADABLE（作者裁定 A）: 何も出さなかった入力だけ、その入力の unreadable・unidentified のカードを返信の view から探す（views は変わった unit だけ）。
       let card: Readonly<{ unit: RuntimeUnitId; headType: string }> | null = null;
       if (shown == null && repeated == null && held == null) {

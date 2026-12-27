@@ -1149,7 +1149,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   const losses = attempt(failed, "losses", () => projectLosses(base?.losses ?? null, input.removalLoss), () => base?.losses ?? emptyLosses());
   // 隠す計算の失敗は、この公開のお知らせを 0 件にし、次の公開でまた前の印から計算する。
   const hidden = attempt<ReadonlySet<string> | null>(failed, "notices", () => hiddenNotices(base?.hidden ?? NO_HIDDEN, byUnit,
-    (key) => eew.stop != null ? [...eew.stop.live.values()].includes(key) : eew.projection?.events.has(key) === true, input.notices), () => null);
+    eew.projection?.events ?? new Set(eew.stop?.live.values()), input.notices), () => null);
   const notices = hidden == null ? [] : hidden.size === 0 ? input.notices : input.notices.filter((notice) => !hidden.has(notice.targetId));
   const protectedCurrent = { eew: eew.current, tsunami: tsunami.current, earthquake: earthquake.current };
   const shellOf = (current: DisplayWireSnapshot["current"]): Omit<DisplayWireSnapshot, "sequence" | "generatedAt"> => ({
@@ -1304,13 +1304,13 @@ function projectLosses(previous: LossProjection | null, source: RemovalLossSourc
 // P4-RL-AC08 (8): 旧の射影は停止の確定の差分を受けないので、その差分で消えた記録のお知らせが旧の notices に残る。この公開の差分で U-W・U-F の記録が
 // 消えた subject と、U-E の EventID の最後の報が外れた（EEW の events の鍵が消えた）EventID の targetId を新しい経路から外す。持つのは旧の notices に
 // 今ある targetId だけ（上限は notices の 64 件）で、旧から消えたら捨てる。stream が替われば state ごと捨てる。
-function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<RuntimeUnitId, readonly RuntimeDisplayChange[]>, held: (key: string) => boolean,
+function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<RuntimeUnitId, readonly RuntimeDisplayChange[]>, held: Pick<ReadonlySet<string>, "has">,
   notices: readonly VisibleNotice[]): ReadonlySet<string> {
   const leaving: string[] = [];
   for (const unit of ["U-E", "U-W", "U-F"] as const) for (const change of byUnit.get(unit) ?? NO_CHANGES) {
     if (change.after != null || change.before == null) continue;
     if (change.before.unit !== "U-E") leaving.push(sha256([unit, change.operation, change.subject]));
-    else if (change.before.current != null && !held(`${change.operation}/${change.before.current.eventId}`))
+    else if (change.before.current != null && !held.has(`${change.operation}/${change.before.current.eventId}`))
       leaving.push(sha256(["U-E", change.operation, change.before.current.eventId]));
   }
   if (leaving.length === 0 && previous.size === 0) return previous;

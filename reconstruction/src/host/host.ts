@@ -181,7 +181,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       notificationAdapter: config.notificationGate == null ? undefined : gatedAdapter(config.notificationGate), notificationGate: config.notificationGate, display: { publish: publishDisplay, setWorker: setDisplayWorker,
         onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire(), hostView: () => ({ failure: lastFailure, lostFrameAt: lastLossFrameWallMs, faults: faultsInOrder() }) }, // P3-TP-AC06 (2)
       onMeasurements: (measurements) => { for (const measurement of measurements) emit({ kind: "checkpoint", measurement }); },
-      onOwnerNotice: ownerNotice, onReceiving: () => beginWalk(true), onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
+      onOwnerNotice: ownerNotice, onReceiving: () => beginWalk(true), onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply, adopted) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
         const { inputId } = reply.settlement;
         if (config.observe != null) {
           // A decoded input has its parse marks; a parser rejection has none (no processing record, as before).
@@ -191,7 +191,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
             marks: { ...reply.marks, ingressJsonMs: ingressJsonMs.get(inputId) ?? null } } });
           ingressJsonMs.delete(inputId);
         }
-        config.terminal?.inputDone(reply); resumeIfDrained(); // P3-TO-AC08 (1): 端末は列に積むだけ
+        config.terminal?.inputDone(reply, adopted); resumeIfDrained(); // P3-TO-AC08 (1): 端末は列に積むだけ
       },
       shutdownHooks: { drainMailbox: async (_deadline, active) => root.drainInputs(active), closeWorker: endOwners },
     });

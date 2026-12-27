@@ -799,7 +799,7 @@ function stoppedDomain<View extends AnyView>(unit: RuntimeUnitId, last: DisplayD
   empty: () => View): DisplayDomainProjection<View> {
   const kept = (view: View, contentRevision: string, items: Items) => ({ unit, contentRevision, items: stoppedItems(items), delivery: "full" as const, view });
   const refs = { areaRefs: new Map<string, number>(), severityRefs: new Map<string, number>(), timeRefs: new Map<string, number>() };
-  // 要約で送っていた分野の全文はもう送らないので、byte も送った値のまま。
+  // 要約で送っていた分野の全文はもう送らないので、要約に載せる全文の byte（originalBytes）は送った値のまま。
   if (last != null && sent?.delivery === "summary") return { full: kept(last.full.view, sent.contentRevision, sent.items), utf8Bytes: sent.originalBytes, ...refs };
   const view = sent?.delivery === "full" ? sent.view : empty();
   const full = kept(view, sent?.contentRevision ?? view.contentRevision, sent?.items ?? emptyItems(unit));
@@ -958,7 +958,9 @@ function projectSnapshot(input: SnapshotProjectionInput, previous: StoppableStat
     diagnostics: [...diagnostics, { level: "WARN", component: "view-projector", reason: "snapshotCommonBudgetExceeded", count: commonBytes }] };
   // RES-06: only when the complete total exceeds 1 MiB do over-budget domains become summaries.
   // P4-RF-AC06 (5): この計算の失敗は、越えた時と同じ形で送る（全文で送ると上限を越えうる）。
-  const overflow = attempt(faults?.failed, "summaries", () => shellBytes + domains.reduce((sum, item) => sum + item.utf8Bytes, 0) > SNAPSHOT_BYTES, () => true);
+  // 要約のまま止まった分野は、もう送らない全文でなく、送る要約の byte で足す（同 (4)。全文で足すと、止まっていない分野まで要約になる）。
+  const sentBytes = (item: DisplayDomainProjection<AnyView>) => stopped.get(item.full.unit) === "summary" ? utf8(summary(item)) : item.utf8Bytes;
+  const overflow = attempt(faults?.failed, "summaries", () => shellBytes + domains.reduce((sum, item) => sum + sentBytes(item), 0) > SNAPSHOT_BYTES, () => true);
   const deliver = <View>(projection: DisplayDomainProjection<View>): DisplayDomainView<View> =>
     stopped.get(projection.full.unit) === "summary" || overflow && projection.utf8Bytes > DOMAIN_BUDGET ? summary(projection) : projection.full;
   const snapshot: DisplaySnapshot = { ...shell, current: { eew: deliver(eew.projection),
