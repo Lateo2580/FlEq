@@ -4,7 +4,7 @@ import { request as httpRequest } from "node:http";
 import { describe, expect, it } from "vitest";
 
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
-import type { TsunamiObservationSubject } from "../../contracts/p3-tsunami-unit.types";
+import type { TsunamiObservationSubject, TsunamiStation } from "../../contracts/p3-tsunami-unit.types";
 import type { WireDetailRequest } from "../../contracts/p4-display-wire.types";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
@@ -52,8 +52,8 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
     if (page.kind !== "ok" || page.part !== "stations") throw new Error("no page");
     expect(bodyBytes(page)).toBeLessThanOrEqual(65_536);
     expect(page.omitted.length).toBeGreaterThan(0);
-    expect([...page.items.map((item) => item.index), ...page.omitted.map((item) => item.index)].sort((a, b) => a - b)).toEqual(Array.from({ length: 256 }, (_, index) => index));
-    expect(page.pageCount).toBe(2);
+    expect([...page.items.map((item) => item.index), ...page.omitted.map((item) => item.index)].sort((a, b) => a - b)).toEqual(Array.from({ length: 100 }, (_, index) => index));
+    expect(page.pageCount).toBe(3);
   });
 
   it("changes the revision when the returned object changes with the same source (the held EEW mark)", async () => {
@@ -296,4 +296,27 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
       await server.close();
     }
   });
+});
+
+// 実不具合: 256 地点のページでは、1 通が約 166 地点を越えると、入らない地点がどのページでも読めなかった（P0 spec §8.8 の「通常の電文で省略が出ない」）。
+it("P4-DW-AC08 reads every station of a nationwide tsunami observation (191 coastal or 268 offshore) without an omission", () => {
+  for (const count of [191, 268]) {
+    const stations = Array.from({ length: count }, (_, index): TsunamiStation => ({ code: String(10000 + index), name: "石巻市鮎川新町漁港", areaCode: "100", areaName: "北海道太平洋沿岸東部", sensor: "水圧計",
+      firstHeight: { arrivalTimeRaw: AT, initial: "押し", condition: "第１波識別不能" }, maxHeight: { dateTimeRaw: AT, condition: "重要", height: { value: { kind: "number", value: 8.5, raw: "8.5" }, description: "８．５ｍ以上", condition: "上昇中" } } }));
+    const observation = { subject: "normal/tsunamiObservation:VTSE51/E1", eventId: "E1", operation: "normal", family: "VTSE51",
+      source: { inputId: "input-1", origin: "replay", operation: "normal", family: "VTSE51", subject: "normal/tsunamiObservation:VTSE51/E1", reportDateTimeRaw: AT,
+        controlDateTimeRaw: AT, serialRaw: "1", infoTypeRaw: "発表" }, effective: "active", stations, estimations: [], validUntil: Date.parse(AT) + 3_600_000, retainUntil: null } as const;
+    const base = empty("urgent"), unit = base.units["U-T"]!;
+    const state: OwnerState = { ...base, units: { ...base.units, "U-T": { ...unit, contentRevision: 1, observations: [observation] } } };
+    const index = ask(state, { unit: "U-T", part: "index", revision: "1", page: 0 });
+    if (index.kind !== "ok" || index.part !== "index" || !("omitted" in index)) throw new Error("no index");
+    const { id, revision } = index.entries[0], codes: string[] = [];
+    for (let page = 0, pageCount = 1; page < pageCount; page++) {
+      const reply = ask(state, { unit: "U-T", part: "stations", id, revision, page });
+      if (reply.kind !== "ok" || reply.part !== "stations") throw new Error("no page");
+      expect(reply.omitted).toEqual([]);
+      codes.push(...reply.items.map(({ item }) => item.code)); pageCount = reply.pageCount;
+    }
+    expect(codes).toEqual(stations.map(({ code }) => code));
+  }
 });

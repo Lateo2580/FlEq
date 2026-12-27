@@ -834,8 +834,8 @@ const longViews = (records: readonly LongPeriodSubject[]) => records.filter((ite
 const quakeViews = (events: readonly EarthquakeEvent[]) => events.filter((event) => event.contributions.some((item) => item.effective === "active")
   && event.expiryPending !== true || event.cancelledSummary != null).map(quakeView);
 
-// 1 ページの件数は U-W と同じ（行 256・索引 32）。HTTP の本文（streamId は最大の 64 字）を wrapper 込みで加算し、入らない項目は pageBudget で省く（P3-UWC-AC06 (3)）。
-const WIRE_ITEM_PAGE = 256, WIRE_INDEX_PAGE = 32, WIRE_RESPONSE_BYTES = 65_536, WIRE_STREAM_ID = "x".repeat(64);
+// 1 ページの件数は U-W と同じ（行 256・索引 32）。津波の観測点だけ 100: 1 地点が約 400 byte あり、256 では入らない地点がどのページでも読めない（全国の観測点は海岸 191・沖合 268）。HTTP の本文（streamId は最大の 64 字）を wrapper 込みで加算し、入らない項目は pageBudget で省く（P3-UWC-AC06 (3)）。
+const WIRE_ITEM_PAGE = 256, WIRE_STATION_PAGE = 100, WIRE_INDEX_PAGE = 32, WIRE_RESPONSE_BYTES = 65_536, WIRE_STREAM_ID = "x".repeat(64);
 const wireSha = (value: unknown): string => createHash("sha256").update(JSON.stringify(value), "utf8").digest("hex");
 const WIRE_UNITS: ReadonlySet<string> = new Set(["U-E", "U-T", "U-Q", "U-N", "U-V", "U-M", "U-L", "U-R", "U-B", "U-Y"]);
 // 新しい part の要求（index・areas・stations・comment・event・raw・item・unreadable）。U-W・U-V・U-N の配送済みの要求はここに入らない（part が index か raw でない
@@ -1040,7 +1040,7 @@ function wireDetail(state: OwnerState, request: WireDetailRequest): WireDetailRe
     if (request.part === "stations") {
       const found = locate("U-T", view.observations, request.id);
       if (found == null || found.revision !== request.revision) return wireChanged(found?.revision ?? null);
-      const paged = wirePage(request.page, WIRE_ITEM_PAGE, found.object.stations, (pageCount) => ({ kind: "ok", part: "stations", id: request.id, revision: found.revision, page: request.page, pageCount }));
+      const paged = wirePage(request.page, WIRE_STATION_PAGE, found.object.stations, (pageCount) => ({ kind: "ok", part: "stations", id: request.id, revision: found.revision, page: request.page, pageCount }));
       return paged == null ? wireInvalid : { kind: "ok", part: "stations", id: request.id, revision: found.revision, page: request.page, ...paged };
     }
     const found = locate("U-T", view.forecasts, request.id);

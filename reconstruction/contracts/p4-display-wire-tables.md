@@ -153,7 +153,7 @@ owner は、表示差分があるか内容版が変わったときだけ view �
 ### 2.1 倣う形（確かめた事実）
 
 - **ページの切り方**（確かめ (i)）: U-W は 1 ページの件数を固定し（行 256・索引 32、`weather-current-public.ts:35`）、HTTP の本文を wrapper 込みで加算して数え、入らない行は値を入れず `{ index, reason: "pageBudget" }` にする（P3-UWC-AC06 (3)、P3-UWC-RES-05「数えるのは HTTP の本文の全部」、`weather-current-public.ts:293`〜`:306`）。U-F も同じ形で、予約 4,096 byte を引いた 61,440 byte で切る（`weather-timeseries-unit.ts:610`・`:659`）。項目の境界で切り、wrapper 込みの byte を保証している。B0 の新しい part はこの形をそのまま使い、足す規則は無い。
-  - 省いた項目は index で示すだけで、ほかのページでは読めない。U-F は「実例の全ページで omitted が 0 件」を試験で確かめる（P3-UFP-T08）。B0 も通常合法 corpus で省略 0 件を受入にする（spec:1341 の最後の文）。
+  - 省いた項目は index で示すだけで、ほかのページでは読めない。U-F は「実例の全ページで omitted が 0 件」を試験で確かめる（P3-UFP-T08）。B0 も通常合法 corpus で省略 0 件を受入にする（spec:1341 の最後の文）。津波の観測点（part "stations"）だけは 1 ページ 100 地点にする: 256 地点では 1 通が約 166 地点を越えると入らない地点が出て、どのページでも読めなかった（全国の観測点は海岸 191・沖合 268。2026-12-27）。
   - r2 で置いた 64 行・16 KiB などの数は消した。
 - **版**（確かめ (ii)）: U-F・U-W の対象 1 件は id＝`JSON.stringify([unit, operation, subject])` の sha256 の hex、revision＝その object を作った step の内容版（`p2-weather-timeseries-unit.types.ts:126`〜`:129`、`p3-uw-canon.types.ts:16`〜`:19`）。U-V・U-N の本文は id＝subject、revision＝source の三つ組の JSON（spec:1339 の 4）。
   - B0 の新しい part は id を U-F・U-W と同じ sha256 にし、rev を「その part が返す view の object（U-E は current、U-T は予報・観測の subject、U-Q は event、U-L などは現況の要素）の `JSON.stringify` の sha256 の hex」にする。読めない報のカードの原文（`raw`）はこの規則から外し、§2.2 の例外の形（id＝カードの inputId、rev＝`receivedAt`）だけで決める。格納幅は 64 桁のまま。
