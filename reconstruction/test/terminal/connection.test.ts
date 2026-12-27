@@ -90,7 +90,7 @@ describe("P3-TO-T10 回線（spec §6.1、AC10）", () => {
 
 describe("P3-TO-T11 一度も繋がらない（H29、AC10 (5)）", () => {
   it("理由が変わったときだけ 1 回ずつ出し、5 種の文は spec の表の字", async () => {
-    const h = harness({}, { connection: "connecting" });
+    const h = harness({}, { connection: "disconnected" });
     h.attach();
     for (const reason of ["network", "network", "authRejected"] as const) {
       h.set({ lastFailure: reason });
@@ -261,6 +261,27 @@ describe("P4-CONNECTION-NOTICE-001 キーを断られて止まった事の行と
     until(at(22, 5, 0));
     expect(count()).toBe(2);
     await h.output.close();
+  });
+
+  it.each([true, false])("P4-CN-T01: 断りを retry の試みの最中に初めて読むと待ち、また断られて止まると出て、繋がるかほかの失敗に変わると出ない（受信の後: %s）", async (after) => {
+    const run = async (...steps: readonly Parameters<Harness["set"]>[0][]) => {
+      vi.setSystemTime(at(21, 59, 0));
+      losses = 0;
+      const h = after ? start() : harness({ startup }, { connection: "disconnected", socketId: null, lastFailure: "network" });
+      if (after) lose(h, at(22, 0, 0)); else h.attach();
+      until(at(22, 0, 5));
+      const counts = steps.map((step) => {
+        h.set(step);
+        vi.advanceTimersByTime(2_000);
+        return joined(h).filter((line) => line === AUTH_REJECTED).length;
+      });
+      await h.output.close();
+      return counts;
+    };
+    const trying = { connection: "connecting", lastFailure: "authRejected" } as const, stopped = { connection: "disconnected", lastFailure: "authRejected" } as const;
+    expect(await run(trying, stopped, trying, stopped)).toEqual([0, 1, 1, 1]);
+    expect(await run(trying, { connection: "disconnected", lastFailure: "network" }, { connection: "connecting" })).toEqual([0, 0, 0]);
+    expect(await run(trying, { connection: "connected" }, UP)).toEqual([0, 0, 0]);
   });
 
   // 受入条件 P4-CN-AC02。reopened は、開いてはすぐ閉じる接続（start の無い connected）が間に入る列。
