@@ -346,7 +346,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 - 変えない行: reconstruction/src/host/host.ts:92 «e96e8b3876848ef5»、reconstruction/src/host/host.ts:95 «371bcde3a6b33955»、reconstruction/src/host/host.ts:96 «3eba4c9225f4762a»（`/` の chrome-eew、切替は T0）、reconstruction/src/host/host.ts:526 «e74d6a66c5815e63»、reconstruction/src/host/host.ts:536 «6a1da25a695ded94»、reconstruction/src/host/host.ts:629 «f08b37f228105594»。
 - 停止の close の前の flush: 正常な停止では、root の停止の完了の project が projected なら急ぎの完全な版を公開し、unchanged なら flushWire を呼ぶ（reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»、P4-DC-AC04 (1)）。それは `root.shutdownRuntime`（:526）の中で `closeDisplay`（:536）より前に起きる。r1 は closeServer（:606）でも close の前に flushWire を呼ぶので、停止の完了の前の例外（finally から closeDisplay）と、停止を待つ間の closeDisplay でも、その時の保留が、詰まっていない client に書かれてから close する。残る場合: close の後に root が作った版は届かない（server が null。latestWire に残り、開き直しで送る。停止中は開き直せない）。書き込みが詰まっている客（前の write が false を返し drain を待つ客）には保留はその客の待ちに置かれ、closeServer は期限（2,000ms。停止を始めた後は停止の要求から 30,000ms と worker の終了段の期限の早い方まで）か既存の 5 秒の切断までその客の drain の後の待ちの 1 通の書き込みの終わりを待ってから切る。書き込みの途中の bytes がある blocked でない客（前の write が true を返したが Node の中に bytes が残る客）は、drain を待たず、待ちの始まりの時点までに書いた write の callback を直ちに、同じ期限まで待つ。それまでに待ちの書き込みが終わらない客（blocked の客は drain の後の待ちの 1 通、書き込みの途中の bytes がある blocked でない客はその書き込み）と、待つ間につないだ客には届かないことがある（届くことを保証しない。P4-DC-AC04 (7) の残存。統合担当の決め 2026-11-25 21:3x、r10-items.md の #12。P4-DISPLAY-CLOSE-FLUSH-001 で狭めた）（閉じるのは end。Mac の headless Chrome で確かめ、Pi の Chromium では走らせていない）（P4-DISPLAY-CLOSE-FLUSH-002 で改めた）。
 - urgent は root が決めた値（`wire.urgent || stopped`）をそのまま server に渡す。
-- 新しい画面の path は `/display`（reconstruction/src/http-sse/http-sse.ts:321 «4e7f7f00392b2039»）。E0 発注 2 の EEW の runner はここへ向ける（reconstruction/contracts/p4-order-plan.md:91 «16c59b4b17071c38»）。
+- 新しい画面の path は `/display`（reconstruction/src/http-sse/http-sse.ts:321 «4e7f7f00392b2039»）。E0 発注 2 の EEW の runner はここへ向ける（reconstruction/contracts/p4-order-plan.md:91 «5bcf6e25e1990c07»）。
 
 ## 7. 置き場と build と配る経路
 
@@ -455,7 +455,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | P2-A9-AC01・AC10 の型 | 旧の DisplaySnapshot と旧の EEW の時刻の欄を名指す | 新しい経路の DisplayWireSnapshot に読み替える。EEW の時刻の欄は E0 のカードが formatJstTime（time.ts、P4-SHELL-TYPES-001）を使う |
 | O11:6 | 計画:72 の「6 は SSE と S0」と、B1 が SSE の側を持った | S0 は画面の側の合流だけ（AC15 (1)） |
 | 部品の directory | 計画:227 の「各カードの契約は自分の部品の directory」と http-sse.ts:323 の 1 階層 | P4-DS-D-MODULE-PATH=A（§7.1） |
-| host の配線の持ち主 | B1 の outOfScope「host.ts の配線（新しい経路を製品で流すのは E0 発注 2）」と、計画:229 の S0（2026-11-23） | S0 が持つ（reconstruction/contracts/p4-order-plan.md:229 «5087b78524621456»）。B1 の字は §12 で改める |
+| host の配線の持ち主 | B1 の outOfScope「host.ts の配線（新しい経路を製品で流すのは E0 発注 2）」と、計画:229 の S0（2026-11-23） | S0 が持つ（reconstruction/contracts/p4-order-plan.md:229 «26b702efb6086c6e»）。B1 の字は §12 で改める |
 | D-AC18 | spec:1855 の「container／on／band、基準下辺 4px」（docs/specs/reconstruction-p0-contracts.md:1855 «28217bd0fdd3a039»）は DS spec の字に無い | S0 は DS-CSS-02 のカードの枠と見出しの行を持つ。「基準下辺 4px」「band」は DS の形に無いので条文にしない。spec の本文は置き換えず AC13 (3) を真実源とする（Q-DS-SPEC-REVISION） |
 | D-AC02 | S0 の分の範囲を計画が書いていない | 空の災害カードを作らない・ページの外にも取消が効く・要約を無発令にしない、を骨組みの側で（AC08 (6)(7)）。状態の分は C2 |
 | E04 | S0 と PM の分け方を計画が書いていない | S0 は測る所、PM が測る（§8） |
@@ -470,7 +470,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 1. 計画:114 の S0 の行（reconstruction/contracts/p4-order-plan.md:114 «eb8492538008a2ac»）: 「1 つ目の群」に、凍結に入れた統合担当の決め・読み（§10）を足す。「2 つ目の群」の字を改める: DS-LAYER-06 の後半・15 と DS-OPEN-63 は 2026-11-24 20:54 の作者の確認つきで凍結へ移った（文 1・2・4）、DS-LAYER-18（20:46）・19 も凍結、DS-LAYER-09 の後半・16・21 と DS-OPEN-62 の形は作者の裁定 2026-11-25 07:0x（P4-DS-D-SECOND-GROUP=A）、DS-LAYER-23 の開かない所は同じ裁定（P4-DS-D-OPEN-WHILE-EEW=A）、DS-LAYER-20・22・23 の残りは統合担当の決め、D1 と見た目の 3 つは作者の裁定 2026-11-25 18:50 で A（P4-DS-D-READINGS）。凍結しないのは DS-LAYER-10・11、DS-OPEN-62 の値・65・67、DS-OPEN-75（S1・E0）。S0 の行を配送済みにする。
 2. 計画:227（reconstruction/contracts/p4-order-plan.md:227 «46dcf235570bb3f4»）: P4-DS-D-MODULE-PATH=A を確定したら、directory の名前を `screen` に、「自分の部品の directory」を「`reconstruction/src/display/screen/` の自分の部品の file と cards.ts の 1 行」に改める。
-3. 計画:91（reconstruction/contracts/p4-order-plan.md:91 «16c59b4b17071c38»）: 新しい画面の path が `/display` であることを書く。
+3. 計画:91（reconstruction/contracts/p4-order-plan.md:91 «5bcf6e25e1990c07»）: 新しい画面の path が `/display` であることを書く。
 4. 計画 §4.6 の「S0 の凍結時」の行: reconstruction/contracts/p4-order-plan.md:383 «d032ca260ac4d42b»（spec:167・:2959・:2961・:1688 を P4-PLAN-D-SCREEN の結果へ、Pi のブラウザの資源を予算に〔R52〕）、reconstruction/contracts/p4-order-plan.md:389 «f0d422374901263a»（spec:1845・:1847 に DS-LAYER-10 の例外）、reconstruction/contracts/p4-order-plan.md:394 «83949472d1d9ef02»（spec:1597〜:1624 の列の割当を D-TSUNAMI-COLUMN=C の結果へ）。改め方は計画の字のとおり。B1 の Q-DC-SPEC-REVISION と同じく spec の本文を変えずに本契約を真実源とする形もある（統合担当が決める）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕
 5. 計画:937 の S0 の着手ゲート（reconstruction/contracts/p4-order-plan.md:937 «dc576f762ca61a46»）: 発注前点検の問いは全部閉じた（Q-DS-COLUMN-FLOW は統合担当 2026-11-25 19:30、Q-DS-STATUS-WORDS は作者の裁定 2026-11-25 19:09。READINGS・MODULE-PATH・REPAGE-CAP・CARD-BOUND・OPEN-WHILE-EEW・SECOND-GROUP・CLOCK-SIX・FONT は閉じた）。
 6. 表示設計 spec: DS-OPEN-48 は r3 で閉じた。DS-OPEN-62・63・64・65・69、DS-LAYER-06・09・15・16 の字と DS-LAYER-18〜23・DS-OPEN-75 の 7 行は 2 回目〜r2 に、分岐の裁定の後の出どころの字（:640・:662・:676・:690・:707・:709）と D1 の根拠（:706）と DS-LAYER-14・DS-PAGE-12 の出どころは r3 に当てた（済み）。READINGS の裁定（2026-11-25 18:50）の字は r6 で :636・:706 と契約に当てた（済み）。
