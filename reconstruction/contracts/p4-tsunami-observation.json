@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8ac235a395ab0fc01a37879c5b899f33f4b4e9c1",
-    "sha256": "0e0dfaada2d40b7e722d4cf1c6aa0178e471943caef78cb9dfae9b12fa97fddb",
+    "sha256": "8d163dd45c20ff538b69553f175c26c7ae4c5579e79018b08c77c30c51a813b5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -66,7 +66,7 @@
     "contractId": "P4-TSUNAMI-OBSERVATION-001",
     "mode": "implementation",
     "objective": "新しい画面へ送る津波の値に、津波観測の報ごとの見出し（海岸か沖合か、訓練か、発表の時刻、観測点の数、いちばん高い観測点の名前・高さ・時刻・状態、観測点の表を開く番号）と、沖合の報の「沿岸の推定」を足す。今は、予報区ごとの最大の高さしか届かないので、作者が選んだ津波のカードの 2 段目「観測 1.2m以上 輪島港」の観測点の名前と、「沿岸の推定　巨大」が描けない。観測点の全部は、今までどおり詳細の要求で取る。配送は 1 回。保存・通知・端末・古い画面（/）は変えない。津波のカードと線はまだ描かれていないので、新しい画面（/display）の見え方も変わらない。前提になる契約は全部 main に在る。津波のカードの契約より先に入れる。",
-    "baseOid": "unassigned",
+    "baseOid": "ff833264668445dedfda496cfa2288ded30a2021",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
