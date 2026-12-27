@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "a86fb4d15137627177e98624b6ad7411d6ad4dc3be9fbb74314ecda79378a24c",
+    "sha256": "e0a7cf8f3a7b377e99e7d32185cd95c0085812f44ae7b0e1e603e9297be250ce",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -346,7 +346,7 @@
         "id": "P2-A8-RES-06",
         "target": "P2 domain wrapper and summary",
         "limit": "65536 UTF-8 bytes baseline per domain, summary <=4096 bytes within baseline",
-        "scope": "U-E/U-W/U-F each includes normal/training/test; if total >1048576, only full domains over 65536 become summary <=4096; other domains remain full. No priority ordering. The reserved worst-case 3*65536+131072+65536=393216 bytes.",
+        "scope": "U-E/U-W/U-F each includes normal/training/test; if total >1048576, only full domains over 65536 become summary <=4096; other domains remain full. No priority ordering. The reserved worst-case 3*65536+131072+65536=393216 bytes. If the selection itself throws, full domains over 65536 become summary regardless of the total (P4-REPORT-FAULT-001 AC06 (5)).",
         "source": "§8.3"
       },
       {
