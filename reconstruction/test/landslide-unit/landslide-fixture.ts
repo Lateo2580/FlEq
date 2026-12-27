@@ -43,14 +43,14 @@ const status = (value: string) => (xml: string) => xml.replace("<Status>通常</
 const office = (name: string) => (xml: string) => xml.replace(/<EditorialOffice>[^<]*<\/EditorialOffice>/, `<EditorialOffice>${name}</EditorialOffice>`);
 // 市町村等の Warning を Item の列で置き換える（続報と境界の報を試験内で作る）。
 const MUNICIPALITY = /<Warning type="気象警報・注意報（市町村等）">[\s\S]*?<\/Warning>/;
-type Area = Readonly<{ code: string; kind?: string; name?: string; status?: string; area?: string }>;
+type Area = Readonly<{ code: string; kind?: string; name?: string; status?: string; area?: string; last?: string }>;
 const NAMES: Readonly<Record<string, string>> = { "29": "レベル２土砂災害注意報", "09": "レベル３土砂災害警報", "49": "レベル４土砂災害危険警報",
   "39": "レベル５土砂災害特別警報" };
 // 15_16_01 の市町村等（稚内市 49・猿払村 09・ほか 8 区域 29）。
 const SOYA = ["0121400", "0151100", "0151200", "0151300", "0151400", "0151600", "0151700", "0151800", "0151900", "0152000"] as const;
-function item({ code, kind = "29", name = NAMES[kind] ?? `種別${kind}`, status: value = "発表", area = `区域${code}` }: Area): string {
+function item({ code, kind = "29", name = NAMES[kind] ?? `種別${kind}`, status: value = "発表", area = `区域${code}`, last }: Area): string {
   const body = value === "発表警報・注意報はなし" ? "" : `<Name>${name}</Name><Code>${kind}</Code>`;
-  return `<Item><Kind>${body}<Status>${value}</Status></Kind><Area><Name>${area}</Name><Code>${code}</Code></Area></Item>`;
+  return `<Item><Kind>${body}<Status>${value}</Status>${last == null ? "" : `<LastKind><Name>${NAMES[last] ?? `種別${last}`}</Name><Code>${last}</Code></LastKind>`}</Kind><Area><Name>${area}</Name><Code>${code}</Code></Area></Item>`;
 }
 const areas = (items: readonly Area[]) => (xml: string) =>
   xml.replace(MUNICIPALITY, `<Warning type="気象警報・注意報（市町村等）">${items.map(item).join("")}</Warning>`);

@@ -164,40 +164,38 @@ const PREFIX: Readonly<Record<Operation, string>> = { normal: "", training: "【
 const tierOf = (group: LandslideKindGroup): 4 | 5 | null => group.level === 5 || group.level == null && group.code[0] === "3" ? 5 : group.level === 4 || group.level == null && group.code[0] === "4" ? 4 : null;
 // tierOf は rankOf に畳まない: 表に無い code（fail-bright）は比べの順位 3 でレベル 3 と同じだが、レベル 3 と違って通知を作るので段を別に持つ。
 const rankOf = (group: LandslideKindGroup): number => tierOf(group) ?? group.level ?? 3;
-// 採用前の記録より上がった区域（新しい区域か順位の上がった区域）か。通知を作るかと、本文の「新たに」が同じ比べを使う（P4-NTX-AC06 (2)）。
-function risenFrom(before: LandslideCurrent | null): (group: LandslideKindGroup, area: string) => boolean {
+// 採用前の記録より上がった区域（新しい区域か順位の上がった区域）の段。レベル 4・5 か表に無い code の区域が上がらなければ null（作らない）。
+function levelFor(before: LandslideCurrent | null, after: Active): Level | null {
   const previous = new Map<string, number>();
   if (visible(before)) for (const group of before.kinds) for (const area of group.areas) previous.set(area, rankOf(group));
-  return (group, area) => (previous.get(area) ?? -Infinity) < rankOf(group);
-}
-// 上がった区域の段。レベル 4・5 か表に無い code の区域が上がらなければ null（作らない）。
-function levelFor(before: LandslideCurrent | null, after: Active): Level | null {
-  const risen = risenFrom(before);
   let level: Level | null = null;
   for (const group of after.kinds) {
     const tier = tierOf(group);
-    if ((tier != null || group.level == null) && group.areas.some((area) => risen(group, area)))
+    if ((tier != null || group.level == null) && group.areas.some((area) => (previous.get(area) ?? -Infinity) < rankOf(group)))
       level = tier === 5 || level === "critical" ? "critical" : "warning";
   }
   return level;
 }
 // 題は operationPrefix＋訂正・取消の前置き＋Head/Title、本文は Kind の名前ごとの区域の数と Headline（旧築 notifier.ts の組み方を区分ごとに）。
-// 取消は取り消した記録の ReportDateTime を書く（P3-NL-AC10）。レベル 4・5 の件数の後ろに、上がった市町村の名前を足す（P4-NTX-AC06）。
-function payloadOf(candidate: LandslideCandidate, before: LandslideCurrent | null, after: LandslideCurrent, level: Level): LandslideNotificationPayload {
+// 取消は取り消した記録の ReportDateTime（cancelledAt）を書く（P3-NL-AC10）。
+// P4-NTX-D-LASTKIND: 「新たに」は電文が書く前の区分で決め、鳴らすかは手元の前の記録（levelFor）で決める。1 通抜けても、電文が書いていない引き上げを書かない。
+function payloadOf(candidate: LandslideCandidate, after: LandslideCurrent, level: Level, cancelledAt: string | null = null): LandslideNotificationPayload {
   const prefix = PREFIX[candidate.operation];
   if (candidate.cancelled) {
-    const text = cancelText(candidate.title, before?.source.reportDateTimeRaw ?? null);
+    const text = cancelText(candidate.title, cancelledAt);
     return { domain: "weather", level: "cancel", title: cut(prefix + text.title, NOTICE_BOUNDS.title), body: cut(text.body, NOTICE_BOUNDS.body) };
   }
   const correction = candidate.infoRank === 2;
-  const risen = risenFrom(before);
-  const fresh = (group: LandslideKindGroup): string => {
-    const names = tierOf(group) == null ? [] : group.areas.filter((area) => risen(group, area)).map((area) => candidate.areaNames.get(area) || UNREAD_TEXT);
+  const raised = (group: LandslideKindGroup): string => {
+    const tier = tierOf(group), names = tier == null ? [] : group.areas.flatMap((area) => {
+      const said = candidate.announced.get(area);
+      return said != null && said.last < tier ? [said.name === "" ? UNREAD_TEXT : said.name] : [];
+    });
     return names.length === 0 ? "" : `（新たに ${names.join("、")}）`;
   };
   // P3-UM-AC07: 読めなかった種別の名前（空）は「（読めず）」。記録の値は空のまま。
   const groups = visible(after) ? after.kinds.map((group) => `${group.name === "" && hasPart(after.unreadable, "kindName") ? UNREAD_TEXT : group.name} `
-    + `${group.areas.length}地域${fresh(group)}`) : [];
+    + `${group.areas.length}地域${raised(group)}`) : [];
   const body = groups.length === 0 ? candidate.headline ?? candidate.title : [...groups, ...candidate.headline == null ? [] : [candidate.headline]].join(" / ");
   return { domain: "weather", level, title: cut(prefix + (correction ? `[訂正] ${candidate.title}` : candidate.title), NOTICE_BOUNDS.title),
     body: cut(correction ? `訂正: ${body}` : body, NOTICE_BOUNDS.body) };
@@ -313,7 +311,7 @@ function receiveCandidate(state: LandslideUnitState, candidate: LandslideCandida
   const top = visible(next) ? Math.max(0, ...next.kinds.map((group) => tierOf(group) ?? (group.level == null ? 3 : 0))) : 0, kept = due || candidate.cancelled ? state.intents : state.intents.filter((item) => item.subject !== subject || (item.payload.level === "critical" ? top === 5 : item.payload.level === "info" ? top >= 4 : item.payload.level === "warning" && top >= 3)); if (kept.length !== state.intents.length) state = { ...state, intents: kept };
   // 版の鍵の digest は受理 1 回に 1 回（P3-NL-AC16）。
   const digest = notify ? versionDigest(candidate.source) : "";
-  const fresh = notify ? intentsFor(candidate, transition, payloadOf(candidate, existing, next, level), now,
+  const fresh = notify ? intentsFor(candidate, transition, payloadOf(candidate, next, level, existing?.source.reportDateTimeRaw ?? null), now,
     existing?.notice, digest) : [];
   // 到着の時点で期限を過ぎた採用は、取消でなくてもその官署の pending を全部撤回する。手元の警報は受ける前の回収で期限切れの記憶に替わっているので、見えるかは問わない（P4-L48-AC09）。
   // 取り直しは intent を作らず、live の新しい intent が置き換える古い pending だけを外す（P3-REC-D-UNIT-ENTRANCE=A）。
