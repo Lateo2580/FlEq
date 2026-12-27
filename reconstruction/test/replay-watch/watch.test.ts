@@ -107,8 +107,8 @@ describe("P3-REPLAY-WATCH-002", () => {
     const after = Math.floor(Date.now() / 1000) * 1000;
     expect(r).toEqual({ status: 200, json: { sent: true, headType: "VXSE53" } });
     expect(await until(async () => (await updatedAts(c)).some((at) => at >= before && at <= after))).toBe(true);
-    const saved = () => filesUnder(join(c.directory, "fleq-next", "state")).some((f) => readFileSync(f, "utf8").includes('"origin":"replay"'));
-    expect(await until(saved)).toBe(true); // 保存は非同期（checkpoint）
+    const saved = () => filesUnder(join(c.directory, "fleq-next", "state")).some((f) => !f.endsWith(".tmp") && readFileSync(f, "utf8").includes('"origin":"replay"'));
+    expect(await until(saved)).toBe(true); // 保存は非同期（checkpoint）。書きかけの .tmp は、読む前に本番の名前へ替わって無くなる
     expect(await until(() => c.stdout().includes("ミュート中です（mute off まで）。"))).toBe(true); // spec:650 の外部配送の無効化の明示
   }, 60_000);
 

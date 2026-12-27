@@ -605,6 +605,35 @@ async function run() {
   widths.push({ name: "赤い 1 行", width: reds?.[2]?.width ?? null }, { name: "訓練の 1 行", width: reds?.[3]?.width ?? null });
   results.push({ id: "P4-SN-T05 行の幅（px）", status: "Record", detail: JSON.stringify(Object.fromEntries(widths.map(({ name, width }) => [name, width]))) });
 
+  // P4-DR-T02（P4-DR-AC03）: 分野の行の箱と、状態の字・名前の段の並び。字の矩形は、箱の幅でなく描いた字を量る
+  const TEN_KEYS = Object.keys(UNITS).filter((key) => key !== "eew" && key !== "weatherTimeseries");
+  const domainsOf = (state, eewLost) => {
+    const item = (confirmation, unconfirmed = {}) => ({ confirmation: { state: confirmation, confirmedAt: null }, unconfirmed });
+    const { current } = snapshot(sequence + 1, []);
+    return { connection: UP, recovery: { progress: TEN_KEYS.map((key) => ({ unit: UNITS[key], state })) },
+      current: Object.fromEntries(Object.entries(current).map(([key, domain]) => [key, { ...domain, items: [item("unconfirmed", key === "eew" && eewLost ? { unreadableReport: 1 } : {}), item("confirmed"), item("confirmed")] }])) };
+  };
+  const domainRead = `[...document.querySelectorAll("#status > *")].map((node) => { const box = node.getBoundingClientRect(), [label, names] = node.children;
+    const ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); const r = range.getBoundingClientRect(), s = getComputedStyle(el);
+      return { text: el.textContent, left: r.left, right: r.right, top: r.top, look: [s.color, s.fontSize, s.fontWeight].join(" "), inside: r.left >= box.left && r.right <= box.right && r.top >= box.top && r.bottom <= box.bottom }; };
+    return { label: ink(label), names: [...names.children].map(ink) }; })`;
+  const TEN_LINES = ["津波・火山・地震・南海トラフ・", "気象警報・土砂災害・洪水・", "気象防災速報・地方の情報・台風"];
+  const DIM_BOLD = "rgb(172, 178, 192) 30px 700", DIM = "rgb(172, 178, 192) 30px 400", domainWidths = [];
+  for (const [name, state, eewLost, want] of [
+    ["再取得失敗 10 分野と緊急地震速報", "unsatisfied", true, [[128, "再取得失敗", TEN_LINES], [48, "情報が未確認", ["緊急地震速報"]]]],
+    ["情報が未確認 10 分野", "recovered", false, [[128, "情報が未確認", TEN_LINES]]],
+    ["再取得中 10 分野", "running", false, [[128, "再取得中", TEN_LINES]]],
+    ["情報が未確認 11 個", "recovered", true, [[168, "情報が未確認", ["緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風"]]]],
+  ]) {
+    const boxes = await statusRows(domainsOf(state, eewLost)), inks = boxes == null ? null : await probe(domainRead);
+    check(`P4-DR-T02 ${name}: 高さと段の字、間 16、中央 960、状態の字だけ太字で 1 段目、名前の左の端はそろい間 18、面と字の色は token のとおり、字は箱の中`, boxes != null && boxes.length === want.length
+      && boxes[0].top === 40 && boxes.every((row, i) => row.center && row.height === want[i][0] && row.look === GRAY && (i === 0 || Math.abs(row.top - boxes[i - 1].bottom - 16) < 0.1))
+      && inks.every(({ label, names }, i) => label.text === want[i][1] && JSON.stringify(names.map((line) => line.text)) === JSON.stringify(want[i][2]) && label.inside && label.look === DIM_BOLD && Math.abs(label.top - names[0].top) < 2
+        && names.every((line, k) => line.inside && line.look === DIM && Math.abs(line.left - label.right - 18) < 0.1 && Math.abs(line.top - names[0].top - 40 * k) < 0.1)), JSON.stringify({ boxes, inks }));
+    domainWidths.push([name, boxes?.map((row) => row.width) ?? null]);
+  }
+  results.push({ id: "P4-DR-T02 分野の行の幅（px）", status: "Record", detail: JSON.stringify(Object.fromEntries(domainWidths)) });
+
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(sequence + 1, ["一"]), true);
   const clockAt = `(() => { const r = document.getElementById("clock").getBoundingClientRect(); return [Math.round(r.left), Math.round(r.top)]; })()`;
