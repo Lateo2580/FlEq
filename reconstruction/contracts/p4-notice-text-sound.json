@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "cb57a892cf416986fce4d811197c264ba7edf00d6fd7c438a8425c341bf1867f",
+    "sha256": "3c3f41397494fff5ceea6ee3fad05fd51ae266efcbf4c33f83545ad286e9cf23",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -353,7 +353,7 @@
         "id": "Q-NTS-R1-REMOVED",
         "status": "closed",
         "source": "起草レビュー r0（NO-GO、P2-1・P2-2・P2-3）を当てた r1（2026-11-21）",
-        "closed": "(a) 出し直しの印（r0 の R8・AC06・T04・P4-NTS-D-REDELIVERY・P4-NTS-D-STAMP-PLACE）を外した。r0 の前提「新築は通知の at-least-once を許す（spec:966）」は誤りで、spec:966 は「送信後・delivered 保存前 crash の intent は通知したか不明として出し直さない」。H48（spec:3075）が鳴らし直しを許すのは、結果の分からずに終わった音を 1 回だけ（notification-delivery.ts:130 の replayable は channel が sound のときだけ）。desktop の再試行は notStarted（何も出していない）だけで、timeout・上位群の中断・起動後の失敗は通知したか不明で expired になる。同じ報の desktop が 2 件並ぶ道は、配送層の外の 2 つしか見つからなかった: 取り直しの H27（題に「（HH:MM 発表）」が既にあり、r0 の印も足さない側）と、旧築との切替・rollback の重複窓（§6.6、旧築の通知で新築の字は届かない）。どちらも R8 で字が変わらないので、R8・AC06 (5) が効く場面は無い。バックログの「通知の出し直しと新しい報を文面で見分けられるようにする」の出どころは観測ではなく講義第 4 回の質問（2026-10-16、「重大な通知が 2 回鳴った場合、どちらが真の通知か分からなくなる」）で、項の「出し直しは同じ intent・同じ文面」も同じ誤った前提から書いていた。質問への答えは「音は結果の分からないときに 1 回だけ鳴らし直すことがあり、そのとき desktop は 1 件。desktop が 2 件なら別の報」。統合担当がこの答えと前提の訂正をバックログの項に書いて完了へ移す（AC12 (4)）。同じ字の別の報（同じ中身の続報）を減らすのは P4-NTS-D-VOLUME の側 (b) 津波の引下げの題（r0 の R4・AC03・T02 の (b)）を外した。r0 の案は FlEq の前の記録の題（forecastTitle(existing, false)）から「（津波警報から切り替え）」を作る形で、電文の値ではない。電文の各 Item は前の区分を LastKind として持つ（32-39_11_02_250206_VTSE41 に 44 か所）が、domains/tsunami/tsunami.ts と p3-tsunami-unit.types.ts は LastKind を読まない。切断の間に途中の報を落とすと、気象庁が出していない切り替えを字にする（電文の値と意味を変えない、作者 2026-11-07 に当たる）。LastKind を読む parser・型の変更は Q-NTS-VALUE-OWNER へ送る (c) r0 の P2-3（R12 の新しい題が AC06 の除外の字に当たらない）は AC06 を外したので当たらない"
+        "closed": "(a) 出し直しの印（r0 の R8・AC06・T04・P4-NTS-D-REDELIVERY・P4-NTS-D-STAMP-PLACE）を外した。r0 の前提「新築は通知の at-least-once を許す（spec:966）」は誤りで、spec:966 は「送信後・delivered 保存前 crash の intent は通知したか不明として出し直さない」。H48（spec:3075）が鳴らし直しを許すのは、結果の分からずに終わった音を 1 回だけ（notification-delivery.ts:130 の replayable は channel が sound のときだけ）。desktop の再試行は notStarted（何も出していない）だけで、timeout・上位群の中断・起動後の失敗は通知したか不明で expired になる。同じ報の desktop が 2 件並ぶ道は、配送層の外の 2 つしか見つからなかった: 取り直しの H27（題に「（HH:MM 発表）」が既にあり、r0 の印も足さない側）と、旧築との切替・rollback の重複窓（§6.6、旧築の通知で新築の字は届かない）。どちらも R8 で字が変わらないので、R8・AC06 (5) が効く場面は無い。バックログの「通知の出し直しと新しい報を文面で見分けられるようにする」の出どころは観測ではなく講義第 4 回の質問（2026-10-16、「重大な通知が 2 回鳴った場合、どちらが真の通知か分からなくなる」）で、項の「出し直しは同じ intent・同じ文面」も同じ誤った前提から書いていた。質問への答えは「音は結果の分からないときに 1 回だけ鳴らし直すことがあり、そのとき desktop は 1 件。desktop が 2 件なら別の報」（2026-12-27 の P3-NL-D-DESKTOP-RETRY の後は当たらない: 通常の緊急地震速報と津波の緊急が止めたデスクトップ通知は出し直すので、同じ字の desktop が 2 件以上見える事がある。作者はその差を受けた。見分ける印を足すかは決めていない）。統合担当がこの答えと前提の訂正をバックログの項に書いて完了へ移す（AC12 (4)）。同じ字の別の報（同じ中身の続報）を減らすのは P4-NTS-D-VOLUME の側 (b) 津波の引下げの題（r0 の R4・AC03・T02 の (b)）を外した。r0 の案は FlEq の前の記録の題（forecastTitle(existing, false)）から「（津波警報から切り替え）」を作る形で、電文の値ではない。電文の各 Item は前の区分を LastKind として持つ（32-39_11_02_250206_VTSE41 に 44 か所）が、domains/tsunami/tsunami.ts と p3-tsunami-unit.types.ts は LastKind を読まない。切断の間に途中の報を落とすと、気象庁が出していない切り替えを字にする（電文の値と意味を変えない、作者 2026-11-07 に当たる）。LastKind を読む parser・型の変更は Q-NTS-VALUE-OWNER へ送る (c) r0 の P2-3（R12 の新しい題が AC06 の除外の字に当たらない）は AC06 を外したので当たらない"
       },
       {
         "id": "Q-NTS-SOUND-DOMAIN",
@@ -576,7 +576,7 @@
       "通知の門の既定（設定ファイルに書かない分野の値。設定ファイルの形は変えない）"
     ],
     "outOfScope": [
-      "出し直しの印（r0 の R8・AC06）: 当たる場面が無いので外した（Q-NTS-R1-REMOVED の (a)）",
+      "出し直しの印（r0 の R8・AC06）: 起草の時は当たる場面が無いので外した（Q-NTS-R1-REMOVED の (a)。2026-12-27 の P3-NL-D-DESKTOP-RETRY の後は、止められた通知の出し直しで当たる場面が在る。足すかは決めていない）",
       "津波の引下げの題（r0 の R4・AC03、3 回目の R2#5）: 電文の LastKind を読む parser・型の変更が要る。電文が書く前の区分は P4-NOTICE-TEXT-002 が本文に書く（Q-NTS-VALUE-OWNER）",
       "津波の通知に地震（震源・規模）を出すこと（2 回目の N1:32）: U-T の parser と記録に震源の値が無い（Q-NTS-VALUE-OWNER）",
       "河川の通知に県名・市区町村を出すこと（W1-06-03:24）: 値の有無を確かめていない。カードの側は計画の C1-4。通知の側は Q-NTS-VALUE-OWNER",
