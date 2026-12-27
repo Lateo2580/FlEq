@@ -43,7 +43,7 @@ const TIP_CATEGORIES: readonly TipCategory[] = [
     "Tip: fleq config path で設定ファイルの保存場所を確認できます。",
     "Tip: fleq config unset <key> で個別の設定を初期値に戻せます。",
     "Tip: fleq init で初期設定ウィザードを再実行できます。APIキーや受信区分をやり直したい時に便利です。",
-    "Tip: fleq --test including で過去のテスト電文を含めたモードで起動できます。--test only ならテスト電文のみです。",
+    "Tip: fleq --test including でテスト電文も受信するモードで起動できます。--test only ならテスト電文のみです。",
     "Tip: fleq --debug でデバッグログを有効にできます。問題の切り分けに便利です。",
     "Tip: clock だけを入力すると、経過時間→現在時刻→稼働時間の順にトグル切替できます。",
     "Tip: summary off で定期要約を停止できます。summary だけで現在の設定状態を確認できます。",
