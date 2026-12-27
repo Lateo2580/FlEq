@@ -202,7 +202,9 @@ describe("P3-C3B owners as real threads (TEST-PATH (3))", () => {
     const shutdown = vi.spyOn(RuntimeCompositionRoot.prototype, "shutdownRuntime").mockImplementation(
       function (this: RuntimeCompositionRoot, ...args) { roots.push(this); return shutdownRuntime.apply(this, args); });
     cleanups.push(() => shutdown.mockRestore());
-    const series = () => (async () => JSON.stringify((await t.snapshot()).current.weatherTimeseries))();
+    // 止まった場所の分野は未確認の印だけが替わり、中身は止まる前のまま（P4-RF-AC06 (9)）。
+    const series = async () => { const { items, ...rest } = (await t.snapshot()).current.weatherTimeseries;
+      return JSON.stringify({ ...rest, items: items.map(({ unconfirmed: _marks, confirmation: _state, ...item }) => item) }); };
     const before = await series();
     control.holdInputOf = "deferred";
     t.ws.send(dataFrame("VPWP50", fixtureText("81_02_01_260605_VPWP50_high_severity")));
@@ -224,6 +226,7 @@ describe("P3-C3B owners as real threads (TEST-PATH (3))", () => {
     await until(async () => (await refusals()).length === 1);
     expect(await refusals()).toEqual([expect.objectContaining({ component: "owner.deferred", inputId: "input-3" })]);
     expect(await series()).toBe(before);
+    expect((await t.snapshot()).current.weatherTimeseries.items[0]).toMatchObject({ unconfirmed: { freshnessSuspect: 1 }, confirmation: { state: "unconfirmed" } });
     const summary = await t.host.stop();
     expect(summary).toMatchObject({ code: 3, inFlightInputs: 1, pendingInputs: 0,
       reasons: ["mailboxDrain:failed:ownerStopped", "mailboxDrain:remainingInputs", "finalCheckpoint:unsavedUnits"] });

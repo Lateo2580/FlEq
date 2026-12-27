@@ -5,7 +5,7 @@ import type { ParserMailboxItem, ParserMailboxResult, ProcessingMarks } from "..
 import type { RecoveryReport, UnitTable } from "../../contracts/p3-unit-table.types";
 import type { CheckpointMeasurement } from "../../contracts/p2-eew-e01.types";
 import type {
-  OwnerHeap, OwnerOutput, OwnerReply, OwnerRequest, OwnerStartData, OwnerUnitDelta, RecoveryInputResult, SentClock,
+  FailedReport, OwnerHeap, OwnerOutput, OwnerReply, OwnerRequest, OwnerStartData, OwnerUnitDelta, RecoveryInputResult, SentClock,
 } from "../../contracts/p3-execution-split.types";
 import type {
   CheckpointResult, ClockReading, CurrentConfirmationEvidence, DiagnosticEvent, DisplayRemoval, LossTally, NotificationIntent, RestoreUnitResult, RuntimeDisplayChange, RuntimeDisplaySubject, RuntimeUnitId,
@@ -21,7 +21,7 @@ import {
   receiveOwner, recoveryResult, refreshedViews, restoreOwner, sameBase, shutdownInputOwner,
 } from "./owner-runtime";
 import type { CandidateRemoval, OwnerState, OwnerStep } from "./owner-runtime";
-import { completeDiagnostic } from "./runtime-diagnostic";
+import { completeDiagnostic, errorText } from "./runtime-diagnostic";
 import { classifyHeadType } from "./unit-coverage";
 
 type OwnerHostOptions = Readonly<{
@@ -56,9 +56,13 @@ const CANDIDATE_BYTES = 16 * 1024 * 1024, URGENT_REAPPLY_ITEMS = 28;
 type Candidate = {
   readonly recoveryId: string; readonly unit: RuntimeUnitId; readonly base: OwnerState; readonly open: OwnerState;
   shadow: OwnerState; readonly items: ParserMailboxItem[]; bytes: number; overflow: boolean;
-  results: Map<number, RecoveryInputResult["result"]>; diagnostics: DiagnosticEvent[]; evidence: CurrentConfirmationEvidence[]; reports: RecoveryReport[]; readonly removals: Map<string, CandidateRemoval | null>; readonly causes: Map<string, DisplayRemoval[]>; // removals・causes: P4-RL-AC03 の Map（causes は (5)）
-  readonly inputIds: string[]; readonly cancelled: Set<string>; track: RecoveryTrack; // P3-RRC-AC03 (1): 候補の中で取消に進んだ subject（採用の返信で端末の待ちから外す）。track: 端末に出す報を採用の時に決める材料（P4-TR-AC05 (2)、items と違い本文の数で捨てない）
+  results: Map<number, RecoveryInputResult["result"]>; diagnostics: DiagnosticEvent[]; evidence: CurrentConfirmationEvidence[]; reports: RecoveryReport[]; failedReports: FailedReport[]; readonly removals: Map<string, CandidateRemoval | null>; readonly causes: Map<string, DisplayRemoval[]>; // removals・causes: P4-RL-AC03 の Map（causes は (5)）
+  readonly inputIds: string[]; readonly cancelled: Set<string>; track: RecoveryTrack | null; // P3-RRC-AC03 (1): 候補の中で取消に進んだ subject（採用の返信で端末の待ちから外す）。track: 端末に出す報を採用の時に決める材料（P4-TR-AC05 (2)、items と違い本文の数で捨てない）。null は控えの計算が投げた回（P4-RF-AC03: その回の報を 1 つも出さない）
 };
+
+// P4-RF-AC03: 端末の材料を作る計算の失敗。端末はこの診断が返信に在る事で、材料の代わりの 1 行を出す。
+const textFailed = (error: unknown, clock: ClockReading, runId: string, unit: RuntimeUnitId | null, inputId?: string): DiagnosticEvent =>
+  completeDiagnostic({ level: "ERROR", component: `terminal: ${errorText(error)}`, reason: "terminalTextFailed", ...unit == null ? {} : { unit }, ...inputId == null ? {} : { inputId } }, clock, runId);
 
 class OwnerHost {
   private state: OwnerState | null = null;
@@ -123,6 +127,11 @@ class OwnerHost {
           receivedAt: item.receivedAt, origin: item.origin }, clock, this.options.units,
           this.options.start.measured ? () => { generationRaisedMs = this.measured(); } : undefined, request.basis));
         const marks = result.kind === "decoded" ? result.material.marks : noMarks;
+        let terminal: ReturnType<typeof inputTerminal> = null;
+        try { terminal = inputTerminal(result, step.outcomes, step.confirmationEvidence.some(({ source }) => source === "unreadableReport")); } catch (error) {
+          const route = classifyHeadType(item.headType);
+          this.diagnostics.push(textFailed(error, clock, envelope.runId, route.status === "ready" ? route.unit : null, item.inputId)); // この返信の output が載せる
+        }
         this.options.reply({ kind: "inputDone", settlement: { kind: "parser", messageId: envelope.messageId,
           runId: envelope.runId, encodedByteLength: item.encodedByteLength, startedMonotonicMs: started.monotonicMs,
           completedMonotonicMs: clock.monotonicMs, inputId: item.inputId, inputSequence: item.inputSequence },
@@ -131,8 +140,8 @@ class OwnerHost {
         decode: { startedMonotonicMs: decodeStarted, endedMonotonicMs: decodeEnded, xmlParseStartedMonotonicMs: this.threadToMeasured(parseTimes?.startedMs),
           xmlParseEndedMonotonicMs: this.threadToMeasured(parseTimes?.endedMs) },
         heap: this.options.start.measured && this.options.start.inputHeap ? threadHeap() : null,
-        inputGenerations: this.options.start.measured ? this.inputGenerations(step, item.inputId) : null, generationRaisedMs, terminal: inputTerminal(result, step.outcomes, step.confirmationEvidence.some(({ source }) => source === "unreadableReport")),
-        output: this.output(forced == null ? [step] : [forced, step]) });
+        inputGenerations: this.options.start.measured ? this.inputGenerations(step, item.inputId) : null, generationRaisedMs, terminal,
+        output: this.output(forced == null ? [step] : [forced, step]), ...step.failedReports.length === 0 ? {} : { failedReports: step.failedReports } });
         return;
       }
       case "deadline": {
@@ -197,7 +206,10 @@ class OwnerHost {
     const completion = { runId: candidate.shadow.runId, inputId: item.inputId, result, headType: item.headType, receivedAt: item.receivedAt, origin: item.origin };
     const seen = { held: false, base: start, subject: "", duplicate: false };
     const step = receiveOwner(candidate.shadow, completion, clock, this.options.units, undefined, basis, seen);
-    noteRecovered(candidate.track, candidate.unit, candidate.shadow.units, step, item, result); candidate.shadow = step.state;
+    if (candidate.track != null) try { noteRecovered(candidate.track, candidate.unit, candidate.shadow.units, step, item, result); } catch (error) {
+      candidate.track = null; candidate.diagnostics.push(textFailed(error, clock, completion.runId, candidate.unit, item.inputId));
+    }
+    candidate.shadow = step.state; candidate.failedReports.push(...step.failedReports);
     candidate.results.set(item.inputSequence, recoveryResult(completion, step, seen.held)); if (result.kind === "decoded") candidate.reports.push({ operation: result.material.operation, subject: seen.subject, headType: result.material.headType, cancelled: result.material.infoTypeRaw === "取消", duplicate: seen.duplicate, unavailable: step.diagnostics.some(({ reason }) => reason === "capacityRejected") });
     candidate.diagnostics.push(...step.diagnostics); noteRemovals(candidate.removals, step.displayChanges, candidate.causes);
     candidate.evidence.push(...step.confirmationEvidence.filter((evidence) => evidence.source !== "acceptedReport"));
@@ -208,12 +220,12 @@ class OwnerHost {
   private recovery(request: Extract<OwnerRequest, { kind: "recovery" }>): void {
     const state = this.state!;
     const { recoveryId, unit } = request;
-    const done = (result: Extract<OwnerReply, { kind: "recoveryDone" }>["result"], output: OwnerOutput = this.output([])) =>
-      this.options.reply({ kind: "recoveryDone", recoveryId, unit, result, output });
+    const done = (result: Extract<OwnerReply, { kind: "recoveryDone" }>["result"], output: OwnerOutput = this.output([]), failedReports: readonly FailedReport[] = []) =>
+      this.options.reply({ kind: "recoveryDone", recoveryId, unit, result, output, ...failedReports.length === 0 ? {} : { failedReports } });
     if (request.phase === "open") {
       if (state.units[unit] == null) throw new Error(`unit ${unit} is not owned here`);
       this.candidate = { recoveryId, unit, base: state, open: state, shadow: state, items: [], bytes: 0, overflow: false, results: new Map(), removals: new Map(), causes: new Map(),
-        diagnostics: [], evidence: [], reports: [], inputIds: [], cancelled: new Set(), track: recoveryTrack() };
+        diagnostics: [], evidence: [], reports: [], failedReports: [], inputIds: [], cancelled: new Set(), track: recoveryTrack() };
       done({ kind: "opened" });
       return;
     }
@@ -226,7 +238,7 @@ class OwnerHost {
       // P3-REC-AC07: 基点が変わった（live の入力・期限・保存）。持っている本文を今の live に当て直す。live の入力は当て直さない。
       if (candidate.overflow) { done({ kind: "generationConflict" }); return; }
       const items = [...candidate.items];
-      Object.assign(candidate, { shadow: state, results: new Map(), diagnostics: [], evidence: [], reports: [], track: recoveryTrack() });
+      Object.assign(candidate, { shadow: state, results: new Map(), diagnostics: [], evidence: [], reports: [], failedReports: [], track: recoveryTrack() });
       candidate.inputIds.length = 0; candidate.cancelled.clear(); // P3-RRC-AC03 (3): 開いた時の基点で集めた subject を残すと、当て直しで取消にならない待ちまで外す
       candidate.removals.clear(); candidate.causes.clear(); for (const item of items) this.applyCandidate(candidate, item, decodeMaterial(item), clock, request.basis, state); // P4-RL-AC03 (2): removals も当て直しの前に空にする
     }
@@ -235,9 +247,13 @@ class OwnerHost {
     if (step == null) { done({ kind: "generationConflict" }); return; }
     this.apply(step);
     const output = this.output([step]);
+    let reports: ReturnType<typeof recoveredReports> = [];
+    if (candidate.track != null) try { reports = recoveredReports(candidate.track, unit, state.units, step.state.units); } catch (error) {
+      candidate.diagnostics.push(textFailed(error, clock, state.runId, unit));
+    }
     done({ kind: "adopted", generation: this.persistence(unit).currentGeneration,
-      inputs: [...candidate.results].map(([inputSequence, result]) => ({ inputSequence, result })), cancelled: [...candidate.cancelled], reports: recoveredReports(candidate.track, unit, state.units, step.state.units) },
-    { ...output, confirmationEvidence: candidate.evidence, diagnostics: [...candidate.diagnostics, ...output.diagnostics] });
+      inputs: [...candidate.results].map(([inputSequence, result]) => ({ inputSequence, result })), cancelled: [...candidate.cancelled], reports },
+    { ...output, confirmationEvidence: candidate.evidence, diagnostics: [...candidate.diagnostics, ...output.diagnostics] }, candidate.failedReports);
   }
 
   private switchedToVerified(basis: WallBasis): boolean {

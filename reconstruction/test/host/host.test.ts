@@ -2174,7 +2174,7 @@ describe("P3-TERMINAL-DEBUG-REJECT-001 the --debug line of an input the host num
 // P3-OWNER-STOP-NOTICE-001・P4-REPORT-FAULT-001: owner が止まった時と応答しない時に端末へ 1 回渡す。import を file の頭に足さないのは、他の契約の «» が引く本 file の行を動かさないため。
 import { EventEmitter } from "node:events";
 import type { OwnerNotice } from "../../contracts/p3-cli-repl.types";
-import type { TerminalSink } from "../../src/terminal/output";
+import type { TerminalSink } from "../../src/terminal/output"; import * as wirePath from "../../src/view-projector/display-wire";
 describe("P3-OWNER-STOP-NOTICE-001 the host hands an owner's stop to the terminal once", () => {
   // 偽の sink は ownerNotice の値だけを積む。owner は workerData の place と live の並び（どちらも作った順）で起こした直後に控える。
   async function stopHost() {
@@ -2237,17 +2237,33 @@ describe("P3-OWNER-STOP-NOTICE-001 the host hands an owner's stop to the termina
     expect([notices, host.status().ownerFaults]).toEqual([[], []]);
     tick(1_000);
     const places = ["urgent", "seismic", "weatherCurrent", "deferred"];
-    expect(notices.map(({ place, kind }) => [place, kind]).sort()).toEqual(places.map((place) => [place, "unresponsive"]).sort());
+    expect(notices.map((notice) => ["place" in notice ? notice.place : null, notice.kind]).sort()).toEqual(places.map((place) => [place, "unresponsive"]).sort());
     expect(host.status().ownerFaults?.map(({ place, kind }) => [place, kind])).toEqual(places.map((place) => [place, "unresponsive"]));
     // 期限の要求 1 つずつの返信（この試験の判定の間は event loop に戻らないので、ここで初めて届く）。
     await until(() => owners.held.length === 4);
     owners.hold = false;
     for (const deliver of owners.held.splice(0)) deliver();
     tick(1_000);
-    expect(notices.slice(4).map(({ place, kind }) => [place, kind]).sort()).toEqual(places.map((place) => [place, "responded"]).sort());
+    expect(notices.slice(4).map((notice) => ["place" in notice ? notice.place : null, notice.kind]).sort()).toEqual(places.map((place) => [place, "responded"]).sort());
     expect(host.status().ownerFaults).toEqual([]);
     // 測る材料の診断が file に残る（P4-RF-AC07）。
     await until(async () => (await diagnostics(dirs.diagnosticDirectory)).split('"reason":"ownerResponded"').length === 5);
+  });
+
+  it("P4-RF-T06 acceptance / P4-RF-AC06 (6)(8): 1 分野の画面の値の計算が投げると端末へ 1 回渡り、処理の停止の一覧にも処理の状態にも入らない", async () => {
+    const { host, notices } = await stopHost(), { projectDisplayWire } = wirePath, sent: ReturnType<typeof projectDisplayWire>[] = [];
+    const spy = vi.spyOn(wirePath, "projectDisplayWire").mockImplementation((input, ...rest) => {
+      const units = Object.defineProperty({ ...input.confirmation.units }, "U-R", { get() { throw new TypeError("合成の故障"); } });
+      const result = projectDisplayWire({ ...input, confirmation: { ...input.confirmation, units } }, ...rest);
+      sent.push(result);
+      return result;
+    });
+    try {
+      await until(() => sent.length >= 2);
+      expect(notices).toEqual([{ kind: "viewStopped", units: ["U-R"], fromWallMs: expect.any(Number) }]);
+      const snapshot = sent.at(-1)?.state.snapshot;
+      expect([host.status().ownerFaults, snapshot?.host.faults, snapshot?.worker.state, snapshot?.current.flood.items[0].confirmation.state]).toEqual([[], [], "healthy", "unconfirmed"]);
+    } finally { spy.mockRestore(); }
   });
 });
 

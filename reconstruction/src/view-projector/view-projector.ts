@@ -770,8 +770,44 @@ function summary<View>(projection: DisplayDomainProjection<View>): DisplayDomain
     originalBytes: projection.utf8Bytes, budgetBytes: DOMAIN_BUDGET };
 }
 
+// P4-RF-AC06: 画面の値の計算の失敗を受ける口（画面の経路ごとに 1 つ）。at は止めた分野か、分野に分けられない部分の名前。渡さない呼び手では、失敗はそのまま外へ出る。
+type ViewFailed = (at: RuntimeUnitId | "urgent" | "removals" | "losses" | "notices" | "summaries", error: unknown) => void;
+function attempt<T>(failed: ViewFailed | undefined, at: Parameters<ViewFailed>[0], run: () => T, fallback: () => T): T {
+  if (failed == null) return run();
+  try { return run(); } catch (error) { failed(at, error); return fallback(); }
+}
+type Items = DisplayDomainView<AnyView>["items"];
+// P4-RF-AC06 (1): 表示を止めた分野の見出し。中身の数は最後に送った物のまま、3 つの運用の区分とも未確認にする。
+function stoppedItems(items: Items): Items {
+  const stop = (item: DisplaySummaryItem): DisplaySummaryItem => ({ ...item, confirmation: { state: "unconfirmed", confirmedAt: null },
+    unconfirmed: nonZero(UNCONFIRMED_KEYS, { ...item.unconfirmed, freshnessSuspect: (item.unconfirmed.freshnessSuspect ?? 0) + 1 }) });
+  return [stop(items[0]), stop(items[1]), stop(items[2])];
+}
+// 同 (2): まだ 1 度も送っていない分野の 0 件の見出し。
+function emptyItems(unit: RuntimeUnitId): Items {
+  const slot = { whole: null, counts: {}, confirmedScopeCount: 0, scopeBytes: 0, scopes: [], confirmedAt: null };
+  const empty = (operation: Operation) => buildItem(unit, operation, rowFromItem(null), null, { confirmation: { normal: slot, training: slot, test: slot } }, new Map());
+  return [empty("normal"), empty("training"), empty("test")];
+}
+type CurrentViews = Pick<SnapshotProjectionInput, keyof DisplaySnapshot["current"]>;
+type SnapshotFaults = Readonly<{ failed: ViewFailed; empty: () => CurrentViews }>; // empty: 12 分野の空の view（まだ送っていない分野を止める時だけ読む）
+// stopped: 表示を止めた分野と、止めた時に送っていた形（要約で止まった分野は要約のまま、P4-RF-AC06 (4)）。1 つも無ければ欄が無い。
+type StoppableState = SnapshotProjectionState & Readonly<{ stopped?: ReadonlyMap<RuntimeUnitId, DisplayDomainView<AnyView>["delivery"]> }>;
+type StoppableResult = SnapshotProjectionResult & Readonly<{ state: StoppableState }>;
+// 止めた分野の、次の公開から送る物。最後に送った中身から作る（previous.domains は、公開を断った回の、送っていない中身も持つ）。
+function stoppedDomain<View extends AnyView>(unit: RuntimeUnitId, last: DisplayDomainProjection<View> | null, sent: DisplayDomainView<View> | undefined,
+  empty: () => View): DisplayDomainProjection<View> {
+  const kept = (view: View, contentRevision: string, items: Items) => ({ unit, contentRevision, items: stoppedItems(items), delivery: "full" as const, view });
+  const refs = { areaRefs: new Map<string, number>(), severityRefs: new Map<string, number>(), timeRefs: new Map<string, number>() };
+  // 要約で送っていた分野の全文はもう送らないので、要約に載せる全文の byte（originalBytes）は送った値のまま。
+  if (last != null && sent?.delivery === "summary") return { full: kept(last.full.view, sent.contentRevision, sent.items), utf8Bytes: sent.originalBytes, ...refs };
+  const view = sent?.delivery === "full" ? sent.view : empty();
+  const full = kept(view, sent?.contentRevision ?? view.contentRevision, sent?.items ?? emptyItems(unit));
+  return { full, utf8Bytes: utf8(full), ...refs };
+}
+
 // previous == null relies on A1's startup step listing every public subject as an addition (P2-A1-DISPLAY-CHANGES).
-function projectSnapshot(input: SnapshotProjectionInput, previous: SnapshotProjectionState | null): SnapshotProjectionResult {
+function projectSnapshot(input: SnapshotProjectionInput, previous: StoppableState | null, faults?: SnapshotFaults): StoppableResult {
   if (previous != null && previous.streamId !== input.streamId)
     throw new RangeError("a new display stream starts from previous = null");
   const changes = new Map<string, Change>();
@@ -794,84 +830,98 @@ function projectSnapshot(input: SnapshotProjectionInput, previous: SnapshotProje
   const byUnit = (unit: RuntimeUnitId) => [...changes.values()].filter((change) => change.unit === unit);
   const meta = (unit: RuntimeUnitId): Meta => ({ confirmation: input.confirmation.units[unit] });
   const noEvents: EventRefs = new Map();
-  const eew = projectDomain("U-E", previous?.domains.eew ?? null, input.eew, byUnit("U-E"), meta("U-E"),
-    previous?.domains.eew.eventRefs ?? noEvents, gates, eewTally);
-  const weatherCurrent = projectDomain("U-W", previous?.domains.weatherCurrent ?? null, input.weatherCurrent,
-    byUnit("U-W"), meta("U-W"), noEvents, gates, weatherTally);
-  const weatherTimeseries = projectDomain("U-F", previous?.domains.weatherTimeseries ?? null, input.weatherTimeseries,
-    byUnit("U-F"), meta("U-F"), noEvents, gates, timeseriesTally);
-  const tsunami = projectDomain("U-T", previous?.domains.tsunami ?? null, input.tsunami, byUnit("U-T"), meta("U-T"),
-    noEvents, gates, tsunamiTally);
-  const earthquake = projectDomain("U-Q", previous?.domains.earthquake ?? null, legacyQuake(input.earthquake), byUnit("U-Q"), meta("U-Q"),
-    noEvents, gates, seismicTally);
-  const nankai = projectDomain("U-N", previous?.domains.nankai ?? null, input.nankai, byUnit("U-N"), meta("U-N"),
-    noEvents, gates, nankaiTally);
-  const volcano = projectDomain("U-V", previous?.domains.volcano ?? null, input.volcano, byUnit("U-V"), meta("U-V"),
-    noEvents, gates, volcanoTally);
-  const landslide = projectDomain("U-L", previous?.domains.landslide ?? null, input.landslide, byUnit("U-L"), meta("U-L"),
-    noEvents, gates, landslideTally);
-  const flood = projectDomain("U-R", previous?.domains.flood ?? null, input.flood, byUnit("U-R"), meta("U-R"),
-    noEvents, gates, floodTally);
-  const briefing = projectDomain("U-B", previous?.domains.briefing ?? null, input.briefing, byUnit("U-B"), meta("U-B"),
-    noEvents, gates, briefingTally);
-  const localBulletins = projectDomain("U-M", previous?.domains.localBulletins ?? null, input.localBulletins, byUnit("U-M"), meta("U-M"),
-    noEvents, gates, localBulletinsTally);
-  const typhoon = projectDomain("U-Y", previous?.domains.typhoon ?? null, input.typhoon, byUnit("U-Y"), meta("U-Y"),
-    noEvents, gates, typhoonTally);
+  // P4-RF-AC06: 1 つの分野の計算の失敗は、その分野だけを最後に送った中身で止める。止めた分野は起動し直すまで計算し直さない。
+  const stopped = new Map(previous?.stopped), sent = previous?.snapshot?.current;
+  const domain = <View extends AnyView>(unit: RuntimeUnitId, last: DisplayDomainProjection<View> | undefined, shown: DisplayDomainView<View> | undefined,
+    empty: (views: CurrentViews) => View, run: (last: DisplayDomainProjection<View> | null) => DomainStep<View>): DomainStep<View> => {
+    const still = (projection: DisplayDomainProjection<View>): DomainStep<View> => ({ projection, eventRefs: noEvents, transitions: [], tallies: [] });
+    if (last != null && stopped.has(unit)) return still(last);
+    return attempt(faults?.failed, unit, () => run(last ?? null), () => {
+      stopped.set(unit, shown?.delivery ?? "full");
+      return still(stoppedDomain(unit, last ?? null, shown, () => empty(faults!.empty())));
+    });
+  };
+  const eew = domain("U-E", previous?.domains.eew, sent?.eew, (views) => views.eew, (last) =>
+    projectDomain("U-E", last, input.eew, byUnit("U-E"), meta("U-E"), previous?.domains.eew.eventRefs ?? noEvents, gates, eewTally));
+  const weatherCurrent = domain("U-W", previous?.domains.weatherCurrent, sent?.weatherCurrent, (views) => views.weatherCurrent, (last) =>
+    projectDomain("U-W", last, input.weatherCurrent, byUnit("U-W"), meta("U-W"), noEvents, gates, weatherTally));
+  const weatherTimeseries = domain("U-F", previous?.domains.weatherTimeseries, sent?.weatherTimeseries, (views) => views.weatherTimeseries, (last) =>
+    projectDomain("U-F", last, input.weatherTimeseries, byUnit("U-F"), meta("U-F"), noEvents, gates, timeseriesTally));
+  const tsunami = domain("U-T", previous?.domains.tsunami, sent?.tsunami, (views) => views.tsunami, (last) =>
+    projectDomain("U-T", last, input.tsunami, byUnit("U-T"), meta("U-T"), noEvents, gates, tsunamiTally));
+  const earthquake = domain("U-Q", previous?.domains.earthquake, sent?.earthquake, (views) => views.earthquake, (last) =>
+    projectDomain("U-Q", last, legacyQuake(input.earthquake), byUnit("U-Q"), meta("U-Q"), noEvents, gates, seismicTally));
+  const nankai = domain("U-N", previous?.domains.nankai, sent?.nankai, (views) => views.nankai, (last) =>
+    projectDomain("U-N", last, input.nankai, byUnit("U-N"), meta("U-N"), noEvents, gates, nankaiTally));
+  const volcano = domain("U-V", previous?.domains.volcano, sent?.volcano, (views) => views.volcano, (last) =>
+    projectDomain("U-V", last, input.volcano, byUnit("U-V"), meta("U-V"), noEvents, gates, volcanoTally));
+  const landslide = domain("U-L", previous?.domains.landslide, sent?.landslide, (views) => views.landslide, (last) =>
+    projectDomain("U-L", last, input.landslide, byUnit("U-L"), meta("U-L"), noEvents, gates, landslideTally));
+  const flood = domain("U-R", previous?.domains.flood, sent?.flood, (views) => views.flood, (last) =>
+    projectDomain("U-R", last, input.flood, byUnit("U-R"), meta("U-R"), noEvents, gates, floodTally));
+  const briefing = domain("U-B", previous?.domains.briefing, sent?.briefing, (views) => views.briefing, (last) =>
+    projectDomain("U-B", last, input.briefing, byUnit("U-B"), meta("U-B"), noEvents, gates, briefingTally));
+  const localBulletins = domain("U-M", previous?.domains.localBulletins, sent?.localBulletins, (views) => views.localBulletins, (last) =>
+    projectDomain("U-M", last, input.localBulletins, byUnit("U-M"), meta("U-M"), noEvents, gates, localBulletinsTally));
+  const typhoon = domain("U-Y", previous?.domains.typhoon, sent?.typhoon, (views) => views.typhoon, (last) =>
+    projectDomain("U-Y", last, input.typhoon, byUnit("U-Y"), meta("U-Y"), noEvents, gates, typhoonTally));
 
   // P2-A8-NOTICE: semantic invalidation, then TTL, then generation, then capacity.
   const clockValid = dateValue(input.nowMs);
-  let expiryInvalid = false;
-  const created: VisibleNotice[] = [];
-  const replaced = new Map<string, DisplayNoticeSource | null>();
-  const create = (unit: RuntimeUnitId, operation: Operation, key: string, kind: VisibleNotice["kind"],
-    source: DisplayNoticeSource | null) => {
-    if (!clockValid) return;
-    const expiresAt = input.nowMs + TTL[unit];
-    if (!dateValue(expiresAt)) { expiryInvalid = true; return; }
-    created.push(notice(sha256([unit, operation, key]), unit, operation, kind, source, expiresAt));
-  };
-  for (const transition of eew.transitions) {
-    const targetId = sha256(["U-E", transition.operation, transition.eventId]);
-    // Invalidation wins over generation in the same step.
-    if (transition.after == null) invalidated.add(targetId);
-    if (invalidated.has(targetId)) continue;
-    if (previous == null || !transition.accepted) continue;
-    if (transition.before == null)
-      create("U-E", transition.operation, transition.eventId, "eewNew",
-        noticeSource("U-E", transition.warningSource ?? transition.anySource, null));
-    else if (transition.before === "forecast" && transition.after === "warning")
-      create("U-E", transition.operation, transition.eventId, "eewWarning",
-        noticeSource("U-E", transition.warningSource, null));
-  }
-  for (const [unit, step] of [["U-W", weatherCurrent], ["U-F", weatherTimeseries]] as const)
-    for (const { change, before, after } of step.tallies) {
-      const targetId = sha256([unit, change.operation, change.subject]);
-      const old = weatherState(change.before, before), next = weatherState(change.after, after);
-      if (change.after == null || next.unavailable == null) {
-        if (old.unavailable != null || change.after == null) invalidated.add(targetId);
-        continue;
-      }
-      const target = change.after;
-      const source = () => noticeSource(unit, weatherSource(target), target.office);
-      if (old.unavailable == null) {
-        if (previous != null && old.active && gates.has(JSON.stringify([unit, change.operation, change.subject])))
-          create(unit, change.operation, change.subject, "unavailable", source());
-      } else if (old.unavailable !== next.unavailable) replaced.set(targetId, source());
+  // P4-RF-AC06 (5): お知らせを作る計算の失敗は、この公開のお知らせを 0 件にする。
+  const { selected, expiryInvalid } = attempt(faults?.failed, "notices", () => {
+    let expiryInvalid = false;
+    const created: VisibleNotice[] = [];
+    const replaced = new Map<string, DisplayNoticeSource | null>();
+    const create = (unit: RuntimeUnitId, operation: Operation, key: string, kind: VisibleNotice["kind"],
+      source: DisplayNoticeSource | null) => {
+      if (!clockValid) return;
+      const expiresAt = input.nowMs + TTL[unit];
+      if (!dateValue(expiresAt)) { expiryInvalid = true; return; }
+      created.push(notice(sha256([unit, operation, key]), unit, operation, kind, source, expiresAt));
+    };
+    for (const transition of eew.transitions) {
+      const targetId = sha256(["U-E", transition.operation, transition.eventId]);
+      // Invalidation wins over generation in the same step.
+      if (transition.after == null) invalidated.add(targetId);
+      if (invalidated.has(targetId)) continue;
+      if (previous == null || !transition.accepted) continue;
+      if (transition.before == null)
+        create("U-E", transition.operation, transition.eventId, "eewNew",
+          noticeSource("U-E", transition.warningSource ?? transition.anySource, null));
+      else if (transition.before === "forecast" && transition.after === "warning")
+        create("U-E", transition.operation, transition.eventId, "eewWarning",
+          noticeSource("U-E", transition.warningSource, null));
     }
-  // A reason-only change replaces the notice but keeps its original expiresAt.
-  let notices = (previous?.notices ?? []).filter((item) => !invalidated.has(item.targetId)).map((item) =>
-    replaced.has(item.targetId)
-      ? notice(item.targetId, item.unit, item.operation, item.kind, replaced.get(item.targetId) ?? null, item.expiresAt)
-      : item);
-  if (clockValid) notices = notices.filter((item) => input.nowMs < item.expiresAt);
-  const fresh = new Set(created.map((item) => item.targetId));
-  notices = [...notices.filter((item) => !fresh.has(item.targetId)), ...created];
-  const selected = selectNotices(notices);
+    for (const [unit, step] of [["U-W", weatherCurrent], ["U-F", weatherTimeseries]] as const)
+      for (const { change, before, after } of step.tallies) {
+        const targetId = sha256([unit, change.operation, change.subject]);
+        const old = weatherState(change.before, before), next = weatherState(change.after, after);
+        if (change.after == null || next.unavailable == null) {
+          if (old.unavailable != null || change.after == null) invalidated.add(targetId);
+          continue;
+        }
+        const target = change.after;
+        const source = () => noticeSource(unit, weatherSource(target), target.office);
+        if (old.unavailable == null) {
+          if (previous != null && old.active && gates.has(JSON.stringify([unit, change.operation, change.subject])))
+            create(unit, change.operation, change.subject, "unavailable", source());
+        } else if (old.unavailable !== next.unavailable) replaced.set(targetId, source());
+      }
+    // A reason-only change replaces the notice but keeps its original expiresAt.
+    let notices = (previous?.notices ?? []).filter((item) => !invalidated.has(item.targetId)).map((item) =>
+      replaced.has(item.targetId)
+        ? notice(item.targetId, item.unit, item.operation, item.kind, replaced.get(item.targetId) ?? null, item.expiresAt)
+        : item);
+    if (clockValid) notices = notices.filter((item) => input.nowMs < item.expiresAt);
+    const fresh = new Set(created.map((item) => item.targetId));
+    notices = [...notices.filter((item) => !fresh.has(item.targetId)), ...created];
+    return { selected: selectNotices(notices), expiryInvalid };
+  }, () => ({ selected: selectNotices([]), expiryInvalid: false }));
   const diagnostics: DiagnosticDetails[] = selected.excluded === 0 ? [] : [{ level: "WARN", component: "view-projector",
     reason: "snapshotNoticeCapacityExceeded", count: selected.excluded }];
-  const state = (snapshot: DisplaySnapshot | null): SnapshotProjectionState => ({
-    streamId: input.streamId, snapshot, notices: selected.notices,
+  const state = (snapshot: DisplaySnapshot | null): StoppableState => ({
+    streamId: input.streamId, snapshot, notices: selected.notices, ...stopped.size === 0 ? {} : { stopped },
     domains: { eew: { ...eew.projection, eventRefs: eew.eventRefs },
       weatherCurrent: weatherCurrent.projection, weatherTimeseries: weatherTimeseries.projection, tsunami: tsunami.projection,
       earthquake: earthquake.projection, nankai: nankai.projection, volcano: volcano.projection,
@@ -907,9 +957,12 @@ function projectSnapshot(input: SnapshotProjectionInput, previous: SnapshotProje
   if (commonBytes > COMMON_BUDGET) return { kind: "rejected", state: state(published), reason: "snapshotCommonBudgetExceeded",
     diagnostics: [...diagnostics, { level: "WARN", component: "view-projector", reason: "snapshotCommonBudgetExceeded", count: commonBytes }] };
   // RES-06: only when the complete total exceeds 1 MiB do over-budget domains become summaries.
-  const overflow = shellBytes + domains.reduce((sum, item) => sum + item.utf8Bytes, 0) > SNAPSHOT_BYTES;
+  // P4-RF-AC06 (5): この計算の失敗は、越えた時と同じ形で送る（全文で送ると上限を越えうる）。
+  // 要約のまま止まった分野は、もう送らない全文でなく、送る要約の byte で足す（同 (4)。全文で足すと、止まっていない分野まで要約になる）。
+  const sentBytes = (item: DisplayDomainProjection<AnyView>) => stopped.get(item.full.unit) === "summary" ? utf8(summary(item)) : item.utf8Bytes;
+  const overflow = attempt(faults?.failed, "summaries", () => shellBytes + domains.reduce((sum, item) => sum + sentBytes(item), 0) > SNAPSHOT_BYTES, () => true);
   const deliver = <View>(projection: DisplayDomainProjection<View>): DisplayDomainView<View> =>
-    overflow && projection.utf8Bytes > DOMAIN_BUDGET ? summary(projection) : projection.full;
+    stopped.get(projection.full.unit) === "summary" || overflow && projection.utf8Bytes > DOMAIN_BUDGET ? summary(projection) : projection.full;
   const snapshot: DisplaySnapshot = { ...shell, current: { eew: deliver(eew.projection),
     weatherCurrent: deliver(weatherCurrent.projection), weatherTimeseries: deliver(weatherTimeseries.projection),
     tsunami: deliver(tsunami.projection), earthquake: deliver(earthquake.projection), nankai: deliver(nankai.projection),
@@ -935,7 +988,8 @@ function projectSnapshot(input: SnapshotProjectionInput, previous: SnapshotProje
   return { kind: "projected", state: state(snapshot), snapshot, utf8Bytes, diagnostics };
 }
 
-export { dateValue, projectSnapshot };
+export { attempt, dateValue, emptyItems, projectSnapshot, stoppedItems };
+export type { SnapshotFaults, StoppableState, ViewFailed };
 
 // P3-REC-AC13 (3): UnconfirmedReason に語を足して UNCONFIRMED_KEYS に足し忘れると、ここで型が落ちる（落とすと集計と確認の状態から漏れる）。
 const unconfirmedKeysComplete: [Exclude<UnconfirmedReason, (typeof UNCONFIRMED_KEYS)[number]>] extends [never] ? true : never = true;

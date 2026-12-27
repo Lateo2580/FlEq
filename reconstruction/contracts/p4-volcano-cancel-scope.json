@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "bdcb5f0409e65635d53836d86ada9f3ef29d1b72efedd957e850c129e4e17847",
+    "sha256": "96fc860c370d75acf4522b2604b51d5cb6a8f8b45768bd2c85224c0ba0341293",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -224,7 +224,7 @@
         "requirement": "降灰の速報と詳細の表示（P4-VCS-D-ASH-PAIR=A）: (1) 速報の記録は速報の予報の終わりまで、詳細の記録は詳細の予報の終わりまで、それぞれ view.ashfalls と表示の部品のカードに出る。違う種類の採用・取消・期限切れでは出方が変わらない (2) 1 つの火山に速報と詳細のカードが同時に 2 枚出ることがある（S2 の 12:51〜12:55、S3 の 12:51〜12:52、S4 の 13:35〜13:40、S5。取消が無ければ速報の期限 13:31 まで） (3) 取り直し（S3'。dmdata が報を表 §2 の列の順で受けていたとき）の後のカードは、同じ報を受け続けた場合の同じ時点のカードと同じ（通知の印・intent は比べない）。無いと: 速報だけが持つ事実（小さな噴石の落下）が速報の期限より前に画面から消えるか、取り直しの後と受け続けた場合で画面が分かれる",
         "evidenceRefs": [
           "reconstruction/contracts/p4-volcano-cancel-scope-tables.md",
-          "reconstruction/src/runtime/owner-runtime.ts:916 «42dd095b9565eb4e»",
+          "reconstruction/src/runtime/owner-runtime.ts:936 «42dd095b9565eb4e»",
           "reconstruction/src/recovery/recovery.ts",
           "test/fixtures/66_01_02_210514_VFVO54.xml"
         ]

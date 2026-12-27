@@ -6,19 +6,19 @@ import { Worker } from "node:worker_threads";
 
 import chalk from "chalk";
 
-import type { ClockReading, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading, DiagnosticEvent, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
 import type { EewLogField, HostCommandPort, HostStatus, LegacyNotifyCategory, OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
-import type { ExecutionPlace, OwnerReply } from "../../contracts/p3-execution-split.types";
+import type { ExecutionPlace, FailedReport, OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { RecoveryDigestView, RecoveryProgressUnit } from "../../contracts/p3-recovery.types";
 import type { TerminalControl, TerminalReport } from "../../contracts/p3-terminal-output.types";
-import { muteActive } from "../cli/notification-gate";
+import { muteActive, notifyEnabled } from "../cli/notification-gate";
 import type { NotificationSettings } from "../cli/notification-gate"; import { compareVersion } from "../contracts-revision/version";
 import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-delivery/adapter";
 import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { FAULT_ADVICE, faultTitle, jsonRecord, jsonString, localClock, width } from "./format";
+import { FAULT_ADVICE, faultTitle, jsonRecord, jstOf, jsonString, localClock, viewStoppedTitle, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -58,10 +58,13 @@ const FAULT_WORDS: Readonly<Record<ExecutionPlace, Readonly<{ stopped: string; u
 };
 const FAULT_SHORT = { stopped: "停止中", unresponsive: "無応答" } as const;
 
+// P4-RF-AC04: 1 通の失敗を鳴らす種類（噴火警報・噴火速報・火山の海上警報と予報・南海トラフ・後発地震）と、知らせ終えた報を覚える数（P4-RF-RES-01）。
+const LOUD_TYPES = /^(?:VFVO5[06]|VFSV(?:5\d|6[01])|VYSE(?:5[0-2]|60))$/, TOLD_LIMIT = 64;
+
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest と分野ごとの進み具合は publishDisplay が snapshot ごとに渡す（AC14 (1)、P4-RDG-AC04）。
 // mirror は参照を置き換えるだけ（P3-TP-AC06 (3)）。項目は promptLabel の中で作る。
-type TerminalSink = Readonly<{ inputDone(reply: InputDone): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null, progress?: readonly RecoveryProgressUnit[] | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
+type TerminalSink = Readonly<{ inputDone(reply: InputDone, adopted?: boolean): void; recoveryDone(reply: Extract<OwnerReply, { kind: "recoveryDone" }>): void;inputDropped(inputId: string, headType: string, reason: "discarded"): void; inputDropped(inputId: string, headType: string | null, reason: Readonly<{ refused: string }>): void; digest(view: RecoveryDigestView | null, progress?: readonly RecoveryProgressUnit[] | null): void; mirror(views: PromptMirror): void; ownerNotice(item: OwnerNotice): void; diagnosticFailed(line: string): void; socketCloseFailed(): void }>; // P3-TDR-AC02 (1): inputDropped は host が番号を振って owner に渡さなかった入力。捨てるのは種類のコードを読んだ後だけなので、種類のコードの無い「捨てた」は書けない形にする
 // AC02 (5): 試験で差し替える writer。done を呼ぶまで次を送らない。failed は整形に失敗した単位の、batch の中の位置（P4-TOUT-AC03 (2)）。
 type TerminalWriter = (batch: TerminalBatch, done: (failed?: readonly number[]) => void) => void;
 type TerminalOutput = Readonly<{
@@ -202,6 +205,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   // P3-TL8-AC04 (4)(7)・D-MEMORY: 最後に積んだ全国の集約通報の参照（保存しない）。push の前に置き、push がその単位を落としたら消す。
   let national: ShortReport | null = null;
   // P3-TL10-AC01 (1)(9): 降灰予報（定時）のまとまり（保存しない。回線・取り直し・clear では消さない）。鍵は ReportDateTime の生の字と運用区分、時刻は monotonic。
+  const ashSubjects = new WeakMap<ShortReport, string>(); // 待ちの報の、分野の記録の subject（火山コードごと。P4-RF-AC03 の取消で引く）
   let ash: { reports: ShortReport[]; reportDateTimeRaw: string | null; status: string | null; firstMs: number; lastMs: number } | null = null;
   // P3-TL10-AC03 (3)(6): held の VPOA50 の待ちの表（subject → 報と期限〔monotonic〕）。置いた順が期限の順で、置き換えは位置と期限を保つ（Map.set）。
   const rain = new Map<string, { report: ShortReport; dueMs: number }>();
@@ -420,6 +424,37 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   let unstable = false, upSince: number | null = null, lastReportWallMs: number | null = null, attachedWallMs = created.wallTimeMs;
   // RET-02: 覚える切断の時刻は直近 3 つ（monotonic）。
   const losses: number[] = [];
+  // P4-RF-AC05 (5)(6): FlEq の失敗の通知と音。ミュートの間は、条件に categories のどれかがある時だけ。host の worker の listener と返信の処理の中で同期に呼ばれるので投げない。
+  const ring = (title: string, body: string, categories: readonly LegacyNotifyCategory[], audible = true): void => {
+    if (settings != null && muteActive(settings, clock().monotonicMs) && settings.mute?.rules.some((rule) => categories.includes(rule.category)) !== true) return;
+    try { notify(title, body).catch(() => {}); } catch { /* 投げない */ }
+    if (!audible || settings?.sound === false) return;
+    try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
+  };
+  const told = new Set<string>();
+  // P4-RF-AC04: 1 通の失敗。出すかは設定で 1 回だけ判じ、出さなかった報も知らせ終えたと数える（ミュートが解けても出し直さない）。
+  const tellFailed = (reports: readonly FailedReport[] = []): void => {
+    const fresh = reports.filter((item) => LOUD_TYPES.test(item.headType) && !told.has(item.report));
+    if (fresh.length === 0) return;
+    for (const { report } of fresh) told.add(report);
+    for (const report of told) { if (told.size <= TOLD_LIMIT) break; told.delete(report); }
+    const normal = fresh.filter((item) => item.operation === "normal");
+    const last = (normal.length > 0 ? normal : fresh).reduce((left, right) => right.receivedAt >= left.receivedAt ? right : left), categories = UNIT_NOTIFY[last.unit];
+    if (settings != null && !categories.some((category) => notifyEnabled(settings, category))) return;
+    const name = last.headType === "VYSE60" ? "北海道・三陸沖後発地震注意情報" : last.unit === "U-N" ? "南海トラフの情報" : "火山の情報";
+    const prefix = last.operation === "normal" ? "" : last.operation === "training" ? "【訓練】" : "【試験】";
+    let received = "";
+    try { received = `受信 ${jstOf(last.receivedAt).slice(11, 16)}。`; } catch { /* 取り直しの一覧の受信時刻は Date の上限まで通る。日時に直せなければ省いて知らせる */ }
+    // 時刻は、並んで出る緊急地震速報・津波の「（処理できなかった情報）を受信」（unreadableBody）と同じ日本時間。
+    ring(`${prefix}${name}（処理できなかった情報）を受信`, `${received}FlEq の失敗で処理できませんでした`, categories, last.operation === "normal");
+  };
+  // P4-RF-AC03: 端末の材料を作れなかった返信なら、その報の所に 1 行を出す。取消の材料だったかは分からないので、全国の集約通報の覚えも消す
+  //（残すと、取消の後に同じ中身で出し直された報が端末に出ない）。
+  const lostTextOf = (diagnostics: readonly DiagnosticEvent[]) => diagnostics.find((event) => event.reason === "terminalTextFailed");
+  const tellLostText = (event: DiagnosticEvent): void => {
+    national = null;
+    push({ kind: "notice", notice: { kind: "lostText" }, prompt: promptOf() }, event.unit ?? null);
+  };
   // P3-TO-D-CONN-NOTIFY（作者裁定 A）: 分野 connection が off か mute の間（rules によらない）は出さない。
   // 分野 connection の key（C18 の NotifyCategory）が無ければ on。
   const notifyAllowed = (now: ClockReading): boolean => {
@@ -583,7 +618,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   // P4-RDG-AC02 (1): 行を出した取り直しの地震の報。無いと、発表から 24 時間を過ぎて地震の記録に残らない報の行が、繋ぎ直すたびに出る。
   const quakesShown = new Map<string, Readonly<{ eventId: string | null; headType: string; at: number }>>();
   return {
-    sink: { inputDone(reply) {
+    sink: { inputDone(reply, adopted = true) { // adopted: 採らなかった返信では、失敗の 1 行・通知・音を出さない。待ちの扱いは採った時と同じ（P4-RF-AC03・AC04）
       // AC08 (1): 返信の terminal の参照と、その返信の outcomes のうち U-E のもの（facts.report を持つ）を積み、地震の取消の報では同じ outcomes の U-Q の facts から震源名と発生時刻の字を読む（P3-TL9-AC06 (3)）だけ。
       // P3-CLI-AC27 (1): 区切りを過ぎていれば、前の時間の要約を報より先に積む。時刻はこの 1 回だけ読む。
       const now = clock(), nowMs = now.wallTimeMs;
@@ -597,6 +632,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-TL10-AC03 (1)(5): 返信の U-B の accepted の subjects を 1 回見て、自分の記録を取り、表の subject で held でなくなったものを積まずに外す。
       const short = reply.terminal?.kind === "short" && reply.terminal.unit === "U-B" ? reply.terminal : null;
       const rainReport = short?.head.headType === "VPOA50" ? short : null;
+      const textLost = lostTextOf(reply.output.diagnostics);
       let own: SubjectOutcome | null = null, waited = false;
       if (rain.size > 0 || rainReport != null) {
         for (const { unit, outcome } of reply.output.outcomes) {
@@ -604,7 +640,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           for (const subject of outcome.subjects) {
             const mine = subject.source?.inputId === inputId;
             if (mine) own ??= subject;
-            if (subject.transition !== "held" && rain.delete(subject.subject) && mine) waited = true;
+            // P4-RF-AC03: 対応報の字を作れなかった時は、待っている報を残す（外すと、どちらの字でも端末に出ない）。
+            if (subject.transition !== "held" && !(textLost != null && subject.transition === "aliased") && rain.delete(subject.subject) && mine) waited = true;
           }
         }
       }
@@ -654,6 +691,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (ash != null && (ash.reportDateTimeRaw !== ashfall.head.reportDateTimeRaw || ash.status !== ashfall.head.operation)) flushAsh();
           if (ash == null) ash = { reports: [], reportDateTimeRaw: ashfall.head.reportDateTimeRaw, status: ashfall.head.operation, firstMs: now.monotonicMs, lastMs: now.monotonicMs };
           ash.reports = [...ash.reports.filter((item) => item.head.eventId !== ashfall.head.eventId), ashfall];
+          for (const { outcome } of reply.output.outcomes) if (outcome.kind === "accepted")
+            for (const { subject, source } of outcome.subjects) if (source?.inputId === inputId && source.family === "VFVO53") ashSubjects.set(ashfall, subject);
           ash.lastMs = now.monotonicMs;
           lastOutputMs = now.monotonicMs;
           held = { ...taken, result: "まとめて出す" };
@@ -705,6 +744,23 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           eewLog?.record(subject);
         }
       }
+      if (textLost != null) {
+        if (adopted) tellLostText(textLost);
+        // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
+        for (const { unit, outcome } of reply.output.outcomes) {
+          if (outcome.kind !== "accepted") continue;
+          for (const { subject, transition, operation, source, facts } of outcome.subjects) {
+            if (transition !== "cancelled") continue;
+            if (unit === "U-F" && series?.reports.delete(subject) === true && series.reports.size === 0) series = null;
+            if (unit === "U-V" && source?.family === "VFVO53" && ash != null) {
+              const status = ash.status; // 受けた時に保持の期限を過ぎていた報は subject が付かないので、EventID で引く
+              ash.reports = ash.reports.filter((item) => ashSubjects.has(item) ? ashSubjects.get(item) !== subject : status !== operation || item.head.eventId?.trim() !== facts.eventId);
+              if (ash.reports.length === 0) ash = null;
+            }
+          }
+        }
+      }
+      if (adopted) tellFailed(reply.failedReports);
       // P3-TO-D-UNREADABLE（作者裁定 A）: 何も出さなかった入力だけ、その入力の unreadable・unidentified のカードを返信の view から探す（views は変わった unit だけ）。
       let card: Readonly<{ unit: RuntimeUnitId; headType: string }> | null = null;
       if (shown == null && repeated == null && held == null) {
@@ -713,11 +769,14 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (found != null) { push({ kind: "unreadable", card: found, prompt }, delta.unit); card = { unit: delta.unit, headType: found.headType }; break; }
         }
       }
+      // P4-RF-AC02 (2): 新しい読めない報のカードが上限まで在ると、受信時刻の古い失敗の 1 通はカードに残らない。帯だけは出す。
+      const [failed] = reply.failedReports ?? [];
+      if (failed != null && card == null) push({ kind: "unreadable", card: { kind: "unreadable", inputId, headType: failed.headType, operation: failed.operation, receivedAt: failed.receivedAt, reason: "requiredStructureInvalid", title: null, headline: null, reportDateTimeRaw: null, rawCut: false, count: 1, hasRaw: false }, prompt }, failed.unit);
       if (shown != null) lastReportWallMs = nowMs;
       // AC17 (1): 出さない理由は取り直し（owner の recoveryInput は decode を持たない返信）か採らなかったか、全国の集約通報の前と同じ（P3-TL8-AC04 (8)）。
       if (options.debug === true) {
         // 返信が種類のコードを持たない入力（採らなかった入力・取り直し）は、種類のコードと unit を書かない（「不明」とは出さない）。
-        const known = shown ?? repeated ?? held ?? card;
+        const known = shown ?? repeated ?? held ?? card ?? failed;
         const result = shown != null ? "出した" : repeated != null ? "出さない・前と同じ" : held != null ? held.result : `出さない・${reply.decode == null ? "取り直し" : "採らなかった"}`;
         notice({ kind: "debug", text: known == null ? `debug: ${inputId}（${result}）` : `debug: ${known.headType} ${inputId}（${known.unit}、${result}）` });
       }
@@ -729,11 +788,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-OSN-AC02 (1)(3)・P4-RF-AC05 (5)(6): host の worker の listener と毎秒の判定の中で同期に呼ばれるので投げない。帯は設定によらずいつも出し、戻りは帯だけ。
       notice({ kind: "owner", notice: item });
       if (item.kind === "responded") return;
-      const now = clock(), categories = placeNotify(item.place);
-      if (settings != null && muteActive(settings, now.monotonicMs) && settings.mute?.rules.some((rule) => categories.includes(rule.category)) !== true) return;
-      try { notify("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`).catch(() => {}); } catch { /* 投げない */ }
-      if (settings?.sound === false) return;
-      try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
+      if (item.kind === "viewStopped") { ring("FlEq", `${viewStoppedTitle(item.units)}。${FAULT_ADVICE.stopped}`, item.units.flatMap((unit) => UNIT_NOTIFY[unit])); return; }
+      ring("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`, placeNotify(item.place));
     }, digest(view, progress) {
       // P3-TO-D-DIGEST: null から値になった最初の 1 回だけ。
       if (!digestShown && view != null) {
@@ -765,6 +821,9 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         if (nationwide != null) national = nationwide.national == null ? null : nationwide;
         push({ kind: "report", report, prompt: promptOf(), recovered: true });
       }
+      const textLost = lostTextOf(reply.output.diagnostics);
+      if (textLost != null) tellLostText(textLost);
+      tellFailed(reply.failedReports);
     }, diagnosticFailed(text) {
       // P4-TOUT-AC02 (2): 閉じた後の 1 行は出さない。
       if (!closed) push({ kind: "line", text, prompt: promptOf() });

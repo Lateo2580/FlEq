@@ -1,6 +1,6 @@
 import type { AcquisitionOrigin, DecodedMaterial, ParserMailboxResult } from "../../contracts/p1-parser-boundary.types";
 import type { RecoveryReport, UnitJob, UnitTable } from "../../contracts/p3-unit-table.types";
-import type { ExecutionPlace, OwnerOutput, RecoveryInputResult } from "../../contracts/p3-execution-split.types";
+import type { ExecutionPlace, FailedReport, OwnerOutput, RecoveryInputResult } from "../../contracts/p3-execution-split.types";
 import type {
   CheckpointCapture,
   CheckpointResult,
@@ -29,7 +29,7 @@ import type {
 import type { CodecMap } from "../checkpoint/checkpoint";
 import { CARD_AREAS, CARD_AREAS_BYTES, CARD_TEXT, cardLimits, keptCards, keptLosses, lossReasons } from "../checkpoint/checkpoint";
 import { headlineOf, rewriteBounded, titleOf } from "../units/unreadable";
-import { boundDiagnosticDetails, boundedString, completeDiagnostic, parserDiagnosticReasons } from "./runtime-diagnostic"; import { validInputId } from "../contracts-revision/version";
+import { boundDiagnosticDetails, boundedString, completeDiagnostic, errorText, parserDiagnosticReasons } from "./runtime-diagnostic"; import { validInputId } from "../contracts-revision/version";
 import { classifyHeadType, executionPlaces, runtimeUnits } from "./unit-coverage"; import type { WeatherTimeseriesDetailRequest, WeatherTimeseriesDetailResponse } from "../../contracts/p2-weather-timeseries-unit.types"; import { weatherTimeseriesDetail } from "../units/weather-timeseries/weather-timeseries-unit"; import type { WeatherCurrentDetailRequest, WeatherCurrentDetailResponse } from "../../contracts/p3-uw-canon.types"; import type { BulletinTextRequest, BulletinTextResponse } from "../../contracts/p3-bulletin-text-api.types"; import type { VolcanoBulletin } from "../../contracts/p3-volcano-unit.types"; import type { NankaiInformation } from "../../contracts/p3-nankai-unit.types"; import { weatherCurrentDetail } from "../units/weather-current/weather-current-public";
 
 // P3-EXECUTION-SPLIT-001 (C3a) owner core: everything one owner does to its own units, as pure functions of
@@ -64,6 +64,7 @@ type OwnerStep = Readonly<{
   confirmationEvidence: readonly CurrentConfirmationEvidence[];
   retiredEvents: OwnerOutput["retiredEvents"];
   diagnostics: readonly DiagnosticEvent[];
+  failedReports: readonly FailedReport[]; // P4-RF-AC02: 受信の計算が例外で終わった報
 }>;
 
 // P3-UM-AC11 (2)(3): headType と receivedAt は item の値（host は常に渡す）。parser が断った入力の振り分け先とカードの受信時刻に使う。
@@ -266,14 +267,23 @@ function session(start: OwnerState, units: UnitTable, clock: ClockReading | null
   const displayChanges: RuntimeDisplayChange[] = [];
   const confirmationEvidence: CurrentConfirmationEvidence[] = [];
   const diagnostics: DiagnosticEvent[] = [];
+  const failedReports: FailedReport[] = [];
   const viewUnits = new Set<RuntimeUnitId>();
   const changed = (unit: RuntimeUnitId) => { if (!changedUnits.includes(unit)) changedUnits.push(unit); };
   const diagnose = (details: DiagnosticDetails) => {
     if (clock == null) throw new Error("diagnostic requires an explicit clock");
     diagnostics.push(completeDiagnostic(details, clock, start.runId));
   };
-  const reduceJob = (job: UnitJob, clock: ClockReading, receive: boolean) => { const unit = job.unit; // job は unitJob か notifyUnreadable が組む
-    const step = runUnitJob(units, job);
+  // P4-RF-AC02 (1): 返した期限の値は、next を書く前に確かめる。書いた後に投げると、受け止めた受信の途中の値が state に残る。
+  const computeStep = (job: UnitJob) => {
+    const step = runUnitJob(units, job), deadline = step.nextDeadline;
+    if (deadline != null && (deadline.wallTimeMs == null && deadline.monotonicMs == null
+      || deadline.wallTimeMs != null && !Number.isFinite(deadline.wallTimeMs)
+      || deadline.monotonicMs != null && !Number.isFinite(deadline.monotonicMs)))
+      throw new RangeError("unit returned an invalid deadline");
+    return step;
+  };
+  const reduceJob = (job: UnitJob, clock: ClockReading, receive: boolean, step = computeStep(job)) => { const unit = job.unit; // job は unitJob か notifyUnreadable が組む
     const previous = ownUnit(next, unit);
     // P3-NL-AC14 (4)(5): unit の採用の結果の診断を数える。同じ入力で unit が世代を進めたなら、その世代に含める。
     const losses = addLosses(next.losses[unit], unit, step.diagnostics, clock.wallTimeMs);
@@ -295,10 +305,6 @@ function session(start: OwnerState, units: UnitTable, clock: ClockReading | null
       changed(unit);
     }
     const deadline = step.nextDeadline;
-    if (deadline != null && (deadline.wallTimeMs == null && deadline.monotonicMs == null
-      || deadline.wallTimeMs != null && !Number.isFinite(deadline.wallTimeMs)
-      || deadline.monotonicMs != null && !Number.isFinite(deadline.monotonicMs)))
-      throw new RangeError("unit returned an invalid deadline");
     const previousDeadline = next.deadlines[unit] ?? null;
     if (deadline?.wallTimeMs !== previousDeadline?.wallTimeMs
       || deadline?.monotonicMs !== previousDeadline?.monotonicMs)
@@ -314,7 +320,17 @@ function session(start: OwnerState, units: UnitTable, clock: ClockReading | null
     step.diagnostics.forEach(diagnose);
     return step;
   };
-  const reduceUnit = (unit: RuntimeUnitId, unitInput: UnitInput) => reduceJob(unitJob(next, unit, unitInput), unitInput.clock, unitInput.kind === "receive");
+  const reduceUnit = (unit: RuntimeUnitId, unitInput: Exclude<UnitInput, { kind: "receive" }>) => reduceJob(unitJob(next, unit, unitInput), unitInput.clock, false);
+  // P4-RF-AC02: 分野の受信の計算の例外だけを受け止める（期限・保存・カード・view の計算は投げたまま場所を止める）。null は投げた時で、state は受ける前のまま。
+  const receiveUnit = (unit: RuntimeUnitId, unitInput: Extract<UnitInput, { kind: "receive" }>) => {
+    const job = unitJob(next, unit, unitInput), { material } = unitInput;
+    let step: RuntimeUnitSteps[RuntimeUnitId];
+    try { step = computeStep(job); } catch (error) {
+      diagnose({ level: "ERROR", component: `shared-runtime: ${errorText(error)}`, reason: "unitReceiveFailed", unit, inputId: material.inputId });
+      return null;
+    }
+    return reduceJob(job, unitInput.clock, true, step);
+  };
   const notifyUnreadable = (unit: "U-E" | "U-T", input: UnreadableInput) => // P3-UM-AC12 (1): 読めない報のカードの通知の入力を 1 件渡す
     reduceJob(unit === "U-E" ? { unit, state: ownUnit(next, unit), input } : { unit, state: ownUnit(next, unit), input }, input.clock, false);
   // force: 根拠が verified に替わった要求で、到来の判定を通さず unit ごとに 1 回当てる（P3-EF-AC02 (7)。時計が後ろへ直っても保留の記録を回収する）。
@@ -374,12 +390,12 @@ function session(start: OwnerState, units: UnitTable, clock: ClockReading | null
     beforeProjection?.();
     const views = !project || viewUnits.size === 0 ? EMPTY : [...viewUnits].map((unit) => projectView(next, units, unit));
     return { state: next, changedUnits, generationInputIds, views, outcomes, displayChanges, confirmationEvidence,
-      retiredEvents, diagnostics };
+      retiredEvents, diagnostics, failedReports };
   };
   return {
     get state() { return next; },
     set state(value: OwnerState) { next = value; },
-    reduceUnit, notifyUnreadable, applyDeadlines, diagnose, setPersistence, finish, generationInputIds, displayChanges, outcomes, changed, addCard,
+    reduceUnit, receiveUnit, notifyUnreadable, applyDeadlines, diagnose, setPersistence, finish, generationInputIds, displayChanges, outcomes, changed, addCard, failedReports,
     viewed: (unit: RuntimeUnitId) => { viewUnits.add(unit); },
   };
 }
@@ -462,6 +478,7 @@ function deadlineOwner(state: OwnerState, clock: ClockReading, units: UnitTable,
   return work.finish();
 }
 
+type ReceiveResult = Readonly<{ decisions: RuntimeUnitSteps[RuntimeUnitId]["decisions"]; intents: readonly unknown[] }>;
 function routedUnit(state: OwnerState, completion: ParserCompletion): RuntimeUnitId | undefined {
   const route = completion.result.kind === "decoded" ? classifyHeadType(completion.result.material.headType) : null;
   if (!state.accepting || route?.status !== "ready") return undefined;
@@ -494,7 +511,10 @@ function receiveOwner(state: OwnerState, completion: ParserCompletion, clock: Cl
   if (unit != null && completion.result.kind === "decoded") {
     const generationBeforeReceive = ownUnit(work.state, unit).persistence.currentGeneration, lossesBefore = work.state.losses[unit];
     const { material } = completion.result;
-    const received = work.reduceUnit(unit, { kind: "receive", material, clock, basis });
+    const step = work.receiveUnit(unit, { kind: "receive", material, clock, basis });
+    if (step == null) work.failedReports.push({ unit, headType: material.headType, operation: material.operation, receivedAt,
+      report: wireSha([unit, material.headType, material.operation, material.eventIdRaw, material.serialRaw, material.reportDateTimeRaw, material.controlDateTimeRaw, material.infoTypeRaw]) });
+    const received: ReceiveResult = step ?? { decisions: [{ subject: "", operation: material.operation, decision: "rejected", reason: "requiredStructureInvalid" }], intents: [] }; // P4-RF-AC02 (2): 後は分野が断った報と同じ
     if (seen != null) { seen.held = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "noChange"); seen.subject = received.decisions[0]?.subject ?? ""; seen.duplicate = received.decisions.some((decision) => decision.decision === "unchanged" && decision.reason === "duplicate"); }
     // (1): unit が断った入力（共通の封筒の検査を含む）は unreadable のカード。ignored・stale・duplicate・capacityExceeded はカードにしない。
     // 1 つの入力に断った decision が複数あれば最初の理由で 1 枚。

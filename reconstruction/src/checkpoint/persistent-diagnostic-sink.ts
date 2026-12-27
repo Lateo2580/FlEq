@@ -59,7 +59,7 @@ const diagnosticReasons = [
   "routeIgnored", "routeNotPorted", "routeUnlisted", "ownerReplyLate",
   "dmdataSocketStarted", "dmdataSubscriptionNarrowed", "dmdataSocketListFailed", "dmdataConnectionCapacityExceeded",
   "dmdataSocketStartFailed", "dmdataSocketStartUncertain", "dmdataSocketCloseFailed", "dmdataAuthRejected",
-  "dmdataErrorFrame", "connectionLivenessExpired", "ownerStopped", "ownerResponded",
+  "dmdataErrorFrame", "connectionLivenessExpired", "ownerStopped", "ownerResponded", "unitReceiveFailed", "terminalTextFailed", "displayViewFailed",
   "eewHorizonStale", "hostClockAhead", "hostClockBehind", "hostClockUnverified", "capacityRejected",
   "weatherTimeseriesElementSkipped", "weatherTimeseriesScopeUnclear", "unreadableDropped", "unreadableReport", "recoveryFetchFailed", "recoveryLimit", "recoveryAuthRejected", "eewWindowUnverified", "seriesCapacityEvicted",
   "recoveryGenerationConflict", "recoveryBaseMissing", "recoveryClockEvidenceMissing", "recoveryOwnerStopped", "recoveryNotAdopted",

@@ -299,7 +299,9 @@ export type InfrastructureDiagnosticReason =
   | "dmdataErrorFrame" | "connectionLivenessExpired"
   // P3-EXECUTION-LIFECYCLE-001 (AC02): an owner stopped, and the inputs refused for a stopped or unresponsive owner.
   // P4-REPORT-FAULT-001 (AC07): 無応答と判じた場所が正常に戻った。
-  | "ownerStopped" | "ownerResponded";
+  | "ownerStopped" | "ownerResponded"
+  // P4-REPORT-FAULT-001 (AC02・AC03): 1 通の受信の計算の失敗と、端末の材料を作る計算の失敗。
+  | "unitReceiveFailed" | "terminalTextFailed" | "displayViewFailed";
 
 export type DiagnosticReason = ParserDiagnosticReason | RejectionReason | InfrastructureDiagnosticReason
   | "weatherCurrentCapacityEvicted" | "eewCapacityEvicted" | "eewHorizonStale" | "hostClockAhead" | "hostClockBehind" | "hostClockUnverified"
