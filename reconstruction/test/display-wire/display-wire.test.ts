@@ -11,13 +11,13 @@ import type { RecoveryProgressUnit } from "../../contracts/p3-recovery.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
   DisplayCutText, DisplayDetailRef, DisplayHostView, DisplayLossRow, DisplayPaint, DisplayRemovalItem, DisplayStateMark, DisplayValueText, DisplayWireCard, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCardHeader,
-  EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiForecastRow, TsunamiForecastWire, TsunamiWire,
+  EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
 import { currentSubject, reduceEewUnit } from "../../src/units/eew/eew-unit";
 import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
-import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
+import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root"; import { confirmOutput, initialConfirmation } from "../../src/runtime/shared-runtime";
 import { deadlineOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { NEW_PATH_FIXED_BOUND, projectDisplayWire, WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire"; import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { decodeFixture, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
@@ -62,8 +62,15 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const forecast: TsunamiForecastWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", serial: MS, reportTime: x(WIRE_LIMITS.time),
       comment: cut(WIRE_LIMITS.comment), unread: false, marks, omittedUnkeyed: MS, unknownAreas: MS, dupAreas: MS, ref,
       rows: Array.from({ length: tsunamiAreas }, () => forecastRow), unkeyed: Array.from({ length: WIRE_COUNTS.unkeyed }, () => ({ name: cut(WIRE_LIMITS.unkeyedName), k: "majorWarning" as const })) };
+    // P4-TSO-AC05 (4): 推定の行は沖合の報だけが持つ。
+    const estimation: TsunamiEstimationRow = { c: "100", first: forecastRow.first, h: value(), hCond: cut(WIRE_LIMITS.firstWave), cond: cut(WIRE_LIMITS.firstWave) };
+    const observed: TsunamiObservationWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", family: "VTSE51", reportTime: x(WIRE_LIMITS.time), stations: MS,
+      top: { name: cut(WIRE_LIMITS.unkeyedName), h: value(), hCond: cut(WIRE_LIMITS.firstWave), cond: cut(WIRE_LIMITS.firstWave), at: x(WIRE_LIMITS.time) },
+      unread: false, marks, unknownAreas: MS, ref, estimations: [] };
+    const offshore: TsunamiObservationWire = { ...observed, family: "VTSE52", estimations: Array.from({ length: tsunamiAreas }, () => estimation) };
     const closed: TsunamiClosedWire = { eventId: x(WIRE_LIMITS.eventId), family: "VTSE51", closedAt: MS };
     const tsunami: TsunamiWire = { forecasts: Array.from({ length: WIRE_COUNTS.tsunamiEvents }, () => forecast), omittedEvents: MS,
+      observations: [observed, offshore].flatMap((item) => Array.from({ length: WIRE_COUNTS.tsunamiObservations }, () => item)), omittedObservations: MS,
       composites: [{ forecast: Array.from({ length: tsunamiAreas }, () => ["100", "majorWarning"] as const), observed: Array.from({ length: tsunamiAreas }, () => ["100", value()] as const) }],
       closed: Array.from({ length: 3 }, () => ({ items: Array.from({ length: WIRE_COUNTS.closed }, () => closed), omitted: MS })) };
     const quakeRow: EarthquakeRowWire = { eventId: x(WIRE_LIMITS.eventId), operation: "training", origin: x(WIRE_LIMITS.time), reportTime: x(WIRE_LIMITS.time),
@@ -1595,4 +1602,173 @@ it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the
     const want = { ...host, faults: host.faults.map((fault) => (fault === stopped ? sent : fault)) };
     expect([name, step(host), step(structuredClone(host))]).toEqual([name, published ? want : "unchanged", "unchanged"]);
   }
+});
+
+// 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001）。1 つの射影の state に 1 通ずつ届けて、公開された津波の値を返す。
+function tsunamiFeed() {
+  let unit = emptyTsunami(), state: DisplayWireState | null = null;
+  return { unit: () => unit, state: () => state, send: async (material: ReturnType<typeof decodeXml>, seconds?: number) => {
+    const step = receiveTsunami(unit, material, clock(seconds == null ? Date.parse(material.reportDateTimeRaw) + 60_000 : Date.parse(at(seconds))));
+    const result = await wire({ tsunami: step.state }, step.displayChanges, state);
+    unit = step.state;
+    state = result.state;
+    return { step, counts: result.counts.tsunami, wire: result.state.snapshot!.current.tsunami.wire };
+  } };
+}
+const withoutRef = (wire: TsunamiWire) => wire.observations.map(({ ref: _ref, ...head }) => head);
+const kept = (text: string): DisplayCutText => ({ text, cut: false });
+const heightOf = (v: string, desc: string | null): DisplayValueText => ({ v, desc, cut: false });
+const huge = (c: string, raw: string, cond: string | null): TsunamiEstimationRow => ({ c, first: { raw, cond: kept("早いところでは既に津波到達と推定") }, h: heightOf("NaN", "巨大"), hCond: kept("不明"),
+  cond: cond == null ? null : kept(cond) });
+
+// 受入条件 P4-TSO-AC01 (1)(2)(4)・AC02 (4)・AC03 (4)(5)・AC04 (1)(6)。期待は電文の字。
+describe("P4-TSO-T01 acceptance: the observation headings carry the highest station and the coastal estimations", () => {
+  it("replaces the heading at each report, keeps the offshore one beside the coastal one, restores both, and keeps a training one off the paints", async () => {
+    const feed = tsunamiFeed(), common = { eventId: "20110311144640", operation: "normal", unread: false, marks: [], unknownAreas: 0 };
+    const first = await feed.send(decodeTsunami("61_11_01_250206_VTSE52", "VTSE52"));
+    expect(withoutRef(first.wire)).toEqual([{ ...common, family: "VTSE52", reportTime: "2011-03-11T14:50:00+09:00", stations: 3, top: null,
+      estimations: [huge("210", "2011-03-11T14:55:00+09:00", "重要")] }]);
+    const second = await feed.send(decodeTsunami("61_11_02_250206_VTSE52", "VTSE52"));
+    const offshore = { ...common, family: "VTSE52", reportTime: "2011-03-11T14:55:00+09:00", stations: 4,
+      top: { name: kept("青森八戸沖"), h: heightOf("1.0", "１．０ｍ"), hCond: null, cond: kept("重要"), at: "2011-03-11T14:52:00+09:00" },
+      estimations: [huge("201", "2011-03-11T14:56:00+09:00", "重要"), huge("210", "2011-03-11T14:55:00+09:00", null)] };
+    expect(withoutRef(second.wire)).toEqual([offshore]);
+    const third = await feed.send(decodeTsunami("32-39_11_10_250206_VTSE51", "VTSE51"));
+    const both = [{ ...common, family: "VTSE51", reportTime: "2011-03-11T15:01:00+09:00", stations: 5,
+      top: { name: kept("釜石"), h: heightOf("3.2", "３．２ｍ"), hCond: kept("上昇中"), cond: kept("重要"), at: "2011-03-11T14:56:00+09:00" }, estimations: [] }, offshore];
+    expect([withoutRef(third.wire), third.wire.omittedObservations]).toEqual([both, 0]);
+    // 推定の高さ（巨大）は予報区ごとの観測の最大に入らない。
+    expect(third.wire.composites[0].observed).toEqual([["210", heightOf("3.2", "３．２ｍ")]]);
+    const decoded = tsunamiUnitCodec.decode(JSON.parse(JSON.stringify(tsunamiUnitCodec.encode(feed.unit()))));
+    if (decoded.kind !== "restored") throw new Error("restore");
+    const back = reduceTsunamiUnit(emptyTsunami(), { kind: "restore", persisted: tsunamiUnitCodec.encode(decoded.state), clock: clock(Date.parse("2011-03-11T15:03:00+09:00")) });
+    expect(withoutRef(projected(await wire({ tsunami: back.state }, back.displayChanges, null)).snapshot.current.tsunami.wire)).toEqual(both);
+
+    const drill = await tsunamiFeed().send(decodeTsunami("32-39_12_05_250206_VTSE52", "VTSE52"));
+    expect(withoutRef(drill.wire)).toEqual([{ ...common, eventId: "20160901071000", operation: "training", family: "VTSE52", reportTime: "2016-09-01T07:15:00+09:00", stations: 8,
+      top: { name: kept("三重尾鷲沖"), h: heightOf("2.0", "２．０ｍ"), hCond: null, cond: kept("重要"), at: "2016-09-01T07:15:00+09:00" },
+      estimations: [["380", "17"], ["400", "14"], ["530", "15"], ["580", "21"], ["610", "20"]].map(([code, minute]) => huge(code, `2016-09-01T07:${minute}:00+09:00`, "重要")) }]);
+    expect(drill.wire.composites).toEqual([{ forecast: [], observed: [] }]);
+  });
+});
+
+// 契約境界 P4-TSO-AC02 (1)(3)・AC03 (1)(3)・AC05 (3)。高さの字は 2024-01-01 の実配信と同じ書き方。
+describe("P4-TSO-T02 contractBoundary: choosing the highest station and the missing values", () => {
+  it("takes the larger number, then 以上 or 超, then the earlier station, and keeps the words of the telegram", async () => {
+    type Point = Readonly<{ name?: string; height?: string; condition?: string; attributes?: string }>;
+    const headOf = async (points: readonly Point[], family: "VTSE51" | "VTSE52" = "VTSE51", estimation = "") => {
+      const attributes = points.flatMap((point) => point.height == null ? [] : [point.attributes ?? ""]);
+      const xml = observation({ family, at: AT, serial: 1, stations: points.map((point, index) => ({ code: `2100${index + 1}`, name: point.name, height: point.height, condition: point.condition ?? "" })) })
+        .replace(/unit="m">/g, () => `unit="m" ${attributes.shift()}>`).replace("</Observation>", () => `</Observation>${estimation}`);
+      return (await tsunamiFeed().send(decodeXml(xml, family))).wire.observations[0];
+    };
+    const described = (name: string, height: string, words: string): Point => ({ name, height, attributes: `description="${words}"` });
+    const bothWays = async (left: Point, right: Point) => [(await headOf([left, right])).top, (await headOf([right, left])).top].map((top) => [top?.name.text, top?.h]);
+    // (a) 「観測中」「微弱」の地点は数えるが選ばない。
+    expect(await headOf([{ name: "観測中の点", condition: "観測中" }, described("金沢", "0.9", "０．９ｍ"), described("輪島港", "1.2", "１．２ｍ以上"), { name: "微弱の点", condition: "微弱" }]))
+      .toMatchObject({ stations: 4, unread: false, top: { name: kept("輪島港"), h: heightOf("1.2", "１．２ｍ以上"), hCond: null, cond: null, at: null } });
+    // (b) 同じ数なら「以上」「超」の付く方。並びによらない。
+    for (const words of ["１．２ｍ以上", "１．２ｍ超"])
+      expect(await bothWays(described("付かない点", "1.2", "１．２ｍ"), described("付く点", "1.2", words))).toEqual([["付く点", heightOf("1.2", words)], ["付く点", heightOf("1.2", words)]]);
+    // (c) それも同じなら並びが先の方で、字の順ではない。
+    expect(await bothWays(described("い", "0.50", "０．５０ｍ"), described("あ", "0.5", "０．５ｍ"))).toEqual([["い", heightOf("0.50", "０．５０ｍ")], ["あ", heightOf("0.5", "０．５ｍ")]]);
+    // (d) 数にならない高さは、どの数よりも下。
+    const nan: Point = { name: "数でない点", height: "NaN", attributes: 'condition="不明"' };
+    expect(await bothWays(nan, described("低い点", "0.1", "０．１ｍ"))).toEqual([["低い点", heightOf("0.1", "０．１ｍ")], ["低い点", heightOf("0.1", "０．１ｍ")]]);
+    expect((await headOf([nan])).top).toEqual({ name: kept("数でない点"), h: heightOf("NaN", null), hCond: kept("不明"), cond: null, at: null });
+    // (e) 高さの値が 1 つも無い。
+    expect(await headOf([{ condition: "観測中" }, { condition: "微弱" }])).toMatchObject({ top: null, stations: 2 });
+    // (f) 送る字が上限で切れても、切る前の数と説明の字で選ぶ。
+    const zeros = "0".repeat(WIRE_LIMITS.valueRaw), long = "約".repeat(WIRE_LIMITS.description / 3);
+    expect((await headOf([{ name: "一", height: `${zeros}1` }, { name: "三", height: `${zeros}3` }])).top).toMatchObject({ name: kept("三"), h: { v: zeros, desc: null, cut: true } });
+    expect((await headOf([described("切れない点", "1.2", "１．２ｍ"), described("切れる点", "1.2", `${long}以上`)])).top).toMatchObject({ name: kept("切れる点"), h: { v: "1.2", desc: long, cut: true } });
+    // (g) 高さの読めない地点。
+    expect(await headOf([described("読める点", "0.5", "０．５ｍ"), { name: "読めない点", height: "高さ" }])).toMatchObject({ stations: 2, unread: true, top: { name: kept("読める点") } });
+    // (h) 空の字。名前だけは空の字のまま。
+    expect((await headOf([{ name: "", height: "0.5", condition: "", attributes: 'condition="" description="０．５ｍ"' }, described("低い点", "0.2", "０．２ｍ")])).top)
+      .toEqual({ name: kept(""), h: heightOf("0.5", "０．５ｍ"), hCond: null, cond: null, at: null });
+    // (i) 沿岸の推定。
+    const item = (code: string, max: string) => `<Item><Area><Name>区${code}</Name><Code>${code}</Code></Area><MaxHeight>${max}</MaxHeight></Item>`;
+    const height = (value: string, attributes: string) => `<jmx_eb:TsunamiHeight type="津波の高さ" unit="m" ${attributes}>${value}</jmx_eb:TsunamiHeight>`;
+    const none = { raw: null, cond: null };
+    expect(await headOf([{ condition: "観測中" }], "VTSE52", `<Estimation>${item("999", "<Condition>推定中</Condition>")}${item("210", "<Condition>推定中</Condition>")}${
+      item("201", height("1.2", 'condition="1.2m以上"'))}${item("220", height("NaN", 'condition="不明" description="巨大"'))}</Estimation>`)).toMatchObject({ unknownAreas: 1, unread: false, estimations: [
+      { c: "210", first: none, h: null, hCond: null, cond: kept("推定中") }, { c: "201", first: none, h: heightOf("1.2", null), hCond: kept("1.2m以上"), cond: null },
+      { c: "220", first: none, h: heightOf("NaN", "巨大"), hCond: kept("不明"), cond: null }] });
+  });
+});
+
+// 契約境界 P4-TSO-AC04 (1)(2)(3)・AC05 (1)(5)（合成）。
+describe("P4-TSO-T03 contractBoundary: when a heading leaves, which ones are kept, and the work per update", () => {
+  const minute = (value: number) => at(value * 60);
+  const seen = (options: Partial<Parameters<typeof observation>[0]> & Readonly<{ height?: string }>, time: number, serial = 1) =>
+    decodeXml(observation({ at: minute(time), serial, stations: [{ code: "21001", height: options.height ?? "1.0" }], ...options }), options.family ?? "VTSE51");
+  const warned = (eventId: string, kind: string, time: number, infoType: "発表" | "訂正" | "取消" = "発表", sentAt = time) =>
+    decodeXml(vtse41({ eventId, at: minute(time), infoType, control: minute(sentAt), areas: [{ code: "210", name: "岩手県", kind }] }), "VTSE41");
+  const heads = (wire: TsunamiWire) => wire.observations.map((item) => `${item.family} ${item.eventId}`);
+
+  it("(a)(b) removes only the cancelled family, and both families when the forecast is released", async () => {
+    const event = "20990101000011", coastal = tsunamiFeed();
+    await coastal.send(seen({}, 0));
+    expect(heads((await coastal.send(seen({ family: "VTSE52" }, 1))).wire)).toEqual([`VTSE51 ${event}`, `VTSE52 ${event}`]);
+    expect(heads((await coastal.send(seen({ infoType: "取消" }, 2, 2))).wire)).toEqual([`VTSE52 ${event}`]);
+
+    const released = tsunamiFeed();
+    await released.send(warned(event, "51", 0));
+    await released.send(seen({}, 1));
+    expect(heads((await released.send(seen({ family: "VTSE52" }, 2))).wire)).toHaveLength(2);
+    expect(heads((await released.send(warned(event, "50", 3))).wire)).toEqual([]);
+    expect(heads((await released.send(seen({}, 4, 2))).wire)).toEqual([]);
+  });
+
+  it("(c) keeps the observations of the forecasts that are sent, and chooses again when only the forecasts change", async () => {
+    const [a, b, c, d, drill] = ["a", "b", "c", "d", "e"].map((_, index) => `2099010100010${index}`), feed = tsunamiFeed();
+    for (const [event, kind, time] of [[a, "52", 0], [c, "51", 1], [b, "51", 2], [d, "62", 3]] as const) await feed.send(warned(event, kind, time), 600);
+    for (const [event, time, height] of [[a, 55, "0.2"], [c, 56, "1.0"], [b, 56, "1.0"], [d, 57, "1.0"]] as const) await feed.send(seen({ eventId: event, height }, time), 3600);
+    await feed.send(seen({ eventId: drill, operation: "training", height: "5.0" }, 58), 3600);
+    const state = async (material: ReturnType<typeof decodeXml>) => {
+      const { wire: sent } = await feed.send(material, 3660);
+      return [sent.forecasts.map((item) => item.eventId), heads(sent), sent.omittedObservations];
+    };
+    const coast = (...events: readonly string[]) => [...events.map((event) => `VTSE51 ${event}`), `VTSE52 ${a}`];
+    expect(await state(seen({ family: "VTSE52", eventId: a }, 50))).toEqual([[a, b, c], coast(b, c, a), 2]);
+    expect(await state(warned(d, "52", 3, "訂正", 59))).toEqual([[d, a, b], coast(d, b, a), 2]);
+    expect(await state(warned(d, "52", 60, "取消"))).toEqual([[a, b, c], coast(b, c, a), 1]);
+    // 通常は、予報の送られている訓練よりも先。同じ時刻なら記録の名前の順（届いた順ではない）。
+    const mixed = tsunamiFeed();
+    await mixed.send(decodeXml(vtse41({ eventId: drill, at: minute(0), operation: "training", areas: [{ code: "210", name: "岩手県", kind: "52" }] }), "VTSE41"), 600);
+    await mixed.send(seen({ eventId: drill, operation: "training" }, 4), 600);
+    for (const [event, time] of [[c, 2], [b, 2]] as const) await mixed.send(seen({ eventId: event }, time), 600);
+    const { wire: full } = await mixed.send(seen({ eventId: a }, 1), 600);
+    expect([full.forecasts.map((item) => item.eventId), heads(full), full.omittedObservations]).toEqual([[drill], [b, c, a].map((event) => `VTSE51 ${event}`), 1]);
+  });
+
+  it("(d) keeps the height of a report that was not adopted, marking the heading or the domain", async () => {
+    const feed = tsunamiFeed(), control = minute(0), many = Array.from({ length: 3073 }, (_, index) => ({ code: String(30000 + index), height: "9.0" }));
+    const head = (wire: TsunamiWire) => wire.observations.map((item) => [item.stations, item.top?.h.v, item.marks]);
+    expect(head((await feed.send(seen({ height: "0.5", control }, 0))).wire)).toEqual([[1, "0.5", []]]);
+    expect(head((await feed.send(seen({ height: "0.7", control, infoType: "訂正" }, 0))).wire)).toEqual([[1, "0.5", ["unconfirmed"]]]);
+    const before = feed.state(), over = await feed.send(seen({ stations: many }, 1, 2));
+    const { input, old } = await baseInput();
+    // 観測点の数の上限で断った報は、unit の確認の材料から分野の確認の状態に入る。
+    const confirmation = confirmOutput(initialConfirmation(), linkedUnitTable, { units: [], outcomes: [], displayChanges: over.step.displayChanges,
+      confirmationEvidence: over.step.confirmationEvidence, retiredEvents: [], diagnostics: [] }, clock(Date.parse(minute(1))), null);
+    const { snapshot } = projected(projectDisplayWire({ projection: { ...input, displayChanges: over.step.displayChanges }, views: { ...input, tsunami: toTsunamiView(over.step.state) },
+      confirmation, notices: old.notices, removalLoss: quietLosses }, before));
+    expect(head(snapshot.current.tsunami.wire)).toEqual([[1, "0.5", ["unconfirmed"]]]);
+    expect(snapshot.current.tsunami.items.map((item) => [item.operation, item.unconfirmed.capacityExceeded])).toEqual([["normal", 1], ["training", undefined], ["test", undefined]]);
+    expect(head((await feed.send(seen({ height: "0.9", infoType: "訂正" }, 0, 3))).wire)).toEqual([[1, "0.9", []]]);
+  });
+
+  it("(e) reads only the changed observation, however many others are held", async () => {
+    const costs = async (others: number) => {
+      const feed = tsunamiFeed();
+      for (let index = 0; index < others; index++) await feed.send(seen({ eventId: `2099010100${String(1000 + index)}` }, 0), 600);
+      await feed.send(seen({}, 1), 600);
+      return (await feed.send(seen({ height: "1.5" }, 2, 2), 600)).counts;
+    };
+    const few = await costs(1);
+    expect(few.hashed).toBe(1);
+    expect((await costs(100)).read).toBe(few.read);
+  });
 });

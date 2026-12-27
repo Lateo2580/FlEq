@@ -70,9 +70,16 @@ function tsunami(events, paintOperations, commentLimit) {
     h: nullable(tsunamiHeight) };
   const unkeyed = { name: cut(LIMIT.unkeyedName), k: TSUNAMI_CLASS };
   const forecast = { ...header, rows: array(66, row), unkeyed: array(8, unkeyed) };
+  // 観測の見出し（P4-TSO-RES-01）。推定の行は沖合の報だけが持つので、海岸 3 件は空で数える。
+  const observation = { eventId: text(LIMIT.eventId), operation: OPERATION, family: widest("VTSE51", "VTSE52"), reportTime: nullable(text(LIMIT.time)), stations: MS,
+    top: nullable({ name: cut(LIMIT.unkeyedName), h: tsunamiHeight, hCond: nullable(cut(LIMIT.firstWave)), cond: nullable(cut(LIMIT.firstWave)), at: nullable(text(LIMIT.time)) }),
+    unread: BOOL, marks: MARKS, unknownAreas: MS, ref: REF };
+  const estimation = { c: "100", first: { raw: nullable(text(LIMIT.time)), cond: nullable(cut(LIMIT.firstWave)) }, h: nullable(tsunamiHeight),
+    hCond: nullable(cut(LIMIT.firstWave)), cond: nullable(cut(LIMIT.firstWave)) };
   const closed = { eventId: text(LIMIT.eventId), family: widest("VTSE51", "VTSE52"), closedAt: MS }; // 閉じた印は開ける part が無いので ref を持たない（統合担当の決め 2026-11-21）
   return bytes({
     forecasts: array(events, forecast), omittedEvents: MS,
+    observations: [...array(3, { ...observation, estimations: [] }), ...array(3, { ...observation, estimations: array(66, estimation) })], omittedObservations: MS,
     composites: array(paintOperations, { forecast: array(66, ["100", TSUNAMI_CLASS]), observed: array(66, ["100", tsunamiHeight]) }),
     // 閉じた観測の印は塗りと別で、3 区分とも残す（ヘルツ r2 #4）。
     closed: array(3, { items: array(4, closed), omitted: MS }),

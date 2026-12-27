@@ -108,7 +108,7 @@ describe("P4-TSW-T01 contractBoundary: the domains within 65,536 bytes are summa
     const areas = forecast.state.forecasts[0].areas.length;
     const { input } = await baseInput();
     const base: Views = { ...await baseViews(), tsunami: toTsunamiView(forecast.state) };
-    // 9 分野の外: 保護 3 分野は U-Q のカードの区域で足して最大（script の 292,306）の少し下、お知らせは上限 131,072 の少し下、共通部は 12 unit の保存の失敗と
+    // 9 分野の外: 保護 3 分野は U-Q のカードの区域で足して最大（script の 392,223）の少し下、お知らせは上限 131,072 の少し下、共通部は 12 unit の保存の失敗と
     // 上限 16,384 の取り直しのまとめで重くする。
     const notices = Array.from({ length: 64 }, (_, index): VisibleNotice => ({ id: String(index).padStart(64, "0"), targetId: "0".repeat(64), unit: "U-W", kind: "unavailable",
       operation: "normal", text: "x".repeat(1_800), source: null, expiresAt: 1 }));
@@ -130,7 +130,7 @@ describe("P4-TSW-T01 contractBoundary: the domains within 65,536 bytes are summa
     const empty = run(() => 0), size = (snapshot: DisplayWireSnapshot, key: typeof KEYS[number]) => bytes(snapshot.current[key]);
     const outside = bytes(empty) - KEYS.reduce((sum, key) => sum + size(empty, key), 0);
     const { eew, tsunami, earthquake } = empty.current, kept = [eew, tsunami, earthquake].reduce((sum, domain) => sum + bytes(domain), 0);
-    expect([kept <= 292_306, bytes(empty.notices) <= 131_072, outside > 458_752]).toEqual([true, true, true]);
+    expect([kept <= 392_223, bytes(empty.notices) <= 131_072, outside > 458_752]).toEqual([true, true, true]);
     const upTo = (target: number) => (key: typeof KEYS[number]) => Math.floor((target - size(empty, key)) / 45);
     // (a) 9 分野がどれも 65,536 以下で、全体がちょうど 1 MiB に入る組。
     const fits = run(upTo((MIB - outside) / KEYS.length));

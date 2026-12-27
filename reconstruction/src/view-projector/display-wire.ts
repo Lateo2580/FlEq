@@ -6,12 +6,12 @@ import type { LossReason, LossTally, MarkViewed, PersistenceStatus, ReportRef, R
   SubjectUnavailable, UnitId, UnreadableCardView } from "../../contracts/p2-shared-runtime.types";
 import type { DisplayChannelView, DisplaySummaryItem, SnapshotProjectionInput, SnapshotProjectionState, VisibleNotice } from "../../contracts/p2-snapshot-sse.types";
 import type { EarthquakeEventView, LongPeriodSubject, SeismicIntensityItem, SeismicIntensityValue, SeismicRecentQuake, SeismicUnitView } from "../../contracts/p3-seismic-unit.types";
-import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiObservationSubject, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types";
+import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiObservationFamily, TsunamiObservationSubject, TsunamiStation, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
   DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayHostView, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
   DisplayVocabDomain, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCard, EewCardHeader, EewCardLetter, EewMini, EewWire, LongPeriodWire,
-  TsunamiForecastRow, TsunamiForecastWire, TsunamiWire, VocabFact, VocabItem, VocabUnit, VocabWire,
+  TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiWire, VocabFact, VocabItem, VocabUnit, VocabWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
 import { knownStage } from "../domains/seismic/seismic";
@@ -31,7 +31,7 @@ const VERSION = "p4-display-wire-v3" as const;
 
 // 文字列の上限の表 WIRE_LIMITS と cutText は display-vocab.ts に 1 つだけ置く（owner も読むので、domain を読むこの file から移した、P4-DV-AC03）。
 // 件数の上限（表 §1.2。EEW 6 枚・今日の地震の行・長周期は板待ちの仮の数）。
-const WIRE_COUNTS = { eewCards: 6, tsunamiEvents: 3, unkeyed: 8, closed: 4, longPeriods: 2, quakeRows: 55, topRows: 23 } as const; // quakeRows: P4-UQR3-D-WIRE-ROWS=A（閉じたカードの先頭 5 ページの分）。topRows: 2 件のカードの区域の行の上界（P4-EEW2-AC02、表 §7）
+const WIRE_COUNTS = { eewCards: 6, tsunamiEvents: 3, tsunamiObservations: 3, unkeyed: 8, closed: 4, longPeriods: 2, quakeRows: 55, topRows: 23 } as const; // tsunamiObservations: 海岸・沖合のそれぞれの件数（P4-TSO-D-KEEP=A）。quakeRows: P4-UQR3-D-WIRE-ROWS=A（閉じたカードの先頭 5 ページの分）。topRows: 2 件のカードの区域の行の上界（P4-EEW2-AC02、表 §7）
 const LETTERS: readonly EewCardLetter[] = ["A", "B", "C", "D", "E", "F"];
 // 津波の区分を上から見る順（既知の区分が unknown より先、P4-DW-AC02 の「既知の最大で塗る」）。
 const TSUNAMI_ORDER: readonly TsunamiAreaClass[] = ["majorWarning", "warning", "unknown", "advisory", "forecast", "released", "none"];
@@ -506,9 +506,9 @@ function eewWire(projection: EewProjection): EewWire {
 
 type ForecastEntry = Readonly<{ subject: string; operation: Operation; weight: number; reportMs: number; paints: readonly (readonly [string, number])[]; wire: TsunamiForecastWire }>;
 type ObservedHeight = Readonly<{ key: string; wire: DisplayValueText; value: number; openEnded: boolean }>; // key は比べる値と送る字の全部（切った後の字だけでは、違う高さが同じ字になる、P4-TSW-AC03 (5)）
-type ObservationEntry = Readonly<{ subject: string; operation: Operation; heights: readonly (readonly [code: string, height: ObservedHeight])[] }>;
+type ObservationEntry = Readonly<{ subject: string; operation: Operation; heights: readonly (readonly [code: string, height: ObservedHeight])[]; reportMs: number; wire: TsunamiObservationWire }>;
 type TsunamiProjection = {
-  readonly forecasts: Map<string, ForecastEntry>; readonly ranked: ForecastEntry[]; readonly observations: Map<string, ObservationEntry>;
+  readonly forecasts: Map<string, ForecastEntry>; readonly ranked: ForecastEntry[]; readonly observations: Map<string, ObservationEntry>; readonly observationRanked: Readonly<Record<TsunamiObservationFamily, ObservationEntry[]>>;
   readonly composite: Ranked; readonly values: Map<string, TsunamiAreaClass>; readonly observed: Map<string, Map<string, Readonly<{ count: number; height: ObservedHeight }>>>;
   readonly maxima: Map<string, DisplayValueText>; forecastPaints: readonly (readonly [string, TsunamiAreaClass])[]; observedPaints: readonly (readonly [string, DisplayValueText])[];
   revision: string | null; closed: TsunamiUnitView["closedObservations"] | null; built: TsunamiWire | null;
@@ -552,18 +552,18 @@ function forecastEntry(forecast: MarkViewed<TsunamiForecastSubject>, counts: Cou
   };
 }
 function observationEntry(observation: MarkViewed<TsunamiObservationSubject>, counts: Counts): ObservationEntry {
-  const heights: (readonly [string, ObservedHeight])[] = [];
+  const heights: (readonly [string, ObservedHeight])[] = []; let highest: Readonly<{ value: number; openEnded: boolean; top: TsunamiTopStation }> | null = null;
   for (const station of observation.stations) {
     counts.read++;
     const height = station.maxHeight.height, wire = height == null ? null : heightText(height);
-    if (station.areaCode == null || !TSUNAMI_SET.has(station.areaCode) || height == null || wire == null) continue;
-    const value = heightValue(height.value), openEnded = /以上|超/.test(height.description ?? "");
-    heights.push([station.areaCode, { key: JSON.stringify([value, openEnded, wire]), wire, value, openEnded }]);
+    if (height == null || wire == null) continue;
+    const value = heightValue(height.value), openEnded = /以上|超/.test(height.description ?? ""); if (highest == null || value > highest.value || value === highest.value && openEnded && !highest.openEnded) highest = { value, openEnded, top: topStation(station, height, wire) }; // 同じ高さなら並びが先の方（P4-TSO-AC02 (3)。higher は最後に字の順で決めるので使わない）
+    if (station.areaCode != null && TSUNAMI_SET.has(station.areaCode)) heights.push([station.areaCode, { key: JSON.stringify([value, openEnded, wire]), wire, value, openEnded }]);
   }
-  return { subject: observation.subject, operation: observation.operation, heights };
+  return { subject: observation.subject, operation: observation.operation, heights, reportMs: Date.parse(observation.source.reportDateTimeRaw), wire: observationWire(observation, highest?.top ?? null, counts) };
 }
 function projectTsunami(projection: TsunamiProjection | null, view: RuntimeViews["U-T"], changes: readonly Change[], counts: Counts): TsunamiProjection {
-  const state: TsunamiProjection = projection ?? { forecasts: new Map(), ranked: [], observations: new Map(), composite: new Map(), values: new Map(), observed: new Map(),
+  const state: TsunamiProjection = projection ?? { forecasts: new Map(), ranked: [], observations: new Map(), observationRanked: { VTSE51: [], VTSE52: [] }, composite: new Map(), values: new Map(), observed: new Map(),
     maxima: new Map(), forecastPaints: [], observedPaints: [], revision: null, closed: null, built: null };
   // 閉じた印は unit が区分ごとに並べた新しい 4 件と件数を写す（P4-DW-AC07 (1)）。集合が変われば unit が内容版を上げるので、内容版で読む。
   if (view.contentRevision !== state.revision) { state.revision = view.contentRevision; state.closed = view.closedObservations; state.built = null; }
@@ -587,11 +587,11 @@ function projectTsunami(projection: TsunamiProjection | null, view: RuntimeViews
       state.forecasts.delete(change.subject);
       removeSorted(state.ranked, oldForecast, forecastOrder);
     }
-    if (oldObservation != null) { if (oldObservation.operation === "normal") applyHeights(oldObservation.heights, -1); state.observations.delete(change.subject); }
+    if (oldObservation != null) { if (oldObservation.operation === "normal") applyHeights(oldObservation.heights, -1); state.observations.delete(change.subject); removeSorted(state.observationRanked[oldObservation.wire.family], oldObservation, observationOrder); }
     if (record == null) continue;
     if ("stations" in record) {
       const entry = observationEntry(record, counts);
-      state.observations.set(change.subject, entry);
+      state.observations.set(change.subject, entry); insertSorted(state.observationRanked[entry.wire.family], entry, observationOrder);
       if (entry.operation === "normal") applyHeights(entry.heights, 1);
     } else {
       const entry = forecastEntry(record, counts);
@@ -618,7 +618,7 @@ function tsunamiWire(projection: TsunamiProjection, counts: Counts): TsunamiWire
   if (projection.built != null) return projection.built;
   const closed = projection.closed;
   const built: TsunamiWire = { forecasts: projection.ranked.slice(0, WIRE_COUNTS.tsunamiEvents).map((item) => item.wire),
-    omittedEvents: Math.max(0, projection.ranked.length - WIRE_COUNTS.tsunamiEvents),
+    omittedEvents: Math.max(0, projection.ranked.length - WIRE_COUNTS.tsunamiEvents), ...observationWires(projection),
     composites: [{ forecast: projection.forecastPaints, observed: projection.observedPaints }],
     // 閉じた印は開ける part が無いので ref を付けない（統合担当の決め 2026-11-21、契約適合レビューの P3-5）。
     closed: OPERATIONS.map((operation) => closed == null ? { items: [], omitted: 0 } : { items: closed[operation].items.map((item) => {
@@ -763,7 +763,7 @@ const runtimeUnit = (value: string): UnitId | undefined => UNIT_IDS.find((unit) 
 const SNAPSHOT_BYTES = 1_048_576, DOMAIN_BUDGET = 65_536;
 // 保護 3 分野・通知・共通部の上界の和（p4-display-wire-max.mjs の newPath.sum、表 §4.1）。9 分野の full の和がこれと合わせて 1 MiB に届かない間は、
 // 全体を数えなくても要約にならないと決まる。届きうるときだけ全体を数える（稀な分岐。共通部と保護 3 分野の直列化は全公開の中で 1 回）。
-const NEW_PATH_FIXED_BOUND = 488_914;
+const NEW_PATH_FIXED_BOUND = 588_831;
 const VOCAB_KEYS = ["weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"] as const;
 type VocabKey = typeof VOCAB_KEYS[number];
 const VOCAB_UNIT: Readonly<Record<VocabKey, VocabUnit>> = { weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N", volcano: "U-V", landslide: "U-L",
@@ -1228,6 +1228,41 @@ const readsFailure = (host: DisplayHostView): boolean => host.lostFrameAt == nul
 const sameHost = (left: DisplayHostView, right: DisplayHostView): boolean => left.lostFrameAt === right.lostFrameAt
   && (left.failure === right.failure || !readsFailure(left) && !readsFailure(right))
   && left.faults.length === right.faults.length && left.faults.every((fault, index) => fault.place === right.faults[index].place && fault.kind === right.faults[index].kind);
+
+// ---- 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001） ----
+
+const filled = (value: string | null): string | null => value === "" ? null : value;
+function topStation(station: TsunamiStation, height: TsunamiHeight, h: DisplayValueText): TsunamiTopStation {
+  return { name: cutText(station.name, WIRE_LIMITS.unkeyedName), h, hCond: cutOrNull(filled(height.condition), WIRE_LIMITS.firstWave),
+    cond: cutOrNull(filled(station.maxHeight.condition), WIRE_LIMITS.firstWave), at: bounded(filled(station.maxHeight.dateTimeRaw), WIRE_LIMITS.time) };
+}
+function observationWire(observation: MarkViewed<TsunamiObservationSubject>, top: TsunamiTopStation | null, counts: Counts): TsunamiObservationWire {
+  const estimations: TsunamiEstimationRow[] = [];
+  for (const { areaCode, firstHeight, maxHeight } of observation.estimations) {
+    counts.read++;
+    if (!TSUNAMI_SET.has(areaCode)) continue;
+    estimations.push({ c: areaCode, first: { raw: bounded(firstHeight.arrivalTimeRaw, WIRE_LIMITS.time), cond: cutOrNull(firstHeight.condition, WIRE_LIMITS.firstWave) },
+      h: maxHeight.height == null ? null : heightText(maxHeight.height), hCond: cutOrNull(filled(maxHeight.height?.condition ?? null), WIRE_LIMITS.firstWave),
+      cond: cutOrNull(filled(maxHeight.condition), WIRE_LIMITS.firstWave) });
+  }
+  return { eventId: observation.eventId, operation: observation.operation, family: observation.family,
+    reportTime: bounded(observation.source.reportDateTimeRaw, WIRE_LIMITS.time), stations: observation.stations.length, top,
+    unread: observation.unreadableView != null, marks: marksOf(observation), unknownAreas: observation.estimations.length - estimations.length,
+    ref: refOf("U-T", observation.operation, observation.subject, observation, counts), estimations };
+}
+const observationOrder = (left: ObservationEntry, right: ObservationEntry) => normalFirst(left, right) || right.reportMs - left.reportMs || bySubject(left, right);
+// 残す順（P4-TSO-AC05 (1)）のうち「送る予報と同じ津波が先」は予報が替わるたびに変わるので、並びの配列には入れず、ここで選ぶ。
+function observationWires(projection: TsunamiProjection): Pick<TsunamiWire, "observations" | "omittedObservations"> {
+  const sent = projection.ranked.slice(0, WIRE_COUNTS.tsunamiEvents);
+  const observations = (["VTSE51", "VTSE52"] as const).flatMap((family) => {
+    const linked = new Set(sent.flatMap((item) => projection.observations.get(`${item.operation}/tsunamiObservation:${family}/${item.wire.eventId}`) ?? []));
+    // 並びの頭から linked の件数だけ多く見れば残す物が全部入るので、持っている観測の全部は並べ直さない（同 (5)）。
+    const candidates = new Set([...linked, ...projection.observationRanked[family].slice(0, WIRE_COUNTS.tsunamiObservations + linked.size)]);
+    return [...candidates].sort((left, right) => normalFirst(left, right) || Number(linked.has(right)) - Number(linked.has(left)) || observationOrder(left, right))
+      .slice(0, WIRE_COUNTS.tsunamiObservations).map((item) => item.wire);
+  });
+  return { observations, omittedObservations: projection.observations.size - observations.length };
+}
 
 export { NEW_PATH_FIXED_BOUND, WIRE_COUNTS, WIRE_LIMITS, cutText, projectDisplayWire };
 export type { DisplayWireCounts, DisplayWireInput, DisplayWireResult, DisplayWireSource, DisplayWireState, DisplayWireVocabCounts, DisplayWireViews };

@@ -195,6 +195,23 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
     expect(opened.items.map((item) => item.item)).toContainEqual(expect.objectContaining({ code: "201", name: "青森県太平洋沿岸", firstHeight: { arrivalTimeRaw: null, condition: "第１波の到達を確認" } }));
   });
 
+  // contractBoundary: P4-TSO-T04（P4-TSO-AC04 (5)）。見出しの ref で観測点の表が開き、続報の後は新しい ref だけで開く。
+  it("P4-TSO-T04 opens the stations by the ref of the observation heading, and only by the new one after a later report", async () => {
+    const urgent = empty("urgent"), at = clock(Date.parse("2011-03-11T15:01:56+09:00"));
+    const first = receiveTsunami(urgent.units["U-T"]!, decodeTsunami("32-39_11_10_250206_VTSE51", "VTSE51"), at);
+    const later = receiveTsunami(first.state, decodeTsunami("32-39_11_10_250206_VTSE51", "VTSE51", (xml) => xml.replace("06:01:55Z", "06:02:55Z").replace('description="３．２ｍ">3.2', 'description="４．１ｍ">4.1')), at);
+    const { state, snapshot } = projected(await wire({ tsunami: first.state }, first.displayChanges, null));
+    const [before] = snapshot.current.tsunami.wire.observations, [after] = projected(await wire({ tsunami: later.state }, later.displayChanges, state)).snapshot.current.tsunami.wire.observations;
+    const open = (unit: typeof first.state, { ref }: typeof before) => ask({ ...urgent, units: { ...urgent.units, "U-T": unit } }, { unit: "U-T", part: "stations", id: ref.id, revision: ref.rev, page: 0 });
+    for (const [unit, head, height] of [[first.state, before, "３．２ｍ"], [later.state, after, "４．１ｍ"]] as const) {
+      const opened = open(unit, head);
+      if (opened.kind !== "ok" || opened.part !== "stations" || !("items" in opened)) throw new Error(JSON.stringify(opened));
+      expect([opened.items.length, head.top?.h.desc]).toEqual([5, height]);
+      expect(opened.items.map((item) => item.item)).toContainEqual(expect.objectContaining({ name: "釜石", maxHeight: expect.objectContaining({ height: expect.objectContaining({ description: height }) }) }));
+    }
+    expect(open(later.state, before)).toMatchObject({ kind: "error", reason: "versionChanged" });
+  });
+
   // contractBoundary: P4-BF-T04（P4-BF-AC04 (1)(2)）。発生に隠れた予測の区域は、一覧にも詳細にも画面へ送る値にも無い。
   it("P4-BF-T04 lists and opens a partly hidden forecast in its shown form, and omits a fully hidden one", () => {
     const TOYAMA_Y = "normal/VPBS50/YJPNA202608270448";

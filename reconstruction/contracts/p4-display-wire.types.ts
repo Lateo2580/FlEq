@@ -64,7 +64,7 @@ export type TsunamiForecastWire = Readonly<{
 // 閉じた印は開ける part が無いので詳細の参照を持たない（統合担当の決め 2026-11-21）。
 export type TsunamiClosedWire = Readonly<{ eventId: string; family: TsunamiObservationFamily; closedAt: number }>;
 export type TsunamiWire = Readonly<{
-  forecasts: readonly TsunamiForecastWire[]; omittedEvents: number;
+  forecasts: readonly TsunamiForecastWire[]; omittedEvents: number; observations: readonly TsunamiObservationWire[]; omittedObservations: number; // 観測の見出しは海岸が先、沖合が後（P4-TSO-AC01 (1)）
   composites: readonly Readonly<{ forecast: readonly (readonly [code: string, cls: TsunamiAreaClass])[]; observed: readonly (readonly [code: string, height: DisplayValueText])[] }>[];
   // 3 区分とも、normal・training・test の順（塗る区分の選び方によらない）。
   closed: readonly Readonly<{ items: readonly TsunamiClosedWire[]; omitted: number }>[];
@@ -269,3 +269,14 @@ export type DisplayLossWire = Readonly<Record<UnitId, DisplayLossRow>>;
 // 上の中央の状態の行の材料。failure は最後に終わった接続の失敗の理由（HostStatus.lastFailure）、lostFrameAt は確立した接続を最後に失った時の最後の受信の wall
 // （HostStatus.lastLossFrameWallMs。1 度も無ければ null）、faults は止まった処理と知らせた後の応答しない処理（HostStatus.ownerFaults の順のまま、時刻は載せない）。
 export type DisplayHostView = Readonly<{ failure: DmdataConnectFailure | null; lostFrameAt: number | null; faults: readonly Readonly<Pick<OwnerFault, "place" | "kind">>[] }>;
+
+// ---- 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001） ----
+// いちばん高い観測点（P4-TSO-AC02）。hCond は高さに付く字、cond は最大波に付く字。name は電文が空なら空の字のまま、ほかは無いか空なら null。
+export type TsunamiTopStation = Readonly<{ name: DisplayCutText; h: DisplayValueText; hCond: DisplayCutText | null; cond: DisplayCutText | null; at: string | null }>;
+// 沖合の報の「沿岸の推定」の 1 予報区（P4-TSO-AC03）。
+export type TsunamiEstimationRow = Readonly<{ c: string; first: TsunamiForecastRow["first"]; h: DisplayValueText | null; hCond: DisplayCutText | null; cond: DisplayCutText | null }>;
+// 観測の報 1 件の見出し。unknownAreas は推定の行だけを数える。ref は観測点の表（part "stations"）を開く（P4-TSO-AC01 (2)）。
+export type TsunamiObservationWire = Readonly<{
+  eventId: string; operation: Operation; family: TsunamiObservationFamily; reportTime: string | null; stations: number; top: TsunamiTopStation | null;
+  unread: boolean; marks: readonly DisplayStateMark[]; unknownAreas: number; ref: DisplayDetailRef; estimations: readonly TsunamiEstimationRow[];
+}>;
