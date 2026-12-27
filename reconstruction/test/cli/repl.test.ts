@@ -244,7 +244,7 @@ describe("P3-CLI-REPL-001 発注 2 の REPL と通知の門", () => {
       + "  情報ディスプレイのポート 7789 は使われています\n  既に接続中です。\n");
     repl.close();
     // (e) mute 1h の後に設定ファイルから起こし直しても mute のまま。時間なしの mute も同じで until は null
-    for (const line of ["mute 1h", "mute"]) {
+    for (const line of ["mute 1h eew:critical,eew:warning,tsunami:critical", "mute"]) {
       ({ repl } = start(settingsOf()));
       await type(line);
       await repl.idle();

@@ -1,6 +1,6 @@
 import { spawnSync } from "node:child_process";
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
-import { tmpdir } from "node:os";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
@@ -116,6 +116,18 @@ describe("P3-CLI-REPL-001 発注 1", () => {
     expect(stdout).not.toMatch(/backup|tableWidth/);
     expect(stdout).toContain("sound\n  通知音の有効/無効 (true/false)\n");
     expect([sigintListeners().length, process.listenerCount("SIGTERM")]).toEqual(listeners);
+    // P4-TUK-AC04 (5): 比べるのは場所の字だけ。config path は設定を読まず書かないので、本物の置き場を指しても触らない
+    vi.stubEnv("XDG_CONFIG_HOME", undefined);
+    vi.stubEnv("APPDATA", join(tmp, "Roaming"));
+    const real = Object.getOwnPropertyDescriptor(process, "platform")!;
+    try {
+      for (const [platform, directory] of [["darwin", join(homedir(), "Library", "Application Support")], ["win32", join(tmp, "Roaming")], ["linux", join(homedir(), ".config")]]) {
+        Object.defineProperty(process, "platform", { ...real, value: platform });
+        clear();
+        expect(await runCli(["config", "path"])).toBe(0);
+        expect(stdout.trim(), platform).toBe(join(directory, "fleq-next", "config.json"));
+      }
+    } finally { Object.defineProperty(process, "platform", real); }
   });
 
   // P3-CLI-T02 contractBoundary (AC09・AC02・AC03)
@@ -206,9 +218,11 @@ describe("P3-CLI-REPL-001 発注 1", () => {
     expect(stderr).toContain("認証に失敗しました");
     expect(stderr + stdout).not.toContain("k1");
     // (d) appName の無い設定は host を呼ばない
-    writeAt(join(tmp, "fleq-next"), { apiKey: "k0" });
+    writeAt(join(tmp, "fleq-next"), { apiKey: "k0", classifications: ["eew.forecast"] });
     mocks.startP2Host.mockClear();
+    clear();
     expect(await runCli([])).toBe(1);
+    expect(stderr).toContain("接続名");
     expect(mocks.startP2Host).not.toHaveBeenCalled();
     expect([sigintListeners().length, process.listenerCount("SIGTERM")]).toEqual(listeners);
   });
@@ -313,9 +327,9 @@ describe("P3-CLI-REPL-001 発注 1", () => {
   it("init は 5 段で聞き、不正な答えを聞き直し、保存の Y のときだけ移行の分も 1 回で書く", async () => {
     mocks.exchange.mockResolvedValue({ kind: "answered", status: 200, bytes: new Uint8Array(), date: null, retryAfter: null, contentType: "application/json",
       text: JSON.stringify({ items: [{ classification: "telegram.earthquake", isValid: true }, { classification: "eew.forecast", isValid: false }] }) });
-    mocks.answers.push("k1234567890", "fleq", "fleq-new-test", "9", "", "", "Y");
+    mocks.answers.push("k1234567890", "fleq", "fleq-new-test", "9", "3 1", "", "Y");
     expect(await runCli(["init"])).toBe(0);
-    expect(readConfig()).toEqual({ apiKey: "k1234567890", appName: "fleq-new-test", classifications: ["telegram.earthquake"], testMode: "no" });
+    expect(readConfig()).toEqual({ apiKey: "k1234567890", appName: "fleq-new-test", classifications: ["telegram.earthquake", "eew.warning"], testMode: "no" });
     rmSync(join(tmp, "fleq-next"), { recursive: true });
     writeAt(legacyDirectory(), { apiKey: "k0legacy1234", appName: "fleq-mac", sound: false });
     mocks.answers.push("", "fleq-mac", "fleq-new-test", "", "", "n");
@@ -325,7 +339,7 @@ describe("P3-CLI-REPL-001 発注 1", () => {
     mocks.answers.push("", "fleq-mac", "fleq-new-test", "", "", "Y");
     clear();
     expect(await runCli(["init"])).toBe(0);
-    expect(readConfig()).toMatchObject({ apiKey: "k0legacy1234", sound: false, appName: "fleq-new-test" });
+    expect(readConfig()).toMatchObject({ apiKey: "k0legacy1234", sound: false, appName: "fleq-new-test", classifications: ["telegram.earthquake"] });
     expect(stdout.split("旧版の fleq と同じ接続名は使えません")).toHaveLength(2);
     // (d) 対話の途中で別の端末が保存したら、Y でも上書きせず code 1（途中の変更を消さない）
     rmSync(join(tmp, "fleq-next"), { recursive: true });
@@ -340,7 +354,7 @@ describe("P3-CLI-REPL-001 発注 1", () => {
   // P3-CLI-T21 acceptance (AC26)
   it("REPL の summary・tipinterval・eewlog は起動の値（引数＞設定）から始まる", async () => {
     writeAt(join(tmp, "fleq-next"), { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"], summaryInterval: 20, waitTipIntervalMin: 5, eewLog: true });
-    for (const [argv, summary] of [[[], "  定期要約: ON (20分間隔)"], [["--summary-interval", "0"], "  定期要約: OFF"]] as const) {
+    for (const [argv, summary] of [[[], "  定期要約: ON (20分間隔)"], [["--summary-interval", "0"], "  定期要約: OFF"], [["--summary-interval", "5"], "  定期要約: ON (5分間隔)"]] as const) {
       clear();
       mocks.startP2Host.mockResolvedValue(fakeHost(async () => ({ code: 0 })));
       const result = runCli([...argv]);

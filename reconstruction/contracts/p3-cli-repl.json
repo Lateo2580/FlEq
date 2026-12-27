@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4f5e9d3076a9fea28f9dfcd04e682c9b9430cce",
-    "sha256": "657eb1882eea5e2653cd778ce92fe9b21592370b22ee1de21cd08d0433bb4d1e",
+    "sha256": "13a8a32c0da7e2e6351a3b0ccd98db21fb2ddeb83e3efad13ac8aed5ec1c8081",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -1244,7 +1244,7 @@
           "P3-CLI-AC03",
           "P3-CLI-AC08"
         ],
-        "behavior": "reconstruction/test/cli/cli.test.ts で runCli を同じプロセスで呼ぶ（host は vi.mock）。どの it も mkdtemp で専用の一時 directory を作り、環境変数（XDG_CONFIG_HOME・DMDATA_API_KEY ほか）は vi.stubEnv で替えて afterEach の vi.unstubAllEnvs で戻す。it の前後で process.listenerCount(\"SIGINT\")・(\"SIGTERM\") が変わらないことを確かめる。config path が <tmp>/fleq-next/config.json。config set で apiKey（12 字）・appName fleq-new-test・classifications telegram.earthquake,eew.forecast・displayPort 7790・region 栃木県宇都宮市・regionScope regionOnly を入れると、config show が apiKey を先頭 4 字＋****＋末尾 4 字で出し、region と regionScope を出す。file の mode が 0600、directory が 0700（win32 では見ない）で、directory に .tmp の file が残らない。config unset region の後の show に region が無い。config keys に 15 個の key が出て backup・tableWidth が出ず、sound の説明に『まだ効きません』が入る。【発注 2】で sound の説明の期待を『まだ効きません』の無い旧築の説明に改める（AC17 の (2)、T12 の理由と同じ配送）"
+        "behavior": "reconstruction/test/cli/cli.test.ts で runCli を同じプロセスで呼ぶ（host は vi.mock）。どの it も mkdtemp で専用の一時 directory を作り、環境変数（XDG_CONFIG_HOME・DMDATA_API_KEY ほか）は vi.stubEnv で替えて afterEach の vi.unstubAllEnvs で戻す。it の前後で process.listenerCount(\"SIGINT\")・(\"SIGTERM\") が変わらないことを確かめる。config path が <tmp>/fleq-next/config.json。config set で apiKey（12 字）・appName fleq-new-test・classifications telegram.earthquake,eew.forecast・displayPort 7790・region 栃木県宇都宮市・regionScope regionOnly を入れると、config show が apiKey を先頭 4 字＋****＋末尾 4 字で出し、region と regionScope を出す。file の mode が 0600、directory が 0700（win32 では見ない）で、directory に .tmp の file が残らない。config unset region の後の show に region が無い。config keys に 15 個の key が出て backup・tableWidth が出ず、sound の説明に『まだ効きません』が入る。【発注 2】で sound の説明の期待を『まだ効きません』の無い旧築の説明に改める（AC17 の (2)、T12 の理由と同じ配送）。【P4-TEST-UPKEEP-001 の AC04】XDG_CONFIG_HOME を外し、process.platform を darwin・win32（APPDATA は一時 directory の下）・linux に替えた config path が、AC03 (1) の場所の字になる（本物の設定は読まず書かない）"
       },
       {
         "testId": "P3-CLI-T02",
@@ -1271,7 +1271,7 @@
           "P3-CLI-AC05",
           "P3-CLI-AC06"
         ],
-        "behavior": "同じ file で（隔離は T01 と同じ）、host を vi.mock して startP2Host の引数を受け、stop() は code 3 の要約を返す。設定ファイルに apiKey k0・appName fleq-new-test・testMode only を置き、DMDATA_API_KEY=k1 で -c eew.forecast,eew.forecast --test including を呼ぶと、dmdata が { apiKey: k1, appName: fleq-new-test, classifications: [eew.forecast], testMode: including }、displayPort が 0、stateDirectory が <tmp>/fleq-next/state。-k k2 を足すと apiKey が k2。(a) startP2Host の Promise を返す前に CLI が足した SIGINT の listener を呼ぶと、戻った直後に stop が 1 回呼ばれ、runCli の戻り値が 3 で『受信を始めました』を出さない (b) 戻った後に listener を 2 回呼んでも stop は 1 回で、戻り値が 3 (c) startP2Host が Error(\"dmdata authentication rejected\") で reject すると、標準エラーに認証の文、apiKey の字が出ず、戻り値 1 (d) appName の無い設定では startP2Host を呼ばずに 1。listener は CLI が足した分を process.listeners の差で取って直接呼ぶ（process.emit は vitest の handler も起こすので使わない）。【発注 2】で T12 に改める（displayPort 0 を null に、起動の 1 行の文を AC19 の (3) に）"
+        "behavior": "同じ file で（隔離は T01 と同じ）、host を vi.mock して startP2Host の引数を受け、stop() は code 3 の要約を返す。設定ファイルに apiKey k0・appName fleq-new-test・testMode only を置き、DMDATA_API_KEY=k1 で -c eew.forecast,eew.forecast --test including を呼ぶと、dmdata が { apiKey: k1, appName: fleq-new-test, classifications: [eew.forecast], testMode: including }、displayPort が 0、stateDirectory が <tmp>/fleq-next/state。-k k2 を足すと apiKey が k2。(a) startP2Host の Promise を返す前に CLI が足した SIGINT の listener を呼ぶと、戻った直後に stop が 1 回呼ばれ、runCli の戻り値が 3 で『受信を始めました』を出さない (b) 戻った後に listener を 2 回呼んでも stop は 1 回で、戻り値が 3 (c) startP2Host が Error(\"dmdata authentication rejected\") で reject すると、標準エラーに認証の文、apiKey の字が出ず、戻り値 1 (d) appName の無い設定では startP2Host を呼ばずに 1。listener は CLI が足した分を process.listeners の差で取って直接呼ぶ（process.emit は vitest の handler も起こすので使わない）。【発注 2】で T12 に改める（displayPort 0 を null に、起動の 1 行の文を AC19 の (3) に）。【P4-TEST-UPKEEP-001 の AC04】(d) の設定に受信区分 eew.forecast を足し、断りの字に『接続名』がある"
       },
       {
         "testId": "P3-CLI-T05",
@@ -1297,7 +1297,7 @@
           "P3-CLI-AC07",
           "P3-CLI-AC04"
         ],
-        "behavior": "reconstruction/test/cli/cli.test.ts で init を同じプロセスで呼ぶ（隔離は T01 と同じ）。node:readline を vi.mock して createInterface の question に答えを順に返し、dmdata-rest の exchange を vi.mock で items [{ classification: telegram.earthquake, isValid: true }, { classification: eew.forecast, isValid: false }] の 200 にする。(a) 答え k1234567890・fleq（聞き直し）・fleq-new-test・9（聞き直し）・空・空・Y で、file が apiKey k1234567890・appName fleq-new-test・classifications [telegram.earthquake]・testMode no (b) 今までの fleq の設定 file（apiKey k0legacy1234、appName fleq-mac、sound false）を置き、答え 空（[1/5] で移行してきた鍵を保つ）・fleq-mac（[2/5] で今までの fleq と同じ接続名として聞き直し）・fleq-new-test・空（区分は既定）・空（テスト電文は既定）・n の 6 つで、<tmp>/fleq-next が作られない (c) (b) と同じ file と同じ 6 つの答えで最後だけ Y にすると、file に apiKey k0legacy1234・sound false（移行の分）と appName fleq-new-test が 1 回の書き込みで入り、2 つ目の答え fleq-mac への聞き直しの文が標準出力に 1 回出る (d) 対話の途中（最後の答えの前）で別の書き込みを設定ファイルに挟むと、Y で code 1、file は挟んだ内容のまま、移行の行が出ない"
+        "behavior": "reconstruction/test/cli/cli.test.ts で init を同じプロセスで呼ぶ（隔離は T01 と同じ）。node:readline を vi.mock して createInterface の question に答えを順に返し、dmdata-rest の exchange を vi.mock で items [{ classification: telegram.earthquake, isValid: true }, { classification: eew.forecast, isValid: false }] の 200 にする。(a) 答え k1234567890・fleq（聞き直し）・fleq-new-test・9（聞き直し）・空・空・Y で、file が apiKey k1234567890・appName fleq-new-test・classifications [telegram.earthquake]・testMode no (b) 今までの fleq の設定 file（apiKey k0legacy1234、appName fleq-mac、sound false）を置き、答え 空（[1/5] で移行してきた鍵を保つ）・fleq-mac（[2/5] で今までの fleq と同じ接続名として聞き直し）・fleq-new-test・空（区分は既定）・空（テスト電文は既定）・n の 6 つで、<tmp>/fleq-next が作られない (c) (b) と同じ file と同じ 6 つの答えで最後だけ Y にすると、file に apiKey k0legacy1234・sound false（移行の分）と appName fleq-new-test が 1 回の書き込みで入り、2 つ目の答え fleq-mac への聞き直しの文が標準出力に 1 回出る (d) 対話の途中（最後の答えの前）で別の書き込みを設定ファイルに挟むと、Y で code 1、file は挟んだ内容のまま、移行の行が出ない。【P4-TEST-UPKEEP-001 の AC04】(a) の答えの『9（聞き直し）・空・空・Y』を『9（聞き直し）・3 1・空・Y』に替え、classifications は [telegram.earthquake, eew.warning]。(c) の file の classifications は [telegram.earthquake]（Enter だけなら契約済みの区分だけ）"
       },
       {
         "testId": "P3-CLI-T08",
@@ -1331,7 +1331,7 @@
           "P3-CLI-AC17",
           "P3-CLI-AC14"
         ],
-        "behavior": "【発注 2】同じ file で runRepl（隔離は T01 と同じ。設定 file は <tmp>/fleq-next/config.json）: (a) mute 30m の返事が『  通知を 30分 ミュートしました。』と『  ミュートの間は、通知も音も出ません。』の 2 行で、門が earthquake の critical を false にする (b) mute 1h earthquake:warning の返事の 2 行目が AC15 の (3) の条件つきの注意文で、門が earthquake の warning を true・tsunami の critical を false にし。保存の終わりを待つと設定 file の mute が { until: <Date.now()＋1 時間の前後>, rules: [{ category: earthquake, level: warning }] } (c) 設定 file に region を書いた後に notify eew off と sound off を続けて打ち（1 つ目の保存が終わる前に 2 つ目）、保存の終わりを待つと、file に notify { eew: false }（ほかの 17 分野の欄は無い）・sound false・region が全部ある (d) status が fake の port の status() の値で AC14 の (3) の文、display on が portInUse のとき AC14 の (9) の文、retry が connected のとき『  既に接続中です。』 (e) mute 1h の保存の後、その設定 file から通知の設定を作り直して runRepl を起こし直すと mute のままで、門が earthquake の critical を false にする。mute（時間なし）の後も同じで until が null (f) mute.until が今の wall より前の設定 file から起こすと mute なしで門が true、保存の終わりの後に設定 file から mute の欄が消える (g) mute off の後の保存で mute の欄が消える (h) checkSettings に mute { until: \"x\", rules: [] } と mute { until: null, rules: [{ category: \"bogus\", level: \"critical\" }] } を渡すと、どちらも読めない理由になる (i) mute 1h の後に mute 2h を打ち、fake の時計で 1 時間を過ぎても mute のまま（門が earthquake の critical を false）で、保存の終わりの後の設定 file の until が 2 時間の側。【発注 3】で (d) の status の期待の最後の空行の前に『  ミュート: なし』を足す（AC25 (3)）。runRepl の options に AC26 (2) の新しい欄を足す（移行）"
+        "behavior": "【発注 2】同じ file で runRepl（隔離は T01 と同じ。設定 file は <tmp>/fleq-next/config.json）: (a) mute 30m の返事が『  通知を 30分 ミュートしました。』と『  ミュートの間は、通知も音も出ません。』の 2 行で、門が earthquake の critical を false にする (b) mute 1h earthquake:warning の返事の 2 行目が AC15 の (3) の条件つきの注意文で、門が earthquake の warning を true・tsunami の critical を false にし。保存の終わりを待つと設定 file の mute が { until: <Date.now()＋1 時間の前後>, rules: [{ category: earthquake, level: warning }] } (c) 設定 file に region を書いた後に notify eew off と sound off を続けて打ち（1 つ目の保存が終わる前に 2 つ目）、保存の終わりを待つと、file に notify { eew: false }（ほかの 17 分野の欄は無い）・sound false・region が全部ある (d) status が fake の port の status() の値で AC14 の (3) の文、display on が portInUse のとき AC14 の (9) の文、retry が connected のとき『  既に接続中です。』 (e) mute 1h の保存の後、その設定 file から通知の設定を作り直して runRepl を起こし直すと mute のままで、門が earthquake の critical を false にする。mute（時間なし）の後も同じで until が null (f) mute.until が今の wall より前の設定 file から起こすと mute なしで門が true、保存の終わりの後に設定 file から mute の欄が消える (g) mute off の後の保存で mute の欄が消える (h) checkSettings に mute { until: \"x\", rules: [] } と mute { until: null, rules: [{ category: \"bogus\", level: \"critical\" }] } を渡すと、どちらも読めない理由になる (i) mute 1h の後に mute 2h を打ち、fake の時計で 1 時間を過ぎても mute のまま（門が earthquake の critical を false）で、保存の終わりの後の設定 file の until が 2 時間の側。【発注 3】で (d) の status の期待の最後の空行の前に『  ミュート: なし』を足す（AC25 (3)）。runRepl の options に AC26 (2) の新しい欄を足す（移行）。【P4-TEST-UPKEEP-001 の AC04】(e) の mute 1h を mute 1h eew:critical,eew:warning,tsunami:critical に替える"
       },
       {
         "testId": "P3-CLI-T12",
@@ -1421,7 +1421,7 @@
         "referenceIds": [
           "P3-CLI-AC26"
         ],
-        "behavior": "【発注 3】reconstruction/test/cli/cli.test.ts で（隔離は T01、host は vi.mock、端末の出力の mock は control と drained を持つ形に広げる）: 設定ファイルに apiKey・appName・summaryInterval 20・waitTipIntervalMin 5・eewLog true を置いて通常起動し、REPL に summary・tipinterval・eewlog の行を流すと『  定期要約: ON (20分間隔)』『  待機中ヒント間隔: 5分』『  EEW ログ記録: ON』が出る。--summary-interval 0 を足して起こすと summary が『  定期要約: OFF』"
+        "behavior": "【発注 3】reconstruction/test/cli/cli.test.ts で（隔離は T01、host は vi.mock、端末の出力の mock は control と drained を持つ形に広げる）: 設定ファイルに apiKey・appName・summaryInterval 20・waitTipIntervalMin 5・eewLog true を置いて通常起動し、REPL に summary・tipinterval・eewlog の行を流すと『  定期要約: ON (20分間隔)』『  待機中ヒント間隔: 5分』『  EEW ログ記録: ON』が出る。--summary-interval 0 を足して起こすと summary が『  定期要約: OFF』。【P4-TEST-UPKEEP-001 の AC04】--summary-interval 5 では summary が『  定期要約: ON (5分間隔)』"
       }
     ],
     "requiredCommands": [

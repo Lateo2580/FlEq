@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "e7b20a6af66c03d55a7cf3fdeea697fdb4aba85e7a95f61c554fcaac931cc64f",
+    "sha256": "266d5f7e68be82677e1f6dd43960e715c3ec08e7199236e6930a2db709c766d3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -176,7 +176,7 @@
       "【発注 3】reconstruction/cli/watch.mjs（ping の間隔を環境変数から決める関数 1 つと、それを使う所だけ）・reconstruction/cli/watch.d.mts（新しい file。その関数の型だけ）、reconstruction/test/ の replay-watch/watch・recovery/rain-recovery-cancel・recovery/recovery-host・host/host・eew-e01/run・terminal/stall・seismic-unit/seismic-capacity・disaster/disaster・typhoon-unit/typhoon-runtime・snapshot-sse/cost の各 test.ts と eew-e01/chrome.mjs・chrome.d.mts（要求の期限を引数で受ける所だけ）",
       "【発注 4】消す: reconstruction/test/ の landslide-unit/landslide-host・flood-unit/flood-host・briefing-unit/briefing-host・typhoon-unit/typhoon-host の各 test.ts。直す: volcano-host・nankai-host・local-bulletins-host の各 test.ts、AC08 が名指す試験の file",
       "【発注 5】reconstruction/test/ の hold-mark-units/hold-mark-units（南海トラフの行だけ）・nankai-unit/nankai-unit（末尾に足すだけ）の各 test.ts",
-      "【統合担当だけ】reconstruction/contracts/ の次の条文（前と後の字は起草の記録 ~/dev/fleq-fix1/notes/k38.md の 4）と、行の引用がずれた契約（字と行の付け直し、meta.sha256 の取り直し）。発注 2: P4-PWT-AC05・P4-PWT-T05、p4-persona-walk-tools3.json の persona-scenes.test.ts の行の引用 2 か所と、P4-PWT3-AC03 が引く前の 2 つの行、p2-notification-delivery-002.json の requiredCommands、P4-RL-T05 (d)、P2-A2-T04、P3-CLI-T04・T07・T11・T21。発注 3: P3-RW2-AC06・T06・T08・DLV-01 と requiredCommands、Q-RRC-TEST・P3-RRC-T01 と requiredCommands、P3-TO-T07、P3-DC-T01・T04・T09、P2-A8-COST（回数を減らした時だけ）。発注 4: 測定の P3-C11-AC11・P3-C12-AC11・P3-C14-AC12・P3-C9-AC13・P3-C8-AC11・P3-DC-AC07・P4-DS-T09 と p4-display-shell-tables.md、所要の行の P3-C14-AC06。外した時だけ: P2-A8-T04・P2-A2-T03・P2-A3-T10・P3-C3A-AC11 (a)・P3-NL-T07・P3-UM-T01・P3-WN-T09・P4-UMB-T02・P3-REC-T24・P3-CODEC-T01・P3-C9-T05・P3-C8-T03、保存の途中の続報の P3-C11-AC10・T09、P3-C12-AC10・T10、P3-C13-AC11・T11、P3-C8-AC10・T09、P3-C7-AC11・T10、P3-C5-AC11・T11"
+      "【統合担当だけ】reconstruction/contracts/ の次の条文（前と後の字は起草の記録 ~/dev/fleq-fix1/notes/k38.md の 4）と、行の引用がずれた契約（字と行の付け直し、meta.sha256 の取り直し）。発注 2: P4-PWT-AC05・P4-PWT-T05、p4-persona-walk-tools3.json の persona-scenes.test.ts の行の引用 2 か所と、P4-PWT3-AC03 が引く前の 2 つの行、p2-notification-delivery-002.json の requiredCommands、P4-RL-T05 (d)、P2-A2-T04、P3-CLI-T01・T04・T07・T11・T21。発注 3: P3-RW2-AC06・T06・T08・DLV-01 と requiredCommands、Q-RRC-TEST・P3-RRC-T01 と requiredCommands、P3-TO-T07、P3-DC-T01・T04・T09、P2-A8-COST（回数を減らした時だけ）。発注 4: 測定の P3-C11-AC11・P3-C12-AC11・P3-C14-AC12・P3-C9-AC13・P3-C8-AC11・P3-DC-AC07・P4-DS-T09 と p4-display-shell-tables.md、所要の行の P3-C14-AC06。外した時だけ: P2-A8-T04・P2-A2-T03・P2-A3-T10・P3-C3A-AC11 (a)・P3-NL-T07・P3-UM-T01・P3-WN-T09・P4-UMB-T02・P3-REC-T24・P3-CODEC-T01・P3-C9-T05・P3-C8-T03、保存の途中の続報の P3-C11-AC10・T09、P3-C12-AC10・T10、P3-C13-AC11・T11、P3-C8-AC10・T09、P3-C7-AC11・T10、P3-C5-AC11・T11"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -396,7 +396,7 @@
         "referenceIds": [
           "P4-TUK-AC04"
         ],
-        "behavior": "【発注 2】cli.test.ts と repl.test.ts の今ある試験の入力を替える（新しい it は足さない）。P3-CLI-T07 の 1 回目の受信区分の答えを、断られる番号の後の空から「3 1」に替え、保存の中身を比べる。空の答えで Y とした回の保存には、区分が telegram.earthquake だけである比べを足す（1 回目が見ていた、Enter だけの場面）。P3-CLI-T04 (d) の設定に受信区分を足し、断りの字に「接続名」がある事を見る。P3-CLI-T11 (e) の「mute 1h」を AC04 (3) の字に替える。P3-CLI-T21 の表に --summary-interval 5 の組を足す。置き場は 3 つの OS で比べる。壊し方: 番号の読みを 1 つずらす、Enter だけの時に 5 区分を全部入れる、接続名の確かめを消す、同じ分野か同じ重さの 2 件目を断る、引数の間隔のうち 0 だけを通し、正の数を捨てる（全部を捨てる形は、今ある 0 の組が見つける）、macOS の置き場を替える"
+        "behavior": "【発注 2】cli.test.ts と repl.test.ts の今ある試験の入力を替える（新しい it は足さない）。P3-CLI-T07 の 1 回目の受信区分の答えを、断られる番号の後の空から「3 1」に替え、保存の中身を比べる。空の答えで Y とした回の保存には、区分が telegram.earthquake だけである比べを足す（1 回目が見ていた、Enter だけの場面）。P3-CLI-T04 (d) の設定に受信区分を足し、断りの字に「接続名」がある事を見る。P3-CLI-T11 (e) の「mute 1h」を AC04 (3) の字に替える。P3-CLI-T21 の表に --summary-interval 5 の組を足す。置き場は P3-CLI-T01 の中で 3 つの OS で比べる。壊し方: 番号の読みを 1 つずらす、Enter だけの時に 5 区分を全部入れる、接続名の確かめを消す、同じ分野か同じ重さの 2 件目を断る、引数の間隔のうち 0 だけを通し、正の数を捨てる（全部を捨てる形は、今ある 0 の組が見つける）、macOS の置き場を替える"
       },
       {
         "testId": "P4-TUK-T03",
