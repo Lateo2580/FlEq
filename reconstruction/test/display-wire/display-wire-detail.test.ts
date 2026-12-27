@@ -300,11 +300,11 @@ describe("P4-DW-T06 acceptance: the detail parts", () => {
 
 // 実不具合: 256 地点のページでは、1 通が約 166 地点を越えると、入らない地点がどのページでも読めなかった（P0 spec §8.8 の「通常の電文で省略が出ない」）。
 it("P4-DW-AC08 reads every station of a nationwide tsunami observation (191 coastal or 268 offshore) without an omission", () => {
-  for (const count of [191, 268]) {
-    const stations = Array.from({ length: count }, (_, index): TsunamiStation => ({ code: String(10000 + index), name: "石巻市鮎川新町漁港", areaCode: "100", areaName: "北海道太平洋沿岸東部", sensor: "水圧計",
+  for (const [count, family, name, sensor] of [[191, "VTSE51", "石巻市鮎川新町漁港", "水圧計"], [268, "VTSE52", "静岡御前崎沖３５ｋｍＡ", "ＧＰＳ波浪計"]] as const) {
+    const stations = Array.from({ length: count }, (_, index): TsunamiStation => ({ code: String(10000 + index), name, areaCode: family === "VTSE51" ? "100" : null, areaName: family === "VTSE51" ? "北海道太平洋沿岸東部" : null, sensor,
       firstHeight: { arrivalTimeRaw: AT, initial: "押し", condition: "第１波識別不能" }, maxHeight: { dateTimeRaw: AT, condition: "重要", height: { value: { kind: "number", value: 8.5, raw: "8.5" }, description: "８．５ｍ以上", condition: "上昇中" } } }));
-    const observation = { subject: "normal/tsunamiObservation:VTSE51/E1", eventId: "E1", operation: "normal", family: "VTSE51",
-      source: { inputId: "input-1", origin: "replay", operation: "normal", family: "VTSE51", subject: "normal/tsunamiObservation:VTSE51/E1", reportDateTimeRaw: AT,
+    const observation = { subject: `normal/tsunamiObservation:${family}/E1`, eventId: "E1", operation: "normal", family,
+      source: { inputId: "input-1", origin: "replay", operation: "normal", family, subject: `normal/tsunamiObservation:${family}/E1`, reportDateTimeRaw: AT,
         controlDateTimeRaw: AT, serialRaw: "1", infoTypeRaw: "発表" }, effective: "active", stations, estimations: [], validUntil: Date.parse(AT) + 3_600_000, retainUntil: null } as const;
     const base = empty("urgent"), unit = base.units["U-T"]!;
     const state: OwnerState = { ...base, units: { ...base.units, "U-T": { ...unit, contentRevision: 1, observations: [observation] } } };
