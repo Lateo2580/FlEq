@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "da0ca268beeefa0a8d9851bf7fe68d3650814796",
-    "sha256": "54fcd84d956103da41552bec12e3a03955cf50d8a39f0d2373cfcfd6f6398036",
+    "sha256": "64851d40dc8a51327f9756801e87da65e98c0de86961e5cb69ddf765f2036576",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -177,7 +177,7 @@
     "contractId": "P4-STATUS-NOTICES-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の上の中央に、状態の行を出す。今は、受信が切れても、処理が止まっても、音が鳴らせなくても、画面には何も出ない。直した後は、白い行（目立たせる）と灰色の行（控えめ）を 1 行ずつの箱で、16px 空けて並べる。緊急地震速報が予報から警報に変わった時は、その下に赤い 1 行を出す。発注 1 は、画面へ送る値と白い行・灰色の行（AC01〜AC04）。発注 2 は赤い 1 行（AC05）で、発注 1 の後。残る差は AC06 だけに書く。「処理」は、FlEq の中の 4 つの実行の場所（緊急地震速報など・地震・気象警報・洪水など）を言う。",
-    "baseOid": "unassigned",
+    "baseOid": "3036dda7a2afb8b6e05f8bd2dee81fff826bb2a6",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
