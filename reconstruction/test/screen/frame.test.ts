@@ -247,7 +247,7 @@ describe("P4-DR-T01 the domain rows", () => {
   type Key = keyof typeof UNITS;
   // 取り直しの進み（null は progress に載っていない）と、通常の報の確認の状態
   type Seen = readonly [progress: "running" | "recovered" | "notRecovered" | "unsatisfied" | null, confirmation: "confirmed" | "partial" | "unconfirmed"];
-  type Values = Readonly<{ connection?: object; recovery: Readonly<{ progress: readonly object[] | null; eewUnverified?: object }>; current: Readonly<Record<string, object>> }>;
+  type Values = Readonly<{ connection?: object; notices?: readonly object[]; recovery: Readonly<{ progress: readonly object[] | null; eewUnverified?: object }>; current: Readonly<Record<string, object>> }>;
   const KEYS = Object.keys(UNITS) as Key[], TEN = KEYS.slice(0, 10);
   const item = (state: Seen[1], unconfirmed: object = {}) => ({ confirmation: { state, confirmedAt: null }, unconfirmed });
   // 届く progress は、名前の順の逆に並べる。確認の理由の件数は、緊急地震速報のほかは全部 0
@@ -281,8 +281,8 @@ describe("P4-DR-T01 the domain rows", () => {
         [FAILED(128, "地震・南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風")]],
       ["14:25:00 の津波だけの失敗", shown({ ...same(TEN, ["recovered", "confirmed"]), tsunami: ["unsatisfied", "unconfirmed"] }), [FAILED(48, "津波")]],
       ["21:13:10", shown(mixed), [FAILED(48, "津波・火山"), RUNNING(88, "気象警報・土砂災害・洪水・", "気象防災速報・地方の情報・台風")]],
-      ["ほかの灰色の行との順", { ...three, recovery: { ...three.recovery, eewUnverified: { fromWallMs: NOW, toWallMs: NOW } } },
-        [["status-quiet", 48, "緊急地震速報 21:34–21:34 は未確認"], FAILED(48, "津波"), UNVERIFIED(48, "緊急地震速報・洪水"), RUNNING(48, "台風"), ["status-quiet", 48, "詳細を表示できません"]], { detail }],
+      ["ほかの灰色の行・赤い 1 行との順", { ...three, notices: [{ kind: "eewWarning", operation: "normal", text: "赤い 1 行", source: null }], recovery: { ...three.recovery, eewUnverified: { fromWallMs: NOW, toWallMs: NOW } } },
+        [["status-quiet", 48, "緊急地震速報 21:34–21:34 は未確認"], FAILED(48, "津波"), UNVERIFIED(48, "緊急地震速報・洪水"), RUNNING(48, "台風"), ["status-quiet", 48, "詳細を表示できません"], ["status-alert", 80, "赤い 1 行"]], { detail }],
       ["progress に載っていない分野", shown({ ...same(TEN, [null, "unconfirmed"]), earthquake: ["running", "unconfirmed"] }), [RUNNING(48, "地震")]],
       ["progress が null", noProgress(shown(same(TEN, ["running", "unconfirmed"]))), []],
       ["切れている間は失敗だけ", { ...three, ...CUT }, [FAILED(48, "津波")]],
