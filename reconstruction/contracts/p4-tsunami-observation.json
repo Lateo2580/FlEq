@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8ac235a395ab0fc01a37879c5b899f33f4b4e9c1",
-    "sha256": "8d163dd45c20ff538b69553f175c26c7ae4c5579e79018b08c77c30c51a813b5",
+    "sha256": "7dcf3be50e26fa1b550a0e58873afc3f2456664dd5702d4ab2036a0b5bba3aad",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -278,7 +278,7 @@
           "P4-TSO-AC03",
           "P4-TSO-AC05"
         ],
-        "behavior": "契約境界。display-wire.test.ts に表の it 1 つ（手製の報。字は能登の実配信から写す）。(a) 16:35 の 2 地点に「観測中」「微弱」の 2 地点を足す → 輪島港「１．２ｍ以上」、4 地点、unread は false (b) 1.2 の「１．２ｍ」と、「１．２ｍ以上」か「１．２ｍ超」を、両方の並びで → 「以上」「超」の方 (c) 同じ 0.5 の 2 地点を、名前と数の字を変えて両方の並びで → 並びが先の方（字の順ではない） (d) \"NaN\" と 0.1 → 0.1、\"NaN\" だけ → \"NaN\" (e) 「観測中」と「微弱」だけ → null と地点の数 (f) 32 byte で切ると同じ字になる大小 2 つの数 → 大きい方で cut が true。96 byte より後ろに「以上」のある同じ数 → そちらで cut が true (g) 高さの読めない観測点を 1 つ足す → top は変わらず、unread が true (h) hCond と cond が空の字 → どちらも null。いちばん高い観測点の名前が空の字 → その観測点のまま、name は空の字で高さが届く (i) 沖合の報で、表に無い番号の推定 1 行と、高さが無く「推定中」の 1 行 → 前者は unknownAreas 1、後者は h null・cond「推定中」。数だけの高さ 1.2 に condition「1.2m以上」（説明の字は無し）→ desc は null で hCond が「1.2m以上」。見本の「巨大」に付く「不明」→ hCond が「不明」"
+        "behavior": "契約境界。display-wire.test.ts に表の it 1 つ（手製の報。字は能登の実配信から写す）。(a) 16:35 の 2 地点に「観測中」「微弱」の 2 地点を足す → 輪島港「１．２ｍ以上」、4 地点、unread は false (b) 1.2 の「１．２ｍ」と、「１．２ｍ以上」か「１．２ｍ超」を、両方の並びで → 「以上」「超」の方 (c) 同じ 0.5 の 2 地点を、名前と数の字を変えて両方の並びで → 並びが先の方（字の順ではない） (d) \"NaN\" と 0.1 → 0.1、\"NaN\" だけ → \"NaN\" (e) 「観測中」と「微弱」だけ → null と地点の数 (f) 32 byte で切ると同じ字になる大小 2 つの数 → 大きい方で cut が true。96 byte より後ろに「以上」のある同じ数 → そちらで cut が true (g) 高さの読めない観測点を 1 つ足す → top は変わらず、unread が true (h) hCond と cond が空の字 → どちらも null。いちばん高い観測点の名前が空の字 → その観測点のまま、name は空の字で高さが届く (i) 沖合の報で、表に無い番号の推定 1 行と、高さが無く「推定中」の 1 行 → 前者は unknownAreas 1、後者は h null・cond「推定中」。数だけの高さ 1.2 に condition「1.2m以上」（説明の字は無し）→ desc は null で hCond が「1.2m以上」。見本の「巨大」に付く「不明」→ hCond が「不明」 (j) 表に無い番号の海岸の観測点 3.0 と、番号の在る 1.0 → 3.0 の方 (k) 名前・状態の字・時刻が上限を越える観測点と推定の行 → 字は切れて cut が true、時刻は null"
       },
       {
         "testId": "P4-TSO-T03",
@@ -287,7 +287,7 @@
           "P4-TSO-AC04",
           "P4-TSO-AC05"
         ],
-        "behavior": "契約境界。display-wire.test.ts に 1 本（手製、合成）。(a) 海岸の取消で海岸だけが消え、沖合は残る (b) 全部解除で両方が消え、その後の観測でも出ない (c) AC05 (1) の境界の値の列（A の高さは 0.2、ほかは 1.0）に、いちばん新しい訓練の海岸 1 件（5.0）と、通常の沖合 1 件を足す。はじめは海岸が B・C・A の順で沖合 1 件、omittedObservations は 2。観測を替えずに D の予報の訂正だけを届けると D・B・A で、2 のまま。D の予報だけの取消で B・C・A、1 になる (d) 採られなかった報: 同じ Control/DateTime で高さの違う訂正 → 前の高さのまま、marks が unconfirmed だけ。続けて観測点の数の上限を越える続報 → 高さも marks もそのままで、分野の items の通常の行だけ unconfirmed の capacityExceeded が 1（unit の出す確認の材料を、今ある確認の集計に通して射影へ渡す）。新しい Control/DateTime の訂正で高さが替わり、marks は空 (e) 手間: 予報も閉じた印も無い state で観測だけを更新し、counts.read が、ほかの観測の報を 1 件にしても 100 件にしても同じで、counts.hashed が 1。counts に出ない物（予報区ごとの最大の引き直し、全体の大きさを数える時の直列化）は、この試験では見ない"
+        "behavior": "契約境界。display-wire.test.ts に 1 本（手製、合成）。(a) 海岸の取消で海岸だけが消え、沖合は残る (b) 全部解除で両方が消え、その後の観測でも出ない (c) AC05 (1) の境界の値の列（A の高さは 0.2、ほかは 1.0）に、いちばん新しい訓練の海岸 1 件（5.0）と、沖合の A〜D の 4 件を足す（A がいちばん古い）。はじめは海岸も沖合も B・C・A の順で、omittedObservations は 3。観測を替えずに D の予報の訂正だけを届けると、どちらも D・B・A で 3 のまま。D の予報だけの取消で B・C・A、1 になる。訓練どうしでも、送る予報と同じ津波が、新しい 3 件より先に残る (d) 採られなかった報: 同じ Control/DateTime で高さの違う訂正 → 前の高さのまま、marks が unconfirmed だけ。続けて観測点の数の上限を越える続報 → 高さも marks もそのままで、分野の items の通常の行だけ unconfirmed の capacityExceeded が 1（unit の出す確認の材料を、今ある確認の集計に通して射影へ渡す）。新しい Control/DateTime の訂正で高さが替わり、marks は空 (e) 手間: 予報も閉じた印も無い state で観測だけを更新し、counts.read が、ほかの観測の報を 1 件にしても 100 件にしても同じで、counts.hashed が 1。counts に出ない物（予報区ごとの最大の引き直し、全体の大きさを数える時の直列化）は、この試験では見ない"
       },
       {
         "testId": "P4-TSO-T04",
