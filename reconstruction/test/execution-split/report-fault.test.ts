@@ -11,6 +11,7 @@ import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { OwnerHost } from "../../src/runtime/owner-host";
 import * as material from "../../src/terminal/material";
+import { createTerminalOutput } from "../../src/terminal/output";
 import { calls } from "../notification-delivery/delivery-fixture";
 import { vtse41 } from "../tsunami-unit/tsunami-fixture";
 import { envelope, harnessedRoot, manualAdapter, startHarness, submit } from "./owner-harness";
@@ -50,6 +51,8 @@ function faulty(faults: Faults): UnitTable {
 }
 
 const NOW: ClockReading = { wallTimeMs: Date.parse("2024-04-17T14:15:00Z"), monotonicMs: 1_000 };
+// 受信時刻は、処理の時計（NOW）と違う値にする。
+const RECEIVED: ClockReading = { ...NOW, wallTimeMs: NOW.wallTimeMs - 7_000 };
 const EEW = fixture("37_01_01_240613_VXSE43"), EEW_CANCEL = fixture("37_01_03_240613_VXSE43");
 const FLASH = fixture("67_01_01_140927_VFVO56").replaceAll("2014-09-27T12:00:00+09:00", "2024-04-17T23:14:30+09:00").replace("2014-09-27T03:00:12Z", "2024-04-17T14:14:31Z");
 const warning = (eventId: string, second = 0): string => vtse41({ eventId, at: `2024-04-17T23:14:${String(10 + second)}+09:00`, areas: [{ code: "311", name: "千葉県内房", kind: "51" }] });
@@ -62,7 +65,7 @@ describe("P4-RF-T03 受入条件 1 通の処理の例外は、その 1 通で止
     await startHarness(h, "rf", NOW);
     let sequence = 0;
     return { h, send: async (inputId: string, headType: string, xml: string) => {
-      await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), NOW, sequence += 1));
+      await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), RECEIVED, sequence += 1));
       return done(h, inputId);
     } };
   }
@@ -85,7 +88,7 @@ describe("P4-RF-T03 受入条件 1 通の処理の例外は、その 1 通で止
       expect(h.root.state.confirmation.units["U-V"].normal.whole).toBe("unreadableReport");
       expect(errors(reply).map(({ reason, unit, inputId }) => [reason, unit, inputId])).toEqual([["unitReceiveFailed", "U-V", "broken"]]);
       expect(errors(reply)[0].component).toContain(text);
-      expect(reply.failedReports).toEqual([{ unit: "U-V", headType: "VFVO56", operation: "normal", receivedAt: NOW.wallTimeMs, report: expect.any(String) }]);
+      expect(reply.failedReports).toEqual([{ unit: "U-V", headType: "VFVO56", operation: "normal", receivedAt: RECEIVED.wallTimeMs, report: expect.any(String) }]);
       const [eew, tsunami] = [await send("eew", "VXSE43", EEW), await send("tsunami", "VTSE41", warning("20240417231400"))];
       expect([h.unit("U-E").current.length, h.unit("U-T").forecasts.length, tsunami.terminal?.kind]).toEqual([1, 1, "tsunami"]);
       expect([eew, tsunami].flatMap((item) => Object.hasOwn(item, "failedReports") ? [item] : [])).toEqual([]);
@@ -110,6 +113,47 @@ describe("P4-RF-T03 受入条件 1 通の処理の例外は、その 1 通で止
     for (const [inputId, xml] of [["first", alert], ["second", alert], ["corrected", alert.replace("<InfoType>発表</InfoType>", "<InfoType>訂正</InfoType>")]])
       reports.push((await send(inputId, "VFVO50", xml)).failedReports?.[0].report);
     expect([reports[1] === reports[0], reports[2] === reports[0]]).toEqual([true, false]);
+  });
+});
+
+// 停止の期限の後の返信は、状態も診断も採らない（数えるだけ）のに、端末が通知と音を出していた（ヘルツのレビューの P2）。
+describe("P4-RF-T05 不具合の再発防止 採らなかった返信の失敗は端末へ渡さない（P4-RF-AC03・AC04）", () => {
+  // 緊急の場所の 1 通を製品の publisher と端末に通す。late は、返信を止めたまま停止の期限を過ぎさせてから届ける。
+  async function shown(inputId: string, headType: string, xml: string, late: boolean) {
+    let now = NOW;
+    const seen: string[] = [], replies: string[] = [];
+    const terminal = createTerminalOutput({ tipInterval: 0, clock: () => now, notify: async () => { seen.push("通知"); }, sound: async () => { seen.push("音"); },
+      write: (batch, end) => { seen.push(...batch.units.map((unit) => unit.kind === "notice" ? unit.notice.kind : unit.kind)); end(); } });
+    const h: Harness = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: manualAdapter().adapter, runtimeCalls: { ...calls, units: faulty({ broken: "throw" }) },
+      shutdownHooks: { drainMailbox: async (_deadline, active) => h.root.drainInputs(active) },
+      onInputDone: (reply) => { replies.push(reply.settlement.inputId); terminal.sink.inputDone(reply); } });
+    await startHarness(h, "rf", now);
+    const unhold = late ? h.hold((_place, reply) => reply.kind === "inputDone") : () => {};
+    await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), now, 1));
+    if (late) {
+      const stopping = h.root.shutdownRuntime(1, now);
+      now = { wallTimeMs: now.wallTimeMs + 10_500, monotonicMs: now.monotonicMs + 10_500 };
+      h.root["wake"]();
+      for (let turn = 0; turn < 5; turn += 1) await new Promise((end) => setImmediate(end));
+      unhold();
+      h.release();
+      for (let turn = 0; turn < 10; turn += 1) await h.settle();
+      await stopping;
+    }
+    expect(replies).toEqual([inputId]);
+    return seen;
+  }
+
+  it("受信の計算の失敗: 採った返信は帯・通知・音、停止の期限の後の返信は通知も音も無い", async () => {
+    expect(await shown("broken", "VFVO56", FLASH, false)).toEqual(["通知", "音", "unreadable"]);
+    expect(await shown("broken", "VFVO56", FLASH, true)).toEqual(["unreadable"]);
+  });
+
+  it("端末の材料の失敗: 採った返信は 1 行、停止の期限の後の返信は 0 行", async () => {
+    vi.spyOn(material, "inputTerminal").mockImplementation(() => { throw new TypeError("合成の故障"); });
+    const alert = fixture("45_01_01_200522_VFVO50");
+    expect(await shown("alert", "VFVO50", alert, false)).toEqual(["lostText"]);
+    expect(await shown("alert", "VFVO50", alert, true)).toEqual([]);
   });
 });
 
@@ -157,9 +201,12 @@ describe("P4-RF-T03 受入条件 取り直しの候補の中の例外（P4-RF-AC
     expect(owner.replies.slice(0, -1).filter((item) => errors(item).length > 0 || Object.hasOwn(item, "failedReports"))).toEqual([]);
   });
 
-  it("途中で live の報が入って当て直しても 2 通のまま", () => {
-    const owner = urgentOwner(TWO), reply = owner.recover("adopt", () => { owner.input("live", "VTSE41", warning("20240417231409", 9)); });
-    expect([reply.result.kind, reply.failedReports?.length, errors(reply).length, owner.units()["U-T"]?.forecasts.length]).toEqual(["adopted", 2, 2, 3]);
+  it("途中で live の報が入って当て直すと、当て直した結果の失敗だけが載る", () => {
+    // 初めは r1 だけ、当て直しでは r2 だけが投げる。
+    const faults: Record<string, Fault> = { r1: "throw" }, owner = urgentOwner(faults);
+    const reply = owner.recover("adopt", () => { delete faults.r1; faults.r2 = "throw"; owner.input("live", "VTSE41", warning("20240417231409", 9)); });
+    const [second] = urgentOwner({ r2: "throw" }).recover().failedReports ?? [];
+    expect([reply.result.kind, reply.failedReports, errors(reply).map(({ inputId }) => inputId), owner.units()["U-T"]?.forecasts.length]).toEqual(["adopted", [second], ["r2"], 4]);
   });
 
   it("捨てた候補では、返信にも診断にも出ない", () => {

@@ -442,17 +442,17 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     if (settings != null && !categories.some((category) => notifyEnabled(settings, category))) return;
     const name = last.headType === "VYSE60" ? "北海道・三陸沖後発地震注意情報" : last.unit === "U-N" ? "南海トラフの情報" : "火山の情報";
     const prefix = last.operation === "normal" ? "" : last.operation === "training" ? "【訓練】" : "【試験】";
+    let received = "";
+    try { received = `受信 ${jstOf(last.receivedAt).slice(11, 16)}。`; } catch { /* 取り直しの一覧の受信時刻は Date の上限まで通る。日時に直せなければ省いて知らせる */ }
     // 時刻は、並んで出る緊急地震速報・津波の「（処理できなかった情報）を受信」（unreadableBody）と同じ日本時間。
-    ring(`${prefix}${name}（処理できなかった情報）を受信`, `受信 ${jstOf(last.receivedAt).slice(11, 16)}。FlEq の失敗で処理できませんでした`, categories, last.operation === "normal");
+    ring(`${prefix}${name}（処理できなかった情報）を受信`, `${received}FlEq の失敗で処理できませんでした`, categories, last.operation === "normal");
   };
   // P4-RF-AC03: 端末の材料を作れなかった返信なら、その報の所に 1 行を出す。取消の材料だったかは分からないので、全国の集約通報の覚えも消す
   //（残すと、取消の後に同じ中身で出し直された報が端末に出ない）。
-  const tellLostText = (diagnostics: readonly DiagnosticEvent[]): boolean => {
-    const lost = diagnostics.find((event) => event.reason === "terminalTextFailed");
-    if (lost == null) return false;
+  const lostTextOf = (diagnostics: readonly DiagnosticEvent[]) => diagnostics.find((event) => event.reason === "terminalTextFailed");
+  const tellLostText = (event: DiagnosticEvent): void => {
     national = null;
-    push({ kind: "notice", notice: { kind: "lostText" }, prompt: promptOf() }, lost.unit ?? null);
-    return true;
+    push({ kind: "notice", notice: { kind: "lostText" }, prompt: promptOf() }, event.unit ?? null);
   };
   // P3-TO-D-CONN-NOTIFY（作者裁定 A）: 分野 connection が off か mute の間（rules によらない）は出さない。
   // 分野 connection の key（C18 の NotifyCategory）が無ければ on。
@@ -631,6 +631,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-TL10-AC03 (1)(5): 返信の U-B の accepted の subjects を 1 回見て、自分の記録を取り、表の subject で held でなくなったものを積まずに外す。
       const short = reply.terminal?.kind === "short" && reply.terminal.unit === "U-B" ? reply.terminal : null;
       const rainReport = short?.head.headType === "VPOA50" ? short : null;
+      const textLost = lostTextOf(reply.output.diagnostics);
       let own: SubjectOutcome | null = null, waited = false;
       if (rain.size > 0 || rainReport != null) {
         for (const { unit, outcome } of reply.output.outcomes) {
@@ -638,7 +639,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           for (const subject of outcome.subjects) {
             const mine = subject.source?.inputId === inputId;
             if (mine) own ??= subject;
-            if (subject.transition !== "held" && rain.delete(subject.subject) && mine) waited = true;
+            // P4-RF-AC03: 対応報の字を作れなかった時は、待っている報を残す（外すと、どちらの字でも端末に出ない）。
+            if (subject.transition !== "held" && !(textLost != null && subject.transition === "aliased") && rain.delete(subject.subject) && mine) waited = true;
           }
         }
       }
@@ -739,7 +741,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           eewLog?.record(subject);
         }
       }
-      if (tellLostText(reply.output.diagnostics)) {
+      if (textLost != null) {
+        tellLostText(textLost);
         // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
         for (const { unit, outcome } of reply.output.outcomes) {
           if (outcome.kind !== "accepted") continue;
@@ -811,7 +814,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         if (nationwide != null) national = nationwide.national == null ? null : nationwide;
         push({ kind: "report", report, prompt: promptOf(), recovered: true });
       }
-      tellLostText(reply.output.diagnostics);
+      const textLost = lostTextOf(reply.output.diagnostics);
+      if (textLost != null) tellLostText(textLost);
       tellFailed(reply.failedReports);
     }, diagnosticFailed(text) {
       // P4-TOUT-AC02 (2): 閉じた後の 1 行は出さない。

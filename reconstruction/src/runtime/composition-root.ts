@@ -952,7 +952,7 @@ class RuntimeCompositionRoot {
     const reflectedAt = this.measuring == null ? null : performance.now(); // E14 の起点は反映の時点（通知の評価・射影の時間を含めない）
     const adopted = this.ownerOutput(place, reply.output, settlement.runId === state.runId ? settlement.inputSequence : null); if (!adopted && reconnected) this.project([], [], this.clock());
     if (current && this.onReceiving != null && this.recovering()) this.receiving(); // 停止の始まりの後に終わった入力では始めない（P4-RCF-AC06 (3)）
-    this.onInputDone(reply); if (this.measuring != null && adopted && reflectedAt != null) observeGenerationRaised(this.measuring, settlement.runId, reply, reflectedAt);
+    this.onInputDone(adopted ? reply : withoutFailures(reply)); if (this.measuring != null && adopted && reflectedAt != null) observeGenerationRaised(this.measuring, settlement.runId, reply, reflectedAt);
     // P3-UWR-AC02・AC03: 処理を終えた owner の unit へ、次の入力を送る前に権を出す。
     this.reevaluate();
     this.sendDelayedInputs();
@@ -2548,6 +2548,11 @@ function unsavedMarks(): Record<RuntimeUnitId, UnsavedMark> {
   const mark = (): UnsavedMark => ({ oldestMs: null, sinceGrantMs: null, afterGrant: false });
   return { "U-E": mark(), "U-W": mark(), "U-F": mark(), "U-T": mark(), "U-Q": mark(), "U-N": mark(), "U-V": mark(), "U-L": mark(), "U-R": mark(),
     "U-B": mark(), "U-M": mark(), "U-Y": mark() };
+}
+
+// P4-RF-AC03・AC04: 採らなかった返信（停止の期限の後など）の失敗は端末へ知らせない。空で採らなかった返信は、失敗も診断も持たないので中身が変わらない。
+function withoutFailures({ failedReports: _failed, ...reply }: InputDone): InputDone {
+  return { ...reply, output: { ...reply.output, diagnostics: [] } };
 }
 
 // P3-C4-AC13(3)②（工程2c）: 反映した inputDone の inputGenerations にある unit ごとに 1 行（E14 の束の起点）。at は反映（absorb）の前に
