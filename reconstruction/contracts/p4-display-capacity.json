@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f4a9a5203efdf9fc3e56b9604d7e81eb8ac8835",
-    "sha256": "95bca9155306ea87544211fb9120b73cd973aa787b3ba1c7fb9b6917cdaad6fc",
+    "sha256": "424b94b46681d2f117d6720fbef476066c2aff955e159cf04edb36deb4d8da8f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -307,7 +307,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-DC-AC01",
-        "requirement": "要約の選び（作者裁定 P4-DC-D-SUMMARY-ORDER=B、表 §2.1）: (1) 9 分野の full の和と NEW_PATH_FIXED_BOUND の和が 1,048,576 以下なら全体を数えない（今の近道のまま） (2) 全体を数えて 1,048,576 以下なら全部 full (3) 越えたら、包みが 65,536 を越えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し（上界 3,882 で代用しない）、1,048,576 以下になったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする。保護 3 分野は要約にしない（P4-TSUNAMI-WIRE-001 の AC01） (4) 繰り返しは 9 回まで、全 subject の数え直しと全 state の直列化をしない (5) 次の公開で同じ式を最初から当てる（復帰の timer・履歴を持たない） (6) :866 のコメントを B の字に書き換える (7) 公開の上界は 1,048,576。9 分野を全部要約にしたときの上界は 623,769",
+        "requirement": "要約の選び（作者裁定 P4-DC-D-SUMMARY-ORDER=B、表 §2.1）: (1) 9 分野の full の和と NEW_PATH_FIXED_BOUND の和が 1,048,576 以下なら全体を数えない（今の近道のまま） (2) 全体を数えて 1,048,576 以下なら全部 full (3) 越えたら、包みが 65,536 を越えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し（上界 3,882 で代用しない）、1,048,576 以下になったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする。保護 3 分野は要約にしない（P4-TSUNAMI-WIRE-001 の AC01） (4) 繰り返しは 9 回まで、全 subject の数え直しと全 state の直列化をしない (5) 次の公開で同じ式を最初から当てる（復帰の timer・履歴を持たない） (6) :866 のコメントを B の字に書き換える (7) 公開の上界は 1,048,576。9 分野を全部要約にしたときの上界は 623,769。例外: 表示を止めた分野と、要約の選びが投げた回は、P4-REPORT-FAULT-001 の AC06 (4)(5)（要約の時に止まった分野は要約のまま。選びが投げた回は、byte が増える小さい分野も含めて 9 分野とも要約）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "docs/specs/reconstruction-p0-contracts.md",

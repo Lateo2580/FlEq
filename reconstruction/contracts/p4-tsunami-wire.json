@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "82e7e62629a86c7a6eb3e57ee021512ef46c884f",
-    "sha256": "3ba8578ae942f81aa377a70c6ea84e86dae25f42b743317de33f998340dd82b9",
+    "sha256": "4e6ac5f53b1d760d69f6704a61c898e70b0b8ba610eed352af72b85784a7d4f5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -284,7 +284,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-TSW-AC01",
-        "requirement": "発注 1。小さい分野の要約（P3-30）。(1) 入力は 1 回の公開の 12 分野の値、出力は 9 分野それぞれの full か要約。全体が 1,048,576 byte 以下なら全部 full（今と同じ） (2) 越えたら、今どおり、包みが 65,536 byte を越えた分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、入った所で止める (3) それを全部要約にしても越える時だけ、残りの分野を同じ順に 1 つずつ要約にし、入った所で止める (4) 要約にすると byte が増える分野は要約にしない (5) 不変条件: 公開する snapshot はいつも 1,048,576 byte 以下。緊急地震速報・地震・津波は要約にならない（H37） (6) 次の公開では最初から選び直し、前の選びを持たない。要約の形は変えず、元の byte の欄が 65,536 以下になりうる (7) 残す順: 同じ巡の中では、U-N（南海トラフ）の一覧が最後まで残り、その前が U-V（火山）・U-W（気象の現況）",
+        "requirement": "発注 1。小さい分野の要約（P3-30）。(1) 入力は 1 回の公開の 12 分野の値、出力は 9 分野それぞれの full か要約。全体が 1,048,576 byte 以下なら全部 full（今と同じ） (2) 越えたら、今どおり、包みが 65,536 byte を越えた分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、入った所で止める (3) それを全部要約にしても越える時だけ、残りの分野を同じ順に 1 つずつ要約にし、入った所で止める (4) 要約にすると byte が増える分野は要約にしない (5) 不変条件: 公開する snapshot はいつも 1,048,576 byte 以下。緊急地震速報・地震・津波は要約にならない（H37） (6) 次の公開では最初から選び直し、前の選びを持たない。要約の形は変えず、元の byte の欄が 65,536 以下になりうる (7) 残す順: 同じ巡の中では、U-N（南海トラフ）の一覧が最後まで残り、その前が U-V（火山）・U-W（気象の現況）。例外: 表示を止めた分野と、要約の選びが投げた回は、P4-REPORT-FAULT-001 の AC06 (4)(5)（要約の時に止まった分野は要約のまま。選びが投げた回は、byte が増える小さい分野も含めて 9 分野とも要約）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/contracts/p4-display-capacity.json",
