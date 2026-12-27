@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "04af15008202bef3530cc7bd4a45b3f1f573dc74",
-    "sha256": "eb1b704b87c0aad605ad8229adb187f70acae1e4cb529948a46833a58b3c60d1",
+    "sha256": "23cedbd6c1477a492820295fe218f1a1b0bed9ecc466a3e11c207c21be653b77",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -265,6 +265,7 @@
       "reconstruction/test/terminal/fault-notice.test.ts（発注 2。(イ) で新設）",
       "reconstruction/test/host/host.test.ts（発注 2）",
       "reconstruction/test/execution-lifecycle/lifecycle.test.ts（発注 2 (イ)）",
+      "reconstruction/test/execution-lifecycle/owners.test.ts（発注 2 (ロ)。AC06 (11) の期待だけ）",
       "reconstruction/test/terminal/owner-stop.test.ts（発注 2 (イ)）",
       "reconstruction/test/terminal/prompt-current.test.ts（発注 2 (イ)）",
       "reconstruction/test/terminal/prompt-repl.test.ts（発注 2 (イ)）",
