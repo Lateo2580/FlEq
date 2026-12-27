@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8ac235a395ab0fc01a37879c5b899f33f4b4e9c1",
-    "sha256": "f8ca72196231242cad40e5dc1a4ffa536e7e1a3b9b0d8769674948c74d5cbc50",
+    "sha256": "caf7fa55caa1345c08d2b1ffb6632a557986fb71f953415a67d2accf1887bbfe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -120,7 +120,7 @@
     "contractId": "P4-DOMAIN-STATUS-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の上の中央に、確認できていない分野の灰色の行を出す。今は、津波や気象警報の取り直しが走っていても、失敗しても、画面には何も出ず、平常時と同じに見える（構造的欠陥台帳 94・122）。直した後は、「再取得失敗」「情報が未確認」「再取得中」の 3 つの字ごとに 1 行にまとめ、分野の名前を並べる。画面へ送る値は足さず、もう届いている値だけから作る。発注は 1 回。残る差は AC06 だけに書く。取り直しは、FlEq が止まっていた間や受信が切れていた間の報を dmdata.jp へ取りに行く処理で、画面の字は「再取得」。",
-    "baseOid": "unassigned",
+    "baseOid": "8c84304bdffa5b86c4b86c1b645b4014ef7e16dd",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
