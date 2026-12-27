@@ -241,6 +241,74 @@ describe("P4-SN-T02 the red line", () => {
   });
 });
 
+// P4-DR-T01 受入条件（P4-DR-AC01〜AC04）: 確認できていない分野の行の、入る分野・字・折り・高さと順
+describe("P4-DR-T01 the domain rows", () => {
+  const UNITS = { tsunami: "U-T", volcano: "U-V", earthquake: "U-Q", nankai: "U-N", weatherCurrent: "U-W", landslide: "U-L", flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y", weatherTimeseries: "U-F", eew: "U-E" } as const;
+  type Key = keyof typeof UNITS;
+  // 取り直しの進み（null は progress に載っていない）と、通常の報の確認の状態
+  type Seen = readonly [progress: "running" | "recovered" | "notRecovered" | "unsatisfied" | null, confirmation: "confirmed" | "partial" | "unconfirmed"];
+  type Values = Readonly<{ connection?: object; recovery: Readonly<{ progress: readonly object[] | null; eewUnverified?: object }>; current: Readonly<Record<string, object>> }>;
+  const KEYS = Object.keys(UNITS) as Key[], TEN = KEYS.slice(0, 10);
+  const item = (state: Seen[1], unconfirmed: object = {}) => ({ confirmation: { state, confirmedAt: null }, unconfirmed });
+  // 届く progress は、名前の順の逆に並べる。確認の理由の件数は、緊急地震速報のほかは全部 0
+  const shown = (seen: Partial<Record<Key, Seen>>, eew: object = {}, drill: Seen[1] = "confirmed"): Values => ({
+    recovery: { progress: KEYS.filter((key) => seen[key]?.[0] != null).reverse().map((key) => ({ unit: UNITS[key], state: seen[key]?.[0] })) },
+    current: Object.fromEntries(KEYS.map((key) => [key, { unit: UNITS[key], items: [item(seen[key]?.[1] ?? "confirmed", key === "eew" ? eew : {}), item(drill), item(drill)] }])) });
+  const same = (keys: readonly Key[], seen: Seen): Partial<Record<Key, Seen>> => Object.fromEntries(keys.map((key) => [key, seen]));
+  const noProgress = (values: Values): Values => ({ ...values, recovery: { progress: null } });
+  const without = (values: Values, items: unknown): Values => ({ ...values, current: { ...values.current, flood: { unit: UNITS.flood, items } } });
+  const line = (label: string) => (height: number, ...names: string[]) => ["status-domains", height, ["eew-bold", label], ["status-names", ...names]];
+  const FAILED = line("再取得失敗"), UNVERIFIED = line("情報が未確認"), RUNNING = line("再取得中");
+  const TEN_LINES = ["津波・火山・地震・南海トラフ・", "気象警報・土砂災害・洪水・", "気象防災速報・地方の情報・台風"];
+  const LOST = { freshnessSuspect: 1 }, EEW_ROW = UNVERIFIED(48, "緊急地震速報"), CUT = { connection: { state: "reconnecting" } };
+  const mixed = { ...same(TEN, ["running", "unconfirmed"]), ...same(["tsunami", "volcano"], ["unsatisfied", "unconfirmed"]), ...same(["earthquake", "nankai"], ["recovered", "confirmed"]) };
+  const three = shown({ tsunami: ["unsatisfied", "confirmed"], flood: ["recovered", "partial"], typhoon: ["running", "partial"] }, LOST);
+  const detail: ShellDetail = { request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status: "failed", response: null };
+
+  it("届いた取り直しの進みと確認の状態から、行の字・段ごとの名前・見た目・高さと順が決まる", () => {
+    use();
+    const table: readonly (readonly [name: string, values: Values, want: readonly unknown[], state?: Partial<ShellClientState>, extra?: Partial<ShellFrameInput>])[] = [
+      // 進み 4 つ × 確認 3 つの 12 組。2 つの値で出る行の組は 10 分野とも違う
+      ["12 組の 1 つ目", shown({ tsunami: ["unsatisfied", "confirmed"], volcano: ["running", "unconfirmed"], earthquake: ["recovered", "partial"], nankai: ["recovered", "confirmed"], weatherCurrent: ["unsatisfied", "unconfirmed"],
+        landslide: ["notRecovered", "unconfirmed"], flood: ["running", "partial"], briefing: ["running", "confirmed"], localBulletins: ["unsatisfied", "partial"], typhoon: ["notRecovered", "confirmed"] }),
+        [FAILED(48, "津波・気象警報・地方の情報"), UNVERIFIED(48, "地震・土砂災害"), RUNNING(48, "火山・洪水")]],
+      ["12 組の 2 つ目", shown({ tsunami: ["running", "partial"], volcano: ["unsatisfied", "partial"], earthquake: ["running", "confirmed"], nankai: ["recovered", "unconfirmed"], weatherCurrent: ["notRecovered", "partial"],
+        landslide: ["unsatisfied", "confirmed"], flood: ["notRecovered", "confirmed"], briefing: ["running", "unconfirmed"], localBulletins: ["recovered", "confirmed"], typhoon: ["unsatisfied", "unconfirmed"] }),
+        [FAILED(48, "火山・土砂災害・台風"), UNVERIFIED(48, "南海トラフ・気象警報"), RUNNING(48, "津波・気象防災速報")]],
+      ["08:12:03 の起動の直後（時系列は出ない）", shown(same([...TEN, "weatherTimeseries"], ["running", "unconfirmed"])), [RUNNING(128, ...TEN_LINES)]],
+      ["時系列だけの失敗と未確認", shown({ weatherTimeseries: ["unsatisfied", "unconfirmed"] }), []],
+      ["地震から後ろの 8 分野の失敗", shown({ ...same(TEN, ["unsatisfied", "unconfirmed"]), ...same(["tsunami", "volcano"], ["recovered", "confirmed"]) }),
+        [FAILED(128, "地震・南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風")]],
+      ["14:25:00 の津波だけの失敗", shown({ ...same(TEN, ["recovered", "confirmed"]), tsunami: ["unsatisfied", "unconfirmed"] }), [FAILED(48, "津波")]],
+      ["21:13:10", shown(mixed), [FAILED(48, "津波・火山"), RUNNING(88, "気象警報・土砂災害・洪水・", "気象防災速報・地方の情報・台風")]],
+      ["ほかの灰色の行との順", { ...three, recovery: { ...three.recovery, eewUnverified: { fromWallMs: NOW, toWallMs: NOW } } },
+        [["status-quiet", 48, "緊急地震速報 21:34–21:34 は未確認"], FAILED(48, "津波"), UNVERIFIED(48, "緊急地震速報・洪水"), RUNNING(48, "台風"), ["status-quiet", 48, "詳細を表示できません"]], { detail }],
+      ["progress に載っていない分野", shown({ ...same(TEN, [null, "unconfirmed"]), earthquake: ["running", "unconfirmed"] }), [RUNNING(48, "地震")]],
+      ["progress が null", noProgress(shown(same(TEN, ["running", "unconfirmed"]))), []],
+      ["切れている間は失敗だけ", { ...three, ...CUT }, [FAILED(48, "津波")]],
+      ["無受信の間は失敗だけ", three, [["status-strong", 48, "画面の更新が止まっています"], FAILED(48, "津波")], {}, { silent: true }],
+      ["1 通も届いていない", three, [], { snapshot: null }],
+      ["版が合わない", three, [["status-strong", 48, "受け取った情報を表示できません"]], { unsupported: true }],
+      ["終了した", { ...three, connection: { state: "stopped" } }, []],
+      ["訓練と試験だけが未確認", shown(same(TEN, ["running", "confirmed"]), {}, "unconfirmed"), []],
+      ...(["freshnessSuspect", "unreadableReport", "capacityExceeded"] as const).map((reason) => [`緊急地震速報の ${reason}（progress は null）`, noProgress(shown({ eew: [null, "unconfirmed"] }, { [reason]: 1 })), [EEW_ROW]] as const),
+      ["緊急地震速報の起動・切断・記録の片づけの理由だけ", shown({ eew: [null, "unconfirmed"] }, { startup: 1, disconnected: 1, scopeCapacity: 1, scopeRetired: 1 }), []],
+      ["10 分野が確認済みで緊急地震速報だけ", shown(same(TEN, ["recovered", "confirmed"]), LOST), [EEW_ROW]],
+      ["11 個で 4 段", shown(same(TEN, ["recovered", "unconfirmed"]), LOST),
+        [UNVERIFIED(168, "緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風")]],
+      // 届いた値に欄が無い時は、その分野の失敗のほかだけが出ない（P4-DR-AC01 (7)）
+      ...([["items が無い", undefined], ["確認の欄が無い", [{}, item("unconfirmed"), item("unconfirmed")]]] as const).flatMap(([name, items]) => [
+        [`${name}分野`, without(shown({ flood: ["running", "unconfirmed"], typhoon: ["running", "unconfirmed"] }), items), [RUNNING(48, "台風")]],
+        [`${name}分野の失敗`, without(shown({ flood: ["unsatisfied", "unconfirmed"], typhoon: ["running", "unconfirmed"] }), items), [FAILED(48, "洪水"), RUNNING(48, "台風")]]] as const),
+      ["知らない記号", { ...three, recovery: { progress: [{ unit: "U-X", state: "unsatisfied" }, ...three.recovery.progress ?? []] } }, [FAILED(48, "津波"), UNVERIFIED(48, "緊急地震速報・洪水"), RUNNING(48, "台風")]],
+    ];
+    for (const [name, values, want, state, extra] of table) {
+      const frame = screenFrame(input({ ...live, snapshot: { ...snapshot, connection: { state: "connected" }, ...values } as unknown as DisplayWireSnapshot, ...state }, extra));
+      expect([name, frame.status.map((row) => [row.token, row.height, ...row.texts.map((part) => (part.kind === "group" ? [part.token, ...part.texts.map((text) => text.text)] : row.token === "status-domains" ? [part.token, part.text] : part.text))])]).toEqual([name, want]);
+    }
+  });
+});
+
 // T07 受入条件（P4-DS-AC09）: 日本時間の整形。端末の時差に依らない。
 describe("P4-DS-T07 formatJst・clockText", () => {
   it("epoch・Z・±hh:mm は同じ日本時間になり、時差の無い字・null・読めない字は「時刻不明」", () => {

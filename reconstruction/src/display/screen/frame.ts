@@ -202,7 +202,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [CARD_SOURCES[item.entry].title])))];
-  const added = hostRows(state, nowMs), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）
+  const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
@@ -257,7 +257,7 @@ function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][nu
 
 // host の値と wire の共通部から作る行。まだ 1 通も届いていない間・版が合わない間・終了の後は出さない（P4-SN-D-STOPPED）。
 // client.ts の外形の確かめは host・connection・channels・recovery・notices を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
-function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
+function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, silent: boolean): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
   if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [], alerts: [] };
   const { host, connection, channels, recovery, notices } = snapshot;
   const failing = (channel: "desktop" | "sound"): boolean => channels?.[channel] === "isolated" || channels?.[channel] === "failing";
@@ -266,9 +266,48 @@ function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number): {
     strong: [...(host == null ? [] : faultRows(host.faults)), ...(host != null && connection?.state === "reconnecting" ? [receivingRow(host, nowMs)] : []),
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
-    quiet: unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)],
+    quiet: [...(unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)]), ...domainRows(snapshot, silent)],
     alerts: (notices ?? []).filter((notice) => notice.kind === "eewWarning").map(alertRow),
   };
+}
+
+// ---- 確認できていない分野の行（P4-DOMAIN-STATUS-001）----
+// 並びが行の中の名前の順（P4-DR-AC02 (3)）。気象の時系列は画面に描いていないので入れない（P4-DR-D-TIMESERIES）
+const DOMAIN_NAMES: readonly (readonly [key: keyof DisplayWireSnapshot["current"], name: string])[] = [["tsunami", "津波"], ["volcano", "火山"], ["earthquake", "地震"], ["nankai", "南海トラフ"],
+  ["weatherCurrent", "気象警報"], ["landslide", "土砂災害"], ["flood", "洪水"], ["briefing", "気象防災速報"], ["localBulletins", "地方の情報"], ["typhoon", "台風"]];
+// 緊急地震速報を受け損ねたか、画面の値が止まった事を表す理由。起動・切断・記録の片づけは表さない（P4-DR-D-EEW）
+const EEW_LOST = ["freshnessSuspect", "unreadableReport", "capacityExceeded"] as const;
+
+// DOM では測らず、宣言した字の幅で「・」の後ろを折る（P4-DR-AC02 (4)・AC03 (4)）
+function domainRow(label: string, names: readonly string[]): ShellRow[] {
+  if (names.length === 0) return [];
+  const { status } = LAYOUT, lines = [""];
+  let width = 0;
+  for (const [i, name] of names.entries()) {
+    const last = i === names.length - 1;
+    const w = (name === "南海トラフ" ? status.nankai : name.length * status.char) + (last ? 0 : status.dot);
+    if (width + w > status.names) { lines.push(""); width = 0; }
+    lines[lines.length - 1] += last ? name : `${name}・`;
+    width += w;
+  }
+  return [{ id: null, height: lines.length * status.line + status.pad, token: "status-domains", continuation: [],
+    texts: [{ kind: "text", text: label, token: "eew-bold" }, { kind: "group", token: "status-names", texts: lines.map((text) => ({ kind: "text", text, token: null })) }] }];
+}
+
+// 確認は通常の報（items の先頭）の状態の欄で見る。理由の件数が 0 の partial がある（P4-DR-AC01 (3)(5)）。items か確認の欄が無い分野は、失敗のほかを出さない（同 (7)）
+function domainRows({ current, connection, recovery }: DisplayWireSnapshot, silent: boolean): ShellRow[] {
+  const failed: string[] = [], unverified: string[] = [], running: string[] = [];
+  if (EEW_LOST.some((reason) => (current.eew.items?.[0]?.unconfirmed?.[reason] ?? 0) > 0)) unverified.push("緊急地震速報");
+  for (const [key, name] of DOMAIN_NAMES) {
+    const progress = recovery?.progress?.find((entry) => entry.unit === current[key].unit)?.state;
+    if (progress == null) continue;
+    const confirmation = current[key].items?.[0]?.confirmation?.state;
+    if (progress === "unsatisfied") failed.push(name);
+    else if (confirmation === "partial" || confirmation === "unconfirmed") (progress === "running" ? running : unverified).push(name);
+  }
+  // 届いた値がいつの物か分からない間は、失敗だけを残す（P4-DR-D-STALE）
+  const stale = silent || connection?.state === "reconnecting";
+  return [...domainRow("再取得失敗", failed), ...(stale ? [] : [...domainRow("情報が未確認", unverified), ...domainRow("再取得中", running)])];
 }
 
 export { receiveShell, screenFrame, shellSync };
