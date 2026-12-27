@@ -1590,6 +1590,7 @@ it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the
     ["断られた後の retry が回線の失敗で終わる", { ...none, failure: "network", lostFrameAt: 2 }, true],
     ["処理が止まる", { failure: "network", lostFrameAt: 2, faults: [stopped] }, true], ["別の処理が応答しない", { failure: "network", lostFrameAt: 2, faults: [stopped, silent] }, true],
     ["応答しない処理が止まる", { failure: "network", lostFrameAt: 2, faults: [stopped, { ...silent, kind: "stopped" }] }, true], ["1 つ減る", { failure: "network", lostFrameAt: 2, faults: [stopped] }, true],
+    ["場所だけが替わる", { failure: "network", lostFrameAt: 2, faults: [{ place: "seismic", kind: "stopped" }] }, true],
   ] as const) {
     const want = { ...host, faults: host.faults.map((fault) => (fault === stopped ? sent : fault)) };
     expect([name, step(host), step(structuredClone(host))]).toEqual([name, published ? want : "unchanged", "unchanged"]);

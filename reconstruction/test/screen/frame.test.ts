@@ -177,7 +177,7 @@ describe("P4-SN-T01 the status lines", () => {
     const table: readonly (readonly [name: string, values: Partial<Shell>, want: readonly unknown[], state?: Partial<ShellClientState>, extra?: Partial<ShellFrameInput>, broken?: boolean])[] = [
       ["平常", calm, []],
       ["23:08:20 の切断と未確認", { ...cut("network"), ...unverified }, [CUT, UNVERIFIED]],
-      ["繋がり直した後の未確認", unverified, [UNVERIFIED]],
+      ["繋がり直した後の未確認（失った時刻は残る）", { ...unverified, host: { ...calm.host, lostFrameAt: LOST_AT } }, [UNVERIFIED]],
       ["翌日の 08:10 に見た切断", cut("network"), [white("切断中・再接続を試行中／最終受信 12月26日 23:08")], NONE, { nowMs: jst("2026-12-27T08:10:00") }],
       ["キーを断られた", cut("authRejected"), [white("受信を止めています", "API キーを確かめて、FlEq を起動し直してください")]],
       ...([
@@ -190,6 +190,7 @@ describe("P4-SN-T01 the status lines", () => {
       ["応答しない物だけ", faults({ place: "weatherCurrent", kind: "unresponsive" }), [white("気象警報の処理が応答していません")]],
       ["止まった後ろに応答しない物", faults(urgentStopped, { place: "deferred", kind: "unresponsive" }), [white("緊急地震速報などの処理が止まっています。", RESTART), white("洪水などの処理が応答していません")]],
       ...(["unavailable", "isolated", "failing", "checking", "available"] as const).map((view, i) => [`音と通知が ${view}`, heard(view, view), [[SOUND], [SOUND, DESKTOP], [SOUND, DESKTOP], [], []][i]] as const),
+      ["音だけ隔離中", heard("isolated", "available"), [SOUND]], ["通知だけ隔離中", heard("available", "isolated"), [DESKTOP]],
       ["版が合わない時のほかの全部", everything, [white("画面の更新が止まっています"), white("緊急地震速報などの処理が止まっています。", RESTART), white("地震の処理が応答していません"), CUT, SOUND, DESKTOP, CARD, UNVERIFIED, DETAIL],
         { detail: failed }, { silent: true }, true],
       ["1 通も届いていない", everything, [], { snapshot: null }],
@@ -224,6 +225,7 @@ describe("P4-SN-T02 the red line", () => {
     const table: readonly (readonly [name: string, notices: readonly Notice[], want: readonly unknown[], values?: object, extra?: Partial<ShellFrameInput>])[] = [
       ["1 件", [notice()], [red(BOLD, TIME)]],
       ["2 件は届いた並びのまま", [notice({ source: { ...source, reportTime: AT + 2_000 } }), notice()], [red(BOLD, ["ink", "　03:12:07"]), red(BOLD, TIME)]],
+      ["別の 2 件で、発表の時刻と届いた順が逆", [notice({ id: "z", targetId: "z" }), notice({ id: "a", targetId: "a", source: { ...source, reportTime: AT + 2_000 } })], [red(BOLD, TIME), red(BOLD, ["ink", "　03:12:07"])]],
       ["訓練", [notice({ operation: "training" })], [drill(["eew-train", "訓練"], BOLD, [null, "　03:12:05"])]],
       ["試験", [notice({ operation: "test" })], [drill(["eew-train", "試験"], BOLD, [null, "　03:12:05"])]],
       ["発表の時刻が無い", [notice({ source: { ...source, reportTime: null } }), notice({ source: null })], [red(BOLD), red(BOLD)]],
