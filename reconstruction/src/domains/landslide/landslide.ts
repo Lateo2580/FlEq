@@ -54,8 +54,15 @@ function cut(value: string, limit: number): string {
 type LandslideCandidate = Readonly<{
   operation: Operation; office: string; subject: string; source: ReportRef; reportDateTimeMs: number; infoRank: number;
   cancelled: boolean; title: string; headline: string | null; kinds: readonly LandslideKindGroup[];
-  truncated: boolean; unreadable: UnreadableMark | null;
+  truncated: boolean; unreadable: UnreadableMark | null; announced: Announced;
 }>;
+// P4-NTX-AC06 (2): 電文が「発表」と書く市町村等の、名前（読めなければ空）と、電文が書く前の区分（LastKind）の段（無ければ 0）。通知の本文にだけ使うので、記録に入る kinds には足さず、候補の横に持つ。
+// 前の区分を読めない・表に無い番号の市町村等は入れない（報を断らず、印も WARN も残さない）。
+type Announced = ReadonlyMap<string, Readonly<{ name: string; last: number }>>;
+function lastLevelOf(kind: XmlElement): number | null {
+  const found = children(kind, "LastKind"), codes = found.length === 1 ? children(found[0], "Code") : [], code = codes.length === 1 ? scalar(codes[0]) : null;
+  return found.length === 0 || code === "00" ? 0 : levelOf(code ?? "");
+}
 // diagnostics は受けた報の読めなかった所（P3-EF-AC13、H51 の B）。
 type ParseResult = Readonly<{ kind: "accepted"; candidate: LandslideCandidate; diagnostics: readonly DiagnosticDetails[] }>
   | Readonly<{ kind: "rejected"; subject: string; reason: RejectionReason; diagnostic: DiagnosticDetails }>;
@@ -106,7 +113,7 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
   else if (infoRank == null) invalid = true;
   const cancelled = infoRank === 3;
 
-  const groups = new Map<string, { name: string; areas: string[] }>();
+  const groups = new Map<string, { name: string; areas: string[] }>(), announced = new Map<string, Readonly<{ name: string; last: number }>>();
   let truncated = false;
   const bound = (value: string, limit: number): string => {
     if (value.length > limit) truncated = true;
@@ -153,6 +160,8 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
       const label = names.length === 1 && name != null ? name : "";
       // P3-C10-ACTIVE-STATUS=A: 「解除」「発表警報・注意報はなし」と code 00 は inactive。
       if (status === RELEASED || kindCode === "00" || code == null) continue;
+      const areaNames = children(areas[0], "Name"), last = status === "発表" ? lastLevelOf(kind) : null;
+      if (last != null) announced.set(code, { name: areaNames.length === 1 ? scalar(areaNames[0]) ?? "" : "", last });
       const group = groups.get(kindCode);
       if (group == null) groups.set(kindCode, { name: bound(label, BOUNDS.kindName), areas: [code] });
       else group.areas.push(code);
@@ -170,7 +179,7 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
       reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw, LIMITS.controlDateTime), serialRaw, infoTypeRaw },
     reportDateTimeMs: common.envelope.reportDateTimeMs, infoRank, cancelled, title: bound(titleText, BOUNDS.title),
     headline: headline == null || headline === "" ? null : cut(headline, BOUNDS.headline), kinds, truncated,
-    unreadable: notes.mark(material.xml) } };
+    unreadable: notes.mark(material.xml), announced } };
 }
 
 export { BOUNDS, FAMILY, INFO_RANK, LIMITS, cut, groupOrder, levelOf, parseLandslide, validAreaCode, validKindCode, validOffice, validSerial };

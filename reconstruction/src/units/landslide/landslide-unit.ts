@@ -178,6 +178,7 @@ function levelFor(before: LandslideCurrent | null, after: Active): Level | null 
 }
 // 題は operationPrefix＋訂正・取消の前置き＋Head/Title、本文は Kind の名前ごとの区域の数と Headline（旧築 notifier.ts の組み方を区分ごとに）。
 // 取消は取り消した記録の ReportDateTime（cancelledAt）を書く（P3-NL-AC10）。
+// P4-NTX-D-LASTKIND: 「新たに」は電文が書く前の区分で決め、鳴らすかは手元の前の記録（levelFor）で決める。1 通抜けても、電文が書いていない引き上げを書かない。
 function payloadOf(candidate: LandslideCandidate, after: LandslideCurrent, level: Level, cancelledAt: string | null = null): LandslideNotificationPayload {
   const prefix = PREFIX[candidate.operation];
   if (candidate.cancelled) {
@@ -185,9 +186,16 @@ function payloadOf(candidate: LandslideCandidate, after: LandslideCurrent, level
     return { domain: "weather", level: "cancel", title: cut(prefix + text.title, NOTICE_BOUNDS.title), body: cut(text.body, NOTICE_BOUNDS.body) };
   }
   const correction = candidate.infoRank === 2;
+  const raised = (group: LandslideKindGroup): string => {
+    const tier = tierOf(group), names = tier == null ? [] : group.areas.flatMap((area) => {
+      const said = candidate.announced.get(area);
+      return said != null && said.last < tier ? [said.name === "" ? UNREAD_TEXT : said.name] : [];
+    });
+    return names.length === 0 ? "" : `（新たに ${names.join("、")}）`;
+  };
   // P3-UM-AC07: 読めなかった種別の名前（空）は「（読めず）」。記録の値は空のまま。
   const groups = visible(after) ? after.kinds.map((group) => `${group.name === "" && hasPart(after.unreadable, "kindName") ? UNREAD_TEXT : group.name} `
-    + `${group.areas.length}地域`) : [];
+    + `${group.areas.length}地域${raised(group)}`) : [];
   const body = groups.length === 0 ? candidate.headline ?? candidate.title : [...groups, ...candidate.headline == null ? [] : [candidate.headline]].join(" / ");
   return { domain: "weather", level, title: cut(prefix + (correction ? `[訂正] ${candidate.title}` : candidate.title), NOTICE_BOUNDS.title),
     body: cut(correction ? `訂正: ${body}` : body, NOTICE_BOUNDS.body) };
