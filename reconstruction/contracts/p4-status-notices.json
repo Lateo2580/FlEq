@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "da0ca268beeefa0a8d9851bf7fe68d3650814796",
-    "sha256": "4aa2aa7e2148932f7563b3c027089939a8055bdf0ab55e816f4e4ac7ec63bccc",
+    "sha256": "54fcd84d956103da41552bec12e3a03955cf50d8a39f0d2373cfcfd6f6398036",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -305,7 +305,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-SN-AC01",
-        "requirement": "【発注 1】画面へ送る値（P4-SN-D-VALUE）。(1) 新しい経路の snapshot の最上位に、欄 host を 1 つ足す。中身は 3 つ。failure: 最後に終わった接続の失敗の理由（HostStatus の lastFailure と同じ語と同じ消え方。無ければ null）。lostFrameAt: 確立した接続を最後に失った時の、生存確認も含む最後の受信の時刻（HostStatus の lastLossFrameWallMs。1 度も無ければ null。切れている間は進まない）。faults: 止まった処理と、端末に知らせた後の応答しない処理の、場所と種類（HostStatus の ownerFaults と同じ物を同じ順で。時刻は送らない） (2) 公開のきっかけ。lostFrameAt か faults が変わった時と、画面が理由を読む 2 つの状態（1 度も繋がっていない、キーを断られた）で failure が変わった時は、それだけで、電文が 1 通も来なくても次の公開が出る。遅れは、host の 1 秒ごとの処理と、急がない公開をまとめる 1 秒の和まで。場面: 静かな夜の 22:00:05 に、繋ぎ直しでキーを断られる → 22:00:07 までに、画面に届く値の failure が authRejected になる。何も変わらない間は、この欄を理由に公開しない (3) 起動の最初の公開（保存を読み戻した時）から、3 つとも読める。値を渡さない起動（replay・試験で runtime だけを起こす時）では、failure と lostFrameAt は null、faults は空 (4) 1 度も繋がっていない間に接続が閉じた時は、理由を決めてから切断を写す。例: 08:10:00 の起動の 1 回目の接続が、開始の知らせの前に接続の数の上限で閉じられる → 切断を写す最初の値で failure が capacity（今の順のままだと、先に回線の案内が出る）。閉じた時の処理の中の順の入れ替えだけで足り、端末は 1 秒ごとに status を読むので、端末の行と通知は変わらない (5) 今ある connection・worker・channels・recovery・notices の形と値、古い経路の値は変えない。API キー・URL・socket の番号・失敗の文は載せない (6) wire の版は p4-display-wire-v3 のまま（P4-SN-D-VERSION）。共通部の最大は P4-SN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
+        "requirement": "【発注 1】画面へ送る値（P4-SN-D-VALUE）。(1) 新しい経路の snapshot の最上位に、欄 host を 1 つ足す。中身は 3 つ。failure: 最後に終わった接続の失敗の理由（HostStatus の lastFailure と同じ語と同じ消え方。無ければ null）。lostFrameAt: 確立した接続を最後に失った時の、生存確認も含む最後の受信の時刻（HostStatus の lastLossFrameWallMs。1 度も無ければ null。切れている間は進まない）。faults: 止まった処理と、端末に知らせた後の応答しない処理の、場所と種類（HostStatus の ownerFaults と同じ物を同じ順で。時刻は送らない） (2) 公開のきっかけ。lostFrameAt か faults が変わった時と、failure が変わり、変更の前か後のどちらかが、画面が理由を読む状態（1 度も繋がっていない、キーを断られた）の時は、それだけで、電文が 1 通も来なくても次の公開が出る。遅れは、host の 1 秒ごとの処理と、急がない公開をまとめる 1 秒の和まで。場面: 静かな夜の 22:00:05 に、繋ぎ直しでキーを断られる → 22:00:07 までに、画面に届く値の failure が authRejected になる。何も変わらない間は、この欄を理由に公開しない (3) 起動の最初の公開（保存を読み戻した時）から、3 つとも読める。値を渡さない起動（replay・試験で runtime だけを起こす時）では、failure と lostFrameAt は null、faults は空 (4) 1 度も繋がっていない間に接続が閉じた時は、理由を決めてから切断を写す。例: 08:10:00 の起動の 1 回目の接続が、開始の知らせの前に接続の数の上限で閉じられる → 切断を写す最初の値で failure が capacity（今の順のままだと、先に回線の案内が出る）。閉じた時の処理の中の順の入れ替えだけで足り、端末は 1 秒ごとに status を読むので、端末の行と通知は変わらない (5) 今ある connection・worker・channels・recovery・notices の形と値、古い経路の値は変えない。API キー・URL・socket の番号・失敗の文は載せない (6) wire の版は p4-display-wire-v3 のまま（P4-SN-D-VERSION）。共通部の最大は P4-SN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire.types.ts",
           "reconstruction/contracts/p3-cli-repl.types.ts",
@@ -395,7 +395,7 @@
         "referenceIds": [
           "P4-SN-AC05"
         ],
-        "behavior": "受入条件（発注 2）。frame.test.ts。予報から警報の 1 件・2 件、訓練、試験、発表の時刻の無い報、eewNew と unavailable だけの時、無受信の時の行を照らす。白い行・灰色の行と同時なら、その下"
+        "behavior": "受入条件（発注 2）。frame.test.ts。予報から警報の 1 件・2 件、訓練、試験、発表の時刻の無い報、eewNew と unavailable だけの時、無受信の時、赤い 1 行の出ている間に終了した時（0 行）の行を照らす。白い行・灰色の行と同時なら、その下"
       },
       {
         "testId": "P4-SN-T03",
@@ -403,7 +403,7 @@
         "referenceIds": [
           "P4-SN-AC01"
         ],
-        "behavior": "契約境界（発注 1）。display-wire.test.ts。host の値を 1 つずつ変えた入力（1 度も繋がっていない時の理由・断られた時の理由・時刻・処理）で、そのたびに公開が 1 つ出て、同じ値の別の object では出ない。値を渡さない入力では AC01 (3) の形になる"
+        "behavior": "契約境界（発注 1）。display-wire.test.ts。host の値を 1 つずつ変えた入力（1 度も繋がっていない時の理由・断られた時の理由・時刻・処理）で、そのたびに公開が 1 つ出て、キーを断られた後の retry が回線の失敗で終わった時も出て（行は「受信を止めています」から「切断中」へ替わる）、同じ値の別の object では出ない。値を渡さない入力では AC01 (3) の形になる"
       },
       {
         "testId": "P4-SN-T04",
