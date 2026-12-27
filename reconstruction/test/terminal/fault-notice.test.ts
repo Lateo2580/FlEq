@@ -150,11 +150,13 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
     const path = "66_01_01_210517_VFVO53.xml", clock = { wallTimeMs: Date.parse("2021-05-17T14:00:10+09:00"), monotonicMs: 0 }, { reduce } = linkedUnitTable["U-V"];
     const material = decodeFixture(path), first = reduce(initialUnits["U-V"], { kind: "receive", material, clock });
     const outcomes = (step: typeof first) => step.outcomes.map((outcome): RuntimePublishedOutcome => ({ unit: "U-V", outcome }));
-    const run = async (edit: (xml: string) => string, held = outcomes(first), eventId = "507") => {
+    const run = async (edit: (xml: string) => string, held = outcomes(first), eventId = "507", family = "VFVO53") => {
       const ended = reduce(first.state, { kind: "receive", material: decodeFixture(path, "replay", (xml) => edit(cancelled(xml)).replace("<EventID>506", `<EventID>${eventId}`)), clock }), h = harness();
       h.attach();
       h.output.sink.inputDone(inputDoneOf(material.inputId, terminalReport(material, "U-V"), held));
-      h.output.sink.inputDone(lost("U-V", outcomes(ended)));
+      const ends = outcomes(ended).map((item): RuntimePublishedOutcome => item.outcome.kind !== "accepted" ? item
+        : { unit: "U-V", outcome: { ...item.outcome, subjects: item.outcome.subjects.map((subject) => subject.source == null ? subject : { ...subject, source: { ...subject.source, family } }) } });
+      h.output.sink.inputDone(lost("U-V", ends));
       vi.advanceTimersByTime(10_000);
       await h.output.close();
       return [outcomes(ended).flatMap(({ outcome }) => outcome.kind === "accepted" ? outcome.subjects.map(({ subject, transition }) => [subject, transition]) : []), h.lines[0], heads(h.lines).length];
@@ -162,7 +164,10 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
     expect(await run((xml) => xml)).toEqual([[["normal/VFVO53/506", "cancelled"]], LOST, 0]);
     expect(await run((xml) => xml.replaceAll("<Code>506</Code>", "<Code>507</Code>"))).toEqual([[["normal/VFVO53/507", "cancelled"]], LOST, 1]);
     // 受けた時に保持の期限を過ぎていた報（採った結果に subject が無い）は、同じ EventID の取消で外れる。
-    expect(await run((xml) => xml, [{ unit: "U-V", outcome: { kind: "accepted", change: "deliveryOnly", subjects: [] } }], "506")).toEqual([[["normal/VFVO53/506", "cancelled"]], LOST, 0]);
+    const late: RuntimePublishedOutcome[] = [{ unit: "U-V", outcome: { kind: "accepted", change: "deliveryOnly", subjects: [] } }];
+    expect(await run((xml) => xml, late, "506")).toEqual([[["normal/VFVO53/506", "cancelled"]], LOST, 0]);
+    // 同じ EventID でも、降灰予報（詳細）などほかの種類の取消では外れない。
+    expect((await run((xml) => xml, late, "506", "VFVO55")).at(-1)).toBe(1);
   });
 
   it.each([["採った返信", true, [LOST]], ["採らなかった返信（失敗の 1 行は出さない）", false, []]] as const)("対応報の材料を作れなかった時は、待っていた記録的短時間大雨の報が 60 秒の待ちの後に出る: %s", async (_name, adopted, told) => {

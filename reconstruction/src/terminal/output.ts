@@ -749,10 +749,10 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
         for (const { unit, outcome } of reply.output.outcomes) {
           if (outcome.kind !== "accepted") continue;
-          for (const { subject, transition, operation, facts } of outcome.subjects) {
+          for (const { subject, transition, operation, source, facts } of outcome.subjects) {
             if (transition !== "cancelled") continue;
             if (unit === "U-F" && series?.reports.delete(subject) === true && series.reports.size === 0) series = null;
-            if (unit === "U-V" && ash != null) {
+            if (unit === "U-V" && source?.family === "VFVO53" && ash != null) {
               const status = ash.status; // 受けた時に保持の期限を過ぎていた報は subject が付かないので、EventID で引く
               ash.reports = ash.reports.filter((item) => ashSubjects.has(item) ? ashSubjects.get(item) !== subject : status !== operation || item.head.eventId?.trim() !== facts.eventId);
               if (ash.reports.length === 0) ash = null;
