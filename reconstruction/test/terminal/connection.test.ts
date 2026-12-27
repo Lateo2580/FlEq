@@ -6,6 +6,7 @@ import type { NotificationSettings } from "../../src/cli/notification-gate";
 import { notificationSettingsFrom } from "../../src/cli/repl";
 import { checkSettings } from "../../src/cli/settings";
 import { width } from "../../src/terminal/format";
+import { world } from "./prompt-fixture";
 import { at, harness } from "./terminal-fixture";
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(at(21, 3, 0)); });
@@ -405,5 +406,58 @@ describe("P4-CONNECTION-NOTICE-001 キーを断られて止まった事の行と
     until(at(21, 41, 0));
     expect([h.notices, joined(h).includes(AUTH_REJECTED)]).toEqual([[], false]);
     await h.output.close();
+  });
+
+  // 受入条件 P4-CN-AC06
+  it("P4-CN-T05: 断られて受信をやめている間だけ、入力の行が「受信を止めています」になる", async () => {
+    const settings = settingsOf();
+    const h = start({ notification: settings });
+    const label = () => h.output.control.promptLabel("clock");
+    const shown = (next: Parameters<Harness["set"]>[0]) => { h.set(next); vi.advanceTimersByTime(1_000); return label(); };
+    const trying = "FlEq [22:00:00 から 切断中・繋ぎ直し 1 回目]> ", halted = "FlEq [22:00:00 から 受信を止めています]> ";
+    lose(h, at(22, 0, 0));
+    expect(shown({ failedAttempts: 1 })).toBe(trying);
+    expect(shown({ lastFailure: "authRejected" })).toBe(halted);
+    expect(width(halted)).toBeLessThan(56);
+    settings.mute = { endsAtMonotonicMs: null, until: null, rules: [] };
+    expect(label()).toBe("FlEq [22:00:00 から 切断中・ミュート中]> ");
+    settings.mute = null;
+    // retry の試みの最中 → また断られる → 次の retry はネットワークの失敗 → 戻る。
+    expect(shown({ connection: "connecting" })).toBe(trying);
+    expect(shown({ connection: "disconnected" })).toBe(halted);
+    expect(shown({ lastFailure: "network", failedAttempts: 2 })).toBe("FlEq [22:00:00 から 切断中・繋ぎ直し 2 回目]> ");
+    expect(shown({ lastFailure: "noContract", failedAttempts: 3 })).toBe("FlEq [22:00:00 から 切断中・繋ぎ直し 3 回目]> ");
+    expect(shown(UP)).toMatch(/^FlEq \[[●○] 22:00:0\d\]> $/);
+    await h.output.close();
+  });
+
+  it("P4-CN-T05: 津波警報の項目が在る 56 桁の端末と、処理の停止が重なった時の字", async () => {
+    vi.useRealTimers();
+    const w = await world();
+    await w.send("32-39_11_02_250206_VTSE41");
+    const mirror = w.mirror();
+    await w.close();
+    vi.useFakeTimers();
+    vi.setSystemTime(at(21, 59, 0));
+    const stdoutColumns = Object.getOwnPropertyDescriptor(process.stdout, "columns");
+    try {
+      const h = start();
+      lose(h, at(22, 0, 0));
+      h.set({ lastFailure: "authRejected", ownerFaults: [{ place: "urgent", kind: "stopped", fromWallMs: at(21, 12, 0) }] });
+      Object.defineProperty(process.stdout, "columns", { value: 80, configurable: true, writable: true });
+      until(at(22, 0, 1));
+      expect(h.output.control.promptLabel("clock")).toBe("FlEq [21:12:00 から 緊急処理停止・22:00:00 から 受信を止めています]> ");
+      h.set({ ownerFaults: [] });
+      h.output.sink.mirror(mirror);
+      Object.defineProperty(process.stdout, "columns", { value: 56, configurable: true, writable: true });
+      const seen = new Set<string>();
+      for (let second = 2; second < 120; second += 1) { until(at(22, 0, second)); seen.add(h.output.control.promptLabel("clock")); }
+      expect([...seen].filter((line) => !line.includes("大津波警報"))).toEqual(["FlEq [22:00:00 から 受信を止めています]> "]);
+      expect([...seen].filter((line) => width(line) >= 56)).toEqual([]);
+      expect(seen.size).toBeGreaterThan(1);
+      await h.output.close();
+    } finally {
+      if (stdoutColumns == null) Reflect.deleteProperty(process.stdout, "columns"); else Object.defineProperty(process.stdout, "columns", stdoutColumns);
+    }
   });
 });

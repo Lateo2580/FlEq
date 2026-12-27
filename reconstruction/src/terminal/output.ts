@@ -536,19 +536,21 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       if (mirror != null && mirror !== itemsMirror) { itemsMirror = mirror; items = currentItems(mirror, itemMemo); }
       const columns = process.stdout.columns || 80;
       const from = lostFrom == null ? "--:--:--" : localClock(lostFrom), state = muted ? "ミュート中" : `繋ぎ直し ${status.failedAttempts} 回目`;
+      // P4-CN-AC06: 断られた後は繋ぎ直しをしない。retry の試みの最中（connecting）は今の字のまま。
+      const halted = !muted && status.connection === "disconnected" && status.lastFailure === "authRejected", cut = halted ? "受信を止めています" : `切断中・${state}`;
       // P4-RF-AC05 (7): 停止を先に、場所の順で 1 つ目だけ（ownerFaults は場所の順）。
       const fault = status.ownerFaults?.find((item) => item.kind === "stopped") ?? status.ownerFaults?.[0];
       if (fault != null) {
         shownFault = { place: fault.place, kind: fault.kind };
         // P4-OSS-AC02・AC03: 停止は起動し直すまで直らないので、どの枠の頭にも出し、時刻だけの枠（spare）は足さない。無応答も同じ形。
         const word = FAULT_WORDS[fault.place][fault.kind], brief = FAULT_SHORT[fault.kind];
-        const stop = `${localClock(fault.fromWallMs)} から ${word}`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から 切断中・${state}`;
+        const stop = `${localClock(fault.fromWallMs)} から ${word}`, tail = muted ? "・ミュート中" : "", long = `${stop}・${from} から ${cut}`;
         const heads = !down ? { full: `${stop}${tail}`, narrow: muted ? `${brief}・ミュート中` : word, bare: brief }
           : { full: width(`FlEq [${long}]> `) < columns ? long : `${stop}・切断中${tail}`, narrow: muted ? "停止・切断・ミュート中" : `${word}・切断中`, bare: "停止・切断" };
         return promptFrame(items, { ...heads, spare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
       }
       if (down) {
-        return promptFrame(items, { full: `${from} から 切断中・${state}`, narrow: "切断中", spare: `切断中 ${from} から・${state}`, bare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
+        return promptFrame(items, { full: `${from} から ${cut}`, narrow: "切断中", spare: halted ? `${from} から ${cut}` : `切断中 ${from} から・${state}`, bare: null, role: "connLost", mark: null }, columns, now.wallTimeMs, paint);
       }
       const until = muted && mute.endsAtMonotonicMs != null ? ` ${localClock(now.wallTimeMs + (mute.endsAtMonotonicMs - now.monotonicMs)).slice(0, 5)} まで` : "";
       const mark = muted ? ` ミュート中${mute.rules.length > 0 ? "（条件つき）" : ""}${until}` : "";
