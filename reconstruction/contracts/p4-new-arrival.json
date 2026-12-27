@@ -1,0 +1,324 @@
+{
+  "meta": {
+    "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
+    "sha256": "83a438315d21c2be017488ff9fb2082ef5ce46402f9dad3f53840ec148b8823e",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-NA-D-KIND-ONCE",
+        "kind": "作者",
+        "question": "問い 2: 土砂災害に続いて、同じ府県で大雨にも危険警報が出た時、お知らせをもう 1 度出しますか？",
+        "ruling": "「もう 1 度出す（種別ごと）」",
+        "status": "確定（作者、2026-12-27）",
+        "reason": "DS-LAYER-96。種別を鍵に入れる（AC01 (2)）"
+      },
+      {
+        "id": "P4-NA-D-ADDED-AREA",
+        "kind": "作者",
+        "question": "前からある府県に市町村や警報の種類が足された時も、そのページへ切り替えて目立たせますか？",
+        "ruling": "「切り替えて目立たせる」",
+        "status": "確定（作者、2026-12-20）",
+        "reason": "DS-PAGE-28。だから場所は府県でなく市町村等で数える（AC01 (2)）。府県にまとめるのは使い手"
+      },
+      {
+        "id": "P4-NA-D-WITH-USER",
+        "kind": "統合担当",
+        "ruling": "判定と控えは、最初の使い手（格納している間の 1 行のお知らせか、ページ送りの新着）と同じ配送で入れる。単独では main に入れない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "使われない仕組みを main に置かない。使い手は 2 つで、作るのは 1 つだけ"
+      },
+      {
+        "id": "P4-NA-D-PLACE",
+        "kind": "統合担当",
+        "ruling": "画面の側で、最後に読めた中身と比べる。FlEq の側では数えない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "FlEq の側で作る形は、再起動の後の取り直しで、続いている警報 17 件を新しいと数えた（見直し 1 の C09）。ページ送りの新着のために画面の側の控えは必ず要るので、持ち主が 2 つになる"
+      },
+      {
+        "id": "P4-NA-D-LOWER",
+        "kind": "統合担当",
+        "ruling": "段が下がった時・同じ段の続報・時刻だけの更新は、新しく出たに数えない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "DS-LAYER-103 の (7)。能登 2024-01-01 20:30 の、大津波警報から津波警報への引き下げが当たる"
+      },
+      {
+        "id": "P4-NA-D-TABLE",
+        "kind": "統合担当",
+        "ruling": "種別の表は 1 つ。使う種別の行だけを製品に入れ、残りは、そのカードを足す契約が同じ配送で 1 行ずつ足す。行の中身は AC05 に書いておく",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "カードだけが先に入って、判定の無い種別ができるのを防ぐ"
+      },
+      {
+        "id": "P4-NA-D-RAIN-ONE",
+        "kind": "統合担当",
+        "ruling": "線状降水帯の直前予測と発生は、1 つの種別の 2 つの段（予測 1・発生 2）にする",
+        "status": "起草案（2026-12-28）",
+        "reason": "別の種別にすると、発生が取り消されて前の予測がまた見えた時（作者の答え「画面にだけ出す」、P4-BRIEFING-FORECAST-001）に、新しく出たと数える。1 つにすれば、引き下げになって数えない。予測から発生への引き上げは数える"
+      },
+      {
+        "id": "P4-NA-D-SETTLE",
+        "kind": "統合担当",
+        "ruling": "FlEq が起動し直した後、その分野の 1 回目の取り直しが終わるまでは、消えた物を控えから外さない。終わり方（取れた・失敗した）は問わない",
+        "status": "起草案（2026-12-28）",
+        "reason": "失敗の後も持ち続けると、本当に終わった警報がまた出た時に数えない。外すと、失敗した分野の続いている警報を、次の報でもう 1 度数えることがある。多く数える側を採る（AC07 (4)）"
+      },
+      {
+        "id": "P4-NA-D-HIDDEN",
+        "kind": "統合担当",
+        "A": "値を足さない。FlEq と画面が一緒に起動した時、確かめ中の府県の気象の警報は、数えない（AC03 (4)）",
+        "B": "気象の府県の項目に、確かめ中で隠した行の種別の番号の一覧を足す。続いている警報と、止まっている間に出た別の種別・上の段を見分けられる。全国の見本 1 通と福井の 1 通で 1,175 byte。同じ府県・同じ番号の、増えた市町村は見分けられない",
+        "C": "同じ項目に、隠した市町村等の行をそのまま足す。全部見分けられる。同じ見本で 50,130 byte。隠した行は区域の一覧に出ていないので、項目の最大はほぼ増えない見込み（計算していない）",
+        "recommended": "A",
+        "ruling": "A",
+        "status": "起草案（2026-12-28）",
+        "reason": "A で足りるかは、格納した事をページを開き直した後も覚えるか（作者へ聞く。C2 の 5 本目の範囲の調べの問い 4）で変わる。覚えないなら、起動の直後は両方の列が出ているので、落ちるのはページ送りの新着だけ。Q-NA-HIDDEN"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。通常・訓練・試験は別の鍵で数え、互いの控えに影響しない（AC01 (2)）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-NEW-ARRIVAL-001",
+    "mode": "implementation",
+    "objective": "画面（/display）が新しい値を受けた時に、どの警報が「新しく出た」か「段が上がった」かを返す判定と、そのための控えを 1 つ作る。使い手は 2 つ: 列を格納している間の 1 行のお知らせと、ページ送りの新着（新しい報のページへの切り替え・明るくする・「新着あり」）。画面へ届く値には「今出た」という印が無く、直前の値と比べるだけだと、FlEq が起動し直した後に、続いている警報が全部新しいと数えられる（見本の全国の報で 1,458 組）。この契約だけでは、画面に出る物は変わらない。使い手がまだ無いので、最初の使い手と同じ配送で入れる。残る差は AC07 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "reconstruction/src/display/screen/client.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/view-projector/display-vocab.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-public.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p3-recovery.types.ts",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-weather-restart-confirm.json",
+      "reconstruction/contracts/p4-briefing-forecast.json",
+      "reconstruction/contracts/p4-new-arrival.json",
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/test/display-wire/display-wire-negative.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/arrivals.ts（新しい file。判定と種別の表）",
+      "reconstruction/src/display/screen/main.ts（snapshot を採った所で判定を 1 回呼び、控えを持つ所だけ。返った一覧を使う所は使い手の契約）",
+      "reconstruction/test/screen/arrivals.test.ts（新しい file）",
+      "統合担当だけ（配送の commit）: AC08 (3) の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D02"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-VOCAB-001",
+      "P4-UW-AREA-KIND-001",
+      "P4-WEATHER-RESTART-CONFIRM-001",
+      "P4-BRIEFING-FORECAST-001",
+      "P3-RECOVERY-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [
+      "arrivals.ts の関数 1 つ: 前の控え（無ければ null）と snapshot を受け、次の控えと新しく出た物の一覧を返す純粋な関数（AC01）。無いと、使い手の 2 つの契約が別々に数え、再起動の後の誤りを 2 か所で直す事になる。型はこの file に置き、画面の外へ公開しない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5",
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_downgrade",
+      "test__fixtures__32-39_11_11_250206_VTSE41"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [
+      {
+        "id": "P4-NA-RET-01",
+        "target": "控え",
+        "limit": "今の値の組と、FlEq が起動し直す前の控えの組の和。起動し直した後の取り直しが終わり、確かめ中の府県が無くなると、今の値の組だけになる",
+        "source": "AC04"
+      }
+    ],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "控え（ページの中だけ。閉じると消える）"
+    ],
+    "outOfScope": [
+      "1 行のお知らせの字・置き場・30 秒・並び・「ほか」・押した時、設定した地域の左右の分け、北海道・鹿児島・沖縄を地方ごとに数える事: 列の格納の契約",
+      "ページの切り替え・明るくする・「新着あり」・続けて届いた時の上限・行の id: ページ送りの 3 本目",
+      "地震の新着（新しい地震の行と、震度が上がった時）: 段を何にするかは、格納している間の強い揺れの問いの答えと一緒に、使い手の契約が行を足す",
+      "竜巻・記録的短時間大雨・熱中症・解説・降灰・台風・注意報・土砂災害（Q-NA-LANDSLIDE）: 使うと決まった時に、カードの契約が行を足す",
+      "緊急地震速報（予報の 1 行・取消・警報への変わり）",
+      "画面へ送る値を足す事（P4-NA-D-HIDDEN で B か C を採る時は、別の契約）",
+      "控えを保存する事、格納した事を覚える事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-NA-AC01",
+        "requirement": "入力と出力。(1) 入力は、前の控え（無い事もある）と、画面が採った snapshot 1 つ。出力は、次の控えと、新しく出た物の一覧。同じ入力なら同じ出力で、時刻・DOM・通信を読まない (2) 1 件は、運用区分・種別・場所の組。その組の段が、控えの段より上がった時に 1 件を返す。控えに無い組は、段が 0 だったと数える (3) 1 件が持つ物: 運用区分・種別・場所・今の段・前の段・届いた値の発表の時刻。気象は府県の番号も持つ。名前の字と、左右の列・色・並びは持たない (4) 府県や津波の区分ごとにまとめるのは使い手。使い手は、前の控えから、同じ種別のほかの場所の段も引ける。例: 静岡県の大雨特別警報が沼津市だけ → 14:20 に熱海市にも出る。返すのは熱海市の 1 件で、前の控えには沼津市の段 5 が在る (5) snapshot を採った時に 1 回だけ使う。描くたびには使わない。採らなかった値（版が合わない・古い連番）では使わない (6) 緊急地震速報は入れない。予報の 1 行と大きいカードは、今出ているカードの有無で決まる（使い手の契約）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-NA-AC02",
+        "requirement": "数える時。(1) 控えに無かった組が出た。例: 13:50 に神奈川県で、土砂災害の後に大雨の危険警報が出る → 大雨の分を返す (2) 段が上がった。例（合成。見本の 15:12 の津波の報の区分を書き換えた）: 20:30 に大津波警報 6 区域が津波警報へ下がり、21:00 にまた大津波警報になる → 20:30 は 0 件、21:00 は 6 件 (3) 前からある府県に市町村が足された → 足された市町村の分だけを返す (4) 解除された後にまた出た → もう 1 度返す (5) 受信が切れている間に出た物は、取り直しで画面に届いた時に返す。切れている間に出て、届く前に終わった物は返さない (6) 続けて届いた 2 つの値の間で、出てすぐ終わった物は返さない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/client.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-NA-AC03",
+        "requirement": "数えない時（続いている警報を、新しいと数えない）。(1) 控えの無い分野を初めて読んだ時。画面を開いた時と読み直した時は、その時に出ていた物を控えにするだけ (2) 中身が同じ続報・発表の時刻だけの更新・段が下がった時・解除・期限切れ (3) FlEq が起動し直した時（snapshot の streamId が替わった時）。画面のページが開いたままなら、起動し直す前の控えと比べる。例（見本の全国の報〔2019-10-12 の本文、時刻は書き換え〕と、実際の福井の報）: 止める前は 1,466 組 → 起動の直後は、気象が全部確かめ中で 0 組 → 全国の報で 1,458 組 → 福井の報で 1,466 組。返すのは、どの時も 0 件（直前の値と比べるだけの形では 1,458 件と 8 件） (4) 確かめ中の気象: 府県の項目に、復元してまだ確かめていない行が 1 つでも在る間は、見えない組も控えに残す。控えの無いまま、確かめ中の府県を初めて読んだ時は、その府県の確かめ中の行が 0 になった値までに出た物を返さず、控えにする（P4-NA-D-HIDDEN の A） (5) 全体が大きくて分野が要約で届いた時は、その分野を読まず、控えを替えない。全部の形へ戻った時に、要約の前の控えと比べる。続いている警報は 0 件で、要約の間に出てまだ続いている物は、その時に返す (6) 分野の値が無い・型と違う時も、要約と同じに扱う。例外を外へ出さず、ほかの分野の結果を変えない (7) 1 つの分野の表示が止まった時（P4-REPORT-FAULT-001）は、最後の値が届き続けるので 0 件",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "reconstruction/src/view-projector/display-vocab.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-weather-restart-confirm.json",
+          "reconstruction/contracts/p4-display-wire.types.ts"
+        ]
+      },
+      {
+        "id": "P4-NA-AC04",
+        "requirement": "控え。(1) 持つのは、分野ごとの組と段だけ。電文・字・時刻・履歴を持たない。保存せず、ページを閉じると消える (2) ふだんは、分野を読めた値で、控えをその値の組と段に替える。消えた組は外れ、下がった段は下がる (3) FlEq が起動し直した後、その分野の取り直しが 1 度終わるまで（取り直しの進みがまだ無い間と、走っている間）は、消えた組を残し、段は高い方を残す。終わった値で (2) に戻る。終わり方は問わない（P4-NA-D-SETTLE）。その間も、新しく出た組と上がった段は返す (4) 確かめ中の行が在る府県の気象は、(3) が終わった後も、行が 0 になるまで同じに残す (5) 分野ごとに別で、1 つの分野の待ちがほかの分野を止めない。取り直しの対象でない契約の分野は、値も届かないので 0 件のまま (6) 組の数は、今届いている値の組の数と、起動し直す前の控えの組の数の和を越えない。見本の全国の報と福井の報で 1,466 組。1 回の手間は、今の値と控えの組の数に比例する。分野の値も、取り直しの進みも、要約かどうかも前と同じ時は、その分野を読み直さない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-recovery.types.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/units/weather-current/weather-current-public.ts"
+        ]
+      },
+      {
+        "id": "P4-NA-AC05",
+        "requirement": "種別の表（種別・場所・段・読む値）。段は大きいほど重い。表に無い番号と語は、出ていないと数える。(1) 津波: 場所は津波予報区の番号。大津波警報 3・津波警報 2・津波注意報 1。若干の海面変動・解除・区分の分からない物は無い。同じ予報区が 2 つの報に在る時は重い方 (2) 気象: 場所は市町村等の番号（府県・一次細分・まとめた地域・高潮予報区間の行は読まない）。警報 3・危険警報 4・特別警報 5。種別と番号は、大雨 03・43・33、高潮 08・48・38、暴風 05・−・35、暴風雪 02・−・32、大雪 06・−・36、波浪 07・−・37。注意報は入れない (3) 指定河川: 場所は電文の種類と EventID。段は電文のレベル 2〜5 で、いちばん重い川の値 (4) 噴火警報: 場所は火山の番号。居住地域（番号 14・15・24・25）2、火口周辺（12・13・22・23）1。火口周辺の中でレベル 2 から 3 へ上がっても段は同じ。海の警報は入れない (5) 噴火速報: 場所は火山の番号と EventID。段は 1 つ。噴火に関する火山観測報は入れない (6) 南海トラフ地震臨時情報: 場所は 1 つ。巨大地震警戒 2・巨大地震注意 1。調査中・調査終了と、北海道・三陸沖後発地震注意情報は入れない (7) 線状降水帯: 場所は区域の番号。発生 2・直前予測 1（P4-NA-D-RAIN-ONE） (8) 短時間大雪: 場所は区域の番号。段は 1 つ。製品に入れるのは、その配送の使い手が使う行だけ（P4-NA-D-TABLE）。土砂災害は Q-NA-LANDSLIDE が閉じるまで書かない。気象の値に在る土砂災害の番号（09・49・39）も読まない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p3-flood-unit.types.ts",
+          "reconstruction/src/units/volcano/volcano-unit.ts",
+          "reconstruction/contracts/p3-nankai-unit.types.ts",
+          "reconstruction/src/domains/briefing/briefing.ts",
+          "reconstruction/contracts/p4-briefing-forecast.json",
+          "reconstruction/contracts/p4-uw-area-kind.json"
+        ]
+      },
+      {
+        "id": "P4-NA-AC06",
+        "requirement": "変えない物。(1) この契約の分だけでは、画面に出る物は 1 つも変わらない。変わるのは、同じ配送の使い手の契約に書いた物だけ (2) 画面へ送る値・版・保存・端末・通知・音 (3) 今ある snapshot の採り方と、ShellClientState の中身。控えは別に持つ。足さないと守れない条文が見つかったら、足さずに止めて報告する (4) 分野の記号の字を画面のコードに書かない（P4-DW-AC11）。照らし合わせは、届いた値の鍵と unit で行う",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/test/display-wire/display-wire-negative.test.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts"
+        ]
+      },
+      {
+        "id": "P4-NA-AC07",
+        "requirement": "残る差の全部（使い手の画面に出る形で書く。断りの無い物は、コードの読みか合成で、実配信で見た物ではない）。新しく出たのに、数えない物: (1) 【身を守る情報】FlEq と画面が一緒に起動した時（Pi の再起動、版を上げた時の読み直し）、確かめ中の府県の気象。止まっている間に出た特別警報も、起動の直後に出た特別警報も、その府県が確かめ終わるまでは「新しく出た」にならない。カードと地図には出る。ページは切り替わらず、明るくもならない。例（合成の順）: 福井の特別警報を保存する前に落ち、画面も一緒に起動 → 新しい 8 件が 0 件になる。続く長さは、起動から約 1 分、報が多い時は約 2 分半、取り直しがきれいに終わらなければ次の全国の報（約 10 分ごと）まで（P4-WEATHER-RESTART-CONFIRM-001 の計算） (2) 【身を守る情報】FlEq が起動し直した後、取り直しが終わるまでの間に、終わってからまた出た警報 (3) 同じ段の中の動き: 火口周辺警報のレベル 2 → 3、噴火警戒レベル 4 → 5、同じ区域に続けて出た別の線状降水帯・短時間大雪、続いている間に別の地震で出た南海トラフの同じ区分。続いているのに、もう 1 度数える物: (4) 保存が無いか読めない分野の取り直しが失敗した時（画面のページは開いたまま）、次の報で、続いている警報を全部数える。気象なら、全国の報 1 通で多くの府県の分が一度に出る。起きた記録は無い (5) 容量で外された記録、読めない報に替わった記録、津波の報が 3 つを越えた時に外れた報が、後で戻った時 (6) 区分の分からない津波の予報区が、次の報で分かる区分に戻った時。違って見える物: (7) 発表の時刻: 気象の 1 件の時刻は、その府県でいちばん新しい報の時刻。受信が切れていた後に取り直した警報や、2 つの報が 1 つの値にまとまって届いた時は、その警報が出た時刻より後になることがある (8) 要約の間に出た物は、全部の形に戻るまで遅れて数える。実配信で要約になった記録は、この起草では数えていない (9) 予報区の番号が電文に無い津波の区域は数えない（表に無い区域だけ）",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/units/weather-current/weather-current-public.ts",
+          "reconstruction/contracts/p4-weather-restart-confirm.json"
+        ]
+      },
+      {
+        "id": "P4-NA-AC08",
+        "requirement": "配送（統合担当）。(1) 最初の使い手の契約と同じ配送で入れ、その使い手が使う種別の行だけを入れる。後の使い手は、判定と控えを 2 つ目として作らず、これを読む (2) baseOid を割り当てる前に、使い手の契約に、どの種別の行を入れるかと、返った 1 件で何が出るかが書いてある事を見る (3) 改める字: p4-order-plan.md の S1 と C2 の行に、この契約の名と「最初の使い手と同じ配送」を足す。P4-SCENE-002（草案）の「新しく出た」の判定は、この契約を指す (4) 気象の行を入れる配送の前に、実配信の 1 日分以上の気象の報（全国の報と府県の報を届いた順）を流し、続いている警報をもう 1 度数えた回数を数えて報告する。10 分ごとの全国の報が、直前に出た府県の警報を 1 度落として戻す事が在るかは、起草では確かめていない。1 回でも在れば、止めて条文を見直す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-NA-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-NA-AC02",
+          "P4-NA-AC03",
+          "P4-NA-AC04"
+        ],
+        "behavior": "実不具合（見直し 1 の C08・C09 の試作で、続いている警報が新しいと数えられた）。arrivals.test.ts。気象の unit に見本の全国の報（時刻は書き換え）と福井の報を通し、保存して復元し、全国・福井の順に受け直した値を、製品の語彙の関数で項目にして判定へ渡す: 止める前・起動の直後・全国の後・福井の後が、どれも 0 件。その後の福井の引き下げの報では、注意報から大雨警報になった 1 市町村だけ、また出た特別警報では 3 市町村だけ。控えの無い画面で同じ列を流しても 0 件（A の残る差の固定）。取り直しが走っている間に、復元に無かった府県の警報が出たら返る"
+      },
+      {
+        "testId": "P4-NA-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-NA-AC01",
+          "P4-NA-AC03",
+          "P4-NA-AC04"
+        ],
+        "behavior": "契約境界。手で組んだ小さい値の表の it 1 つ: 初めて読む分野、要約に変わって戻る（続く物は 0 件、間に出た物は 1 件）、streamId が替わって取り直しの進みが無い・走っている・済んだ・失敗した、待ちの間に消えた組が戻る（0 件）、済んだ後に消えて戻る（1 件）、1 つの分野の値が欠けてもほかの分野は返る、訓練と通常が互いに影響しない、入れた行ごとに番号と段が AC05 と合う（隣の番号と取り違えると落ちる）"
+      },
+      {
+        "testId": "P4-NA-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-NA-AC02",
+          "P4-NA-AC05"
+        ],
+        "behavior": "受入条件（津波の行を入れる配送で足す）。見本の 15:12 の津波の報を 1 通目にし、同じ中身の続報 0 件、大津波警報を津波警報へ書き換えた報 0 件（能登 20:30 と同じ向き）、元へ戻した報で 6 件"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は arrivals.test.ts と client.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "T01 と T02 が狙った理由で落ちる事を、欠陥を 1 つずつ入れて確かめて報告する: 起動し直した時に控えを空にする、確かめ中の府県の組を外す、要約を 0 件と読む、段が替わったら下がっても数える",
+      "足した行ごとに、無いと何が壊れるかを 1 行で書く。種別の表に、その配送の使い手が使わない行を入れない"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-NA-HIDDEN",
+        "owner": "integrator",
+        "blocks": [
+          "P4-NA-D-HIDDEN を A のまま凍結する事（B か C なら、値を足す契約が先に要る）"
+        ],
+        "resolveBy": "最初の使い手の baseOid を割り当てる前",
+        "requiredEvidence": [
+          "格納した事をページを開き直した後も覚えるかの、作者の答え",
+          "A の残る差（AC07 (1)）を、使い手の契約の残る差に書いたか、値を足すと決めたか"
+        ]
+      },
+      {
+        "id": "Q-NA-LANDSLIDE",
+        "owner": "user",
+        "blocks": [
+          "種別の表の土砂災害の行。ほかの行と判定は止めない"
+        ],
+        "resolveBy": "土砂災害を使う使い手の baseOid を割り当てる前",
+        "requiredEvidence": [
+          "土砂災害の警報を、気象と土砂のどちらの値から描くかの作者の答え（右の列の警報のカードの問い。聞くのはそちらで 1 回だけ）",
+          "答えのとおりに読んだ時、1 つの発表を 2 回数えない事の場面 1 つ（2026-09-21 の大島町: 土砂の報 12:40:12、気象の全国の報 12:51:07）"
+        ]
+      }
+    ]
+  }
+}
