@@ -2375,7 +2375,7 @@ rollback条件:
 | EEWログファイル | 続報・差分・取消・特殊値 | `eew-logger.test.ts:95–640` | 互換必須（2026-09-14 作者） |
 | 待機tips | interval設定、表示 | CMD:123、`types.ts:413` | 互換必須（2026-09-14 作者） |
 | 地震の再表示／再放送 | 既存card関連機能。操作範囲の追加棚卸しが必要 | `quake-replay-card.test.ts`あり、挙動全体未確認 | 廃止可（2026-09-14 作者） |
-| 津波chip再放送 | clickで低優先tickerへ、受理と独立 | `App.svelte:115–158`、`tsunami-replay.ts:2–4` | 互換必須（2026-09-14 作者） |
+| 津波chip再放送 | clickで低優先tickerへ、受理と独立 | `App.svelte:115–158`、`tsunami-replay.ts:2–4` | 廃止可（2026-11-23 作者、表示設計 spec の DS-LAYOUT-24） |
 | browser dim | localStorageに希望を保存、警報中の実効値と分離 | `dim.svelte.ts:1–31` | 互換必須（2026-09-14 作者） |
 | browser reduced-motion | 動きを軽減。周期停止とは別 | `display-design-system.md:310` | 互換必須（2026-09-14 作者） |
 | 起動時update check | npm、失敗時GitHub、24時間cache、無効化env | README:231 | 互換必須（2026-09-14 作者） |
