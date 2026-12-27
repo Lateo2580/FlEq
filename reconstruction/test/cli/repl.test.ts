@@ -250,7 +250,7 @@ describe("P3-CLI-REPL-001 発注 2 の REPL と通知の門", () => {
       await repl.idle();
       repl.close();
       const file = fromFile();
-      expect(file.mute?.until === null).toBe(line === "mute");
+      expect([file.mute?.until === null, file.mute?.rules]).toEqual(line === "mute" ? [true, []] : [false, [{ category: "eew", level: "critical" }, { category: "eew", level: "warning" }, { category: "tsunami", level: "critical" }]]);
       ({ repl, gate } = start(notificationSettingsFrom(file, clock), file.mute));
       expect(gate(quake("critical")).allow).toBe(false);
       await repl.idle();
