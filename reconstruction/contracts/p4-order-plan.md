@@ -985,9 +985,9 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 |---|---|---|
 | P4-REPORT-FAULT-001 | §5.7 の表「保存後にview生成失敗」 | |
 | P4-REPORT-FAULT-001 | §7.8「worker が進まない間は」 | |
-| P4-REPORT-FAULT-001 | §7.8 の表「worker 生存」 | |
+| P4-REPORT-FAULT-001 | §7.8 の表「worker 生存」 | 1c78737a |
 | P4-REPORT-FAULT-001 | §7.8「worker 停止を main が検知した場合」 | |
-| P4-REPORT-FAULT-001 | §16.3 の（案）「止まった処理を自動でやり直し」 | |
+| P4-REPORT-FAULT-001 | §16.3 の（案）「止まった処理を自動でやり直し」 | 1c78737a |
 | P4-RECEIVE-QUEUE-001 | §7.2 の表「残り予約」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §7.3 の 2 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §7.3 の 3 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
@@ -995,7 +995,7 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-RECEIVE-QUEUE-001 | §7.3 の 5 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §7.4「緊急予約枠は」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §7.6「緊急予約枠の反復枯渇」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
-| P4-RECEIVE-QUEUE-001 | §7.8 の表「main→worker」 | |
+| P4-RECEIVE-QUEUE-001 | §7.8 の表「main→worker」 | 1c78737a |
 | P4-RECEIVE-QUEUE-001 | §7.8「有界 mailbox」（P4-REPORT-FAULT-001 の後の字に当てる） | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §9.9 の E07 | |
 | P4-RECEIVE-QUEUE-001 | §16.3 の（案）「気象が詰まっても」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
@@ -1004,42 +1004,42 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-RECOVERY-CONFIRM-001 | §7.2 の表「REST同時本文取得」 | 当てない（発注 3 はやめた、作者 2026-12-27） |
 | P4-RECOVERY-CONFIRM-001 | §10.5 の 3 | 当てない（発注 3 はやめた、作者 2026-12-27） |
 | P4-RECOVERY-CONFIRM-001 | §16.2.3「取り直しは 1 本にまとめる」 | 当てない（発注 3 はやめた、作者 2026-12-27） |
-| P4-NOTICE-QUEUE-001 | §6.3 の 4 | |
-| P4-NOTICE-QUEUE-001 | §6.4「満杯時は」 | |
-| P4-NOTICE-QUEUE-001 | §16 の H08 | |
-| P4-NOTICE-MARK-001 | §3.4 の M04 の行 | |
-| P4-NOTICE-MARK-001 | §5.1 の recovery の段落 | |
-| P4-NOTICE-MARK-001 | §6.4 の、取り直しの最後に知らせる通知の文 | |
-| P4-NOTICE-MARK-001 | §9.9 の E22 | |
-| P4-NOTICE-MARK-001 | §10.5 の 4 の注 | |
-| P4-NOTICE-MARK-001 | §10.5 の 6 | |
-| P4-NOTICE-MARK-001 | §10.5「復元履歴から新しい通知期限を起こさない」 | |
-| P4-NOTICE-MARK-001 | §10.5 の受入の「新規履歴通知 0」 | |
-| P4-NOTICE-MARK-001 | §16 の H19 | |
-| P4-NOTICE-MARK-001 | §16 の H27 | |
-| P4-NOTICE-MARK-001 | 必須系列 O05（§9.3） | |
-| P4-NOTICE-COMMAND-001 | §6.2 の音の項 | |
+| P4-NOTICE-QUEUE-001 | §6.3 の 4 | 8c612ba8 |
+| P4-NOTICE-QUEUE-001 | §6.4「満杯時は」 | 8c612ba8 |
+| P4-NOTICE-QUEUE-001 | §16 の H08 | 9b3f1f38 |
+| P4-NOTICE-MARK-001 | §3.4 の M04 の行 | 9b3f1f38 |
+| P4-NOTICE-MARK-001 | §5.1 の recovery の段落 | c53469d7 |
+| P4-NOTICE-MARK-001 | §6.4 の、取り直しの最後に知らせる通知の文 | c53469d7 |
+| P4-NOTICE-MARK-001 | §9.9 の E22 | c53469d7 |
+| P4-NOTICE-MARK-001 | §10.5 の 4 の注 | 9b3f1f38 |
+| P4-NOTICE-MARK-001 | §10.5 の 6 | c53469d7 |
+| P4-NOTICE-MARK-001 | §10.5「復元履歴から新しい通知期限を起こさない」 | c53469d7 |
+| P4-NOTICE-MARK-001 | §10.5 の受入の「新規履歴通知 0」 | c53469d7 |
+| P4-NOTICE-MARK-001 | §16 の H19 | c53469d7 |
+| P4-NOTICE-MARK-001 | §16 の H27 | c53469d7 |
+| P4-NOTICE-MARK-001 | 必須系列 O05（§9.3） | 9b3f1f38 |
+| P4-NOTICE-COMMAND-001 | §6.2 の音の項 | 71a90a72 |
 | P4-NOTICE-COMMAND-001 | §6.3 の 2 | 当てない（発注 3 の取り下げ、2026-12-26） |
 | P4-NOTICE-COMMAND-001 | §6.3「緊急 intent 到着時」 | 当てない（同上） |
-| P4-NOTICE-COMMAND-001 | §6.4 の表「abort 後の停止確認猶予」 | |
-| P4-CLOCK-MUTE-001 | §16.2.2「起動し直した後もミュートのまま続ける」 | |
-| P4-CLOCK-MUTE-001 | §16.5「追加の裁定（2026-10-20 夜）」 | |
+| P4-NOTICE-COMMAND-001 | §6.4 の表「abort 後の停止確認猶予」 | 71a90a72 |
+| P4-CLOCK-MUTE-001 | §16.2.2「起動し直した後もミュートのまま続ける」 | ac77d887 |
+| P4-CLOCK-MUTE-001 | §16.5「追加の裁定（2026-10-20 夜）」 | ac77d887 |
 | P4-LANDSLIDE-48H-001 | §3.4 の M07 の行 | `55b47e80` |
 | P4-LANDSLIDE-48H-001 | §4.5 の VPWW56 の行 | `55b47e80` |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §3.4 の M06 の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.2 の U-W の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWS50 の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWW55〜61 の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.5 の VPWS50 の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.6 の I-U-W の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の `restorePrevious` の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の `clearCurrent` の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の VPNO50 の行 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §9.8 の台帳の対応 ②-8 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「全国2／partial2の必要履歴」 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「partialの現象所有情報」 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §16.4 の、取消で戻すために持つ前の版の原文 | |
-| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | 必須系列 O06（§9.3） | |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §3.4 の M06 の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.2 の U-W の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWS50 の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.3 の `weather` / VPWW55〜61 の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.5 の VPWS50 の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §4.6 の I-U-W の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の `restorePrevious` の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の `clearCurrent` の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §5.5 の VPNO50 の行 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §9.8 の台帳の対応 ②-8 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「全国2／partial2の必要履歴」 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「partialの現象所有情報」 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §16.4 の、取消で戻すために持つ前の版の原文 | ed9b3510 |
+| P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | 必須系列 O06（§9.3） | ed9b3510 |
 | P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §3.4 の M06 の行 | 当てない（やめた、作者 2026-12-27） |
 | P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.2 の U-W の行 | 当てない（やめた、作者 2026-12-27） |
 | P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（種類） | 当てない（やめた、作者 2026-12-27） |
@@ -1062,8 +1062,8 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.6 の I-U-L の行 | 当てない（やめた、作者 2026-12-27） |
 | P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H11 | 当てない（やめた、作者 2026-12-27） |
 | P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H27 | 当てない（やめた、作者 2026-12-27） |
-| P4-VOLCANO-RECORD-001 | §4.2 の U-V の行 | |
-| P4-VOLCANO-RECORD-001 | §4.6「VFVO51 の複数火山報は」 | |
+| P4-VOLCANO-RECORD-001 | §4.2 の U-V の行 | 9b3f1f38 |
+| P4-VOLCANO-RECORD-001 | §4.6「VFVO51 の複数火山報は」 | 9b3f1f38 |
 | P4-QUAKE-RECORD-001 | §3.4 の M02 の行 | `55b47e80` |
 | P4-QUAKE-RECORD-001 | §4.2 の U-Q の行 | `55b47e80` |
 | P4-QUAKE-RECORD-001 | §4.3 の `earthquake` の行 | `55b47e80` |
@@ -1071,33 +1071,33 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-QUAKE-RECORD-001 | §4.5 の地震の行 | `55b47e80` |
 | P4-QUAKE-RECORD-001 | §16 の H18 | `55b47e80` |
 | P4-QUAKE-RECORD-001 | 必須系列 O07（§9.3） | `55b47e80` |
-| P4-TSUNAMI-WIRE-001 | §4.3 の `tsunami` / VTSE51 の行 | |
-| P4-TSUNAMI-WIRE-001 | §8.3 の表「共通状態・構造」 | |
-| P4-TSUNAMI-WIRE-001 | §8.3 の表「分野の基準予算」 | |
-| P4-TSUNAMI-WIRE-001 | §8.3 の表「残余」 | |
-| P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 2 | |
-| P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 3 | |
-| P4-TSUNAMI-WIRE-001 | §8.3 の末尾「設計不合格」 | |
-| P4-TSUNAMI-WIRE-001 | §9.4.1 の D-AC19「予算内分野」 | |
+| P4-TSUNAMI-WIRE-001 | §4.3 の `tsunami` / VTSE51 の行 | ac77d887 |
+| P4-TSUNAMI-WIRE-001 | §8.3 の表「共通状態・構造」 | a0156b68 |
+| P4-TSUNAMI-WIRE-001 | §8.3 の表「分野の基準予算」 | a0156b68 |
+| P4-TSUNAMI-WIRE-001 | §8.3 の表「残余」 | a0156b68 |
+| P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 2 | a0156b68 |
+| P4-TSUNAMI-WIRE-001 | §8.3 の生成手順 3 | a0156b68 |
+| P4-TSUNAMI-WIRE-001 | §8.3 の末尾「設計不合格」 | a0156b68 |
+| P4-TSUNAMI-WIRE-001 | §9.4.1 の D-AC19「予算内分野」 | a0156b68 |
 | P4-EEW-EXPIRY-001 | §3.4 の M01 の行 | `55b47e80` |
 | P4-EEW-EXPIRY-001 | §4.2 の U-E の行 | `55b47e80` |
 | P4-EEW-EXPIRY-001 | §4.3 の `eew` の行 | `55b47e80` |
-| P4-EEW-EXPIRY-001 | §16.5「期限の評価は手元の時計のまま」 | |
-| P4-EEW-EXPIRY-001 | §16 の H20 | |
-| P4-TYPHOON-FORECAST-001 | §4.5 の台風解析の行 | |
+| P4-EEW-EXPIRY-001 | §16.5「期限の評価は手元の時計のまま」 | ed9b3510 |
+| P4-EEW-EXPIRY-001 | §16 の H20 | ed9b3510 |
+| P4-TYPHOON-FORECAST-001 | §4.5 の台風解析の行 | a0156b68 |
 | P4-DECODE-PATH-001 | §3.3 の B15 の行 | `55b47e80` |
 | P4-DECODE-PATH-001 | §7.9 の最後の段落 | `55b47e80` |
-| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §11.3 の `notify` の行 | |
-| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H11 | |
-| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H19 | |
-| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H27 | |
-| P4-TERMINAL-OUTPUT-001 | §7.9「sink 失敗は」 | |
-| P4-CHECKPOINT-UNREADABLE-001 | §5.6 の起動時の文 | |
-| P4-CHECKPOINT-UNREADABLE-001 | §5.7 の保存の順 | |
-| P4-CHECKPOINT-UNREADABLE-001 | §5.7 の表「読込み結果が矛盾」 | |
-| P4-CHECKPOINT-UNREADABLE-001 | §5.7「古い世代へ退避した復旧」 | |
-| P4-CHECKPOINT-UNREADABLE-001 | 未決の Q-STARTUP（`p2-checkpoint-shutdown.json`） | |
-| P4-SCREEN-RECONNECT-001 | §7.8 の表「SSE 到達」 | |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §11.3 の `notify` の行 | 8c612ba8 |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H11 | 8c612ba8 |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H19 | 8c612ba8 |
+| P4-NOTICE-TEXT-SOUND-001 発注 3（P4-WARNING-UNION-001 より先） | §16 の H27 | 8c612ba8 |
+| P4-TERMINAL-OUTPUT-001 | §7.9「sink 失敗は」 | 1c78737a |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.6 の起動時の文 | ed9b3510 |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.7 の保存の順 | ed9b3510 |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.7 の表「読込み結果が矛盾」 | ed9b3510 |
+| P4-CHECKPOINT-UNREADABLE-001 | §5.7「古い世代へ退避した復旧」 | ed9b3510 |
+| P4-CHECKPOINT-UNREADABLE-001 | 未決の Q-STARTUP（`p2-checkpoint-shutdown.json`） | ed9b3510 |
+| P4-SCREEN-RECONNECT-001 | §7.8 の表「SSE 到達」 | 9b3f1f38 |
 | MEASURE-UPKEEP（起草の前。予定の名） | §9.9 の E12 の行 | |
 | MEASURE-UPKEEP（起草の前。予定の名） | §9.9「E12 は allocation 観測を必須とする」 | |
 
