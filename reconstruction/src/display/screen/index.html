@@ -44,10 +44,13 @@
   .fx-clock-sec { font-size: var(--clock-text-sec); margin-left: var(--space-s2); }
   /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ幅 1ch の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。コロンと「/」は箱の外 */
   .fx-d { display: inline-block; width: 1ch; text-align: center; }
-  /* 状態の札の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。字は根の大きさ */
+  /* 状態の行の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。面を持つのは行ごとの箱で、幅は字の長さ（P4-SN-AC04）。字は根の大きさ */
   #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;
-    padding: var(--space-s3); background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge);
-    border-radius: var(--card-radius); white-space: nowrap; }
+    display: flex; flex-direction: column; align-items: center; gap: var(--status-gap); white-space: nowrap; }
+  /* 折った字は texts の 1 つずつが 1 行になる */
+  #status .row { flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--space-s3); border-radius: var(--card-radius); }
+  #status .is-strong { background: var(--c-ink); color: var(--c-ink-dark); font-weight: 700; }
+  #status .is-quiet { background: var(--c-surface); color: var(--c-ink-muted); }
   /* 地図の層（P4-MAP-AC03）: 画面全体で、カードと時計の下。押下は window の listener が受けるので、地図は押した点の相手にならない。
      形の path は画面の px で持ち、線の太さは表 p4-map-tables.md §3 の値（tokens.ts の LAYOUT.map）。色は token の CSS の変数 */
   #map, #map-marks { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); z-index: 0; pointer-events: none; }

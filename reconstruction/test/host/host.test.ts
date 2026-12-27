@@ -2928,3 +2928,96 @@ it("P4-CN-T04: 繋ぎ直しで断られると端末に 1 行出て次の試み�
   await until(() => lines.some((line) => line.includes("回線が戻りました")));
   expect(refusals()).toBe(1);
 });
+
+// P4-SN-T04 acceptance (P4-SN-AC01): 本物の host が画面へ送る値。publishWire に渡す所で読む（http-sse が公開をまとめる前）。
+describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
+  // displayPort が null の起動は root を作るまで同期なので、保存を読み戻した最初の公開から読める。
+  async function watched(source: { wsUrl: string } | { dmdata: DmdataSubscription }) {
+    const dirs = await directories();
+    const starting = startP2Host({ ...source, ...dirs, displayPort: null, clock, observe: null });
+    const display = roots.options?.display, seen: DisplayWireSnapshot[] = [];
+    if (display == null) throw new Error("no display option");
+    const publish = display.publishWire;
+    Object.assign(display, { publishWire: (...args: Parameters<NonNullable<typeof publish>>) => { seen.push(args[0]); publish?.(...args); } });
+    const host = await starting;
+    cleanups.push(() => host.stop().then(() => {}, () => {}));
+    return { host, seen, last: () => seen[seen.length - 1], firstLoss: () => seen.find((item) => item.connection.state === "reconnecting")?.host };
+  }
+  const EMPTY = { failure: null, lostFrameAt: null, faults: [] };
+
+  it("P4-SN-T04 (a): the first published value is empty, and the first loss already carries network or, for a 4409 before the start frame, capacity", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    rest.list = listing([]);
+    rest.close = async () => ({ kind: "ok" });
+    rest.start = failed;
+    const offline = await watched({ dmdata: subscription });
+    expect([offline.seen[0].host, offline.firstLoss()]).toEqual([EMPTY, { ...EMPTY, failure: "network" }]);
+    await offline.host.stop();
+    const server = await localServer();
+    rest.start = opened(server.url, 99);
+    const full = await watched({ dmdata: subscription });
+    await until(() => server.sockets.length === 1);
+    server.sockets[0].close(4409);
+    await until(() => full.firstLoss() != null);
+    expect(full.firstLoss()).toEqual({ ...EMPTY, failure: "capacity" });
+  });
+
+  it("P4-SN-T04 (b)(c): the loss keeps the time of the ping after the last input, and a refused reconnect publishes authRejected without any input", async () => {
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+    const server = await localServer();
+    rest.list = listing([]);
+    rest.close = async () => ({ kind: "ok" });
+    rest.start = opened(server.url, 100);
+    const { host, last } = await watched({ dmdata: subscription });
+    await until(() => server.sockets.length === 1);
+    const [ws] = server.sockets;
+    ws.send(JSON.stringify({ type: "start", socketId: 100, classifications: subscription.classifications, time: startTime() }));
+    ws.send(junk());
+    await until(() => last().connection.lastInputAt != null);
+    skew.ms += 5_000;
+    const pinged = clock().wallTimeMs;
+    ws.send(JSON.stringify({ type: "ping", pingId: "p" }));
+    await until(() => server.received.length === 1);
+    skew.ms += 20_000;
+    ws.terminate();
+    await until(() => last().connection.state === "reconnecting");
+    const lost = last();
+    expect(lost.connection.lastInputAt).toBeLessThan(pinged);
+    expect(lost.host.lostFrameAt).toBeGreaterThanOrEqual(pinged);
+    expect(lost.host.lostFrameAt).toBeLessThan(pinged + 20_000);
+    rest.list = async () => ({ kind: "authRejected" });
+    skew.ms += 20_000;
+    vi.advanceTimersByTime(5_000);
+    await until(() => host.status().lastFailure === "authRejected" && last().host.failure === "authRejected");
+    expect([last().host, last().connection]).toEqual([{ ...lost.host, failure: "authRejected" }, lost.connection]);
+  });
+
+  it("P4-SN-T04 (d): a stopped place enters the faults, an unanswered one enters after its notice and leaves when it responds", async () => {
+    vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
+    await until(() => owners.live.size === 0);
+    owners.workerData.length = 0;
+    const server = await localServer();
+    const { last } = await watched({ wsUrl: server.url });
+    const tick = (ms: number) => { skew.ms += ms; vi.advanceTimersByTime(1_000); };
+    const seismic = [...owners.live][owners.workerData.findIndex((data) => typeof data === "object" && data != null && "place" in data && data.place === "seismic")];
+    if (!(seismic instanceof EventEmitter)) throw new Error("no seismic owner");
+    seismic.emit("error", new Error("seismic owner failed"));
+    tick(1_000);
+    const stopped = { place: "seismic", kind: "stopped" };
+    expect(last().host.faults).toEqual([stopped]);
+    owners.hold = true;
+    tick(1_000);
+    tick(5_000);
+    for (let second = 0; second < 13; second++) tick(1_000);
+    expect(last().host.faults).toEqual([stopped]);
+    for (let second = 0; second < 4; second++) tick(1_000);
+    expect(last().host.faults).toEqual([{ place: "urgent", kind: "unresponsive" }, stopped, { place: "weatherCurrent", kind: "unresponsive" }, { place: "deferred", kind: "unresponsive" }]);
+    await until(() => owners.held.length === 3);
+    owners.hold = false;
+    for (const deliver of owners.held.splice(0)) deliver();
+    tick(1_000);
+    tick(1_000);
+    expect(last().host.faults).toEqual([stopped]);
+  });
+});
+import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";

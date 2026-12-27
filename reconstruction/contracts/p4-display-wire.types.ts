@@ -9,7 +9,7 @@ import type {
   DisplayWorkerView,
   VisibleNotice,
 } from "./p2-snapshot-sse.types";
-import type { PersistenceStatus, UnitId } from "./p2-shared-runtime.types";
+import type { PersistenceStatus, UnitId } from "./p2-shared-runtime.types"; import type { OwnerFault } from "./p3-cli-repl.types"; import type { DmdataConnectFailure } from "./p3-dmdata-connect.types";
 import type { TsunamiAreaClass, TsunamiForecastArea, TsunamiObservationFamily, TsunamiStation, TsunamiUnkeyedArea } from "./p3-tsunami-unit.types";
 import type { EewPredictionIntensity } from "./p2-eew-unit.types";
 import type { EewReportArea } from "./p3-eew-facts.types";
@@ -123,7 +123,7 @@ export type DisplayWireSnapshot = Readonly<{
     localBulletins: DisplayVocabDomain<"U-M">;
     typhoon: DisplayVocabDomain<"U-Y">;
   }>;
-  notices: readonly VisibleNotice[]; removals: DisplayRemovalWire; losses: DisplayLossWire; // removals・losses: 消えた理由の一覧と H39 の欄（P4-REMOVAL-LOSS-001、file の末尾）
+  notices: readonly VisibleNotice[]; removals: DisplayRemovalWire; losses: DisplayLossWire; host: DisplayHostView; // removals・losses: 消えた理由の一覧と H39 の欄（P4-REMOVAL-LOSS-001、file の末尾）。host: P4-STATUS-NOTICES-001（file の末尾）
 }>;
 
 // ---- 詳細の要求と応答（P4-DW-AC08、表 §2。応答の payload は分野ごとの DTO、P4-DW-D-DETAIL-PAYLOAD=B） ----
@@ -264,3 +264,8 @@ export type DisplayEewWindow = Readonly<{ count: number; from: number | null; to
 export type DisplayLossRow = Readonly<{ dropped: number; evicted: number; missed: number; outcomeUnknown: number; unreadable: number; hole: boolean | null; rev: string;
   eewWindow?: DisplayEewWindow }>;
 export type DisplayLossWire = Readonly<Record<UnitId, DisplayLossRow>>;
+
+// ---- host の値（P4-STATUS-NOTICES-001、P4-SN-AC01） ----
+// 上の中央の状態の行の材料。failure は最後に終わった接続の失敗の理由（HostStatus.lastFailure）、lostFrameAt は確立した接続を最後に失った時の最後の受信の wall
+// （HostStatus.lastLossFrameWallMs。1 度も無ければ null）、faults は止まった処理と知らせた後の応答しない処理（HostStatus.ownerFaults の順のまま、時刻は載せない）。
+export type DisplayHostView = Readonly<{ failure: DmdataConnectFailure | null; lostFrameAt: number | null; faults: readonly Readonly<Pick<OwnerFault, "place" | "kind">>[] }>;

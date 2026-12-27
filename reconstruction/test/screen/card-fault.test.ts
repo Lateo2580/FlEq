@@ -6,7 +6,7 @@ import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types"
 import { receiveShell, screenFrame } from "../../src/display/screen/frame";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, eewXml, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
-import { card, form, rect, row, rows } from "./screen-fixture";
+import { card, form, rect, row, rows, textOf } from "./screen-fixture";
 
 const registry = vi.hoisted(() => ({ list: [] as readonly ShellCardEntry[], product: [] as readonly ShellCardEntry[] }));
 vi.mock("../../src/display/screen/cards", async (importOriginal) => {
@@ -47,7 +47,7 @@ describe("P4-SCF-T01 a fault in another entry does not stop the cancel", () => {
     let shell = IDLE;
     const receive = (snapshot: DisplayWireSnapshot): ShellFrame => { shell = receiveShell(input(snapshot, {}, shell)); return screenFrame(input(snapshot, {}, shell)); };
     const seen = [warning, { ...warning, sequence: warning.sequence + 1 }, { ...cancel, sequence: cancel.sequence + 1 }].map(receive);
-    expect(seen.map((frame) => [frame.cards.map((card) => card.token), frame.status])).toEqual([
+    expect(seen.map((frame) => [frame.cards.map((card) => card.token), frame.status.map(textOf)])).toEqual([
       [["eew-big"], []], [["eew-big"], ["表示できない情報があります（作り物）"]], [["eew-big-cancel"], ["表示できない情報があります（作り物）"]]]);
   });
 });
@@ -68,7 +68,7 @@ describe("P4-SCF-T02 the remaining EEW cards keep the places of the full set", (
     for (const [lost, kept] of [[0, 1], [1, 0]]) {
       const frame = screenFrame(input(broken(two, lost)));
       expect(frame.cards).toEqual([full.cards[kept]]);
-      expect([frame.clock, frame.more, frame.status]).toEqual([full.clock, null, [LINE]]);
+      expect([frame.clock, frame.more, frame.status.map(textOf)]).toEqual([full.clock, null, [LINE]]);
     }
   });
 
@@ -83,7 +83,7 @@ describe("P4-SCF-T02 the remaining EEW cards keep the places of the full set", (
       const kept = full.cards.filter((card) => card.rect.x !== at.x || card.rect.y !== at.y);
       expect(kept).toHaveLength(5);
       expect(frame.cards).toEqual(kept);
-      expect([frame.clock, frame.more, frame.status]).toEqual([full.clock, { text: "緊急地震速報 ほか 3 件", rect: rect(784.8, 863, 350.4, 80) }, [LINE]]);
+      expect([frame.clock, frame.more, frame.status.map(textOf)]).toEqual([full.clock, { text: "緊急地震速報 ほか 3 件", rect: rect(784.8, 863, 350.4, 80) }, [LINE]]);
     }
   });
 });
@@ -128,7 +128,7 @@ describe("P4-SCF-T03 the shape of the returned cards", () => {
       registry.list = [item];
       for (const time of [1, 2]) {
         const frame = screenFrame(input(snapshot));
-        expect([name, time, frame.cards.map((shown) => shown.id), frame.diagnostics, frame.status]).toEqual([name, time, ids, diagnostics, diagnostics.length === 0 ? [] : LOST]);
+        expect([name, time, frame.cards.map((shown) => shown.id), frame.diagnostics, frame.status.map(textOf)]).toEqual([name, time, ids, diagnostics, diagnostics.length === 0 ? [] : LOST]);
       }
     }
   });
@@ -143,7 +143,7 @@ describe("P4-SCF-T04 the status line", () => {
       source: () => Array.from({ length: count }, (_, i) => () => { if (faulty) throw new Error("fault"); return card(`${title}${i}`, "right", { forms: [form(90, [])] }); }) });
     registry.list = [entry("津波", 2), ...registry.product, entry("気象", 1)];
     const detail: ShellDetail = { request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status: "failed", response: null };
-    expect(screenFrame(input(snapshot, { detail })).status).toEqual(["表示できない情報があります（津波・気象）", "詳細を表示できません"]);
+    expect(screenFrame(input(snapshot, { detail })).status.map(textOf)).toEqual(["表示できない情報があります（津波・気象）", "詳細を表示できません"]);
     faulty = false;
     expect(screenFrame(input(snapshot)).status).toEqual([]);
   });

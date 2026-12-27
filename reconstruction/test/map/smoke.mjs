@@ -62,6 +62,8 @@ const serve = (mapDirectory) => startDisplayServer({ host: "127.0.0.1", port: 0,
 const xml = readFileSync(join(repo, "test/fixtures/37_01_02_240613_VXSE43.xml"), "utf8");
 const LEVEL = { "1": 1, "2": 2, "3": 3, "4": 4, "5-": 5, "5+": 6, "6-": 7, "6+": 8, "7": 9 };
 const paints = [...xml.slice(xml.indexOf("<Body")).matchAll(/<Area><Name>[^<]*<\/Name><Code>(\d+)<\/Code>.*?<ForecastInt><From>[^<]*<\/From><To>([^<]*)<\/To>/g)].map((m) => [m[1], LEVEL[m[2]]]);
+// 状態の行（ShellFrame の status の 1 つ）。高さは P4-SN-AC04 (2) の値
+const statusRow = (height, ...lines) => ({ id: null, height, token: "status-strong", texts: lines.map((text) => ({ kind: "text", text, token: null })), continuation: [] });
 const bungo = { id: "normal/20240417231454", letter: "A", detectOnly: false, assumed: false, training: false, epi: { lat: 33.2, lon: 132.4 }, name: "豊後水道" };
 
 let server = null, chrome = null;
@@ -232,12 +234,13 @@ async function run() {
   const top = () => evaluate(`document.getElementById("map-title")?.style.top ?? null`);
   const statusBottom = () => evaluate(`(() => { const node = document.getElementById("status"); return node == null ? null : node.offsetTop + node.offsetHeight; })()`);
   const before = await top();
-  await evaluate(`window.__status = ["受け取った情報を表示できません"]; true`);
-  await evaluate(layerIn(100, paints, [bungo], 1));
-  await nextPaint();
-  const after = await top(), bottom = await statusBottom();
-  // offsetTop・offsetHeight は整数に丸めて返す（状態の札の高さ 65.5px は 66 になる）ので、1px まで許す
-  check("T07 状態の札が出ると札「予測震度」はその下端＋16px", before === "40px" && bottom != null && Math.abs(parseFloat(after) - (bottom + 16)) <= 1, `${before} → ${after}、状態の札の下端 ${bottom}`);
+  for (const [name, want, rows] of [["1 行の字", 104, [statusRow(48, "受け取った情報を表示できません")]], ["2 行の字を含む 2 つの行", 208, [statusRow(48, "受け取った情報を表示できません"), statusRow(88, "緊急地震速報などの処理が止まっています。", "FlEq を起動し直してください")]]]) {
+    await evaluate(`window.__status = ${JSON.stringify(rows)}; true`);
+    await evaluate(layerIn(100, paints, [bungo], 1));
+    await nextPaint();
+    const after = await top(), bottom = await statusBottom();
+    check(`T07 状態の行（${name}）が出ると札「予測震度」は一番下の行の下端＋16px`, before === "40px" && after === `${want}px` && bottom === want - 16, `${before} → ${after}、一番下の行の下端 ${bottom}`);
+  }
   await evaluate(`window.__status = null; true`);
 
   // P4-COLOR-T03 (b)(c)(e): × 印と名札を出さない 37_01_02 の合成（100%）。違う段の境は重い段の線、塗らない陸との境は塗った区域の線、海岸の外に区域の線を出さない
@@ -314,7 +317,7 @@ async function run() {
     await until(`document.querySelectorAll(".card").length === 1`);
     await sleep(500);
     // 状態の札は T07 と同じく frame の status に字を入れて出す（形の file が取れなくても札は今のとおり出る、AC03 (5)）
-    await evaluate(`window.__mapFrame = { status: ["受け取った情報を表示できません"] }; window.__requestFrame(); true`);
+    await evaluate(`window.__mapFrame = { status: ${JSON.stringify([statusRow(48, "受け取った情報を表示できません")])} }; window.__requestFrame(); true`);
     await nextPaint();
     const state = await evaluate(`({ cards: document.querySelectorAll(".card").length, clock: document.getElementById("clock-time").textContent.length, map: document.getElementById("map").children.length,
       marks: document.getElementById("map-marks").children.length, status: document.getElementById("status")?.textContent ?? null })`);

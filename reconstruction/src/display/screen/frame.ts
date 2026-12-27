@@ -3,10 +3,10 @@
 import type {
   ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
 } from "../../../contracts/p4-display-shell.types";
-import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
+import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
-import { clockText } from "./time.js";
+import { clockText, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
@@ -202,7 +202,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [CARD_SOURCES[item.entry].title])))];
-  const status = [...(state.unsupported ? [STATUS_UNSUPPORTED] : []), ...(input.silent ? [STATUS_SILENT] : []), ...(failedTitles.length > 0 ? [statusCardFailed(failedTitles)] : []), ...(state.detail?.status === "failed" ? [STATUS_DETAIL_FAILED] : [])];
+  const added = hostRows(state, nowMs), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : [])];
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
@@ -213,6 +213,52 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: null,
     map: [], marks: [], diagnostics,
+  };
+}
+
+// ---- 上の中央の状態の行（P4-STATUS-NOTICES-001）。lines は折った行ごとに 1 つ ----
+const statusRow = (token: "status-strong" | "status-quiet", ...lines: readonly string[]): ShellRow => ({ id: null, height: lines.length === 1 ? LAYOUT.status.one : LAYOUT.status.two, token,
+  texts: lines.map((text) => ({ kind: "text", text, token: null })), continuation: [] });
+const strong = (...lines: readonly string[]): ShellRow => statusRow("status-strong", ...lines);
+const quiet = (text: string): ShellRow => statusRow("status-quiet", text);
+type HostFault = DisplayHostView["faults"][number];
+const PLACE_NAMES: Readonly<Record<HostFault["place"], string>> = { urgent: "緊急地震速報など", seismic: "地震", weatherCurrent: "気象警報", deferred: "洪水など" }; // 端末・通知と同じ名前（terminal/format.ts）
+// 1 度も繋がっていない時の、理由と次にする事（P4-SN-D-GUIDE）
+const NEVER_CONNECTED: Readonly<Record<Exclude<NonNullable<DisplayHostView["failure"]>, "authRejected">, readonly [string, string]>> = {
+  network: ["dmdata.jp に繋がりません・接続を試行中", "ネットワークの接続を確かめてください"],
+  noContract: ["dmdata.jp に有効な契約がありません", "区分を契約すると、自動で繋ぎ直して受信を始めます"],
+  capacity: ["この API キーで開ける接続の数が上限に達しています", "ほかの FlEq を止めるか、契約を確かめてください"],
+  dmdata: ["dmdata.jp が接続を受け付けませんでした", "しばらくしてから自動で繋ぎ直します"],
+  startUncertain: ["dmdata.jp に接続できたか確かめられませんでした", "自動で繋ぎ直します"],
+};
+
+// 起動し直す案内は、止まった処理のうち最後の行だけに付ける（P4-SN-D-TAIL）
+function faultRows(faults: readonly HostFault[]): ShellRow[] {
+  const lastStopped = faults.map((fault) => fault.kind).lastIndexOf("stopped");
+  return faults.map(({ place, kind }, i) => kind === "unresponsive" ? strong(`${PLACE_NAMES[place]}の処理が応答していません`)
+    : i === lastStopped ? strong(`${PLACE_NAMES[place]}の処理が止まっています。`, "FlEq を起動し直してください") : strong(`${PLACE_NAMES[place]}の処理が止まっています`));
+}
+
+function receivingRow({ failure, lostFrameAt }: DisplayHostView, nowMs: number): ShellRow {
+  if (failure === "authRejected") return strong("受信を止めています", "API キーを確かめて、FlEq を起動し直してください");
+  // 表に無い理由（後の版の FlEq から届いた時）で描画全体を例外にしない
+  if (lostFrameAt == null) return strong(...(NEVER_CONNECTED[failure ?? "network"] ?? NEVER_CONNECTED.network));
+  const lost = clockText(lostFrameAt, false), [, month, day] = lost.date.split("/");
+  return strong(`切断中・再接続を試行中／最終受信 ${lost.date === clockText(nowMs, false).date ? "" : `${Number(month)}月${Number(day)}日 `}${lost.time}`);
+}
+
+// host の値と wire の共通部から作る行。まだ 1 通も届いていない間・版が合わない間・終了の後は出さない（P4-SN-D-STOPPED）。
+// client.ts の外形の確かめは host・connection・channels・recovery を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
+function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number): { strong: ShellRow[]; quiet: ShellRow[] } {
+  if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [] };
+  const { host, connection, channels, recovery } = snapshot;
+  const failing = (channel: "desktop" | "sound"): boolean => channels?.[channel] === "isolated" || channels?.[channel] === "failing";
+  const unverified = recovery?.eewUnverified;
+  return {
+    strong: [...(host == null ? [] : faultRows(host.faults)), ...(host != null && connection?.state === "reconnecting" ? [receivingRow(host, nowMs)] : []),
+      // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
+      ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
+    quiet: unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)],
   };
 }
 

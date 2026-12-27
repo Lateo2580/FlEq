@@ -184,10 +184,10 @@ function drawCards(cards: readonly ShellDrawCard[]): void {
   for (const [id, entry] of drawn) if (!seen.has(id)) { entry.node.remove(); drawn.delete(id); }
 }
 
-function drawStatus(status: readonly string[]): void {
+function drawStatus(status: readonly ShellRow[]): void {
   if (status.length === 0) { statusEl?.remove(); statusEl = null; return; }
   statusEl ??= Object.assign(document.createElement("div"), { id: "status" });
-  statusEl.replaceChildren(...status.map((text) => Object.assign(document.createElement("div"), { textContent: text })));
+  statusEl.replaceChildren(...status.map(rowNode));
   screenEl.append(statusEl);
 }
 
@@ -311,7 +311,7 @@ function drawMap(next: ShellFrame): void {
   const layers = mapLayers;
   const view = overviewView(mapScale);
   if (layers != null && (mapView == null || mapView.scale !== view.scale || mapView.tx !== view.tx || mapView.ty !== view.ty)) shapeMap(layers, view);
-  drawTitle(next.mapTitle, next.status.length);
+  drawTitle(next.mapTitle, next.status);
   if (layers == null) return;
   const painted = new Map(next.map.filter((item) => item.layer === "forecastLocalE").map((item) => [item.code, item] as const));
   const outside: SVGElement[] = [], inside: SVGElement[] = [], labels: SVGElement[] = [], edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
@@ -382,13 +382,13 @@ function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView)
   mapMarksEl.replaceChildren(...names, ...(mapTitleEl == null ? [] : [mapTitleEl]));
 }
 
-// 札「予測震度」（表 §3 の 7）: 上の中央。状態の札が出ている間は、その下端（内側 s3・枠・字の行の高さから数える）＋16px
-function drawTitle(title: string | null, status: number): void {
+// 札「予測震度」（表 §3 の 7）: 上の中央。状態の行が出ている間は、一番下の行の下端＋16px（P4-SN-AC04 (5)）
+function drawTitle(title: string | null, status: readonly ShellRow[]): void {
   if (title == null) { mapTitleEl?.remove(); mapTitleEl = null; return; }
   mapTitleEl ??= Object.assign(document.createElement("div"), { id: "map-title" });
   mapTitleEl.textContent = title;
-  mapTitleEl.style.top = px(status === 0 ? LAYOUT.status.top
-    : LAYOUT.status.top + 2 * (LAYOUT.card.border + LAYOUT.space.s3) + status * LAYOUT.map.name.line + LAYOUT.map.title.below);
+  mapTitleEl.style.top = px(status.length === 0 ? LAYOUT.status.top
+    : status.reduce((bottom, row) => bottom + LAYOUT.status.gap + row.height, LAYOUT.status.top - LAYOUT.status.gap) + LAYOUT.map.title.below);
   if (mapTitleEl.parentNode !== mapMarksEl) mapMarksEl.append(mapTitleEl);
 }
 

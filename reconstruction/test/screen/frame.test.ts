@@ -17,7 +17,7 @@ const NOW = Date.UTC(2026, 10, 25, 12, 34);
 const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
 const from = (source: (snapshot: DisplayWireSnapshot) => readonly ShellCard[], max: number): ShellCardEntry => ({ source: (snap) => source(snap).map((item) => () => item), max, title: "試験" }); const cards = (list: readonly ShellCard[], max = list.length): ShellCardEntry => from(() => list, max);
-const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id);
+const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id); const statusOf = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}) => screenFrame(input(state, extra)).status.map(textOf);
 
 // T06 受入条件（P4-DS-AC03・AC04・AC05・AC08・AC10・AC16）: CARD_SOURCES を作り物に差し替えた screenFrame と shellSync。
 describe("P4-DS-T06 screenFrame・shellSync", () => {
@@ -25,7 +25,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     use(cards([card("c", "right", { forms: [form(90, rows(1))] })]));
     const none = screenFrame(input({ ...live, snapshot: null }));
     expect(none).toMatchObject({ cards: [], status: [], map: [], marks: [], mapTitle: null, clock: { rect: rect(40, 960, 540, 80), date: "2026/11/25", time: "21:34", sec: "00" } });
-    expect(screenFrame(input({ ...live, unsupported: true })).status).toEqual(["受け取った情報を表示できません"]);
+    expect(statusOf({ ...live, unsupported: true })).toEqual(["受け取った情報を表示できません"]);
     expect(screenFrame(input({ ...live, unsupported: true })).cards).toEqual([]);
     expect(screenFrame(input(live))).toMatchObject({ status: [], cards: [{ id: "c" }] });
   });
@@ -128,9 +128,9 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
   it("(j) 詳細が failed の札は 1 つ、版が合わない札が先、loading と refetch では出ない", () => {
     use();
     const detail = (status: ShellDetail["status"]): ShellDetail => ({ request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status, response: null });
-    expect(screenFrame(input({ ...live, detail: detail("failed") })).status).toEqual(["詳細を表示できません"]);
-    expect(screenFrame(input({ ...live, unsupported: true, detail: detail("failed") })).status).toEqual(["受け取った情報を表示できません", "詳細を表示できません"]);
-    for (const status of ["loading", "refetch"] as const) expect(screenFrame(input({ ...live, detail: detail(status) })).status).toEqual([]);
+    expect(statusOf({ ...live, detail: detail("failed") })).toEqual(["詳細を表示できません"]);
+    expect(statusOf({ ...live, unsupported: true, detail: detail("failed") })).toEqual(["受け取った情報を表示できません", "詳細を表示できません"]);
+    for (const status of ["loading", "refetch"] as const) expect(statusOf({ ...live, detail: detail(status) })).toEqual([]);
   });
 });
 
@@ -143,14 +143,69 @@ describe("P4-SR-T02 the line for a silent screen", () => {
     use(cards([card("c", "right", { forms: [form(90, rows(1))] })]));
     const usual = screenFrame(input(live));
     expect(usual).toMatchObject({ status: [], cards: [{ id: "c" }] });
-    expect(screenFrame(input(live, { silent: true }))).toEqual({ ...usual, status: [SILENT] });
-    expect(screenFrame(input({ ...live, snapshot: null }, { silent: true }))).toMatchObject({ status: [SILENT], cards: [] });
+    const silent = screenFrame(input(live, { silent: true })), empty = screenFrame(input({ ...live, snapshot: null }, { silent: true })); expect({ ...silent, status: silent.status.map(textOf) }).toEqual({ ...usual, status: [SILENT] });
+    expect([empty.status.map(textOf), empty.cards]).toEqual([[SILENT], []]);
   });
 
   it("並びは、版違い・無受信・作れなかったカードの 1 行・詳細の失敗", () => {
     use(from(() => { throw new Error("fault"); }, 1));
-    expect(screenFrame(input({ ...live, unsupported: true, detail: failed }, { silent: true })).status).toEqual(["受け取った情報を表示できません", SILENT, "詳細を表示できません"]);
-    expect(screenFrame(input({ ...live, detail: failed }, { silent: true })).status).toEqual([SILENT, "表示できない情報があります（試験）", "詳細を表示できません"]);
+    expect(statusOf({ ...live, unsupported: true, detail: failed }, { silent: true })).toEqual(["受け取った情報を表示できません", SILENT, "詳細を表示できません"]);
+    expect(statusOf({ ...live, detail: failed }, { silent: true })).toEqual([SILENT, "表示できない情報があります（試験）", "詳細を表示できません"]);
+  });
+});
+
+// P4-SN-T01 受入条件（P4-SN-AC02・AC03・AC04）: 上の中央の白い行と灰色の行の、字・見た目・高さと順
+describe("P4-SN-T01 the status lines", () => {
+  const jst = (text: string): number => Date.parse(`${text}+09:00`);
+  const LOST_AT = jst("2026-12-26T23:08:01"), SCENE = jst("2026-12-26T23:08:20");
+  type Shell = Pick<DisplayWireSnapshot, "host" | "connection" | "channels" | "recovery">;
+  const calm: Shell = { host: { failure: null, lostFrameAt: null, faults: [] }, connection: { state: "connected", disconnectedAt: null, lastInputAt: null },
+    channels: { desktop: "available", sound: "available" }, recovery: { restoration: {} as Shell["recovery"]["restoration"], digest: null, progress: null, eewUnverified: null } };
+  const cut = (failure: Shell["host"]["failure"], lostFrameAt: number | null = LOST_AT): Partial<Shell> => ({ host: { ...calm.host, failure, lostFrameAt }, connection: { ...calm.connection, state: "reconnecting" } });
+  const faults = (...list: Shell["host"]["faults"]): Partial<Shell> => ({ host: { ...calm.host, faults: list } });
+  const heard = (sound: Shell["channels"]["sound"], desktop: Shell["channels"]["desktop"]): Partial<Shell> => ({ channels: { sound, desktop } });
+  const unverified: Partial<Shell> = { recovery: { ...calm.recovery, eewUnverified: { fromWallMs: jst("2026-12-26T22:58:40"), toWallMs: jst("2026-12-26T23:05:10") } } };
+  const white = (...lines: string[]) => ["status-strong", lines.length === 1 ? 48 : 88, ...lines], gray = (line: string) => ["status-quiet", 48, line];
+  const CUT = white("切断中・再接続を試行中／最終受信 23:08"), SOUND = white("サウンドの問題が発生しています"), DESKTOP = white("通知の問題が発生しています");
+  const UNVERIFIED = gray("緊急地震速報 22:58–23:05 は未確認"), CARD = white("表示できない情報があります（試験）"), DETAIL = gray("詳細を表示できません");
+  const urgentStopped = { place: "urgent", kind: "stopped" } as const, RESTART = "FlEq を起動し直してください";
+  const everything: Partial<Shell> = { ...cut("network"), host: { failure: "network", lostFrameAt: LOST_AT, faults: [urgentStopped, { place: "seismic", kind: "unresponsive" }] }, ...heard("failing", "failing"), ...unverified };
+  const failed: ShellDetail = { request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status: "failed", response: null };
+  const NONE: Partial<ShellClientState> = {};
+
+  it("届いた値と時刻から、行の字・見た目・高さと順が決まる", () => {
+    const table: readonly (readonly [name: string, values: Partial<Shell>, want: readonly unknown[], state?: Partial<ShellClientState>, extra?: Partial<ShellFrameInput>, broken?: boolean])[] = [
+      ["平常", calm, []],
+      ["23:08:20 の切断と未確認", { ...cut("network"), ...unverified }, [CUT, UNVERIFIED]],
+      ["繋がり直した後の未確認", unverified, [UNVERIFIED]],
+      ["翌日の 08:10 に見た切断", cut("network"), [white("切断中・再接続を試行中／最終受信 12月26日 23:08")], NONE, { nowMs: jst("2026-12-27T08:10:00") }],
+      ["キーを断られた", cut("authRejected"), [white("受信を止めています", "API キーを確かめて、FlEq を起動し直してください")]],
+      ...([
+        ["network", "dmdata.jp に繋がりません・接続を試行中", "ネットワークの接続を確かめてください"], [null, "dmdata.jp に繋がりません・接続を試行中", "ネットワークの接続を確かめてください"],
+        ["noContract", "dmdata.jp に有効な契約がありません", "区分を契約すると、自動で繋ぎ直して受信を始めます"],
+        ["capacity", "この API キーで開ける接続の数が上限に達しています", "ほかの FlEq を止めるか、契約を確かめてください"],
+        ["dmdata", "dmdata.jp が接続を受け付けませんでした", "しばらくしてから自動で繋ぎ直します"], ["startUncertain", "dmdata.jp に接続できたか確かめられませんでした", "自動で繋ぎ直します"],
+      ] as const).map(([failure, reason, next]) => [`1 度も繋がらない ${failure}`, cut(failure, null), [white(reason, next)]] as const),
+      ["緊急と地震の停止", faults(urgentStopped, { place: "seismic", kind: "stopped" }), [white("緊急地震速報などの処理が止まっています"), white("地震の処理が止まっています。", RESTART)]],
+      ["応答しない物だけ", faults({ place: "weatherCurrent", kind: "unresponsive" }), [white("気象警報の処理が応答していません")]],
+      ["止まった後ろに応答しない物", faults(urgentStopped, { place: "deferred", kind: "unresponsive" }), [white("緊急地震速報などの処理が止まっています。", RESTART), white("洪水などの処理が応答していません")]],
+      ...(["unavailable", "isolated", "failing", "checking", "available"] as const).map((view, i) => [`音と通知が ${view}`, heard(view, view), [[SOUND], [SOUND, DESKTOP], [SOUND, DESKTOP], [], []][i]] as const),
+      ["版が合わない時のほかの全部", everything, [white("画面の更新が止まっています"), white("緊急地震速報などの処理が止まっています。", RESTART), white("地震の処理が応答していません"), CUT, SOUND, DESKTOP, CARD, UNVERIFIED, DETAIL],
+        { detail: failed }, { silent: true }, true],
+      ["1 通も届いていない", everything, [], { snapshot: null }],
+      ["版が合わない", everything, [white("受け取った情報を表示できません")], { unsupported: true }],
+      ["終了した", { ...everything, connection: { ...calm.connection, state: "stopped" } }, [CARD, DETAIL], { detail: failed }, {}, true],
+    ];
+    for (const [name, values, want, state, extra, broken] of table) {
+      use(...(broken === true ? [from(() => { throw new Error("fault"); }, 1)] : []));
+      const frame = screenFrame(input({ ...live, snapshot: { ...snapshot, ...calm, ...values }, ...state }, { nowMs: SCENE, ...extra }));
+      expect([name, frame.status.map((row) => [row.token, row.height, ...row.texts.map((part) => (part.kind === "text" ? part.text : part))])]).toEqual([name, want]);
+    }
+    // 届いた値に欄が無い時（配送より前の FlEq）は、その行だけが出ない
+    use();
+    expect(statusOf(live, { nowMs: SCENE })).toEqual([]);
+    const { host: _host, ...older } = { ...calm, ...everything };
+    expect(statusOf({ ...live, snapshot: { ...snapshot, ...older, host: undefined } as unknown as DisplayWireSnapshot }, { nowMs: SCENE })).toEqual([SOUND, DESKTOP, UNVERIFIED].map((row) => row[2]));
   });
 });
 

@@ -9,7 +9,7 @@ import type { EarthquakeEventView, LongPeriodSubject, SeismicIntensityItem, Seis
 import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiObservationSubject, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
-  DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
+  DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayHostView, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
   DisplayVocabDomain, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCard, EewCardHeader, EewCardLetter, EewMini, EewWire, LongPeriodWire,
   TsunamiForecastRow, TsunamiForecastWire, TsunamiWire, VocabFact, VocabItem, VocabUnit, VocabWire,
 } from "../../contracts/p4-display-wire.types";
@@ -886,7 +886,7 @@ type DisplayWireInput = Readonly<{
   // 包みの items の確認の状態（P4-DV-AC11。旧の射影の state は読まない）。
   confirmation: RuntimeConfirmation;
   // 画面のお知らせは旧の射影の state から写す（本契約の範囲外、表 §12.5）。
-  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; // removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）
+  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; // removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
 }>;
 // seen は公開した snapshot を作った欄（参照の比べにだけ使い、snapshot には載せない）。
 // 共通部と読めない報のカードも worker を越えて来るので、参照ではなく欄で比べる（どちらも件数の上限が決まっている）。
@@ -979,7 +979,7 @@ function sameSnapshot(left: DisplayWireSnapshot, right: Omit<DisplayWireSnapshot
     && sameDomain(left.current.earthquake, right.current.earthquake)
     // 9 分野の包みは変わらなければ前の object を使う（vocabDomain）。
     && VOCAB_KEYS.every((key) => left.current[key] === right.current[key])
-    && left.notices.length === right.notices.length && left.notices.every((notice, index) => notice === right.notices[index]) && left.removals === right.removals && left.losses === right.losses; // 一覧と H39 の欄は参照（P4-RL-AC08 (5)）
+    && left.notices.length === right.notices.length && left.notices.every((notice, index) => notice === right.notices[index]) && left.removals === right.removals && left.losses === right.losses && sameHost(left.host, right.host); // 一覧と H39 の欄は参照（P4-RL-AC08 (5)）
 }
 const sameUnit = <Unit extends VocabUnit>(domain: DisplayVocabDomain<VocabUnit>, unit: Unit): domain is DisplayVocabDomain<Unit> => domain.unit === unit;
 // 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。
@@ -1057,7 +1057,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     recovery: source.recovery,
     channels: { desktop: channel(source.notificationChannels.desktop, source.channelProbeComplete, source.channelFailing.desktop),
       sound: channel(source.notificationChannels.sound, source.channelProbeComplete, source.channelFailing.sound) },
-    current, notices: hidden.size === 0 ? input.notices : input.notices.filter((notice) => !hidden.has(notice.targetId)), removals, losses: losses.wire,
+    current, notices: hidden.size === 0 ? input.notices : input.notices.filter((notice) => !hidden.has(notice.targetId)), removals, losses: losses.wire, host: hostWire(input.host),
   });
   const build = (summarize: ReadonlySet<VocabKey>): DisplayWireSnapshot["current"] => ({ ...protectedCurrent,
     weatherCurrent: vocabDomain("U-W", views.weatherCurrent.contentRevision, itemsOf("weatherCurrent"), vocab.weatherCurrent,
@@ -1216,6 +1216,18 @@ function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<Runtim
   const next = new Set([...previous, ...leaving].filter((id) => present.has(id)));
   return next.size === previous.size && [...next].every((id) => previous.has(id)) ? previous : next;
 }
+
+// ---- host の値（P4-STATUS-NOTICES-001） ----
+
+// 欄ごとに写すので、host が渡す object に時刻などが付いていても画面へは出ない（P4-SN-AC01 (1)）。
+function hostWire(host: DisplayHostView | undefined): DisplayHostView {
+  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })) };
+}
+// failure は繋ぎ直しの試みのたびに変わりうるので、画面が理由を読む状態（1 度も繋がっていない・キーを断られた）が前か後にある時だけ公開のきっかけにする（P4-SN-AC01 (2)）。
+const readsFailure = (host: DisplayHostView): boolean => host.lostFrameAt == null || host.failure === "authRejected";
+const sameHost = (left: DisplayHostView, right: DisplayHostView): boolean => left.lostFrameAt === right.lostFrameAt
+  && (left.failure === right.failure || !readsFailure(left) && !readsFailure(right))
+  && left.faults.length === right.faults.length && left.faults.every((fault, index) => fault.place === right.faults[index].place && fault.kind === right.faults[index].kind);
 
 export { NEW_PATH_FIXED_BOUND, WIRE_COUNTS, WIRE_LIMITS, cutText, projectDisplayWire };
 export type { DisplayWireCounts, DisplayWireInput, DisplayWireResult, DisplayWireSource, DisplayWireState, DisplayWireVocabCounts, DisplayWireViews };

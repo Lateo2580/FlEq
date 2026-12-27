@@ -144,7 +144,7 @@ type CompositionOptions = Readonly<{
     publish: (snapshot: DisplaySnapshot) => void; publishWire?: (snapshot: DisplayWireSnapshot, urgent: boolean) => void; flushWire?: () => void; // P4-DW-AC01: 新しい経路への公開（P4-DW-D-LEGACY=A、旧の publish とは別に判定する）。urgent でなければ http-sse が最大 1 秒まとめ、flushWire は保留を出す（P4-DC-AC04）
     onMarker?: (marker: Readonly<{ point: "T3"; clock: "node"; monotonicMs: number }>, version: DisplayVersion) => void;
     // Keeps /healthz and heartbeat on the same worker view as the snapshot (P2-A8-AC04).
-    setWorker?: (worker: DisplayWorkerView) => void; mirror?: (mirror: RuntimeMirror) => void; // P3-TP-AC06 (2): 表示の予算の影響を受けない view の口（入力の行の現況）
+    setWorker?: (worker: DisplayWorkerView) => void; mirror?: (mirror: RuntimeMirror) => void; hostView?: () => DisplayHostView; // P3-TP-AC06 (2): 表示の予算の影響を受けない view の口（入力の行の現況）。hostView は新しい経路の射影のたびに読む（P4-SN-AC01 (3)）
   }>;
 }>;
 
@@ -988,7 +988,7 @@ class RuntimeCompositionRoot {
     const worker: DisplayWorkerView = stopped ? { ...this.snapshotWorker, state: "stopped" } : this.snapshotWorker;
     const result = projectSnapshot(snapshotInput({ state, outcomes, displayChanges }, this.streamId, clock.wallTimeMs,
       this.connectionView(state), worker, { digest: this.recoveryDigest, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView }, this.channelFailing), this.projection);
-    this.eewLost = keptEewLost(this.eewLost, clock.wallTimeMs); this.projection = result.state; const wireChanges = this.wireChanges.length === 0 ? displayChanges : [...this.wireChanges, ...displayChanges]; this.wireChanges = []; const wire = projectDisplayWire(wireInput(state, wireChanges, this.streamId, clock.wallTimeMs, this.connectionView(state), worker, { digest: this.recoveryDigest?.digest ?? null, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView ?? null }, this.channelFailing, result.state, { at: clock.wallTimeMs, restored, mirror: state.mirror, hole: (unit) => this.checkpoint.boundaries.lossHole(unit), eewWindow: eewLostView(this.eewLost) }), this.wireProjection); this.wireProjection = wire.state; // P4-DW-AC01: 新しい射影は旧の結果の種類に依らず毎 step 走る。入力は新しい経路が読む欄だけを組む
+    this.eewLost = keptEewLost(this.eewLost, clock.wallTimeMs); this.projection = result.state; const wireChanges = this.wireChanges.length === 0 ? displayChanges : [...this.wireChanges, ...displayChanges]; this.wireChanges = []; const wire = projectDisplayWire(wireInput(state, wireChanges, this.streamId, clock.wallTimeMs, this.connectionView(state), worker, { digest: this.recoveryDigest?.digest ?? null, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView ?? null }, this.channelFailing, result.state, { at: clock.wallTimeMs, restored, mirror: state.mirror, hole: (unit) => this.checkpoint.boundaries.lossHole(unit), eewWindow: eewLostView(this.eewLost) }, this.display?.hostView?.()), this.wireProjection); this.wireProjection = wire.state; // P4-DW-AC01: 新しい射影は旧の結果の種類に依らず毎 step 走る。入力は新しい経路が読む欄だけを組む
     for (const details of result.diagnostics) this.enqueueDiagnostic(completeDiagnostic(details, clock, state.runId));
     const display = this.display;
     if (display != null) {
@@ -2575,7 +2575,7 @@ export { RuntimeCompositionRoot, countedCheckpointFileSystem, diagnosticFailureL
 export type { CompositionOptions, NotificationCalls, ProjectedStep, PublisherInput, RecoveryIo, ShutdownHooks, WriteCounters };
 
 // ---- P4-DISPLAY-WIRE-001（B0）: 新しい経路の入力。import は行を足さない書き方のため file の最後に置く（宣言は巻き上がる） ----
-import type { DisplayEewWindow, DisplayWireSnapshot, WireDetailRequest, WireDetailResponse } from "../../contracts/p4-display-wire.types";
+import type { DisplayEewWindow, DisplayHostView, DisplayWireSnapshot, WireDetailRequest, WireDetailResponse } from "../../contracts/p4-display-wire.types";
 import { projectDisplayWire } from "../view-projector/display-wire";
 import type { DisplayWireInput, DisplayWireState } from "../view-projector/display-wire";
 import type { DisplayRecoveryView } from "../../contracts/p2-snapshot-sse.types";
@@ -2583,7 +2583,7 @@ import type { DisplayRecoveryView } from "../../contracts/p2-snapshot-sse.types"
 // 新しい経路の入力。新しい経路が読む欄だけを組み、旧の snapshotInput と同じ式で写す。12 分野の view と確認の状態から包みの items を自分で数え
 // （P4-DV-AC11、旧の射影の domains は読まない）、画面のお知らせだけを旧の射影の state から写す（表 §12.5）。
 function wireInput(state: PublisherState, displayChanges: readonly RuntimeDisplayChange[], streamId: string, nowMs: number, connection: DisplayConnectionView,
-  worker: DisplayWorkerView, recovery: Omit<DisplayRecoveryView, "restoration">, failing: Readonly<Record<NotificationChannel, boolean>>, previous: SnapshotProjectionState, removalLoss: DisplayWireInput["removalLoss"]): DisplayWireInput {
+  worker: DisplayWorkerView, recovery: Omit<DisplayRecoveryView, "restoration">, failing: Readonly<Record<NotificationChannel, boolean>>, previous: SnapshotProjectionState, removalLoss: DisplayWireInput["removalLoss"], host: DisplayHostView | undefined): DisplayWireInput {
   const views = snapshotInput({ state, outcomes: [], displayChanges }, streamId, nowMs, connection, worker);
   const date = new Date(nowMs);
   const persistence = Object.fromEntries(runtimeUnits.map((unit) => [unit, state.mirror[unit].persistence]));
@@ -2591,7 +2591,7 @@ function wireInput(state: PublisherState, displayChanges: readonly RuntimeDispla
     recovery: { restoration: state.restoration, ...recovery }, notificationChannels: state.notificationChannels, channelProbeComplete: state.notificationProbeComplete,
     channelFailing: failing, displayChanges }, views: { eew: views.eew, tsunami: views.tsunami, earthquake: views.earthquake, weatherCurrent: views.weatherCurrent,
     weatherTimeseries: views.weatherTimeseries, nankai: views.nankai, volcano: views.volcano, landslide: views.landslide, flood: views.flood, briefing: views.briefing,
-    localBulletins: views.localBulletins, typhoon: views.typhoon }, confirmation: state.confirmation, notices: previous.notices, removalLoss };
+    localBulletins: views.localBulletins, typhoon: views.typhoon }, confirmation: state.confirmation, notices: previous.notices, removalLoss, host };
 }
 
 // P4-RL-AC07: 10 分で外した EEW の未確認の区間の件数と最後の区間（publisher の手元だけ、再起動で消える、P4-RL-D-EEW-WINDOW=A）。最後の追加＋24 時間で消す（RL-RET-02）。

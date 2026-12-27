@@ -85,10 +85,10 @@ export type ShellDrawCard = Readonly<{
   mark: ShellDrawMark | null; column: ShellColumn;
 }>;
 export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean }>; // silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）
-// DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は札の字の並び（unsupported の札、無受信の札〔P4-SR-AC01〕、作れなかったカードがある時の 1 行〔P4-SCF-AC04〕、詳細が failed の札の順。AC10 (3)）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
+// DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は上の中央の状態の行で、上からの順（P4-SN-AC02・AC03）。token は面と字の色の鍵、height は行の高さ、texts は折った行ごとに 1 つ（P4-SN-AC04）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
   shell: ShellState;
-  clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly string[];
+  clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly ShellRow[];
   // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで。作れなかったカードは入らない、P4-SCF-AC02）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // P4-MAP-AC07: 札「予測震度」（無ければ null）

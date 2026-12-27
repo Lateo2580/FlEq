@@ -10,7 +10,7 @@ import type { TsunamiObservationSubject } from "../../contracts/p3-tsunami-unit.
 import type { RecoveryProgressUnit } from "../../contracts/p3-recovery.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
-  DisplayCutText, DisplayDetailRef, DisplayLossRow, DisplayPaint, DisplayRemovalItem, DisplayStateMark, DisplayValueText, DisplayWireCard, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCardHeader,
+  DisplayCutText, DisplayDetailRef, DisplayHostView, DisplayLossRow, DisplayPaint, DisplayRemovalItem, DisplayStateMark, DisplayValueText, DisplayWireCard, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCardHeader,
   EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiForecastRow, TsunamiForecastWire, TsunamiWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
@@ -19,7 +19,7 @@ import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/un
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { deadlineOwner, receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
-import { NEW_PATH_FIXED_BOUND, projectDisplayWire, WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire";
+import { NEW_PATH_FIXED_BOUND, projectDisplayWire, WIRE_COUNTS, WIRE_LIMITS } from "../../src/view-projector/display-wire"; import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { decodeFixture, receive as receiveQuake, vxse53 } from "../seismic-unit/seismic-fixture";
 import { clock, decodeFixture as decodeTsunami, decodeXml, observation, receive as receiveTsunami, vtse41 } from "../tsunami-unit/tsunami-fixture";
 import { baseInput, eewStep, eewXml, emptyEew, emptyQuake, emptyTsunami, fixture, projected, quietLosses, wire } from "./display-wire-fixture";
@@ -120,9 +120,9 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
       semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
       channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: perUnit({ items: Array.from({ length: 4 }, () => removal), omitted: MS }),
-      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } } };
+      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })) } };
     const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
-    const { removals: _removals, losses: _losses, ...rest } = shell;
+    const { removals: _removals, losses: _losses, host: _host, ...rest } = shell;
     const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) + removalWords };
     expect(typeof script === "object" && script != null && "common" in script ? script.common : null).toEqual(common);
     expect(total + 131_072 + common.sum).toBeLessThanOrEqual(NEW_PATH_FIXED_BOUND);
@@ -1567,4 +1567,31 @@ it("P4-NC-T10 contractBoundary / AC07 (1): an unavailable and an isolated channe
     desktop: { kind: "unavailable", reason: "backendMissing" }, sound: { kind: "isolated", attemptId: "a", sinceMonotonicMs: 0, reason: "stopUnconfirmed" } } },
   views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses }, null));
   expect(shown.snapshot.channels).toEqual({ desktop: "unavailable", sound: "isolated" });
+});
+
+// P4-SN-T03 契約境界（P4-SN-AC01 (1)〜(3)）: host の値だけが変わった時の公開。
+it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the same values in another object do not, and no host gives the empty form", async () => {
+  const { input, old } = await baseInput();
+  let state: DisplayWireState | null = null;
+  const step = (host?: DisplayHostView): DisplayHostView | "unchanged" => {
+    const result = projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, host }, state);
+    state = result.state;
+    return result.kind === "projected" ? result.snapshot.host : "unchanged";
+  };
+  const none: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] };
+  expect([step(), step(structuredClone(none))]).toEqual([none, "unchanged"]);
+  // 停止した時刻の付いた host の object を渡しても、時刻は載らない。
+  const stopped = { place: "urgent", kind: "stopped", fromWallMs: 5 } as const, silent = { place: "seismic", kind: "unresponsive" } as const;
+  const { fromWallMs: _at, ...sent } = stopped;
+  for (const [name, host, published] of [
+    ["1 度も繋がっていない時の理由", { ...none, failure: "network" }, true], ["別の理由", { ...none, failure: "capacity" }, true],
+    ["失った時刻", { ...none, failure: "network", lostFrameAt: 1 }, true], ["次に失った時刻", { ...none, failure: "network", lostFrameAt: 2 }, true],
+    ["画面が読まない理由", { ...none, failure: "dmdata", lostFrameAt: 2 }, false], ["断られた", { ...none, failure: "authRejected", lostFrameAt: 2 }, true],
+    ["断られた後の retry が回線の失敗で終わる", { ...none, failure: "network", lostFrameAt: 2 }, true],
+    ["処理が止まる", { failure: "network", lostFrameAt: 2, faults: [stopped] }, true], ["別の処理が応答しない", { failure: "network", lostFrameAt: 2, faults: [stopped, silent] }, true],
+    ["応答しない処理が止まる", { failure: "network", lostFrameAt: 2, faults: [stopped, { ...silent, kind: "stopped" }] }, true], ["1 つ減る", { failure: "network", lostFrameAt: 2, faults: [stopped] }, true],
+  ] as const) {
+    const want = { ...host, faults: host.faults.map((fault) => (fault === stopped ? sent : fault)) };
+    expect([name, step(host), step(structuredClone(host))]).toEqual([name, published ? want : "unchanged", "unchanged"]);
+  }
 });

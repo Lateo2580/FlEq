@@ -175,6 +175,9 @@ const removalItem = { unit: "U-E", operation: OPERATION, at: MS, ref: { id: text
 const lossRow = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: widest(true, false, null), rev: text(64) };
 const removals = perUnit({ items: array(4, removalItem), omitted: MS });
 const losses = { ...perUnit(lossRow), "U-E": { ...lossRow, eewWindow: { count: MS, from: MS, to: MS } } };
+// host の欄（P4-SN-RES-01）。faults は場所ごとに 1 つで 4 件まで。1 件は一番長い語で数える。古い経路には載らない。
+const host = { failure: widest("network", "dmdata", "authRejected", "capacity", "startUncertain", "noContract", null), lostFrameAt: MS,
+  faults: array(4, { place: widest("urgent", "seismic", "weatherCurrent", "deferred"), kind: widest("stopped", "unresponsive") }) };
 // 分野の値は 0 と数えて、その 1 byte を引く（display-wire.ts の commonBytes と同じ数え方）。
 const DOMAIN_KEYS = ["eew", "tsunami", "earthquake", "weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"];
 const legacyShell = {
@@ -187,7 +190,7 @@ const legacyShell = {
 };
 // legacy は古い経路にも載る分。古い経路は 65,536 を超えると snapshot 全体を断る（P2-A8-RES-04、T0 で消える）。
 const common = { legacy: bytes(legacyShell) - DOMAIN_KEYS.length,
-  sum: bytes({ ...legacyShell, schemaVersion: "p4-display-wire-v3", removals, losses }) - DOMAIN_KEYS.length };
+  sum: bytes({ ...legacyShell, schemaVersion: "p4-display-wire-v3", removals, losses, host }) - DOMAIN_KEYS.length };
 const removalLoss = { removals: bytes(removals), losses: bytes(losses) };
 
 // ---- 新しい経路の全体（P4-TSW-AC02 (1)）----

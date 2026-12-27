@@ -62,8 +62,8 @@ patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, 
 patch(/const page = \{ left: 0, right: 0 \};/, "const page = window.__page = { left: 0, right: 0 };");
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
-// P4-SR-T03: 描いた札の記録
-patch(/drawStatus\(next\.status\);/, (call) => `(window.__statuses ??= []).push(next.status); ${call}`);
+// P4-SR-T03: 描いた状態の行の字の記録
+patch(/drawStatus\(next\.status\);/, (call) => `(window.__statuses ??= []).push(next.status.map((row) => row.texts.map((part) => part.text).join(""))); ${call}`);
 // P4-DS4-T03 の計器（写しの module だけ、製品は変えない）: render() の入口の数と、計算・描画の関数の入口の数
 patch(/function render\(\) \{/, "function render() { window.__renders = (window.__renders ?? 0) + 1;");
 const tally = (name) => (head) => `${head} window.__calls = window.__calls ?? {}; window.__calls.${name} = (window.__calls.${name} ?? 0) + 1;`;
@@ -565,6 +565,35 @@ async function run() {
   check("P4-SCF-T05 作れないカードがあっても緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件",
     JSON.stringify(faulty) === JSON.stringify([4, 5, 6].map((serial) => ({ eew: [`第${serial}報`], text: ["表示できない情報があります（試験の情報）"], center: true, top: 40, seen: true })))
       && JSON.stringify(warned) === JSON.stringify(["cardThrew"]) && thrown.length === 0, JSON.stringify({ faulty, warned, thrown }));
+
+  // P4-SN-T05（P4-SN-AC04）: 状態の行の箱。色の期待は DS の値（ink #e9ebf1・ink-dark #000000・surface #141723・ink-muted #acb2c0）を字で書く
+  const statusRows = async (values, fault = false) => {
+    sequence += 1;
+    server.publishWire({ ...snapshot(sequence, ["状態の行"]), ...values, ...(fault ? { smokeFault: true } : {}) }, true);
+    if (!await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`)) return null;
+    return probe(`[...document.querySelectorAll("#status > *")].map((node) => { const r = node.getBoundingClientRect(), s = getComputedStyle(node), spans = [...node.children].map((span) => span.getBoundingClientRect());
+      return { lines: [...node.children].map((span) => span.textContent), top: r.top, bottom: r.bottom, height: r.height, width: Math.round(r.width * 10) / 10, center: Math.abs(r.left + r.width / 2 - 960) < 0.6,
+        inside: spans.every((b, i) => b.left >= r.left && b.right <= r.right && b.top >= r.top && b.bottom <= r.bottom && (i === 0 || b.top >= spans[i - 1].bottom - 0.5)), look: [s.backgroundColor, s.color, s.fontSize, s.fontWeight].join(" ") }; })`);
+  };
+  const WHITE = "rgb(233, 235, 241) rgb(0, 0, 0) 30px 700", GRAY = "rgb(20, 23, 35) rgb(172, 178, 192) 30px 400";
+  const DOWN = { state: "reconnecting", disconnectedAt: 0, lastInputAt: 0 }, UP = { ...DOWN, state: "connected" };
+  const hostOf = (failure, lostFrameAt, faults = []) => ({ failure, lostFrameAt, faults }), restartLines = ["緊急地震速報などの処理が止まっています。", "FlEq を起動し直してください"];
+  const four = await statusRows({ host: hostOf("network", Date.now(), [{ place: "urgent", kind: "stopped" }]), connection: DOWN, recovery: { eewUnverified: { fromWallMs: Date.now() - 600_000, toWallMs: Date.now() - 300_000 } } }, true);
+  check("P4-SN-T05 白 3 行（1 つは 2 行の字）と灰色 1 行は箱が 4 つ、高さ 88・48・48・48、間 16、中央 960、字は箱の中、面と字の色は token のとおり", four != null && four.length === 4 && four[0].top === 40
+    && JSON.stringify(four.map((row) => row.height)) === "[88,48,48,48]" && four.every((row, i) => row.center && row.inside && row.look === (i === 3 ? GRAY : WHITE) && (i === 0 || Math.abs(row.top - four[i - 1].bottom - 16) < 0.1))
+    && JSON.stringify(four[0].lines) === JSON.stringify(restartLines) && four.slice(1).every((row) => row.lines.length === 1), JSON.stringify(four));
+  // ほかの行を順に出し、字が箱の中に入ることを見て、幅を記録に残す（左右の列のカードの間は 760px、P4-SN-AC06 (21)）
+  const widths = [];
+  for (const [name, values, height] of [
+    ["音", { channels: { sound: "unavailable", desktop: "available" } }, 48], ["通知", { channels: { sound: "available", desktop: "failing" } }, 48],
+    ["日付の付いた切断", { host: hostOf("network", Date.parse("2025-12-26T23:08:00+09:00")), connection: DOWN }, 48], ["上限", { host: hostOf("capacity", null), connection: DOWN }, 88],
+    ["契約", { host: hostOf("noContract", null), connection: DOWN }, 88], ["キー", { host: hostOf("authRejected", null), connection: DOWN }, 88],
+  ]) {
+    const rows = await statusRows({ connection: UP, ...values });
+    widths.push({ name, ok: rows != null && rows.length === 1 && rows[0].height === height && rows[0].center && rows[0].inside, width: rows?.[0]?.width ?? null, lines: rows?.[0]?.lines ?? null });
+  }
+  check("P4-SN-T05 音・通知・日付の付いた切断・上限・契約・キーの行は 1 つずつ出て、字が箱の中に入る", widths.every((row) => row.ok), JSON.stringify(widths));
+  results.push({ id: "P4-SN-T05 行の幅（px）", status: "Record", detail: JSON.stringify(Object.fromEntries(widths.map(({ name, width }) => [name, width]))) });
 
   // (f) viewport 1920×1080 で時計 (40,960)、960×540 で全体 0.5 倍・時計 (20,480)、押した点が 1920×1080 の座標に戻る
   server.publishWire(snapshot(sequence + 1, ["一"]), true);

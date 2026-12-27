@@ -90,7 +90,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     if (config.observe == null) return;
     try { config.observe(observation); } catch { /* observer failure is the runner's to detect */ }
   };
-  let latestWire: DisplayWireSnapshot | null = null, stopBy = Infinity; // P4-DS-RET-02: 表示を閉じている間も持ち、開き直しで送る。stopBy は P4-DCF-D-STOP-CAP の停止の全体の上限（closeServer は起動の失敗から startRuntime の途中にも呼ばれるので、ここで宣言する）
+  let latestWire: DisplayWireSnapshot | null = null, stopBy = Infinity, lastFailure: HostStatus["lastFailure"] = null, lastLossFrameWallMs: number | null = null; // P4-DS-RET-02: 表示を閉じている間も持ち、開き直しで送る。stopBy は P4-DCF-D-STOP-CAP の停止の全体の上限（closeServer は起動の失敗から startRuntime の途中にも呼ばれるので、ここで宣言する）。lastFailure は最後の失敗の理由（P3-DC2-AC03）、lastLossFrameWallMs は切断の時点の最後の受信の wall で、次の切断まで変えない（P3-TO-AC10 (2)）。保存を読み戻す間の公開も hostView から読むので、startRuntime より前で宣言する（P3-CLI-D-O2-HOST-LINES、P4-SN-AC01 (3)）
   let server: Awaited<ReturnType<typeof startDisplayServer>> | null = null, latestSnapshot: DisplaySnapshot | null = null, latestWorker: DisplayWorkerView = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null }; const displayOptions = (port: number): Parameters<typeof startDisplayServer>[0] => ({
     host: config.displayBind ?? "127.0.0.1", port,
     worker: latestWorker,
@@ -113,7 +113,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     ending ??= Promise.all([...workers.values()].map((worker) => worker.terminate())).then(() => {});
     return ending;
   };
-  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}; const ownerFaults = new Map<ExecutionPlace, OwnerFault>(); // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
+  let started = false, forecastGranted = false, startClassifications: readonly string[] | null = null, lastStart: readonly string[] | null = null, dropCounts: Readonly<Record<string, number>> = {}; const ownerFaults = new Map<ExecutionPlace, OwnerFault>(), faultsInOrder = () => [...ownerFaults.values()].sort((left, right) => FAULT_RANK[left.place] - FAULT_RANK[right.place]); // P3-ED43-AC01: 今の接続の start frame が eew.forecast を含み、dmdata の設定で起動した。P3-TL7-AC04 (6): 今の接続で受理した start の区分。P3-NC2-AC09: 端末が読み取りの間の確立を取りこぼさないよう、前の確立の start（替える前の字）から外れた区分を数で渡す
   // P3-C3B-OWNER-STOP (A): an owner's error, or an exit before endOwners, stops that owner only; the process goes on.
   // Before the runtime has started, the recorded stop rejects startRuntime (and so startP2Host) instead.
   // root is unassigned only if its constructor threw; the catch below then ends the owners. A stop can empty the mailbox (its items leave it) while the WS is cut for overload: that is a drain too.
@@ -179,7 +179,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
       send: (place, request) => workers.get(place)!.postMessage(request), clock, wallBasis: (at) => { const basis = wallBasis(at); return deadlineMissed ? "unverified" : basis; }, measure: config.observe == null ? undefined : emit,
       contentBasis: wallBasis, reportFailure: config.terminal != null && process.stderr.isTTY ? (event) => { config.terminal?.diagnosticFailed(diagnosticFailureLine(event)); } : undefined, // P3-EF-AC01: 締切の印を反映しない生の状態。P4-TOUT-AC02: 標準エラーの端末が詰まると、main が直に書く 1 行で受信が止まる
       notificationAdapter: config.notificationGate == null ? undefined : gatedAdapter(config.notificationGate), notificationGate: config.notificationGate, display: { publish: publishDisplay, setWorker: setDisplayWorker,
-        onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire() }, // P3-TP-AC06 (2)
+        onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T3", runId, displayVersion, monotonicMs: marker.monotonicMs }), mirror: (mirror) => { config.terminal?.mirror(mirror); }, publishWire: (snapshot, urgent) => { latestWire = snapshot; server?.publishWire(snapshot, urgent); }, flushWire: () => server?.flushWire(), hostView: () => ({ failure: lastFailure, lostFrameAt: lastLossFrameWallMs, faults: faultsInOrder() }) }, // P3-TP-AC06 (2)
       onMeasurements: (measurements) => { for (const measurement of measurements) emit({ kind: "checkpoint", measurement }); },
       onOwnerNotice: ownerNotice, onReceiving: () => beginWalk(true), onRecoveryDone: (reply) => { config.terminal?.recoveryDone(reply); }, onInputDone: (reply) => { // P4-TR-D-GATE=A: 取り直しの採用は root が反映した後に端末へ渡す
         const { inputId } = reply.settlement;
@@ -209,13 +209,13 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   let socket: WebSocket | null = null; let narrowed: readonly DmdataClassification[] | null = null; // P3-NC2-AC01 (2): 402 の後に絞った区分。null は起動の区分のまま（保存しない）
   let reconnectTimer: NodeJS.Timeout | null = null;
   // The attempt in flight (or the last one); stop() lets it settle before releasing the own dmdata socket.
-  let attempt: Promise<Attempt> | null = null, attempting = false, retries = 0, lastFailure: HostStatus["lastFailure"] = null, lostConnections = 0, establishedAt: number | null = null; // P3-CLI-AC16 (6)・P3-DC2-AC02・AC03・AC09: 試みの最中か、繋ぎ直しの数 n（timer を張った数）、最後の失敗の理由、確立した接続を失った数、確立した時刻（monotonic）
+  let attempt: Promise<Attempt> | null = null, attempting = false, retries = 0, lostConnections = 0, establishedAt: number | null = null; // P3-CLI-AC16 (6)・P3-DC2-AC02・AC03・AC09: 試みの最中か、繋ぎ直しの数 n（timer を張った数）、確立した接続を失った数、確立した時刻（monotonic）
   // The id a successful POST returned to this process, until a DELETE succeeds or a list no longer has it (RES-02).
   let ownSocketId: number | null = null; let failedHost: string | null = null; // P3-DE-AC01・AC05: 最後に失敗した WS の host 名だけ（URL・ticket は持たず、保存も表示もしない）
   // Aborted at the stop request + 30 s: every dmdata REST still in flight is destroyed and none starts (RES-07).
   const halt = new AbortController();
   // Monotonic time of the current WS's open or last frame (P3-C2-LIVENESS).
-  let lastFrameAt = 0, lastLossFrameWallMs: number | null = null; // P3-TO-AC10 (2): 切断の時点の最後の受信の wall（次の切断まで変えない）
+  let lastFrameAt = 0;
   let overloaded = false; let capacityClosed: WebSocket | null = null; // P3-DC3-AC06: 4409 を読んだ WS。同じ WS の 2 つ目の 4409（terminate の後も同じ受信の frame が届く）で WARN を重ねない
   let lastSequence = root.restoredInputSequence; // P3-FINAL-REVIEW-FIX-001: 保存にある input-N の次から振る（1 から振ると戻したカード・報・intent の番号と重なる。台帳 140）
   let lastAccepted: Readonly<{ sequence: number; inputId: string }> | null = null;
@@ -417,8 +417,8 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
         if (socket !== ws) return;
         socket = null;
         if (stopping != null) return;
-        dispatchLost();
-        lastFailure = capacityClosed === ws ? "capacity" : "network"; capacityClosed = null; scheduleReconnect(null); // P3-DC3-AC06 (3)
+        lastFailure = capacityClosed === ws ? "capacity" : "network"; capacityClosed = null; // P3-DC3-AC06 (3)。切断を写す最初の公開が理由を読むので、dispatchLost より前に決める（P4-SN-AC01 (4)）
+        dispatchLost(); scheduleReconnect(null);
       });
     });
   }
@@ -660,7 +660,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   function status(): HostStatus {
     const channels = root.state.notificationChannels, unavailableChannels = (["desktop", "sound"] as const).filter((name) => channels[name].kind === "unavailable"); // P4-NC-AC05
     return { connection: socket?.readyState === WebSocket.OPEN ? "connected" : attempting ? "connecting" : "disconnected", socketId: ownSocketId, failedAttempts: establishedAt == null ? retries : 0, lastFailure, lastFrameWallMs: root.lastReceivedWallMs, lostConnections, // P3-DC2-AC02 (2'): 確立している間は 0
-      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, ownerFaults: [...ownerFaults.values()].sort((left, right) => FAULT_RANK[left.place] - FAULT_RANK[right.place]), ...unavailableChannels.length === 0 ? {} : { unavailableChannels } };
+      display: server == null ? null : { port: server.port, clients: server.clientCount() }, lastLossFrameWallMs, classifications: startClassifications, dropCounts, ownerFaults: faultsInOrder(), ...unavailableChannels.length === 0 ? {} : { unavailableChannels } };
   }
   // P3-DC2-AC01: { dmdata } は n ≤ 14 で min(5 秒×2^(n−1), 60 秒)、n ≥ 15 で 120 秒。Retry-After があれば式の代わりに 5 秒〜setTimeout の最大に収めて使う（recovery の lane と同じ上書き）。
   function reconnectDelay(n: number, retryAfterMs: number | null): number {
