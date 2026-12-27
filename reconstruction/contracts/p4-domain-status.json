@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8ac235a395ab0fc01a37879c5b899f33f4b4e9c1",
-    "sha256": "5a56c1f490be2628710681b0c243fd3efad4499eeddc10f0eeaa1c62f110c538",
+    "sha256": "a854f69936ad97faf82ed640bb8f680fe0767a19b149819d5a7888a320fa68d1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
