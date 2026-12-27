@@ -251,9 +251,9 @@ describe("P4-DR-T01 the domain rows", () => {
   const KEYS = Object.keys(UNITS) as Key[], TEN = KEYS.slice(0, 10);
   const item = (state: Seen[1], unconfirmed: object = {}) => ({ confirmation: { state, confirmedAt: null }, unconfirmed });
   // 届く progress は、名前の順の逆に並べる。確認の理由の件数は、緊急地震速報のほかは全部 0
-  const shown = (seen: Partial<Record<Key, Seen>>, eew: object = {}, drill: Seen[1] = "confirmed"): Values => ({
+  const shown = (seen: Partial<Record<Key, Seen>>, eew: object = {}, drill: Seen[1] = "confirmed", spoiled: object = drill === "confirmed" ? {} : { unreadableReport: 1 }): Values => ({
     recovery: { progress: KEYS.filter((key) => seen[key]?.[0] != null).reverse().map((key) => ({ unit: UNITS[key], state: seen[key]?.[0] })) },
-    current: Object.fromEntries(KEYS.map((key) => [key, { unit: UNITS[key], items: [item(seen[key]?.[1] ?? "confirmed", key === "eew" ? eew : {}), item(drill), item(drill)] }])) });
+    current: Object.fromEntries(KEYS.map((key) => [key, { unit: UNITS[key], items: [item(seen[key]?.[1] ?? "confirmed", key === "eew" ? eew : {}), item(drill, spoiled), item(drill, spoiled)] }])) });
   const same = (keys: readonly Key[], seen: Seen): Partial<Record<Key, Seen>> => Object.fromEntries(keys.map((key) => [key, seen]));
   const noProgress = (values: Values): Values => ({ ...values, recovery: { progress: null } });
   const without = (values: Values, items: unknown): Values => ({ ...values, current: { ...values.current, flood: { unit: UNITS.flood, items } } });

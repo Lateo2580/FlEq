@@ -285,7 +285,7 @@ function domainRow(label: string, names: readonly string[]): ShellRow[] {
   let width = 0;
   for (const [i, name] of names.entries()) {
     const last = i === names.length - 1;
-    const w = (name === "南海トラフ" ? status.nankai : name.length * status.char) + (last ? 0 : status.dot);
+    const w = name.length * status.char + (last ? 0 : status.dot);
     if (width + w > status.names) { lines.push(""); width = 0; }
     lines[lines.length - 1] += last ? name : `${name}・`;
     width += w;
