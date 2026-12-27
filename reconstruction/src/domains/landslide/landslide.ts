@@ -50,11 +50,11 @@ function cut(value: string, limit: number): string {
 // ---- 候補 ----
 
 // kinds は active の Kind/Code ごとの group（types.ts の順）。
-// unreadable は読めなかった所の印（P3-UM-AC01）。
+// unreadable は読めなかった所の印（P3-UM-AC01）。areaNames は市町村等の code → 電文の名前（読めなければ空）で、通知の本文だけが使い、記録には移さない（P4-NTX-AC06）。
 type LandslideCandidate = Readonly<{
   operation: Operation; office: string; subject: string; source: ReportRef; reportDateTimeMs: number; infoRank: number;
   cancelled: boolean; title: string; headline: string | null; kinds: readonly LandslideKindGroup[];
-  truncated: boolean; unreadable: UnreadableMark | null;
+  truncated: boolean; unreadable: UnreadableMark | null; areaNames: ReadonlyMap<string, string>;
 }>;
 // diagnostics は受けた報の読めなかった所（P3-EF-AC13、H51 の B）。
 type ParseResult = Readonly<{ kind: "accepted"; candidate: LandslideCandidate; diagnostics: readonly DiagnosticDetails[] }>
@@ -106,7 +106,7 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
   else if (infoRank == null) invalid = true;
   const cancelled = infoRank === 3;
 
-  const groups = new Map<string, { name: string; areas: string[] }>();
+  const groups = new Map<string, { name: string; areas: string[] }>(), areaNames = new Map<string, string>();
   let truncated = false;
   const bound = (value: string, limit: number): string => {
     if (value.length > limit) truncated = true;
@@ -153,6 +153,8 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
       const label = names.length === 1 && name != null ? name : "";
       // P3-C10-ACTIVE-STATUS=A: 「解除」「発表警報・注意報はなし」と code 00 は inactive。
       if (status === RELEASED || kindCode === "00" || code == null) continue;
+      const areaLabels = children(areas[0], "Name");
+      areaNames.set(code, areaLabels.length === 1 ? scalar(areaLabels[0]) ?? "" : "");
       const group = groups.get(kindCode);
       if (group == null) groups.set(kindCode, { name: bound(label, BOUNDS.kindName), areas: [code] });
       else group.areas.push(code);
@@ -170,7 +172,7 @@ function parseLandslide(material: DecodedMaterial): ParseResult {
       reportDateTimeRaw: material.reportDateTimeRaw, controlDateTimeRaw: controlDateTimeOf(material.controlDateTimeRaw, LIMITS.controlDateTime), serialRaw, infoTypeRaw },
     reportDateTimeMs: common.envelope.reportDateTimeMs, infoRank, cancelled, title: bound(titleText, BOUNDS.title),
     headline: headline == null || headline === "" ? null : cut(headline, BOUNDS.headline), kinds, truncated,
-    unreadable: notes.mark(material.xml) } };
+    unreadable: notes.mark(material.xml), areaNames } };
 }
 
 export { BOUNDS, FAMILY, INFO_RANK, LIMITS, cut, groupOrder, levelOf, parseLandslide, validAreaCode, validKindCode, validOffice, validSerial };

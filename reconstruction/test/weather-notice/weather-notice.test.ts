@@ -80,6 +80,9 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
     expect(raised.intents.map((item) => [item.channel, item.payload.level, item.priorityGroup, item.payload.title])).toEqual(
       ["desktop", "sound"].map((channel) => [channel, "critical", "other", "大雨特別警報（福井県）"]));
     expect(raised.intents[0].payload.body).toBe("大雨特別警報 福井県 福井市、大野市、勝山市 / 大雨危険警報 福井県 坂井市、永平寺町");
+    // P4-NTX-T07: 坂井市だけがレベル 5 に上がった続報は、段の同じ市町の名前を書かない。
+    const sakai = (xml: string) => retime("2026-08-30T07:00:00+09:00")(xml.replace(/<Item>(?:(?!<\/Item>)[\s\S])*?<Name>坂井市<\/Name>/g, (item) => item.replace("レベル４大雨危険警報", NAMES["33"]).replace("<Code>43</Code>", "<Code>33</Code>")));
+    expect(receive(raised.state, decode(L5, "VPWW55", sakai, "sakai")).intents.map((item) => item.payload.body)).toEqual(Array(2).fill("大雨特別警報 福井県 坂井市"));
     const lowered = receive(raised.state, decode(DOWN, "VPWW55"));
     expect([lowered.intents, receive(lowered.state, decode(RELEASE, "VPWW55")).intents]).toEqual([[], []]);
     expect(shape(receive(empty(), decode(L5, "VPWW55", training, "training")).intents)).toEqual([["desktop", "critical"]]);

@@ -457,7 +457,7 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     const first = send(emptyState(), F.soya);
     expect([levels(first), first.intents.map((item) => item.transition)]).toEqual([["desktop:warning", "sound:warning"], ["activated", "activated"]]);
     expect([first.intents[0].payload.title, first.intents[0].payload.body]).toEqual(["宗谷地方土砂災害警報・注意報",
-      "レベル４土砂災害危険警報 1地域 / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域 / 宗谷地方にレベル４土砂災害危険警報を発表しています。土砂災害に厳重に警戒をしてください。"]);
+      "レベル４土砂災害危険警報 1地域（新たに 稚内市） / レベル３土砂災害警報 1地域 / レベル２土砂災害注意報 8地域 / 宗谷地方にレベル４土砂災害危険警報を発表しています。土砂災害に厳重に警戒をしてください。"]);
     expect(first.intents.map((item) => [item.payload.domain, item.expiresAt - item.createdAt])).toEqual([["weather", 180_000], ["weather", 60_000]]);
     // 上がった区域の最大（P3-WN-AC08）: レベル5 critical・4 warning・表に無い code（十の位 5）は warning、レベル 3・2 と上がった区域の無い報（引下げ）は作らない。
     const raised = (kinds: readonly string[]) => levels(follow(first.state, soya(kinds)))[0];
@@ -508,6 +508,31 @@ describe("P3-UNIT-L-001 U-L reducer", () => {
     expect(levels(follow(restored, soya(["49", ...Array(9).fill("29")])))).toEqual([]);
     expect(send(emptyState(), F.soya, status("訓練")).intents.map((item) => [item.channel, item.payload.level, item.payload.title])).toEqual([
       ["desktop", "warning", "【訓練】宗谷地方土砂災害警報・注意報"]]);
+  });
+
+  // acceptance: P4-NTX-AC06（受入条件と P5-47）。
+  it("P4-NTX-T07 acceptance / P4-NTX-AC06: the body names every municipality that rose to level 4 or 5, and the record keeps no name", () => {
+    const NAMED: Readonly<Record<string, string>> = { "0121400": "稚内市", "0151100": "猿払村", "0151200": "浜頓別町" };
+    const named = (...kinds: readonly string[]) => soya([...kinds, ...ORIGINAL.slice(kinds.length)]).map((area) => ({ ...area, area: NAMED[area.code] ?? "ほかの町" }));
+    const body = (step: LandslideUnitStep) => step.intents[0]?.payload.body.split(" / 宗谷地方に")[0];
+    const L4 = "レベル４土砂災害危険警報", L3 = "レベル３土砂災害警報 1地域", first = send(emptyState(), F.soya);
+    // 見本の電文そのままの名前。
+    expect(body(first)).toBe(`${L4} 1地域（新たに 稚内市） / ${L3} / レベル２土砂災害注意報 8地域`);
+    expect(body(follow(first.state, named("49", "49")))).toBe(`${L4} 2地域（新たに 猿払村） / レベル２土砂災害注意報 8地域`);
+    // レベル 5 が続く間に、新しくレベル 4 になった所。レベル 4 から 5 に上がった所は、レベル 5 の後ろに付く。
+    const top = follow(first.state, named("39", "09"));
+    expect(body(top)).toBe(`レベル５土砂災害特別警報 1地域（新たに 稚内市） / ${L3} / レベル２土砂災害注意報 8地域`);
+    expect(body(follow(top.state, named("39", "49", "49"), "2020-06-22T23:40:00+09:00")))
+      .toBe(`レベル５土砂災害特別警報 1地域 / ${L4} 2地域（新たに 猿払村、浜頓別町） / レベル２土砂災害注意報 7地域`);
+    // 別表に無い番号 45 はレベル 4 と同じ段で鳴る。
+    const unlisted = follow(first.state, named("49", "45").map((area) => area.kind === "45" ? { ...area, name: L4 } : area));
+    expect([levels(unlisted), body(unlisted)]).toEqual([["desktop:warning", "sound:warning"],
+      `${L4} 1地域 / ${L4} 1地域（新たに 猿払村） / レベル２土砂災害注意報 8地域`]);
+    // 名前は通知の本文だけが使う。
+    const [full, nameless] = ["猿払村", ""].map((area) => receive(first.state, decodeXml(retime("2020-06-22T23:30:00+09:00")(
+      areas(named("49", "49").map((entry) => entry.area === "猿払村" ? { ...entry, area } : entry))(fixtureXml(F.soya))), "same-input"), clock(T0)));
+    expect(body(nameless)).toBe(`${L4} 2地域（新たに （読めず）） / レベル２土砂災害注意報 8地域`);
+    expect([nameless.state.currents, toLandslideView(nameless.state), nameless.diagnostics]).toEqual([full.state.currents, toLandslideView(full.state), full.diagnostics]);
   });
 
   // contractBoundary: origin=recovery の入口（C16 発注 4b-1、P3-REC-AC12・P3-C10-N2・UNIT-ENTRANCE=A）。live と同じ意味を当てて intent を作らず、live なら
