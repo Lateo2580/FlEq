@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "02ed5b2e809cd7c272233faa2fdbb8c99470bb350ae714f0fa7cb9817fde7997",
+    "sha256": "69fc06400544fad56ed412e011215e36cec2466915f4355713b3bfb1f0afb00e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -540,7 +540,7 @@
       },
       {
         "id": "P4-DS-AC15",
-        "requirement": "O11:6・7・8 の S0 分（表 §2.3、計画:72）: (1) O11:6: 画面の側は snapshot を最新の 1 枚に合流する（AC03 (7)）。SSE の側（遅い客の切断）は B1 (2) O11:7: metadata だけの更新を 1,000 回続けても changed は空のままで、開いているか・ページの番号・詳細が初期化されない（AC03 (5)(7)）。ページの滞在の時間と手動の停止は S1 (3) O11:8: 取消の notice の直後に別の分野が更新されても、最新の snapshot の notices をそのまま持ち、通知の履歴を貯めない（AC03 (6)）。notice のうち、警報に変わったお知らせの出し方は P4-STATUS-NOTICES-001 の AC05、ほかは C2 の 2 本目 (4) 3 本とも expectation の decision は null のまま（FG が製品の経路で 7 本を通すとき、計画:72）",
+        "requirement": "O11:6・7・8 の S0 分（表 §2.3、計画:72）: (1) O11:6: 画面の側は snapshot を最新の 1 枚に合流する（AC03 (7)）。SSE の側（遅い客の切断）は B1 (2) O11:7: metadata だけの更新を 1,000 回続けても changed は空のままで、開いているか・ページの番号・詳細が初期化されない（AC03 (5)(7)）。ページの滞在の時間と手動の停止は S1 (3) O11:8: 取消の notice の直後に別の分野が更新されても、最新の snapshot の notices をそのまま持ち、通知の履歴を貯めない（AC03 (6)）。notice のうち、警報に変わったお知らせの出し方は P4-STATUS-NOTICES-001 の AC05、ほかは描かない（DS-OPEN-173 の (5)・(11)、未決） (4) 3 本とも expectation の decision は null のまま（FG が製品の経路で 7 本を通すとき、計画:72）",
         "evidenceRefs": [
           "reconstruction/tools/corpus/sequences.json#unmet:O11:6",
           "reconstruction/tools/corpus/sequences.json#unmet:O11:7",
