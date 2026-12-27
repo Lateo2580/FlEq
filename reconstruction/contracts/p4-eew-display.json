@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "817821df091c82b0a7f002abd56ae3c092d60e8ea7df357fdc961be7530a49a6",
+    "sha256": "3e6d3b5f23a58afc10f0480c0b6d0eb2a3995043df71cc2a6ba9936dd417f06f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -1034,7 +1034,7 @@
           "reconstruction/src/domains/eew/eew.ts:517 «fb73089891b6dab0»",
           "reconstruction/src/domains/eew/eew.ts:519 «2857c45d7e19efc3»",
           "reconstruction/src/view-projector/view-projector.ts:626 «aa8ea7c206c1e0a5»",
-          "reconstruction/src/runtime/owner-host.ts:397 «30b2a7f10c461283»",
+          "reconstruction/src/runtime/owner-host.ts:413 «30b2a7f10c461283»",
           "reconstruction/src/runtime/composition-root.ts:1257 «1366a8c4b4d16bcc»",
           "reconstruction/src/notification-delivery/notification-delivery.ts:79 «b9b62c8d0f38e8db»",
           "reconstruction/src/runtime/composition-root.ts:1134 «21478f3a1bd88031»",
@@ -1093,7 +1093,7 @@
           "reconstruction/src/view-projector/display-wire.ts:1164 «72e64ac6f2b1a6fe»",
           "reconstruction/src/view-projector/display-wire.ts:373 «62f6d8c4386970fb»",
           "reconstruction/src/view-projector/display-wire.ts:911 «0c5ba24c8c2220ce»",
-          "reconstruction/src/runtime/owner-runtime.ts:483 «63380813ee47301c»",
+          "reconstruction/src/runtime/owner-runtime.ts:500 «63380813ee47301c»",
           "reconstruction/src/units/eew/eew-unit.ts:349 «973323028dc564f5»",
           "reconstruction/contracts/p4-eew-display-tables.md:152 «d05a81d6350c6878»",
           "reconstruction/contracts/p4-eew-display-tables.md:89 «d84e9fab84a6a163»",

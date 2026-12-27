@@ -6,19 +6,19 @@ import { Worker } from "node:worker_threads";
 
 import chalk from "chalk";
 
-import type { ClockReading, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
+import type { ClockReading, DiagnosticEvent, RuntimeUnitId, RuntimeUnitView, SubjectOutcome } from "../../contracts/p2-shared-runtime.types";
 import type { EewLogField, HostCommandPort, HostStatus, LegacyNotifyCategory, OwnerNotice } from "../../contracts/p3-cli-repl.types";
 import type { DmdataConnectFailure } from "../../contracts/p3-dmdata-connect.types";
-import type { ExecutionPlace, OwnerReply } from "../../contracts/p3-execution-split.types";
+import type { ExecutionPlace, FailedReport, OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { RecoveryDigestView, RecoveryProgressUnit } from "../../contracts/p3-recovery.types";
 import type { TerminalControl, TerminalReport } from "../../contracts/p3-terminal-output.types";
-import { muteActive } from "../cli/notification-gate";
+import { muteActive, notifyEnabled } from "../cli/notification-gate";
 import type { NotificationSettings } from "../cli/notification-gate"; import { compareVersion } from "../contracts-revision/version";
 import { desktopNotice, resolveRepoPath, soundNotice } from "../notification-delivery/adapter";
 import { executionPlaces, runtimeUnits } from "../runtime/unit-coverage";
 import { colorLevel, painter } from "./color";
 import { createEewLog } from "./eew-log";
-import { FAULT_ADVICE, faultTitle, jsonRecord, jsonString, localClock, width } from "./format";
+import { FAULT_ADVICE, faultTitle, jsonRecord, jstOf, jsonString, localClock, width } from "./format";
 import type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit } from "./format";
 import { currentItems, promptFrame } from "./prompt-current";
 import type { PromptItem, PromptMirror } from "./prompt-current";
@@ -57,6 +57,9 @@ const FAULT_WORDS: Readonly<Record<ExecutionPlace, Readonly<{ stopped: string; u
   weatherCurrent: { stopped: "気象処理停止", unresponsive: "気象無応答" }, deferred: { stopped: "洪水等停止", unresponsive: "洪水等無応答" },
 };
 const FAULT_SHORT = { stopped: "停止中", unresponsive: "無応答" } as const;
+
+// P4-RF-AC04: 1 通の失敗を鳴らす種類（噴火警報・噴火速報・火山の海上警報と予報・南海トラフ・後発地震）と、知らせ終えた報を覚える数（P4-RF-RES-01）。
+const LOUD_TYPES = /^(?:VFVO5[06]|VFSV(?:5\d|6[01])|VYSE(?:5[0-2]|60))$/, TOLD_LIMIT = 64;
 
 type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
 // AC01 (4): host の config の terminal。返信を受けて列に積むだけ（AC08 (1)）。digest と分野ごとの進み具合は publishDisplay が snapshot ごとに渡す（AC14 (1)、P4-RDG-AC04）。
@@ -420,6 +423,37 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   let unstable = false, upSince: number | null = null, lastReportWallMs: number | null = null, attachedWallMs = created.wallTimeMs;
   // RET-02: 覚える切断の時刻は直近 3 つ（monotonic）。
   const losses: number[] = [];
+  // P4-RF-AC05 (5)(6): FlEq の失敗の通知と音。ミュートの間は、条件に categories のどれかがある時だけ。host の worker の listener と返信の処理の中で同期に呼ばれるので投げない。
+  const ring = (title: string, body: string, categories: readonly LegacyNotifyCategory[], audible = true): void => {
+    if (settings != null && muteActive(settings, clock().monotonicMs) && settings.mute?.rules.some((rule) => categories.includes(rule.category)) !== true) return;
+    try { notify(title, body).catch(() => {}); } catch { /* 投げない */ }
+    if (!audible || settings?.sound === false) return;
+    try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
+  };
+  const told = new Set<string>();
+  // P4-RF-AC04: 1 通の失敗。出すかは設定で 1 回だけ判じ、出さなかった報も知らせ終えたと数える（ミュートが解けても出し直さない）。
+  const tellFailed = (reports: readonly FailedReport[] = []): void => {
+    const fresh = reports.filter((item) => LOUD_TYPES.test(item.headType) && !told.has(item.report));
+    if (fresh.length === 0) return;
+    for (const { report } of fresh) told.add(report);
+    for (const report of told) { if (told.size <= TOLD_LIMIT) break; told.delete(report); }
+    const normal = fresh.filter((item) => item.operation === "normal");
+    const last = (normal.length > 0 ? normal : fresh).reduce((left, right) => right.receivedAt >= left.receivedAt ? right : left), categories = UNIT_NOTIFY[last.unit];
+    if (settings != null && !categories.some((category) => notifyEnabled(settings, category))) return;
+    const name = last.headType === "VYSE60" ? "北海道・三陸沖後発地震注意情報" : last.unit === "U-N" ? "南海トラフの情報" : "火山の情報";
+    const prefix = last.operation === "normal" ? "" : last.operation === "training" ? "【訓練】" : "【試験】";
+    // 時刻は、並んで出る緊急地震速報・津波の「（処理できなかった情報）を受信」（unreadableBody）と同じ日本時間。
+    ring(`${prefix}${name}（処理できなかった情報）を受信`, `受信 ${jstOf(last.receivedAt).slice(11, 16)}。FlEq の失敗で処理できませんでした`, categories, last.operation === "normal");
+  };
+  // P4-RF-AC03: 端末の材料を作れなかった返信なら、その報の所に 1 行を出す。取消の材料だったかは分からないので、全国の集約通報の覚えも消す
+  //（残すと、取消の後に同じ中身で出し直された報が端末に出ない）。
+  const tellLostText = (diagnostics: readonly DiagnosticEvent[]): boolean => {
+    const lost = diagnostics.find((event) => event.reason === "terminalTextFailed");
+    if (lost == null) return false;
+    national = null;
+    push({ kind: "notice", notice: { kind: "lostText" }, prompt: promptOf() }, lost.unit ?? null);
+    return true;
+  };
   // P3-TO-D-CONN-NOTIFY（作者裁定 A）: 分野 connection が off か mute の間（rules によらない）は出さない。
   // 分野 connection の key（C18 の NotifyCategory）が無ければ on。
   const notifyAllowed = (now: ClockReading): boolean => {
@@ -705,6 +739,21 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           eewLog?.record(subject);
         }
       }
+      if (tellLostText(reply.output.diagnostics)) {
+        // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
+        for (const { unit, outcome } of reply.output.outcomes) {
+          if (outcome.kind !== "accepted") continue;
+          for (const { subject, transition, operation, source, facts } of outcome.subjects) {
+            if (transition !== "cancelled") continue;
+            if (unit === "U-F" && series?.reports.delete(subject) === true && series.reports.size === 0) series = null;
+            if (unit === "U-V" && source?.family === "VFVO53" && ash != null && ash.status === operation) {
+              ash.reports = ash.reports.filter((item) => item.head.eventId?.trim() !== facts.eventId);
+              if (ash.reports.length === 0) ash = null;
+            }
+          }
+        }
+      }
+      tellFailed(reply.failedReports);
       // P3-TO-D-UNREADABLE（作者裁定 A）: 何も出さなかった入力だけ、その入力の unreadable・unidentified のカードを返信の view から探す（views は変わった unit だけ）。
       let card: Readonly<{ unit: RuntimeUnitId; headType: string }> | null = null;
       if (shown == null && repeated == null && held == null) {
@@ -729,11 +778,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // P3-OSN-AC02 (1)(3)・P4-RF-AC05 (5)(6): host の worker の listener と毎秒の判定の中で同期に呼ばれるので投げない。帯は設定によらずいつも出し、戻りは帯だけ。
       notice({ kind: "owner", notice: item });
       if (item.kind === "responded") return;
-      const now = clock(), categories = placeNotify(item.place);
-      if (settings != null && muteActive(settings, now.monotonicMs) && settings.mute?.rules.some((rule) => categories.includes(rule.category)) !== true) return;
-      try { notify("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`).catch(() => {}); } catch { /* 投げない */ }
-      if (settings?.sound === false) return;
-      try { play("reconstruction/assets/sounds/weather-warning.wav").catch(() => {}); } catch { /* 投げない */ }
+      ring("FlEq", `${faultTitle(item)}。${FAULT_ADVICE[item.kind]}`, placeNotify(item.place));
     }, digest(view, progress) {
       // P3-TO-D-DIGEST: null から値になった最初の 1 回だけ。
       if (!digestShown && view != null) {
@@ -765,6 +810,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         if (nationwide != null) national = nationwide.national == null ? null : nationwide;
         push({ kind: "report", report, prompt: promptOf(), recovered: true });
       }
+      tellLostText(reply.output.diagnostics);
+      tellFailed(reply.failedReports);
     }, diagnosticFailed(text) {
       // P4-TOUT-AC02 (2): 閉じた後の 1 行は出さない。
       if (!closed) push({ kind: "line", text, prompt: promptOf() });

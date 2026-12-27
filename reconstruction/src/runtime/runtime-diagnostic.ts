@@ -43,4 +43,11 @@ function completeDiagnostic(details: DiagnosticDetails, clock: ClockReading, run
   return { timestamp: clock.wallTimeMs, ...boundDiagnosticDetails(details), runId: boundedString(runId) };
 }
 
-export { parserDiagnosticReasons, boundedString, boundDiagnosticDetails, completeDiagnostic };
+// P4-RF-AC02 (4): component の後ろに続ける例外の種類・文・投げた所の 1 行目。Error でない物は、電文や object の中身を書かないよう型の名前だけにする。
+function errorText(error: unknown): string {
+  if (!(error instanceof Error)) return typeof error;
+  const thrownAt = error.stack?.split("\n").find((line) => /^\s+at /.test(line));
+  return `${error.name}: ${error.message}${thrownAt == null ? "" : ` ${thrownAt.trim()}`}`;
+}
+
+export { errorText, parserDiagnosticReasons, boundedString, boundDiagnosticDetails, completeDiagnostic };

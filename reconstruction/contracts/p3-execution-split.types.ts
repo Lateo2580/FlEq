@@ -110,6 +110,10 @@ export type OwnerOutput = Readonly<{
   diagnostics: readonly DiagnosticEvent[];
 }>;
 
+// P4-RF-AC02・AC04: 分野の受信の計算が例外で終わった 1 通。report は同じ報かを見分ける値（分野・種類・運用の区分・EventID・Serial・発表時刻・
+// Control/DateTime・InfoType が全部同じなら同じ字）。無いと、端末は壊れた電文を断った時と FlEq の失敗を見分けられない。
+export type FailedReport = Readonly<{ unit: RuntimeUnitId; headType: string; operation: Operation; receivedAt: number; report: string }>;
+
 // One reply per request, sent in the order the owner applied them to its state (one port keeps that order);
 // checkpointDone is sent when that attempt's filesystem operations have ended and its result has been applied.
 export type OwnerReply =
@@ -126,7 +130,7 @@ export type OwnerReply =
       // この入力 ID を持つ unit だけ。入力の前の期限回収だけで上がった世代は入らない）。印が無いと null。
       inputGenerations: Readonly<Partial<Record<RuntimeUnitId, number>>> | null; terminal: TerminalReport | null; // P3-TO-AC01 (2): 端末の材料（recoveryInput と、採らなかった入力は null。例外は P3-TL5-AC01 の満潮の報で、outcome が無くても載る）
       // P3-UWR-AC08（台帳68）: 入力の適用で state が決まった後・view の射影の前に owner が読んだ測定時刻。印が無いと null。
-      generationRaisedMs: number | null; output: OwnerOutput }>
+      generationRaisedMs: number | null; output: OwnerOutput; failedReports?: readonly FailedReport[] }> // failedReports: 失敗が無い返信には欄を付けない（P4-RF-AC02）
   // heap は deadlineDone では measured のとき、inputDone では measured と inputHeap の両方のときだけ値を持つ。
   | Readonly<{ kind: "deadlineDone"; heap: OwnerHeap | null; output: OwnerOutput }>
   | Readonly<{ kind: "intentUpdateDone"; requestId: string; adopted: boolean; output: OwnerOutput }>
@@ -138,5 +142,5 @@ export type OwnerReply =
   | Readonly<{ kind: "shutdownInputDone"; output: OwnerOutput }>
   | Readonly<{ kind: "finalizeDone"; appliedThrough: ClockReading; output: OwnerOutput }>
   // P3-UFP-AC07: U-F の詳細の 1 ページ。owner は state も期限も動かさないので output を持たない。
-  | Readonly<{ kind: "recoveryDone"; recoveryId: string; unit: RuntimeUnitId; result: RecoveryOutcome; output: OwnerOutput }>
+  | Readonly<{ kind: "recoveryDone"; recoveryId: string; unit: RuntimeUnitId; result: RecoveryOutcome; output: OwnerOutput; failedReports?: readonly FailedReport[] }> // failedReports: 採った時の返信だけが、採った結果に入っている失敗の全部を持つ（P4-RF-AC02 (5)）
   | Readonly<{ kind: "detailDone"; response: import("./p2-weather-timeseries-unit.types").WeatherTimeseriesDetailResponse | import("./p3-uw-canon.types").WeatherCurrentDetailResponse | import("./p3-bulletin-text-api.types").BulletinTextResponse | import("./p4-display-wire.types").WireDetailResponse }>; // P4-DW-AC08: 新しい part の応答

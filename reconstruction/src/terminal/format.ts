@@ -42,7 +42,7 @@ type TerminalNotice =
   | Readonly<{ kind: "update"; current: string; latest: string; packageName: string }>
   | Readonly<{ kind: "digest"; digest: RecoveryDigestView; nowMs: number }>
   | Readonly<{ kind: "retried"; unit: RuntimeUnitId }> // P4-RDG-AC04: まとめに失敗と出した分野が取れた行
-  | Readonly<{ kind: "debug"; text: string }>
+  | Readonly<{ kind: "debug"; text: string }> | Readonly<{ kind: "lostText" }>
   // Q-TO8-BANNER（spec §6.7）: 起動の帯と、最初の接続の確立で 1 回の区分の行。missing は求めて start に無かった区分。
   | Readonly<{ kind: "banner"; appName: string; version: string }>
   | Readonly<{ kind: "session"; socketId: number; classifications: readonly string[]; missing: readonly string[]; testMode: string }> | Readonly<{ kind: "owner"; notice: OwnerNotice }>; // P4-RF-AC05: 場所の停止・無応答・戻り
@@ -944,6 +944,7 @@ function summary(fromMs: number, toMs: number, counts: SummaryCounts): string {
   const shown = parts.filter(([, count]) => count > 0).map(([name, count]) => `${name} ${count}件`);
   return `── ${localClock(fromMs).slice(0, 5)}〜${localClock(toMs).slice(0, 5)} の受信 ── ${shown.length === 0 ? "受信なし" : shown.join(" ・ ")}`;
 }
+const lostText = (count: number): string => `（表示できなかった情報が ${count} 件あります）`;
 // P4-RF-AC05 (1): 場所の名前と、続いている間に人がする事。帯・通知・status で同じ字を使う。
 const PLACE_NAMES: Readonly<Record<ExecutionPlace, string>> = { urgent: "緊急地震速報など", seismic: "地震", weatherCurrent: "気象警報", deferred: "洪水など" };
 const FAULT_ADVICE: Readonly<Record<OwnerFault["kind"], string>> = { stopped: "FlEq を起動し直してください。", unresponsive: "続く時は FlEq を起動し直してください。" };
@@ -981,7 +982,7 @@ function notice(item: TerminalNotice, ctx: Ctx): Line[] {
     case "update": return [line(seg(`新しい版があります: v${item.current.replace(/^v/, "")} → v${item.latest.replace(/^v/, "")}  `), seg(`npm install -g ${item.packageName}@latest`, "dim"))];
     case "digest": return digest(item.digest, ctx, item.nowMs);
     case "retried": return [line(seg(`起動時に再取得できなかった情報を、再取得しました（${UNIT_NAMES[item.unit]}）`))];
-    case "debug": return [line(seg(item.text, "dim"))];
+    case "debug": return [line(seg(item.text, "dim"))]; case "lostText": return [line(seg(lostText(1), "dim"))]; // P4-RF-AC03: 端末の材料を作れなかった報（取り直しでは 1 回の採用で 1 行）
     // 旧築 src/engine/cli/cli-run.ts の帯（前後に空行）と、src/dmdata/ws-client.ts・src/engine/monitor/monitor.ts の接続の行の形（spec §6.7）。
     case "banner": {
       // P3-TL20-AC03: 1 行が端末の幅（ctx.total）に入らないときだけ、名前と版の行と 2 桁下げた副題の行（字だけ banner の色。P3-TL20-D-BANNER-SECOND=B）に分ける。
@@ -1185,7 +1186,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
       if (batch.dropped > 0) folded = false;
       // 続けて失敗した単位の数と、最後の 1 つの入力の行。
       let lost = 0, lostPrompt: string | null = null;
-      const tellLost = () => { if (lost > 0) out += emit(paint("dim", `（表示できなかった情報が ${lost} 件あります）`), lostPrompt); lost = 0; };
+      const tellLost = () => { if (lost > 0) out += emit(paint("dim", lostText(lost)), lostPrompt); lost = 0; };
       const draw = (unit: TerminalUnit): string => {
         const afterFold = folded;
         folded = false;
@@ -1237,7 +1238,7 @@ function createRenderer(level: ColorLevel): Readonly<{ render(batch: TerminalBat
 }
 
 export {
-  createRenderer, depthText, FAULT_ADVICE, faultTitle, list as jsonList, localClock, magnitudeText, PLACE_NAMES, rawValue, record as jsonRecord, seismicLevel,
+  createRenderer, depthText, FAULT_ADVICE, faultTitle, jstOf, list as jsonList, localClock, magnitudeText, PLACE_NAMES, rawValue, record as jsonRecord, seismicLevel,
   string as jsonString, tsunamiLevel, typeName, width,
 };
 export type { SummaryCounts, TerminalBatch, TerminalNotice, TerminalUnit };

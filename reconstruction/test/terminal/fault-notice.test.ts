@@ -1,10 +1,15 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import type { RuntimePublishedOutcome, RuntimeUnitId } from "../../contracts/p2-shared-runtime.types";
 import type { LegacyNotifyCategory, OwnerNotice } from "../../contracts/p3-cli-repl.types";
+import type { FailedReport, OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { NotificationSettings } from "../../src/cli/notification-gate";
+import { linkedUnitTable } from "../../src/runtime/composition-root";
+import { initialUnits } from "../../src/runtime/owner-runtime";
 import { width } from "../../src/terminal/format";
+import { terminalReport } from "../../src/terminal/material";
 import type { TerminalOptions } from "../../src/terminal/output";
-import { at, harness } from "./terminal-fixture";
+import { at, decodeFixture, harness, inputDoneOf, reportOf } from "./terminal-fixture";
 
 beforeEach(() => { vi.useFakeTimers(); vi.setSystemTime(at(21, 13, 30)); });
 afterEach(() => { vi.useRealTimers(); });
@@ -71,5 +76,127 @@ describe("P4-RF-T06 受入条件 場所の停止・無応答・戻りの知ら�
     expect([broken.lines.length, tried]).toEqual([4, ["notify", "sound"]]);
     const rejected = await shown(stopped("seismic"), {}, { notify: async () => { throw new Error("no notifier"); }, sound: async () => { throw new Error("no player"); } });
     expect(rejected.lines.length).toBe(4);
+  });
+});
+
+type InputDone = Extract<OwnerReply, { kind: "inputDone" }>;
+type RecoveryDone = Extract<OwnerReply, { kind: "recoveryDone" }>;
+const LOST = "（表示できなかった情報が 1 件あります）";
+// 材料を作れなかった返信（材料は無く、返信の診断に ERROR が 1 件）。
+const lost = (unit: RuntimeUnitId, outcomes: readonly RuntimePublishedOutcome[] = []): InputDone => {
+  const reply = inputDoneOf("lost", null, outcomes);
+  return { ...reply, output: { ...reply.output, diagnostics: [{ timestamp: 0, level: "ERROR", component: "terminal", reason: "terminalTextFailed", runId: "r", unit }] } };
+};
+const adopted = (unit: RuntimeUnitId, output: RecoveryDone["output"], failedReports?: readonly FailedReport[]): RecoveryDone => ({ kind: "recoveryDone", recoveryId: "x", unit,
+  result: { kind: "adopted", generation: 1, inputs: [], cancelled: [], reports: [] }, output, ...failedReports == null ? {} : { failedReports } });
+const heads = (lines: readonly string[]) => lines.filter((text) => text.startsWith("━ "));
+
+describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4-RF-AC03）", () => {
+  it("受けた報でも取り直しの採用でも 1 行だけが出て、定期の要約の件数と入力の行の経過の時刻に入らない", async () => {
+    const h = harness({ debug: true });
+    h.attach();
+    vi.advanceTimersByTime(60_000);
+    h.output.sink.inputDone(lost("U-V"));
+    expect(h.lines).toEqual([LOST, "debug: lost（出さない・採らなかった）"]);
+    h.output.sink.recoveryDone(adopted("U-T", lost("U-T").output));
+    expect(h.lines.slice(2)).toEqual([LOST]);
+    expect(h.output.control.promptLabel("elapsed")).toContain("00:01:00");
+    h.output.control.summaryNow();
+    expect(h.lines.at(-1)).toContain("受信なし");
+    await h.output.close();
+  });
+
+  // 取消の outcome は、分野に実の報と取消を順に通した物。
+  const cancelled = (xml: string) => xml.replace("<InfoType>発表</InfoType>", "<InfoType>取消</InfoType>");
+  it.each([["VPWP50", "U-F", "81_02_01_260605_VPWP50_high_severity.xml", "81_04_01_260605_VPWP50_cancel.xml", "2026-06-05T17:00:10+09:00"],
+    ["VFVO53", "U-V", "66_01_01_210517_VFVO53.xml", "66_01_01_210517_VFVO53.xml", "2021-05-17T14:00:10+09:00"]] as const)(
+    "まとめ待ちの %s は、同じ対象の取消が材料なしで来ると、待ちの後も出ない", async (_name, unit, path, cancelPath, time) => {
+      const clock = { wallTimeMs: Date.parse(time), monotonicMs: 0 }, material = decodeFixture(path), cancel = decodeFixture(cancelPath, "replay", cancelled);
+      const reduce = (): readonly (readonly RuntimePublishedOutcome[])[] => {
+        if (unit === "U-F") {
+          const first = linkedUnitTable["U-F"].reduce(initialUnits["U-F"], { kind: "receive", material, clock });
+          return [first, linkedUnitTable["U-F"].reduce(first.state, { kind: "receive", material: cancel, clock })].map((step) => step.outcomes.map((outcome) => ({ unit, outcome })));
+        }
+        const first = linkedUnitTable["U-V"].reduce(initialUnits["U-V"], { kind: "receive", material, clock });
+        return [first, linkedUnitTable["U-V"].reduce(first.state, { kind: "receive", material: cancel, clock })].map((step) => step.outcomes.map((outcome) => ({ unit, outcome })));
+      };
+      const [received, ended] = reduce(), h = harness();
+      h.attach();
+      h.output.sink.inputDone(inputDoneOf(material.inputId, terminalReport(material, unit), received));
+      expect(h.lines).toEqual([]);
+      h.output.sink.inputDone(lost(unit, ended));
+      vi.advanceTimersByTime(10_000);
+      await h.output.close();
+      expect(h.lines).toEqual([LOST]);
+    });
+
+  it("注意報だけの全国の集約通報は、取消の材料かほかの分野の材料を作れなかった後、同じ中身でももう 1 度出る", async () => {
+    const h = harness(), national = reportOf("15_18_01_250630_VPWS50.xml", "U-W", (xml) => xml.replace(/<Warning type="気象警報・注意報（府県予報区等）">[\s\S]*?<\/Warning>/,
+      '<Warning type="気象警報・注意報（府県予報区等）"><Item><Kind><Name>強風注意報</Name><Code>15</Code><Status>発表</Status></Kind><Area><Name>宗谷地方</Name><Code>0</Code></Area></Item></Warning>'));
+    const send = (): number => { h.output.sink.inputDone(inputDoneOf("n", national)); return heads(h.lines).length; };
+    expect([send(), send()]).toEqual([1, 1]);
+    h.output.sink.inputDone(lost("U-W"));
+    expect([send(), send()]).toEqual([2, 2]);
+    h.output.sink.recoveryDone(adopted("U-T", lost("U-T").output));
+    expect(send()).toBe(3);
+    await h.output.close();
+  });
+});
+
+describe("P4-RF-T05 受入条件 1 通の失敗の通知と音（P4-RF-AC04・AC05 (5)(6)）", () => {
+  let count = 0;
+  const failed = (headType: string, extra: Partial<FailedReport> = {}): FailedReport => ({ unit: headType.startsWith("VYSE") ? "U-N" : headType.startsWith("VT") ? "U-T" : "U-V",
+    headType, operation: "normal", receivedAt: Date.parse("2026-12-27T21:12:00+09:00"), report: `report-${count += 1}`, ...extra });
+  function rings(settings: Partial<NotificationSettings> = {}, options: TerminalOptions = {}) {
+    const told: string[][] = [], h = harness({ notification: { notify: {}, sound: true, mute: null, version: 0, ...settings },
+      notify: async (title, body) => { told.push([title, body]); }, sound: async (asset) => { told.push([asset]); }, ...options });
+    // 前の呼び出しの後に出た通知と音。
+    const added = () => told.splice(0);
+    return { h, live: (...items: FailedReport[]) => { h.output.sink.inputDone({ ...inputDoneOf("i", null), ...items.length === 0 ? {} : { failedReports: items } }); return added(); },
+      recovered: (...items: FailedReport[]) => { h.output.sink.recoveryDone(adopted(items[0].unit, inputDoneOf("i", null).output, items)); return added(); } };
+  }
+  const BODY = "受信 21:12。FlEq の失敗で処理できませんでした";
+  const TITLES = { volcano: "火山の情報（処理できなかった情報）を受信", nankai: "南海トラフの情報（処理できなかった情報）を受信", north: "北海道・三陸沖後発地震注意情報（処理できなかった情報）を受信" };
+
+  it("種類の表: 噴火警報・噴火速報・海上警報・南海トラフ・後発地震は 1 回、ほかの種類と、電文の側が壊れた報は 0 回", () => {
+    const { live } = rings();
+    for (const headType of ["VFVO50", "VFVO56", "VFSV50", "VFSV61"]) expect([headType, live(failed(headType))]).toEqual([headType, [[TITLES.volcano, BODY], [WAV]]]);
+    for (const headType of ["VYSE50", "VYSE51", "VYSE52"]) expect([headType, live(failed(headType))]).toEqual([headType, [[TITLES.nankai, BODY], [WAV]]]);
+    expect(live(failed("VYSE60"))).toEqual([[TITLES.north, BODY], [WAV]]);
+    for (const headType of ["VFVO51", "VFVO52", "VFVO53", "VFVO54", "VFVO55", "VTSE41"]) expect([headType, live(failed(headType))]).toEqual([headType, []]);
+    expect(live()).toEqual([]);
+  });
+
+  it("同じ報は取り直しで来ても 1 回だけ。覚えるのは新しい 64 件まで", () => {
+    const { live, recovered } = rings(), first = failed("VFVO56");
+    expect([live(first).length, live(first).length, recovered(first).length, live(failed("VFVO56")).length]).toEqual([2, 0, 0, 2]);
+    for (let index = 0; index < 62; index += 1) live(failed("VFVO50"));
+    expect(live(first)).toEqual([]);
+    live(failed("VFVO50"));
+    expect(live(first)).toHaveLength(2);
+  });
+
+  it("1 回の採用の 2 通以上は 1 回にまとめ、通常の報で最後に受けた 1 通の題と時刻で出し、残りも知らせ終える", () => {
+    const { recovered } = rings(), at2110 = failed("VYSE60", { receivedAt: Date.parse("2026-12-27T21:10:00+09:00") }), last = failed("VYSE50");
+    const drill = failed("VYSE51", { operation: "training", receivedAt: Date.parse("2026-12-27T21:13:00+09:00") });
+    expect(recovered(last, at2110, drill)).toEqual([[TITLES.nankai, BODY], [WAV]]);
+    expect([recovered(at2110), recovered(drill)]).toEqual([[], []]);
+  });
+
+  it("訓練・試験は題の頭に印を付けて通知だけ", () => {
+    const { live } = rings();
+    expect(live(failed("VFVO50", { operation: "training" }))).toEqual([[`【訓練】${TITLES.volcano}`, BODY]]);
+    expect(live(failed("VYSE60", { operation: "test" }))).toEqual([[`【試験】${TITLES.north}`, BODY]]);
+  });
+
+  it("分野の off と、条件に火山の無いミュートでは出ず、sound off は音だけを止める。notify と play が投げても外へ出ない", () => {
+    expect(rings({ notify: { volcano: false } }).live(failed("VFVO50"))).toEqual([]);
+    expect(rings({ notify: { volcano: false } }).live(failed("VYSE50"))).toHaveLength(2);
+    expect(rings(only("tsunami")).live(failed("VFVO50"))).toEqual([]);
+    expect(rings(only("volcano")).live(failed("VFVO50"))).toHaveLength(2);
+    expect(rings({ sound: false }).live(failed("VFVO50"))).toEqual([[TITLES.volcano, BODY]]);
+    const tried: string[] = [], broken = rings({}, { notify: () => { tried.push("notify"); throw new Error("no notifier"); }, sound: () => { tried.push("sound"); throw new Error("no player"); } });
+    expect(() => broken.live(failed("VFVO50"))).not.toThrow();
+    expect(tried).toEqual(["notify", "sound"]);
   });
 });
