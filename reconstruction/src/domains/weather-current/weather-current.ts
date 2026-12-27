@@ -20,7 +20,7 @@ import type {
   WeatherCurrentUnitStep,
   WeatherCurrentUnavailableReason,
 } from "../../../contracts/p2-weather-current-unit.types";
-import { validateSemanticEnvelope } from "../../runtime/shared-runtime"; import { compareInputId, compareVersion, controlDateTimeOf, stepVersion, validInputId } from "../../contracts-revision/version";
+import { validateSemanticEnvelope } from "../../runtime/shared-runtime"; import { compareInputId, compareVersion, controlDateTimeOf, stepVersion, validInputId } from "../../contracts-revision/version"; import type { AreaCodeTable } from "../../../contracts/p4-gis-assets.types"; import areaCodes from "../../../assets/gis/area-codes.v1.json";
 
 const WEATHER_FAMILIES = ["VPWS50", "VPWW55", "VPWW57", "VPWW58", "VPWW59", "VPWW60", "VPWW61", "VPNO50"] as const;
 const WARNING_TYPES = [
@@ -520,8 +520,8 @@ function endSnapshot(snapshotValue: WeatherCurrentSnapshot, operation: Operation
   if (snapshotValue.operation !== operation || Date.parse(snapshotValue.source.reportDateTimeRaw) > endedAtMs) return snapshotValue;
   let phenomena: Record<string, JsonValue> | null = null;
   for (const [token, value] of Object.entries(snapshotValue.phenomena)) {
-    const code = parseScopeToken(token)?.[4];
-    if (code == null || !Array.isArray(value) || !codes.exact.has(code) && !codes.prefixes.has(code.slice(0, 2))) continue;
+    const tuple = parseScopeToken(token);
+    if (tuple == null || !Array.isArray(value) || !inEnding(codes, tuple[3], tuple[4])) continue;
     const kept = value.filter((row) => !(row != null && typeof row === "object" && !Array.isArray(row) && typeof row.code === "string" && /^3\d$/.test(row.code)));
     if (kept.length !== value.length) (phenomena ??= { ...snapshotValue.phenomena })[token] = kept;
   }
@@ -662,9 +662,39 @@ function expireIntents(state: WeatherCurrentUnitState, wallTimeMs: number, monot
     persistence: dirty(state.persistence, monotonicMs) } };
 }
 
+// 区域が属す府県予報区等の Code（P4-ARN-AC01）。同じ Code が別の層にもあるので、層ごとに引く。
+const table: AreaCodeTable = areaCodes;
+const CITY_LAYER = 3;
+const areaKey = (layer: number, areaCode: string) => `${layer}\u0000${areaCode}`;
+const AREA_PREFECTURES = new Map<string, string>();
+// 先頭 2 桁の同じ府県予報区等が 2 つ以上なら null（01・46・47）。
+const SOLE_PREFECTURES = new Map<string, string | null>();
+for (const { code } of table.weatherPrefecture) {
+  AREA_PREFECTURES.set(areaKey(0, code), code);
+  SOLE_PREFECTURES.set(code.slice(0, 2), SOLE_PREFECTURES.has(code.slice(0, 2)) ? null : code);
+}
+// 上の層から順に入れる（下の層は 1 つ上の層の答えを引く）。
+for (const [layer, rows] of [[1, table.weatherPrimary.map((item) => [item.code, item.prefecture])], [2, table.weatherGroup.map((item) => [item.code, item.primary])],
+  [CITY_LAYER, table.weatherCity.map((item) => [item.code, item.group])]] as const)
+  for (const [code, parent] of rows) {
+    const prefecture = AREA_PREFECTURES.get(areaKey(layer - 1, parent));
+    if (prefecture != null) AREA_PREFECTURES.set(areaKey(layer, code), prefecture);
+  }
+// 表に無い Code と高潮予報区間は、先頭 2 桁の府県予報区等が 1 つだけならそれ。決められなければ null。
+const prefectureForecastAreaOf = (layer: number, areaCode: string): string | null =>
+  AREA_PREFECTURES.get(areaKey(layer, areaCode)) ?? SOLE_PREFECTURES.get(areaCode.slice(0, 2)) ?? null;
+// 区域が終了の範囲に入るか（P4-ARN-AC08）。無いと、末尾が 0000 でない北海道・鹿児島・沖縄の府県予報区等の終了が、中の一次細分区域・市町村に届かない。
+function inEnding(codes: EndingCodes, type: string, areaCode: string): boolean {
+  if (codes.exact.has(areaCode) || codes.prefixes.has(areaCode.slice(0, 2))) return true;
+  const prefecture = prefectureForecastAreaOf((WARNING_TYPES as readonly string[]).indexOf(type), areaCode);
+  return prefecture != null && codes.exact.has(prefecture);
+}
+
 export {
   WEATHER_FAMILIES,
   WARNING_TYPES,
+  CITY_LAYER,
+  prefectureForecastAreaOf,
   markOf,
   seriesExists,
   withMark,
