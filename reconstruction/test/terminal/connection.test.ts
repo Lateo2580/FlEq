@@ -427,6 +427,17 @@ describe("P4-CONNECTION-NOTICE-001 キーを断られて止まった事の行と
     until(at(21, 41, 0));
     expect([h.notices, joined(h).includes(AUTH_REJECTED)]).toEqual([[], false]);
     await h.output.close();
+    // 1 度も受信していない間の断りも同じ
+    const before = harness({ startup }, { ...UP, connection: "connecting", socketId: null, classifications: null, lastFrameWallMs: null, lastFailure: "authRejected" });
+    before.attach();
+    vi.advanceTimersByTime(1_000);
+    const second = createInterface({ input: new PassThrough(), output: new PassThrough() });
+    before.output.bind(second);
+    second.close();
+    before.set({ connection: "disconnected" });
+    vi.advanceTimersByTime(2_000);
+    expect(joined(before).includes(AUTH_REJECTED)).toBe(false);
+    await before.output.close();
   });
 
   // 受入条件 P4-CN-AC06

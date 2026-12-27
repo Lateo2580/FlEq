@@ -470,7 +470,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     }
     // P4-CN-AC01 (2): 切断の行の後に出す。前だと、同じ読みで断りも読んだ時に「自動で繋ぎ直しています。」が最後に残る。
     // disconnected だけなのは、retry の試みの最中は前の断りの理由が残り、受信を止めていないため。
-    if (refusalDue && next.connection === "disconnected" && !(received && ending)) {
+    if (refusalDue && next.connection === "disconnected" && !ending) {
       refusalDue = false;
       shownFailure = "authRejected";
       notice({ kind: "failure", reason: "authRejected" });
