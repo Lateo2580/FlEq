@@ -49,6 +49,7 @@ const UNCONFIRMED = [["unconfirmed", null], ["unconfirmed", null], ["unconfirmed
 // ---- composition root を通す ----
 
 const directories: string[] = [];
+const roots: { diagnostics: { flush(): Promise<void> } }[] = [];
 // 経路ごとに、次からの計算へ渡す入力を差し替える口。
 let editLegacy = (input: SnapshotProjectionInput): SnapshotProjectionInput => input, editWire = (input: DisplayWireInput): DisplayWireInput => input;
 beforeEach(() => {
@@ -61,9 +62,11 @@ function fail(paths: "legacy" | "both", ...units: readonly RuntimeUnitId[]): voi
   editLegacy = (input) => ({ ...input, confirmation: broken(input.confirmation, ...units) });
   if (paths === "both") editWire = (input) => ({ ...input, confirmation: broken(input.confirmation, ...units) });
 }
-afterEach(() => {
+afterEach(async () => {
   heal();
   vi.restoreAllMocks();
+  // 診断の書き出しは settle() が待たない。終わる前に消すと、消している途中の directory に file ができる。
+  for (const root of roots.splice(0)) await root.diagnostics.flush();
   for (const path of directories.splice(0)) rmSync(path, { recursive: true, force: true });
 });
 function config() {
@@ -80,6 +83,7 @@ async function boot(directory = config(), runId = "vf") {
   const notices: OwnerNotice[] = [], old: DisplaySnapshot[] = [], wires: DisplayWireSnapshot[] = [], diagnostics: DiagnosticEvent[] = [];
   const h = harnessedRoot(directory, linkedUnitCodecs, { clock: () => NOW, notificationAdapter: manualAdapter().adapter, onOwnerNotice: (notice) => { notices.push(notice); },
     display: { publish: (snapshot) => { old.push(snapshot); }, publishWire: (snapshot) => { wires.push(snapshot); } } });
+  roots.push(h.root);
   const enqueue = h.root.enqueueDiagnostic.bind(h.root);
   vi.spyOn(h.root, "enqueueDiagnostic").mockImplementation((event) => { diagnostics.push(event); return enqueue(event); });
   await startHarness(h, runId, NOW);

@@ -205,6 +205,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   // P3-TL8-AC04 (4)(7)・D-MEMORY: 最後に積んだ全国の集約通報の参照（保存しない）。push の前に置き、push がその単位を落としたら消す。
   let national: ShortReport | null = null;
   // P3-TL10-AC01 (1)(9): 降灰予報（定時）のまとまり（保存しない。回線・取り直し・clear では消さない）。鍵は ReportDateTime の生の字と運用区分、時刻は monotonic。
+  const ashSubjects = new WeakMap<ShortReport, string>(); // 待ちの報の、分野の記録の subject（火山コードごと。P4-RF-AC03 の取消で引く）
   let ash: { reports: ShortReport[]; reportDateTimeRaw: string | null; status: string | null; firstMs: number; lastMs: number } | null = null;
   // P3-TL10-AC03 (3)(6): held の VPOA50 の待ちの表（subject → 報と期限〔monotonic〕）。置いた順が期限の順で、置き換えは位置と期限を保つ（Map.set）。
   const rain = new Map<string, { report: ShortReport; dueMs: number }>();
@@ -690,6 +691,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (ash != null && (ash.reportDateTimeRaw !== ashfall.head.reportDateTimeRaw || ash.status !== ashfall.head.operation)) flushAsh();
           if (ash == null) ash = { reports: [], reportDateTimeRaw: ashfall.head.reportDateTimeRaw, status: ashfall.head.operation, firstMs: now.monotonicMs, lastMs: now.monotonicMs };
           ash.reports = [...ash.reports.filter((item) => item.head.eventId !== ashfall.head.eventId), ashfall];
+          for (const { outcome } of reply.output.outcomes) if (outcome.kind === "accepted")
+            for (const { subject, source } of outcome.subjects) if (source?.inputId === inputId && source.family === "VFVO53") ashSubjects.set(ashfall, subject);
           ash.lastMs = now.monotonicMs;
           lastOutputMs = now.monotonicMs;
           held = { ...taken, result: "まとめて出す" };
@@ -746,11 +749,11 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
         for (const { unit, outcome } of reply.output.outcomes) {
           if (outcome.kind !== "accepted") continue;
-          for (const { subject, transition, operation, source, facts } of outcome.subjects) {
+          for (const { subject, transition } of outcome.subjects) {
             if (transition !== "cancelled") continue;
             if (unit === "U-F" && series?.reports.delete(subject) === true && series.reports.size === 0) series = null;
-            if (unit === "U-V" && source?.family === "VFVO53" && ash != null && ash.status === operation) {
-              ash.reports = ash.reports.filter((item) => item.head.eventId?.trim() !== facts.eventId);
+            if (unit === "U-V" && ash != null) {
+              ash.reports = ash.reports.filter((item) => ashSubjects.get(item) !== subject);
               if (ash.reports.length === 0) ash = null;
             }
           }
@@ -765,6 +768,9 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
           if (found != null) { push({ kind: "unreadable", card: found, prompt }, delta.unit); card = { unit: delta.unit, headType: found.headType }; break; }
         }
       }
+      // P4-RF-AC02 (2): 新しい読めない報のカードが上限まで在ると、受信時刻の古い失敗の 1 通はカードに残らない。帯だけは出す。
+      const [failed] = reply.failedReports ?? [];
+      if (failed != null && card == null) push({ kind: "unreadable", card: { kind: "unreadable", inputId, headType: failed.headType, operation: failed.operation, receivedAt: failed.receivedAt, reason: "requiredStructureInvalid", title: null, headline: null, reportDateTimeRaw: null, rawCut: false, count: 1, hasRaw: false }, prompt }, failed.unit);
       if (shown != null) lastReportWallMs = nowMs;
       // AC17 (1): 出さない理由は取り直し（owner の recoveryInput は decode を持たない返信）か採らなかったか、全国の集約通報の前と同じ（P3-TL8-AC04 (8)）。
       if (options.debug === true) {

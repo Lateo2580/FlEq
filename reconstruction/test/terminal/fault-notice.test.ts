@@ -145,6 +145,24 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
       expect(h.lines).toEqual([LOST]);
     });
 
+  // 分野は火山コードで取消を当てるので、EventID が違っても同じ火山なら待ちを外す（総合レビューの P2）。
+  it("まとめ待ちの VFVO53 は、同じ火山で EventID の違う取消が材料なしで来ても、待ちの後に出ない。別の火山の取消では出る", async () => {
+    const path = "66_01_01_210517_VFVO53.xml", clock = { wallTimeMs: Date.parse("2021-05-17T14:00:10+09:00"), monotonicMs: 0 }, { reduce } = linkedUnitTable["U-V"];
+    const material = decodeFixture(path), first = reduce(initialUnits["U-V"], { kind: "receive", material, clock });
+    const outcomes = (step: typeof first) => step.outcomes.map((outcome): RuntimePublishedOutcome => ({ unit: "U-V", outcome }));
+    const run = async (edit: (xml: string) => string) => {
+      const ended = reduce(first.state, { kind: "receive", material: decodeFixture(path, "replay", (xml) => edit(cancelled(xml)).replace("<EventID>506", "<EventID>507")), clock }), h = harness();
+      h.attach();
+      h.output.sink.inputDone(inputDoneOf(material.inputId, terminalReport(material, "U-V"), outcomes(first)));
+      h.output.sink.inputDone(lost("U-V", outcomes(ended)));
+      vi.advanceTimersByTime(10_000);
+      await h.output.close();
+      return [outcomes(ended).flatMap(({ outcome }) => outcome.kind === "accepted" ? outcome.subjects.map(({ subject, transition }) => [subject, transition]) : []), h.lines[0], heads(h.lines).length];
+    };
+    expect(await run((xml) => xml)).toEqual([[["normal/VFVO53/506", "cancelled"]], LOST, 0]);
+    expect(await run((xml) => xml.replaceAll("<Code>506</Code>", "<Code>507</Code>"))).toEqual([[["normal/VFVO53/507", "cancelled"]], LOST, 1]);
+  });
+
   it.each([["採った返信", true, [LOST]], ["採らなかった返信（失敗の 1 行は出さない）", false, []]] as const)("対応報の材料を作れなかった時は、待っていた記録的短時間大雨の報が 60 秒の待ちの後に出る: %s", async (_name, adopted, told) => {
     const material = decodeFixture("phase6b_VPOA50_JPTC202608211633_202608211633.xml"), answer = decodeFixture("phase6b_VPBS50_KJPTC202608211633_202608211633.xml");
     const clock = { wallTimeMs: Date.parse(material.reportDateTimeRaw) + 10_000, monotonicMs: 0 }, { reduce } = linkedUnitTable["U-B"];

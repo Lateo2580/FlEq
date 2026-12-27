@@ -10,6 +10,7 @@ import type { UnitTable } from "../../contracts/p3-unit-table.types";
 import type { CheckpointFileSystem } from "../../src/checkpoint/checkpoint";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { OwnerHost } from "../../src/runtime/owner-host";
+import { errorText } from "../../src/runtime/runtime-diagnostic";
 import * as material from "../../src/terminal/material";
 import { createTerminalOutput } from "../../src/terminal/output";
 import { calls } from "../notification-delivery/delivery-fixture";
@@ -20,8 +21,11 @@ import type { Harness } from "./owner-harness";
 // P4-REPORT-FAULT-001 発注 2 (ロ): 1 通の処理の例外（AC02）と、端末の材料の例外（AC03）を、場所を止めずに受け止める。
 
 const directories: string[] = [];
-afterEach(() => {
+const roots: { diagnostics: { flush(): Promise<void> } }[] = [];
+afterEach(async () => {
   vi.restoreAllMocks();
+  // 診断の書き出しは settle() が待たない。終わる前に消すと、消している途中の directory に file ができる。
+  for (const root of roots.splice(0)) await root.diagnostics.flush();
   for (const path of directories.splice(0)) rmSync(path, { recursive: true, force: true });
 });
 function config() {
@@ -32,14 +36,15 @@ function config() {
 }
 const fixture = (name: string): string => readFileSync(`test/fixtures/${name}.xml`, "utf8");
 
-// 受信の計算だけに入れる故障: 投げる形と、返した期限の値が壊れている形（どちらも入力 ID で選ぶ）。
-type Fault = "throw" | "deadline";
+// 受信の計算だけに入れる故障: 投げる形、返した期限の値が壊れている形、読めない例外を投げる形（どれも入力 ID で選ぶ）。
+type Fault = "throw" | "deadline" | "odd";
 type Faults = Readonly<Record<string, Fault>>;
 function faulty(faults: Faults): UnitTable {
   const run = <Step extends Readonly<{ nextDeadline: RuntimeUnitDeadline | null }>>(
     input: Readonly<{ kind: string; material?: Readonly<{ inputId: string }> }>, reduce: () => Step): Step => {
     const fault = input.kind === "receive" && input.material != null ? faults[input.material.inputId] : undefined;
     if (fault === "throw") throw new TypeError("合成の故障");
+    if (fault === "odd") throw Object.assign(new TypeError("合成の故障"), { stack: 1 });
     const step = reduce();
     return fault == null ? step : { ...step, nextDeadline: { wallTimeMs: Number.NaN, monotonicMs: null } };
   };
@@ -62,10 +67,11 @@ describe("P4-RF-T03 受入条件 1 通の処理の例外は、その 1 通で止
   async function urgent(faults: Faults) {
     const h = harnessedRoot(config(), linkedUnitCodecs, { clock: () => NOW, notificationAdapter: manualAdapter().adapter,
       runtimeCalls: { ...calls, units: faulty(faults) } });
+    roots.push(h.root);
     await startHarness(h, "rf", NOW);
     let sequence = 0;
-    return { h, send: async (inputId: string, headType: string, xml: string) => {
-      await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), RECEIVED, sequence += 1));
+    return { h, send: async (inputId: string, headType: string, xml: string, received = RECEIVED) => {
+      await submit(h, envelope("rf", headType, inputId, Buffer.from(xml), received, sequence += 1));
       return done(h, inputId);
     } };
   }
@@ -107,6 +113,29 @@ describe("P4-RF-T03 受入条件 1 通の処理の例外は、その 1 通で止
       .toEqual(["desktop", "sound"].map((channel) => [channel, "緊急地震速報（処理できなかった情報）を受信"]));
   });
 
+  it("例外の情報を読めなくても、その 1 通で止まり、診断は固定の字になる", async () => {
+    const { h, send } = await urgent({ broken: "odd" });
+    expect(errors(await send("broken", "VFVO56", FLASH)).map(({ reason, component }) => [reason, component])).toEqual([["unitReceiveFailed", "shared-runtime: unreadable error"]]);
+    await send("eew", "VXSE43", EEW);
+    expect(h.unit("U-E").current).toHaveLength(1);
+    const unreadable = (key: "name" | "message" | "stack") => Object.defineProperty(new Error("x"), key, { get() { throw new Error("no"); } });
+    expect([unreadable("name"), unreadable("message"), unreadable("stack"), Object.assign(new Error("x"), { message: Symbol("x") }), new Proxy({}, { getPrototypeOf() { throw new Error("no"); } })].map(errorText))
+      .toEqual(Array.from({ length: 5 }, () => "unreadable error"));
+  });
+
+  it("読めない報のカードが 8 枚とも新しい時に、待っていた古い津波の 1 通で投げても、端末の帯は 1 回出る", async () => {
+    const { h, send } = await urgent({ late: "throw", last: "throw" }), earlier = { ...RECEIVED, wallTimeMs: RECEIVED.wallTimeMs - 1_000 }, bands: unknown[] = [];
+    const terminal = createTerminalOutput({ tipInterval: 0, clock: () => NOW, notify: async () => {}, sound: async () => {},
+      write: (batch, end) => { bands.push(...batch.units.map((unit) => unit.kind === "unreadable" ? [unit.card.inputId, unit.card.headType, unit.card.receivedAt] : unit.kind)); end(); } });
+    for (let index = 1; index <= 8; index += 1) await send(`broken${index}`, "VTSE41", "<Report>");
+    terminal.sink.inputDone(await send("late", "VTSE41", warning("20240417231400"), earlier));
+    expect(h.root.state.mirror["U-T"].view.unreadableCards?.map((card) => card.inputId).sort()).toEqual(Array.from({ length: 8 }, (_, index) => `broken${index + 1}`));
+    // カードが残る失敗では、今ある帯だけ。
+    terminal.sink.inputDone(await send("last", "VTSE41", warning("20240417231401")));
+    await terminal.close();
+    expect(bands).toEqual([["late", "VTSE41", earlier.wallTimeMs], ["last", "VTSE41", RECEIVED.wallTimeMs]]);
+  });
+
   it("同じ報を見分ける値は、受け直しでは同じで、発表時刻と Serial が同じ訂正では違う（P4-RF-AC04）", async () => {
     const { send } = await urgent({ first: "throw", second: "throw", corrected: "throw" });
     const alert = fixture("45_01_01_200522_VFVO50"), reports: (string | undefined)[] = [];
@@ -127,6 +156,7 @@ describe("P4-RF-T05 不具合の再発防止 採らなかった返信の失敗�
     const h: Harness = harnessedRoot(config(), linkedUnitCodecs, { clock: () => now, notificationAdapter: manualAdapter().adapter, runtimeCalls: { ...calls, units: faulty({ broken: "throw" }) },
       shutdownHooks: { drainMailbox: async (_deadline, active) => h.root.drainInputs(active) },
       onInputDone: (reply, adopted) => { replies.push(reply.settlement.inputId); terminal.sink.inputDone(reply, adopted); } });
+    roots.push(h.root);
     await startHarness(h, "rf", now);
     if (before != null) await submit(h, envelope("rf", before[0], "before", Buffer.from(before[1]), now, 1));
     const unhold = late ? h.hold((_place, reply) => reply.kind === "inputDone") : () => {};
