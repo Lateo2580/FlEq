@@ -130,6 +130,23 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
       expect(h.lines).toEqual([LOST]);
     });
 
+  it("対応報の材料を作れなかった時は、待っていた記録的短時間大雨の報が 60 秒の待ちの後に出る", async () => {
+    const material = decodeFixture("phase6b_VPOA50_JPTC202608211633_202608211633.xml"), answer = decodeFixture("phase6b_VPBS50_KJPTC202608211633_202608211633.xml");
+    const clock = { wallTimeMs: Date.parse(material.reportDateTimeRaw) + 10_000, monotonicMs: 0 }, { reduce } = linkedUnitTable["U-B"];
+    const waiting = reduce(initialUnits["U-B"], { kind: "receive", material, clock }), bound = reduce(waiting.state, { kind: "receive", material: answer, clock });
+    const [received, answered] = [waiting, bound].map((step) => step.outcomes.map((outcome): RuntimePublishedOutcome => ({ unit: "U-B", outcome })));
+    const report = terminalReport(material, "U-B"), h = harness();
+    h.attach();
+    h.output.sink.inputDone(inputDoneOf(material.inputId, report, received));
+    expect(h.lines).toEqual([]);
+    h.output.sink.inputDone(lost("U-B", answered));
+    expect(h.lines).toEqual([LOST]);
+    vi.advanceTimersByTime(61_000);
+    expect(heads(h.lines)).toHaveLength(1);
+    expect(h.lines.at(-1)).toContain("VPOA50");
+    await h.output.close();
+  });
+
   it("注意報だけの全国の集約通報は、取消の材料かほかの分野の材料を作れなかった後、同じ中身でももう 1 度出る", async () => {
     const h = harness(), national = reportOf("15_18_01_250630_VPWS50.xml", "U-W", (xml) => xml.replace(/<Warning type="気象警報・注意報（府県予報区等）">[\s\S]*?<\/Warning>/,
       '<Warning type="気象警報・注意報（府県予報区等）"><Item><Kind><Name>強風注意報</Name><Code>15</Code><Status>発表</Status></Kind><Area><Name>宗谷地方</Name><Code>0</Code></Area></Item></Warning>'));
@@ -198,5 +215,7 @@ describe("P4-RF-T05 受入条件 1 通の失敗の通知と音（P4-RF-AC04・AC
     const tried: string[] = [], broken = rings({}, { notify: () => { tried.push("notify"); throw new Error("no notifier"); }, sound: () => { tried.push("sound"); throw new Error("no player"); } });
     expect(() => broken.live(failed("VFVO50"))).not.toThrow();
     expect(tried).toEqual(["notify", "sound"]);
+    // 日時に直せない受信時刻（Date の上限）は、時刻を省いて知らせる。
+    expect(rings().recovered(failed("VFVO50", { receivedAt: 8_640_000_000_000_000 }))).toEqual([[TITLES.volcano, "FlEq の失敗で処理できませんでした"], [WAV]]);
   });
 });
