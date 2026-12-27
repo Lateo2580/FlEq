@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "82e7e62629a86c7a6eb3e57ee021512ef46c884f",
-    "sha256": "365decc5da57f6031674096de7b23e4d081c62a4f182b866ff19276b338a07d8",
+    "sha256": "1905a756175b2d4a792b873df43bea9c8b7ea1a2c6f5b73eab30fb38157e90ae",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -276,7 +276,7 @@
       "沖合の観測（VTSE52）の沿岸の推定を画面へ送る事、番号の無い予報区の高さと到達、観測点ごとの表（今どおり詳細の要求で読む）",
       "観測の表を新しい報で丸ごと置き換える事（P4-25）、名前や種別の番号の欠けた津波の報の受け方（P4-15・P4-16）",
       "起動・再接続で津波情報を取り直す事（P3-C5-N2 のまま）",
-   "接続の状態と、最後に受信した時刻（P6-36）。P4-CONNECTION-STATE-001 が受ける。この契約は、値を足した時の数え方（AC02）だけを持つ",
+   "接続の状態と、最後に受信した時刻（P6-36）。受ける契約は無い（P4-CONNECTION-STATE-001 はやめた、作者 2026-12-27）。この契約は、値を足した時の数え方（AC02）だけを持つ",
       "上限 1 MiB の値、要約の順、緊急地震速報・地震・津波を要約にしない決め（H37）",
       "設定した地域の値の形（R0 が自分の契約で決める）",
       "古い経路（/events・/snapshot）の要約の規則と、共通部 65,536 byte の断り（T0 で消える）"

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "906286d8db5af9791c873b808d2fa39b88d356584abc347ca5972ae0a9a9c7e8",
+    "sha256": "79b09347efd90dd63cbaa8af152d01665fb96ebfba25f6c51de1e58116e867ec",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -192,7 +192,7 @@
     ],
     "outOfScope": [
       "札の形・色・大きさ、ほかの状態の札との並びと畳み方、最後に受けた時刻を札に書く事（C2 の契約）。この契約は今ある札の置き場に字を 1 つ足すだけ",
-      "dmdata と FlEq の間の切断・処理の場所の停止・通知の手段の失敗の表示（C2）。知らせていない切断が 30 分続いた時の通知（P6-13）は、P4-CONNECTION-STATE-001 の P4-CS-AC06 が全部持つ。FlEq の側で数え、画面の無受信からは通知も音も出さない",
+      "dmdata と FlEq の間の切断・処理の場所の停止・通知の手段の失敗の表示（C2）。知らせていない切断が 30 分続いた時の通知（P6-13）は、持つ契約が無い（持っていた P4-CONNECTION-STATE-001 はやめた、作者 2026-12-27）。画面の無受信からは通知も音も出さない",
       "版が同じ配送の後に、開いたままの画面を読み直す事。FlEq を起動し直すたびに読み直す形は、反証で退けた",
       "画面へ送る値と送り方（1 通の中身、heartbeat 15 秒、画面 8 つまで、遅い画面の切断）、版の字の値",
       "今の / の画面（chrome-eew）。45 秒の判定と張り直しは、もうある",

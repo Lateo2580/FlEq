@@ -691,7 +691,7 @@ FG の守りの点検（§5.3 の即断候補 G）では遅いので、B0・R0 �
 | M0-1 | M0 | 観測の震度を地図に塗るとき、予想の塗りと見た目を分けるか（→ 閉じたと読む〔統合担当の読み、表示設計 spec §19 の DS-MAP-53〕。種別の字「観測震度」「予測震度」を上の中央に置き、観測の分布の × 印を中を抜いた形にした）（→ 中を抜くのは地図が全体図の 5 倍より寄ったときだけ。表示設計 spec §20 の DS-MAP-68） | DS の MapArea の README |
 | T0-2 | T0 | 観測の表が 24 時間の期限で閉じたことの見せ方 | バックログ:254 |
 | T0-3 | T0 | 若干の海面変動だけの津波予報（VTSE41）の有効期限 | spec:3050（作者裁定 2026-10-25 で P4 が決める） |
-| C0-1 | C0 | 気象の警報のカードの県名の形（「福井県 敦賀市」か県の見出しの下に並べるか）と、種別と地域を結ぶ並び | バックログ:349・:365。2026-11-23 13:32 の作者裁定で、気象の警報は設定した地域のカード＋ほかの地域は区分ごとのカード、行は府県の見出しの下に種別の組ごと、市町村の名前は電文のままと決まった（表示設計 spec r3 の DS-WARN-08〜14）。残りは設定した地域のカードの形の見せ直し（DS-OPEN-38）。左の列の上下の並び（DS-OPEN-40）は 2026-11-23 15:56 の裁定で閉じた（表示設計 spec r4 の DS-LAYOUT-25） |
+| C0-1 | C0 | 気象の警報のカードの県名の形（「福井県 敦賀市」か県の見出しの下に並べるか）と、種別と地域を結ぶ並び。ほかに、カードと地図の土砂を、気象の値と土砂の値のどちらから描くか（2 つの値は長くて 11.4 分食い違う。1 つにまとめる P4-WARNING-UNION-001 はやめた、作者 2026-12-27） | バックログ:349・:365。2026-11-23 13:32 の作者裁定で、気象の警報は設定した地域のカード＋ほかの地域は区分ごとのカード、行は府県の見出しの下に種別の組ごと、市町村の名前は電文のままと決まった（表示設計 spec r3 の DS-WARN-08〜14）。残りは設定した地域のカードの形の見せ直し（DS-OPEN-38）。左の列の上下の並び（DS-OPEN-40）は 2026-11-23 15:56 の裁定で閉じた（表示設計 spec r4 の DS-LAYOUT-25） |
 | C0-2 | C0 | 予測カードの見出しを今のページの種類に合わせるか | バックログ:371 |
 | C1-1 | C1 | 火山・南海・地震の解説の本文を、到着時に取りに行くかクリックで取りに行くか | 進捗ノート §3 の 2026-11-07 夜 |
 | C1-2 | C1 | 定時の降灰予報（VFVO53）を束ねて出すか、出さないか | バックログ:294 |
@@ -979,7 +979,7 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 
 ## 11. 見直しの答えで改める仕様の節
 
-節の番号だけの物は、P0 spec（`docs/specs/reconstruction-p0-contracts.md`）の節。前の字と後の字は受け持つ契約の側が持ち、ここには写さない。当てた commit の欄は、main に入れた束の最後の commit を書く。
+節の番号だけの物は、P0 spec（`docs/specs/reconstruction-p0-contracts.md`）の節。前の字と後の字は受け持つ契約の側が持ち、ここには写さない。当てた commit の欄は、main に入れた束の最後の commit を書く。P4-WARNING-UNION-001・P4-WARNING-END-001・P4-CONNECTION-STATE-001 はやめた（作者 2026-12-27）ので、この計画でこの 3 つ「より先」「の前」と書いた所は、もう順を縛らない。
 
 | 受け持つ契約 | 改める所 | 当てた commit |
 |---|---|---|
@@ -988,22 +988,22 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-REPORT-FAULT-001 | §7.8 の表「worker 生存」 | |
 | P4-REPORT-FAULT-001 | §7.8「worker 停止を main が検知した場合」 | |
 | P4-REPORT-FAULT-001 | §16.3 の（案）「止まった処理を自動でやり直し」 | |
-| P4-RECEIVE-QUEUE-001 | §7.2 の表「残り予約」 | |
-| P4-RECEIVE-QUEUE-001 | §7.3 の 2 | |
-| P4-RECEIVE-QUEUE-001 | §7.3 の 3 | |
-| P4-RECEIVE-QUEUE-001 | §7.3 の 4 | |
-| P4-RECEIVE-QUEUE-001 | §7.3 の 5 | |
-| P4-RECEIVE-QUEUE-001 | §7.4「緊急予約枠は」 | |
-| P4-RECEIVE-QUEUE-001 | §7.6「緊急予約枠の反復枯渇」 | |
+| P4-RECEIVE-QUEUE-001 | §7.2 の表「残り予約」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 2 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 3 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 4 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-RECEIVE-QUEUE-001 | §7.3 の 5 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-RECEIVE-QUEUE-001 | §7.4「緊急予約枠は」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-RECEIVE-QUEUE-001 | §7.6「緊急予約枠の反復枯渇」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §7.8 の表「main→worker」 | |
-| P4-RECEIVE-QUEUE-001 | §7.8「有界 mailbox」（P4-REPORT-FAULT-001 の後の字に当てる） | |
+| P4-RECEIVE-QUEUE-001 | §7.8「有界 mailbox」（P4-REPORT-FAULT-001 の後の字に当てる） | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
 | P4-RECEIVE-QUEUE-001 | §9.9 の E07 | |
-| P4-RECEIVE-QUEUE-001 | §16.3 の（案）「気象が詰まっても」 | |
-| P4-CONNECTION-STATE-001 | §16.2.4「何度も切れるときは」 | |
-| P4-CONNECTION-STATE-001 | §16 の H24 | |
-| P4-RECOVERY-CONFIRM-001 | §7.2 の表「REST同時本文取得」 | |
-| P4-RECOVERY-CONFIRM-001 | §10.5 の 3 | |
-| P4-RECOVERY-CONFIRM-001 | §16.2.3「取り直しは 1 本にまとめる」 | |
+| P4-RECEIVE-QUEUE-001 | §16.3 の（案）「気象が詰まっても」 | 当てない（発注 2 はやめた、統合担当の決め、2026-12-27） |
+| P4-CONNECTION-STATE-001 | §16.2.4「何度も切れるときは」 | 当てない（やめた、作者 2026-12-27） |
+| P4-CONNECTION-STATE-001 | §16 の H24 | 当てない（やめた、作者 2026-12-27） |
+| P4-RECOVERY-CONFIRM-001 | §7.2 の表「REST同時本文取得」 | 当てない（発注 3 はやめた、作者 2026-12-27） |
+| P4-RECOVERY-CONFIRM-001 | §10.5 の 3 | 当てない（発注 3 はやめた、作者 2026-12-27） |
+| P4-RECOVERY-CONFIRM-001 | §16.2.3「取り直しは 1 本にまとめる」 | 当てない（発注 3 はやめた、作者 2026-12-27） |
 | P4-NOTICE-QUEUE-001 | §6.3 の 4 | |
 | P4-NOTICE-QUEUE-001 | §6.4「満杯時は」 | |
 | P4-NOTICE-QUEUE-001 | §16 の H08 | |
@@ -1040,28 +1040,28 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 | P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §10.4 の「保存する意味」の「partialの現象所有情報」 | |
 | P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | §16.4 の、取消で戻すために持つ前の版の原文 | |
 | P4-WEATHER-HISTORY-001（P4-WARNING-END-001・P4-WARNING-UNION-001 より先） | 必須系列 O06（§9.3） | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §3.4 の M06 の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.2 の U-W の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（種類） | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（理由） | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `legacyCounterpart` / VPNO50 の区域解除の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `legacyCounterpart` / その他VPNO50 の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.4 の横断の表の VPNO50 の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.6 の I-U-W の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §5.5 の VPNO50 の行 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §10.4 の「VPNO50終了記憶」 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §15.5 の「VPNO50→気象状態」 | |
-| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | 必須系列 O03（§9.3） | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §3.4 の M06 の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §3.4 の M07 の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.2 の U-W の行（VPWW56 を足す） | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.2 の U-L の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.3 の `weather` / VPWW56 の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.5 の VPWS50 の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.5 の VPWW56 の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.6 の I-U-L の行 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H11 | |
-| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H27 | |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §3.4 の M06 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.2 の U-W の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（種類） | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `ignore` の行（理由） | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `legacyCounterpart` / VPNO50 の区域解除の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.3 の `legacyCounterpart` / その他VPNO50 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.4 の横断の表の VPNO50 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §4.6 の I-U-W の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §5.5 の VPNO50 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §10.4 の「VPNO50終了記憶」 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | §15.5 の「VPNO50→気象状態」 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-END-001（P4-WEATHER-HISTORY-001 の後） | 必須系列 O03（§9.3） | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §3.4 の M06 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §3.4 の M07 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.2 の U-W の行（VPWW56 を足す） | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.2 の U-L の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.3 の `weather` / VPWW56 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.5 の VPWS50 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.5 の VPWW56 の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §4.6 の I-U-L の行 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H11 | 当てない（やめた、作者 2026-12-27） |
+| P4-WARNING-UNION-001（P4-LANDSLIDE-48H-001・P4-WARNING-END-001・P4-WEATHER-HISTORY-001・P4-NOTICE-TEXT-SOUND-001 の後） | §16 の H27 | 当てない（やめた、作者 2026-12-27） |
 | P4-VOLCANO-RECORD-001 | §4.2 の U-V の行 | |
 | P4-VOLCANO-RECORD-001 | §4.6「VFVO51 の複数火山報は」 | |
 | P4-QUAKE-RECORD-001 | §3.4 の M02 の行 | `55b47e80` |

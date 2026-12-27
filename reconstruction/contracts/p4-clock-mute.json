@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "a1bfbf00000b38318f8af75c4f2c400623b7a8faa98d4d265c37ce3b9fca6c13",
+    "sha256": "04b097ab0bdeac2edfdfc6870d52010f28dad6551601652abcc7f34ac3429e27",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -165,7 +165,7 @@
       "門の判定・段の順・条件の当たり方・注意文の字（P3-CLI-AC13、P4-MUTE-NOTE-001）。門に報の時刻を渡さない",
       "時間なしのミュート（mute off まで続く）",
       "手元の時計が進んでいる起動で続いているミュートが早く解ける事と、進んだ時計で打ったミュートが長く続く事（今のまま。AC05 の (3)(4)）",
-      "切断が続いた時の通知（P4-CONNECTION-STATE-001）。初期設定・起動の引数と、保存したミュートを読める事の試験（P5-48、P4-TEST-UPKEEP-001）",
+      "切断が続いた時の通知（P4-CONNECTION-STATE-001。やめた、作者 2026-12-27）。初期設定・起動の引数と、保存したミュートを読める事の試験（P5-48、P4-TEST-UPKEEP-001）",
       "起動の一覧を最初の接続の後に引く事（P3-発見7。取り直しと確認の契約）",
       "画面のミュートの印（H47）。旧築（src/）"
     ],
