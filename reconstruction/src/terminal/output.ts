@@ -33,7 +33,7 @@ import type { UpdateCheck } from "./update-check";
 const QUEUE_BYTES = 1024 * 1024, SEND_BYTES = 64 * 1024, CLOSE_MS = 1_000;
 // DLV-01: 回線の状態を 1 秒ごとに読む（変化を知らせる口は無い、P3-DC2-AC08 (7)）。要約の区切りと tips の待ちも同じ tick で見る。
 // Q-TO-C-3: 30 分で 3 回切れたら「回線が不安定です」にまとめ、30 分続けて繋がるまで切断の通知を出さない。
-const TICK_MS = 1_000, UNSTABLE_MS = 30 * 60_000, DEFAULT_TIP_MINUTES = 30;
+const TICK_MS = 1_000, UNSTABLE_MS = 30 * 60_000, UNTOLD_MS = 30 * 60_000, DEFAULT_TIP_MINUTES = 30;
 const CHILD_LOST = "端末へ表示する処理が止まったため、以後この端末には電文や返事を表示しません（受信と通知は続けます）", CLOSE_FAILED = "終了時に dmdata.jp との接続を閉じられませんでした";
 // P3-TL10-AC01 (4): 降灰予報（定時）のまとまりの区切り（U-V の通知のまとめ P3-C9-BATCH と同じ数）。
 const ASH_QUIET_MS = 8_000, ASH_MAX_MS = 90_000, ASH_LIMIT = 20;
@@ -415,6 +415,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   let sessionShown = false, seenDrops: Readonly<Record<string, number>> | null = null; // P3-NC2-AC09 (2): 前の読みの dropCounts。null は最初の確立の前
   const titled = tty && options.startup != null;
   let seenLost = 0, down = false, lostFrom: number | null = null, shownFailure: DmdataConnectFailure | null = null, seenFailure: DmdataConnectFailure | null = null, received = false;
+  // P4-CN-AC02: 通知の命令を出さなかった切断。ending は AC03（終了の指示の後）。
+  let untold: Readonly<{ sinceMs: number; fromWallMs: number }> | null = null, ending = false;
   let unstable = false, upSince: number | null = null, lastReportWallMs: number | null = null, attachedWallMs = created.wallTimeMs;
   // RET-02: 覚える切断の時刻は直近 3 つ（monotonic）。
   const losses: number[] = [];
@@ -426,12 +428,14 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   };
   const lost = (fromWallMs: number | null, now: ClockReading) => {
     upSince = null;
+    untold = { sinceMs: now.monotonicMs, fromWallMs: fromWallMs ?? now.wallTimeMs };
     losses.push(now.monotonicMs);
     if (losses.length > 3) losses.shift();
     if (unstable) return;
     const third = losses.length === 3 && now.monotonicMs - losses[0] <= UNSTABLE_MS;
     if (third) unstable = true;
     if (!notifyAllowed(now)) return;
+    untold = null;
     notify("FlEq", third ? "回線が不安定です（30 分で 3 回切れました）" : `回線が切れました（${localClock(fromWallMs ?? now.wallTimeMs)} から受信できていません）`).catch(() => {});
   };
   const read = (now: ClockReading) => {
@@ -447,12 +451,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     if (next.lastFrameWallMs != null) received = true;
     // P3-NC-AC04 (2): noContract だけは受信の後も、直前の読みが noContract でなく今の読みが noContract のときに 1 回出す。
     // shownFailure と比べないのは、402→network→402 や、繋がって null に戻った後の 2 回目の解約でも出すため。
-    const failureShown = !received ? next.lastFailure !== shownFailure : next.lastFailure === "noContract" && seenFailure !== "noContract";
-    seenFailure = next.lastFailure;
-    if (next.lastFailure != null && failureShown) {
-      shownFailure = next.lastFailure;
-      notice({ kind: "failure", reason: next.lastFailure });
-    }
+    const failureShown = !received ? next.lastFailure !== shownFailure : (next.lastFailure === "noContract" || (next.lastFailure === "authRejected" && !ending)) && seenFailure !== next.lastFailure; // authRejected は P4-CN-AC01: host はここで繋ぎ直しをやめる
     // AC10 (2): 増えた数だけ行を出す。時刻は切断の時点で固めた最後の受信（読む前に新しい接続の frame で上書きされうる lastFrameWallMs は使わない）。
     for (; seenLost < next.lostConnections; seenLost += 1) {
       down = true;
@@ -460,11 +459,21 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       notice({ kind: "lost", fromWallMs: next.lastLossFrameWallMs, noticedWallMs: now.wallTimeMs });
       lost(next.lastLossFrameWallMs, now);
     }
+    // P4-CN-AC01 (2): 切断の行の後に出す。前だと、同じ読みで断りも読んだ時に「自動で繋ぎ直しています。」が最後に残る。
+    seenFailure = next.lastFailure;
+    if (next.lastFailure != null && failureShown) {
+      shownFailure = next.lastFailure;
+      notice({ kind: "failure", reason: next.lastFailure });
+    }
     if (next.connection === "connected") {
-      if (startup?.classifications != null && next.socketId != null && granted != null) { const drops = next.dropCounts ?? {}, seen = seenDrops; if (seen != null) { const added = startup.classifications.filter((name) => (drops[name] ?? 0) > (seen[name] ?? 0) && !granted.includes(name)); if (added.length > 0) notice({ kind: "missing", missing: added.map(startup.label) }); } seenDrops = drops; } if (down && (startup?.classifications == null || granted != null)) { down = false; notice({ kind: "restored", fromWallMs: lostFrom, toWallMs: now.wallTimeMs }); } // P3-NC2-AC09 (2)(4): 黄の行を帯の前に。dmdata の起動では帯と down の解除を start の受理を読むまで待たせる
+      if (startup?.classifications != null && next.socketId != null && granted != null) { const drops = next.dropCounts ?? {}, seen = seenDrops; if (seen != null) { const added = startup.classifications.filter((name) => (drops[name] ?? 0) > (seen[name] ?? 0) && !granted.includes(name)); if (added.length > 0) notice({ kind: "missing", missing: added.map(startup.label) }); } seenDrops = drops; } if (down && (startup?.classifications == null || granted != null)) { down = false; untold = null; notice({ kind: "restored", fromWallMs: lostFrom, toWallMs: now.wallTimeMs }); } // P3-NC2-AC09 (2)(4): 黄の行を帯の前に。dmdata の起動では帯と down の解除を start の受理を読むまで待たせる
       upSince ??= now.monotonicMs;
       if (unstable && now.monotonicMs - upSince >= UNSTABLE_MS) unstable = false;
     } else upSince = null;
+    if (untold != null && !ending && now.monotonicMs - untold.sinceMs >= UNTOLD_MS && notifyAllowed(now)) {
+      notify("FlEq", `回線が切れたままです（${localClock(untold.fromWallMs)} から受信できていません）`).catch(() => {});
+      untold = null;
+    }
   };
   const tick = () => {
     const now = clock();
@@ -755,7 +764,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     drained: () => !inFlight && first() == null,
     bind(next) {
       readline = next;
-      next.once("close", () => { if (readline === next) readline = null; });
+      next.once("close", () => { ending = true; if (readline === next) readline = null; }); // 終了の指示は、quit も signal も readline を閉じる（repl.ts の close）
     },
     attach(next) {
       if (closed || host != null) return;

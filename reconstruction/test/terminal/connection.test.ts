@@ -1,3 +1,5 @@
+import { createInterface } from "node:readline";
+import { PassThrough } from "node:stream";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { NotificationSettings } from "../../src/cli/notification-gate";
@@ -12,6 +14,7 @@ afterEach(() => { vi.useRealTimers(); });
 const RULE = "━".repeat(80);
 const lostBand = (time: string): string => `━ 回線が切れました ${"━".repeat(80 - 16 - 6 - 8)} ${time} ━`;
 // 時刻 ms まで 1 秒ごとの読みを進める（読みは attach の時刻から 1 秒ごと）。
+const AUTH_REJECTED = "dmdata.jp が API キーを受け付けなかったため、受信を止めています。retry と打つと、もう 1 度試します。キーを変えた時は、fleq config set apiKey <key> で設定して、FlEq を起動し直してください。";
 const until = (ms: number) => { vi.advanceTimersByTime(ms - Date.now()); };
 
 describe("P3-TO-T10 回線（spec §6.1、AC10）", () => {
@@ -96,7 +99,7 @@ describe("P3-TO-T11 一度も繋がらない（H29、AC10 (5)）", () => {
     const joined = () => h.lines.join("\n").replace(/\n {2}/g, "").split("\n");
     expect(joined()).toEqual([
       "dmdata.jp に繋がりません。ネットワークの接続を確かめてください。繋がるまで自動で試し続けます。",
-      "API キーが dmdata.jp に受け付けられませんでした。fleq init か fleq config set apiKey <key> で設定し直してください。",
+      AUTH_REJECTED,
     ]);
     for (const reason of ["capacity", "dmdata", "startUncertain"] as const) {
       h.set({ lastFailure: reason });
@@ -181,4 +184,154 @@ it("P3-NC-T05: 受信の後の noContract は 1 回出て、同じままなら�
   }
   expect(h.lines.join("\n")).not.toContain("dmdata.jp に繋がりません");
   await h.output.close();
+});
+
+describe("P4-CONNECTION-NOTICE-001 キーを断られて止まった事の行と、切れたままの通知", () => {
+  type Harness = ReturnType<typeof harness>;
+  // 80 桁の折り返し（2 字下げ）を繋いだ行。
+  const joined = (h: Harness) => h.lines.join("\n").replace(/\n {2}/g, "").split("\n");
+  const settingsOf = (): NotificationSettings => ({ notify: {}, sound: true, mute: null, version: 0 });
+  const startup = { appName: "fleq", version: "0", testMode: "off", classifications: ["telegram.earthquake"], label: (name: string) => name };
+  const UP = { connection: "connected", classifications: ["telegram.earthquake"], lastFailure: null } as const;
+  const start = (options: Parameters<typeof harness>[0] = {}) => {
+    const h = harness({ startup, ...options }, { ...UP, lastFrameWallMs: Date.now() });
+    h.attach();
+    return h;
+  };
+  let losses = 0;
+  beforeEach(() => { losses = 0; });
+  const lose = (h: Harness, ms: number) => {
+    until(ms);
+    losses += 1;
+    h.set({ connection: "disconnected", classifications: null, lastFailure: "network", lostConnections: losses, lastLossFrameWallMs: ms });
+  };
+  const back = (h: Harness, ms: number) => { until(ms); h.set(UP); };
+  const still = (time: string) => `回線が切れたままです（${time} から受信できていません）`;
+
+  // 受入条件 P4-CN-AC01
+  it("P4-CN-T01: 受信の後に断られると 1 行出て、断られたままなら増えず、戻った後とほかの失敗の後はまた出て、契約なしの行とは重ならない", async () => {
+    const h = start();
+    lose(h, at(22, 0, 0));
+    until(at(22, 0, 5));
+    expect(joined(h)).not.toContain(AUTH_REJECTED);
+    const count = (text: string) => joined(h).filter((line) => line.includes(text)).length;
+    for (const [lastFailure, refused, noContract] of [["authRejected", 1, 0], ["authRejected", 1, 0], ["network", 1, 0], ["authRejected", 2, 0], [null, 2, 0],
+      ["authRejected", 3, 0], ["noContract", 3, 1], ["authRejected", 4, 1], ["capacity", 4, 1]] as const) {
+      h.set({ lastFailure });
+      vi.advanceTimersByTime(1_000);
+      expect([count(AUTH_REJECTED), count("有効な契約がありません")], String(lastFailure)).toEqual([refused, noContract]);
+    }
+    expect(h.notices).toEqual(["回線が切れました（22:00:00 から受信できていません）"]);
+    await h.output.close();
+  });
+
+  it("P4-CN-T01: 切断と断りを同じ読みで読むと、切断の行の後に出る", async () => {
+    const h = start();
+    lose(h, at(22, 0, 0));
+    h.set({ lastFailure: "authRejected" });
+    until(at(22, 0, 1));
+    const lines = joined(h);
+    expect(lines.indexOf(AUTH_REJECTED)).toBeGreaterThan(lines.indexOf("22:00:00 から受信できていません。自動で繋ぎ直しています。"));
+    expect(lines.at(-1)).toBe(AUTH_REJECTED);
+    await h.output.close();
+  });
+
+  // 受入条件 P4-CN-AC02。reopened は、開いてはすぐ閉じる接続（start の無い connected）が間に入る列。
+  it.each([false, true])("P4-CN-T02: (ア) ミュート中に切れて戻らなければ、ミュートの終わりに 1 回（間に開いて閉じる: %s）", async (reopened) => {
+    vi.setSystemTime(at(13, 0, 0));
+    const settings = settingsOf();
+    settings.mute = { endsAtMonotonicMs: at(16, 0, 0), until: null, rules: [] };
+    const h = start({ notification: settings });
+    lose(h, at(13, 10, 0));
+    if (reopened) {
+      until(at(13, 20, 0));
+      h.set({ connection: "connected" });
+      until(at(13, 20, 2));
+      h.set({ connection: "disconnected" });
+    }
+    until(at(15, 59, 59));
+    expect(h.notices).toEqual([]);
+    until(at(16, 0, 1));
+    expect(h.notices).toEqual([still("13:10:00")]);
+    until(at(18, 0, 0));
+    expect(h.notices).toHaveLength(1);
+    await h.output.close();
+  });
+
+  it("P4-CN-T02: (イ) 「回線が不安定です」の後の切断は 30 分で 1 回。30 分の手前で戻れば出ない", async () => {
+    const h = start();
+    for (const minute of [5, 10, 15]) { lose(h, at(21, minute, 0)); back(h, at(21, minute, 5)); }
+    expect(h.notices.at(-1)).toBe("回線が不安定です（30 分で 3 回切れました）");
+    // 21:20:00 に切れて 21:49:59 に戻る。
+    lose(h, at(21, 20, 0));
+    back(h, at(21, 49, 59));
+    until(at(21, 55, 0));
+    lose(h, at(21, 56, 0));
+    until(at(22, 25, 59));
+    expect(h.notices).toHaveLength(3);
+    until(at(22, 26, 2));
+    expect(h.notices.slice(3)).toEqual([still("21:56:00")]);
+    await h.output.close();
+  });
+
+  it("P4-CN-T02: (ウ) ミュート中に 3 回切れ、解いた後に切れて戻らなければ 30 分で 1 回", async () => {
+    vi.setSystemTime(at(14, 0, 0));
+    const settings = settingsOf();
+    settings.mute = { endsAtMonotonicMs: null, until: null, rules: [] };
+    const h = start({ notification: settings });
+    for (const minute of [1, 10, 19]) { lose(h, at(14, minute, 0)); back(h, at(14, minute, 5)); }
+    until(at(14, 25, 0));
+    settings.mute = null;
+    lose(h, at(14, 30, 0));
+    until(at(14, 59, 59));
+    expect(h.notices).toEqual([]);
+    until(at(15, 0, 2));
+    expect(h.notices).toEqual([still("14:30:00")]);
+    await h.output.close();
+  });
+
+  it("P4-CN-T02: 回線の通知が off の間は出ず、on にすると出る。断られて止まった切断も同じ", async () => {
+    const settings = settingsOf();
+    settings.notify.connection = false;
+    const h = start({ notification: settings });
+    lose(h, at(21, 10, 0));
+    until(at(21, 10, 5));
+    h.set({ lastFailure: "authRejected" });
+    until(at(22, 0, 0));
+    expect([h.notices, joined(h).at(-1)]).toEqual([[], AUTH_REJECTED]);
+    settings.notify.connection = true;
+    until(at(23, 0, 0));
+    expect(h.notices).toEqual([still("21:10:00")]);
+    await h.output.close();
+  });
+
+  it("P4-CN-T02: 知らせた切断は断られて止まっても 2 回目を出さず、数秒の切断では何も増えない", async () => {
+    const h = start();
+    lose(h, at(21, 10, 0));
+    back(h, at(21, 10, 6));
+    until(at(22, 10, 0));
+    expect(h.notices).toEqual(["回線が切れました（21:10:00 から受信できていません）"]);
+    lose(h, at(22, 20, 0));
+    until(at(22, 20, 5));
+    h.set({ lastFailure: "authRejected" });
+    until(at(23, 30, 0));
+    expect(h.notices.slice(1)).toEqual(["回線が切れました（22:20:00 から受信できていません）"]);
+    await h.output.close();
+  });
+
+  // 契約境界 P4-CN-AC03
+  it("P4-CN-T03: 端末の readline が閉じた後は、断りを読んでも、知らせていない切断が 30 分になっても、何も出ない", async () => {
+    const settings = settingsOf();
+    settings.mute = { endsAtMonotonicMs: at(21, 20, 0), until: null, rules: [] };
+    const h = start({ notification: settings });
+    const readline = createInterface({ input: new PassThrough(), output: new PassThrough() });
+    h.output.bind(readline);
+    lose(h, at(21, 10, 0));
+    until(at(21, 39, 59));
+    readline.close();
+    h.set({ lastFailure: "authRejected" });
+    until(at(21, 41, 0));
+    expect([h.notices, joined(h).includes(AUTH_REJECTED)]).toEqual([[], false]);
+    await h.output.close();
+  });
 });

@@ -2888,3 +2888,43 @@ it.each([["failed", 1], ["ok", 0]] as const)("P4-TOUT-T03: 停止の時の閉じ
   expect(deletes()).toEqual(["delete:97"]);
   expect([told, (await hostLines(dirs.diagnosticDirectory)).filter((line) => line.reason === "dmdataSocketCloseFailed").length]).toEqual([expected, expected]);
 });
+
+// P4-CN-T04 acceptance (P4-CN-AC01): 本物の host の状態を端末の出力が読む経路で、繋ぎ直しの 401 から retry で戻るまで。
+it("P4-CN-T04: 繋ぎ直しで断られると端末に 1 行出て次の試みは無く、retry でまた断られても増えず、繋がると戻った帯が出る", async () => {
+  vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
+  const server = await localServer();
+  const dirs = await directories();
+  rest.list = listing([]);
+  rest.start = opened(server.url, 98);
+  rest.close = async () => ({ kind: "ok" });
+  const { output, lines } = harness();
+  cleanups.push(() => output.close());
+  const host = await startP2Host({ dmdata: subscription, ...dirs, displayPort: 0, clock, observe: null, terminal: output.sink });
+  cleanups.push(() => host.stop().then(() => {}, () => {}));
+  output.attach(host);
+  const refusals = () => lines.filter((line) => line.includes("API キーを受け付けなかったため、受信を止めています")).length;
+  const start = () => { server.sockets.at(-1)!.send(JSON.stringify({ type: "start", socketId: 98, classifications: subscription.classifications, time: startTime() })); };
+  await until(() => server.sockets.length === 1 && server.sockets[0].readyState === 1);
+  start();
+  await until(() => host.status().classifications != null);
+  rest.list = async () => ({ kind: "authRejected" });
+  await lose(host.displayPort, server.sockets[0]);
+  await until(() => lines.some((line) => line.includes("自動で繋ぎ直しています")));
+  expect(refusals()).toBe(0);
+  vi.advanceTimersByTime(5_000);
+  await until(() => refusals() === 1);
+  const calls = rest.calls.length;
+  vi.advanceTimersByTime(600_000);
+  await turn();
+  expect(rest.calls).toHaveLength(calls);
+  expect(host.reconnect()).toBe("started");
+  await until(() => rest.calls.length > calls);
+  await pause(1_200);
+  expect([refusals(), host.status().lastFailure]).toEqual([1, "authRejected"]);
+  rest.list = listing([]);
+  expect(host.reconnect()).toBe("started");
+  await until(() => server.sockets.length === 2 && server.sockets[1].readyState === 1);
+  start();
+  await until(() => lines.some((line) => line.includes("回線が戻りました")));
+  expect(refusals()).toBe(1);
+});

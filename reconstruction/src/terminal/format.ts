@@ -872,7 +872,7 @@ function unreadable(card: UnreadableCardView, ctx: Ctx): Rendered {
 // Q-TO-C-4 の表の字（理由 6 種。noContract は P3-DMDATA-NO-CONTRACT-001）。
 const FAILURE_TEXT: Readonly<Record<DmdataConnectFailure, string>> = {
   network: "dmdata.jp に繋がりません。ネットワークの接続を確かめてください。繋がるまで自動で試し続けます。",
-  authRejected: "API キーが dmdata.jp に受け付けられませんでした。fleq init か fleq config set apiKey <key> で設定し直してください。",
+  authRejected: "dmdata.jp が API キーを受け付けなかったため、受信を止めています。retry と打つと、もう 1 度試します。キーを変えた時は、fleq config set apiKey <key> で設定して、FlEq を起動し直してください。",
   capacity: "この API キーで開ける接続の数が上限に達しています。ほかのパソコンなどで動いている FlEq を止めるか、dmdata.jp の契約の接続数を確かめてください。",
   dmdata: "dmdata.jp が接続を受け付けませんでした。しばらくしてから自動で繋ぎ直します。",
   startUncertain: "dmdata.jp に接続の開始を求めましたが、成功したかどうかを確かめられませんでした。自動で繋ぎ直します。",
