@@ -150,10 +150,10 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
     const path = "66_01_01_210517_VFVO53.xml", clock = { wallTimeMs: Date.parse("2021-05-17T14:00:10+09:00"), monotonicMs: 0 }, { reduce } = linkedUnitTable["U-V"];
     const material = decodeFixture(path), first = reduce(initialUnits["U-V"], { kind: "receive", material, clock });
     const outcomes = (step: typeof first) => step.outcomes.map((outcome): RuntimePublishedOutcome => ({ unit: "U-V", outcome }));
-    const run = async (edit: (xml: string) => string) => {
-      const ended = reduce(first.state, { kind: "receive", material: decodeFixture(path, "replay", (xml) => edit(cancelled(xml)).replace("<EventID>506", "<EventID>507")), clock }), h = harness();
+    const run = async (edit: (xml: string) => string, held = outcomes(first), eventId = "507") => {
+      const ended = reduce(first.state, { kind: "receive", material: decodeFixture(path, "replay", (xml) => edit(cancelled(xml)).replace("<EventID>506", `<EventID>${eventId}`)), clock }), h = harness();
       h.attach();
-      h.output.sink.inputDone(inputDoneOf(material.inputId, terminalReport(material, "U-V"), outcomes(first)));
+      h.output.sink.inputDone(inputDoneOf(material.inputId, terminalReport(material, "U-V"), held));
       h.output.sink.inputDone(lost("U-V", outcomes(ended)));
       vi.advanceTimersByTime(10_000);
       await h.output.close();
@@ -161,6 +161,8 @@ describe("P4-RF-T04 受入条件 端末の材料を作れなかった返信（P4
     };
     expect(await run((xml) => xml)).toEqual([[["normal/VFVO53/506", "cancelled"]], LOST, 0]);
     expect(await run((xml) => xml.replaceAll("<Code>506</Code>", "<Code>507</Code>"))).toEqual([[["normal/VFVO53/507", "cancelled"]], LOST, 1]);
+    // 受けた時に保持の期限を過ぎていた報（採った結果に subject が無い）は、同じ EventID の取消で外れる。
+    expect(await run((xml) => xml, [{ unit: "U-V", outcome: { kind: "accepted", change: "deliveryOnly", subjects: [] } }], "506")).toEqual([[["normal/VFVO53/506", "cancelled"]], LOST, 0]);
   });
 
   it.each([["採った返信", true, [LOST]], ["採らなかった返信（失敗の 1 行は出さない）", false, []]] as const)("対応報の材料を作れなかった時は、待っていた記録的短時間大雨の報が 60 秒の待ちの後に出る: %s", async (_name, adopted, told) => {

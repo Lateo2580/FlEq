@@ -749,11 +749,12 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
         // P4-RF-AC03: 取消の報の材料が無い時も、分野が取り消した対象のまとめ待ちを外す（VPOA50 の待ちは上の走査が外している）。無いと取り消された報が後から出る。
         for (const { unit, outcome } of reply.output.outcomes) {
           if (outcome.kind !== "accepted") continue;
-          for (const { subject, transition } of outcome.subjects) {
+          for (const { subject, transition, operation, facts } of outcome.subjects) {
             if (transition !== "cancelled") continue;
             if (unit === "U-F" && series?.reports.delete(subject) === true && series.reports.size === 0) series = null;
             if (unit === "U-V" && ash != null) {
-              ash.reports = ash.reports.filter((item) => ashSubjects.get(item) !== subject);
+              const status = ash.status; // 受けた時に保持の期限を過ぎていた報は subject が付かないので、EventID で引く
+              ash.reports = ash.reports.filter((item) => ashSubjects.has(item) ? ashSubjects.get(item) !== subject : status !== operation || item.head.eventId?.trim() !== facts.eventId);
               if (ash.reports.length === 0) ash = null;
             }
           }
@@ -775,7 +776,7 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       // AC17 (1): 出さない理由は取り直し（owner の recoveryInput は decode を持たない返信）か採らなかったか、全国の集約通報の前と同じ（P3-TL8-AC04 (8)）。
       if (options.debug === true) {
         // 返信が種類のコードを持たない入力（採らなかった入力・取り直し）は、種類のコードと unit を書かない（「不明」とは出さない）。
-        const known = shown ?? repeated ?? held ?? card;
+        const known = shown ?? repeated ?? held ?? card ?? failed;
         const result = shown != null ? "出した" : repeated != null ? "出さない・前と同じ" : held != null ? held.result : `出さない・${reply.decode == null ? "取り直し" : "採らなかった"}`;
         notice({ kind: "debug", text: known == null ? `debug: ${inputId}（${result}）` : `debug: ${known.headType} ${inputId}（${known.unit}、${result}）` });
       }
