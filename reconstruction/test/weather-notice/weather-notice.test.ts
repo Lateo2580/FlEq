@@ -444,6 +444,35 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
       expect(weatherCurrentUnitCodec.decode(JSON.parse(JSON.stringify(withTargets(targets)))).kind).toBe("invalid");
   });
 
+  // regression: P4-ARN-T04（台帳 166 の N-04）。終了の報知は、北海道・鹿児島・沖縄でも、その府県予報区等の中の特別警報の行だけを外す。
+  it("P4-ARN-T04 regression / P4-ARN-AC08: an ending reaches the cities of its own forecast area and leaves the neighbours", () => {
+    // 表に無い番号 0121401 を市町村等の層に足す。
+    const special = (time: string) => national(() => "33", time).replace(/<Warning type="気象警報・注意報（市町村等）">/,
+      "$&<Item><Kind><Name>レベル５大雨特別警報</Name><Code>33</Code><Status>発表</Status></Kind><Area><Name>試験市</Name><Code>0121401</Code></Area></Item>");
+    const all = receive(empty(), decodeXml(special("2026-08-30T10:00:00+09:00"), "VPWS50", "all")).state;
+    // 特別警報の行が残る区域（層と Code）。
+    const left = (state: WeatherCurrentUnitState) => new Set(Object.entries(state.national.normal!.phenomena).flatMap(([token, rows]) =>
+      Array.isArray(rows) && rows.length > 0 ? [JSON.stringify((JSON.parse(token) as string[]).slice(3))] : []));
+    const has = (state: WeatherCurrentUnitState, codes: readonly string[]) => { const found = new Set([...left(state)].map((key) => (JSON.parse(key) as string[])[1])); return codes.map((code) => found.has(code)); };
+    const end = (code: string) => receive(all, decodeXml(text(SWITCH).replace("<Code>180000</Code>", `<Code>${code}</Code>`), "VPNO50", `end-${code}`)).state;
+    // [終了の Code, 外れた区域の数, 外れる区域の例, 残る区域の例]
+    for (const [code, count, gone, kept] of [
+      ["011000", 15, ["011000", "011011", "0121400"], ["012010", "0120400", "016020", "0121401"]],
+      ["460040", 18, ["460040", "4622200"], ["460100", "460010", "4620100"]],
+      ["460100", 44, ["460100", "460010", "4620100"], ["460040", "4622200"]],
+      ["471000", 46, ["471000", "471010", "4720100"], ["472000", "473000", "474000", "4735700", "4721400", "4720700"]],
+      ["019999", 0, [], ["011000", "011011", "0121400"]],
+    ] as const) {
+      const ended = end(code);
+      expect([code, left(all).size - left(ended).size, has(ended, gone), has(ended, kept)]).toEqual([code, count, gone.map(() => false), kept.map(() => true)]);
+      // 終了より前の 11:00 の全国報が後から着いても、取り直しでも、同じ範囲が外れたまま。
+      for (const origin of ["replay", "recovery"] as const) {
+        const late = receive(ended, decodeXml(special("2026-08-30T11:00:00+09:00"), "VPWS50", `late-${origin}`, origin)).state;
+        expect([late.national.normal!.source.reportDateTimeRaw, left(late)]).toEqual(["2026-08-30T11:00:00+09:00", left(ended)]);
+      }
+    }
+  });
+
   // contractBoundary: AC11（P3-C10-T07 の形。人工の intent の代わりに本物の電文から U-W が作った intent）。
   it("P3-WN-T12 contractBoundary / AC11: the U-W critical from fukui_L5 is other, after EEW and tsunami emergency, and never aborts the running tsunami", () => {
     const now = { wallTimeMs: 1_000, monotonicMs: 1 };

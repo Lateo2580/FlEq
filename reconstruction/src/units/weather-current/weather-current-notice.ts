@@ -10,7 +10,7 @@ import type { AreaCodeTable } from "../../../contracts/p4-gis-assets.types";
 import areaCodes from "../../../assets/gis/area-codes.v1.json";
 import { children, first, scalar, text } from "../../decode-material/xml-read";
 import { cut } from "../../domains/landslide/landslide";
-import { WARNING_TYPES, dirty, nextWeatherCurrentDeadline, seriesExists } from "../../domains/weather-current/weather-current";
+import { CITY_LAYER, WARNING_TYPES, dirty, nextWeatherCurrentDeadline, prefectureForecastAreaOf, seriesExists } from "../../domains/weather-current/weather-current";
 import {
   cancelText, freshState, heard, markNotice, noticeId, noticed, readNoticeMark, recoveredCancels, recoveredPayload, rememberCancel, versionDigest,
 } from "../notice-mark";
@@ -101,28 +101,8 @@ function kindsOf(raised: readonly Raised[]): Kind[] {
   return [...kinds.values()].sort((left, right) => right.level - left.level || compareText(left.code, right.code));
 }
 
-// 区域が属す府県予報区等の Code（P4-ARN-AC01）。同じ Code が別の層にもあるので、層ごとに引く。
 const table: AreaCodeTable = areaCodes;
-const CITY_LAYER = 3;
 const PREFECTURE_NAMES: ReadonlyMap<string, string> = new Map(table.weatherPrefecture.map((item) => [item.code, item.name]));
-const areaKey = (layer: number, areaCode: string) => `${layer}\u0000${areaCode}`;
-const AREA_PREFECTURES = new Map<string, string>();
-// 先頭 2 桁の同じ府県予報区等が 2 つ以上なら null（01・46・47）。
-const SOLE_PREFECTURES = new Map<string, string | null>();
-for (const { code } of table.weatherPrefecture) {
-  AREA_PREFECTURES.set(areaKey(0, code), code);
-  SOLE_PREFECTURES.set(code.slice(0, 2), SOLE_PREFECTURES.has(code.slice(0, 2)) ? null : code);
-}
-// 上の層から順に入れる（下の層は 1 つ上の層の答えを引く）。
-for (const [layer, rows] of [[1, table.weatherPrimary.map((item) => [item.code, item.prefecture])], [2, table.weatherGroup.map((item) => [item.code, item.primary])],
-  [CITY_LAYER, table.weatherCity.map((item) => [item.code, item.group])]] as const)
-  for (const [code, parent] of rows) {
-    const prefecture = AREA_PREFECTURES.get(areaKey(layer - 1, parent));
-    if (prefecture != null) AREA_PREFECTURES.set(areaKey(layer, code), prefecture);
-  }
-// 表に無い Code と高潮予報区間は、先頭 2 桁の府県予報区等が 1 つだけならそれ。決められなければ null。
-const prefectureForecastAreaOf = (layer: number, areaCode: string): string | null =>
-  AREA_PREFECTURES.get(areaKey(layer, areaCode)) ?? SOLE_PREFECTURES.get(areaCode.slice(0, 2)) ?? null;
 
 // 並べる物（P4-ARN-AC07 (1)）: 府県予報区等・市町村等の Code の昇順に、上がった市町村等。市町村等が無い府県予報区等は、それ自体を 1 つ（city が null）。
 type Place = Readonly<{ prefecture: string; city: string | null }>;
