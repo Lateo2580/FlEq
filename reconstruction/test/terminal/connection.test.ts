@@ -231,8 +231,34 @@ describe("P4-CONNECTION-NOTICE-001 キーを断られて止まった事の行と
     h.set({ lastFailure: "authRejected" });
     until(at(22, 0, 1));
     const lines = joined(h);
-    expect(lines.indexOf(AUTH_REJECTED)).toBeGreaterThan(lines.indexOf("22:00:00 から受信できていません。自動で繋ぎ直しています。"));
+    const cut = "22:00:00 から受信できていません。自動で繋ぎ直しています。";
+    expect(lines).toEqual(expect.arrayContaining([cut, AUTH_REJECTED]));
+    expect(lines.indexOf(AUTH_REJECTED)).toBeGreaterThan(lines.indexOf(cut));
     expect(lines.at(-1)).toBe(AUTH_REJECTED);
+    // 契約なしの行は切断の行の前のまま。
+    back(h, at(22, 5, 0));
+    lose(h, at(22, 10, 0));
+    h.set({ lastFailure: "noContract" });
+    until(at(22, 10, 1));
+    const later = joined(h), contract = later.findIndex((line) => line.includes("有効な契約がありません")), second = later.indexOf(cut.replace("22:00:00", "22:10:00"));
+    expect([contract >= 0, second > contract]).toEqual([true, true]);
+    await h.output.close();
+  });
+
+  it("P4-CN-T01: 断られた後に、1 秒の読みの間で戻って切れてまた断られると、もう 1 行出る", async () => {
+    const h = start();
+    const count = () => joined(h).filter((line) => line === AUTH_REJECTED).length;
+    lose(h, at(22, 0, 0));
+    until(at(22, 0, 5));
+    h.set({ lastFailure: "authRejected" });
+    until(at(22, 1, 0));
+    expect(count()).toBe(1);
+    lose(h, at(22, 1, 0));
+    h.set({ lastFailure: "authRejected" });
+    until(at(22, 1, 1));
+    expect([count(), joined(h).at(-1)]).toEqual([2, AUTH_REJECTED]);
+    until(at(22, 5, 0));
+    expect(count()).toBe(2);
     await h.output.close();
   });
 
@@ -255,6 +281,52 @@ describe("P4-CONNECTION-NOTICE-001 キーを断られて止まった事の行と
     expect(h.notices).toEqual([still("13:10:00")]);
     until(at(18, 0, 0));
     expect(h.notices).toHaveLength(1);
+    await h.output.close();
+  });
+
+  it("P4-CN-T02: 読みの間に繋がって切れる事が続いても、最初の切断から 30 分で 1 回出て、時刻は最後の切断の行と同じ", async () => {
+    vi.setSystemTime(at(13, 0, 0));
+    const settings = settingsOf();
+    settings.mute = { endsAtMonotonicMs: at(13, 20, 0), until: null, rules: [] };
+    const h = start({ notification: settings });
+    // 13:10 から 2 分ごと。3 回目で「不安定」の扱いになり、ミュートの後も切断ごとの通知は出ない。
+    for (let minute = 10; minute <= 38; minute += 2) lose(h, at(13, minute, 0));
+    until(at(13, 39, 59));
+    expect(h.notices).toEqual([]);
+    until(at(13, 40, 2));
+    expect(h.notices).toEqual([still("13:38:00")]);
+    expect(joined(h)).toContain("13:38:00 から受信できていません。自動で繋ぎ直しています。");
+    await h.output.close();
+  });
+
+  it("P4-CN-T02: 繋がっていると読む間は 30 分を過ぎても待ち、次に切れていると読んだ時に 1 回出る", async () => {
+    vi.setSystemTime(at(13, 0, 0));
+    const settings = settingsOf();
+    settings.mute = { endsAtMonotonicMs: at(13, 20, 0), until: null, rules: [] };
+    const h = start({ notification: settings });
+    lose(h, at(13, 10, 0));
+    until(at(13, 30, 0));
+    h.set({ connection: "connected" });
+    until(at(14, 0, 0));
+    expect(h.notices).toEqual([]);
+    h.set({ connection: "disconnected" });
+    until(at(14, 0, 1));
+    expect(h.notices).toEqual([still("13:10:00")]);
+    // 1 秒ごとに開閉する接続でも、切れている読みで出る。
+    h.set(UP);
+    until(at(14, 1, 0));
+    lose(h, at(14, 2, 0));
+    back(h, at(14, 2, 5));
+    lose(h, at(14, 3, 0));
+    settings.mute = { endsAtMonotonicMs: null, until: null, rules: [] };
+    h.set(UP);
+    until(at(14, 50, 0));
+    const before = h.notices.length;
+    lose(h, at(15, 0, 0));
+    until(at(15, 0, 5));
+    settings.mute = null;
+    for (let second = 6; second < 31 * 60; second += 1) { h.set({ connection: second % 2 === 0 ? "connected" : "connecting" }); until(at(15, 0, second)); }
+    expect(h.notices.slice(before)).toEqual([still("15:00:00")]);
     await h.output.close();
   });
 

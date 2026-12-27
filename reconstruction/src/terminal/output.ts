@@ -428,7 +428,8 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
   };
   const lost = (fromWallMs: number | null, now: ClockReading) => {
     upSince = null;
-    untold = { sinceMs: now.monotonicMs, fromWallMs: fromWallMs ?? now.wallTimeMs };
+    // 長さは「戻りました」の帯の出ていない最初の切断から数える。数え直すと、1 秒の読みの間に繋がって切れる事が続く間は 30 分に届かない。
+    untold = { sinceMs: untold?.sinceMs ?? now.monotonicMs, fromWallMs: fromWallMs ?? now.wallTimeMs };
     losses.push(now.monotonicMs);
     if (losses.length > 3) losses.shift();
     if (unstable) return;
@@ -451,7 +452,13 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
     if (next.lastFrameWallMs != null) received = true;
     // P3-NC-AC04 (2): noContract だけは受信の後も、直前の読みが noContract でなく今の読みが noContract のときに 1 回出す。
     // shownFailure と比べないのは、402→network→402 や、繋がって null に戻った後の 2 回目の解約でも出すため。
-    const failureShown = !received ? next.lastFailure !== shownFailure : (next.lastFailure === "noContract" || (next.lastFailure === "authRejected" && !ending)) && seenFailure !== next.lastFailure; // authRejected は P4-CN-AC01: host はここで繋ぎ直しをやめる
+    const failureShown = !received ? next.lastFailure !== shownFailure : (next.lastFailure === "noContract" && seenFailure !== "noContract")
+      // P4-CN-AC01: host は断られると繋ぎ直しをやめる。切断の数も見るのは、読みの間に戻って切れてまた断られると、理由の読みが変わらないため。
+      || (next.lastFailure === "authRejected" && !ending && (seenFailure !== "authRejected" || next.lostConnections > seenLost));
+    seenFailure = next.lastFailure;
+    const reason = failureShown ? next.lastFailure : null;
+    if (reason != null) shownFailure = reason;
+    if (reason != null && reason !== "authRejected") notice({ kind: "failure", reason });
     // AC10 (2): 増えた数だけ行を出す。時刻は切断の時点で固めた最後の受信（読む前に新しい接続の frame で上書きされうる lastFrameWallMs は使わない）。
     for (; seenLost < next.lostConnections; seenLost += 1) {
       down = true;
@@ -460,17 +467,14 @@ function createTerminalOutput(options: TerminalOptions = {}): TerminalOutput {
       lost(next.lastLossFrameWallMs, now);
     }
     // P4-CN-AC01 (2): 切断の行の後に出す。前だと、同じ読みで断りも読んだ時に「自動で繋ぎ直しています。」が最後に残る。
-    seenFailure = next.lastFailure;
-    if (next.lastFailure != null && failureShown) {
-      shownFailure = next.lastFailure;
-      notice({ kind: "failure", reason: next.lastFailure });
-    }
+    if (reason === "authRejected") notice({ kind: "failure", reason });
     if (next.connection === "connected") {
       if (startup?.classifications != null && next.socketId != null && granted != null) { const drops = next.dropCounts ?? {}, seen = seenDrops; if (seen != null) { const added = startup.classifications.filter((name) => (drops[name] ?? 0) > (seen[name] ?? 0) && !granted.includes(name)); if (added.length > 0) notice({ kind: "missing", missing: added.map(startup.label) }); } seenDrops = drops; } if (down && (startup?.classifications == null || granted != null)) { down = false; untold = null; notice({ kind: "restored", fromWallMs: lostFrom, toWallMs: now.wallTimeMs }); } // P3-NC2-AC09 (2)(4): 黄の行を帯の前に。dmdata の起動では帯と down の解除を start の受理を読むまで待たせる
       upSince ??= now.monotonicMs;
       if (unstable && now.monotonicMs - upSince >= UNSTABLE_MS) unstable = false;
     } else upSince = null;
-    if (untold != null && !ending && now.monotonicMs - untold.sinceMs >= UNTOLD_MS && notifyAllowed(now)) {
+    // 繋がっている読みでは待つ（start を読めない接続でも、電文は受けている事がある）。
+    if (untold != null && !ending && next.connection !== "connected" && now.monotonicMs - untold.sinceMs >= UNTOLD_MS && notifyAllowed(now)) {
       notify("FlEq", `回線が切れたままです（${localClock(untold.fromWallMs)} から受信できていません）`).catch(() => {});
       untold = null;
     }
