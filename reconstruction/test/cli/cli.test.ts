@@ -5,7 +5,7 @@ import { join } from "node:path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { HostCommandPort } from "../../contracts/p3-cli-repl.types";
-import { runCli } from "../../src/cli/cli"; import { PersistentDiagnosticSink } from "../../src/checkpoint/persistent-diagnostic-sink"; import { nodeDiagnosticFileSystem } from "../../src/runtime/composition-root";
+import { runCli } from "../../src/cli/cli"; import { parseReplLine } from "../../src/cli/repl"; import { TIP_CATEGORIES } from "../../src/terminal/tips-data"; import { PersistentDiagnosticSink } from "../../src/checkpoint/persistent-diagnostic-sink"; import { nodeDiagnosticFileSystem } from "../../src/runtime/composition-root";
 
 type FakeReadline = { line(text: string): void; close(): void };
 const mocks = vi.hoisted(() => ({ startP2Host: vi.fn(), exchange: vi.fn(), answers: [] as (string | (() => string))[], readline: null as FakeReadline | null, attached: false, startup: undefined as unknown }));
@@ -972,4 +972,24 @@ it("P4-CM-T04: 終わりの後の dmdata の時刻を受けると同じ門が通
     fire(before);
     expect(await result).toBe(0);
   }
+});
+
+// 見直しの P6-42 regression: 実不具合の再発防止。案内のとおりに notify vc と打つと断られ、fleq init に無い通知の設定をやり直せると案内していた。
+it("待機中の案内に書いた命令が全部受け付けられ、fleq init の案内が挙げる項目を init が聞く", async () => {
+  writeAt(join(tmp, "fleq-next"), { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"] });
+  mocks.startP2Host.mockRejectedValue(new Error("起こさない"));
+  const refused: string[] = [];
+  for (const tip of TIP_CATEGORIES.filter(({ id }) => id.startsWith("commands-")).flatMap(({ tips }) => tips)) {
+    // 案内の中の英小文字・?・-- で始まる並びは、下の 3 つのほかは命令。「, 」で並ぶのは notify の分野の名前
+    const words = (tip.replace("Tip: ", "").match(/(?<![A-Za-z])(?:[a-z?]|--)[\w?:<>,/ -]*/g) ?? []).map((word) => word.trim());
+    for (const line of words.filter((word) => !["socketId", "on / off", "elapsed"].includes(word)).flatMap((word) => word.includes(", ") ? word.split(", ").map((name) => `notify ${name}`) : [word])) {
+      if (!/^(fleq |--)/.test(line)) { if (parseReplLine(line).kind !== "command") refused.push(line); continue; }
+      clear();
+      mocks.startP2Host.mockClear();
+      // 起動の引数は、host を起こす所まで進めば受け付けられている
+      if (await runCli(line.replace("fleq ", "").replace("<key>", "region").split(" ")) !== 0 && mocks.startP2Host.mock.calls.length === 0) refused.push(line);
+      if (line === "fleq init") for (const item of /。(.+)をやり直したい時/.exec(tip)![1].split("や")) expect(stdout, tip).toContain(item);
+    }
+  }
+  expect(refused).toEqual([]);
 });
