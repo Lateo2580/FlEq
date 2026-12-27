@@ -1656,10 +1656,10 @@ describe("P4-TSO-T01 acceptance: the observation headings carry the highest stat
 describe("P4-TSO-T02 contractBoundary: choosing the highest station and the missing values", () => {
   it("takes the larger number, then 以上 or 超, then the earlier station, and keeps the words of the telegram", async () => {
     type Point = Readonly<{ name?: string; height?: string; condition?: string; attributes?: string }>;
-    const headOf = async (points: readonly Point[], family: "VTSE51" | "VTSE52" = "VTSE51", estimation = "") => {
+    const headOf = async (points: readonly Point[], family: "VTSE51" | "VTSE52" = "VTSE51", edit = (xml: string) => xml) => {
       const attributes = points.flatMap((point) => point.height == null ? [] : [point.attributes ?? ""]);
-      const xml = observation({ family, at: AT, serial: 1, stations: points.map((point, index) => ({ code: `2100${index + 1}`, name: point.name, height: point.height, condition: point.condition ?? "" })) })
-        .replace(/unit="m">/g, () => `unit="m" ${attributes.shift()}>`).replace("</Observation>", () => `</Observation>${estimation}`);
+      const xml = edit(observation({ family, at: AT, serial: 1, stations: points.map((point, index) => ({ code: `2100${index + 1}`, name: point.name, height: point.height, condition: point.condition ?? "" })) })
+        .replace(/unit="m">/g, () => `unit="m" ${attributes.shift()}>`));
       return (await tsunamiFeed().send(decodeXml(xml, family))).wire.observations[0];
     };
     const described = (name: string, height: string, words: string): Point => ({ name, height, attributes: `description="${words}"` });
@@ -1672,6 +1672,9 @@ describe("P4-TSO-T02 contractBoundary: choosing the highest station and the miss
       expect(await bothWays(described("付かない点", "1.2", "１．２ｍ"), described("付く点", "1.2", words))).toEqual([["付く点", heightOf("1.2", words)], ["付く点", heightOf("1.2", words)]]);
     // (c) それも同じなら並びが先の方で、字の順ではない。
     expect(await bothWays(described("い", "0.50", "０．５０ｍ"), described("あ", "0.5", "０．５ｍ"))).toEqual([["い", heightOf("0.50", "０．５０ｍ")], ["あ", heightOf("0.5", "０．５ｍ")]]);
+    // 予報区の番号が表に無い海岸の観測点も選ぶ相手に入る。
+    expect(await headOf([described("番号の在る点", "1.0", "１．０ｍ"), described("表に無い点", "3.0", "３．０ｍ")], "VTSE51", (xml) =>
+      xml.replace("</Station><Station>", "</Station></Item><Item><Area><Name>表に無い区</Name><Code>999</Code></Area><Station>"))).toMatchObject({ stations: 2, top: { name: kept("表に無い点") } });
     // (d) 数にならない高さは、どの数よりも下。
     const nan: Point = { name: "数でない点", height: "NaN", attributes: 'condition="不明"' };
     expect(await bothWays(nan, described("低い点", "0.1", "０．１ｍ"))).toEqual([["低い点", heightOf("0.1", "０．１ｍ")], ["低い点", heightOf("0.1", "０．１ｍ")]]);
@@ -1688,13 +1691,20 @@ describe("P4-TSO-T02 contractBoundary: choosing the highest station and the miss
     expect((await headOf([{ name: "", height: "0.5", condition: "", attributes: 'condition="" description="０．５ｍ"' }, described("低い点", "0.2", "０．２ｍ")])).top)
       .toEqual({ name: kept(""), h: heightOf("0.5", "０．５ｍ"), hCond: null, cond: null, at: null });
     // (i) 沿岸の推定。
-    const item = (code: string, max: string) => `<Item><Area><Name>区${code}</Name><Code>${code}</Code></Area><MaxHeight>${max}</MaxHeight></Item>`;
+    const item = (code: string, max: string, first = "") => `<Item><Area><Name>区${code}</Name><Code>${code}</Code></Area>${first}<MaxHeight>${max}</MaxHeight></Item>`;
     const height = (value: string, attributes: string) => `<jmx_eb:TsunamiHeight type="津波の高さ" unit="m" ${attributes}>${value}</jmx_eb:TsunamiHeight>`;
-    const none = { raw: null, cond: null };
-    expect(await headOf([{ condition: "観測中" }], "VTSE52", `<Estimation>${item("999", "<Condition>推定中</Condition>")}${item("210", "<Condition>推定中</Condition>")}${
-      item("201", height("1.2", 'condition="1.2m以上"'))}${item("220", height("NaN", 'condition="不明" description="巨大"'))}</Estimation>`)).toMatchObject({ unknownAreas: 1, unread: false, estimations: [
+    const none = { raw: null, cond: null }, estimated = (...items: readonly string[]) => (xml: string) => xml.replace("</Observation>", () => `</Observation><Estimation>${items.join("")}</Estimation>`);
+    expect(await headOf([{ condition: "観測中" }], "VTSE52", estimated(item("999", "<Condition>推定中</Condition>"), item("210", "<Condition>推定中</Condition>"),
+      item("201", height("1.2", 'condition="1.2m以上"')), item("220", height("NaN", 'condition="不明" description="巨大"'))))).toMatchObject({ unknownAreas: 1, unread: false, estimations: [
       { c: "210", first: none, h: null, hCond: null, cond: kept("推定中") }, { c: "201", first: none, h: heightOf("1.2", null), hCond: kept("1.2m以上"), cond: null },
       { c: "220", first: none, h: heightOf("NaN", "巨大"), hCond: kept("不明"), cond: null }] });
+    // 観測点と推定の行の、名前・状態の字・時刻の上限。字は切り、時刻は null にする。
+    const over = (limit: number) => "字".repeat(limit / 3 + 1), short = (limit: number): DisplayCutText => ({ text: "字".repeat(limit / 3), cut: true });
+    const words = over(WIRE_LIMITS.firstWave), time = `${AT}${"0".repeat(WIRE_LIMITS.time)}`, state = short(WIRE_LIMITS.firstWave), max = `<Condition>${words}</Condition>`;
+    expect(await headOf([{ name: over(WIRE_LIMITS.unkeyedName), height: "0.5", condition: words, attributes: `condition="${words}"` }], "VTSE52", (xml) =>
+      estimated(item("210", max + height("0.5", `condition="${words}"`), `<FirstHeight><ArrivalTime>${time}</ArrivalTime>${max}</FirstHeight>`))(xml.replace("<MaxHeight>", `<MaxHeight><DateTime>${time}</DateTime>`))))
+      .toMatchObject({ unread: false, top: { name: short(WIRE_LIMITS.unkeyedName), h: heightOf("0.5", null), hCond: state, cond: state, at: null },
+        estimations: [{ c: "210", first: { raw: null, cond: state }, h: heightOf("0.5", null), hCond: state, cond: state }] });
   });
 });
 
@@ -1730,17 +1740,21 @@ describe("P4-TSO-T03 contractBoundary: when a heading leaves, which ones are kep
       const { wire: sent } = await feed.send(material, 3660);
       return [sent.forecasts.map((item) => item.eventId), heads(sent), sent.omittedObservations];
     };
-    const coast = (...events: readonly string[]) => [...events.map((event) => `VTSE51 ${event}`), `VTSE52 ${a}`];
-    expect(await state(seen({ family: "VTSE52", eventId: a }, 50))).toEqual([[a, b, c], coast(b, c, a), 2]);
-    expect(await state(warned(d, "52", 3, "訂正", 59))).toEqual([[d, a, b], coast(d, b, a), 2]);
-    expect(await state(warned(d, "52", 60, "取消"))).toEqual([[a, b, c], coast(b, c, a), 1]);
-    // 通常は、予報の送られている訓練よりも先。同じ時刻なら記録の名前の順（届いた順ではない）。
+    for (const [event, time] of [[a, 50], [c, 51], [b, 51]] as const) await feed.send(seen({ family: "VTSE52", eventId: event }, time), 3600);
+    const both = (...events: readonly string[]) => ["VTSE51", "VTSE52"].flatMap((family) => events.map((event) => `${family} ${event}`));
+    expect(await state(seen({ family: "VTSE52", eventId: d }, 52))).toEqual([[a, b, c], both(b, c, a), 3]);
+    expect(await state(warned(d, "52", 3, "訂正", 59))).toEqual([[d, a, b], both(d, b, a), 3]);
+    expect(await state(warned(d, "52", 60, "取消"))).toEqual([[a, b, c], both(b, c, a), 1]);
+    // 訓練どうしでも、送る予報と同じ津波が先。
     const mixed = tsunamiFeed();
     await mixed.send(decodeXml(vtse41({ eventId: drill, at: minute(0), operation: "training", areas: [{ code: "210", name: "岩手県", kind: "52" }] }), "VTSE41"), 600);
-    await mixed.send(seen({ eventId: drill, operation: "training" }, 4), 600);
+    for (const [event, time] of [[drill, 4], [a, 5], [b, 6]] as const) await mixed.send(seen({ eventId: event, operation: "training" }, time), 600);
+    const { wire: drills } = await mixed.send(seen({ eventId: c, operation: "training" }, 7), 600);
+    expect([heads(drills), drills.omittedObservations]).toEqual([[drill, c, b].map((event) => `VTSE51 ${event}`), 1]);
+    // 通常は、予報の送られている訓練よりも先。同じ時刻なら記録の名前の順（届いた順ではない）。
     for (const [event, time] of [[c, 2], [b, 2]] as const) await mixed.send(seen({ eventId: event }, time), 600);
     const { wire: full } = await mixed.send(seen({ eventId: a }, 1), 600);
-    expect([full.forecasts.map((item) => item.eventId), heads(full), full.omittedObservations]).toEqual([[drill], [b, c, a].map((event) => `VTSE51 ${event}`), 1]);
+    expect([full.forecasts.map((item) => item.eventId), heads(full), full.omittedObservations]).toEqual([[drill], [b, c, a].map((event) => `VTSE51 ${event}`), 4]);
   });
 
   it("(d) keeps the height of a report that was not adopted, marking the heading or the domain", async () => {
@@ -1748,16 +1762,17 @@ describe("P4-TSO-T03 contractBoundary: when a heading leaves, which ones are kep
     const head = (wire: TsunamiWire) => wire.observations.map((item) => [item.stations, item.top?.h.v, item.marks]);
     expect(head((await feed.send(seen({ height: "0.5", control }, 0))).wire)).toEqual([[1, "0.5", []]]);
     expect(head((await feed.send(seen({ height: "0.7", control, infoType: "訂正" }, 0))).wire)).toEqual([[1, "0.5", ["unconfirmed"]]]);
-    const before = feed.state(), over = await feed.send(seen({ stations: many }, 1, 2));
+    const over = await feed.send(seen({ stations: many }, 1, 2));
     const { input, old } = await baseInput();
     // 観測点の数の上限で断った報は、unit の確認の材料から分野の確認の状態に入る。
     const confirmation = confirmOutput(initialConfirmation(), linkedUnitTable, { units: [], outcomes: [], displayChanges: over.step.displayChanges,
       confirmationEvidence: over.step.confirmationEvidence, retiredEvents: [], diagnostics: [] }, clock(Date.parse(minute(1))), null);
-    const { snapshot } = projected(projectDisplayWire({ projection: { ...input, displayChanges: over.step.displayChanges }, views: { ...input, tsunami: toTsunamiView(over.step.state) },
-      confirmation, notices: old.notices, removalLoss: quietLosses }, before));
+    const { snapshot, state } = projected(projectDisplayWire({ projection: { ...input, displayChanges: over.step.displayChanges }, views: { ...input, tsunami: toTsunamiView(over.step.state) },
+      confirmation, notices: old.notices, removalLoss: quietLosses }, feed.state()));
     expect(head(snapshot.current.tsunami.wire)).toEqual([[1, "0.5", ["unconfirmed"]]]);
     expect(snapshot.current.tsunami.items.map((item) => [item.operation, item.unconfirmed.capacityExceeded])).toEqual([["normal", 1], ["training", undefined], ["test", undefined]]);
-    expect(head((await feed.send(seen({ height: "0.9", infoType: "訂正" }, 0, 3))).wire)).toEqual([[1, "0.9", []]]);
+    const last = receiveTsunami(over.step.state, seen({ height: "0.9", infoType: "訂正" }, 0, 3), clock(Date.parse(minute(1))));
+    expect(head(projected(await wire({ tsunami: last.state }, last.displayChanges, state)).snapshot.current.tsunami.wire)).toEqual([[1, "0.9", []]]);
   });
 
   it("(e) reads only the changed observation, however many others are held", async () => {

@@ -108,7 +108,7 @@ describe("P4-TSW-T01 contractBoundary: the domains within 65,536 bytes are summa
     const areas = forecast.state.forecasts[0].areas.length;
     const { input } = await baseInput();
     const base: Views = { ...await baseViews(), tsunami: toTsunamiView(forecast.state) };
-    // 9 分野の外: 保護 3 分野は U-Q のカードの区域で足して最大（script の 392,223）の少し下、お知らせは上限 131,072 の少し下、共通部は 12 unit の保存の失敗と
+    // 9 分野の外: 保護 3 分野は U-Q のカードの区域で足して前の最大 292,306 の少し下（今の最大は script の 392,223）、お知らせは上限 131,072 の少し下、共通部は 12 unit の保存の失敗と
     // 上限 16,384 の取り直しのまとめで重くする。
     const notices = Array.from({ length: 64 }, (_, index): VisibleNotice => ({ id: String(index).padStart(64, "0"), targetId: "0".repeat(64), unit: "U-W", kind: "unavailable",
       operation: "normal", text: "x".repeat(1_800), source: null, expiresAt: 1 }));

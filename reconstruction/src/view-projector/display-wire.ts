@@ -1256,8 +1256,8 @@ function observationWires(projection: TsunamiProjection): Pick<TsunamiWire, "obs
   const sent = projection.ranked.slice(0, WIRE_COUNTS.tsunamiEvents);
   const observations = (["VTSE51", "VTSE52"] as const).flatMap((family) => {
     const linked = new Set(sent.flatMap((item) => projection.observations.get(`${item.operation}/tsunamiObservation:${family}/${item.wire.eventId}`) ?? []));
-    // 並びの頭から linked の件数だけ多く見れば残す物が全部入るので、持っている観測の全部は並べ直さない（同 (5)）。
-    const candidates = new Set([...linked, ...projection.observationRanked[family].slice(0, WIRE_COUNTS.tsunamiObservations + linked.size)]);
+    // 頭の 3 件に入らず linked でもない観測の前には、運用区分も時刻も先か同じ物が必ず 3 件あり、残る事がない。だから持っている観測の全部は並べ直さない（同 (5)）。
+    const candidates = new Set([...linked, ...projection.observationRanked[family].slice(0, WIRE_COUNTS.tsunamiObservations)]);
     return [...candidates].sort((left, right) => normalFirst(left, right) || Number(linked.has(right)) - Number(linked.has(left)) || observationOrder(left, right))
       .slice(0, WIRE_COUNTS.tsunamiObservations).map((item) => item.wire);
   });
