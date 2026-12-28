@@ -122,7 +122,7 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
   it("件数の箱（screenFrame）: 6 枚で omitted 1・10 の矩形、omitted 0 と 5 枚以下で null", async () => {
     const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
     const moreOf = async (count: number) => screenFrame({ state: { snapshot: await play(Array.from({ length: count }, (_, i) => synth(i + 1))), unsupported: false, changed: [], detail: null },
-      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false }).more;
+      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false, map: null }).more;
     expect(await moreOf(7)).toEqual({ text: "緊急地震速報 ほか 1 件", rect: { x: 784.8, y: 863, w: 350.4, h: 80 } });
     const ten = await moreOf(16);
     expect([ten?.text, ten?.rect.x, ten?.rect.y, ten?.rect.w, ten?.rect.h].map((value) => (typeof value === "number" ? Math.round(value * 10) / 10 : value)))
@@ -354,5 +354,69 @@ describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the 
       i: [["震", "。"], 347.5],
       j: [["震".repeat(10), "震".repeat(10)], 347.5],
     });
+  });
+});
+
+// P4-EUA: 見出しの地域名と、「最大予測震度」の字の行の字（左から）。1 枚は別の 2 行、2 枚以上は札の横の 1 つの束で、地域名は最後
+const labelOf = (rows: readonly ShellRow[]) => {
+  const beside = rows.find((row) => row.token === "eew-maxrow")!.texts[1];
+  const texts = beside.kind === "group" ? beside.texts.map((text) => text.text) : [beside.text];
+  const line = rows.find((row) => row.token === "eew-labelrow");
+  return { region: texts.at(-1)?.replaceAll("\n", ""), line: line == null ? texts.slice(0, -1) : words([line]) };
+};
+// 同じ報を 1 枚・2 枚・3 枚の形で出したときの、その報のカード
+const shapesOf = async (report: Input): Promise<ShellCard[]> => {
+  const id = /<EventID>([^<]*)/.exec(report[0])![1];
+  return Promise.all([[], [synth(101)], [synth(101), synth(102)]].map(async (others) => (await cardsOf([report, ...others])).find((card) => card.id.endsWith(id))!));
+};
+// Body の区域のコードだけを、区域の表に無い 999 に替える（Head の見出しにも同じコードがある）
+const unlisted = (xml: string, code: string) => xml.replace(`<Code>${code}</Code><Category>`, "<Code>999</Code><Category>");
+
+// P4-EUA-T01 実不具合（台帳 205、P4-EUA-AC01・AC04）: 気象庁の見本 77_01_04 の愛媛県南予（5弱）を表に無い区域に替えた報で、「5弱」の横に予測 4 の「高知県西部」が出た
+describe("P4-EUA-T01 AC01 AC04: the strongest area is not in the area table", () => {
+  it("1 枚・2 枚・3 枚とも地域名が空で「区域不明 1」が出て、カードの高さは変わらない（1 枚は全部のページ）", async () => {
+    const cards = await shapesOf([unlisted(fixture("77_01_04_240613_VXSE45"), "622"), "VXSE45"]);
+    expect(cards.map((card) => (card.inner ?? []).map((rows) => [labelOf(rows), height(rows)]))).toEqual([[1000, 2], [492, 1], [322, 1]].map(([h, pages]) =>
+      Array.from({ length: pages }, () => [{ region: "", line: ["最大予測震度", "区域不明 1"] }, h])));
+  });
+});
+
+// P4-EUA-T02 契約の境界（P4-EUA-AC02・AC03）
+describe("P4-EUA-T02 AC02 AC03: the region name and the mark of unlisted areas", () => {
+  const withMax = (from: string, to: string) => (body: string) => body.replace(/<ForecastInt>.*?<\/ForecastInt>/, `<ForecastInt><From>${from}</From><To>${to}</To></ForecastInt>`);
+  const [KOCHI, EHIME, HIROSHIMA] = ["632", "622", "592"];
+  for (const [name, max, areas, expected] of [
+    ["(b) 最大の区域は表に有り、ほかの区域が表に無い", ["5-", "5-"], [["999", "4", "4"], [KOCHI, "4", "4"], [EHIME, "5-", "5-"]], NAME(EHIME)],
+    ["(c) 表に無い区域と表に有る区域が同じ最大", ["5-", "5-"], [["999", "5-", "5-"], [KOCHI, "5-", "5-"]], NAME(KOCHI)],
+    ["(d) 「5弱以上」の区域が表に無く、「5弱」の区域が有る", ["5-", "over"], [["999", "5-", "over"], [KOCHI, "5-", "5-"]], ""],
+    ["(e) 「5弱」が「5弱以上」より電文で先", ["5-", "over"], [[KOCHI, "5-", "5-"], [EHIME, "5-", "over"]], NAME(EHIME)],
+    ["(f) 最大 4 と、3〜4 の区域", ["4", "4"], [["999", "4", "4"], [HIROSHIMA, "3", "4"]], NAME(HIROSHIMA)],
+    ["(g) 最大も区域も不明", ["不明", "不明"], [["999", "不明", "不明"], [KOCHI, "不明", "不明"]], ""],
+    ["(h) 表に無い区域が無く、最大と同じ区域も無い", ["5-", "5-"], [[KOCHI, "4", "4"]], NAME(KOCHI)],
+  ] as const) it(`地域名 ${name}: 1 枚・2 枚・3 枚で同じ`, async () => {
+    const cards = await shapesOf(synth(1, { areas, body: withMax(max[0], max[1]) }));
+    expect(cards.map((card) => labelOf(page(card)).region)).toEqual([expected, expected, expected]);
+  });
+
+  it("仮定震源要素の報: 一覧が「−」の区域も、予測震度が最大と同じなら名前を出す", async () => {
+    const plum = unlisted(fixture("77_02_01_260101_VXSE45_PLUM").replaceAll(/(<Code>(?:360|350)<\/Code>)/g, "$1<Category><Kind><Name>区分</Name><Code>01</Code></Kind></Category>"), "350");
+    const cards = await shapesOf([plum, "VXSE45"]);
+    expect(areaOf(areaRows(cards[0])[0]).slice(1, 3)).toEqual(["−", NAME("360")]);
+    expect(cards.map((card) => labelOf(page(card)))).toEqual(Array.from({ length: 3 }, () => ({ region: NAME("360"), line: ["最大予測震度", "区域不明 1"] })));
+  });
+
+  it("2 枚の形で、最大の区域が一覧に送られる 23 区域より後ろでも名前を出す", async () => {
+    const list = codes(24);
+    const [, two] = await shapesOf(synth(1, { areas: list.map((code, index): EewArea => [code, "5-", index === 23 ? "over" : "5-"]), body: withMax("5-", "over") }));
+    expect(labelOf(page(two)).region).toBe(NAME(list[23]));
+  });
+
+  it("印の字: 区域の数 9・10・99・100 と、カードの枚数・運用の区分。0 なら印は無い", async () => {
+    const lineOf = async (count: number, status: "通常" | "訓練" | "試験") => (await shapesOf(synth(1, { status,
+      areas: [["622", "5-", "5-"], ...Array.from({ length: count }, (): EewArea => ["999", "4", "4"])] }))).slice(0, 2).map((card) => labelOf(page(card)).line.slice(1).join("／"));
+    const table = async (status: "通常" | "訓練") => Promise.all([0, 9, 10, 99, 100].map((count) => lineOf(count, status)));
+    expect(await table("通常")).toEqual([["", ""], ["区域不明 9", "区域不明 9"], ["区域不明10", "区域不明10"], ["区域不明99", "区域不明99"], ["区域不明100", "区域不明"]]);
+    expect(await table("訓練")).toEqual([["訓練", "訓練"], ["区域不明 9／訓練", "不明／訓練"], ["区域不明10／訓練", "不明／訓練"], ["区域不明99／訓練", "不明／訓練"], ["区域不明100／訓練", "不明／訓練"]]);
+    expect(await lineOf(1, "試験")).toEqual(["区域不明 1／試験", "不明／試験"]);
   });
 });

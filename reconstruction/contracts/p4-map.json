@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "90bc70fdc73b72e3bd0363dbdd8b013bc2a409448582e72619c48241cc4b5121",
+    "sha256": "8a8ead0ef781300a0a5d6373f4d4316921b47bfeb40b9f01950b8c909028e76d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -228,7 +228,7 @@
         "status": "closed",
         "source": "作者の裁定 2026-12-13 20:34「案 C 右の列の手前へ寄せる (Recommended)」・「案 B 2 枚目を下へずらす (Recommended)」（表示設計 spec の DS-MAP-80・81。16px と 8px は選択肢の字）",
         "closed": "名札は右の列のカードの左端から 16px 内側まで左へ寄せる。2 枚目の名札が 1 枚目と重なるときは 1 枚目の 8px 下へずらす（AC05 (2)。位置は表 §3 の 6）",
-        "remaining": "寄せた・ずらした後に陸・区域の字に掛かるときの動き、3 枚目以降、左の列の側、画面の下端、× 印どうしの重なり、名札の基本の位置は DS-OPEN-125。右の列のカードがずれたときに避ける端は DS-MAP-90 の仮の形（表 §5 の E0 発注 2 の行）で、手前で止めた名札が陸に掛かるときは Q-MAP-LABEL-COLUMN（どちらも unresolvedQuestions）"
+        "remaining": "寄せた・ずらした後に陸・区域の字に掛かるときの動き、3 枚目以降、左の列の側、画面の下端、× 印どうしの重なり、名札の基本の位置は DS-OPEN-125。右の列のカードがずれたときに避ける端は DS-MAP-90 の仮の形（表 §5 の C0 の行）で、手前で止めた名札が陸に掛かるときは Q-MAP-LABEL-COLUMN（どちらも unresolvedQuestions）"
       },
       {
         "id": "DS-OPEN-128 の閉じた分（最大予測震度も無い報・仮定震源要素の報で区域 0 件・取消の報）",
@@ -250,11 +250,11 @@
         "source": "統合担当の決め 2026-12-14（P4-MAP-D-FIGURE-VALUES=A をこの値にも当てる。作者が 2026-12-13 20:22 に答えた判断のページで見せた決めのまま）",
         "closed": "作者の答えが決めた名札の値は 16px（DS-MAP-80）・8px（DS-MAP-81）・訓練の札が枠の上・下・左に接し角の丸みが無いこと（DS-MAP-76）だけ。ほかの名札と札「予測震度」の値（字の大きさ・面・縁・内側の余白・つなぐ線・訓練の札の大きさと間・状態の札の下へずらす量）は、DS の部品 `.fx-epicenter-name` と図の道具の値を表 §3 の 6・7 に置き、出どころを値ごとに書いた",
         "remaining": "値は Pi の段 1 で決め直す（表 §5 の Pi の段 1 の行）"
-      }
+      }, {"id": "Q-MAP-SHAPES-TO-FRAME", "status": "closed", "source": "統合担当の決め 2026-12-28（P4-EEW-MAP-001 の P4-EMAP-D-SHAPES。作者の答えではない）", "closed": "形は ShellFrameInput の 1 欄で渡し、地図の部品は screenFrame の中で呼ぶ。部品は描く 1 回に 1 度呼び、前の結果は覚えない", "remaining": "描く手間は P4-EMAP-D-CLIP（同契約の AC06）。Pi での時間は Pi の段 1"}, {"id": "Q-MAP-EEW-CAMERA", "status": "closed", "source": "統合担当の決め 2026-12-28（P4-EEW-MAP-001 の P4-EMAP-D-CAMERA。作者の答えではない）", "closed": "予測で地図を寄せる動き（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64 の後半）は、S1 発注 2 が動きを持ち、M0 発注 2 が描く", "remaining": "寄せる動きの中身は S1 発注 2・M0 発注 2"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。地図の部品が見る運用区分は、入力の報の training だけ（訓練の報の × 印の芯と名札の札「訓練」、AC05 (6)）。塗りは区分を見ず paints をそのまま描く（訓練・試験の報の区域は配送済みの合成に入らない、P4-DW-D-OPERATION=A）。試験の報を入力に入れないのは入力を作る E0 発注 2 の側（DS-MAP-86）"
+      "rule": "運用区分の扱いを変えない。地図の部品が見る運用区分は、入力の報の training だけ（訓練の報の × 印の芯と名札の札「訓練」、AC05 (6)）。塗りは区分を見ず paints をそのまま描く（訓練・試験の報の区域は配送済みの合成に入らない、P4-DW-D-OPERATION=A）。試験の報を入力に入れないのは入力を作る P4-EEW-MAP-001 の側（DS-MAP-86）"
     }
   },
   "contract": {
@@ -397,8 +397,8 @@
       "画面が読んだ形の file の中身と地図の層の要素（page を閉じると消える）"
     ],
     "outOfScope": [
-      "wire の eew から MapForecastInput を作る所、frame の map・marks・mapTitle へつなぐ所、E0:1003 の申し送りの検収: E0 発注 2（表 §5・§6）",
-      "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64 の後半）: Q-MAP-EEW-CAMERA",
+      "wire の eew から MapForecastInput を作る所、frame の map・marks・mapTitle へつなぐ所、E0:1003 の申し送りの検収: P4-EEW-MAP-001（配送済み。表 §5・§6）",
+      "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64 の後半）: S1 発注 2（動き）・M0 発注 2（描画）（Q-MAP-EEW-CAMERA は P4-EMAP-D-CAMERA で閉じた）",
       "2 層・県・wheel・drag・camera・hit test（N15、D-AC13、E25・E26）: M0 発注 2",
       "表 §2 の 1〜12 行のほかの行を描くこと（気象の警報・注意報は後の契約〔作者 12-13 11:43〕。選んだ 1 件の分布〔観測の札・観測の × 印の 5 倍の境 DS-MAP-68・印の大きさを変えない所・観測の震度 7 の枠〕、津波、火山、台風〔押せる枠「予報円（台風第N号）」を含む〕、気象の凡例〔DS-MAP-82〕、津波の間の気象の塗り〔DS-MAP-83〕は統合担当の決め 2026-12-13 で後の契約、DS-OPEN-99。振り分けは表 §1）",
       "地震 24時間のカードの行を押したときの形（震源だけ・震度速報だけ・遠地・訓練の行、DS-MAP-67・69〜71）と、震度速報と震源の両方があり市区町村ごとがまだ無い間の形（DS-OPEN-133）: M0 発注 2・C0（表 §5）",
@@ -436,7 +436,7 @@
       },
       {
         "id": "P4-MAP-AC03",
-        "requirement": "地図の層（DS-MAP-22、表 §3 の 3・7）: (1) 地図は画面全体の層で、カードと時計の下に描く。地図の上を押したときの S0 の動き（開いたカードを閉じるなど）は、地図の層が無いときと同じ (2) 海は ground-sea、陸は land、県境と海岸は line で、太さは表 §3 の 3 (3) frame の map と marks が空で mapTitle が null のときは、海・陸・県境・海岸の線だけが出る（配送の直後の /display はこの形。frame をつなぐのは E0 発注 2） (4) frame の map の塗りはその層の区域の形を陸の上に塗り、予測の塗りの間は塗った細分区域の境も引く。marks は塗りの上、mapTitle は上の中央で、状態の札が出ている間はその下 (5) 製品の画面が取る形の file は P4-MAP-RES-01 の 3 つだけで、起動の時に 1 回。取れなかったとき（404・通信の失敗）と、読んだ中身が G0 の形（AreaShapeLayer・AreaAnchorTable）でないときも、カード・時計・状態の札は今のとおり出て、地図は海の色のまま (6) frame が替わっても形の要素を作り直さない（P4-MAP-RES-02）",
+        "requirement": "地図の層（DS-MAP-22、表 §3 の 3・7）: (1) 地図は画面全体の層で、カードと時計の下に描く。地図の上を押したときの S0 の動き（開いたカードを閉じるなど）は、地図の層が無いときと同じ (2) 海は ground-sea、陸は land、県境と海岸は line で、太さは表 §3 の 3 (3) frame の map と marks が空で mapTitle が null のときは、海・陸・県境・海岸の線だけが出る（緊急地震速報が無い時の /display はこの形。frame につないだのは P4-EEW-MAP-001） (4) frame の map の塗りはその層の区域の形を陸の上に塗り、予測の塗りの間は塗った細分区域の境も引く。marks は塗りの上、mapTitle は上の中央で、状態の札が出ている間はその下 (5) 製品の画面が取る形の file は P4-MAP-RES-01 の 3 つだけで、起動の時に 1 回。取れなかったとき（404・通信の失敗）と、読んだ中身が G0 の形（AreaShapeLayer・AreaAnchorTable）でないときも、カード・時計・状態の札は今のとおり出て、地図は海の色のまま (6) frame が替わっても形の要素を作り直さない（P4-MAP-RES-02）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»",
           "docs/specs/reconstruction-display-design.md:978 «30b1db080fb1e64f»",
@@ -470,8 +470,8 @@
           "docs/specs/reconstruction-display-design.md:254 «31361f88197290c7»",
           "docs/specs/reconstruction-display-design.md:255 «7c09355766a6f0bf»",
           "docs/specs/reconstruction-display-design.md:990 «6b676100d91ae51d»",
-          "docs/specs/reconstruction-display-design.md:1000 «e7002187df7ae7bf»",
-          "reconstruction/contracts/p4-eew-display.json:1003 «5a64f462444b0de8»",
+          "docs/specs/reconstruction-display-design.md:1000 «77846f92f25c1a88»",
+          "reconstruction/contracts/p4-eew-display.json:1003 «4f4548a05a5d5eeb»",
           "docs/specs/reconstruction-display-design.md:1080 «1c2a57293f846ba7»",
           "docs/specs/reconstruction-display-design.md:1081 «a75c7a21af4e1bdf»",
           "docs/specs/reconstruction-display-design.md:1088 «598f53b1eaaf05c0»",
@@ -503,7 +503,7 @@
       },
       {
         "id": "P4-MAP-AC07",
-        "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）・hatch: boolean（AC04 (1)）・int7Edge: \"inside\" | \"outside\" | null（AC06 (2)）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number; training: boolean } | null（training は札「訓練」、AC05 (6)）、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
+        "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）・hatch: boolean（AC04 (1)）・int7Edge: \"inside\" | \"outside\" | null（AC06 (2)）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number; training: boolean } | null（training は札「訓練」、AC05 (6)）、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま → P4-EEW-MAP-001 で改めた（形が渡された時は、届いた値から作る） (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md:227 «46dcf235570bb3f4»",
           "reconstruction/contracts/p4-display-shell.types.ts",
@@ -524,7 +524,7 @@
         "id": "P4-MAP-AC09",
         "requirement": "描画方式の測定（計画 §4.5 の段 1 の N13、P4-MAP-D-MEASURE-OPS=A）: reconstruction/test/map/ に、Pi の Chromium で開いて JSON を出す script と試作のページを置く（製品の操作は作らない）。出す値: (1) city の層（1,894 コード）の overview と zoom のそれぞれを SVG で描いたときの、形の file を読み終えてから最初の paint までの時間、全区域の塗りを替えてから次の paint までの時間、地図の層の DOM の要素の数 (2) 代表の県 1 つ（試作の値。ページに出す）で、全体図の pref の層からその県の city の zoom の層へ替える要求から最初の paint までの時間、drag の間の提示された frame の間隔、決めた点の hit test が返す区域のコードと zoom の形の点の内外の判定の一致、境界の品質を目で見る 100% の画面の撮影 (3) Chromium の版、innerWidth・innerHeight・devicePixelRatio。塗りは合成の入力（全区域に段を順に当てる）で、製品に city の塗りの決まりは足さない。合否は付けない（値は Pi の段 1 で表示設計 spec に写す）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:358 «34927a16b75081ee»",
+          "reconstruction/contracts/p4-order-plan.md:358 «5c469b675a7d7c1c»",
           "reconstruction/assets/gis/manifest.json"
         ]
       },
@@ -538,7 +538,7 @@
           "docs/specs/reconstruction-display-design.md:1013 «f1df9b9af40260e7»",
           "docs/specs/reconstruction-p0-contracts.md:1433 «20e7d905eebe0933»",
           "docs/specs/reconstruction-p0-contracts.md:1854 «c29e05aaab3440aa»",
-          "reconstruction/contracts/p4-order-plan.md:121 «f8b06f4e311a1eb5»",
+          "reconstruction/contracts/p4-order-plan.md:121 «997f6e8bcba5ee6d»",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       }
@@ -732,7 +732,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
-      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は統合担当が baseOid を割り当ててから。DS-OPEN-125・126・128・129、Q-MAP-INT7-SHARED-EDGE、Q-MAP-LABEL-COLUMN が開いたままなら、AC05・AC06 (2)・表 §3 の 6・表 §5 の E0 発注 2 の行の仮の形で実装する",
+      "最初の作業: decisionBranches と unresolvedQuestions を読む。発注は統合担当が baseOid を割り当ててから。DS-OPEN-125・126・128・129、Q-MAP-INT7-SHARED-EDGE、Q-MAP-LABEL-COLUMN が開いたままなら、AC05・AC06 (2)・表 §3 の 6・表 §5 の C0 の行の仮の形で実装する",
       "最小実装: 足すのは map.ts の 3 つの関数と表、route 1 つ、型の欄、main.ts の地図の層の描画だけ。ほかに helper・型・設定・層を足すときは、無いと何が壊れるかを 1 行で成果物に書く",
       "最小テスト: testMapping の 9 本のほかに足さない。追加した試験ごとに対応（受入条件・契約境界）を 1 行で書く",
       "export の末尾形: 純粋な file の公開の関数と表は file の末尾の export { … } で出す（P1-T04）",
@@ -745,7 +745,7 @@
         "blocks": [
           "最大予測震度のみの報（detectOnly）が出ている間に、後の契約が気象の塗り・火山の印・台風の物を消すか（表 §1.1 の 3 行。発注 1 の出力は title が null で、ほかの層は残る）"
         ],
-        "resolveBy": "表示設計 spec の DS-OPEN-128 の残り（最大予測震度のみの報の分）。E0 発注 2 の起草の前。答えが無ければ表 §1.1 の 3 行の今の形で実装する",
+        "resolveBy": "表示設計 spec の DS-OPEN-128 の残り（最大予測震度のみの報の分）。E0 発注 2 の起草の前。答えが無ければ表 §1.1 の 3 行の今の形で実装する（→ P4-EEW-MAP-001 はこの問いで止めずに入れた。残りは気象の塗りと地震の分布を描く契約。同契約の questionResolutions）",
         "requiredEvidence": [
           "表示設計 spec の DS-MAP-101 の DS-OPEN-128〔:1113〕の行: 取消の報は DS-MAP-85、最大予測震度も無い報は DS-MAP-87、仮定震源要素の報で区域が無いときは DS-MAP-88 で閉じ、残るのは最大予測震度のみの報（DS-MAP-64）のときに気象の塗り・火山の印・台風の物を消すか",
           "利用者に出る差: 今の形では、最大予測震度のみの報だけが出ている間、地図は来る前と同じ（気象の塗りなどが残る）"
@@ -756,9 +756,9 @@
         "owner": "user",
         "blocks": [
           "letter の札があるときの、訓練の報の名札の札「訓練」の置き場（AC05 (6) の letter の札の右に置く仮の形）",
-          "E0 発注 2 が訓練の報の震央を reports に入れる前提（wire が訓練の報の震央を地図へ渡すか。表 §5 の E0 発注 2 の行）"
+          "P4-EEW-MAP-001 が訓練の報の震央を reports に入れる前提（wire が訓練の報の震央を地図へ渡すか。表 §5 の P4-EEW-MAP-001 の行）"
         ],
-        "resolveBy": "表示設計 spec の DS-OPEN-129 の残り。E0 発注 2 の起草の前。答えが無ければ AC05 (6) の仮の形で実装する",
+        "resolveBy": "表示設計 spec の DS-OPEN-129 の残り。E0 発注 2 の起草の前。答えが無ければ AC05 (6) の仮の形で実装する（→ P4-EEW-MAP-001 はこの問いで止めずに入れた。残りは気象の塗りと地震の分布を描く契約。同契約の questionResolutions）",
         "requiredEvidence": [
           "表示設計 spec の DS-OPEN-129〔:1114〕の §21 の印: 試験の報は DS-MAP-86、同時は DS-MAP-89、区域の一覧が無い訓練の報が単独のときは DS-MAP-91 で閉じた。残るのは、出している観測の分布を訓練・試験・区域の無い報で解除するか（M0 発注 2）、wire が訓練の報の震央を地図へ渡すか、同時の図の訓練の札の置き場",
           "利用者に出る差: 仮の形では、訓練と通常の報が同時のとき、訓練の報の名札は letter の札の右に札「訓練」が付く（図 trd-both-d1 の道具の形）"
@@ -808,7 +808,7 @@
         "id": "Q-MAP-LABEL-COLUMN",
         "owner": "user",
         "blocks": [
-          "名札がずれた警報のカードの手前で止まった後に陸に掛かったときの動き（避ける端の仮の形は表 §5 の E0 発注 2 の行、DS-MAP-90）"
+          "名札がずれた警報のカードの手前で止まった後に陸に掛かったときの動き（避ける端の仮の形は表 §5 の C0 の行、DS-MAP-90）"
         ],
         "resolveBy": "表示設計 spec の DS-OPEN-125（DS-MAP-90 が陸に掛かったときの動きを送った先。図にして作者に聞く）。答えが無ければ表 §3 の 6 の仮の形で実装する",
         "requiredEvidence": [
@@ -822,20 +822,9 @@
         "blocks": [
           "ほかの地震の予測が残っているときに、取消で地図が戻る範囲（DS-MAP-85）。部品は今の入力から毎回組むので、取り消された報が reports と合成から抜ければ、その報の × 印・名札・色だけが消え、通常の予測が 1 つも無くなった時に title が null になる（表示設計 spec の DS-OPEN-143 の仮の形と同じ。発注 1 の条文は変えない）"
         ],
-        "resolveBy": "表示設計 spec の DS-OPEN-143（M0 の起草で図にして確かめる）。E0 発注 2 の起草の前",
+        "resolveBy": "表示設計 spec の DS-OPEN-143（M0 の起草で図にして確かめる）。E0 発注 2 の起草の前（→ P4-EEW-MAP-001 はこの問いで止めずに、仮の形で入れた。× 印の色は同契約の Q-EMAP-CANCEL-COLOR）",
         "requiredEvidence": [
           "利用者に出る差: 取消のカードは 10 分残り、letter を持つ（display-wire.test.ts の (h) の試験で、生きたカード A と取消のカード B）。cards が表 §3 の 5 の定義（画面に出ているカードの枚数）のままなら、通常の報 1 件と取消のカード 1 枚の間は、残った通常の報の × 印の芯が epicenter ではなく letter の色になる（図に無い場面。2 件の間に大きい取消のカードへ札を付けるかは表示設計 spec の DS-OPEN-142 (8)）"
-        ]
-      },
-      {
-        "id": "Q-MAP-EEW-CAMERA",
-        "owner": "integrator",
-        "blocks": [
-          "予測での拡大とパン（DS-MAP-19）と、最大予測震度のみの報で地図を動かさない所（DS-MAP-64）を持つ発注"
-        ],
-        "resolveBy": "E0 発注 2 と M0 発注 2 の起草の前",
-        "requiredEvidence": [
-          "DS-MAP-40 の列挙に DS-MAP-19 は無い。E0:1003 は camera を E0 発注 2 に、計画:121 は camera と操作を M0 発注 2 に置く。どちらが持つかを決め、計画の行に書く"
         ]
       },
       {
@@ -858,18 +847,6 @@
         "resolveBy": "その行の種別を描く契約の起草の前",
         "requiredEvidence": [
           "見た目に効く行は、その契約の起草で作者に聞く。DS-OPEN-98・127 の行はそれぞれの問いで閉じる"
-        ]
-      },
-      {
-        "id": "Q-MAP-SHAPES-TO-FRAME",
-        "owner": "integrator",
-        "blocks": [
-          "E0 発注 2 が forecastLayer を frame へつなぐ所"
-        ],
-        "resolveBy": "E0 発注 2 の起草の前",
-        "requiredEvidence": [
-          "forecastLayer は細分区域の形と anchors と view を受けるが、screenFrame（ShellFrameInput）は形を受けない。main.ts が読んだ形を ShellFrameInput に足すか、forecastLayer を main.ts の側で呼ぶかを決める（S0 の所有の file を変えるので統合担当の直列）",
-          "M0 発注 1 のヘルツの総合レビューの P3（2026-12-15、直さず送る）: main.ts の drawMap は frame が替わるたびに 188 区域の塗り・枠・字を書き直し、forecastLayer は呼ぶたびに字の全組の比べ（区域 188 まで）と名札の 1px ずつの探しを走らせる。つなぐときは、予測が替わった時だけ forecastLayer を呼ぶか、呼ぶ頻度と時間を量って決める"
         ]
       },
       {

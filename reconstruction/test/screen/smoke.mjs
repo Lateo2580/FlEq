@@ -548,6 +548,24 @@ async function run() {
     check(`P4-EEWL-T02 ${name}: 長さの変わる字だけが white-space: pre`, read != null && read.length === cards.length && read.every((card) => card.wrong.length === 0), JSON.stringify(read));
   }
 
+  // P4-EUA-T03（P4-EUA-AC03）: 区域不明の印が「最大予測震度」の字の行に収まる。余りの少ない組だけを描く。地域名はどれも空なので、小さいカードは空の欄が 1 行分の 42.5px を取ることも見る（P4-EUA-AC02）
+  for (const [name, count, operation, unknownAreas, text] of [["1 枚の訓練の 200", 1, "training", 200, "区域不明200"], ["2 枚の通常の 2", 2, "normal", 2, "区域不明 2"],
+    ["2 枚の通常の 20", 2, "normal", 20, "区域不明20"], ["3 枚の訓練の 1", 3, "training", 1, "不明"]]) {
+    sequence += 1;
+    server.publishWire(eewSnapshot(sequence, Array.from({ length: count }, (_, i) => eewCard(i, i === 0 ? { operation, unknownAreas, ...(count === 1 ? { rows: [area("740", 5)] } : {}) } : {})), 0), true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+    const value = painted ? await probe(`(() => { const mark = document.querySelector(".fx-eew-unknown"); if (mark == null) return null;
+      const label = mark.previousElementSibling, next = mark.nextElementSibling, train = next?.matches(".fx-eew-train") ? next : null, row = mark.closest(".row"), range = document.createRange();
+      range.selectNodeContents(label);
+      const m = mark.getBoundingClientRect(), l = range.getBoundingClientRect(), t = train?.getBoundingClientRect(), right = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+      return { text: mark.textContent, label: label.textContent, middle: (m.top + m.bottom - l.top - l.bottom) / 2, before: m.left - l.right, after: t == null ? null : t.left - m.right, end: (t ?? m).right - right,
+        height: m.height, border: getComputedStyle(mark).borderTopStyle, area: row.querySelector(".fx-eewc-area")?.getBoundingClientRect().height ?? null }; })()`) : null;
+    const id = `P4-EUA-T03 ${name}: 印が「最大予測震度」の字と同じ行に収まり、右端がそろう`;
+    if (FONT_DIR == null) { results.push({ id, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(value)}` }); continue; }
+    check(id, value != null && value.text === text && value.label === "最大予測震度" && Math.abs(value.middle) <= 1 && value.before >= 10 && (operation === "training" ? value.after != null && Math.abs(value.after - 10) <= 0.5 : value.after == null)
+      && Math.abs(value.end) <= 0.5 && Math.abs(value.height - 37.5) < 0.1 && value.border === "dashed" && (count === 1 ? value.area == null : Math.abs(value.area - 42.5) < 0.1) && await probe(fits), JSON.stringify(value));
+  }
+
   // P4-SCF-T05（P4-SCF-AC04・AC05）: 作れないカードと緊急地震速報のカードがある公開を 3 回。緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件
   const warned = [], thrown = [];
   socket.on("message", (raw) => { const { method, params } = JSON.parse(raw.toString());

@@ -6,7 +6,7 @@ import type {
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
-import { clockText, formatJstTime } from "./time.js";
+import { clockText, formatJstTime } from "./time.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
@@ -145,7 +145,7 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[]): ShellCo
 
 function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input;
-  const { cards, lostEew, diagnostics } = collect(state, nowMs);
+  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input), diagnostics = [...cardFaults, ...forecast.faults];
   const slotted = slotCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードも数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
@@ -201,7 +201,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
       openable: card?.opened != null, under: placement.under, rows, mark: slice?.mark ?? null, token: card?.token ?? null, column: placement.column };
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
-  const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [CARD_SOURCES[item.entry].title])))];
+  const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
   const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
@@ -211,8 +211,8 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted + lostEew) : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: null,
-    map: [], marks: [], diagnostics,
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: forecast.title,
+    map: forecast.map, marks: forecast.marks, diagnostics,
   };
 }
 
@@ -308,6 +308,26 @@ function domainRows({ current, connection, recovery }: DisplayWireSnapshot, sile
   // 届いた値がいつの物か分からない間は、失敗だけを残す（P4-DR-D-STALE）
   const stale = silent || connection?.state === "reconnecting";
   return [...domainRow("再取得失敗", failed), ...(stale ? [] : [...domainRow("情報が未確認", unverified), ...domainRow("再取得中", running)])];
+}
+
+// ---- 緊急地震速報の地図（P4-EEW-MAP-001）----
+// 画面が読む欄の全部。型に合わない字は、描く途中で初めて例外になり、取り消された地震の × 印が残る（P4-EMAP-AC04 (3)(4)）
+const isForecast = fields<MapForecastLayer>({
+  map: list(fields<ShellMapPaint>({ layer: isString, code: isString, token: isString, hatch: oneOf(true, false), int7Edge: oneOf(null, "inside", "outside"),
+    label: orNull(fields<NonNullable<ShellMapPaint["label"]>>({ text: isString, x: isNumber, y: isNumber, token: isString })) })),
+  marks: list(fields<ShellMapMark>({ id: isString, lat: isNumber, lon: isNumber, token: isString, kind: oneOf("eewEpicenter"), letter: orNull(isString),
+    label: orNull(fields<NonNullable<ShellMapMark["label"]>>({ text: isString, x: isNumber, y: isNumber, training: oneOf(true, false) })) })),
+  title: orNull(isString),
+});
+// 作れない時は地図だけを空にする。ここで受け止めないと、値の 1 か所の不具合でカードの続報と取消まで描かれない（P4-EMAP-D-FAULT）
+function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
+  const none = { map: [], marks: [], title: null, faults: [] };
+  if (map == null || snapshot == null || unsupported) return none;
+  try {
+    const layer = eewMap(snapshot, map), wrong = isForecast(layer);
+    if (wrong != null) throw new TypeError(`map${wrong}`);
+    return { ...layer, faults: [] };
+  } catch (error) { return { ...none, faults: [{ reason: "mapThrew", error }] }; }
 }
 
 export { receiveShell, screenFrame, shellSync };
