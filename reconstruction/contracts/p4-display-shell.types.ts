@@ -57,7 +57,7 @@ export type ShellBase = Readonly<{ id: string; report: ShellEewReport }>;
 export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
   base: readonly ShellBase[] }>;
 // reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
-// sync は snapshot を採るたびに当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001）と、開けるカードがあるか、slot の無い右の列のカードがあるか（P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
+// sync は snapshot を採るたびに当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001）と、開けるカードがあるか、slot の無い右の列のカードがあるか（取消のカードを下ろしている間は偽、P4-CCD-D-RAISED。P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
 // frame はこの state で組んだ frame（受けた時の receiveShell だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
 export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }>

@@ -960,7 +960,7 @@ P4 は板の往復と Pi の実機の確かめの比率が P3 より高く、作
 |---|---|---|
 | 1 | `P4-EEW-MAP-001`（E0 発注 2a）∥ `P4-EEW-UNKNOWN-AREA-001` ∥ `P4-REMOVAL-NAMES-001`（発注 1 → 発注 2） | 実装済み（P4-REMOVAL-NAMES-001 の発注 2 だけは 2 回目の束〔commit は 06df6347・932987fe〕）、配送 2026-12-28 の束〔commit は 4dc32c9c・6211a879・1c1cac2f・320ec257〕。待つ契約は無い。P4-REMOVAL-NAMES-001 の発注 2 は、津波の観測点の詳細のページの直し（fix/station-page、`owner-runtime.ts`）の後。`eew-cards.test.ts` は前の 2 本が触るので、合わせるのは統合担当 |
 | 2 | `P4-SCENE-001`（S1 発注 1 の 1 本目）∥ `P4-REGION-READ-001`（R0 の「値を読んで送る」分） | 実装済み、配送 2026-12-28 の 2 回目の束〔commit は cc3c7c9a・b78884f5・dd7af95b〕。回 1 の後。P4-REGION-READ-001 は `display-wire.ts` の直列で P4-REMOVAL-NAMES-001 の発注 1 の後 |
-| 3 | `P4-EEW-CANCEL-CARD-001`（緊急地震速報の取消のカードを低くする） | 実装済み、配送 2026-12-28 の 3 回目〔commit は（配送の時に統合担当が書く）〕。P4-SCENE-001・P4-EEW-MAP-001・P4-EEW-UNKNOWN-AREA-001 の後、C0 発注 1 の 2 本目（右の列の警報のカード）の前か同じ配送。P4-QUAKE-CARD-001 とはどちらが先でもよいが、同時に進めない |
+| 3 | `P4-EEW-CANCEL-CARD-001`（緊急地震速報の取消のカードを低くする） | 実装済み、配送 2026-12-28 の 3 回目〔commit は 36a4c7aa・dc5b2942〕。P4-SCENE-001・P4-EEW-MAP-001・P4-EEW-UNKNOWN-AREA-001 の後、C0 発注 1 の 2 本目（右の列の警報のカード）の前か同じ配送。P4-QUAKE-CARD-001 とはどちらが先でもよいが、同時に進めない |
 | 作者の答えの後 | `P4-SAVE-FAIL-ROW-001`（C2 の 3 本目の 2 つ目） | 行の字の答え。`frame.ts` を触る契約と同時に進めない（回 2 なら並べられる） |
 | 作者の答えの後 | `P4-TSUNAMI-LINE-001`（T0 の 2 本目） | 線を引く所と、大津波警報の線の太さの答え、P4-EEW-MAP-001 の後。画面のほかの契約と同時に進めない |
 | 作者の答えの後 | `P4-QUAKE-CARD-001`（C0 発注 1 の 1 本目） | 解除の後の字の答え、P4-SCENE-001 の後 |
