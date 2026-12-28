@@ -1,0 +1,477 @@
+{
+  "meta": {
+    "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
+    "sha256": "e388449d8815eda41bb506575bbfd04d8908a82004c2911245ad468c8e056ae9",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-LS-D-VALUE",
+        "kind": "作者",
+        "A": "字の間を −0.04em にする（字どうしを近づける側。1 字ごとに、その字の大きさの 4%）",
+        "B": "＋0.04em にする（字どうしを離す側）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "値 0.04em は作者の答え。詰める側は統合担当の読み（12-19 22:21 の問いの文が「少し詰めますか？」）",
+        "ruling": "0.04em は作者の答え（2026-12-19 22:21、その他の欄の字「0.04emにしてください。」。問いの文は「画面の字の間を少し詰めますか？（ページの問い 3）」）。詰める側（−）は統合担当の読み",
+        "reason": "答えの字に符号は無い。問いの文が詰めるかを聞いていて、問いの前の作者の字が「どちらかというと縮める方向を検討しています」で、ページの図は 0・−0.02em・−0.04em・−0.06em の 4 段だった（どれも作業ノート〔repo 外〕の 2026-12-19 夜の問いと答えと、作者が見たページ）"
+      },
+      {
+        "id": "P4-LS-D-RANGE",
+        "kind": "作者",
+        "A": "情報ディスプレイの画面の字の全部に掛ける（カード・札の中の字・時計・状態の表示・件数の箱・地図の上の字）。時計の数字の箱も同じ量だけ狭める（P4-LS-D-CLOCK-BOX）",
+        "B": "時計の箱の中の字（数字・「/」・「:」・「時刻不明」）だけ今のままにし、ほかの全部に掛ける",
+        "C": "カードの札のほかの字・状態の表示・件数の箱だけに掛ける。時計の箱の中、札の中の字（「5弱」「6強」「不明」「取消」など）、地図の上の字（区域の震度・名札・「予測震度」）は今のまま。カードの中の時刻・M・深さの数字は詰まる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝の答え）",
+        "ruling": "A。作者の答え「文字間隔については全てに適用する形でお願いします。」（2026-12-20 朝、チャット。見比べの図は見ていない）。時計の年月日・時刻、震度の札、地図の上の字も含む。詰める側（−）は 12-19 22:21 の問い「画面の字の間を少し詰めますか？」への答えからの統合担当の読みのまま",
+        "reason": "作者が答えた時のページの図には、−0.04em の時計・大きな震度の札・地図の上の字が入っていた（Q-LS-SEEN-RANGE）。ページの字は「詰めたのは画面の中の字の全部（カード・時計・上の中央の表示・凡例・地図の上の字）です。」で、「もっと詰めたい・一部の字だけ詰めたいときは、そう書いてください。」もあった（どちらも統合担当の字）。答えの字は「0.04emにしてください。」だけで、範囲に触れていない。見て答えた範囲にいちばん近いのは A（統合担当の読み）。"
+      },
+      {
+        "id": "P4-LS-D-CLOCK-BOX",
+        "kind": "統合担当",
+        "A": "時計の数字の箱 .fx-d の幅を、1ch に字の間を足した幅にする（56px の数字で 2.24px 狭い）",
+        "B": "箱の幅は 1ch のままにする。数字の間は今のままで、「:」と「/」の後ろだけが詰まる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め。作者の「全てに適用」〔2026-12-20 朝、P4-LS-D-RANGE=A〕で時計も範囲に入った。箱のある時計の形は作者に見せていないので、Q-LS-PI-VIEW で時計も見てもらう）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "図の時計には数字の箱が無く、数字の間も詰まっていた。製品は数字を 1ch の箱に 1 字ずつ置くので、字の間を掛けるだけでは数字の間が変わらず、見せた図と違う。箱の幅は全部の数字で同じままなので、秒が変わっても数字が横に動かない決まり（作者の裁定 2026-12-06 05:34・06:17、DS-CLOCK-10）は変わらない"
+      },
+      {
+        "id": "P4-LS-D-CALC",
+        "kind": "統合担当",
+        "A": "量った幅の表（字の間 0 の値）は書き換えず、幅を計算する所で 1 字ごとに字の間を足す。値は tokens.ts の 1 か所に置き、CSS と計算の両方がそれを読む。12-20 の後に入った表（地震 24時間のカードの名前の幅 288・282 と時刻の幅 101、分野の行の字 30 と「・」15）も同じで、書き換えない",
+        "B": "量った幅の表を、字の間を足した値に書き換える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 夜の起草）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "B は Pi で見て値を決め直すたびに、表の全部を書き換えることになる。A は表の値を本物の書体と照らす今の smoke がそのまま使える"
+      },
+      {
+        "id": "P4-LS-D-MORE",
+        "kind": "統合担当",
+        "A": "時計の上の件数の箱（「緊急地震速報 ほか 1 件」）の矩形は今のままにする。中の字は「ほか 1 件」の 13 字で 15.6px 狭くなり、左右の空きが 14px から 21.8px に広がる（「1」よりほかの数字は 3.89px 広いので、空きは件数で変わる。今も同じ）",
+        "B": "箱の幅も字に合わせて 15.6px 狭める",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-19 夜の起草）",
+        "ruling": "A（統合担当の決め）",
+        "reason": "図に無い物なので今の矩形（DS-LAYOUT-31 の実測、P4-EEW2-AC08）を残す。この箱の幅は字を切る・折る判定に使わないので、字が切れたり行が変わったりしない"
+      },
+      {
+        "id": "P4-LS-D-LAST-CHAR",
+        "kind": "統合担当",
+        "A": "行の幅は、行の全部の字に字の間を足す。行の最後の字の後ろの −0.04em も数える（N 字なら N 回）。決まった文の表 FIXED の幅にも同じに N 回足す",
+        "B": "最後の字の後ろは数えない（N−1 回）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（起草の決め、2026-12-20。作者には聞いていない）",
+        "ruling": "A（起草の決め）",
+        "reason": "CSS の letter-spacing は最後の字の後ろにも入り、描いた字の箱の幅が N 回ぶん狭くなる（Q-LS-LAST-CHAR の実測）。A なら計算の幅と描いた箱の幅が同じ量だけ変わる。A で欄の幅ちょうどに入る行は、最後の字の送り幅の右端が欄を 0.04em（30px で 1.2px、40px で 1.6px）まで越えるが、欄の右には 10px（到達予想時刻の列との間）か 26px（カードの内側）の空きがあり、切れない"
+      },
+      {
+        "id": "P4-LS-D-GUESS-FOLD",
+        "kind": "作者",
+        "A": "このまま出す。2 件の形の一覧で、Condition「既に主要動到達と推測」が「既に主要動到達と推」「測」の 2 行になる",
+        "B": "この字だけ、折れる所を今と同じ「既に主要動到達と」「推測」に決める物を計算に足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 09:2x の答え）",
+        "ruling": "A（本契約では「既に主要動到達と推」「測」のまま出す）。作者の答え「空いた時刻の欄まで使う」: 到達予想時刻の無い区域は、空いた時刻の列まで字を広げて 1 行にする。列の幅の決まりを変えるので別の契約 P4-EEW-CONDITION-WIDE-001（まだ起草していない）で、本契約の後に入れる。1 行に収まるまで詰める案は −0.112em が要り、本物の書体で線どうしが触れた（図 guess.png、作者に見せた）",
+        "reason": "気象庁の解説資料にある字で、実際に出る。どちらも 2 行で、行の高さ・出る区域の数・字の欠けは変わらない。変わるのは「推測」の語が行をまたぐことだけ。欄が 264px の時（2 件の形で、到達予想時刻の列がある報）だけ起き、1 件の大カード（256px）は「既に主要動到達と」「推測」のまま、時刻の列の無い報（406・414px）は 1 行のまま。B は字 1 つのための例外を計算に足す"
+      },
+      {
+        "id": "P4-LS-D-DOMAIN-ROW",
+        "kind": "統合担当",
+        "A": "上の中央の分野の行（「再取得失敗」「情報が未確認」「再取得中」の名前の並び）の折る所も、字の間を足した幅で決める。段の幅の上限 420px は変えない",
+        "B": "折る所は字の間 0 の幅のまま決める。描いた段は上限より狭くなり、折る所は今と同じ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の決め（2026-12-28。作者には聞いていない。統合担当が確かめる）",
+        "ruling": "A（起草の決め）",
+        "reason": "P4-LS-AC01 の不変条件と作者の答え「文字間隔については全てに適用する形でお願いします。」に合わせる。A で変わるのは、並ぶ名前の組によって折る所が後ろへ動くか、段が 1 つ減ること（P4-LS-AC12）。B は、入る名前が次の段へ送られるだけで、字は欠けない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-LS-WIDTH-PLACES",
+        "status": "closed",
+        "source": "2026-12-28 に 9e7e32d3 の reconstruction/src/display/screen/ の全 file を、width・幅・char・length・font・measure・ch などの語で引き直し、当たった所を読んだ（2026-12-19〜20 の調べは 18ce571f・77209fd4）",
+        "closed": "字の幅から何かを決める計算は 7 か所。12-20 からある物: (1) eew-cards.ts の lines（FIXED と glyph）。緊急地震速報のカードのほか、12-20 の後に入った、右の列へ下ろした取消のカードと、地震 24時間のカードの震源の名前・M と深さ・地域の並びも、全部これを通る（通る側では足さない） (2) map.ts の glyphWidth (3) map.ts の nameSize (4) frame.ts の moreBox（P4-LS-D-MORE=A で変えない）。12-20 の後に増えた物: (5) quake-cards.ts の圧縮の形の、名前に使える幅（時刻の幅 101 か「時刻不明」の 120 を引く所） (6) 同じ所の、量った名前の幅の表 NAME_WIDTHS（カムチャツカ半島付近・ニュージーランド付近）との比べ (7) frame.ts の domainRow（字 30px・「・」15px で数え、420px で折る）。CSS の .fx-d の幅 1ch は計算の式ではないが、字の間に従わない（P4-LS-D-CLOCK-BOX）。字の幅を計算しない物: 区域不明の印（件数の桁と区分で字を選ぶ。幅は CSS が決める）、状態の行の 2 行の折り（字ごとに決めてある）、低い取消のカードの「取消」の箱（幅は中身で決まる）、時計の幅・時刻の列 140・札の幅（固定の数）、layout.ts・pages.ts・eew-map.ts。host が測定のために配る chrome-eew/ は本契約では変えない"
+      },
+      {
+        "id": "Q-LS-SHOWN-NOW",
+        "status": "closed",
+        "source": "2026-12-28 起草（9e7e32d3 の cards.ts・frame.ts・main.ts）",
+        "closed": "今の製品の画面に載っている物: 緊急地震速報のカード（大・小・手前の取消・右の列へ下ろした取消）と区域不明の印、地震 24時間のカード、時計、件数の箱、上の中央の行（状態・分野・赤い 1 行）、地図の区域の震度の字・震央の名札・「予測震度」（P4-EEW-MAP-001 で画面に出るようになった）、ページの表示。まだ製品に無く spec だけの物: 気象の警報の列、津波のカード、設定した地域、上の中央の日付つきの表示、上の中央の 1 行のお知らせ、凡例"
+      },
+      {
+        "id": "Q-LS-PROTOTYPE",
+        "status": "closed",
+        "source": "カード: 2026-12-20、77209fd4 の木を変えず、P4-EEW-LINES-001 の AC02・AC03 の条文から書いた式で数え、読み込みの時だけ字の間を足した eew-cards.ts と照らした（でたらめの字 20 万本を含む 203,835 組で、行の字の列が違う組は 0、字の間で行が増えた組は 0）。地図: 2026-12-19〜20 の試作（18ce571f の木。map.ts・tokens.ts・map.test.ts は 77209fd4 でも同じ file。2026-12-20 に c2744cea の木でレビューの子が走らせ、全部の数が一致した）。2026-12-28 に、9e7e32d3 へ当てた実装の dist で地図の段 4・5弱・1 の字の数（50〜100%）を数え直し、全部一致した。カードの行の lines の折れ目の式・glyph・FIXED は 788f6597 から 9e7e32d3 まで同じ字（差分で確かめた）なので、行の数は数え直していない",
+        "closed": "−0.04em で (1) カードの行: 数は P4-LS-AC03 (2)〜(4) (2) 試験（12-20 の木）: 読み込みの時だけ字の間を足すと、eew-cards.test.ts の 23 本のうち 2 本（区域 620 の it と P4-EEWL-T01）が落ち、字の間 0 なら全部通る。frame・client・layers・paginate・shell-types・static の 142 本は期待を変えずに通る (3) 地図で全部の区域に同じ段を置いたときに出る字の数: 段 4 は 100% で 24 → 26・90% で 43 → 44・80% で 58 → 61・70〜50% で 61 → 64、段 5弱 は 0 → 0・1 → 2・8 → 8・8 → 10、段 1 は 31 → 32・46 → 46・67 → 71・72 → 74。隣の字との重なりの判定も変わるので、出なくなる区域もある（例: 90% の段 4 の福井県嶺北・愛知県西部） (4) map.ts の誤りを 1 つずつ入れた値: 2 字に足さない・2 字に 1 字ぶんだけ足す → 571 の字が出ない、「1」に足さない → 381 の字が出ない、ほかの 1 字に足さない → 127 の字が出ない（どれも P4-LS-T04 の期待で落ちる）"
+      },
+      {
+        "id": "Q-LS-LAST-CHAR",
+        "status": "closed",
+        "source": "作業の記録（repo 外）の fig-ls の実測（Mac の Chrome）",
+        "closed": "字の間は最後の字の後ろにも入る。30px の 26 字「12月28日 16:27 岐阜県美濃中西部 M7.1」は 0 で 634.3px、−0.04em で 603.1px（差 31.2＝26×1.2）、36px の 8 字「土砂災害危険警報」は 288 → 276.5px（差 11.5＝8×1.44）。計算は字の数ぶん足せば CSS と合う。Pi の Chromium では測っていない（P4-LS-AC09）"
+      },
+      {
+        "id": "Q-LS-SEEN-RANGE",
+        "status": "closed",
+        "source": "2026-12-20 作者が答えた時のページ（repo 外、2026-12-19 の判断のページ）の図と字を開いて見た。図はどれも図の道具で描いた形",
+        "closed": "−0.04em の形が図に入っていた物: 大きいカードの「6弱」（100px）と一覧の札「5強」「5弱」「4」（30px）、小さいカード、気象の警報、地震 24時間、上の中央の表示（ここまで切り出しの図で 4 段の見比べ）、時計（切り出しの図で 4 段の見比べ。見る所は「年月日と時刻の数字の間」）、地図の上の区域の震度「1」〜「4」「5弱」「5強」と凡例（画面全体の図で、今と −0.04em の 2 枚。地震の分布の地図で、見る所としては挙げていない）。入っていなかった物: 数字を 1 字ずつ箱に置く製品の時計、緊急地震速報の予測の地図と震源名の名札、件数の箱、「以上」「不明」「取消」の札、「訓練」、状態の表示"
+      },
+      {
+        "id": "Q-LS-QUAKE-NAMES",
+        "status": "closed",
+        "source": "2026-12-28、9e7e32d3 へ当てた実装の dist で、気象庁のコード表の震央地名 343（telegram-gen の VXSE53 の表）と「震源は調査中です」を、字の間 0 と −0.04em で 1 つずつカードにした（使い捨ての script）",
+        "closed": "ふつうの形と圧縮の形は、どちらの値でも全部 1 行。圧縮の形で時刻が「時刻不明」の行だけ、2 行になる名前が 4 つ（山梨県東部・富士五湖、熊本県天草・芦北地方、カムチャツカ半島付近、ニュージーランド付近）から 0 になる。いちばん余りの小さいのは山梨・熊本の 0.77px（見積もり）とカムチャツカの 0.8px（量った幅の切り上げから）。取消のカードの震源（36px/488・36px/376・30px/376・30px/488）で行の替わる名前は 0"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。画面の字の間と、それに伴う幅の計算だけを変える"
+    }
+  },
+  "contract": {
+    "contractId": "P4-LETTER-SPACING-001",
+    "mode": "implementation",
+    "objective": "情報ディスプレイの画面（reconstruction/src/display/screen/）の字の間を −0.04em にする（DS-TYPE-17、P4-LS-D-VALUE）。CSS の letter-spacing と、製品が前もって行う字の幅の計算を、同じ 1 つの値から同じ量だけ変える。CSS だけ変えると、入る字が次の行へ折れ、「…」で切れる。計算だけ変えると、描いた行が欄の右へはみ出す。変えないもの: 字の大きさ・行の高さ・カードの幅と高さの上限・段の幅の上限 420px・時計の 2 通りの矩形と件数の箱の矩形・電文から出す字・折れる所の決まりと空白の扱い（P4-EEW-LINES-001）・地図の縮尺",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-letter-spacing.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-lines.json",
+      "reconstruction/contracts/p4-map.json",
+      "reconstruction/contracts/p4-map-tables.md",
+      "reconstruction/contracts/p4-display-shell-004.json",
+      "reconstruction/contracts/p4-display-shell-004-tables.md",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/map.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/contracts/p4-domain-status.json",
+      "reconstruction/contracts/p4-status-notices.json",
+      "reconstruction/contracts/p4-eew-cancel-card.json",
+      "reconstruction/contracts/p4-eew-unknown-area.json",
+      "reconstruction/contracts/p4-eew-map.json",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/quake-cards.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/map/map.test.ts",
+      "reconstruction/test/map/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/tokens.ts（字の間の値を 1 つ足す所だけ。map.glyph の 15.13・18.23・42.23、more、quakeCard.time の 101、status.char・dot の値は字の間 0 の幅のまま変えない（書き換えて計算でも足すと、字の間を二重に足す）。行の数を変えない: :11・:23・:24・:83 を他の契約が «» で引く）",
+      "reconstruction/src/display/screen/index.html（#screen の下の全部の字に字の間を掛ける決まりと、.fx-d の幅とその上のコメントだけ。行の数を変えない: :19・:22・:36・:39・:42・:53 を «» で引く契約がある）",
+      "reconstruction/src/display/screen/main.ts（cssVariables が字の間を px を付けずに渡す所だけ。行の数を変えない。«» で引かれる行は :56 から後ろ）",
+      "reconstruction/src/display/screen/eew-cards.ts（lines の幅の計算の 2 か所〔字ごとの幅と、FIXED の幅〕とその上のコメントだけ。glyph と FIXED の値・折れ目の式は変えない。行の数を変えない: :113 を «» で引く契約がある）",
+      "reconstruction/src/display/screen/map.ts（glyphWidth・nameSize とその上のコメントだけ。行の数を変えない: :150 を «» で引く契約がある）",
+      "reconstruction/src/display/screen/quake-cards.ts（圧縮の形の、名前に使える幅と NAME_WIDTHS の比べと、NAME_WIDTHS の上のコメントだけ。表の値は変えない）",
+      "reconstruction/src/display/screen/frame.ts（domainRow の幅の計算とその上のコメントだけ。moreBox は変えない。行の数を変えない: :9 から :207 の 7 行を «» で引く契約がある）",
+      "reconstruction/test/screen/eew-cards.test.ts（P4-LS-AC08 (3) の期待・入力・コメントと、T01 の (k) の 1 行だけ）",
+      "reconstruction/test/screen/quake-cards.test.ts（P4-LS-AC08 (3) の (f)(g) の it の期待と入力だけ）",
+      "reconstruction/test/screen/frame.test.ts（P4-LS-AC08 (3) の「11 個で 4 段」の期待だけ）",
+      "reconstruction/test/map/map.test.ts（P4-LS-AC08 (3) の幅の数とコメントと、P4-LS-T04 の期待 1 つだけ）",
+      "reconstruction/test/screen/smoke.mjs（P4-LS-T02・T03 の確かめを足すことと、P4-LS-AC08 (3) の期待だけ。足す場所は、大カードの場面の後で、画面を 960×540 にする (f) の前: 半分の倍率では px の値が半分になる。:339 までの行を «» で引く契約がある）",
+      "reconstruction/test/map/smoke.mjs（P4-LS-T05 の確かめと、それに要る書体の読み込みを足すだけ）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-LS-AC08 (1)(2) の原文の改訂（docs/specs/reconstruction-display-design.md と、reconstruction/contracts/ の p4-eew-display-002.json・p4-eew-lines.json・p4-map.json・p4-map-tables.md・p4-display-shell-004.json・p4-display-shell-004-tables.md・p4-quake-card.json・p4-domain-status.json・p4-status-notices.json・p4-eew-cancel-card.json・p4-eew-unknown-area.json、各 meta.sha256）と、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-LINES-001",
+      "P4-MAP-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-004",
+      "P4-QUAKE-CARD-001",
+      "P4-DOMAIN-STATUS-001",
+      "P4-STATUS-NOTICES-001",
+      "P4-EEW-CANCEL-CARD-001",
+      "P4-EEW-UNKNOWN-AREA-001",
+      "P4-EEW-MAP-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellMapPaint"
+    ],
+    "publicFunctions": [
+      "口は変えない。eewCards・quakeCards・lines・FIXED・forecastLayer・overviewView・screenFrame の引数と戻りの形、ShellFrame の型は変えない。export を足さない。FIXED の値は字の間 0 で量った幅のまま"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__37_01_03_240613_VXSE43",
+      "test__fixtures__77_01_33_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "まだ製品に無い物（Q-LS-SHOWN-NOW の後ろの組）の表示とページの数。後の契約は P4-LS-AC07 に従う",
+      "分野の行の段の幅の上限 420px と、折った段の数を減らす工夫（P4-DOMAIN-STATUS-001 の仮の値。Pi の画面で決め直す）",
+      "件数の箱の矩形（P4-LS-D-MORE=A）と、3 桁以上の件数の幅の仮の式（P4-EEW2 の表 §7）",
+      "中央寄せと右寄せの字のずれの直し（P4-LS-AC06。時計の数字の箱の中の 2% を含む）。見せた図にも同じずれがある",
+      "測定用の画面 reconstruction/src/display/chrome-eew/ と、旧築の画面（display/frontend/）",
+      "字の間を利用者が選ぶ設定",
+      "DS（デザインシステム、repo 外）の bundle.css・README の改訂。spec の改訂と一緒に統合担当が別に行う",
+      "名札の幅を字ごとの幅で数えることと、置ける幅を越える長い震源名の扱い（P4-LS-AC05 (2)。今もある差）",
+      "小さい震度の箱の「不明」「遠地」「まだ」の字の大きさと箱の形（P4-LS-AC06 (5)。量って報告するだけ）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-LS-AC01",
+        "requirement": "値は 1 か所: 字の間 −0.04（em）を tokens.ts に 1 つだけ置き、画面の CSS と、P4-LS-AC03・AC05・AC11・AC12 の計算がそれを読む。不変条件: 件数の箱の矩形（P4-LS-D-MORE）のほかは、どの字も、描く幅と計算の幅が、字の間 0 の幅から同じ量（−0.04×その字の大きさ）だけ変わる。最後の字の後ろも数える（P4-LS-D-LAST-CHAR）。Pi で見て値を決め直すときに変える製品の値は、この 1 つだけ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/main.ts"
+        ]
+      },
+      {
+        "id": "P4-LS-AC02",
+        "requirement": "掛ける範囲（P4-LS-D-RANGE=A）: #screen の下の全部の字。SVG の地図の字を含む。量は字ごとの大きさに対する割合で、親の字の大きさで決まった px を受け継がない（#screen にだけ掛けると、根の字の大きさで決まった px が子へ渡り、100px の字も 30px の字と同じ量しか詰まらない。#screen とその下の全部の要素に掛ける）。例: 30px の字は −1.2px、時計の時分 56px は −2.24px、大カードの最大予測震度の数字 100px は −4px、地図の区域の字 24px は −0.96px。利用者に出る差: 今の製品に載っている物では、カード（緊急地震速報・取消・地震 24時間）・時計・件数の箱・上の中央の行・地図の上の字が詰まって見える",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/index.html"
+        ]
+      },
+      {
+        "id": "P4-LS-AC03",
+        "requirement": "緊急地震速報のカードの行と「…」。折れる所の決まり・空白の扱い・画面に折らせないことは P4-EEW-LINES-001 のままで、幅だけが字の間を足した幅になる。(1) 行の幅は、字の間 0 の幅の和 −0.04×字の大きさ×字の数（P4-LS-D-LAST-CHAR）。FIXED の文も同じ。境界の例: 取消の本文（30px、欄 488px）の漢字 16 字と「。」→ 字の間 0 で 498.03px・2 行・1 件のカードの高さ 347.5、−0.04em で 477.63px・1 行・310。1 件の大カードの区域の Condition（30px、欄 256px）の漢字 8 字と「、」→ 258.03px・2 行・区域の行の高さ 124.5 が、247.23px・1 行・87。漢字 12 字は 2 行のまま (2) 気象庁の字で、行の数とカードの高さは変わらない: 予報の細分区域 188 の名前 × 幅 6 通り（40px/248、34px/376、30px/256・264・406・414）は、2 行になる数（35・0・1・1・0・0）も折れる所も同じ。サンプルの取消の本文 3 種は 1 行・2 行・2 行のままで、1 件のカードの高さは 310・347.5・392.5、小さい形は 259.5・297 のまま。Condition「既に主要動到達と推測」は 256・264 で 2 行、406・414 で 1 行のまま、「ＰＬＵＭ法で推定」は 1 行のまま。「震源は調査中です」は 1 行のまま。折れる所が変わるのは 2 つ: 取消の本文「先ほどの、緊急地震速報（地震動予報）を取り消します。」は「先ほどの、緊急地震速報｜（地震動予報）を取り消します。」→「先ほどの、緊急地震速報（地震動予報）｜を取り消します。」。264px の Condition は「既に主要動到達と｜推測」→「既に主要動到達と推｜測」（P4-LS-D-GUESS-FOLD） (3) 作った取消の文 100 本（P4-EEWL-AC05 の一覧）。1 件と 2 件の形の高さは、19 本が 37.5px 低くなり（3 → 2 行が 6 本、4 → 3 行が 10 本、5 → 4 行が 3 本）、81 本は同じ（うち 15 本は折れる所だけ変わる）、高くなる物は 0。3 件以上の形の高さは 100 本とも同じ（98 本が 297、2 本が 259.5）で、「…」の付く文は 84 本から 78 本に減り、新しく付く文は 0。P4-EEWL-D-EARLY-CUT の 9 本は 3 本に減り、その時に全部見えていた 5 本には付かない。例: 3 件の時の「緊急地震速報（警報）を取り消します。強い揺れは来ません。」は「緊急地震速報（警報）｜を取り消します。強い揺れは来ま…」→「緊急地震速報（警報）を取り消します。｜強い揺れは来ません。」 (4) 残る差（長い字を作った時だけ）: 188 区域の名前そのまま・「地方」つき・「東方沖」つきを震源名にした 2,256 通り（36px と 30px、欄 488・376px、前に「震源 」）で 2 通りが 2 → 1 行になる（36px/488 の「震源 山梨県東部・富士五湖地方」、30px/376 の「震源 熊本県天草・芦北東方沖」）。ほかは折れる所も同じ。行が減ったカードでは、大カードの区域のページの数が減りうる、2 件の形で入る区域が増えうる、取消のカードが低くなりうる（時計の形が替わる組は P4-LS-AC04 (2)）。3 件の形の取消では、震源の行が減って本文の行が増え、高さが 0.5px 増える組がある（例: 震源名が漢字 8 字と「000」、本文が漢字 17 字で 296.5 → 297） (5) 右の列へ下ろした低い取消のカード（P4-EEW-CANCEL-CARD-001）: サンプルの取消の本文 3 種は、1 行・2 行・2 行のままで、1 ページ目の高さは 200.5・238・238 のまま（折れる所が変わるのは (2) と同じ「地震動予報」の 1 つ）。上限の 313 も同じ。作った字では、漢字 16 字と「。」が 2 行・238 から 1 行・200.5 になる。(2)〜(4) の数は 12-20 の木で数えた値（Q-LS-PROTOTYPE）で、手前の大きい形の取消は、今は右の列に生きている別の地震がある間だけ出る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p4-eew-lines.json",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "reconstruction/assets/gis/known-codes.v1.json"
+        ]
+      },
+      {
+        "id": "P4-LS-AC04",
+        "requirement": "時計（P4-LS-D-CLOCK-BOX=A）: (1) 年月日・時分・秒の数字の箱の幅は、どの数字でも同じで、1ch に字の間を足した幅。時計の矩形の 2 通り（左下 540×80 の年月日つきと、下の中央 272×80 の時刻だけ）と中央寄せは今のまま。例: 2026/12/19 23:59 59 → 2026/12/20 00:00 00 で、数字の位置は動かない（今と同じ）。利用者に出る差: 「/」「:」も含めて年月日は 12px、時分は 11.2px、秒は 2.24px 狭くなり、組の幅の左端が 12.7px 右、右端が 12.7px 左へ寄る (2) 2 通りのどちらになるかの決まりも今のまま（緊急地震速報のカードのどれかが左下の矩形と面で重なる間だけ下の中央、P4-EEW2-AC04 (5)）。ただし取消のカードの行が減ると、選ばれる形が変わりうる。例（100%、作り物の字）: 右の列が空で左の列に取消の D・E が残り、E の震源名が漢字 13 字・本文が漢字 64 字 → 「震源」の次の行からの震源名が 2 行から 1 行になり、E の高さは字の間 0 で 446.5・−0.04em で 409、下端は 994.5 と 957 で、時計は下の中央の時刻だけから左下の年月日つきに変わる。実物の取消の文の高さ 259.5・297 では変わらない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell-004.json",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/src/display/screen/index.html",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-LS-AC05",
+        "requirement": "地図の字の計算（P4-EEW-MAP-001 の後は、製品の画面に出る）: (1) 区域の字の幅は 24px で「1」14.17px、「2」「3」「4」「7」17.27px、「5弱」「5強」「6弱」「6強」40.31px になり、載せる条件と重なりの判定（P4-MAP-AC04）はこの幅で行う。例（70%）: 区域 127 の「4」、381 の「1」、571 の「5弱」は、字の間 0 では載らず、−0.04em で載る。1 字の字は形も線の幅も変わらず、描く送り幅と計算の幅が同じ 0.96px だけ狭くなる。線はどの数字も計算の幅の中に収まる（いちばん広い「4」の線は 16.15px で、右に 0.33px 残る）。計算の幅が横に接した 2 つの字の、線どうしの間は、1 字どうしでいちばん狭い組が 2.09px から 1.13px、「5強」の右に「4」が来る組が 1.03px から 0.07px になる（重ならない。太字の書体の file の値からの計算）。「5強」の右端の線は、描く位置が右へ寄るので計算の幅を約 0.7px 越えうる。残る差: すぐ右に別の区域の字か名札があると、線が触れて見えうる（Pi の画面の「5強」で見る、AC09 (3)） (2) 名札の箱の幅は 1 字 28.8px で数える。例: 1 件の「豊後水道」は 136px から 131.2px。右の列の手前 16px・直前の名札の下 8px・陸と区域の字に掛からない決まり（P4-MAP-AC05）は同じ。全角の幅が 1 字ぶんの字（漢字）だけの名前では、描いた名札の箱の幅と計算の幅が合う（片方だけだと、名札と列の間が 16px からずれる）。今もある差で、本契約では直さない物: 中点・仮名・半角のある名前は描く幅が計算より狭く、列との間が 16px より広くなる。26 字の漢字の名前は 764.8px（今は 796px）で、100% の置ける幅 728px を越える",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-map.json",
+          "reconstruction/contracts/p4-map-tables.md",
+          "reconstruction/src/display/screen/map.ts",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-LS-AC06",
+        "requirement": "位置のずれ（最後の字の後ろにも字の間が入るため）: (1) 中央寄せの字は、字の大きさの 2% だけ右へ寄る。例: 最大予測震度の札の 100px の数字で 2px、30px の字で 0.6px、地図の 24px の字で 0.48px。時計の数字も、狭くした箱の中央から右へ 2% 寄る（56px で 1.12px）。どの数字も同じ割合なので、秒が変わっても位置は動かない (2) 右寄せの字は、字の大きさの 4% だけ右へ出る。例: 到達予想時刻の 30px で 1.2px。右側はカードの内側の余白 22px の中に収まり、切れない。左側: 時刻の字はコロンを含めて列の幅 140px に近いので、左の区域名との間 10px を全部は当てにできない。区域名と時刻の字の左右の端が重ならないことを、本物の書体で見る（AC09 (4)） (3) カードの高さの上限・上端の位置・震度の札と A〜F の札の大きさ・時刻の列 140px・件数の箱の矩形は変わらない (4) 幅を字で決める枠は、字の数の分だけ狭くなる（30px で 1 字 1.2px）: 「訓練」「試験」は 2.4px、低い取消のカードの「取消」の箱は 84px から 81.6px、区域不明の印は「区域不明200」で 8.4px、地震のカードの「津波情報あり」は 7.2px、上の中央の行は字の数 × 1.2px（日付の付いた切断は 757.7px から 722.9px、計算） (5) 小さい震度の箱（64×40、枠の内側 58px）の 2 字の送り幅は、「不明」「遠地」が 60px から 57.6px、「まだ」が 58.8px から 56.4px になり、内側に入る。中央から 0.6px 右へ寄るので、最後の字の送り幅の右の端は内側の端を 1.0px（「まだ」は 0.4px）越える（計算）。字の線が枠に掛かるかは、量って報告する（P4-LS-AC09 (5)）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/contracts/p4-eew-cancel-card.json",
+          "reconstruction/contracts/p4-eew-unknown-area.json",
+          "reconstruction/contracts/p4-status-notices.json"
+        ]
+      },
+      {
+        "id": "P4-LS-AC07",
+        "requirement": "後の契約への決まり: 字の幅から行の数・1 行に入る字・ページの割り・箱の幅を決める計算を足すときは、字の間 0 の幅に P4-LS-AC01 の値を 1 字ごとに足す。lines を通る字では足さない（中で足している）。当たる物: 気象の警報の列、津波のカード、上の中央の日付つきの表示（DS-OPEN-139）と 1 行のお知らせ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-LS-AC08",
+        "requirement": "改める字（行の中の置き換えで、行を足さない）。(1)(2) は【配送の commit、統合担当】で、前と後の字の全部は作業の記録（repo 外、2026-12-28 の ls2）に置く。ここには、改めた後に言う事だけを書く。(1) 契約と表 11 file。字の間 0 で書いた幅の数には「字の間 0 の値」と添え、−0.04em の値か本契約の番号を書く: (a) P4-EEW2-AC08 の行を決める幅と 486.01px (b) P4-MAP-D-TEXT-FIT・P4-MAP-T04・レビューの記録の 42.23px・228×41.5px・1 字 30px と、p4-map-tables.md の同じ数 4 か所 (c) P4-DS4 の objective・AC02 (2)・配送の手順 (4) と、その表の、.fx-d の幅（1ch に字の間を足した幅） (d) P4-EEWL-AC03 (4)・AC04 (2)(3)・AC05・T01 の、行の数と折れる所 (e) P4-QCD-AC07 (3) の使える幅と時刻の幅、AC09 (16) の箱の字の幅、T04 の量り方 (f) P4-DR-AC02 (4) の字の幅と「ちょうど 420」、AC06 (27) の重なり、T01・T02 の数 (g) P4-SN-D-FOLD の「製品は字の間を詰めない」、AC06 (21) の幅と重なり (h) P4-CCD-AC02 (2) の「取消」の箱の幅 (i) P4-EUA-AC03 の余り。(2) 表示設計 spec: DS-TYPE-17 の末尾に、契約の ID・時計の数字の箱の幅・件数の箱の左右の空き（「ほか 1 件」で 21.8px）・緊急地震速報のカードの行の数が実物の名前で変わらないことを足す。DS-OPEN-155 に作者の答えを書く。DS-OPEN-171・DS-EEWS-52 (5)・DS-EEWS-62 の「製品の今の字の間は 0」を、入った後の字にする。DS-MAP-111 の「印を足せない行」に、時計の箱の 5 行（DS-CLOCK-10・11、DS-CSS-25・26、DS-LAYOUT-31）を足す（契約が «» で引くので、その行の字は変えない） (3) 既存の試験の期待（変わる理由は、どれも字の間だけ）。eew-cards.test.ts の 2 つの it: 区域 620 の行の高さ 12＋3×37.5 → 12＋2×37.5。P4-EEWL-T01 の (b) の 2 行目「を取り消します。強い揺れは来ま…」→「を取り消します。強い揺れは来ませ…」、(c) →「先ほどの、緊急地震速報（地震動予報）」「を取り消します。」（高さ 347.5 は同じ）。(e)・(f)・(h) は、前の入力では 1 行に入って見たい折り方が出ないので、入力を替える（高さ 347.5 は同じ）: (e) 漢字 16 字＋「0。」、(f)「。」30 字、(h) 漢字 15 字＋「0」。」」。map.test.ts の 2 つの it: 段 4・5 の幅 18.23 → 17.27・42.23 → 40.31、名札の幅 136 → 131.2。落ちないが古くなる数 3 つ（30×6 → 28.8×6、120 → 115.2、18.23 → 17.27）も改める。frame.test.ts の 1 つの it: 「11 個で 4 段」の 2〜4 段目「南海トラフ・気象警報・」「土砂災害・洪水・気象防災速報・」「地方の情報・台風」→「南海トラフ・気象警報・土砂災害・」「洪水・気象防災速報・地方の情報・」「台風」（高さ 168 は同じ）。quake-cards.test.ts の (f)(g) の it: 9 地域の行の「東京都多摩東部」と「ほか 1 地域」が 1 行に入り、332.5 → 295。圧縮の形の「時刻不明」の行は、コード表の名前が 1 行に入るようになって折る場面でなくなるので、名前をいちばん余りの小さい「カムチャツカ半島付近」に替えて 1 行・66 を見て、折る場面は表に無い「山梨県東部・富士五湖東方沖」・103.5 を 1 つ足す。screen/smoke.mjs: 半角の「i」40 字の行 16・16・8 → 17・17・6、「情報が未確認 11 個」の段（frame.test.ts と同じ）、「取消」の箱の幅 84 → 81.6、P4-QCD-AC07 の量った幅に字の間を足す（canvas は CSS の字の間を含まない）。map/smoke.mjs の今の確かめで値を変える物は 0。このほかの期待が落ちたら、変えずに止めて報告する",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p4-eew-lines.json",
+          "reconstruction/contracts/p4-map.json",
+          "reconstruction/contracts/p4-map-tables.md",
+          "reconstruction/contracts/p4-display-shell-004.json",
+          "reconstruction/contracts/p4-display-shell-004-tables.md",
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "reconstruction/test/map/map.test.ts",
+          "reconstruction/test/screen/smoke.mjs",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/contracts/p4-status-notices.json",
+          "reconstruction/contracts/p4-eew-cancel-card.json",
+          "reconstruction/contracts/p4-eew-unknown-area.json",
+          "reconstruction/test/screen/quake-cards.test.ts",
+          "reconstruction/test/screen/frame.test.ts"
+        ]
+      },
+      {
+        "id": "P4-LS-AC09",
+        "requirement": "【配送の前、統合担当】(1) smoke 2 本を、本物の書体（FLEQ_SMOKE_FONT_DIR）で通す (2) Pi の Chromium で、30px の「震源 熊本県天草・芦北地方」と 56px の「0」、SVG の 24px 太字の「4」「5弱」の幅を字の間 0 と −0.04em で測り、差が 字の数×0.04×字の大きさ と 0.5px 以内で合うことを見る。合わなければ配送しない（描いた行の右端が、計算した幅からずれる。画面は折らないので行の数は変わらない） (3) 作者が Pi の画面で見て答える（Q-LS-PI-VIEW）。見せる物は製品の画面の、大カード・2 件の形の Condition「既に主要動到達と推測」・小さいカード 3 件・取消・訓練・「以上」の札・「不明」の札（2 件の形のいちばん小さい破線の札を含む。右へ 0.6px 寄る）・時計・件数の箱・上の中央の行・地図の上の震度の字と名札・地震 24時間のカード・右の列へ下ろした低い取消のカード・区域不明の印（「訓練」から後ろは、作者が見た図に無いか、製品と形が違った） (4) 本物の書体で、大カードの一覧のいちばん長い区域名（1 行に収まる物）と到達予想時刻「00:00:00」の字の左右の端を測り、重ならないことを見る。地図の「5強」は (3) で一緒に見せる (5) 本物の書体で量って決める仮の値。今は「字の間 0 で量った幅 −（字の数 × 0.04em）」の計算で入れてある: 地震のカードの名前 2 つ（30px 太字。276px・270px）、時刻の幅（95px。1 日の 1,440 通りの最大）、「時刻不明」（115.2px）を量り、計算の値を越えないことを見る。越えたら、tokens.ts と表の、字の間 0 の側の数を改める。「時刻不明」の行のカムチャツカ半島付近は余りが 0.8px なので、描いた字と時刻の間が 16px あることも見る。小さい震度の箱の「不明」「遠地」「まだ」「取消」は、描いた線（画素）が枠の線に掛かるかを見て、掛かるなら字を変えずに報告する。低い取消のカードの「取消」の箱の幅（81.6px）は screen/smoke.mjs が見る (6) 能登の 2024-01-01〜02 の再生で、地震のカードのページごとの行の数が P4-QCD-AC05 (4) のままかを見る。地域の並びの行が減った受信があれば、その時刻を報告する",
+        "evidenceRefs": [
+          "reconstruction/test/screen/smoke.mjs",
+          "reconstruction/test/map/smoke.mjs",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-LS-AC10",
+        "requirement": "最小実装・最小テスト: 足す仕組みは値 1 つと、それを掛ける CSS の決まり 1 つ（無いと、P4-LS-AC01 の 2 つの量が別々に変わる）だけ。新しい関数・型・設定・export は作らない。試験は testMapping の 7 本だけで、T01・T04・T06・T07 は今の it の期待と入力を改める形（T04 と T06 は期待を 1 つずつ足す）、T02 の行の照らしは P4-EEWL-T02 の場面の表に 1 行足す形にし、新しい it を足さない。map/smoke.mjs の書体の読み込みは screen/smoke.mjs の今の形に倣う（無いと、開発機に書体が無いときに代わりの書体の幅で通る）",
+        "evidenceRefs": [
+          "AGENTS.md"
+        ]
+      },
+      {
+        "id": "P4-LS-AC11",
+        "requirement": "地震 24時間のカード（P4-QUAKE-CARD-001）。(1) 震源の名前・M と深さ・地域の並びは、P4-LS-AC03 と同じ幅で折る。圧縮の形で名前に使える幅は、時刻の幅が 5 字ぶん狭くなって 291px から 297px、「時刻不明」の行では 272px から 276.8px。量った幅の表にある 2 つの名前も、同じだけ狭く数える（288 → 276px、282 → 270px）。どれも計算で出した仮の値で、本物の書体で量って確かめる（P4-LS-AC09 (5)） (2) 気象庁のコード表の震央地名 343 は、ふつうの形と圧縮の形で全部 1 行のまま。圧縮の形の「時刻不明」の行だけ、4 つの名前が 2 行・103.5px から 1 行・66px になる（Q-LS-QUAKE-NAMES。発生時刻の無い行。合成だけ） (3) 地域の並びは、1 行に入る地域が増えることがあり、行が低くなる。例: 9 地域の「東京都多摩東部」「ほか 1 地域」の 2 行が 1 行になり、332.5px から 295px。高くなる行は無い。行が低くなると、ページごとの件数が変わりうる (4) 変えない物: 行の高さの式・箱の大きさ・時刻を次の行へ送る決まり・カードの幅。M の説明の字と深さ（「M8を超える巨大地震」「深さ 10km」）は 2 行のまま",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/src/display/screen/quake-cards.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/test/screen/quake-cards.test.ts"
+        ]
+      },
+      {
+        "id": "P4-LS-AC12",
+        "requirement": "上の中央の分野の行（P4-DOMAIN-STATUS-001、P4-LS-D-DOMAIN-ROW=A）。(1) 段の幅は 1 字 28.8px、「・」13.8px で数え、上限の 420px は同じ (2) 10 分野の 3 段と、地震から後ろの 8 分野の 3 段は、折る所も高さも変わらない。緊急地震速報を入れた 11 個は 4 段・168px のままで、2 段目から後ろの名前の割りが変わる（P4-LS-AC08 (3)） (3) 並びうる名前の組 2,047 通り（緊急地震速報と 10 分野の、空でない組）のうち、418 通りで折る所が変わり、そのうち 195 通りは段が 1 つ減って行が 40px 低くなる。段が増える組は 0。低くなると、下の行と「予測震度」の表示が上へ寄る (4) 「ちょうど 420px は入る」に当たる組は無くなる（いちばん広い段は 415.8px）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/test/screen/frame.test.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-LS-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-LS-AC03"
+        ],
+        "behavior": "受入条件。eew-cards.test.ts の今の it 2 つの期待と入力を P4-LS-AC08 (3) の値に改める。計算が字ごとの幅に字の間を足さないと、区域 620 の行の高さと P4-EEWL-T01 の (b)・(c) で落ちる。(c) の例は字の間を詰めると閉じる括弧の後で折れ、始めの括弧の前の折れ目を見なくなるので、同じ it に (k)「震（」＋漢字 15 字＋「0」」→「震」と残りの 2 行・347.5 を足す。始めの括弧の前の折れ目を外すか、字の間を「字の数 − 1」回しか足さないと落ちる（2 行目の幅は 487.26px、1 回少ないと 488.46px、欄は 488px）"
+      },
+      {
+        "testId": "P4-LS-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-LS-AC01",
+          "P4-LS-AC02",
+          "P4-LS-AC03"
+        ],
+        "behavior": "契約境界。screen/smoke.mjs で (1) 大カードが出ている画面の 30px・56px（時計の数字の箱の中の字）・84px（「以上」の札の数字）の字の computed の letter-spacing が −1.2px・−2.24px・−3.36px（期待の数は tokens.ts から作らず、字で書く）。CSS が掛かっていない、または親の px を受け継ぐと落ちる (2) P4-EEWL-T02 の場面の表に、1 件の取消の本文「漢字 16 字と「。」」→ 1 行、の 1 行を足す。計算だけが字の間を足すと、描いた行（字の間 0 の計算の幅で 498px）の右端が欄 488px を越えて落ち、CSS だけだと 2 行になって落ちる（本物の書体で見る）"
+      },
+      {
+        "testId": "P4-LS-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-LS-AC04"
+        ],
+        "behavior": "受入条件。screen/smoke.mjs で (1) 時計の時分の数字の箱の幅が、同じ書体・大きさ・太さで字の間を 0 にして測った「0」の幅より 2.24px（±0.1）狭い。数字が横に動かないことは今の P4-DS4-T03 の (e2) が見る (2) P4-LS-AC04 (2) の例の 2 枚（左の列の取消の D・E、E の震源名が漢字 13 字・本文が漢字 64 字）を描き、E のカードの高さが 409px、時計の左が 40px、年月日の字がある。行の数が字の間を足さないと 446.5px・824px・年月日なしになる"
+      },
+      {
+        "testId": "P4-LS-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-LS-AC05"
+        ],
+        "behavior": "契約境界。map.test.ts の今の it の幅の数を P4-LS-AC08 (3) の値に改め、全部の区域に段 4・段 5 の it に「70% で区域 127 を段 4、381 を段 1、571 を段 5 にすると、字は「4」「1」「5弱」」の期待を 1 つ足す。glyphWidth が 1 字・「1」・2 字のどれかに字の間を足さないか、2 字に 1 字ぶんしか足さないと、この期待が落ちる。nameSize が足さないと列の端の試験が落ちる"
+      },
+      {
+        "testId": "P4-LS-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-LS-AC02",
+          "P4-LS-AC05"
+        ],
+        "behavior": "契約境界。map/smoke.mjs に screen/smoke.mjs と同じ書体の読み込み（FLEQ_SMOKE_FONT_DIR）と、入ったことの確かめを足す。今の合成（37_01_02 と豊後水道の 1 件、100%）で、区域の字の computed の letter-spacing が −0.96px、区域 741 の「4」の描いた送り幅が 17.27px（±0.1）、名札の箱の幅が 131.2px（±0.5）。CSS が変わっていないと「4」か名札の幅で落ち、代わりの書体で描くと書体の確かめで落ちる。計算だけの抜けは T04 が落とす（描いた幅は DOM が決めるので、ここでは見えない）"
+      },
+      {
+        "testId": "P4-LS-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-LS-AC11"
+        ],
+        "behavior": "受入条件。quake-cards.test.ts の今の (f)(g) の it の期待と入力を P4-LS-AC08 (3) の値に改める。時刻の幅か、量った名前の幅のどちらかに字の間を足さないと、「カムチャツカ半島付近」・時刻不明の行が 2 行になって落ちる。lines が足さないと、9 地域の行の高さで落ちる"
+      },
+      {
+        "testId": "P4-LS-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-LS-AC12"
+        ],
+        "behavior": "受入条件。frame.test.ts の今の「11 個で 4 段」の期待を P4-LS-AC08 (3) の値に改める。分野の行の幅に字の間を足さないと、2 段目に「土砂災害・」が入らず落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と地図の smoke を含む。地図の smoke も書体の置き場が要る）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、型検査 3 本と、test/screen/・test/map/ の test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、requiredCommands の実行結果、未実行の検証と理由、残存リスク",
+      "最初の作業: 表示設計 spec の DS-TYPE-16・DS-TYPE-17・DS-CLOCK-10 と、本契約の AC01〜AC06 を読み、使う値と倣う行を申告する。次に期待の数（P4-LS-AC08 (3)）を先に改め、直す前の木で T01 と T04 が落ちるのを確かめて報告する",
+      "検収（統合担当。試験にしない物）: index.html に字の間の数を直に書いていない（grep）。取消の本文を太さ 400 で数え、lines の FIXED の側と字ごとの側が同じ字の間の値を読む（FIXED の側だけ足さなくても、今の文と欄の幅では行が変わる組が無く、試験では落ちない）。時計の年月日と秒の箱も時分と同じ決まりで狭い。P4-LS-AC06 の位置のずれは P4-LS-AC09 (3) の目視で見る",
+      "検収: 字の間を足す所の 1 つずつに、足さない誤りを入れて、狙った試験が落ちるのを見る: glyphWidth（全部・2 字に 1 字ぶんだけ）と nameSize → P4-LS-T04、lines の字ごとの幅 → T01 と T06、時刻の幅・量った名前の幅 → T06、domainRow → T07",
+      "直した 7 つの src の file で、行の数が変わっていないことを git diff --numstat（足した数＝消した数）で示す",
+      "既存の試験の期待は P4-LS-AC08 (3) の一覧のほかは変えない",
+      "検収（統合担当）: P4-LS-AC03 (2)(3) の数を、実装した木で使い捨ての script で数え直す（試験にはしない）"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-LS-PI-VIEW",
+        "owner": "user",
+        "blocks": [
+          "配送",
+          "DS-OPEN-155 を閉じること"
+        ],
+        "resolveBy": "実装の後、作者が Pi の画面を見る日（2026-12-19 の答え「別の日に見る」）",
+        "requiredEvidence": [
+          "作者の答えの字と時刻。問いの案:「Pi の画面を、いつも見る距離から見てください。−0.04em の字は読みやすいですか。時計の数字や、画数の多い地域名の字が、くっついて見えませんか。このままでよいですか、もう少し広く、もう少し狭く、のどれですか。」",
+          "P4-LS-AC09 (2) の Pi の実測と、(3) の見せる物の一覧"
+        ]
+      }
+    ]
+  }
+}
