@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "7412dc0c5d0c52085668aaee4d627134cc7ccecb5e260c42fabf807c59998bad",
+    "sha256": "a62289f947a2f3d99b13521e71e7d293b109ec2f3f005464755f22c050f11121",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -150,7 +150,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-FRH-AC01",
-        "requirement": "表示を残す報。(1) ふだんの受信で受けた通常の報のうち、取り直しで本文を取る種類で、分野が断ったか、処理が例外になり、その分野が「読めない報」で未確認になった物。覚えは分野ごとに、いちばん新しい失敗の時 1 つで、起動の間だけ持つ（保存しない） (2) 次の報は覚えず、いつ確認済みに戻るかは今の main のまま: 採った報、古い続報、重複、訓練・試験の報、容量で断った報、電文として読めずに断った報、取り直しで本文を取らない種類の報、取り直しで来た報。だから、この契約だけが理由で、確認済みの分野が新しく未確認になる事は無い",
+        "requirement": "表示を残す報。(1) ふだんの受信で受けた通常の報のうち、取り直しで本文を取る種類で、分野が断ったか、処理が例外になり、その分野が「読めない報」で未確認になった物（先に容量で未確認になっていた分野でも覚える。その時、画面の理由の語は替わらない）。覚えは分野ごとに、いちばん新しい失敗の時 1 つで、起動の間だけ持つ（保存しない） (2) 次の報は覚えず、いつ確認済みに戻るかは今の main のまま: 採った報、古い続報、重複、訓練・試験の報、容量で断った報、電文として読めずに断った報、取り直しで本文を取らない種類の報、取り直しで来た報。だから、この契約だけが理由で、確認済みの分野が新しく未確認になる事は無い",
         "evidenceRefs": [
           "reconstruction/src/runtime/composition-root.ts",
           "reconstruction/src/runtime/owner-runtime.ts",
