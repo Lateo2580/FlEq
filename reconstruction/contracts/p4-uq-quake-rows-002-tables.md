@@ -456,7 +456,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 - 契約: p4-uq-quake-rows.json の全部と表の全部、p3-seismic-unit.json の :103〜:111 と «» の引用の数え、p3-recovery.json の Q-REC-PRECHECK-6 の N1 と :1394、sequences.json の expectations（U-Q の当日の件数を持つ物は無い。「daily」で当たる 3 件は VPTA50 の物）。
 - fixture: 32-35_01_03_100514_VXSE53・32-39_05_12_100915_VXSE53 の Head、phase7_5_VXSE62_20260728162718_f9786edc27df の EventID・MaxLgInt、synthetic_phase4a_VXSE51_special の時刻。
 - grep: 本契約が中身を変える行を «» で引く行（`.uq2work/cites.py`、git に入らない）、contracts の「受信日」「受信時刻の日」「既知の段階の地震」、reconstruction/test の `omittedTsunamiCodes`・`p3-seismic-unit-v10`・当日の件数の期待。
-- r1 で足した: seismic-unit.ts の :1190〜:1200（collect は awaiting・unverified で回収を止める）と :1613〜:1620 の «» の引用の数え、p3-recovery.json:1120 の AC12 の字、p3-migration.json:940〜:950、p4-uq-quake-rows.json:54・:370 と表 :45・:47、test/fixtures の取消でない VXSE52・VXSE53・VXSE61 の OriginTime と VXSE51 の TargetDateTime の有無。
+- r1 で足した: seismic-unit.ts の :1190〜:1200（collect は awaiting・unverified で回収を止める）と :1613〜:1620 の «» の引用の数え、p3-recovery.json:1120 の AC12 の字、p3-migration.json:891〜:901、p4-uq-quake-rows.json:54・:370 と表 :45・:47、test/fixtures の取消でない VXSE52・VXSE53・VXSE61 の OriginTime と VXSE51 の TargetDateTime の有無。
 
 ## 12. レビューの指摘と対応
 
@@ -474,7 +474,7 @@ A 受信 1 回の counted の写し・map・filter（:444 の filter と :448 �
 | 旧 /events の増え（ヘルツ P2-5） | §6、AC06 (5) |
 | T01 の場面 13 の震度（ヘルツ P2-6） | §3 の 13・13'（fixture の全体の MaxInt 3 のまま、期待を 3 に） |
 | T03 の別の EventID・区分と取消の後（ヘルツ P3）、2,049 件目（ヘルツ P3） | T03、§3 の 17、AC02 (6) |
-| §8.1 の漏れ（契約適合 P3） | §8.1 の p4-uq-quake-rows.json:54・:370、表 :45・:47、p3-migration.json:942 |
+| §8.1 の漏れ（契約適合 P3） | §8.1 の p4-uq-quake-rows.json:54・:370、表 :45・:47、p3-migration.json:893 |
 | 試験の重なり（契約適合 P3） | T03 から synthetic_phase4a_VXSE51_special を外し、T01 から場面 5・8 を外した（T03 で照らす） |
 
 | 版 | 品質（ヘルツ Astra high） | 契約適合（Opus） |

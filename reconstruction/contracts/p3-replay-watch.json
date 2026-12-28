@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "857cf97e9af0d41fcc0b88cf481cc3da44650a8c",
-    "sha256": "9601fa15f53d47e05d73808735b33c11dcc7998aa152fa5cf1ab64110d7b71c6",
+    "sha256": "c50a3b03ce31c1a3a283b87abd39820ae2fc6dc3b989e0a25753c2726cf832fd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -58,7 +58,7 @@
         "provisional": "A",
         "status": "確定（作者裁定）",
         "ruling": "作者裁定（2026-11-02、推奨どおり）",
-        "reason": "git merge-base --is-ancestor 4614dee9 857cf97e が真。W2・N3 の測り直しは P3-DISASTER-CAPACITY-001 の Q-DC-REMEASURE に残る。58 官署がそろうと U-F が要約に落ちるのは容量の仕様（台帳 80）で、注入の画面で起きても parser の不具合ではない"
+        "reason": "git merge-base --is-ancestor 4614dee9 857cf97e が真。W2・N3 の測り直しは後に済んだ（P3-DISASTER-CAPACITY-001 の Q-DC-REMEASURE、closed）。58 官署がそろうと U-F が要約に落ちるのは容量の仕様（台帳 80）で、注入の画面で起きても parser の不具合ではない"
       },
       {
         "id": "P3-RW-D-PLACE",

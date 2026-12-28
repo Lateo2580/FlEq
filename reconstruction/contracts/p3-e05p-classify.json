@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d458fbfc4c126e18cd1881cf4a5cc1832b1a78a",
-    "sha256": "1a31f40deb78d3e9d51af4156b1a957c5c437aea71717206288718ae1eb724e9",
+    "sha256": "218c613ff9bb7f7d660969103ac2f392af8c1f1f804293ebf02d8de3e8a621d5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -107,7 +107,7 @@
         "source": "作者裁定A（2026-10-12昼、ご主人）・分類の窓の結果（p3-e05c-20261012、Mac mini、checkout 21302075、記録はa7f470e6のevidence/windows/p3-e05c-20261012）と、統合担当がMac miniのrawで読んだe05c-gc-run2の133.5秒の山の行",
         "closed": "窓の分類は判定表（AC03(3)）では混合（作者へ）で、GCのrun1がJ1、run2が混合（主J1＋従J3）。作者はこれを実質J1（GC待ち）と読む。次の手はAC03(5)のJ1の①（weatherCurrentの大型処理〔VPWS50〕の確保を減らす、WL2の後続）だけを起こす。J1の②（resourceLimits）・③（E05の定義）と、(4)のweatherCurrentの②＋④に対する保持元の特定（heap snapshot）は起こさず、候補として残す。判定表の境界は変えない（AC03(6)）",
         "reason": "run2のJ3の山（t_p 133.47秒、R_p 380.2MiB、ΔX＋ΔO＝0.87E、g 0.91、r 0.69）では、t_pのweatherCurrentの最新の行が133.05秒（heapUsed 52.0MiB、古さ422msでJ0の1,000msの内側）で、次の行は465ms後だった。同じ時刻の閾値のGCの行（forcedGc）では、weatherCurrentの前のheapUsedが135.7MiBで、通常のGCの後は60.0MiBだった。処理中のthreadのheap約84MiBが成分のOに入った形（残存リスク(2)）で、heapの増えが通常のGCで回収され、last-resortの後にRSSも戻っている（J1の形）。ほかの山は、観測だけのrunの24山中23がJ1/J4（1つはJ2）で、どちらのrunも最大のrssの山（408.0・447.2MiB）の主な成分はΔUだった。GCのrunのJ1の山は2つとも、gが0.92、rが0.93だった。(4)はweatherCurrentが②＋④（D_start 28.7・S 34.4・D_late 43.8・Grow 17.5MiB）で、ほかの3 threadは①。Σ D_startは46.0MiB、Σ D_lateは57.2MiB"
-      }, {"id": "Q-E05C-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 3a6decf8 に割り当て済み（5aa9ab78、2026-10-11）。実装は 8a04189e で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-E05C-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-E05C-PRELIM", "status": "closed", "source": "本契約の Q-E05C-GC-ARM と、manifest の凍結の commit 21302075（記録の片づけ、2026-12-29）", "closed": "予備の 1 回目（p3-prelim-20261011T231322）で GC の run の測定の中の山が 0 になり、作者へ戻して窓を改めた（Q-E05C-GC-ARM）。2 回目の予備の後に p3-e05c-20261012 を凍結し、正式の窓まで済んだ（Q-E05C-RESULT）", "remaining": "なし"}
+      }, {"id": "Q-E05C-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 3a6decf8 に割り当て済み（5aa9ab78、2026-10-11）。実装は 8a04189e で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-E05C-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-E05C-PRELIM", "status": "closed", "source": "本契約の Q-E05C-GC-ARM と、manifest の凍結の commit 21302075（記録の片づけ、2026-12-29）", "closed": "予備の 1 回目（p3-prelim-20261011T231322）で GC の run の測定の中の山が 0 になり、作者へ戻して窓を改めた（Q-E05C-GC-ARM）。2 回目の予備の後に p3-e05c-20261012 を凍結し、正式の窓まで済んだ（Q-E05C-RESULT）", "remaining": "予備の (a)(b)(e)(f) の結果を書いた記録は見つからない（(c)(d) は 3e0ba779・a90f168b の commit の文に在る）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",

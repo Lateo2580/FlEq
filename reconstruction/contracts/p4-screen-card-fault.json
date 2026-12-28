@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "027a790e70fd2265d62cc889bd515b54eecbc50a89771529bf60365df74c5df2",
+    "sha256": "dc0627720432505a48f16c6e93356f858ccadd779cafd74f4522c3f1187dbf4c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -83,7 +83,7 @@
         "reason": "今の cardSourceOverMax も、同じ物は 1 回だけ出す。毎回出すと、分の境目と受信のたびに増え続ける"
       }
     ],
-    "questionResolutions": [{"id": "Q-SCF-FIRST", "status": "closed", "source": "配送の commit 6b7be4f2 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "実装は 6b7be4f2（直し 405b0f47、統合 3d6c93be）で配送済み。T01・T02 は reconstruction/test/screen/card-fault.test.ts に在る。変えた既存の試験の file は 5 本: map/smoke.mjs・screen/eew-cards.test.ts・screen/frame.test.ts・screen/shell-types.test.ts・screen/smoke.mjs。直す前の木で T01・T02 が落ちた記録と、作り物のカードの一覧は、本契約に見つからない", "remaining": "なし"}],
+    "questionResolutions": [{"id": "Q-SCF-FIRST", "status": "closed", "source": "配送の commit 6b7be4f2 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "実装は 6b7be4f2（直し 405b0f47、統合 3d6c93be）で配送済み。T01・T02 は reconstruction/test/screen/card-fault.test.ts に在る。変えた既存の試験の file は 5 本: map/smoke.mjs・screen/eew-cards.test.ts・screen/frame.test.ts・screen/shell-types.test.ts・screen/smoke.mjs。差分では、変わったのは作り物の包み方と足りない欄だけで、期待は変わっていない", "remaining": "直す前の木で T01・T02 が落ちた記録と、作り物のカードの一覧は見つからない"}],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"

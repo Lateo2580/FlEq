@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7440188a03355302dea96f68773497a834f1076",
-    "sha256": "9890d9a767f3df31c14d3bdd81feadd20f26527501d7faab68f41e96c3b0fcce",
+    "sha256": "4bba41ead38257b228de086875f8098a8759157a67b4ddfbf82fb54f10af8d1d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -81,7 +81,7 @@
         "status": "frozen",
         "rule": "変えないもの: 負荷N・P・Cの再生の順序・offset・periodMs（frozen.tsがA10と文字列で比べる）、wallOriginMs、E01の判定の規則（judge.tsのsummarizeP3E01・establishTrial・分位点・時計区間・欠落）、fixedBacklog・maxVpws50ParseStarted・maxVpws50ReceivedThenEewの条件、ping・livenessの値、--windowsの再実行の規則と未確認の窓を同じmanifestで取り直さない規則（P3-C4-AC11）、通知はreal backendで出力をミュート（Q-C4-SOUND）、E14の窓はsilent、C4専用のadoption.mjs、C6の津波の試行と判定（P3-TSUNAMI-E01-001）",
         "reason": "測定のharnessを今の製品に合わせる最小の変更に限る（作者裁定 2026-10-11朝）"
-      }, {"id": "Q-MH-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 476d7420 に割り当て済み（f3d905a5、2026-10-11）。実装は 40d040c0 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-MH-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-MH-PRELIM", "status": "closed", "source": "manifest の凍結の commit 23306674・7d458fbf の文と、本契約の Q-MH-E14（記録の片づけ、2026-12-29）", "closed": "AC08 の予備（Mac mini、e3bd4e02 と 165df6d1）の後に、p3-mh-e05p-20261011 と p3-mh-uwr-20261011 を凍結し、どちらも正式の窓まで済んだ。E14 の束は予備で 3 分野の重なりが 10 束中 0 で、作者へ戻して Q-MH-E14 で改めた", "remaining": "(a)〜(g) を 1 つずつ並べた記録は見つからない。凍結の commit の文に在るのは (a)(g) と、保存の 3 母集団の成立の数"}
+      }, {"id": "Q-MH-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 476d7420 に割り当て済み（f3d905a5、2026-10-11）。実装は 40d040c0 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-MH-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-MH-PRELIM", "status": "closed", "source": "manifest の凍結の commit 23306674・7d458fbf の文と、本契約の Q-MH-E14、作業ノートの進捗の 2026-10-11 14 時の行（(a)〜(g) を並べた記録。記録の片づけ、2026-12-29）", "closed": "AC08 の予備（Mac mini、e3bd4e02 と 165df6d1）の後に、p3-mh-e05p-20261011 と p3-mh-uwr-20261011 を凍結し、どちらも正式の窓まで済んだ。E14 の束は予備で 3 分野の重なりが 10 束中 0 で、作者へ戻して Q-MH-E14 で改めた", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",

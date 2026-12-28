@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "e78a56d4d380e074f158c6182d6df76d319b930376262d34049eeb616679002e",
+    "sha256": "4000ddedc2deff973ef5e773606b9fe96311e287b65bfb137840364b1f250aa1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -145,7 +145,7 @@
         "closed": "P1公開型改訂0件。A2がMailboxEnvelopeで相関情報を保持する",
         "remaining": "実測でinputId相関不能が判明した場合だけP1契約改訂",
         "reason": "計画§6.2"
-      }, {"id": "Q-PERF", "status": "closed", "source": "reconstruction/test/eew-e01/evidence/windows/a10-p2-20260930b/closure.md（A10 は「移管付き完了」）と、P3-E01-REACCEPT-001 の P3-C4-CLOSE-VERDICTS（記録の片づけ、2026-12-29）", "closed": "A10 の manifest（a10-p2-20260930b、0bf317fa で凍結）で測った。E07 の N・C の各 60 分の窓は P3-E01-REACCEPT-001（Q-C3B-E07-C4）が引き取り、書込み権の契約の後の測り直し（p3-mh-uwr-20261011 の aux-e07-N・aux-e07-C）で 2 つとも Pass。O09 の投入の位置は同契約の Q-C4-O09-SUBSET で決めた", "remaining": "判定の場所が Pi の項目は P5（P3-C4-MACHINES=B）"}
+      }, {"id": "Q-PERF", "status": "closed", "source": "reconstruction/test/eew-e01/evidence/windows/a10-p2-20260930b/closure.md（A10 は「移管付き完了」）と、P3-E01-REACCEPT-001 の P3-C4-CLOSE-VERDICTS（記録の片づけ、2026-12-29）", "closed": "A10 の manifest（a10-p2-20260930b、0bf317fa で凍結）で測った。E07 の N・C の各 60 分の窓は P3-E01-REACCEPT-001（Q-C3B-E07-C4）が引き取り、書込み権の契約の後の測り直し（p3-mh-uwr-20261011 の aux-e07-N・aux-e07-C）で 2 つとも Pass。O09 の列の番地は同契約の Q-C4-O09-SUBSET、投入の位置（1 ms、受ける範囲 0〜5 ms）は A10 の manifest の reference で決めた", "remaining": "判定の場所が Pi の項目は P5（P3-C4-MACHINES=B）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract"
