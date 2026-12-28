@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "61058f19c02d2a4bf7d1187b417c86e15bdd87822afc96d128cda780914c6a0c",
+    "sha256": "22eb16c9c5a87df99ff84cc692ca7bb887db80b233c70b46ebf660e92aeffbcd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -9,8 +9,8 @@
         "id": "P4-WV-D-ADOPT",
         "kind": "作者",
         "question": "画面へ送る値の形が変わったのに版の字を上げ忘れた時、試験で止めるか",
-        "status": "未決（作者にまだ聞いていない。地震のカードの入れ方の 3 つの案の 1 つとして聞く）",
-        "reason": "答えが出るまで baseOid を割り当てない"
+        "status": "確定（作者の答え 2026-12-29 朝「番号の上げ忘れを試験で止める」。問いは「地震 24時間のカードを main に入れる前に、画面へ送る値が壊れた時の対策を入れますか？」）",
+        "reason": "ほかの選択肢は「画面で値の形を確かめる」「対策を入れずに進める」。選択肢の字は統合担当の字"
       },
       {
         "id": "P4-WV-D-LOOK",
@@ -219,18 +219,6 @@
       "最小実装・最小テスト: 試験は 1 つ。型を展開する仕組み、版の字を自動で上げる仕組み、指紋を書き直す script を足さない",
       "指紋の値は、ほかの配送と合わせた後の木で統合担当が取り直す"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-WV-ADOPT",
-        "owner": "user",
-        "blocks": [
-          "baseOid の割り当て（P4-WV-D-ADOPT）"
-        ],
-        "resolveBy": "地震のカードの入れ方の答えと一緒",
-        "requiredEvidence": [
-          "作者の答えの字"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
