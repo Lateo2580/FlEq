@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "b07ad08f0f620410728baf3a6c98bef703c4225b68a61b021164dbfebf5a7d85",
+    "sha256": "d394e6a1d01153df91b2d939377686b6e7d8c94eaf2a71ec4ff65cfb5a73ee6b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -93,7 +93,7 @@
     "contractId": "P4-REMOVAL-NAMES-001",
     "mode": "implementation",
     "objective": "新しい画面へ送る「消えた物の一覧」（removals）を、画面を開き直した後でも読める形に直す。今は、分野・理由・消えた時刻と番号だけなので、画面が前の値を持っていないと、何が消えたかを書けない。直した後は、消えた物の名前と発表の時刻が付き、津波は 1 つの津波で 1 行になり、今また出ている物と置き換えで消えた物（気象警報を除く）は載らない。もう 1 つ、通知の道具が無い機械で「落とした通知」の件数が増え続けるのを止める。発注は 2 回: 発注 1 は一覧（AC01〜AC03）、発注 2 は件数（AC04）。2 つは触る file が重ならず、どちらが先でもよい。一覧も件数も、描く画面はまだ無いので、見え方は変わらない。保存の形と、消えた理由の決め方は変えない。まとめの 1 か所（C2 の 3 本目の残り）の契約の前提になる。気象解説情報などを一覧に載せるか、残す順を変えるかは、作者に聞く前。この契約は今の答え（分野ごとに新しい 4 件）のままで、発注 1 はその答えを待たない",
-    "baseOid": "unassigned",
+    "baseOid": "52aaadfa017842acd159c79b1e1d677de9540a6d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
