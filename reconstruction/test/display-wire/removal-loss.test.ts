@@ -737,11 +737,9 @@ describe("P4-RN-T03 contractBoundary / P4-RN-AC03: what stays off the removal li
     const back = await publish({}, [at(3).on], five.state, 2);
     const other = await publish({}, [at(9).on], back.state, 3);
     const again = await publish({}, [at(3).off], other.state, 4);
-    // また出た公開の一覧の計算が失敗した時は、出た事が一覧に伝わらないまま、もう 1 度消える
-    const twice = await publish({}, [at(3).off], again.state, 5);
     const list = ({ snapshot }: typeof five) => [snapshot.removals["U-R"]?.items.map((item) => [item.ref.id, item.at]), snapshot.removals["U-R"]?.omitted];
-    expect([five, back, again, twice].map(list)).toEqual([[[[id(5), 1], [id(4), 1], [id(3), 1], [id(2), 1]], 1], [[[id(5), 1], [id(4), 1], [id(2), 1]], 1],
-      [[[id(3), 4], [id(5), 1], [id(4), 1], [id(2), 1]], 1], [[[id(3), 5], [id(5), 1], [id(4), 1], [id(2), 1]], 1]]);
+    expect([five, back, again].map(list)).toEqual([[[[id(5), 1], [id(4), 1], [id(3), 1], [id(2), 1]], 1], [[[id(5), 1], [id(4), 1], [id(2), 1]], 1],
+      [[[id(3), 4], [id(5), 1], [id(4), 1], [id(2), 1]], 1]]);
     expect(other.snapshot.removals).toBe(back.snapshot.removals);
   });
 

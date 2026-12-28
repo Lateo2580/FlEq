@@ -117,10 +117,10 @@ describe("P4-EMAP-T02 unreadable epicenters and missing or broken values", () =>
       expect(frame).toMatchObject(NOTHING);
       expect(frame).toEqual(draw(value, { map: null }));
     }
-    // (d) 並びでない。3 つ目はカードも作れない時で、それでも 1 行。後の 2 つは、訓練の札と震源名が字でない時（値を作る間は例外にならず、名札を描く所で初めて止まる）
+    // (d) 並びでない時と、字でない時（訓練の札・震源名。値を作る間は例外にならず、確かめないと名札を描く途中で止まる）。3 つ目はカードも作れない時で、それでも 1 行
+    const [card] = snapshot.current.eew.wire.cards;
     for (const value of [withWire(snapshot, { composites: {} }), withWire(snapshot, { composites: [{}] }), withWire(snapshot, { cards: {} }),
-      withWire(snapshot, { cards: snapshot.current.eew.wire.cards.map((card) => ({ ...card, operation: "training", letter: 7 })) }),
-      withWire(snapshot, { cards: snapshot.current.eew.wire.cards.map((card) => ({ ...card, hypo: { text: [{ toString: null }], cut: false } })) })]) {
+      withWire(snapshot, { cards: [card, { ...card, operation: "training", eventId: "20260101000000", letter: 7 }] }), withWire(snapshot, { cards: [{ ...card, hypo: { text: [{ toString: null }], cut: false } }] })]) {
       const frame = draw(value), before = draw(value, { map: null });
       expect(frame).toMatchObject(NOTHING);
       expect([frame.cards, frame.clock]).toEqual([before.cards, before.clock]);
