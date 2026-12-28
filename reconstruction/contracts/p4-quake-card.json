@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "92d1a8b1ad6e75b71e5af83e12d6baa143cf24a3",
-    "sha256": "2987708a6e53e1049cfe07d66a348072fc4bde3a2fa7609093fd3ebd656110c9",
+    "sha256": "804bf921acd4cf531a5d871cd83cc4663f1c04d900d2d82d8c5f1f65946ff86e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -220,7 +220,7 @@
     "contractId": "P4-QUAKE-CARD-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の左の列に、「地震 24時間」のカードを出す。今は、緊急地震速報が消えた後、最大震度も津波の有無も画面のどこにも残らない。直した後は、発生から 24 時間の地震が、新しい順に 1 件ずつ、震度・震源・M と深さ・時刻・津波の表示で並ぶ。多い日は、先頭の 5 ページだけを順に見せる。画面へ送る値は足さない。もう届いている先頭 55 行と、津波の分野の値だけから作る。先頭のページだけで切る形は今の画面の骨組み（S0）に無いので、形の宣言に欄を 1 つ足す。C0（ふだんの画面のカード）を 4 本に割った 1 本目で、押して開くカード・設定した地域のカード・右の列の警報のカードは後の契約。発注は 1 回。残る差は AC09 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "788696b8144e37d834293b7829ccebac4131a1c3",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
