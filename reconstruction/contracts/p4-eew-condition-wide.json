@@ -1,0 +1,254 @@
+{
+  "meta": {
+    "draftedFromOid": "8a39b0da5f305700beebe57d6b36034004437c7e",
+    "sha256": "d4357d1ad452f9bbe641ffe78a897892243d71bbd1c666673c74054938dfdd65",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EEWC-D-WIDE",
+        "kind": "作者",
+        "A": "到達予想時刻の無い区域は、空いた時刻の列まで字を広げて、Condition を 1 行で出す",
+        "B": "今の幅のまま 2 行で出す",
+        "C": "1 行に収まるまで字の間を詰める",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 09:2x の答え）",
+        "ruling": "A。作者の答え「空いた時刻の欄まで使う」。問いの字は「図を見て、カードが 2 枚並ぶ時の「既に主要動到達と推測」はどの形にする？」、選んだ選択肢の説明は「字の間は −0.04em のまま 1 行。文字間隔の後に別の契約で入れる」（問いと説明は統合担当の字。B・C は P4-LS-D-GUESS-FOLD の記録にある形）。1 件の大カードにも当てるのは統合担当の読み（同じ行の形で、同じ字が同じように折れる）。配送の許しは含まない",
+        "reason": "時刻の列は空いたままなのに、その左で字が折れている"
+      },
+      {
+        "id": "P4-EEWC-D-NAME",
+        "kind": "統合担当",
+        "A": "区域名にも同じ広い幅を使う",
+        "B": "Condition だけ広げ、区域名は今の幅のままにする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20、1 巡目のレビューの後）",
+        "ruling": "A（統合担当の決め。作者の答えは Condition の字の話で、区域名には触れていない。違いが出るのは 188 区域のうち 412 だけ。配送の時に作者へ見せる）。見出しの字を減らす時に一覧の 1 行分として残す高さは、P4-EEWC-D-RESERVE=A で、時刻の列がある時の幅で数える",
+        "reason": "A と B で違うのは、予報の細分区域 188 のうち「山梨県東部・富士五湖」（412）の 1 区域だけ。場面: カードが 2 枚並び、412 が時刻なしで「既に主要動到達と推測」、次の区域は時刻あり。A は 412 が名前 1 行と Condition 1 行（行の高さ 83）で、次の区域も出る（2 区域）。B は名前が「山梨県東部・」「富士五湖」の 2 行のままで（行の高さ 120.5）、次の区域が出ない（1 区域）。A を推す理由: 作者が選んだ「空いた欄を使う」の目的に合い、行の形が仮定震源要素の報の行と同じになって、変える式が 1 つで済む。B は区域名と Condition で別の幅を持つ。A の弱い所: 同じ 412 の名前が、時刻のある報では 2 行、時刻が無くなった続報では 1 行になる（行の高さは、時刻あり 87・時刻なし 56・時刻なしで「既に主要動到達と推測」87 で、今の 87・87・162 より低いか同じ）。Gemini は B を推した（412 の行の数が続報で変わらない）"
+      },
+      {
+        "id": "P4-EEWC-D-RESERVE",
+        "kind": "統合担当",
+        "A": "見出しの字を減らす時に一覧の 1 行分として残す高さは、時刻の列がある時の幅（大カード 250px・2 件の形 258px）で数える",
+        "B": "残す高さも広い幅で数える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-20、1 巡目のレビューの後）",
+        "ruling": "A（統合担当の決め。ヘルツの P1、適合の子の P2）",
+        "reason": "B だと、大カードで震源名が英大文字 99 字以上か数字 127 字以上の時、412 の行が低くなった分だけ震源の字が 1 行多く出て、一覧の置き場が縮み、予測の変わっていない区域が 1 ページ目から消える（5 区域の例で、ページごとの区域の数が 2＋2＋1 から 1 ずつの 5 ページになる）。A なら見出しの行の数と一覧の置き場は直す前と同じ。残す高さは Condition を 1 行と数え、区域名の行の数は 250・258px でも 256・264px でも同じ（P4-EEWC-AC03 (1)）"
+      },
+      {
+        "id": "P4-EEWC-D-TIMECOL",
+        "kind": "統合担当",
+        "A": "到達予想時刻の列の幅を 140px から 146px に広げ、本契約で一緒に直す",
+        "B": "列の幅は 140px のまま。時刻の字が右へ出る事は、別の契約で直す",
+        "C": "列の幅は 140px のまま、字を右端でそろえて、越える分を左の間（10px）へ出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-29。作者の答えではない。配送の許しを聞く時に前後の図を見せる）",
+        "ruling": "A（起草の案）",
+        "reason": "いちばん広い時刻「00:00:00」は、字の間 −0.04em の後も送り幅が 145.77px あり、140px の列から右へ 5.77px 出る（描いた線では 4.5px。本物の書体を入れた Chrome での実測）。146 は、この幅を入れる最小の整数。替わる物: 時刻の出る行の、区域名と Condition の欄が 6px 狭くなる（大カード 256 → 250px、2 件の形 264 → 258px）。折れる区域名は 188 のうち 412 の 1 つだけで、数も折れる所も今と同じ（新しく折れる名前は 0）。B は、同じ行の同じ式と同じ試験を 2 回直し、図も 2 回撮る。C は区域名の欄が変わらないが、列の幅の数と字の幅が合わないまま残り、Condition が欄いっぱいの時に時刻との間が約 4px になる。149px 以上に広げると、漢字 8 字と読点の Condition（247.23px）が大カードで 1 行に入らなくなる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-EEWC-COUNT",
+        "source": "2026-12-29、8a39b0da の木（P4-LETTER-SPACING-001 の実装を含む）の file を変えず、読み込みの時だけ eew-cards.ts の式と tokens.ts の列の幅を替えて数えた。test/fixtures の緊急地震速報の報 17 file は、受信から画面へ送る値までの製品の関数を通した。予報の細分区域 188 の名前 × Condition 3 通り（「既に主要動到達と推測」「ＰＬＵＭ法で推定」・無し）× 時刻の有無 × 1 件・2 件は、カードの値を手で作った。画面では描いていない",
+        "closed": "(1) カードの区域の行になった、Condition の付く区域は 84（カードにならない VXSE44 の報を除く）。気象庁のサンプル 6 報に 42（全部「既に主要動到達と推測」）、その写し 2 報に 38、手製の 2 報に 4。震源のある報の 82 は全部、時刻の字が出ない行にある。残る 2 は仮定震源要素の報（今も広い幅で 1 行） (2) サンプル 6 報で時刻の出ない行は 48（Condition つき 42、区分コード 19 の区域 6） (3) 行の数とページは P4-EEWC-AC03 の表。2026-12-20 に 467d0a20 で数えた時と、区域の数・ページの数は全部同じ。その後に入った区域不明の印（P4-EEW-UNKNOWN-AREA-001）と取消のカードの低い形（P4-EEW-CANCEL-CARD-001）で変わった数は 0 (4) カードの出ない報が 3（37_01_03・77_01_33 は取消の報だけを渡したため。36_01_10 の VXSE44 はカードにならない）、カードに区域の行が出ない報が 4（77_01_01・77_01_30・synthetic_phase4a の 2 報。後の 2 つは EventID を 14 桁の数字に替えて渡した。special の 3 区域は表に無いコード 990〜992 なので行にならず、「区域不明 3」の印になる）"
+      },
+      {
+        "id": "Q-EEWC-TIME-WIDTH",
+        "source": "2026-12-28、P4-LETTER-SPACING-001 の実装の画面を、本物の BIZ UDPゴシックを入れた Chrome（1920×1080、100%）で描いて量った値（統合担当の確かめの記録、repo 外）",
+        "closed": "大カードの一覧の 30px の時刻の送り幅: 「00:00:00」145.77px（字の間 0 では 155.38px）、「23:15:02」141.88px、「23:15:13」137.97px。「00:00:00」の描いた線は、字の左端から 2.38〜144.5px。時刻の中でいちばん広いのは「00:00:00」（数字の中で「0」がいちばん広い。P4-EEW-DISPLAY-002 の字の幅の表の、数字の最大 0.7598em と同じ値になる）。送り幅は、最後の字の後ろに付く字の間（−1.2px）を含む"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。緊急地震速報のカードの区域の行の、字の欄と時刻の列の幅だけを変える"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-CONDITION-WIDE-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報のカードの一覧で、到達予想時刻の出ない区域の行は、右の時刻の列が空いたまま、字が狭い欄（2 件の形で 264px、大カードで 256px）で折れている。この行は空いた列まで字を使い、「既に主要動到達と推測」を 1 行で出す（作者の答え 2026-12-20 09:2x「空いた時刻の欄まで使う」）。行が低くなる分、一覧に入る区域が増える。一緒に、時刻の列を 140px から 146px に広げ、時刻の字が列の右へ出ないようにする（P4-EEWC-D-TIMECOL）。字の間 −0.04em（P4-LETTER-SPACING-001）の実装の上に作る。main へ入るのは、その契約と同時か後。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-condition-wide.json",
+      "reconstruction/contracts/p4-eew-lines.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-display-002-tables.md",
+      "reconstruction/contracts/p4-letter-spacing.json",
+      "reconstruction/contracts/p4-scene.json",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/eew-cards.ts（areaRow の時刻の字・欄の幅、残す高さ〔reserve〕の行と、その上のコメントだけ。:113 を «» で引く契約があるので、そこより前の行の数を変えない）",
+      "reconstruction/src/display/screen/tokens.ts（eewCard.area.time の値 1 つと、すぐ上のコメントの行の中だけ。:83 を «» で引く契約があるので、行の数を変えない）",
+      "reconstruction/test/screen/eew-cards.test.ts（P4-EEWC-T01 を足し、P4-EEWC-AC05 (1) の 3 つの it を改める）",
+      "reconstruction/test/screen/smoke.mjs（P4-EEWL-T02 の場面の表に P4-EEWC-T02 の 1 行を足すだけ）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-EEWC-AC04 の字の改め（契約 3 file と meta.sha256、p4-eew-display-002-tables.md、表示設計 spec）と、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-eew-condition-wide.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-LINES-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-LETTER-SPACING-001",
+      "P4-SCENE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
+    ],
+    "publicFunctions": [
+      "eewCards・FIXED の引数と戻りの型は変えない。export を足さない。時刻の出ない区域の行は、空の時刻の字を持たなくなる（仮定震源要素の報の行と同じ形）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "時刻と Condition の両方がある区域の行を広げること（時刻の字と重なる。見本の報には 1 つも無い）",
+      "一覧の見出し「予測震度と到達予想時刻」（時刻の出る区域が 1 つも無い報でも今のまま）",
+      "字の間の値と、字の幅の式（P4-LETTER-SPACING-001）。字の間の値を替える時は、時刻の列の 146px も量り直す（0 に戻すなら 155.38px が要る）",
+      "折れる所の決まり・空白の扱い（P4-EEW-LINES-001）",
+      "大カードのページを送る動き（P4-SCENE-001。12 秒ごと、続報で番号を保つ）",
+      "区域不明の印と、空いた地域名（P4-EEW-UNKNOWN-AREA-001）、取消のカードの形（P4-EEW-CANCEL-CARD-001）",
+      "index.html の style（変えなくてよい。時刻の字が無い行の欄は、今も行の内側の右端まで広がる。時刻の列の幅は tokens.ts の値を読む）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EEWC-AC01",
+        "requirement": "到達予想時刻の字が出ない区域の行は、区域名（P4-EEWC-D-NAME=A）と Condition の欄を、行の内側の右端まで使う。欄の幅は大カードで 406px、2 件の形で 414px（時刻の列の幅によらない）。当たる行は、震源のある報の、時刻の無い区域・時刻の字が読めない区域・区分コード 09・19 の区域（電文に時刻があっても出さない、DS-EEW-07）。仮定震源要素の報の行は、今もこの幅。例（どちらの形も）: 「既に主要動到達と推測」は 2 行 → 1 行。境界の例: 英大文字「W」14 字（403.2px）は大カードで 1 行。数字「0」19 字（410.4px）は大カードで 2 行、2 件の形で 1 行",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/index.html"
+        ]
+      },
+      {
+        "id": "P4-EEWC-AC02",
+        "requirement": "不変条件。(1) 時刻の出る行は、札・区域名・Condition の左端と、行の内側の右端が今のまま。欄は 250・258px、時刻の列は 146px の右寄せ（P4-EEWC-AC06）。188 の区域名の行の数と折れる所は今と同じ。時刻と Condition の両方がある行の「既に主要動到達と推測」は、置き場が足りて省かれない時は 2 行のまま（折れる所は、2 件の形で「既に主要動到達と推｜測」→「既に主要動到達と｜推測」になり、大カードと同じになる） (2) どの行の字も、計算の幅で行の内側の右端を越えない。計算の決まりは P4-EEWL-AC01・P4-LS-AC03 のまま (3) カードの高さの上限（1000・492px）、発表時刻とページの表示の行が残ること、一覧に入る数え方、「…」で切る決まり（P4-EEW2-AC08 (3)・AC10）は今のまま。時刻の出ない行は幅が広がるので、「…」までに出る字が増える (4) 見出し（地域・区域不明の印・震源・M と深さ）の行の数と、一覧の置き場の高さは、どの報でも直す前と同じ（P4-EEWC-D-RESERVE=A）。時刻と Condition の両方がある区域の無い報では、行の高さは直す前と同じか低く、どのページまでに出る区域も直す前より減らず、ページは増えない。両方がある区域の例外は P4-EEWC-AC03 (5) の 1 つ目だけ (5) 3 件以上の形と取消のカード（手前の大きい形・小さい形・右の列へ下ろした低い形）は、区域の一覧が無いので変わらない。取消 1 枚と生きている 1 枚が並ぶ間、生きている側は 2 件の形なので、本契約が当たる。混ざる時の見え方: 時刻の出る行と出ない行は別の行なので、字は重ならない。Condition の右端は、計算の幅で、時刻の列の左端より大カードで 28px、2 件の形で 20px 右まで来る（288px の字）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/contracts/p4-eew-display-002.json"
+        ]
+      },
+      {
+        "id": "P4-EEWC-AC03",
+        "requirement": "変わる数（Q-EEWC-COUNT の試算）。(1) 188 区域の名前、時刻の出ない行の高さ（行の間を含む。1 段の札で、見出しが短く、置き場で省かれない時。「5弱以上」の 2 段の札の行は、札の高さ 60 より低くならない）。「既に主要動到達と推測」: 187 区域は大カード 124.5 → 87・2 件の形 120.5 → 83、412 は大カード 162 → 87・2 件の形 120.5 → 83（2 件の形の 120.5 だけは、置き場で省かれた後の高さ。今は置き場が足りず Condition が「…」で切れ、直した後は全部出る）。「ＰＬＵＭ法で推定」の行: 187 区域は今のまま、412 だけが大カード 124.5 → 87・2 件の形 120.5 → 83。Condition の無い行: 187 区域は今のまま、412 だけが大カード 87 → 56・2 件の形 83 → 48。時刻の出る行は、この 3 通りの Condition では 188 区域とも高さが今のまま (2) 気象庁のサンプル、1 件の大カードのページごとの区域の数: 37_01_01 と 77_01_04 は 6＋3 → 7＋2、77_01_05 は 6＋6 → 7＋5、37_01_02 は 4＋4＋7＋7＋7＋6 → 6＋6＋7＋7＋7＋2、77_01_26 は 13 ページ → 10 ページ（1 ページ目は 4 → 5 区域。12 秒ごとに送る 1 周は 156 → 120 秒）、77_01_03 は 1 区域のまま (3) 同じサンプル、2 件の形に出る区域の数: 37_01_01・77_01_04・77_01_05・77_01_26 は 1 → 2、37_01_02 は 2 のまま、77_01_03 は 1 のまま。増えない場面もある: 上の 2 区域がどちらも「既に主要動到達と推測」だと 1 区域のまま (4) サンプルで、区域の数が減る報とページが増える報は 0 (5) 残る差。1 つ目: 時刻と Condition の両方がある区域で、Condition の計算の幅が 250px を越え 256px 以下（大カード。例: 漢字 8 字と数字 1 字）か、258px を越え 264px 以下（2 件の形。例: 漢字 9 字）の時だけ、1 行 → 2 行になり、行が 37.5px 高くなる。2 件の形では次の区域が 1 つ出なくなりうる。気象庁のサンプルに、時刻と Condition の両方がある区域は 0 で、解説資料にある Condition の字は「既に主要動到達と推測」だけ（DS-EEW-07）なので、合成の字でだけ起きる。2 つ目: 412（山梨県東部・富士五湖）だけ、同じ名前が時刻の出る報では 2 行、出ない報では 1 行になる。3 つ目: 続報で時刻が付いたり消えたりすると、行の高さが変わってページの割りも変わる（今もある動きで、本契約で起きる組が増える）。ページの番号と残りの秒は保つ（P4-SCN-AC02・AC03）ので、出ているページより前へ繰り上がった区域は、その周では出ず、次の周に出る。例: 09:00:12 に 2/6 → 09:00:15 の続報で 3 区域の時刻が無くなり、2/6 の先頭にいた区域が 1/6 へ移る → その区域は 09:01:12 からの 1/6 で出る",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/assets/gis/known-codes.v1.json",
+          "test/fixtures/37_01_02_240613_VXSE43.xml",
+          "test/fixtures/77_01_26_240613_VXSE45.xml",
+          "reconstruction/contracts/p4-scene.json"
+        ]
+      },
+      {
+        "id": "P4-EEWC-AC04",
+        "requirement": "【配送の commit、統合担当】改める字（行の中の置き換えで、行を足さない。改める前の字は、どれもその file に 1 か所だけ。8a39b0da で数えた）。(1) p4-eew-display-002.json の P4-EEW2-AC09 (3) の「到達予想時刻の列を空ける（DS-EEW-07。空ける場所は P4-EEW2-D-PLUM-TIME-AT）」→「到達予想時刻の列を空ける（DS-EEW-07。空ける場所は P4-EEW2-D-PLUM-TIME-AT。空いた列は区域名と Condition の字が使う、P4-EEW-CONDITION-WIDE-001）」 (2) p4-eew-display-002-tables.md §4.2 の「| 9 | 震源のある報 | 値 | 空ける |」→「| 9 | 震源のある報 | 値 | 空ける（区域名と Condition の字が使う、P4-EEW-CONDITION-WIDE-001） |」、「| 0・1・null・−2 | 震源のある報 | 値 | 到達予想時刻 |」→「| 0・1・null・−2 | 震源のある報 | 値 | 到達予想時刻（無いか読めなければ 9 と同じ） |」 (3) p4-eew-lines.json の P4-EEWL-AC04 の「30px/256・264 で 2 行、406・414 で 1 行。」→「30px/250・258（到達予想時刻の出る行。P4-EEW-CONDITION-WIDE-001 の前は 256・264）で 2 行、406・414（出ない行）で 1 行。」、P4-EEWL-T02 の「（36 byte、欄 256px）」→「（36 byte、欄 250px）」と「（30px、欄 256px）」→「（30px、欄 250px）」 (4) p4-letter-spacing.json の「P4-EEW-CONDITION-WIDE-001（まだ起草していない）で」→「P4-EEW-CONDITION-WIDE-001 で」、「欄が 264px の時（2 件の形で、到達予想時刻の列がある報）だけ起き」→「欄が 264px の時（2 件の形で、到達予想時刻の列がある報。P4-EEW-CONDITION-WIDE-001 で欄が 258px になり、折れる所は「既に主要動到達と」「推測」に戻る）だけ起き」、「時計の幅・時刻の列 140・札の幅（固定の数）」→「時計の幅・時刻の列 140（P4-EEW-CONDITION-WIDE-001 で 146）・札の幅（固定の数）」、「列の幅 140px に近いので」→「列の幅 140px（P4-EEW-CONDITION-WIDE-001 で 146px）に近いので」、「・時刻の列 140px・件数の箱の矩形は変わらない」→「・時刻の列 140px（P4-EEW-CONDITION-WIDE-001 で 146px）・件数の箱の矩形は変わらない」 (5) 表示設計の DS-EEW-26 の「利用者に出る差: 入る区域の行が 1 行減る。資料どおりの電文では起きない。」→「利用者に出る差: 入る区域の行が 1 行減る。到達予想時刻の出ない区域の行は、空いた時刻の列（DS-EEW-07 で空けた列を含む）まで区域名と Condition の字を使う（作者の答え 2026-12-20「空いた時刻の欄まで使う」、P4-EEW-CONDITION-WIDE-001）。気象庁のサンプルの「既に主要動到達と推測」は、これで 1 行に入る。到達予想時刻の列の幅は 146px（同じ契約の決め）。」（今の「資料どおりの電文では起きない」は事実と違う。サンプルの 42 区域で 2 行になっている）。この行は p4-eew-display-002.json が «» で引くので、付け直す (6) 変えない字: P4-EEW2-AC08・AC10 と DS-CSS-08 に、欄の幅の字は無い。DS-EEW-07 の「到達予想時刻の列を空け」は、時刻を出さないことは同じで、DS-EEW-26 が受ける。P4-EEW2-AC10 (1) の下端 419px は、試験の行に時刻を足すので今のまま。P4-LS-AC03 の数は、その契約が入った時の数として残す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p4-eew-display-002-tables.md",
+          "reconstruction/contracts/p4-eew-lines.json",
+          "reconstruction/contracts/p4-letter-spacing.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-EEWC-AC05",
+        "requirement": "今の試験の改めと、差分の小ささ。(1) eew-cards.test.ts の 3 つの it だけを改める。「震源のある報の区域名と Condition の列は 256px」と「40px の札の行だけの報は 3 行、…」の 2 つは、合成の区域に時刻が無く広い幅の行になるので、Condition を付ける区域に ArrivalTime を足す（期待の数は変えない。題とコメントの欄の幅は 250・258px に改める）。「37_01_02（区分コード 19 の 3 区域）」は、3 区域の時刻の期待を空の字から「時刻の字が無い」に改める。ほかの it と、pages.test.ts・smoke の今の場面は、起草の試算では期待が変わらない。落ちたら、変えずに止めて報告する (2) 仕組み（型・設定・token・class）を足さない。tokens.ts で変える値は時刻の列の幅の 1 つだけ。index.html は変えない",
+        "evidenceRefs": [
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/tokens.ts"
+        ]
+      },
+      {
+        "id": "P4-EEWC-AC06",
+        "requirement": "到達予想時刻の列（P4-EEWC-D-TIMECOL=A）。(1) 列の幅は 146px。00:00:00〜23:59:59 のどの時刻の送り幅も、これを越えない（いちばん広い「00:00:00」が 145.77px、Q-EEWC-TIME-WIDTH） (2) 利用者に出る差: 今は、広い時刻ほど列の右へ出て、字の右端が行ごとに 0〜5.8px ずれる。直した後は、どの行も字の右端がそろい、描いた線は行の内側の右端を越えない。今の列に入っている時刻（「23:15:13」など）の位置は動かない (3) いちばん長い 1 行の区域名（漢字 8 字、送り幅 230.41px）と「00:00:00」の描いた線の間は、大カードで約 32px（今は 37.6px。計算） (4) 区域名の欄の幅と、折れる名前の数は P4-EEWC-AC02 (1) のとおり",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/contracts/p4-letter-spacing.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EEWC-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EEWC-AC01",
+          "P4-EEWC-AC02",
+          "P4-EEWC-AC06"
+        ],
+        "behavior": "受入条件と境界。eew-cards.test.ts に it を 1 つ足し、区域の行の [区域名, Condition, 時刻, 行の高さ] を照らす（どの区域も予測震度 4）。(a) 1 件、412 が時刻なし・622 が時刻あり、どちらも「既に主要動到達と推測」→ 412 は名前も Condition も 1 行・時刻の字なし・87、622 は Condition 2 行・時刻あり・124.5 (b) 2 件の形、震源名が英大文字 16 字、412 が時刻なしで同じ字・622 が時刻ありで Condition なし → 2 区域とも出て 83・48 (c) 1 件、「W」14 字と「0」19 字（どちらも時刻なし）→ 1 行・87 と 2 行・124.5 (d) 2 件の形、「0」19 字（時刻なし）→ 1 行・83 (e) 1 件、震源名が英大文字 99 字、622・620・621・630 が時刻あり・412 が時刻なし（どれも Condition なし）→ ページごとの区域の数は 2・2・1 で、412 に時刻がある時と同じ (f) 1 件、412 が区分コード 19 で電文に時刻あり → 名前 1 行・時刻の字なし・56 (g) 1 件、412 の ArrivalTime が時刻として読めない字 → (f) と同じ (h) 2 件の形、622 が時刻ありで「既に主要動到達と推測」→「既に主要動到達と｜推測」の 2 行・時刻あり・120.5。落ちることを起草の試算で見た組: 直す前の式は (e) のほかの全部、区域名だけ今の幅に残すと (a)(b)(f)(g)、残す高さも広い幅で数えると (b)(e)、時刻の出る行まで広げると (a)(b)(e)(h)、行の中の間 10px を足し忘れると (c)(d)、区分コード 19 だけ空の時刻の字を残すと (f)、時刻が無いか読めない時に空の字を残すと (a)〜(d) と (g)、列の幅を 140px のままにすると (h)"
+      },
+      {
+        "testId": "P4-EEWC-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EEWC-AC01",
+          "P4-EEWC-AC02",
+          "P4-EEWC-AC06"
+        ],
+        "behavior": "実不具合の再発防止。screen/smoke.mjs の P4-EEWL-T02 の場面の表に 1 行足す: 2 件の形、1 枚目の一覧が 412（時刻なし・「既に主要動到達と推測」）と 622（時刻「00:00:00」・Condition なし）の順（smoke の area() はいつも 09:00:20 を入れるので、at を替える）。期待: 412 の Condition が「既に主要動到達と推測」の 1 行、区域名が「山梨県東部・富士五湖」の 1 行で、どちらも .fx-eew-col の右端と行の箱の下端を越えない。2 行目の時刻が「00:00:00」で、行の内側の右端を越えない。直す前の木では、622 の行が出ず、412 の区域名が 2 行で Condition が「…」で切れて落ちる。空の時刻の字を残したまま幅の式だけ広げると、欄が狭いままなので Condition が右端で落ちる。列の幅を 140px のままにすると、時刻が右へ 5.8px 出て落ちる（どれも計算と style の字からの読み。起草では走らせていない。検収で見る）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、型検査と、test/screen/eew-cards.test.ts・pages.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "最初の作業: 木に P4-LETTER-SPACING-001 の実装（tokens.ts の letterSpacing が −0.04）が入っていることを確かめる（入っていなければ始めない）。P4-EEWC-T01 を先に足し、直す前の木で落ちるのを確かめて報告する",
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "検収（統合担当）: P4-EEWC-AC03 の数を、実装した木で数え直す（起草の数は、読み込みの時だけ式を替えた試算。試験にはしない）。T02 の 3 つの落ち方を写しで見る。本物の書体で「00:00:00」の描いた線が行の内側の右端を越えないことを量る。時刻の出る行と出ない行が混ざる 2 件の形と大カードの画面を直す前と並べて撮り、配送の許しを訊く時に作者へ見せる（412 の行を含める。時刻あり・「既に主要動到達と推測」・区分コード 19〔時刻も Condition も無い〕の 3 種が混ざる一覧も撮る）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
