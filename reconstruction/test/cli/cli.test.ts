@@ -993,3 +993,49 @@ it("待機中の案内に書いた命令が全部受け付けられ、fleq init 
   }
   expect(refused).toEqual([]);
 });
+
+// P4-RGN-T02 acceptance (P4-RGN-AC02・AC03)
+describe("P4-REGION-READ-001 設定した地域", () => {
+  const SETTINGS = { apiKey: "k0", appName: "fleq-new-test", classifications: ["telegram.earthquake"] };
+  const NOTICE = "設定した地域（region）";
+  const start = async (region?: string): Promise<{ home?: unknown }> => {
+    writeAt(join(tmp, "fleq-next"), { ...SETTINGS, ...(region == null ? {} : { region }) });
+    expect(await ncStart(), region).toBe(0);
+    return mocks.startP2Host.mock.calls[0][0];
+  };
+  // 製品が読み書きする設定の場所が、一時 directory に向いている。
+  beforeEach(async () => { await runCli(["config", "path"]); expect(stdout.trim()).toBe(configFile()); clear(); });
+  const notices = () => stdout.split("\n").filter((line) => line.includes(NOTICE));
+
+  it("config set region は名前の付いた 1 行を出して打った字のまま保存し、決まらない字は一覧を出して何も書かない", async () => {
+    expect(await runCli(["config", "set", "region", " 0920100 "])).toBe(0);
+    expect(stdout).toBe("設定しました: region\n栃木県宇都宮市（0920100）。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません\n");
+    expect(readConfig()).toEqual({ region: "0920100" });
+    clear();
+    expect(await runCli(["config", "set", "region", "栃木県日光市/日光市今市"])).toBe(0);
+    expect(stdout).toContain("\n栃木県日光市（0920600）、気象の区域は日光市今市（0920601）。動いている");
+    const before = readFileSync(configFile());
+    for (const [text, shown] of [["栃木県", "\n0920100 栃木県宇都宮市\n"], ["栃木県日光市", "\n0920605 日光市栗山\n"], ["宇都宮", "市区町村の一覧にありません。"]]) {
+      clear();
+      expect(await runCli(["config", "set", "region", text]), text).toBe(1);
+      expect([stdout, stderr.startsWith("region に設定できない値です: "), stderr.includes(shown)], text).toEqual(["", true, true]);
+      expect(readFileSync(configFile()).equals(before), text).toBe(true);
+    }
+  });
+
+  it("起動は番号を host へ渡し、決まらない時だけ、設定の字を入れない 1 行を出す", async () => {
+    // 表に無い字が入った file でも起動し、ほかの key も region も config set で直せる。
+    expect((await start("宇都宮")).home).toBe("notFound");
+    expect(notices()).toEqual([`${NOTICE}は、市区町村の一覧にありません。fleq config show で今の値を確かめ、fleq config set region で設定し直してください`]);
+    expect(stdout + stderr).not.toContain("宇都宮");
+    expect(await runCli(["config", "set", "sound", "false"])).toBe(0);
+    expect(await runCli(["config", "set", "region", "0920100"])).toBe(0);
+    expect(readConfig()).toEqual({ ...SETTINGS, region: "0920100", sound: false });
+    expect((await start("栃木県日光市")).home).toEqual({ pref: "09", city: "0920600", weather: null, eew: "310", tsunami: [] });
+    expect(notices()).toEqual([`${NOTICE}の気象の区域が決まりません。fleq config set region で選び直してください`]);
+    expect((await start("栃木県宇都宮市")).home).toEqual({ pref: "09", city: "0920100", weather: "0920100", eew: "311", tsunami: [] });
+    expect(notices()).toEqual([]);
+    expect("home" in await start()).toBe(false);
+    expect(notices()).toEqual([]);
+  });
+});

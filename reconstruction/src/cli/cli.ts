@@ -11,7 +11,7 @@ import { exchange } from "../host/dmdata-rest";
 import { startP2Host } from "../host/host";
 import { resolveRepoPath } from "../notification-delivery/adapter";
 import { createNotificationGate, receiveDmdataTime } from "./notification-gate";
-import { muteStartLine, notificationSettingsFrom, runRepl } from "./repl"; import { createTerminalOutput } from "../terminal/output";
+import { checkRegion, homeNotice, homeOf } from "./region"; import { muteStartLine, notificationSettingsFrom, runRepl } from "./repl"; import { createTerminalOutput } from "../terminal/output";
 import {
   appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, fieldOf, loadSettings, mask, parseClassifications,
   Refusal, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
@@ -143,11 +143,11 @@ async function showConfig(context: Context): Promise<number> {
 
 async function setConfig(context: Context, key: string, text: string): Promise<number> {
   checkKey(key);
-  const value = valueFromText(key, text);
+  const value = valueFromText(key, text), region = key === "region" ? checkRegion(text) : null; if (region?.ok === false) throw new Refusal(`${key} に設定できない値です: ${region.reason}`); // P4-RGN-D-CHECK-PLACE: 表と照らすのはここと起動だけ。checkSettings に入れると、表に無い字が入った file で起動も直しもできない
   checkEntry(context, key, value);
   const loaded = loadSettings(context);
   await commitSettings(loaded, checkWhole({ ...loaded.settings, [key]: value }));
-  out(`設定しました: ${key}`);
+  out(`設定しました: ${key}`); if (region != null) out(region.line);
   return 0;
 }
 
@@ -313,7 +313,7 @@ function pick<T>(...candidates: readonly (readonly [string, T | undefined])[]): 
 async function startMonitor(options: RunOptions, context: Context): Promise<number> {
   await waitForSingleInstance(settingsPaths().directory); // P4-SI-D-PLACE: 設定を読む前に確かめる。後だと、待つ間に変わった設定を読み直す仕組みが要る
   const loaded = loadSettings(context);
-  const settings = loaded.settings;
+  const settings = loaded.settings, home = settings.region == null ? undefined : homeOf(settings.region), homeLine = homeNotice(home); // P4-RGN-AC03 (2): 番号へ直すのは起動の 1 回だけ
   const paths = settingsPaths();
   const apiKey = pick(["引数", options.apiKey], ["環境変数", process.env.DMDATA_API_KEY], ["設定ファイル", settings.apiKey]);
   if (apiKey.value == null) {
@@ -380,7 +380,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
       }
       host = await startP2Host({
         ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications, stopRequest: stopRequest.signal }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
-        stateDirectory: paths.state, diagnosticDirectory: paths.diag,
+        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }),
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink, onDmdataTime: (asked, received, serverMs) => receiveDmdataTime(notification, asked, received, serverMs),
       });
@@ -394,7 +394,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
     }
     if (requested) stopping ??= host.stop();
     else {
-      terminal.attach(host); if (resolved.display) terminal.line(`情報ディスプレイ: http://127.0.0.1:${host.displayPort}/`);
+      terminal.attach(host); if (homeLine != null) terminal.line(homeLine); if (resolved.display) terminal.line(`情報ディスプレイ: http://127.0.0.1:${host.displayPort}/`);
       // P3-RW2-AUTHOR-POLISH: FLEQ_WS_URL が空でなく host が起きたなら replayWsFor が返した場合だけ（断れば Refusal で起動しない）。使っていない区分を出して dmdata と誤解させない。通常の起動の区分の行は、端末の出力が最初の接続の確立で出す（P3-TL7-AC04 (3)(5)）。
       if (process.env.FLEQ_WS_URL) terminal.line("偽の dmdata（npm run watch）から受信を始めました。help でコマンドの一覧、終了は quit か Ctrl+C");
       const muted = muteStartLine(notification, clock);
