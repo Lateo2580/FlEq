@@ -1,0 +1,339 @@
+{
+  "meta": {
+    "draftedFromOid": "b92fcd4f814222bae3a37b3c7e47a9115f63c43a",
+    "sha256": "a97976c175d79d82cdeb7a6ba7286a1d3265390f7e3f6e385fe61e3dfda4f38e",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SCN-D-DWELL",
+        "kind": "作者",
+        "ruling": "「Qは1ページあたり12秒」（2026-11-27 17:06）",
+        "status": "確定（作者、2026-11-27。右の列の問いの答え）",
+        "reason": "DS-PAGE-18。左の列にも当てるのは統合担当の読み（同じ行）"
+      },
+      {
+        "id": "P4-SCN-D-EEW-TIME",
+        "kind": "作者",
+        "question": "緊急地震速報の大きいカードの中のページを、12 秒ごとに自動で送りますか？（ページの問い 2）",
+        "ruling": "「時間で送る」（2026-12-19 22:39）",
+        "status": "確定（作者、2026-12-19）",
+        "reason": "DS-PAGE-24。12 秒は問いの文の字"
+      },
+      {
+        "id": "P4-SCN-D-COLUMNS",
+        "kind": "作者",
+        "question": "ページの数が違う左右の列は、左右それぞれでページを進めますか、少ない列を最後のページで止めますか？（ページの問い 2）",
+        "ruling": "「左右それぞれで進める」（2026-12-19 22:45）",
+        "status": "確定（作者、2026-12-19）",
+        "reason": "DS-PAGE-25"
+      },
+      {
+        "id": "P4-SCN-D-OPENED",
+        "kind": "作者",
+        "question": "開いた「地震 24時間」のカードの中も、12 秒ごとに自動でページを替えますか？（ページの問い 1）",
+        "ruling": "「押したときだけ替える」（2026-12-19 22:45）",
+        "status": "確定（作者、2026-12-19）",
+        "reason": "DS-QROW-60。開いたカードの中のページは、時間では送らない"
+      },
+      {
+        "id": "P4-SCN-D-SPLIT",
+        "kind": "統合担当",
+        "ruling": "S1 の発注 1 を割る。本契約は、時間で番号が進む事だけ。押して止める・再開・10 分で戻る・新しい報への切り替え・「新着あり」・背景を明るくする・点を押す・動きを減らす指定の演出は、後の契約",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "津波・地震・気象のカードが待っているのは、2 ページ目から先が出る事だけ。本契約は画面の値を組む frame.ts・layout.ts・型・CSS を変えないので、カードの契約と同じ file を取り合わない。後の契約は、その 4 つの全部と、対象の行の id を持つカードが要る"
+      },
+      {
+        "id": "P4-SCN-D-TICK",
+        "kind": "統合担当",
+        "ruling": "滞在は、時計の字を替える 1 秒ごとの処理の回数で数える。時刻の差からは計算しない",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "timer を足さない（P4-DS-AC11 (5) の 1 本のまま）。パソコンの時計が直された時や、止まっていた画面が動き出した時に、溜まった分をまとめて送らない。画面が重くて 1 秒の処理が抜けた時は、そのページが長く出る"
+      },
+      {
+        "id": "P4-SCN-D-KEEP-NUMBER",
+        "kind": "作者",
+        "question": "解除で警報の行が前のページへずれた時、出ているページをどうしますか？（統合担当の字）",
+        "ruling": "「番号のまま」",
+        "status": "確定（作者、2026-12-28）",
+        "reason": "列のページは、届いた値で中身が替わっても、番号と残りの秒を保つ。番号がページの数を越えたら最後のページ（越えた時の形は統合担当の決め）。ページに書いた範囲（統合担当の字）: 行が足されて後ろへずれる時も同じ。新しい警報のページへすぐ切り替える時と、手で止めた列には当てない。緊急地震速報のカードの中は P4-SCN-D-EEW-KEEP（統合担当の決め）で、この答えには入らない。止めた左の列の前の答え（DS-PAGE-37 の「ずらすようにしてください。」）と同じ向き。採らなかった形は「見ている行に付いていく」で、spec §8.5.5 の案（今のページの先頭の行に付いていく）は、画面の値に全部のページの行の id を足し（frame.ts と型）、受信のたびに先頭の行を探す。番号の表示も受信で替わる（6/12 → 5/11）。残る差は AC06 (3)。IR11 の A（2026-09-12）の「継続して有効な各カードが上限時間内に必ず一度は実 paint される」とは反対の向きで、ページに並べて見せた上での答え"
+      },
+      {
+        "id": "P4-SCN-D-EEW-KEEP",
+        "kind": "統合担当",
+        "ruling": "緊急地震速報のカードの中は、最大予測震度が前の報より上がった時だけ 1 ページ目へ戻し、12 秒を数え直す。ほかの続報では番号と残りの秒を保つ",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "旧築の EewPanel.svelte と同じ形（台帳 92 の「続報で先頭に戻さない」は、最大が上がった報を除いた話）。毎報は戻さないので、IR11 の A（作者、2026-09-12）が禁じる「新着のたびに先頭ページへ戻す」形ではない。比べるのは、カードの頭に出る最大予測震度の段（「5弱以上」は 5弱）で、不明と読めない値はどの段よりも低い。訓練・試験も同じ。前の値は、番号・秒と一緒に持つ。残る差は AC06 (5)"
+      },
+      {
+        "id": "P4-SCN-D-STATE",
+        "kind": "統合担当",
+        "ruling": "番号と秒の状態は、押した事の状態（ShellState）と別に持つ。後の契約の「止めた」も、この番号の状態に足す",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "ShellState は、替わると古い画面への押下を捨てる印を兼ねる。番号を入れると、12 秒ごとに描く前の押下が効かなくなる。spec の D03 の reduceScene 1 本の形とは違うが、ページの番号の持ち主は 1 つのまま（台帳 99）"
+      },
+      {
+        "id": "P4-SCN-D-FROM-FIRST",
+        "kind": "統合担当",
+        "ruling": "1 ページに減ると番号を忘れ、また 2 ページ以上になった時は 1 ページ目から 12 秒を数える",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "spec §8.5.5 の案は、止めている間の事だけを書いている。前の番号を覚えると、中身の違うページの途中から始まる。番号を替えるのは 1 秒ごとの処理だけにして、描く処理と受信の処理では替えない（描く 1 回は状態を変えない、今の形のまま）"
+      },
+      {
+        "id": "P4-SCN-D-COVERED",
+        "kind": "統合担当",
+        "ruling": "緊急地震速報のカードが列を覆っている間も、列は送り続ける",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "DS-PAGE-33 の問いの場面（覆われたまま送りが進む）と、DS-LAYER-42（ページが送られても上がったまま）からの読み。覆いが取れた時に出るのは、その時の番号のページ"
+      },
+      {
+        "id": "P4-SCN-D-SHELL",
+        "kind": "統合担当",
+        "ruling": "番号が替わっても、ShellState（開いた・上げた・下がった緊急地震速報の基準）は同じ object のまま",
+        "status": "確定（統合担当の決め、2026-12-27。作者の答えではない）",
+        "reason": "P4-DS-AC05 (7) の入力の条件では、左の列の地震のほかのカードは全部のページに同じ場所で出て、右の列は列ごと上げ下げするので、ページで覆いは変わらない。左のカードがページごとに違う高さで出る契約（津波のカードの低い形など）は、番号が替わった時の覆いの判定を自分で足す"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-ST-INNER-RESET",
+        "source": "reconstruction/contracts/p4-shell-types.json",
+        "closed": "緊急地震速報のカードは、最大予測震度が上がった続報でだけ 1 ページ目へ戻す（P4-SCN-D-EEW-KEEP、AC03 (1)）",
+        "remaining": "津波のカードの中のページを新しい報で 1 ページ目へ戻すかは T0"
+      },
+      {
+        "id": "Q-SCN-SHRINK",
+        "source": "作者の答え（2026-12-28。問いのページ「地震のカードと、ページの送りの問い 2 つ」の問い 2）",
+        "closed": "番号を保つ（P4-SCN-D-KEEP-NUMBER）。条文は初めからこの形で、変えていない（AC02、AC06 (3)）",
+        "remaining": "なし。C0 と T0 の配送は、この問いを待たない"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験のカードのページも同じに送る"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SCENE-001",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）で、2 ページ目から先が時間で出るようにする。今は、列のカードも緊急地震速報の大きいカードの中も、何ページあっても 1 ページ目しか出ない（ページの番号が 0 と空のまま）。44 区域の予報（77_01_26）なら、区域の一覧の 14 ページ（図の道具の値、DS-PAGE-22）のうち 13 ページが出ない。直した後は、左の列・右の列・緊急地震速報のカードの中が、それぞれ 12 秒ごとに次のページへ進む。緊急地震速報は、最大予測震度が上がった時だけ 1 ページ目へ戻る。S1 の発注 1 を割った 1 本目で、時間で進む事だけを入れる。製品の列のカードはまだ 0 枚なので、この契約だけで見え方が変わるのは緊急地震速報の大きいカード。津波のカード（T0）と、今日の地震・気象のカード（C0）は、この契約の上に載る。残る差は AC06 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell-004.json",
+      "reconstruction/contracts/p4-shell-types.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-screen-reconnect.json",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/cards.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/shell-types.test.ts",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/display-wire/display-wire-fixture.ts",
+      "display/frontend/src/components/EewPanel.svelte",
+      "reconstruction/contracts/p4-scene.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/pages.ts（新しい file。番号を進める純粋な関数 1 つと、12 秒の宣言）",
+      "reconstruction/src/display/screen/main.ts（ページの番号の状態、1 秒ごとの処理で番号を進める所、その注の字だけ）",
+      "reconstruction/src/display/screen/eew-cards.ts（最大予測震度の段を返す関数を足すだけ。カードの行・字・高さは変えない）",
+      "reconstruction/test/screen/pages.test.ts（新しい file。T01・T02・T04）",
+      "reconstruction/test/screen/smoke.mjs（番号の差し替えを新しい状態に合わせる所、T03 の場面、2 ページ目を送れないと書いた注の字だけ。今ある場面の期待は変えない）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-DISPLAY-SHELL-004",
+      "P4-SHELL-TYPES-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-FRONT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame"
+    ],
+    "publicFunctions": [
+      "pages.ts の関数 1 つ: 前の番号と秒、いま描いてある ShellFrame、緊急地震速報のカードごとの最大予測震度の段を受け、1 秒ごとの処理 1 回分の後の番号と秒を返す純粋な関数。時刻を受けない。無いと、12 秒の数え方とページの数の変化を、DOM を読む main.ts の外で試験できない",
+      "eew-cards.ts の関数 1 つ: 画面への値から、カードの id ごとの最大予測震度の段を返す。無いと、カードの id の作り方と段の読み方を pages.ts に 2 つ目として書く事になる。読めない値は不明にし、例外を出さない（1 秒ごとの処理を止めない）。画面の外へ公開する物と、番号を外から替える物は置かない（P4-DS-AC01 (6)）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_04_240613_VXSE45",
+      "test__fixtures__77_01_05_240613_VXSE45",
+      "test__fixtures__77_01_26_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SCN-RES-01",
+        "target": "番号と秒を覚える相手",
+        "limit": 3,
+        "unit": "相手（番号と秒の組）",
+        "scope": "左の列・右の列・緊急地震速報の大きいカード 1 枚。1 秒ごとの処理が見るのは、この相手のページの数と、緊急地震速報のカード（6 枚まで）の最大予測震度だけで、カードの行・列の割り・届いた値の全部は見ない。番号が替わった時（相手ごとに 12 秒に 1 回）だけ、分の境目と同じ描き直しが 1 回増える。その時も、割りは中身が同じなら前の結果を使う（今のまま）",
+        "source": "AC01 (1)(5)・AC03 (3)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "ページの番号と秒（ページを開いている間だけ。読み直すと 1 ページ目から）"
+    ],
+    "outOfScope": [
+      "押して止める・「停止中」・「再開」・操作の無いまま 10 分で戻る・点を押して移る（DS-PAGE-23・31・35・43〜46・50）。後の契約",
+      "新しい報のページへの切り替え・背景を明るくする・「新着あり」・覆いが取れた時の切り替え・12 秒の数え直し（DS-PAGE-26〜30・32〜34・36〜42・49・51〜54）。後の契約",
+      "hover、詳細の取消、受信の演出の候補と世代、動きを減らす指定の時の演出の形（計画の S1 の行の発注 1 の残り）と、S1 の発注 2（地図の操作）。後の契約",
+      "列を格納した時（DS-LAYER-68・69）の番号と秒。格納を入れる契約",
+      "1 ページに入れる行・ページの割り・ページの表示の形と置き場・閉じた地震 24時間のカードを先頭 5 ページにする事（DS-QROW-43）。カードの契約",
+      "列に描くカード（津波）の中のページ。画面に出す事も、送る決まりも T0",
+      "開いたカードの中のページの ◀ ▶（DS-LAYER-25・DS-QROW-60）。C0",
+      "画面が見えていない間に進んだ番号の記録と、実際に描かれた間隔の測定（D-AC10 の実測は PM・FG）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SCN-AC01",
+        "requirement": "時間で進む。(1) 送る相手は、左の列、右の列、緊急地震速報の大きいカードの中のページの 3 つ。どれも自分の番号と自分の秒を持ち、ほかの相手の番号と秒を変えない (2) 2 ページ以上ある相手は、1 ページ目から始まり、12 秒ごとに次の番号へ進む。最後のページの次は 1 ページ目。飛ばす番号は無い (3) 秒は、時計の字を替える 1 秒ごとの処理で数える。数え始めは、2 ページ以上の画面を描いた後の最初の処理。1 ページ目は 12〜13 秒、次のページからは 12 秒出る (4) 例: 数え始めの処理が、右の列 12 ページは 14:00:00、左の列 5 ページは 14:00:05 → 14:00:12 に右が 2/12 → 14:00:17 に左が 2/5 → 14:01:00 に右が 6/12 → 14:01:05 に左が 1/5 → 14:02:24 に右が 1/12 (5) 番号が替わった時に描き直すのは 1 回。番号が替わらない秒には、時計の字のほかを描き直さない（分の境目は今のまま）。timer は増えない (6) ページは、動きを付けずに切り替わる。ブラウザの「動きを減らす」の指定があっても、送りは同じ",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-display-shell-004.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SCN-AC02",
+        "requirement": "受信とページの数の変化。(1) 受信は、番号も残りの秒も変えない（緊急地震速報の AC03 (1) の時を除く）。続報・取消・接続や保存の状態だけの更新・別の streamId の値（FlEq の起動し直し）で同じ。12 秒より短い間隔で届き続けても、12 秒ごとに進む (2) ページの数が減って番号が越えたら、すぐ最後のページを出し、残りの秒が過ぎたら 1 ページ目へ進む (3) ページの数が増えたら、番号はそのまま。増えたページは順番が来た時に出る (4) 番号を替えるのは 1 秒ごとの処理だけで、その時に描いてある画面だけを見る。1 ページなら番号を忘れ、また 2 ページ以上になったら 1 ページ目から数え直す。カードが 0 枚の時、値の版が合わずカードを出さない時も同じ。処理と処理の間だけ 1 ページになった時は、忘れない (5) 1 つの時系列（右の列。14:00:00 に数え始める）: 14:01:00 に 6/12 → 14:01:05 に続報で 13 ページになり、6/13 → 14:01:12 に 7/13 → 14:01:20 に解除で 5 ページになり、5/5 → 14:01:24 に 1/5 → 14:01:30 に 1 ページになり、ページの表示が消える → 14:02:00 に 3 ページになって数え始め、1/3 → 14:02:12 に 2/3 (6) ある列のカードが増えた・減った・高さが変わった時も、(2)〜(4) だけで決まる",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SCN-AC03",
+        "requirement": "緊急地震速報の大きいカードの中のページと、覆い。(1) 同じカードの続報では、番号と残りの秒を保つ。最大予測震度が前の報より上がった時だけ、次の 1 秒の処理で 1 ページ目へ戻し、そこから 12 秒を数える。同じ段・下がった時は戻さない。比べる相手は、1 つ前の 1 秒の処理が見た段。同じカードは、運用の区分（通常・訓練・試験）と EventID が同じ物。違えば 1 ページ目から (2) 例（最大 5弱）: 09:00:12 に 2/7 → 09:00:15 の続報（5弱のまま）で 9 ページになり 2/9 → 09:00:24 に 3/9 → 09:00:29 の続報で 6弱に上がり、09:00:30 に 1/9 → 09:00:42 に 2/9 (3) 中のページが 2 つ以上になるのは、緊急地震速報が 1 件の時の大きいカードだけなので、覚えるのは 1 枚分。1 ページになる（取消、2 件以上の小さいカード、一覧の無い報）か、カードが消えると、番号も前の最大予測震度も忘れる。下がって暗くなっている間は、忘れずに進む (4) 開いたカードの中のページは、時間では進まない (5) 緊急地震速報のカードや開いたカードが列を覆っている間も、列は進む。開いたカードを除いた左の列は 1 ページなので、AC02 (4) で番号を忘れ、閉じた後は 1 ページ目から (6) 番号が替わっても、開いたカード・上げたカード・下がった緊急地震速報のカードは、そのまま。替わった後、描く前の押下の扱いも今のまま（P4-DISPLAY-SHELL-002）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/contracts/p4-shell-types.json",
+          "reconstruction/contracts/p4-display-shell-002.json",
+          "display/frontend/src/components/EewPanel.svelte"
+        ]
+      },
+      {
+        "id": "P4-SCN-AC05",
+        "requirement": "読み直しと、見えていない間。(1) ページを読み直すと（版が違う時の自動の読み直しを含む）、全部の相手が 1 ページ目から始まる。番号は保存しない (2) 45 秒なにも届かず「画面の更新が止まっています」が出ている間も、残っているカードのページを送る (3) パソコンの時計が進んでも戻っても、番号はまとめて進まず、送りは止まらない（次の処理までの待ちは、時計の値によらず最も長くて 1,020 ミリ秒。P4-DISPLAY-SHELL-004 の AC03 (1) のまま） (4) タブが背面にある間の進み方は定めない（ブラウザが処理の間隔を延ばす）。前に戻った時は、その時の番号のページを出し、背面の間の分をまとめて送らない。最初のページは 12 秒より短い事がある",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-screen-reconnect.json"
+        ]
+      },
+      {
+        "id": "P4-SCN-AC06",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。N はページの数。(1) 後ろのページは、順番が来るまで出ない。1 周は 12×N 秒（右 12 ページで 144 秒）。今のページより前か後ろに入った新しい警報も、順番まで最も長くて 12×(N−1) 秒、画面に出ない。ずれたページへ移った行は (3)。すぐ切り替えて目立たせるのは後の契約（DS-PAGE-26〜30） (2) 続けて 2 回出る行: 今のページより前に行が入ると、今のページの最後の行が次のページへ移り、もう 1 度出る (3) 有効なままの行が、1 周より長く出ない時がある。ふつうは最も長くて 12×(N−1) 秒。前の行が 1 回に消えて N ページが M ページになると（N と M が同じでも）、最も長くて 12×(N＋M−2) 秒。前に行が足されて M ページになり、その行が k ページ後ろへ移ると、最も長くて 12×(M＋k−1) 秒。続くと、もっと延びる。D-AC10 の「間隔はページの数×12 秒まで」と、IR11 の A の「上限時間内に必ず一度は実 paint される」を満たさない。消えた例: 14:00:00 に 6/12 → 14:00:11 に前の 1 ページ分が解除され、7/12 に在った警報が 6/11 へ移って 1 秒だけ出る → 14:00:12 に 7/11 → その警報の次の番は 14:02:12（前に出たのは 13:58:00 まで。252 秒。解除が無ければ 132 秒）。足された例: 14:00:00 に 6/12 → 14:00:05 に先頭へ 1 行入って 13 ページ → 13:59:24 まで出ていた 2/12 の最後の行は、3/13 へ移り、次は 14:02:00（156 秒） (4) 番号が替わる直前に今のページへ入った行は、12 秒より短く出る (5) 緊急地震速報の大きいカード: 全部の区域が出るまで 12×N 秒（44 区域の報で 14 ページ、168 秒。DS-PAGE-22 の図の道具の値）で、その前にカードが消えたり小さい形になったりすると、残りは出ない。今まで出たままだった 1 ページ目の行（いちばん強い区域）は、2 ページ目から先の間は出ない（14 ページで 156 秒）。最大予測震度と、その地域は、どのページにも出る。設定した地域の予測震度は、その区域のページの 12 秒だけ見える（設定した地域の行が入るまで。DS-PAGE-24）。最大予測震度が変わらない続報で、区域だけが強くなって前のページへ移ると、その行は次の周まで一覧に出ない（例: 最大 6弱のまま、09:00:15 に 2/14 で 4 から 5強になった区域が 1 ページ目へ移る → 出るのは 09:02:48）。続報ごとに並びが替わると、出ないままの区域もある（作者の裁定 IR11=A の「必ず一度は実 paint される」を満たさない）。最大予測震度が上がるたびに 1 ページ目へ戻るので、後ろのページはその分遅れる。不明や低い値を挟んで元の段へ戻った時も、上がったと数える (6) 覆われている間に番号が進んだページは、覆いが取れても出し直さない。次の周で出る (7) 開いたカードを閉じた後、カードが作れず 1 ページに減った後、読み直した後は、1 ページ目から。後ろのページは、その分遅れる。1 ページと 2 ページ以上の間を 12 秒より短く行き来すると、2 ページ目は 1 度も出ない (8) 止める・戻す操作は、まだ無い。読んでいる途中でも 12 秒で替わる。ページの表示や点を押しても、番号は替わらない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "docs/specs/reconstruction-display-design.md",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-SCN-AC07",
+        "requirement": "隣の契約と文書の字（統合担当だけ）。番号を 0 のまま・空のままと書いている所、番号を替えるのは S1 と書いている所、画面の file の一覧、計画の S1 の行、spec §8.5.5 の案と D-AC10、表示設計 spec の DS-PAGE-18・24・25 に、本契約の決めと契約の番号を足す。前と後の字は作業の記録（repo 外）に在る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-shell-types.json",
+          "reconstruction/contracts/p4-eew-front.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SCN-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCN-AC01",
+          "P4-SCN-AC03"
+        ],
+        "behavior": "受入条件。pages.test.ts。予報 77_01_26 の画面への値から、製品の緊急地震速報のカードで画面の値を組む。数え始めの 1 回の後、12×ページの数 の回数だけ 1 秒ごとの処理を回す。どのページも 12 回ずつ、番号の順に 1 回ずつ出て、1 周で出た区域の行の id が電文の予測地域のコードの全部と一致し、最後の処理で 1 ページ目へ戻る。ページの数は期待に書かず、2 以上である事だけを見る"
+      },
+      {
+        "testId": "P4-SCN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCN-AC01",
+          "P4-SCN-AC02",
+          "P4-SCN-AC03"
+        ],
+        "behavior": "受入条件。pages.test.ts の表の it 1 つ。入力はページの数を替えた手製の ShellFrame の列で、毎回新しい object にする（毎秒の受信と同じ。IR11 の再発防止と、O11:7 の滞在の分）。(a) AC01 (4) の、5 秒ずれて始まる左 5・右 12 の番号（秒を分け合うと落ちる） (b) AC02 (5) の時系列 (c) 緊急地震速報のカードが、1 ページになって戻ると 1 ページ目から、EventID か運用の区分が違うカードに替わると 1 ページ目から (d) 画面の値に開いたカードの中のページの数が在っても、その番号は持たない"
+      },
+      {
+        "testId": "P4-SCN-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCN-AC03"
+        ],
+        "behavior": "受入条件。pages.test.ts。同じ地震の見本 77_01_04（5弱）→ 77_01_05（5弱）→ 77_01_26（6弱）を、製品のカードを通して順に受ける。77_01_04 が 2 ページ目になった後に 77_01_05 を受けても番号と残りの秒は続き、77_01_26 を受けた次の処理で 1 ページ目になり、そこから 12 回目で 2 ページ目。続けて、合成の値で、「5弱以上」から 5弱は戻らない、不明から 5弱は戻る"
+      },
+      {
+        "testId": "P4-SCN-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SCN-AC01",
+          "P4-SCN-AC03"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。区域の一覧が 2 ページ以上の緊急地震速報の大きいカードで、時計の timer の処理を、smoke に今ある「最後の timer を今すぐ実行する」差し替えで進める。「2/N」に替わった所から測る（最初のページは、数え始めの処理の分だけ 1 回ずれる）。続けて 11 回までは描き直しの予約（requestAnimationFrame）が 1 度も無く、12 回目で 1 つ入る。その描画の後に「3/N」になり、点の位置と一覧の区域名が替わり、生きている timer は 1 本。実の timer が間に入らないように、12 回は 1 回の呼びの中で続けて流す。描画はその間は走らないので、数えるのは描いた回数でなく予約。分の境目が入らない時刻に固定する。別にもう 12 回、途中で Date.now を 1 時間戻して流し、番号が 1 つだけ進む事を見る（時分が替わる回の予約は数えない）。N は 3 以上。ほかの場面は、時間で番号が進まない差し替えの下で流す（1 ページ目の字や、描き直しの数を見る場面が、12 秒をまたぐと落ちるため）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す（画面と地図の smoke を含む）。実装の担い手は、pages.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 新しい画面の値が来るたびに秒を 0 に戻す形で T02 が落ちる、越えた番号を最後のページに直さない形で T02 (b) が落ちる、開いたカードも送る形で T02 (d) が落ちる、続報のたびに 1 ページ目へ戻す形と、1 度も戻さない形で T04 が落ちる"
+    ],
+    "unresolvedQuestions": []
+  }
+}
