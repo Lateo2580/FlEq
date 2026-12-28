@@ -113,7 +113,7 @@ function flow(plans: readonly Plan[], limit: number, markH: number, fixed: Reado
   }
   const totalRows = plans.reduce((total, plan) => total + plan.form.body.length, 0);
   const pages: Placed[][] = [];
-  const reached = plans.map(() => -1), started = plans.map(() => -1);
+  const reached = plans.map(() => -1), started = plans.map(() => -1), shown = plans.map(() => 0);
   let overflow = false, stall = 0;
   const rowsLeft = () => plans.some((plan, i) => !plan.bodyless && next[i] < plan.form.body.length);
   // 新しいページに 1 行も置けない入力でも、2 ページ続けて何も置けなければ 1 行を置いて進む（止まらないため。答えは定めない）
@@ -139,7 +139,7 @@ function flow(plans: readonly Plan[], limit: number, markH: number, fixed: Reado
       if (started[i] < 0) started[i] = pages.length;
       page.push({ plan: i, from: next[i], to: next[i] + n, cont: contH > 0, natural: h, height: 0, y: 0 });
       used += before + h;
-      next[i] += n; placedBody = true;
+      next[i] = ++shown[i] === plan.form.keepPages ? body.length : next[i] + n; placedBody = true; // 残すページの後の行は置かない（P4-QCD-AC06 (2)）
       if (next[i] < body.length) blocked = true;
     });
     stall = placedBody ? 0 : stall + 1;
@@ -198,13 +198,13 @@ function formFits(plan: Plan, plans: readonly Plan[], limit: number, markH: numb
   if (plan.bodyless) return plan.form.maxPages == null || division.pages.length <= plan.form.maxPages;
   const at = plans.indexOf(plan);
   const mine = division.pages.flatMap((page) => page.filter((item) => item.plan === at));
-  const { maxPages, minBodyRows } = plan.form;
+  const { maxPages, minBodyRows, body } = plan.form, end = mine[mine.length - 1]?.to ?? 0; // end から後ろは、残すページに入らない行で、形の選びに数えない（P4-QCD-AC06 (3)）
   if (maxPages != null && mine.length > maxPages) return false;
-  if (mine.slice(0, -1).some((item) => item.to - item.from < minBodyRows)) return false;
+  if ((end < body.length ? mine : mine.slice(0, -1)).some((item) => item.to - item.from < minBodyRows)) return false;
   if (division.started[at] !== division.reached[at]) return false;
   // 本文のどの行も、本文の無い形のカードだけが並ぶ新しいページに、head と continuation と一緒に入る
   const bodyless = plans.reduce((total, other) => total + (other.bodyless ? other.headH + LAYOUT.gap : 0), 0);
-  return plan.form.body.every((row, j) => plan.headH + (j > 0 ? sumHeights(row.continuation) : 0) + row.height + markH + bodyless <= limit);
+  return body.slice(0, end).every((row, j) => plan.headH + (j > 0 ? sumHeights(row.continuation) : 0) + row.height + markH + bodyless <= limit);
 }
 
 function groupMax(solved: Solved): Map<string, number> {

@@ -25,7 +25,7 @@ const sleep = (ms) => new Promise((done) => setTimeout(done, ms));
 // ---- 試験用の module の dir（dist/screen の写し。差し替えは cards.js と main.js の 3 行）----
 const modules = join(work, "modules");
 cpSync(join(repo, "reconstruction/dist/screen/src/display/screen"), modules, { recursive: true });
-writeFileSync(join(modules, "cards.js"), `import { eewCards } from "./eew-cards.js";
+writeFileSync(join(modules, "cards.js"), `import { eewCards } from "./eew-cards.js"; import { quakeCards } from "./quake-cards.js";
 const row = (height, text, token) => ({ id: null, height, token: null, texts: [{ kind: "text", text, token }], continuation: [] });
 const head = (text) => ({ id: null, height: 90, token: null, texts: [{ kind: "text", text, token: "ink" }], continuation: [] });
 const text = (value) => ({ kind: "text", text: value, token: "ink" });
@@ -41,7 +41,7 @@ const t04 = ({ groups, collide }) => [
     forms: [{ head: [head("札")], body: [], maxPages: null, minBodyRows: 0 }] },
 ];
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const source = (snapshot) => snapshot.smokeEew === true ? eewCards(snapshot, 0) /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [{ ...head("ほかのカード"), height: snapshot.smokeQuake.beside }], body: [], maxPages: null, minBodyRows: 0 }] })])]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない） */ const source = (snapshot) => snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? eewCards(snapshot, 0) /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
   { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
   ...Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
@@ -644,6 +644,51 @@ async function run() {
     return { height: card.getBoundingClientRect().height, lines: [".fx-eew-line .fx-eewc-b", ".fx-eew-text > span"].map((name) => { const value = card.querySelector(name).textContent; return [value.split("\\n").length, value.endsWith("…")]; }), times: card.querySelector(".fx-eew-times").textContent }; })()`) } : null;
   check("P4-CCD-RES-01 低い形の上限（震源 64 字・文 64 字）: 高さ 313、震源 2 行と文 3 行が「…」で切れ、字が行に収まり、時刻の行が残る", tall != null && tall.height === 313 && JSON.stringify(tall.lines) === "[[2,true],[3,true]]"
     && tall.times === "09:00:10 発表　09:01 取消" && tall.read.length === 1 && tall.read.every((card) => card.over === 0 && Math.abs(card.below) <= 0.5 && card.at && card.wrong.length === 0), JSON.stringify(tall));
+
+  // P4-QCD-T04（P4-QCD-AC01・AC07）: 能登の 2024-01-01 20:30 の先頭 55 行に当たる手製の値。ふつうの形と、残りが 344.5px の圧縮の形
+  const QUAKES = [["石川県能登地方", "3.5", "+0", 2, "0211"], [null, null, null, 3, null], ["佐渡付近", "4.1", "-10000", 3, "0211"], ["能登半島沖", "3.6", "-10000", 4, "0211", 1], ["石川県能登地方", "7.6", "+0", 9, "0211", 4], ["石川県能登地方", "6.1", "-10000", 6, "0211", 2]];
+  const quakeRows = Array.from({ length: 55 }, (_, i) => { const [hypo, mag, depth, maxInt, code, maxLg = null] = QUAKES[i % QUAKES.length], origin = new Date(Date.UTC(2024, 0, 1, 20, 25 - 3 * i)).toISOString().replace("Z", "+09:00");
+    const value = (v) => (v == null ? null : { v, desc: null, cut: false });
+    return { eventId: `q${i}`, operation: "normal", origin, reportTime: origin, hypo: hypo == null ? null : { text: hypo, cut: false }, mag: value(mag), depth: value(depth), depthBound: null, maxInt, cancelled: false, overseas: false, maxLg, tsunami: null,
+      strongest: hypo == null ? ["390"] : [], omittedStrongest: 0, tsunamiCodes: code == null ? [] : [code], omittedTsunamiCodes: 0, marks: [], unknownAreas: 0, ref: { id: `q${i}`, rev: null } }; });
+  const quakeSnapshot = (beside) => { const base = snapshot(sequence, []), { tsunami, earthquake } = base.current;
+    return { ...base, recovery: { progress: null }, smokeQuake: { now: Date.parse("2024-01-01T20:30:30+09:00"), beside }, current: { ...base.current,
+      tsunami: { ...tsunami, items: [{ confirmation: { state: "confirmed", confirmedAt: null } }], wire: { forecasts: [{ operation: "normal", unknownAreas: 0, rows: [{ c: "360", k: "warning" }], unkeyed: [] }], omittedEvents: 0 } },
+      earthquake: { ...earthquake, wire: { rows: quakeRows, heldRows: 58, daily: [{ operation: "normal", count: 58, droppedOld: 0 }] } } } }; };
+  // 字ごとの矩形（箱でなく描いた字）。right はカードの枠と右の余白の内側。同じ高さに並ぶ字の間は 12px（見出し）か 16px（行）
+  const quakeRead = `(() => { const card = document.querySelector(".fx-quakes"); if (card == null) return null; const c = card.getBoundingClientRect(), right = c.right - 26;
+    const ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+    const rows = [...card.querySelectorAll(".row")].map((row) => { const box = row.getBoundingClientRect(), leaves = [...row.querySelectorAll("span")].filter((el) => el.childElementCount === 0 && el.textContent !== "").map((el) => ({ text: el.textContent, ...ink(el).toJSON() }));
+      const wrong = leaves.filter((r) => r.left < c.left + 25.5 || r.right > right + 0.5 || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5).map((r) => r.text);
+      const close = leaves.slice(1).filter((r, i) => r.top < leaves[i].bottom - 1 && r.left - leaves[i].right < 11.5).map((r) => r.text);
+      return { texts: leaves.map((r) => r.text), wrong, close }; });
+    return { height: c.height, bottom: Math.max(...[...card.querySelectorAll(".row")].map((r) => r.getBoundingClientRect().bottom)) - c.bottom, small: card.querySelectorAll(".fx-int.is-xs").length, head: rows[0].texts, bad: rows.filter((r) => r.wrong.length + r.close.length > 0), rows: rows.length - 1 }; })()`;
+  for (const [name, beside, small] of [["ふつうの形", 0, false], ["圧縮の形", 541.5, true]]) {
+    sequence += 1;
+    server.publishWire(quakeSnapshot(beside), true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`), read = painted ? await probe(quakeRead) : null;
+    const id = `P4-QCD-T04 ${name}: 見出しの字・「1/5」・件数がこの順に並び、字が自分の行とカードの右の余白に掛からず、隣の字と重ならない`;
+    if (FONT_DIR == null) results.push({ id, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(read)}` });
+    else check(id, read != null && JSON.stringify(read.head) === JSON.stringify(["地震 24時間", "1/5", "58 件"]) && read.bad.length === 0 && read.rows >= 2 && read.small === (small ? read.rows : 0) && read.bottom <= -19.5, JSON.stringify(read));
+  }
+  // P4-QCD-AC07 (4)(5): 字の幅。震央地名はコード表（シート 41）の全部
+  process.env.FLEQ_JMA_CODES = join(repo, JSON.parse(readFileSync(join(repo, "reconstruction/assets/gis/manifest.json"), "utf8")).knownCodes.source.inputPath);
+  const placeNames = (await import("../../tools/telegram-gen/telegram-gen.mjs")).choices("VXSE53").places.map(({ name }) => name);
+  const quakeWidths = await evaluate(`(async () => { const { lines } = await import("/display/eew-cards.js"), { LAYOUT } = await import("/display/tokens.js"), ctx = document.createElement("canvas").getContext("2d");
+    const width = (text, size, weight) => { ctx.font = weight + " 100px 'BIZ UDPGothic'"; return Math.round(ctx.measureText(text).width * size) / 100; };
+    const time = Math.max(...Array.from({ length: 1440 }, (_, i) => width(String(Math.floor(i / 60)).padStart(2, "0") + ":" + String(i % 60).padStart(2, "0"), 30, 400)));
+    // 名前ごとに、実の幅が入るのに折った物と、入らないのに 1 行にした物
+    const names = [["ふつう", 32, 376], ["圧縮", 30, 392 - LAYOUT.quakeCard.time]].map(([form, size, room]) => { const read = [...${JSON.stringify(placeNames)}, "震源は調査中です"].map((name) => ({ name, real: width(name, size, 700), rows: lines(name, size, room, 700).length }));
+      return { form, room, widest: Math.max(...read.map((item) => item.real)), over: read.filter((item) => item.real > room), folded: read.filter((item) => item.rows > 1 && item.real <= room), missed: read.filter((item) => item.rows === 1 && item.real > room) }; });
+    const asked = Object.fromEntries(["山梨県東部・富士五湖", "熊本県天草・芦北地方", "カムチャツカ半島付近", "ニュージーランド付近", "震源は調査中です"].map((name) => [name, [width(name, 32, 700), width(name, 30, 700)]]));
+    const sub = { "20:02": width("20:02", 30, 400), "M7.4 深さ 50km": width("M7.4 深さ 50km", 30, 400), "M9.9 深さ 700km 以上": width("M9.9 深さ 700km 以上", 30, 400), "津波の心配はありません": width("津波の心配はありません", 30, 400) };
+    const head = { "地震 24時間": width("地震 24時間", 40, 700), "5/5": width("5/5", 30, 400), "2048 件": width("2048 件", 30, 400) };
+    const chips = Object.fromEntries([["まだ", 30, 58], ["不明", 30, 58], ["遠地", 30, 58], ["取消", 32, 64]].map(([text, size, room]) => [text, { real: width(text, size, 700), room }]));
+    return { places: ${placeNames.length}, time, declared: LAYOUT.quakeCard.time, names, asked, sub, head, chips }; })()`);
+  const quakeSum = (values) => Object.values(values).reduce((total, value) => total + value, 0);
+  results.push({ id: "P4-QCD-AC07 (4)(5) 量った幅（px）。chips は小さい震度の箱の字と、枠の線の内側の幅", status: "Record", detail: JSON.stringify(quakeWidths) });
+  if (FONT_DIR != null) check("P4-QCD-AC07 (3)(4) 実の幅が入る震央地名は折らず、入らない名前は折る。時刻・2 行目・見出しの字が置き場に入る", quakeWidths != null && quakeWidths.places === 343 && quakeWidths.time <= quakeWidths.declared && quakeWidths.names.every((item) => item.folded.length + item.missed.length === 0)
+    && quakeWidths.sub["M7.4 深さ 50km"] + 16 + quakeWidths.time <= 376 && quakeWidths.sub["M9.9 深さ 700km 以上"] <= 376 && quakeWidths.sub["津波の心配はありません"] <= 376 && quakeSum(quakeWidths.head) + 24 <= 488, "上の行の値");
 
   // P4-SCF-T05（P4-SCF-AC04・AC05）: 作れないカードと緊急地震速報のカードがある公開を 3 回。緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件
   const warned = [], thrown = [];

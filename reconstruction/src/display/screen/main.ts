@@ -170,7 +170,7 @@ function drawCards(cards: readonly ShellDrawCard[]): void {
       entry.key = key;
       const children: HTMLElement[] = card.rows.map(rowNode);
       const mark = markNode(card);
-      if (mark != null) children.push(mark);
+      if (mark != null) { if (card.mark?.at === "head") children[0]?.firstElementChild?.after(mark); else children.push(mark); } // 左の列は見出しの字と件数の間（P4-QCD-AC01 (4)）
       entry.node.replaceChildren(...children);
     }
     const cardClass = tokenClass(card.token);

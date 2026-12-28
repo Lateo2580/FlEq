@@ -1,0 +1,132 @@
+// P4-QUAKE-CARD-001（C0 の 1 本目）左の列の閉じたカード「地震 24時間」。届いた行と津波の分野の値だけから、毎回作る（前の値を覚えない、AC08 (4)）。
+// 行の字は表 p4-quake-card-tables.md §1、高さは §2。高さは宣言し、DOM で測らない（P4-DS D-AC06）。
+import type { DisplayWireSnapshot, EarthquakeRowWire } from "../../../contracts/p4-display-wire.types";
+import type { ShellCard, ShellCardForm, ShellCardSource, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
+import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
+import { areaName } from "./area-names.js";
+import { chip, lines } from "./eew-cards.js";
+import { formatJst, formatJstTime } from "./time.js";
+import { LAYOUT } from "./tokens.js";
+
+const { quakeCard: Q, space, card: C, eewCard: { chip: BOX } } = LAYOUT;
+const KEEP_PAGES = 5; // P4-QCD-RES-01（作者の答え「案 B5 先頭 5 ページだけ」）
+const UNKNOWN_TIME = "時刻不明";
+// 右の束に使える幅: カードの幅から、左右の内側と枠、震度の箱、箱との間を除く（ふつうの形で 376、DS-QROW-17）
+const inner = (box: number): number => LAYOUT.left.w - 2 * (space.s5 + C.border) - box - space.s4;
+
+const text = (value: string, token: string | null): ShellText => ({ kind: "text", text: value, token });
+const group = (token: string, ...texts: readonly ShellText[]): ShellGroup => ({ kind: "group", token, texts });
+const row = (id: string | null, height: number, token: string, texts: readonly ShellPart[], continuation: readonly ShellRow[] = []): ShellRow => ({ id, height, token, texts, continuation });
+
+// 語の並びを、語の間だけで折る（AC07 (3)）。lines に全部を渡すと、名前の中の「・」や「深さ」の後ろでも折れる
+function packed(words: readonly string[], width: number): string[] {
+  const rows: string[] = [];
+  for (const word of words) {
+    const joined = `${rows[rows.length - 1]} ${word}`;
+    if (rows.length > 0 && lines(joined, C.text, width, 400).length === 1) rows[rows.length - 1] = joined; else rows.push(word);
+  }
+  return rows;
+}
+
+const NUMBER = /^[+-]?\d+(?:\.\d+)?$/;
+// 2 行目の字の行と、時刻を次の行へ送る値か（AC02 (3)(4)(5)）。送るかは値の種類で決め、幅では決めない（DS-QROW-16）
+function subLines(quake: EarthquakeRowWire): Readonly<{ rows: string[]; drop: boolean }> {
+  if (quake.hypo == null) {
+    const names = quake.strongest.map((code) => areaName("forecastLocalE", code) ?? code);
+    if (quake.omittedStrongest > 0) names.push(`ほか ${quake.omittedStrongest} 地域`);
+    return { rows: packed(names, inner(BOX.mid.w)), drop: names.length > 0 };
+  }
+  const { mag, depth } = quake, measured = mag != null && NUMBER.test(mag.v);
+  const magText = mag == null ? null : measured ? `M${mag.v}` : mag.desc?.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)) ?? null;
+  // 深さは座標の字の高さ（m、下向きが負）。字が空の座標は読めない深さで、数に直すと 0（ごく浅い）になる
+  const km = depth == null || !NUMBER.test(depth.v) ? null : Math.round(Math.abs(Number(depth.v)) / 1000);
+  const depthText = km == null ? null : km === 0 ? "ごく浅い" : `深さ ${km}km${quake.depthBound === "lower" ? " 以上" : ""}`;
+  const words = [magText, depthText].filter((word) => word != null);
+  // M が数なら、いちばん長い「M9.9 深さ 700km 以上」も 1 行に入る。字の幅の見積もりは「.」を広く数えるので、折りに掛けない
+  return { rows: measured || magText == null ? (words.length === 0 ? [] : [words.join(" ")]) : packed(words, inner(BOX.mid.w)), drop: (km ?? 0) >= 100 || (magText != null && !measured) };
+}
+
+// 津波の警報・注意報が出ていないと、津波の分野の値だけで言えるか（AC03 (3) の (イ)〜(ニ)）
+function noTsunami({ current: { tsunami }, recovery }: DisplayWireSnapshot): boolean {
+  const progress = recovery.progress?.find((entry) => entry.unit === "U-T")?.state;
+  return tsunami.items[0].confirmation.state === "confirmed" && progress !== "unsatisfied" && progress !== "running" && tsunami.wire.omittedEvents === 0
+    && tsunami.wire.forecasts.every((forecast) => forecast.operation !== "normal" || (forecast.unknownAreas === 0
+      && [...forecast.rows, ...forecast.unkeyed].every(({ k }) => k === "forecast" || k === "released" || k === "none")));
+}
+
+const INVESTIGATING = ["0216", "0217", "0229"], SEA_CHANGE = ["0212", "0213", "0214", "0221", "0222", "0223", "0224", "0225", "0226", "0227", "0228"], NO_WORRY = ["0215", "0203"];
+// 津波と長周期の表示（AC03）。取消の行には出さない
+function badges(quake: EarthquakeRowWire, clear: boolean): ShellText[] {
+  if (quake.cancelled) return [];
+  const normal = quake.operation === "normal", has = (codes: readonly string[]): boolean => quake.tsunamiCodes.some((code) => codes.includes(code));
+  const lifted = clear && normal, issued = has(["0211"]), train = normal ? "" : "-train";
+  const tsunami = issued && !lifted ? text("津波情報あり", `quake-badge${train}`)
+    : has(INVESTIGATING) || (quake.hypo == null && quake.tsunamiCodes.length === 0) ? text("津波　調査中", `quake-badge-pending${train}`)
+      : has(SEA_CHANGE) ? text("津波情報あり", `quake-badge${train}`)
+        : has(NO_WORRY) && lifted && !issued && !quake.overseas && (quake.maxInt ?? 0) >= 3 ? text("津波の心配はありません", "quake-badge-plain") : null;
+  const level = quake.maxLg ?? 0;
+  return [...(tsunami == null ? [] : [tsunami]), ...(level >= 1 && level <= 4 ? [text(`長周期 階級${level}`, normal ? `quake-badge-lg${level}` : "quake-badge-train")] : [])];
+}
+
+// 震度の箱（AC02 (1)）。取消・遠地・まだは段より先に決まる
+function box(quake: EarthquakeRowWire, size: "mid" | "xs"): ShellPart {
+  if (quake.cancelled) return group(`chip-${size}-cancel`, text("取消", null));
+  if (quake.overseas) return group(`chip-${size}-far`, text("遠地", null));
+  return quake.maxInt == null ? group(`chip-${size}-pending`, text("まだ", null)) : chip(size, quake.maxInt, null, quake.operation !== "normal");
+}
+
+const RULE = space.s3 + C.divider + space.s3; // 行の上の間、線、線の下
+const badgesHeight = (count: number): number => (count === 0 ? 0 : Q.stack + count * Q.badge + (count - 1) * Q.badgeGap);
+type Content = Readonly<{ height: number; parts: readonly ShellPart[] }>;
+// 地震 1 件の、線より下の中身と高さ（表 §2）
+function normalContent(quake: EarthquakeRowWire, clear: boolean): Content {
+  const name = lines(quake.hypo?.text ?? "震源は調査中です", Q.name, inner(BOX.mid.w), 700), sub = subLines(quake), time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
+  const drop = sub.rows.length > 0 && (sub.drop || time === UNKNOWN_TIME);
+  return { height: name.length * Q.nameLine + Q.stack + Math.max(sub.rows.length + (drop ? 1 : 0), 1) * Q.line + badgesHeight(shown.length),
+    parts: [box(quake, "mid"), group(drop ? "quake-body-drop" : "quake-body", text(name.join("\n"), "quake-name"), ...(sub.rows.length === 0 ? [] : [text(sub.rows.join("\n"), "quake-sub")]), text(time, "quake-time"), ...shown)] };
+}
+// 圧縮の形（AC05 (1)(ロ)）。震源の名前と時刻の 1 行と、在れば表示
+function compactContent(quake: EarthquakeRowWire, clear: boolean): Content {
+  const time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
+  const name = lines(quake.hypo?.text ?? "震源は調査中です", Q.cname, inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time), 700);
+  return { height: (shown.length === 0 ? BOX.xs.h : Q.line) + (name.length - 1) * Q.line + badgesHeight(shown.length),
+    parts: [box(quake, "xs"), group("quake-body", text(name.join("\n"), "quake-cname"), text(time, "quake-time"), ...shown)] };
+}
+
+// 日本時間の日付（「YYYY/MM/DD」）。発生時刻が無ければ報の時刻（並びの鍵と同じ）、どちらも読めなければ null
+function dayOf(...times: readonly (string | number | null)[]): string | null {
+  const read = times.map(formatJst).find((value) => value !== UNKNOWN_TIME);
+  return read?.slice(0, 10) ?? null;
+}
+const dayText = (day: string): ShellText => text(`${Number(day.slice(5, 7))}月${Number(day.slice(8))}日`, "quake-day");
+
+// 行の並び（AC04）。割りは行の数で件数を数え、直下の行と同じページに置く決まりも持たないので、日付の区切りと小見出しは直下の地震の行の中に入れる。
+// 続きのページの先頭で出し直す分だけを continuation に持つ
+function quakeRows(quakes: readonly EarthquakeRowWire[], today: string | null, content: (quake: EarthquakeRowWire) => Content): ShellRow[] {
+  let above = today, label: string | null = null;
+  return quakes.map((quake) => {
+    const day = dayOf(quake.origin, quake.reportTime) ?? above, dayHead = day != null && day !== above ? dayText(day) : null;
+    const own = quake.operation === "normal" ? null : quake.operation === "training" ? "訓練" : "試験", subhead = own != null && (dayHead != null || own !== label) ? text(own, "quake-subhead") : null;
+    above = day; label = own;
+    const dayHeight = space.s3 + Q.line, subheadHeight = space.s3 + Q.subhead, { height, parts } = content(quake);
+    return row(`quake:${quake.operation}:${quake.eventId}`, (dayHead == null ? 0 : dayHeight) + (subhead == null ? RULE : subheadHeight + space.s3) + height, "quake-row",
+      [...(dayHead == null ? [] : [dayHead]), ...(subhead == null ? [text("", "quake-line")] : [subhead, text("", "quake-gap")]), ...parts],
+      [...(dayHead == null && day != null && day !== today ? [row(null, dayHeight, "quake-row", [dayText(day)])] : []), ...(own != null && subhead == null ? [row(null, subheadHeight, "quake-row", [text(own, "quake-subhead")])] : [])]);
+  });
+}
+
+const quakeCards: ShellCardSource = (snapshot, nowMs) => {
+  const { rows, daily } = snapshot.current.earthquake.wire;
+  if (rows.length === 0) return [];
+  return [(): ShellCard => {
+    const count = daily.find((item) => item.operation === "normal")?.count ?? 0, clear = noTsunami(snapshot), today = dayOf(nowMs);
+    const head = [row(null, Q.head, "quake-head", [text("地震 24時間", "text-head"), text(`${count} 件`, "text-sub")])];
+    const paged = (content: (quake: EarthquakeRowWire, clear: boolean) => Content, minBodyRows: number): ShellCardForm =>
+      ({ head, body: quakeRows(rows, today, (quake) => content(quake, clear)), maxPages: null, minBodyRows, keepPages: KEEP_PAGES });
+    // 見出しだけの形は、「0 件」だけのカードになる時は使わない（AC01 (6)）
+    const forms = [paged(normalContent, 2), paged(compactContent, 1), ...(count === 0 ? [] : [{ head, body: [], maxPages: 1, minBodyRows: 0 }])];
+    return { id: "quake", column: "left", place: 2, take: 2, slot: null, mayHide: true, token: "quake-card", inner: null, report: null, cancelHeight: null, forms, opened: null };
+  }];
+};
+
+export { quakeCards };

@@ -1,8 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
-import type { ShellCard, ShellColumn, ShellColumnPages } from "../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardEntry, ShellColumn, ShellColumnPages, ShellFrameInput } from "../../contracts/p4-display-shell.types";
+import { screenFrame } from "../../src/display/screen/frame";
 import { paginateColumn } from "../../src/display/screen/layout";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
+
+const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
+vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return registry.list; } }));
 
 // 全部の組に共通の性質（AC05 (7)）: 本文の行はちょうど 1 つのページに出る、各ページの高さの和は列の高さ以下、同じ入力から同じ結果。
 function check(column: ShellColumn, cards: readonly ShellCard[]): ShellColumnPages {
@@ -106,5 +110,29 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const full = check("right", [low("A", -3, 188.5, 124.5), low("B", -2, 188.5, 124.5), card("S", "right", { forms: [form(264, [])] }), long]);
     expect(full.pages[0].cards.map((slice) => [slice.id, slice.rect.y, slice.rect.h])).toEqual([["A", 40, 313], ["B", 370, 313], ["S", 700, 309.5]]);
     expect(full.pages[1].cards.map((slice) => slice.id)).toEqual(["A", "B", "S", "W"]);
+  });
+
+  // P4-QCD-T03 契約境界（P4-QCD-AC05・AC06）: 本文を、カードの出る先頭の N ページで切る
+  it("P4-QCD-T03: keepPages は後ろの行をどのページにも出さず、形の選びにも数えない", () => {
+    const keep = (body: ReturnType<typeof rows>, minBodyRows = 1, keepPages: number | undefined = 5) => ({ ...form(90, body, null, minBodyRows), keepPages });
+    const shownBy = (...forms: ReturnType<typeof form>[]) => paginateColumn("left", [mayHideQ(...forms)]).pages.map(({ cards: [slice], mark }) => ({ form: slice.form, height: slice.rect.h, texts: slice.rows.slice(1).map(textOf), pages: mark?.pages }));
+    // 40 行で 8 行ずつ 5 ページ（890px）、後ろに 1 行で 1 ページ（903px）を取る 7 行
+    const long = [...rows(40), ...rows(7, 813, "s")];
+    const cut = shownBy(keep(long)), all = shownBy(form(90, long));
+    expect([cut.map((page) => [page.height, page.texts.length, page.pages]), cut.flatMap((page) => page.texts)]).toEqual([Array(5).fill([890, 8, 5]), rows(40).map(textOf)]);
+    expect([all.map((page) => [page.height, page.pages]), all.flatMap((page) => page.texts).length]).toEqual([Array(12).fill([903, 12]), 47]);
+    // 後ろの行が、入らない高さか、1 ページに 1 行だけでも、形は替わらない。5 ページ目が 1 行だけなら、後ろに行が在る時だけ次の形へ移る
+    const formOf = (body: ReturnType<typeof rows>, minBodyRows: number) => [...new Set(shownBy(keep(body, minBodyRows), keep(rows(41, 40)), form(90, [], 1, 0)).map((page) => page.form))];
+    expect([formOf([...rows(40), row(2000, "over")], 1), formOf([...rows(40), row(750), ...rows(8)], 2), formOf([...rows(32), row(750), ...rows(8)], 2), formOf([...rows(32), row(750)], 2)]).toEqual([[0], [0], [1], [0]]);
+    // frame を通す。値だけが違う 2 つの入力で前の割りを返さず、1 以上の整数でない値のカードは出さない
+    const framed = (keepPages: number) => {
+      registry.list = [{ source: () => [() => mayHideQ(keep(long, 1, keepPages))], max: 1, title: "試験" }];
+      const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, innerPage: {},
+        shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: true, map: null } as unknown as ShellFrameInput;
+      const frame = screenFrame(input);
+      return [frame.cards.length, frame.pageCount.left, frame.diagnostics];
+    };
+    const invalid = [{ reason: "cardInvalid", entry: 0, index: 0, field: ".forms[0].keepPages" }];
+    expect([5, 3, 0, 1.5].map(framed)).toEqual([[1, 5, []], [1, 3, []], [0, 1, invalid], [0, 1, invalid]]);
   });
 });
