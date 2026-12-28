@@ -2656,8 +2656,8 @@ describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirme
     report(E(n), atMs, [{ code: "311", name: "a", kind: "51" }, { code: "311", name: "b", kind: "51" }], operation);
   const confirmed = (t: World) => UNITS.filter((unit) => t.whole(unit) == null);
   // 起動の取り直しで 3 分野が確認済みになった所から始める。
-  async function world(): Promise<World> {
-    const t = await setup(undefined, undefined, true, ["telegram.earthquake", "telegram.volcano"]);
+  async function world(seeds?: ReturnType<typeof seeded>): Promise<World> {
+    const t = await setup(undefined, seeds, true, ["telegram.earthquake", "telegram.volcano"]);
     t.h.root.recordConnected(t.now.wallTimeMs);
     t.h.root.attachRecovery(t.io, Object.fromEntries(UNITS.map((unit) => [unit, walkStart(null, "empty", t.now.wallTimeMs)])),
       Promise.resolve(UNITS.map((unit) => ({ unit, kind: "listed" as const, heads: [] }))));
@@ -2691,12 +2691,17 @@ describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirme
     await t.drive();
     expect(confirmed(t)).toEqual(["U-N", "U-V"]);
     expect(await reconnected(t)).toEqual(UNITS);
+    // また失敗し、取り直しの結果を採る時がちょうど 7 日なら戻る。
+    await t.live(refused(6, t.now.wallTimeMs));
+    expect(confirmed(t)).toEqual(["U-N", "U-V"]);
+    t.advance(7 * 24 * 60 * MINUTE - MINUTE);
+    expect(await reconnected(t)).toEqual(UNITS);
   });
 
   it("P4-FRH-T02 contractBoundary / AC01 (2): the reports that are not remembered are confirmed by the next recovery", async () => {
     const cards = (t: World, unit: "U-T" | "U-V") => (t.h.root.state.mirror[unit].view.unreadableCards ?? []).map((card) => card.kind);
     // seen は、切れる前にその報がその扱いになった事。
-    const rows: readonly Readonly<{ name: string; send: (t: World) => Promise<unknown>; seen: (t: World) => unknown; expected: unknown }>[] = [
+    const rows: readonly Readonly<{ name: string; send: (t: World, seeds: ReturnType<typeof seeded>) => Promise<unknown>; seen: (t: World) => unknown; expected: unknown }>[] = [
       { name: "古い続報", send: async (t) => { await t.live(tsunami(3, T0)); await t.live(tsunami(3, T0 - 5 * MINUTE)); },
         seen: (t) => [t.h.unit("U-T").forecasts.length, cards(t, "U-T"), confirmed(t)], expected: [1, [], UNITS] },
       { name: "噴火速報の失敗", send: (t) => uwLive(t, "VFVO56", volcanoXml("67_01_01_140927_VFVO56").replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>x")),
@@ -2705,10 +2710,21 @@ describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirme
         seen: (t) => [cards(t, "U-T"), t.whole("U-T", "training")], expected: [["unreadable"], "unreadableReport"] },
       { name: "電文として読めない津波の報", send: (t) => t.live(tsunami(5, T0).replace("</Head>", "</Hed>")),
         seen: (t) => cards(t, "U-T"), expected: ["unidentified"] },
+      // 予報 512 件（P3-C5-CAPACITY）の後の 513 件目。
+      { name: "容量で断った報", send: async (t, seeds) => {
+        await t.live(tsunami(7, T0));
+        const [template] = t.h.unit("U-T").forecasts;
+        const forecasts = Array.from({ length: 512 }, (_, index) => {
+          const eventId = String(20991231000500 + index), subject = `normal/VTSE41/${eventId}`;
+          return { ...template, subject, eventId, source: { ...template.source, subject } };
+        });
+        await seeds.tsunami(t.h, { ...t.h.unit("U-T"), forecasts, intents: [] });
+        await t.live(report("20991231009999", T0, [{ code: "312", name: "b", kind: "62" }]));
+      }, seen: (t) => [cards(t, "U-T"), t.whole("U-T")], expected: [[], "capacityExceeded"] },
     ];
     for (const { name, send, seen, expected } of rows) {
-      const t = await world();
-      await send(t);
+      const seeds = seeded(), t = await world(seeds);
+      await send(t, seeds);
       expect(seen(t), name).toEqual(expected);
       expect(await reconnected(t), name).toEqual(UNITS);
     }
