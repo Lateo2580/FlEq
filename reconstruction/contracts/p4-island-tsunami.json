@@ -1,0 +1,228 @@
+{
+  "meta": {
+    "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
+    "sha256": "a7e1c7aa77823b6504c05c1213a28f766b9dce9c6b06b167fef1962823b078b0",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-ISL-D-ADD",
+        "kind": "作者",
+        "question": "宇久島と甑島の津波予報区。説明の字（統合担当が書いた）は「この 2 つの島を地域に設定しても、津波予報区が 0 件になる不具合を直す。市の名前で設定した時の返事に、島の番号も出す。」",
+        "ruling": "「宇久島と甑島の津波予報区」（問い「2 本の後に、手元の commit まで（push しない）実装してよい物はどれですか？」で選んだ選択肢の字。書いたのは統合担当）",
+        "status": "確定（作者、2026-12-28 22:04 の前。手元の commit まで。main への push の許しではない）",
+        "reason": "設定した地域の津波の行と緊急地震速報の行を出す契約の前に直す"
+      },
+      {
+        "id": "P4-ISL-D-TABLE",
+        "kind": "統合担当",
+        "A": "照合表 match.tsv に、市の行のほかに島の行を 1 つずつ足し、今の script で表を作り直す",
+        "B": "表はそのままにして、region.ts が島の番号の時だけ市の行を引く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "気象庁の対応表が市の名前だけを書き、市の中を分けていない時は、市の番号の全部に当てる。政令市の区と同じ読み（P4-GIS-I-TSUNAMI-CITY-DETAIL）。B は、同じ表を読む後の契約が、また 0 件を読む"
+      },
+      {
+        "id": "P4-ISL-D-REPLY",
+        "kind": "統合担当",
+        "A": "返事が 4220201 か 4621501 に決まった時は、名前で打っても番号で打っても、島の番号の行を出す",
+        "B": "名前で打った時だけ出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "作者に見せた字は「市の名前で設定した時」。市の番号だけを知って打った島の人も、同じ間違いになる。A で増えるのは、番号で打った本土の人にも 1 行多く出る事だけ"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-ISL-AREA",
+        "status": "closed",
+        "source": "気象庁の対応表の PDF・市町村等の一覧・コード表と、GIS の形（起草、2026-12-28）",
+        "closed": "資料の字: (1) 対応表の PDF（令和８年３月26日時点）は、長崎県西方に「佐世保市」、鹿児島県西部に「薩摩川内市」を 1 回ずつ書く。ほかの市のような括弧の分け書きは無く、「宇久」「甑」の字は 0 回。島の予報区を名指しした字は無い (2) 気象庁の市町村等の一覧（reconstruction/assets/gis/source/city-weather-map/shichoson_ichiran.html）は、佐世保市（宇久地域）を「長崎県佐世保市のうち宇久町」、薩摩川内市甑島を「鹿児島県薩摩川内市のうち鹿島町、上甑町、里町及び下甑町」と書く。(1) と (2) から、宇久島は 730 長崎県西方、甑島は 773 鹿児島県西部（市の名前だけの行を市の全部と読む。P4-ISL-D-TABLE）。形での確かめ: 気象庁の GIS の津波予報区の線と、宇久島は 58 点、甑島は 207 点が重なり、重なる予報区はそれぞれ 730 と 773 だけ",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-ISL-OTHERS",
+        "status": "closed",
+        "source": "表の照らしと形の照らし（起草、2026-12-28。script を動かした）",
+        "closed": "ほかに同じ欠けは無い。(1) 字: 対応表の転記 675 項目は全部、照合表で当たっている。津波予報区が 0 件の 1,129 のうち、転記の市の名前に区や島の名前が続く物は 4 つ（宇久島・甑島・北九州八幡東区・北九州八幡西区） (2) 形: 1,129 のうち、市区町村の形の外周に、ほかの市区町村と接しない辺が在る物と、津波予報区の線と重なる点が在る物は、どちらも同じ 4 つ。残る 1,125 は、気象庁の沿岸の一覧に名前が無く、外周の全部がほかの市区町村と接する。形だけでは、河口や湖で海に接する物を見落とす（表に在る市町でも、刈谷市・小城市・佐呂間町・与謝野町・安来市は接しない辺が 0）ので、根拠は (1) を主にする (3) 市が 2 つの番号に割れ、市の名前だけで片方に決まる物は、1,894 のうち佐世保市と薩摩川内市だけ。政令市は、市の名前だけでは一覧に無いと断る",
+        "remaining": "八幡東区・八幡西区は Q-ISL-YAHATA"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。電文の受信・判定・通知・音・保存は変わらない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-ISLAND-TSUNAMI-001",
+    "mode": "implementation",
+    "objective": "佐世保市宇久島（4220202）か薩摩川内市甑島（4621502）を地域に設定すると、津波予報区が 0 件になり、内陸の市と同じ値になる。直した後は、宇久島に長崎県西方、甑島に鹿児島県西部が付く。島の人が「長崎県佐世保市」「鹿児島県薩摩川内市」と打つと、本土の番号に決まり、島が別の番号だと分からない。直した後は、config set の返事に島の番号も出す。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/tools/gis/build-tsunami-region.mjs",
+      "reconstruction/assets/gis/source/tsunami-shichouson/match.tsv",
+      "reconstruction/assets/gis/source/tsunami-shichouson/transcription.tsv",
+      "reconstruction/assets/gis/manifest.json",
+      "reconstruction/assets/gis/known-codes.v1.json",
+      "reconstruction/src/cli/region.ts",
+      "reconstruction/src/cli/cli.ts",
+      "reconstruction/test/cli/region.test.ts",
+      "reconstruction/test/cli/cli.test.ts",
+      "reconstruction/test/gis/shapes.test.ts",
+      "reconstruction/contracts/p4-region-read.json",
+      "reconstruction/contracts/p4-gis-assets.json",
+      "reconstruction/contracts/p4-island-tsunami.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/assets/gis/source/tsunami-shichouson/match.tsv（2 行を足すだけ）",
+      "reconstruction/assets/gis/tsunami-region.v1.json（build-tsunami-region.mjs が書く。手で直さない）",
+      "reconstruction/assets/gis/manifest.json（tsunamiRegion の output.sha256・source.matchSha256・expectedCodeCount.rows の 3 つの値だけ。行を足さない）",
+      "reconstruction/src/cli/region.ts（config set の返事に 1 行を足す所だけ）",
+      "reconstruction/test/cli/region.test.ts（P4-ISL-T01・T02）",
+      "統合担当だけ（commit の時。実装担当は触らない）: P4-ISL-AC04 の字の改めと、それぞれの meta.sha256"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-GIS-ASSETS-001",
+      "P4-REGION-READ-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [
+      "足す物は無い。checkRegion が返す line の字が、2 つの市で 2 行になる（cli.ts はそのまま出すので変えない）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "設定した地域を画面の表示へ使う事（カード・津波の行・緊急地震速報の行）",
+      "北九州市の八幡東区・八幡西区の津波予報区（Q-ISL-YAHATA）",
+      "起動の時に、市の名前で保存した人へ島の番号を知らせる事",
+      "市の名前で打った時に、本土か島かを選ばせて断る事",
+      "対応表の版上げの時に、同じ欠けを build で止める仕組み"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-ISL-AC01",
+        "requirement": "対応表。(1) 宇久島（4220202）に 730 長崎県西方、甑島（4621502）に 773 鹿児島県西部が付く。本土の側（4220201 は 730、4621501 は 773）と、ほかの 763 の行は変わらない。表の行は 765 から 767、津波予報区が 0 件の市区町村は 1,129 から 1,127 になる (2) 照合表に足すのは 2 行で、転記と build の script は変えない。（長崎県、佐世保市）に 4220202、（鹿児島県、薩摩川内市）に 4621502。照合の列には、市の中の島である事、known-codes の名前、この契約の番号を書く (3) 作り直した tsunami-region.v1.json の sha256 は 8a9fe07299bd87edc53b3af719160b6c5ac8b048b675294907d72cd4daba84c4（起草で写しに 2 行を足し、script を動かした値）。違ったら止めて報告する",
+        "evidenceRefs": [
+          "reconstruction/assets/gis/source/tsunami-shichouson/match.tsv",
+          "reconstruction/assets/gis/source/tsunami-shichouson/tsunami_shichouson.pdf",
+          "reconstruction/assets/gis/source/city-weather-map/shichoson_ichiran.html",
+          "reconstruction/assets/gis/known-codes.v1.json",
+          "reconstruction/tools/gis/build-tsunami-region.mjs"
+        ]
+      },
+      {
+        "id": "P4-ISL-AC02",
+        "requirement": "config set region の返事。(1) 4220201 か 4621501 に決まった時は、名前で打っても番号で打っても、今の「設定しました: region」と名前の 1 行の次に、1 行を足す。佐世保市は「宇久島を設定する時は、別の番号です（fleq config set region 4220202）」、薩摩川内市は「甑島を設定する時は、別の番号です（fleq config set region 4621502）」。どちらも端末の 80 桁に入る（68 桁と 66 桁。今の名前の 1 行は 111 桁で、前から折れる） (2) 足す行が出るのは、ほかの市区町村の名前の頭が、決まった市区町村の「府県名＋名前」と同じ時。今の表ではこの 2 市だけ。島の番号で打った時と、ほかの市区町村では、返事は今と同じ (3) 保存する字・終了 code・断る条件と断る字・config show・config keys は変えない。「長崎県佐世保市」は断らず、今と同じに 4220201 に決まる",
+        "evidenceRefs": [
+          "reconstruction/src/cli/region.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/assets/gis/known-codes.v1.json"
+        ]
+      },
+      {
+        "id": "P4-ISL-AC03",
+        "requirement": "残る差の全部。(1) 画面に見える物は、まだ何も変わらない。画面へ送る値（host.home の津波予報区）が、この 2 つの島で 0 個から 1 個になるだけ (2) 島の番号を前から保存していた人は、設定し直さなくても、新しい版の FlEq を起動した時から津波予報区が付く。知らせは出ない (3) 市の名前か本土の番号を前から保存していた島の人は、本土の側のまま。津波予報区は本土も島も同じなので正しいが、緊急地震速報の区域は、宇久島が 737 でなく 730、甑島が 775 でなく 770 のまま。config set をもう 1 回打つまで、何も知らせない (4) 返事の行を読まずに閉じた島の人も、(3) と同じ (5) 本土の人にも、足した行は毎回出る (6) 北九州市の八幡東区・八幡西区は、気象庁の GIS の形では海に接する（外周の 6.0 km と 5.2 km）が、津波予報区は 0 件のまま。福岡県日本海沿岸に津波警報が出ても、設定した地域の警報としては扱われない（Q-ISL-YAHATA） (7) 新しい版のコード表で、別の市が島と本土の番号に分かれた時、返事の行は自動で出るが、対応表の行は人が足すまで 0 件になる (8) 「長崎県佐世保市/佐世保市（宇久地域）」のように、市の名前の後に島の気象の区域を書くと、今と同じに断る。断る字の候補は本土の区域 1 つだけで、島の番号は出ない",
+        "evidenceRefs": [
+          "reconstruction/assets/gis/tsunami-region.v1.json",
+          "reconstruction/src/cli/region.ts",
+          "reconstruction/contracts/p4-region-read.json"
+        ]
+      },
+      {
+        "id": "P4-ISL-AC04",
+        "requirement": "ほかの契約の字の改め（統合担当が commit の時に当てる。前と後の字は、起草の記録〔作業の記録、repo 外〕に並べた。行の中の置き換えで、行を足さない）: (1) p4-region-read.json の P4-RGN-D-TSUNAMI-BOTH の数、P4-RGN-AC02 (1) の返事、P4-RGN-AC05 (9)・(12)・(13) (2) p4-gis-assets.json の P4-GIS-AC11 の照合表の決まり",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-region-read.json",
+          "reconstruction/contracts/p4-gis-assets.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-ISL-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ISL-AC01"
+        ],
+        "behavior": "受入条件。region.test.ts の P4-RGN-T01 (a) の表に 2 行。「4220202」→ 府県 42・気象 4220202・緊急地震速報 737・津波 730。「鹿児島県薩摩川内市甑島」→ 46・4621502・775・773。直す前の表では津波が空で落ちる"
+      },
+      {
+        "testId": "P4-ISL-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ISL-AC02"
+        ],
+        "behavior": "受入条件。region.test.ts に 1 つ。「長崎県佐世保市」と「4621501」で、AC02 (1) の字の行が最後に付く。「4220202」では付かない。ほかの市で付かない事は、今ある P4-RGN-T02 の宇都宮市の返事の完全一致が見る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/tools/gis/build-tsunami-region.mjs",
+        "cwd": ".",
+        "target": "reconstruction/assets/gis/tsunami-region.v1.json",
+        "stage": "implementation",
+        "purpose": "実装担当。表を作り直し、出た sha256 を manifest へ写す"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/cli/region.test.ts reconstruction/test/cli/cli.test.ts reconstruction/test/gis/shapes.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "実装担当が手元で 1 回。shapes.test.ts は表と manifest の sha256・件数を照らす"
+      },
+      {
+        "command": "AGENTS.md の reconstruction ゲートの全部と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction/",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。画面のコードも、画面へ送る値を作るコードも変えないので、smoke は要らない"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、実行した命令と結果、未実行の検証と理由、残存リスク",
+      "T01 は直す前の表で、T02 は region.ts の直しを戻した木で、狙った理由で落ちるのを確かめて報告する。今ある試験の期待が変わる所が出たら、変えずに止めて報告する"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-ISL-YAHATA",
+        "owner": "user",
+        "blocks": [
+          "設定した地域の津波の行を出す契約の発注。この契約の発注は止めない"
+        ],
+        "resolveBy": "設定した地域の津波の行を出す契約の起草の前",
+        "requiredEvidence": [
+          "北九州市の八幡東区・八幡西区に、福岡県日本海沿岸（711）を付けるかの答え。気象庁の対応表は「北九州市（若松・戸畑・小倉北）」「北九州市（門司・小倉南）」とだけ書き、2 区を名指ししない。気象庁の GIS では、2 区の外周が 711 の線と重なる（7 点と 3 点）。今の「表に載せない」は統合担当の決め（P4-GIS-I-TSUNAMI-CITY-DETAIL）で、作者に見せた文には無い"
+        ]
+      }
+    ]
+  }
+}
