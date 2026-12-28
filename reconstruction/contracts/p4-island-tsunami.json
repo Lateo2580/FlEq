@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "02d1f50506407ae290473cc7b3ddce4aba509d04ea1c1c5459f965270cec3514",
+    "sha256": "6e21d50b5c7aecbfa1d6c42b0ba3c9670f32f2c0c4e9e2a68fafd65898f49ef1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -59,7 +59,7 @@
     "contractId": "P4-ISLAND-TSUNAMI-001",
     "mode": "implementation",
     "objective": "佐世保市宇久島（4220202）か薩摩川内市甑島（4621502）を地域に設定すると、津波予報区が 0 件になり、内陸の市と同じ値になる。直した後は、宇久島に長崎県西方、甑島に鹿児島県西部が付く。島の人が「長崎県佐世保市」「鹿児島県薩摩川内市」と打つと、本土の番号に決まり、島が別の番号だと分からない。直した後は、config set の返事に島の番号も出す。",
-    "baseOid": "unassigned",
+    "baseOid": "20d426ecb3b865588247478f88beb49f0a706901",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
