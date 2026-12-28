@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "18949f155214c115dcdc583b88fdcbbdf21e86483ea2b4129f8da408a954f355",
+    "sha256": "f23dd01bbf0fe3c6ff72dcc038fe2e6a91e69ad2c6843c6c39d781b408160296",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -15,7 +15,7 @@
       {
         "id": "P4-WV-D-LOOK",
         "kind": "統合担当",
-        "A": "画面へ送る値の型から参照で届く宣言（type と interface）の字だけを、注と空白を除いて指紋にする",
+        "A": "画面へ送る値の型から参照で届く宣言（type と interface）を、「file の名#型の名」と中の語の並びで指紋にする。型を指す名前は、指す先の「file の名#型の名」に替える（注と語の間の空白は入らない）",
         "B": "p4-display-wire.types.ts の 1 file の字を、注と空白を除いて指紋にする",
         "C": "型を欄 1 つずつまで展開した形を指紋にする",
         "D": "代表の値の欄の名前の一覧を指紋にする",
