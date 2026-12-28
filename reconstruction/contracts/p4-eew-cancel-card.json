@@ -1,0 +1,314 @@
+{
+  "meta": {
+    "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
+    "sha256": "272960f82e2c690f3f9204d5ce67d2f3bcef56fd0f46d17f135630cf83fe00d6",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-CCD-D-LOW",
+        "kind": "作者",
+        "ruling": "「低くして全部のページに出す」（2026-12-22。問いは「緊急地震速報の取消のカードを、どう残す？」）",
+        "status": "確定（作者、2026-12-22）",
+        "reason": "DS-EEWS-33。選んだ選択肢に書いてあった差（統合担当の字）: 電文の取消の文は 1 ページ目だけ。2 件とも取り消された時の「A」「B」の表示は無くなり、震源の名前と発表時刻で見分ける。100% では、災害が重なる日や取消が 2 枚の日に、10 分の間に出ないページが残る。2 ページ目より後を見ている時に取り消されると、文はすぐには出ない"
+      },
+      {
+        "id": "P4-CCD-D-MOVE",
+        "kind": "作者",
+        "ruling": "「取消の4問も(h)も推奨でお願いします！」（2026-12-04 19:33。推奨は「列の先頭の普通のカードにする」）",
+        "status": "確定（作者、2026-12-04）",
+        "reason": "DS-EEWS-15。P4-EEW-DISPLAY-002 は後の発注へ送り、それまで手前に残す形で入れた（P4-EEW2-D-CANCEL-LOWER）。本契約がその後の発注"
+      },
+      {
+        "id": "P4-CCD-D-THREE",
+        "kind": "作者",
+        "ruling": "「すべて推奨でお願いします！」（2026-12-06 18:49。推奨は、右の列の取消が 3 枚の時は下ろさない、左の列の取消は手前のまま）",
+        "status": "確定（作者、2026-12-06）",
+        "reason": "DS-EEWS-25、P4-EEW2-D-CANCEL-LOWER"
+      },
+      {
+        "id": "P4-CCD-D-CYCLE",
+        "kind": "作者",
+        "ruling": "「はい」（2026-12-22。80% の画面で、取消が残る間は 1 周が 408 秒ほどになってもよいか）",
+        "status": "確定（作者、2026-12-22）",
+        "reason": "DS-PAGE-48"
+      },
+      {
+        "id": "P4-CCD-D-OTHERS",
+        "kind": "統合担当",
+        "ruling": "下ろすのは、右の列の緊急地震速報のカードが全部取消で、1 枚か 2 枚の間。左の列は見ない",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "DS-EEWS-15 は「右の列（A〜C）の生きている緊急地震速報のカードが 1 枚も無くなったら」、DS-EEWS-33 は「右の列へ下ろす所は DS-EEWS-15〔:901〕のまま」。12-22 のページの「ほかの速報がまだ出ている時…は、手前のまま」は列を書いていない統合担当の字で、右の列の事として読む。左の列も見る形だと、右の C が取り消され左の D が続いている間、右の列の特別警報が最長 10 分暗いまま"
+      },
+      {
+        "id": "P4-CCD-D-SHAPE",
+        "kind": "統合担当",
+        "ruling": "低い形の並びと高さは、作者が 12-22 に答えたページの図（g2-cancel2）の形。1 行目に「取消」と見出し、2 行目に震源、3 行目に 2 つの時刻、1 ページ目だけ電文の文。区切り線は無い。高さは 151px、文が 1 行の 1 ページ目は 200.5px。値は AC02 (2)(4)",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "DS-OPEN-179 の (3)。仕様書は高さの値を決めていない。値は今の小さいカードの行の高さ（tokens.ts）から組み、図を測って合う事を確かめた（高さ 151 と 200.6、「取消」の箱 85×37.5、線は無し。図の 1px は 1.6px）。「取消」の角の 4px は図では測れず、今の「取消」の表示と同じ値にした"
+      },
+      {
+        "id": "P4-CCD-D-QUIET",
+        "kind": "統合担当",
+        "ruling": "右の列にほかのカードが無い日も、低い形にする",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "作者の答えに条件は付いていない。無い日だけ元の高さにすると、気象の警報が届いた時に取消のカードの大きさが替わる。図で見せたのは警報が出ている日だけ"
+      },
+      {
+        "id": "P4-CCD-D-CUT",
+        "kind": "統合担当",
+        "ruling": "震源は 2 行、電文の文は 3 行までで、越えた分を「…」にする",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "下ろしたカード 2 枚とほかのカードが列に入る事を、高さの上限で言えるようにする（S0 の AC05 (7) の入力の条件）。気象庁の見本の取消の文は長くて 2 行、震央地名は 1 行に入る（計算）"
+      },
+      {
+        "id": "P4-CCD-D-FIRST",
+        "kind": "統合担当",
+        "ruling": "1 ページ目にだけ足す行を、S0 の形の宣言に省ける欄 1 つ（firstPage）として足す",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "今の型では、全部のページに出る形はどのページも同じ行になる。無いと、文が全部のページに出るか、どこにも出ない"
+      },
+      {
+        "id": "P4-CCD-D-STATE",
+        "kind": "統合担当",
+        "ruling": "下ろす事と、3 枚から 2 枚に減って下ろす事では、開いた「地震 24時間」を閉じる条件を増やさない。閉じるのは今と同じで、緊急地震速報のカードが増えるか消えた時（10 分の終わりを含む）だけ",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "DS-LAYER-21 は、同じ地震の続報では変えない決まり。下ろしたカードを組から外して作ると、取消が届いた時に、読んでいたカードが閉じる"
+      },
+      {
+        "id": "P4-CCD-D-RAISED",
+        "kind": "統合担当",
+        "ruling": "右の列を押して上げている間に取消のカードが下りたら、右の列の上げた状態は終わる",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "DS-LAYER-42 の「戻る時」に 1 つ足す。下りた時の見え方は変わらない（後ろに回る速報がもう無い）。差が出るのは、同じ地震の次の報で取消が解けた時だけ。上げた状態を残すと、戻った警報が、前に押した事で、右の列の後ろに暗く出る事がある。DS-LAYER-55 の作者の答え「戻さない」（警報の時に押して下げたカードは、続報で予報 → 警報と変わっても戻さない）は、下げたままの続報の事で、間に取消が来て右の列へ下りた時は当てない（統合担当の読み）"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "P4-EEW2-D-CANCEL-LOWER",
+        "source": "reconstruction/contracts/p4-eew-display-002.json",
+        "closed": "後の発注へ送っていた「取消のカードを下ろす」の条文を、本契約の AC01 と AC04 が持つ。中の形は 2026-12-22 の作者の答えで低い形に替わった（AC02）",
+        "remaining": "右の列を格納している間の形は、格納を入れる契約"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の取消のカードも同じに下ろし、見出しの行の右の端に「訓練」「試験」を出す"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-CANCEL-CARD-001",
+    "mode": "implementation",
+    "objective": "右の列の緊急地震速報が全部取り消された後、その取消のカードを、手前の層から右の列の先頭へ下ろし、低い形で全部のページに出す（作者の答え、P4-CCD-D-LOW）。今は、取り消された後も最大 10 分、大きい取消のカードが右の列の手前に残る。右の列に気象の警報のカードが入ると、その間、特別警報のカードが後ろで暗くなる。直した後は、取消と警報の両方が明るく出る。右の列にはまだほかのカードが無いので、本契約だけを入れた時に変わるのは、取消のカードの大きさ・字・位置だけ（AC05 (1)）。右の列の警報のカード（C0）より先か、同じ配送で入れる。残る差は AC05 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-cancel-card.json",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-display-002-tables.md",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-eew-lines.json",
+      "reconstruction/contracts/p4-screen-card-fault.json",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/display/screen/cards.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/paginate.test.ts",
+      "reconstruction/test/screen/card-fault.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/eew-cards.ts（下ろす条件と低い形。手前の取消のカードの行と高さは変えない）",
+      "reconstruction/src/display/screen/layout.ts（firstPage の分と、下ろしたカードを覆われたカードに数えない所と、下りた時に右の列の上げた状態を終える所だけ）",
+      "reconstruction/src/display/screen/frame.ts（firstPage の型の確かめと割りの使い回しの比べ、下ろしたカードを枚数と組に数える所と、shellSync の、右の列のカードがあるかの値〔rightCards。下りた時に上げた状態を終えるために使う時〕だけ）",
+      "reconstruction/src/display/screen/tokens.ts（低い形の値と token だけ）",
+      "reconstruction/src/display/screen/index.html（低い形の CSS だけ。色と px を直に書かない）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellCardForm の欄 1 つと、注の字だけ。ShellCard の slot、ShellEvent の sync の eew、ShellFrame の eew の注の「slot の順」に、下ろしたカード〔slot は null〕の並びを足す）",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/paginate.test.ts",
+      "reconstruction/test/screen/card-fault.test.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "統合担当だけ（配送の commit）: 隣の契約・仕様書・計画の字の改めと、行がずれた引用の付け直しと、その契約の meta.sha256"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-SHELL-TYPES-001",
+      "P4-EEW-DISPLAY-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-FRONT-001",
+      "P4-EEW-LINES-001",
+      "P4-SCREEN-CARD-FAULT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCardForm",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43",
+      "test__fixtures__37_01_03_240613_VXSE43",
+      "test__fixtures__77_01_01_240613_VXSE45",
+      "test__fixtures__77_01_33_240613_VXSE45"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-CCD-RES-01",
+        "target": "下ろした取消のカード 1 枚の高さ",
+        "limit": 313,
+        "unit": "px",
+        "scope": "1 ページ目の上限（震源 2 行・文 3 行）。ほかのページは 188.5px。下ろすのは 2 枚までなので、間 17px を入れて、1 ページ目は 643px、ほかのページは 394px を越えない。右の列に後から入るカードの契約は、AC03 (7) の見方で、この値を使う。例: 高さ 264px の本文の無いカード（特別警報の小さいカードの、見直し 2 の試作の値）と並ぶと、1 ページ目は 643＋17＋264＋45.5＝969.5px で入る。2 ページ目から後は 394＋17＋264＋17＋45.5＝737.5px で、警報のカードに 262.5px 残る",
+        "source": "AC02 (3)(4)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "画面へ送る値・保存の形・端末・通知・音。カードの列と段、取消のカードが残る 10 分、地震の情報が届いて消える決まり（P4-EEW-DISPLAY-001）",
+      "手前に出ている取消のカードの形・高さ・場所（P4-EEW-DISPLAY-002 のまま）と、取消のカードの下へ詰める置き場（Q-EEW2-PLACEMENT）",
+      "列の格納（製品にまだ無い）。格納を入れる契約が、「右の列を格納している間は下ろさず、今の手前の形で出す」を一緒に入れる（作者が 2026-12-22 に答えたページの条件）。入れないと、格納している間に届いた取消が画面のどこにも出ない",
+      "右の列の警報・川・火山のカード（C0・C1）と、暗いカードの縦書きの名前",
+      "ページが時間で進む事（P4-SCENE-001、草案）、新しい報への切り替え、ページを止めた時。取消のカードが入る時と消える時に、見ていた行のページがずれる事は、同じ草案の Q-SCN-SHRINK の答えに従う",
+      "旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-CCD-AC01",
+        "requirement": "いつ下ろすか。(1) 右の列の緊急地震速報のカードが全部取消で、1 枚か 2 枚の間、そのカードを、手前の層ではなく右の列のカードとして出す。左の列に速報が出ているかは見ない。どれも届いた値だけで決まり、最終報のカードは取消に数えない。訓練・試験のカードも同じに数える。作れなかったカード（P4-SCREEN-CARD-FAULT-001）も、届いた値のとおりに数える (2) それ以外は手前のまま: 右の列にほかの速報が出ている間、右の列に取消が 3 枚ある間、左の列のカードの全部（取消も） (3) 場所は、右の列のほかのどのカードよりも上。2 枚の時は、手前に出ていた時の上下の順 (4) 場面（時刻は作り値、100%）: 14:03:20 に、1 件だけ出ていた A が取り消される → その公開で下りる。14:03:20 に A が取り消され、右の列に B がまだ出ている → A は手前のまま。14:05:00 に B のカードが消える → A が下りる。14:05:00 に B も取り消される → A と B が一緒に下りる。3 枚が取消で、14:13:20 に 1 枚が 10 分で消える → 残りの 2 枚が下りる。09:00:30 に、右の列に 1 枚だけの C が取り消され、左の列に D と E が出ている → C が下りて、D と E は左の手前のまま (5) 下りている 10 分の間に、新しい速報 G が届く → その公開で、取消のカードは手前の形・手前の場所へ戻り、G が次の段に出る（P4-EEW-DISPLAY-002 のとおり）。左の列の速報が右の列へ移った時も同じ。例: 上の場面で 09:02:00 に E のカードが消える → D が右の列の次の段へ移り、C は手前へ戻る。取消の後に、同じ地震の次の報が届いて取消でなくなった時も、手前の形に戻り、暗くならない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-CCD-AC02",
+        "requirement": "低い形。(1) 上から、「取消」の表示と見出し「緊急地震速報（警報）」か「緊急地震速報（予報）」、震源、元の報の発表時刻と取消の時刻（「23:15:10 発表　23:17 取消」）。訓練・試験は、見出しの行の右の端に「訓練」「試験」。枠は `cancel`。札 A〜F は出さない。区切り線は引かない (2) 「取消」の表示は幅 84px・高さ 37.5px の箱（字 30px 太字、左右の内側 12px、角 4px、面は `cancel`、字は `ink-dark`）。右に 10px 空けて見出し。見出しと震源は 30px 太字の `ink`、時刻は 24px の `ink-muted`、文は 30px の `ink`。左右の内側は、今の小さいカードと同じ 26px（枠の 4px を含む）。元の形が大きいか小さいかで変えない (3) 電文の取消の文は、右の列の 1 ページ目にだけ、時刻の下に出る。文が空なら、1 ページ目もほかのページと同じ形 (4) 高さの内訳（上から、枠の 4px を含む）: 上の内側 16、見出しの行 48（「取消」の箱と見出しは、この中の上下の中央）、震源の行 37.5×行の数、時刻の行 37.5（字は上下の中央）、下の内側 12。震源が 1 行で 151px、2 行で 188.5px。1 ページ目は、その下に文の行 37.5×行の数と、下の内側 12 を足す（時刻の行と文の間は、上の 12px の空きだけ）。文が 1 行で 49.5px、2 行で 87px、3 行で 124.5px 高い。震源は 2 行、文は 3 行まで。越えた字は「…」で切る。時刻の行はどの時も残る。折り方は P4-EEW-LINES-001 のまま (5) 例: 37_01_02 の後に 37_01_03 → 1 枚で (1340, 40)、1 ページ目 200.5px。77_01_01 の後に 77_01_33（文が 2 行）→ 1 ページ目 238px (6) 手前に出ている取消のカードの行・字・高さ・場所は、今と全部同じ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/index.html"
+        ]
+      },
+      {
+        "id": "P4-CCD-AC03",
+        "requirement": "全部のページに出す事と、S0 の形の宣言に足す欄。(1) ShellCardForm に、省ける欄 firstPage（行の並び）を足す。無いカードだけの列は、割り・形の選び・ページの字・高さが今と全部同じ (2) firstPage の在る形は、列の 1 ページ目にだけ、head の下にその行を出す。その分、1 ページ目に入るほかのカードの行が減り、入らない行は次のページへ送る。行は 1 つも消えない (3) 使えるのは、本文の無い形で、本文を持つカードより上に並ぶカードだけ。ほかに書いた時の答えは定めない (4) 同じカードの組のページで高さをそろえる時、firstPage の在るカードが並ぶ 1 ページ目は、ほかのページと別の組に数える。下ろした取消のカードの 2 ページ目から後に、文の分の空きはできない (5) 列に下ろした取消のカードしか無い時は 1 ページで、列いっぱいに伸ばさない (6) 割りの使い回しの比べに firstPage を入れる（文だけが違う 2 つの値で、前の割りを返さない）。行の形でない値のカードは、型に合わないカードとして出さない（P4-SCREEN-CARD-FAULT-001 と同じ扱い） (7) 列の合計の条件（P4-DISPLAY-SHELL-001 の AC05 (7) の (c)(e)）の見方: 1 ページ目は、本文の無い形のカードの head と firstPage の和、カードの間、ページの表示の 45.5px で列の高さ以下であればよい。本文を持つカードの head と 1 行が入る事は、2 ページ目から後の高さ（firstPage を足さない head の和）で見る。1 ページ目に本文の行が 1 行も入らない時、そのカードは 2 ページ目から始まり、行は 1 つも消えない (8) 割りの回数は、今の上限（P4-DS-RES-02 の k＋2 回）の中",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/contracts/p4-screen-card-fault.json",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-CCD-AC04",
+        "requirement": "ほかのカードと状態。(1) 下ろしたカードは、右の列のカードを暗くせず、ずらさない。自分も暗くならない。押しても何も変わらない (2) 手前に残る左の列のカード（速報も取消も）の場所・高さ・形は、下ろす前と同じ。下ろしたカードも枚数に数える。例: 右に取消 1 枚・左の段 1 に取消 1 枚・段 0 に取消 1 枚 → 右が下りても、左の 2 枚は上端 40 と 379 のまま。右に取消の C・左に速報の D の 2 枚 → C が下りても、D は (40, 40, 540, 492) のまま。左下の時計の形も、残ったカードとの重なりだけで今と同じに決まる (3) 開いた「地震 24時間」と、左の列の上げたカードは、下ろした時に変わらない。閉じる・戻るのは、今と同じで、緊急地震速報のカードが増えるか消えた時（取消のカードが 10 分で消えた時を含む） (4) 右の列を押して上げている間に下りたら、右の列の上げた状態は終わる。取消の後に同じ地震の次の報が届いた時、そのカードは、予報でも警報でも、押したのが警報の時でも、手前に出る（前に押した事で後ろに隠れない） (5) 下ろしたカードを作れない時も、上の中央の「表示できない情報があります（緊急地震速報）」が今と同じに出る",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-eew-front.json",
+          "reconstruction/contracts/p4-screen-card-fault.json",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/layout.ts"
+        ]
+      },
+      {
+        "id": "P4-CCD-AC05",
+        "requirement": "残る差（見えなくなる・小さく見える・遅れる物の全部）。(1) 右の列にほかのカードが無い日（C0 が入るまでの製品は、いつもこれ）: 1 件の取消のカードが、310px から 200.5px に低くなる。震源の名前が 36px から 30px、時刻が 30px から 24px、見出しが 42px から 30px、「取消」の表示も小さくなる。取消が 2 件の時は、2 枚目の上端が 548px から 257.5px へ上がり、「A」「B」の表示が消える。2 件以上の時に取り消されたカードは、1 枚だけ下りた時も、その表示が消える（左の列に続いている速報の表示は残る）。ほかの字は 1 つも減らない (2) 右の列にほかのカードが在る日: 電文の取消の文は 1 ページ目だけ。取消が届いた時に 1 ページ目へは移らないので、後ろのページを見ている間は文が出ない（「取消」・震源・時刻は、どのページにも出る） (3) 右の列の 1 周が延びる。見積もり（見直し 2 の試作の数え、100%／80%。警報・川・火山のカードはまだ製品に無い）: 大雨の日に取消 1 枚で 360 → 504 秒／240 → 312 秒、2 枚で 888 秒／408 秒。災害が重なる日に 1 枚で 492 → 756 秒／324 → 408 秒、2 枚で 1632 秒／564 秒。600 秒を越える時は、取消のカードが残る 10 分の間に 1 回も出ないページがある (4) 取消が届いた時と、そのカードが消えた時の 2 回、右の列のページの数が変わる。見ていた行が別のページへ動く事がある (5) 下りた後に新しい速報が届くと、取消のカードが低い形から手前の形へ戻り、高さと字の大きさが替わる (6) 右の列に取消が 3 枚ある間は、右の列の警報のカードは今と同じに暗い（1 枚目が消えるまで） (7) 右の C が下りた後、左の列の別のカードが消えて D が右の列へ移ると、C は低い形から手前の形へもう 1 回戻り、右の列の警報のカードがまた暗くなる。右の列に速報が入るたびに起きる (8) 右の列を押して上げ、警報を読んでいた時: 取消が下りると上げた状態が終わるので、同じ地震の次の報が届くと、予報でも、そのカードがまた手前に出て、右の列が暗くなる。読むには、もう 1 回押す。警報の時に押して下げたカードも同じ（下りずに続報だけが来た時は、DS-LAYER-55 のとおり戻らない） (9) 下ろした 2 枚がどちらもいちばん高い時（震源 2 行・文 3 行）は、1 ページ目に警報の行が 1 行も入らず、2 ページ目から出る事がある（合成だけ。見本の文 1〜2 行なら 2 枚で 493px まで） (10) 震源が 2 行、文が 3 行を越えた分は「…」になる（今の 1 件・2 件の時の形は、置き場に入る限り切らない）。気象庁の見本の電文では起きない（計算。合成だけ）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/tokens.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-CCD-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CCD-AC01",
+          "P4-CCD-AC02"
+        ],
+        "behavior": "受入条件。eew-cards.test.ts に it 1 つ、公開の列の表。画面への値から、製品のカードで画面の値を組み、手前か列か・上端・高さ・字を見る。(a) 37_01_02 → 37_01_03 → 列、(1340, 40)、200.5、AC02 (1) の字 (b) 77_01_01 → 77_01_33 → 列、238 (c) 37_01_02 と別の地震の 2 件 → 37_01_03 → 手前、259.5。別の地震のカードが消える → 列、200.5 (d) (a) の後に新しい地震 → 手前に戻って 310、新しい方の上端は 548 (e) 取消 2 枚 → 列に 2 枚、40 と 257.5 (f) 取消 3 枚 → 3 枚とも手前。1 枚が消える → 2 枚が列 (g) 右の列に取消 1 枚、左の列に生きている速報 2 枚（列と段を替えた合成でよい） → 右は列、左の 2 枚の矩形は取消の前と同じ。左の 1 枚が右の列へ移る → 取消は手前"
+      },
+      {
+        "testId": "P4-CCD-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-CCD-AC03"
+        ],
+        "behavior": "契約境界。paginate.test.ts に it 1 つ。firstPage の在る本文の無いカード（151 と 49.5）と、5 ページ分ほどの行を持つカード 1 枚。取消のカードは全部のページに在り、firstPage の行は 1 ページ目に 1 回だけ、高さは 1 ページ目 200.5・ほか 151。もう 1 枚の行は順に 1 回ずつ全部出て、どのページも列の高さを越えない。313px の 2 枚と 264px の本文の無い 1 枚に、本文を持つ 1 枚を足した組では、本文のカードが 2 ページ目から始まり、行は全部出る。frame を通して、firstPage の字だけを替えた 2 つの値で、後の字が出る"
+      },
+      {
+        "testId": "P4-CCD-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-CCD-AC04"
+        ],
+        "behavior": "契約境界。frame.test.ts に it 1 つ。(a) 「地震 24時間」に当たる試験用のカードを開いている間に A が取り消されて下りる → 開いたまま。A が消える → 閉じる (b) 警報の A を、右の列を押して下げる → A の取消 → 右の列のカードは明るく、ずれていない。次の報で A が予報に戻る・警報に戻る → どちらも A は手前 (c) 右に取消 1 枚、左に取消 2 枚 → 左の 2 枚の上端は 40 と 379 のまま"
+      },
+      {
+        "testId": "P4-CCD-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CCD-AC02"
+        ],
+        "behavior": "受入条件。smoke.mjs の実 Chrome に場面 1 つ。本物の書体で、訓練の取消 1 枚の低い形を描く。行の高さの和がカードの高さで、「取消」・見出し・「訓練」が 1 行に収まり、時刻の行も含めて字が箱からはみ出さない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す（割りの使い回しは module の変数なので shuffle も流す。画面と地図の smoke を含む）。実装の担い手は、testMapping の vitest の file と card-fault.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する（T02 は、欄が無くて落ちるのは数えず、1 ページ目の区別を外した写しで見る）",
+      "期待が変わる今の試験（読みで数えた。動かしていない）: 1 件だけの取消で大きい形を見ている物。eew-cards.test.ts の「取消: 1 件は大きい形…」・訓練の取消・P4-EEWL-T01、card-fault.test.ts の P4-SCF-T01、smoke.mjs の P4-EEWL-T02 の取消の本文の 2 場面。大きい形の行と高さの期待は変えず、取消の後に、右の列に入る生きている別の地震を 1 件足して、手前に残る入力に替える。card-fault.test.ts だけは、最後のカードの token の期待を低い形に替える。ほかに期待が変わる所が出たら、変えずに止めて、試験の名前・今の期待・実の値を報告する",
+      "ShellState と、画面へ送る値に欄を足さない。下ろしたカードは、slot が無く、報の区分（report）が在るカードとして見分けられる",
+      "配送の前に、統合担当が 100% と 80% の図を撮る: 取消 1 枚・取消 2 枚・訓練・長い震源の名前。右の列にほかのカードが無い場面で足りる。取消 1 枚の図は、今の大きい形（310px）と並べて作者に見せる: ほかのカードが無い日も低い形になる事（P4-CCD-D-QUIET）は、12-22 の図に無かった"
+    ],
+    "unresolvedQuestions": []
+  }
+}
