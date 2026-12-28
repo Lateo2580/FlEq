@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "86db0f5c135d927d2614e196e9859f72507cb670c3312bdb156dccd8f0a656bb",
+    "sha256": "14711ff66291bdb2f2e30869c5840f43bdc7f6d29a74e74f5b105035d7782250",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -119,7 +119,7 @@
         "closed": "A10点検の判断点1〜5・8〜16の導出可を統合担当が決定（2026-09-28）。E02正式測定はA10、A8はHTTP動作だけ。E11はA1所有のままA10は証拠を参照し結線後の費用を報告する。marker固定名はfleq:p2:eew:T5とfleq:p2:eew:T6-candidate、run/input結合とpaintEvidenceIdはA10、clock probeはrunnerからCDP経由で製品SSEへ測定用eventを足さない。凍結はA9 smoke条件の先行凍結と正式manifestの全体凍結の二段",
         "remaining": "Q-PERFの値",
         "reason": "A9/A10境界の循環とhost・E02の所有者不在を解消する"
-      }
+      }, {"id": "Q-PERF", "status": "closed", "source": "reconstruction/test/eew-e01/evidence/windows/a10-p2-20260930b/closure.md（A10 は「移管付き完了」）と、P3-E01-REACCEPT-001 の P3-C4-CLOSE-VERDICTS（記録の片づけ、2026-12-29）", "closed": "A10 の manifest（a10-p2-20260930b、0bf317fa で凍結）で測り、P2 限定の E01 は Pass。A10 で Fail か未測定だった E02-P・E05-P・E06・E15 は P3 へ移り、P3-C4-CLOSE-VERDICTS で判定した（E05-P はそこで Fail。後の直しの後の P3-OWNER-YOUNG-LIMIT-001 の測り直しで 3 run とも Pass、p3-order-plan.md）", "remaining": "判定の場所が Pi の項目は P5（P3-C4-MACHINES=B）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -698,30 +698,6 @@
       "display-wiring.test.tsの期待値変更はworker写像とlastInputAtの二点だけとし、変更前に理由を報告する",
       "mailbox.ts（A2所有）の変更はisStalled(nowMonotonicMs): booleanの追加だけに限り、drainDiagnosticsと同じ述語を副作用なしで読む（A2契約に対の記述）。無いとMailboxStatsだけでは期限だけが未完了の場合を判別できず、worker写像がA2と別の判定式になる（P4-RECEIVE-QUEUE-001 で改める: isStalled は無くなる）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-PERF",
-        "owner": "integrator",
-        "blocks": [
-          "N/P/Cの入力集合・順序・倍率・周期・warm-up終了点と各sha256",
-          "参考測定4条件（最大VPWS50 decode開始、最大U-W checkpoint encode中、最大U-F保存中、U-F期限回収とEEWの重なり）の状態・投入offset・warm-up・標本数・打切り条件と、正式対象の小容量U-Fの件数・byte・保存/期限条件・許容範囲",
-          "Node/Chrome/OS/端末、Chrome版、前景tab、viewport/DPR、motionの正式manifest値（A9 smoke条件は先行凍結、差異を記録）",
-          "Node/Chrome時計往復probeの区間計算と投入側時計の対応、Chrome trace・画面記録・T6 paint evidenceの取得方法",
-          "現行O09はP2外を含む57 unmet。新しいP2測定subset/stepが必要ならID・stepRefs・根拠を提案し、sequences.jsonはA10担当が変更しない",
-          "trialSetupの既知初期state/checkpoint hash、時計起点、毎試行の製品入力によるdirty世代生成と後続置換防止の具体手順。手順の必須項目は本契約で固定し、値だけをQ-PERFで凍結する",
-          "E02/E03/E05/E06/E12の条件値と窓"
-        ],
-        "resolveBy": "二段: ChromeSmokeConditionsはA9実Chrome smoke前、残る全値はhost結線後の予備測定を経てA10正式測定前",
-        "requiredEvidence": [
-          "N/P/C manifest案とfixture/contract/geometry hash、再生順、offset、周期、100 warm-up終了点",
-          "参考測定各条件の投入予定・実投入・callback到達の記録と、対象処理の進行中trace（単一スレッドで重畳T0が成立しない事実を含む）",
-          "端末識別、Node/Chrome/OS版、foreground、1440×900 CSS px、DPR2、motion、f50229a67539b4c39be1c947fc69d7203cc22af020e4a568fe827c0c933f883f geometry hash",
-          "30秒ごとの往復clock probe区間幅≤5msの予備記録と、card/map同一実paintのChrome trace・画面記録対応例（A9 smokeの予備証拠）",
-          "必要なら提案するP2-O09-E01-v1のsubsetId、stepRefs、既存P2 subsetとの関係、fixture来歴、expected根拠、統合担当owner",
-          "trialSetupRef/trialSetupSha256、全使用契約hash、各条件2試行以上の初期化→dirty→保存予約→encodeの到達証拠と世代/attemptの対応。2試行は準備手順確認のみで正式1000×3の代用にしない",
-          "run/input付きP1七区間と成功を含むCheckpointMeasurementからqueue/parse/encode/transferPaintを照合した例、対応不足時のunclassified/blocked例"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

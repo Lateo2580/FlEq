@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "d07d5ac73a2453c4f8475e39cf76afc98ba2c2d0",
-    "sha256": "cfe2ce0a39f9bb05c282b02d07e9b80dd55ff5e728fd75e18f73ca94d2f42131",
+    "sha256": "041f5621536ff98a91c3e428777e875046bd18b9385779527b233cd7512154d7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -287,7 +287,7 @@
         "closed": "Pi予備確認の第1段（C3aの配送後）はC4の所有で、C3aと別の測定器を作らない。本契約はPiで確かめる性質をartifactRequirementsに書くだけ",
         "remaining": "なし",
         "reason": "計画§4.5（D-P3-7）"
-      }
+      }, {"id": "Q-C3A-C4-MEASURES", "status": "closed", "source": "P3-E01-REACCEPT-001 の同じ id（closed。記録の片づけ、2026-12-29）", "closed": "P3-E01-REACCEPT-001 の AC07・AC08 が 4 項目を引き取った", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -888,21 +888,6 @@
       "残存リスクとして書く: 作者裁定P3-C3A-NOTIFY-ADOPT=Aなら、無効化した通知予約をownerが先に採用していれば試行回数が1つ消費され、再試行待ちが1段ずれ、U-Eでは未起動の通知の取消通知が出うる。注入時計の送出後の飛びは次の要求から効く（AC02）。作者裁定P3-C3A-OWNER-FAILURE=Aの間はspec:1198の停止表示が無い",
       "spec本文の改訂（計画§4.4の:315・:1024〜1029・:1049・:1157・:1164と、Q-C3A-SPEC-REVISIONで足す行）は実装者が行わない（統合担当が凍結時に行う）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-C3A-C4-MEASURES",
-        "owner": "integrator",
-        "blocks": [
-          "C4の予備測定の項目（本契約の着手・完了は止めない）"
-        ],
-        "resolveBy": "C4のmanifest凍結の前（C4の起草時に引き取る）",
-        "requiredEvidence": [
-          "owner 3本の構成でのNode RSS（E05はworkerを含む）とthreadごとのheapUsed・external",
-          "大きいframeのingressJsonMsと、envelopeのJSON.parseをpublisherに残すか（計画§5.1）",
-          "受信1回あたりのviewの複製回数とbyte（台帳49）を、E01・E03の未達の帰属に使うか",
-          "通知の初回試行がownerの採用の返信を待つ時間（spec:956の初回1秒の内訳）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "27a4d43b8c12ca6d1167bcc238669d13df5ff505",
-    "sha256": "c390e3077c0617c41a457d2574ee76fa9e459e317e44336402f25e09d60a5ec8",
+    "sha256": "2c7d88cd372023b2f19506acbe3f73465d70aa3013c1efc4382ed99bf889d77e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -137,7 +137,7 @@
         "closed": "(1) P1: <Report><Control><Status>通常</Status></Control><Head/><Body><?p '='\\t''?></Body></Report>（\\tはタブ）はlimits・validatorを通り、旧も1巡目の新も受理・fallback 0だが、?pの属性値が旧は空白、新はタブ（FXPは引用符の外のタブを空白にしてから属性の正規表現で読み直す）。(2) 直し方は速い経路を小さくする向き: 速い経路が扱うのは実電文に出る形だけ（要素・属性・text・コメント・実体参照・最上位のXML宣言）。検出の規則は D2（コメント以外の<!。CDATA以外のDOCTYPE等）・D3（#text・#cdata・:@。D2を広く取ったので届かない!xmlは外す）・D4（旧が組立ての中で例外にする条件。critical名3つを含む）・D5（XML宣言以外のPIはReportの中でも外でも、CDATAも、見つけたらfallback。宣言は最上位で、<?xmlと最初の?>の間が「xmlの後に空白区切りのversion・encoding・standaloneの二重引用符の値と空白」だけの形に限り、タブ・単引用符・ほかの形はfallback）・D6（危険な名前7つは要素・属性・閉じタグのどれでもfallback。改名と衝突の写しは消す）。D1はD5に吸収して外す。PIを \"?name\" の要素として写す処理・擬似属性・PIの引用符の終わり・CDATAの処理・改名と衝突の表は速い経路から消す。(3) fallbackの回数を読む公開の関数は足さない（P1-T04のruntimeのexportの一覧を変えない）。正式な数え方は、試験ではXMLParser.prototype.parseのspyの回数（旧の経路だけがFXPを呼ぶ）、tree-diffと測定では読み込み時にparseTreeを包んで数える。(4) AC06(2)(3)は段1と同じ広さに戻す: reconstruction/test/weather-current-unit/の試験の全行（P2-A5-T01〜T13・P3-WL1-T03〜T07、VPNO50のKind・Areasの欠落と不正、拒否のときのfreshnessの対象、16MiBの手前の容量の境界、encodeが投げる行と一意性の行を含む）を、decodeMaterialをbaseOidのdistにした回と変更後のsrcにした回で走らせ、decodeMaterial・reduceWeatherCurrentMeaning・reduceWeatherCurrentUnit・codecのencodeとdecodeの入出力（marksの所要時間だけ伏せる）をhashで記録して全件一致を示す（P2-A5の合成XMLもここで(1)に入る）。比較の道具の伏せる範囲はmarksの所要時間だけにする。(5) 変異の生成に、引用符の外のタブを含むPIと引用符の組み合わせのテンプレートを足し、Codexの反例を境界の表（T02・tree-diff）に足す。危険な名前7つとcritical名3つを要素と属性の両方の形で境界の表に入れる。負の対照は「検出（名前の確かめとD5のPIの確かめ）を外した版」と「fallbackの無い速い経路だけの版」の2つにし、D1を外した写し（nod1）は外す。(6) 実装者の逸脱の記録: 1巡目でpatchの確かめに git apply --check -R を1回使った（作業木を変えない確かめだが、禁止したapplyの族に当たる）",
         "remaining": "なし",
         "reason": "変な形の見落としが差になる唯一の向きなので、写す範囲を実電文の形に絞って見落としの面を減らす。corpusにCDATA・内部のPI・タブを含むタグ・危険な名前は0件（XML宣言はすべて最上位の二重引用符の形）"
-      }
+      }, {"id": "Q-WL2-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は b05f4a5d に割り当て済み（050939d3、2026-10-09）。実装は 90e9aad4 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "本契約の発注前点検", "requiredEvidence": ["baseOidの割当（起草は27a4d43b）。割当の時点で本契約のanchorと、Q-WL2-CODE-READの事実を読み替える。D-WL2-DEPは作者裁定B（2026-10-09）で確定し、作者に訊く分岐は残っていない", "T03の計数の置き換え（vi.spyOn(XMLParser.prototype, \"parse\")の5か所をparseTimesの確かめへ）とreport.mjsの:13・:20・:44〜:46の改訂を、AGENTS.mdの「期待値を変える前の報告」として統合担当が承認する（試験名・旧の期待・理由は本契約のT03に書いた）。承認済（2026-10-09 統合担当、発注前点検）", "計画§9の段2の行を本契約のIDと状態へ改める（統合担当）。済（2026-10-09 発注前点検）"]}, {"id": "Q-WL2-E05P", "status": "closed", "source": "p3-mh-e05p-20261011 の結果（165df6d1）、P3-E05P-CLASSIFY-001 の Q-E05C-RESULT、p3-order-plan.md の P3-OWNER-YOUNG-LIMIT-001 の行（記録の片づけ、2026-12-29）", "closed": "再検収の 1 回目は 3 run とも上限 400 MiB を越えて Fail。原因を別の窓で分け、XML の木の契約（1f6b1933）と weatherCurrent の若い世代の上限（cc3d1aea）の後の p3-wyl-e05p-20261012 で、370.7・389.3・388.9 MiB の 3 run とも Pass", "remaining": "判定の場所の Pi は P5", "blocks": ["P3-C4-CLOSE-E05Pの再検収（台帳66の契約の配送後のE05-P）"], "resolveBy": "本契約の配送の後", "requiredEvidence": ["Mac mini（P3-C4-MACHINES=B、独立checkout）で、新しいmanifestId（例 p3-wl2-e05p-<日付>）を凍結してから、C4と同じP負荷・同じ窓（e01:93、E02-Pとmem行を共有する窓）・3 run・上限400MiB（.e05.limitBytes 419,430,400）でE05-Pを測る。ownerHeapの補助窓（weatherCurrentのheapUsed最大、採取点は処理直後）も同じmanifestで測る", "manifestのinheritsManifestIdは a10-p2-20260930b（frozen.tsが他の値を拒否する。前例 p3/manifest-deadline.json と同じ）。p3-c4-formal-20261007 との差は smokeConditionDifferences に書く", "C4の凍結manifest（p3-c4-formal-20261007・p3-c4-formal-deadline-20261008）と、その結果のfileは書き換えない。結果は新しいmanifestIdのwindowsの下に置く", "manifestのcontractSha256に本契約のmeta.sha256を入れ、機械の実値（CPU・メモリ・OS・Node・Chrome）を記録する", "Failなら、原因の分類（--expose-gc後のRSSなど）は条件を決めた別の窓をさらに新しいmanifestIdで行う（C4のAC06の規則）。本契約のコードの不合格とは扱わない（AC07は報告）", "根拠の行: reconstruction/src/measurement/eew-e01/frozen.ts:377 «b9d1e26a987dad43»、reconstruction/contracts/p3-e01-reaccept.json:672 «96f7235b05605455»"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -435,19 +435,6 @@
     ],
     "unresolvedQuestions": [
       {
-        "id": "Q-WL2-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "本契約の発注前点検",
-        "requiredEvidence": [
-          "baseOidの割当（起草は27a4d43b）。割当の時点で本契約のanchorと、Q-WL2-CODE-READの事実を読み替える。D-WL2-DEPは作者裁定B（2026-10-09）で確定し、作者に訊く分岐は残っていない",
-          "T03の計数の置き換え（vi.spyOn(XMLParser.prototype, \"parse\")の5か所をparseTimesの確かめへ）とreport.mjsの:13・:20・:44〜:46の改訂を、AGENTS.mdの「期待値を変える前の報告」として統合担当が承認する（試験名・旧の期待・理由は本契約のT03に書いた）。承認済（2026-10-09 統合担当、発注前点検）",
-          "計画§9の段2の行を本契約のIDと状態へ改める（統合担当）。済（2026-10-09 発注前点検）"
-        ]
-      },
-      {
         "id": "Q-WL2-PI-STAGES",
         "owner": "integrator",
         "blocks": [
@@ -459,22 +446,6 @@
           "Node・起動option・heap_size_limit・温度・動作周波数・throttle・swap・旧築の稼働とload averageを記録する",
           "Piのprocessing（T2→dispatch完了、summarizeE03と同じ定義）の参考値",
           "Mac mini（Node v22.23.3）で同じ手順の前後の表（Macの比とPiの比の違いを読むため）"
-        ]
-      },
-      {
-        "id": "Q-WL2-E05P",
-        "owner": "integrator",
-        "blocks": [
-          "P3-C4-CLOSE-E05Pの再検収（台帳66の契約の配送後のE05-P）"
-        ],
-        "resolveBy": "本契約の配送の後",
-        "requiredEvidence": [
-          "Mac mini（P3-C4-MACHINES=B、独立checkout）で、新しいmanifestId（例 p3-wl2-e05p-<日付>）を凍結してから、C4と同じP負荷・同じ窓（e01:93、E02-Pとmem行を共有する窓）・3 run・上限400MiB（.e05.limitBytes 419,430,400）でE05-Pを測る。ownerHeapの補助窓（weatherCurrentのheapUsed最大、採取点は処理直後）も同じmanifestで測る",
-          "manifestのinheritsManifestIdは a10-p2-20260930b（frozen.tsが他の値を拒否する。前例 p3/manifest-deadline.json と同じ）。p3-c4-formal-20261007 との差は smokeConditionDifferences に書く",
-          "C4の凍結manifest（p3-c4-formal-20261007・p3-c4-formal-deadline-20261008）と、その結果のfileは書き換えない。結果は新しいmanifestIdのwindowsの下に置く",
-          "manifestのcontractSha256に本契約のmeta.sha256を入れ、機械の実値（CPU・メモリ・OS・Node・Chrome）を記録する",
-          "Failなら、原因の分類（--expose-gc後のRSSなど）は条件を決めた別の窓をさらに新しいmanifestIdで行う（C4のAC06の規則）。本契約のコードの不合格とは扱わない（AC07は報告）",
-          "根拠の行: reconstruction/src/measurement/eew-e01/frozen.ts:377 «b9d1e26a987dad43»、reconstruction/contracts/p3-e01-reaccept.json:672 «96f7235b05605455»"
         ]
       },
       {

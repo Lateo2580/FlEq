@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "36ab3db6afedda033cb6f50b5da6217426a17d9c",
-    "sha256": "83c6b9b53fda1caaca080f50c790a3e5f4955eea231dce042f334678a943ac56",
+    "sha256": "2e6d13fb36692075a9627fbcf874244e299c3c221200250e0de0bec48c3a4432",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -113,7 +113,7 @@
         "closed": "本契約の配送の後の測り直し（p3-xtc-e05p-20261012、checkout 51f9a39f）では、E05-P は 414.0・420.3・410.4MiB で 3 run とも Fail（前は 445.7・406.5・435.9）。同じ版の観測の予備で山の形が J2（heap の予約）に変わったので、作者裁定で次の手 P3-OWNER-YOUNG-LIMIT-001（weatherCurrent の若い世代の上限）を起こした。その配送の後の測り直し（p3-wyl-e05p-20261012）で 370.7・389.3・388.9MiB、3 run とも Pass（Q-WYL-E05P）",
         "remaining": "なし（E05-P の判定場所は Pi〔P5〕で、Mac mini の Pass は回帰の確かめ）",
         "reason": "本契約の後の E05-P を記録して閉じる"
-      }
+      }, {"id": "Q-XTC-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 95c6777f に割り当て済み（39c40240、2026-10-12）。実装は 1f6b1933 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-XTC-PRECHECK に在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -370,20 +370,6 @@
       "既存試験の期待値は変えない。変える必要が出たら、変える前に試験名・旧の期待・理由を報告して止める（木の値が変わったかもしれないため）",
       "残存リスク（作者承認 2026-10-12午後、ご主人、(1)〜(6)の全部。Q-XTC-AUTHOR）: (1) E05-Pが上限400MiBの内に入るかは本契約では示さない（Q-XTC-E05P）。起草時の見込みは山1つあたり約30〜45MiB低くなる程度で、観測だけのrunの最大447.2MiBが400MiBを下回るとは限らない (2) 共有して凍結したnodeと配列は、将来のコードが書き換えると例外になる（黙って壊れない代わりに、その入力の処理が落ちる） (3) 効きはMacのNode 22で測る。Pi（glibc・arm64）とMac mini（macOSのmalloc）のRSSでどれだけ下がるかは未確認で、RSSはheapの減りと同じだけ下がるとは限らない (4) 配列を写す分だけdecodeの時間が少し増えうる（起草時の試しで111→116ms）。PiのE03（Q-WL2-PI-E03）に効く (5) 旧の経路（変な形の入力だけ）の木は詰めない（corpusでは0件） (6) 共有の表はdecode 1回の間だけで、入力をまたいで同じ値を共有しない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-XTC-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "本契約の発注前点検",
-        "requiredEvidence": [
-          "baseOidの割当（起草は36ab3db6）。decisionBranchesに起草案・作者の承認待ちが0件であること",
-          "割当の時点で本契約のanchorと、Q-XTC-CODE-READの事実（書き換えの箇所0件・同一性の使い方）を読み直す",
-          "計画のE05-Pの節に本契約の行を足す（統合担当）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

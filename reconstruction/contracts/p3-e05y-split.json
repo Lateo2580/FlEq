@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "444de1a7cb8a90ecc7cfe150e91d742936508cae",
-    "sha256": "5f0ec1948cb6f772faedae25b1c6d9f79f3b070ecb1632479a614c5dcdc8d942",
+    "sha256": "6a5280f4be8560d88a2aa33301f434e904a18a10406e5965db806ae235c81a2f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -124,7 +124,7 @@
         "source": "作者裁定B（Q-E05S-PRELIM1）による契約の改訂（2026-10-14、統合担当の依頼。main 1c00ac0aから）",
         "closed": "引く方向で最小に直した。AC02(5)(6): 区間のstatusは今の意味のまま（どれか1つのthreadでもokでなければ非ok）、busyの印と行の古さはthreadごと（既にthreadsの各placeのbusyとageMsで出ている）、新しい欄はdeferredStatusの1つ（deferredの側だけのrowsMissing・noPeakEnd・stale・busy・ok）。AC05(2): 区間のstatusが非okでも、上乗せの窓の区間と比較元のdeferredStatusがokならdだけでS1を判定し（d≥10MiBでS1と下位、報告に他のthreadは未確認を並べる。d＜10MiBはS0）、それ以外のS2〜S6はS0のまま。比較元はdeferredStatusがokの対照から(1)と同じ規則で選ぶ。AC05(3)①: dだけの判定では比較元を替える確かめもdeferredStatusがokの対照で行う。g＞0の取り逃しの未確定・混合・未確定の扱いと次の手の対応は変えない。AC05(5): S0が残る区間がある周でも②③の候補を消さない。AC07(c): 凍結を止めて作者へ戻すのは周0の区間のdeferredStatusがokでないときだけにし、deferredがokでほかのthreadだけが非okなら凍結へ進んでよい（事実は報告）。T02: deferredがokでweatherCurrentだけがbusyの区間でstatusがbusy・deferredStatusがok、deferredにbusyがあればdeferredStatusもbusy（itは1つのまま）。残存リスク: (14)を書き直し、(17)を足した。allowedPathsとAC06の行の約束は変えない（直す所はwindows.mjsのe05sSplitとe05sOutcome〔827行より後〕・windows.d.mtsの宣言・p3.test.tsのT02）。契約の版の欄は前例に無いので足さない。baseOidは割り当てず、統合担当が改訂のcommitに割り当て直す（Q-E05S-BASE）。予備は改訂の後にもう一度走らせる（Q-E05S-PRELIM）。改訂の品質の見直し（Codex gpt-6-astra high、2026-10-14、NO-GO・P1 1・P2 1。deferredだけでS1を言う方針と、Eが区間のeBytesでほかのthreadのbusyが混ざらないことは成り立つ）を全部採った: (P1) S1の比較元と頑健さの確かめが、まだほかのthreadのbusyで変わる→AC05(1)で比較元を全thread用（statusがokの対照、S2〜S6）とdeferred用（deferredStatusがokの対照、S1と下位）に分け、deferred用は上乗せの区間の全体のstatusによらず使い、比較元を選ぶEは区間のeBytesと明記した。AC05(3)①の確かめもS1はdeferred用の集合、S2〜S6は全thread用の集合の1つずつで行う (P2) 例外が成立の確かめの失敗まで救う読み→AC05(2)の先頭を『成立の確かめが通らなければ例外なくS0』にし、その後に、全体のstatusによる制限をdeferredのS1に限って緩める行を置いた。作者の承認: 書き直した(14)と足した(17)を2026-10-14に承認（Q-E05S-AUTHOR、残存リスクの見出し）。品質の確かめ（Codex gpt-6-astra high、2026-10-14。成立の確かめの順序は閉じ、P2 1）も採った: 比較元の違うdを使うとS6の比と成分の和がeと合わず、次の手の候補が変わる→AC05(1)でdをd_S1（deferred用の比較元、S1とその下位と(3)①のS1の確かめ）とd_all（全thread用の比較元、d_all＋w＋r＋n＝e、S2〜S6の比・内訳・候補）に名前で分け、AC05(2)のS1・S0・S6・距離とAC05(5)のS6をそれぞれに合わせた",
         "reason": "予備1回目で、weatherCurrentの山の側のbusyが高い確率で起き、全部の区間がS0になって分類できない見込みになったため"
-      }
+      }, {"id": "Q-E05S-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 556be0a5 に割り当て済み（a8bf56a4、2026-10-14）。実装は 1c00ac0a・feac9e78 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。改訂の後に割り当て直した。今の baseOid は改訂の分。着手の前の確かめの結果は Q-E05S-PRECHECK・Q-E05S-REVISE1 に在る", "remaining": "なし"}, {"id": "Q-E05S-PRELIM", "status": "closed", "source": "本契約の Q-E05S-PRELIM1 と、manifest の凍結の commit 8dd1dca1 の文（記録の片づけ、2026-12-29）", "closed": "予備の 1 回目（p3-prelim-20261014T004049）は (c) で止まり、作者へ戻して契約を改めた（Q-E05S-REVISE1）。2 回目（p3-prelim-20261014T013219）は (a)〜(d) とも成立し、p3-e05s-20261014 を凍結した。正式の記録は 54226dec", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -424,31 +424,6 @@
       "工程の成果物（統合担当が実走して記録する）: AC07の予備の記録、凍結manifest（AC04(1)）、版付き結果、作者への報告（AC05(5)）",
       "残存リスク（2026-10-14 作者承認、ご主人。(1)〜(16)を一括、改訂で書き直した(14)と足した(17)も承認。Q-E05S-AUTHOR・Q-E05S-REVISE1）: (1) probeは測りを変える（4 threadで200msごとのmemoryUsageと行の配列）。上乗せの窓と対照の両方に同じprobeを付けて差で読むが、窓のE05の値はTYPHOONの正式（probe無し）と比べない。AC07(d)は粗い動作の確認だけ (2) U＋V＝heapTotalなので、heapの中でUとVが入れ替わってもDは動かない。Vの一部はresidentでなく、heapTotalの内でresidentになった分はOに入る。S1Vは『heapの容量の増加を観測』で、RSSへの寄与とは断定しない。S5は『未説明の残差』で、nativeへの帰属は確定しない (3) 比較元は別のrunの1つ（2つなら平均）で、weatherCurrentの山のrunごとの揺れを含む。正式の対照の381.7〜390.3MiBは窓全体の最大の幅で、区間の増分の揺れは分かっていない。比較元を替えて分類が変われば未確定にする（AC05(3)）ので、揺れが大きいと未確定が増える (4) Oはどのthreadのものか分けられない（V8の内部のzone、allocatorが返さないpage、Bufferの外のnative、heapの中のresidentの増え） (5) 山t_pは200msのpublisherの行の最大で、E05（mem行1秒）の最大と時刻が違いうる。g＞0の区間はmem行の頂点の帰属を未確定にする（AC05(3)②）ので、山の位置しだいで未確定が増え、次の手が絞れないことがある (6) 周1は充填の失効の後でstateの量が違い、typhoon-unitが受理した確率の報を持つので床に前の周の分が残りうる。周0と別に出し、床の差を並べる (7) 上乗せの形（3通、TC2606の確率あり↔zeroの往復）・頻度・置く位置・通知はTYPHOONのまま引き継ぐ（P3-E05P-TYPHOON-001の残存リスク(1)〜(3)・(10)）。通知の処理はR（publisher）に入る (8) 観測だけ（作者裁定P3-E05S-GC=A）なので、S1Uのとき残ったheapUsedがGC待ちか生きた値かは分からない (9) P3-E05S-SHAPE=Bは①の原文（既存のownerHeapの窓に足す『案B』＝本契約のA）から外れる。外れることを作者が承認した（作者裁定P3-E05S-SHAPE=B、2026-10-14） (10) Mac miniだけで測る（macOSのmalloc）。Pi（glibc）では山の形とOが違いうる。PiはC22 (11) 凍結manifestは本契約とTYPHOONの契約のself digestを固定するので、凍結から窓の終わりまでにどちらかのfileを変えるとrunnerの照合で止まる (12) 区間の外の山（周の間の山）は分けない。窓の最大RSSが区間の外にあれば、そのことだけを報告する (13) 判定表の境界（10MiB・0.5・1,000ms・30秒・15秒）とAC07(d)の線は起草時に置いた値で、材料はTYPHOONの3 runと分類の窓だけ (14) busyの印は、採った行とtの間にそのthreadの処理（processingの行がある入力）かGCが始まったときだけ付く。weatherCurrentの山の側のbusyは高い確率で起きる（予備1回目で起きた。VPWS50の処理と重なる時刻にminor GCが約0.45msおきに約90回、Q-E05S-PRELIM1）。そのとき区間で言えるのはS1かS0だけになる（AC05(2)のdだけの判定）。逆に、processingの行の無い仕事（tickのdeadlineの処理、parserで拒んだ入力）の間のheapの動きには印が付かない (15) 少数の分類も残すので、3 runの分類が1つでも違えば『runの間の混合』になり、次の手が1つに絞れないことがある (16) 200msのprobeと1秒のmem行の両方が取り逃した短い山は検出できない。g＝0でも真の頂点はもっと高くありうる (17) deferredStatusのokだけでS1を言うので、同じ時刻のほかのthreadの値は参照しない。S1の区間でも、重なったweatherCurrentや残差がどれだけ増えていたかは分からない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-E05S-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "改訂の実装の着手"
-        ],
-        "resolveBy": "baseOidの再割り当て待ち（統合担当、改訂のcommitの後。前の割当は9b3d5f15で、実装は1c00ac0aで配送済み）",
-        "requiredEvidence": [
-          "改訂（Q-E05S-REVISE1）のcommitへのbaseOidの再割り当てとcheck-contract FAIL 0",
-          "再割り当ての時点で本契約のanchor（windows.mjs・p3.test.ts・probe-preload.mjs・aux-measures.mjs・run.mjs・host.ts・owner-host.ts・typhoon-unit.ts、TYPHOON・WYLの結果の行、manifest-e05y.json・initial-state.json、TYPHOONと分類の窓の契約の行）がずれていないかを確かめ、ずれたanchorを直す"
-        ]
-      },
-      {
-        "id": "Q-E05S-PRELIM",
-        "owner": "integrator",
-        "blocks": [
-          "AC04の凍結"
-        ],
-        "resolveBy": "本契約の配送の後、凍結の前",
-        "requiredEvidence": [
-          "AC07の(a)〜(d)の記録（Mac mini）",
-          "前提が外れた項目の内容と作者への報告"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

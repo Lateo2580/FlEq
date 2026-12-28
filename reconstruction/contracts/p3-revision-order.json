@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "2a7c78b7029dfe83d4eeb4c0d5f6f1b314eb8536",
-    "sha256": "86cec3e0d3e816bf695088640c95c296c9485c2d20f4a87e1c4473c07317923b",
+    "sha256": "0b6eb1679dea9c989d26cfa5ffe01b9fceaf3547c2cce283190177e1ac47ad81",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -56,7 +56,7 @@
         "status": "closed",
         "resolution": "作者裁定（2026-10-10）: P3-ORDER-D-MISSING=A（欠落はどの数値よりも小）、P3-ORDER-D-SCOPE=B（Serialは同じ系列の報の間だけ: Vは同じfamily、Nは同じEventID（headTypeは問わない））。残存リスク(1)〜(7)を承認（(7)は独立レビューのP3-dの文言に直した上で）。独立レビュー（Opus、GO・P1/P2なし）のP3 5件（a: 「01」の行はV・Lだけ、b: 欠落同士は既存試験へ、c: 降灰の時刻は66_01_03に合わせる、d: (7)の文言、e: NのEventIDの定義）を条文に入れた。",
         "source": "作者裁定2026-10-10・独立レビュー"
-      }
+      }, {"id": "Q-ORDER-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 1d1cf4c5 に割り当て済み（c034f4da、2026-10-10）。実装は e4e8e3ab で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -391,20 +391,6 @@
       "本契約ファイルの実装時の編集権はevidenceRefのanchorと自己digestの同期だけに限り、受入条件・裁定値を実装後に変えない。",
       "残存リスク（作者承認済み（2026-10-10））: (1) D-ORDER=Aの代償: 同時刻に大きいSerialの再発表があっても、同時刻の訂正・取消が勝つ（例: 発表 Serial 3は同時刻の取消 Serial 1に負ける）。旧比較の勝敗をすべて保つ修正はできない。(2) 同じ版（時刻・InfoType・範囲内のSerialが同じ）で事実の違う報は、先着を保ちWARNを出す既存の規則のままで、勝者は到着順で決まる（例: expected:O01:17）。(3) D-SCOPE=Bでは、系列の違う報（VのfamilyやNのEventIDが違う）が同時刻・同InfoTypeなら比較不能として同じ版になり、勝者は到着順で決まる。VFVO50が先着するとVFVO51の火山entryは一括でstaleになる（P4-VOLCANO-RECORD-001 の後は、食い違う火山だけ）（今と同じ）。(4) D-MISSING=Aでは、同じ系列・同時刻・同InfoTypeで番号の無い報は番号付きの報に負ける（corpusに0件）。(5) 復元の後の保証は保存したwatermarkの範囲で、Nの情報系列（保存しない）の証拠はK2で扱う。(6) corpusの多くはサンプル電文・合成で、実配信でSerialの混在・同時刻の訂正・取消が起きる頻度は未集計。(7) Vの復旧不足のlastKnownとの比較（volcano-unit.ts:493-498）は同時刻ならSerialだけで判定し、InfoTypeもfamilyも見ないので、新しい順序と食い違うことがある（表示の不足が消えるだけで記録は変わらない）。K1の範囲外（AC04(1)）。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-ORDER-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK1のbaseOidを割り当てる。K5（配送22e6b875）の後のbaseで、U-V・U-Nの試験fileがK2〜K4と同時に編集されないことを確かめる（計画の順K5→K1→K2→K3→K4）。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "分岐と残存リスクの作者裁定（Q-ORDER-BRANCHES、2026-10-10 closed）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

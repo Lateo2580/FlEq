@@ -548,7 +548,7 @@ K9 は 1187c2d4 で配送した。§0〜§13 の行は他の契約から引か�
 ## 18. K11 の配送で変わる読み（2026-10-25 統合担当、`P3-UNIT-Q-CAPACITY-001` の AC14 の (8)）
 
 - §3.3 の N_guard（:264）: 実装の数え直しで N_guard 10・N_keep 28（G 3,425,244、S 340,097、S_f 118,162、T_f 110,800 byte。器 L 5,627,794・RESERVE 1,958,729、P3-QC-AC04・AC05）。強震保持の事実の予算（3,529,143、K8 の後 3,738,039）は守る線と guard に置き換えて外した。N1・N2・N3 の測定は配送の後に統合担当が行い作者へ出す（Q-QC-MEASURE）。
-- 件数 512（:267）: 畳みで byte が空くと件数 512 が先に効きうる（N2 は t0＋24 時間に約 750 event の見込み、Q-QC-DISASTER の (5)）。「512 に届いていないので据え置く」は畳みの前の測定による。H36 は未充足のまま残す（Q-QC-H36）。
+- 件数 512（:267）: 畳みで byte が空くと件数 512 が先に効きうる（N2 は t0＋24 時間に約 750 event の見込み、Q-QC-DISASTER の (5)）。「512 に届いていないので据え置く」は畳みの前の測定による。H36 は未充足のまま残す（この時点。後に件数は `P3-SEISMIC-EVENT-LIMIT-001` で 1024 になり、Q-QC-H36 は 2026-12-29 に閉じた）。
 - §3.5 の K11 の行（:309）と §8 の表の K11 の行（:438）: 変える契約は `P3-UNIT-Q-001` に加えて `P3-NOTICE-LEDGER-001`（H39 の閉集合）・`P2-SHARED-RUNTIME-001`（DiagnosticReason と LossReason）・`P3-DISASTER-CAPACITY-001`（器の読みと畳みの列）・`P3-CURRENCY-COVERAGE-001`（印だけの fit）と sequences.json の O01:52・:53（P3-QC-AC14 の (1)〜(6)）。版は v5。
 - K10 との合流（Q-QC-DECIDED の (5)）: K10 → K11 の直列。期限切れの形（effective "expired"、最終更新の時刻は source の ReportDateTime、事実を捨てる）と記憶の長さは K10 の P3-EF-D-EXPIRED-MEMORY=A とそろえ、記憶への変換・回収・第 1 段・守る線の 24 時間の判定は入力の根拠が verified のときだけ当てる。U-Q は保留の印を持たない（K10 が collect を丸ごと止める形、Q-QC-PRECHECK の (0)(a)）。
 - §7 の 1(c) の地震の記録を持つ期間: 期限切れの記憶が印を持ったまま 6 時間残るので、event は最後の報の 30 時間後まで、長周期は 42 時間後まで（P3-QC-D-EXPIRED-MEMORY=A）。

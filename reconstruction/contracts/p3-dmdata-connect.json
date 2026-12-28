@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "87fc5ed341ed3e7a735e0382533a56610f33636a",
-    "sha256": "0a4b330ed2b9de22812707255d77e43a8af98566d6c40c37808121356efaba65",
+    "sha256": "8fbd70f63054e5248128ab155388bbd1460b1dec38deaa34626c566f7b6a6a32",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -110,7 +110,7 @@
         "closed": "waiting は 3 時点とも 0（WS を閉じた後と停止後の自分の socket は afterStop に無い。失効か DELETE かは区別できない）。ping 間隔は 20 秒（最大 20.3 秒）で、DLV-02 の 90 秒は観測で妥当、値は変えない（回線断で 90.9 秒後に期限切れ）。REST 429・5xx は無し（ListFailed 2 行は回線断中の通信失敗）。error frame は 0 件で errorClose は未確認。結果不明の POST（dmdataSocketStartUncertain）は 0 件で waiting の失効は未確認",
         "remaining": "暫定のまま残す: RES-03（waiting が出なかった）、RES-04・RES-05（15 秒。timeout は起きなかった）、RES-06（Retry-After 未確認の 60 秒。Retry-After は P3-DMDATA-CONNECT-002 の P3-DC2-D-BACKOFF で読む）。errorClose・waiting の失効は未確認",
         "reason": "unresolvedQuestions の Q-C2-DMDATA-BEHAVIOR（AC09 の観測で閉じる）を閉じる"
-      }
+      }, {"id": "Q-C2-RUNNER-LIVENESS", "status": "closed", "source": "P3-E01-REACCEPT-001 の同じ id（closed。記録の片づけ、2026-12-29）", "closed": "P3-E01-REACCEPT-001 が引き取り、投入の側が 20 秒ごとに ping を送る形にした", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -542,19 +542,6 @@
       "残存リスク（仕組みは足さない。成果物の残存リスクにも書く）: 作者裁定P3-C2-UNCERTAIN-RECEIVE=Aでは、idを受け取っていないwaitingのsocketが一覧に残りうる。waitingは作って33〜38分で一覧から消え、dmdataはwaitingを枠に数えない（2026-12-07 の 2 つの窓、P3-DMDATA-CONNECT-003 の Q-DC3-LIVE-RESULTS）。P3-DMDATA-CONNECT-003 の P3-DC3-D-WAITING-AGE=C でwaitingを数えない",
       "AC09の実接続検証の記録reconstruction/test/host/evidence/dmdata-live-<YYYYMMDD>.jsonは、作者が渡したoutputPathのファイルと診断ファイルから統合担当が書く。各項目のPass／Fail／未確認と使った証拠（射影済みsocket一覧、controlFrameの時刻、/snapshotのconnection・sequence、該当する診断行）、未確認の項目に関係する暫定値を持ち、秘密値と電文の中身を含まない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-C2-RUNNER-LIVENESS",
-        "owner": "integrator",
-        "blocks": [
-          "C4の予備測定・正式測定の窓（ローカルWSの投入側がpingを送らないため、frame間隔が90秒以上の窓では生存期限で再接続が起きる）"
-        ],
-        "resolveBy": "C4のmanifest凍結前（C4の起草時に引き取る）",
-        "requiredEvidence": [
-          "C4の各窓（N・P・C・E06の長い窓）でのframe間隔の最大値、または投入側が90秒未満の間隔でdmdata形式のpingを送ることの記録",
-          "既存のA10の版付き結果（a10-p2-20260930b）は書き換えない"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

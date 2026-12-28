@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "560a2d7708e895733eb23416d64d25c7a6268272",
-    "sha256": "5e78644fc26444b27dc989ccf4b430f4e8956ba7d566b5e9e2f3dc9abb5f000c",
+    "sha256": "d26d2898ca20aebbf7456f940d0105486412caf9c6b00658299fad6cd7c6c7a5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -106,7 +106,7 @@
         "status": "closed",
         "source": "2026-11-07 起草（8644ab3a から）",
         "closed": "起草の時に macOS（Node 26.12.1）で本契約の形の子を実際に fork して確かめた。(1) 読み手のいない pty を fd 1 にして 4,000 行を送ると、子の isTTY は true、完了の返事は 1 秒で 0 件、親の 10 ms の timer の最大の間隔は 13 ms、child.kill() の呼び出しは 0.17 ms、親は起動から 1.18 秒で終わった (2) 親が process.exit すると子は残らず消えた (3) 読み手の閉じた pipe で子は exit 1 (4) process.platform を Object.defineProperty で win32 に替えても fork は動いた (5) 費用: 子の ready まで 66〜69 ms、子の RSS 約 44 MiB。worker は 8 ms、+約 10 MiB。Windows の実機は無く、ここは POSIX の写しで、WriteConsoleW の待ちは試していない。libuv の読みは Node v22.23.4 の deps/uv/src/win/tty.c・pipe.c・process.c（ヘルツ W1 の読みと照合）"
-      }
+      }, {"id": "Q-TW-WINDOWS-CI", "status": "closed", "source": "この項の requiredEvidence に在る結果（0d040ed4・dfea3014。出典はバックログと gh run view）", "closed": "Windows の CI の run 46645463540（headSha 46c957c393b4b5fc12bac55213421bbe67312bcb）で、3 job とも success。stall.test.ts（P3-TO-T07）は 28,222 ms で通過、windows.test.ts（P3-TW-T01〜T04）は 13 のうち 12 通過・1 skipped。replay.mjs の直接の起動も通った", "remaining": "Windows の実機は Q-TW-DEVICE", "blocks": ["P3-TERMINAL-WINDOWS-001 の配送の閉じ"], "resolveBy": "配送の push の後に gh workflow run test-windows.yml で確かめる（file 名の \":\" の直しは 862be443 で済んだ）", "requiredEvidence": ["windows-latest の run で P3-TO-T07（stall.test.ts）・P3-TW-T01・T02・T03・T04 が通る。pipe の経路の子の起動、受信の継続、1 秒の終わりの証拠", "run の ID。確かめた（2026-12-08、出典: バックログ『Windows での検証と、新築が Windows を支えるか』と gh run view。Windows CI の run 46645463540、headSha 46c957c393b4b5fc12bac55213421bbe67312bcb、test-windows の 3 job（display・reconstruction・engine、node 22）が success。reconstruction の job の行: stall.test.ts（P3-TO-T07）1 tests が 28,222ms で通過、windows.test.ts（P3-TW-T01〜T04）13 tests のうち 12 通過・1 skipped。replay.mjs の直接起動が通った。Windows の実機の確かめは Q-TW-DEVICE に残す）"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -383,18 +383,6 @@
       "Windows の実機で確かめていないことを成功と書かない。macOS の試験は子の経路の写しで、WriteConsoleW の待ちを確かめない"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-TW-WINDOWS-CI",
-        "owner": "integrator",
-        "blocks": [
-          "P3-TERMINAL-WINDOWS-001 の配送の閉じ"
-        ],
-        "resolveBy": "配送の push の後に gh workflow run test-windows.yml で確かめる（file 名の \":\" の直しは 862be443 で済んだ）",
-        "requiredEvidence": [
-          "windows-latest の run で P3-TO-T07（stall.test.ts）・P3-TW-T01・T02・T03・T04 が通る。pipe の経路の子の起動、受信の継続、1 秒の終わりの証拠",
-          "run の ID。確かめた（2026-12-08、出典: バックログ『Windows での検証と、新築が Windows を支えるか』と gh run view。Windows CI の run 46645463540、headSha 46c957c393b4b5fc12bac55213421bbe67312bcb、test-windows の 3 job（display・reconstruction・engine、node 22）が success。reconstruction の job の行: stall.test.ts（P3-TO-T07）1 tests が 28,222ms で通過、windows.test.ts（P3-TW-T01〜T04）13 tests のうち 12 通過・1 skipped。replay.mjs の直接起動が通った。Windows の実機の確かめは Q-TW-DEVICE に残す）"
-        ]
-      },
       {
         "id": "Q-TW-DEVICE",
         "owner": "user",

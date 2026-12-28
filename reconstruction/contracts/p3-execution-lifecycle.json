@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ad0f4b255d7c422d23421c516d1b6d5bf8ad21cc",
-    "sha256": "8ea2edcefff84c07f5dc379bb217cd3d65838b04dcfd73407d0087a98a216779",
+    "sha256": "5dc43b0492b8a8bd4eaa582cb23995e5b1e6293046097d7f854909172df9656b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -222,7 +222,7 @@
         "closed": "作者裁定A（2026-10-07、台帳65の残りのP2）: 2回目の要約保存（workerCloseの結果の後の最終要約の保存）がdeadlineExceededで終わったときは、例外を投げず、A1が作った最終要約にreason workerClose:summaryNotPersistedを足し、codeを3→2→4の優先順で4にして（0なら4、3・2はそのまま）返す（0を4にする根拠はspec:897〜900〔期限超過時にexit 0を返さない、3→2→4の優先順〕とP2-A3-AC06〔保存未確認でcode 0にしない〕で、作者裁定Aが決めたのは例外を投げずに返すことだけ）。stop()は約束どおり期限内に返る。期限までに保存を確かめられなかった。期限の時点で始まっていたrenameは、後から終わりうる。その場合、diskには2回目の完全な要約が残り、それ以外の場合は1回目の要約が残る（renameは原子的なので、壊れた要約は残らない）。返り値は未保存を明示する（悲観側）。書込みの失敗（failed）は従来どおりreject（review-regressions.test.tsのB04）。例外を投げずに返す根拠は作者裁定P2-A3-Q2=B（未保存を明示して表示を続ける）。追補前のbaseOidはa81ae17ee40bc42b83e543d7d5d0076df8d835e7（T01〜T08を配送したbase）で、本追補のbaseOidはe2a962bd1f9bf37e02fb9bcb3c41c21df1a67bfb（本追補の実装の土台）。timerの競争（段の終わりの判定を2つの時計で行っていた分）は9cffac8aで段の結果（deadlineExceeded）に揃えて閉じ、残りはcloseWorkerが期限の直前にcompleted・failedで終わってその判定を通り、2回目の保存が期限切れで例外になる筋。I/Oに上限が無いので、残り時間の閾値だけでは閉じない",
         "remaining": "本追補で本契約のmeta.sha256が変わるので、本契約を使用契約に持つC4（P3-E01-REACCEPT-001）の凍結manifestのcontractSha256と食い違う。C4は閉じた（e2a962bd）。合流してよい。凍結manifest（p3-c4-formal-20261007・p3-c4-formal-deadline-20261008）のcontractSha256と今の契約文の食い違いは、採用が測定commitの契約文で検証するので問題ない（p3-e01-reaccept.jsonのAC11(1)）。同じく本追補でp2-shared-runtime.json:738に置換先の注記を入れてそのmeta.sha256が変わるので、P2の凍結manifest（reconstruction/test/eew-e01/evidence/manifest.json・reconstruction/test/eew-e01/evidence/frozen/a10-p2-20260930）が固定した旧hashとも食い違うが、測定commitの契約文で確かめる扱いなので問題ない",
         "reason": "AC09（本契約の追補。配送済みのC3bの条文に例外を1つ足す）"
-      }
+      }, {"id": "Q-C3B-E07-C4", "status": "closed", "source": "P3-E01-REACCEPT-001 の同じ id（closed。記録の片づけ、2026-12-29）", "closed": "P3-E01-REACCEPT-001 の AC07 が、E07 の N・C の各 60 分の窓を manifest に入れた", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -676,18 +676,6 @@
       "spec本文・計画・P2契約・C3a契約の改訂は実装者が行わない（統合担当が合流のcommitで行う。P3-C3B-P2-CLAUSES・P3-C3B-SPEC-1190、計画§3.2の同期はP3-C3B-OWNER）",
       "追補 C3B-CLOSE: 例外の分岐（無いと、closeWorkerが期限の直前に終わったときにstop()が「final shutdown summary could not be persisted」の例外で終わり、期限内にcode付きで返るという約束が破れる）。追加・変更した試験はT09（契約境界）だけで、既存の試験の期待値は変えない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-C3B-E07-C4",
-        "owner": "integrator",
-        "blocks": [
-          "E07のPass（本契約の着手・完了は止めない）"
-        ],
-        "resolveBy": "C4のmanifest凍結の前（C4の起草時に引き取る）",
-        "requiredEvidence": [
-          "C4のmanifestにE07のNとCの各60分の窓（通常入力の最大待機年齢5秒・入力停止後10秒の排出・周期末backlogの非増加）を入れたこと"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

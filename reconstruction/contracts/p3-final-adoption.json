@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e0d3f0f1201414533b87ab91ededa7bf8bbf5459",
-    "sha256": "6a14929055aac7fbf6c7ade726402abc495a62561f0eec07b4449b1813c7af74",
+    "sha256": "51cc45accd5838583fdd63d631d46a3ec9b9ae7a762724955c01618e8444aa94",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -79,7 +79,7 @@
         "status": "closed",
         "resolution": "作者裁定（2026-10-10）: P3-FINAL-D-VANISHED=A、P3-FINAL-D-L-OUTCOME=C（U-Lの遅着の結果とpendingの撤回はK4でtrainingの自己退去と一緒に揃える）。残存リスク(1)〜(10)を承認。P3-FINAL-D-WITHDRAWはD-OUTCOME=Aから一意に決まり閉じた（統合担当）。独立レビュー（Opus、条件付きGO・P1 0・P2 4・P3 4）の指摘は起草に入れた: P2-1 P3-C9-T05の固定のinputId（shuffleの順序依存）、P2-2 D-OUTCOMEのAを計画の原文へ戻しD-L-OUTCOMEにCを足す、P2-3 D-VANISHEDのreasonの訂正、P2-4 残存リスク(3)のU-Lの書き分け。P3はD-WITHDRAWを閉じる・AC06の読み替えの追加・残存リスク(10)・T04の噴火の行。",
         "source": "作者裁定2026-10-10・独立レビュー"
-      }
+      }, {"id": "Q-FINAL-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は a1d747d9 に割り当て済み（af316bb0、2026-10-10）。実装は b117d77a で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -451,20 +451,6 @@
       "本契約ファイルの実装時の編集権はevidenceRefのanchorと自己digestの同期だけに限り、受入条件・裁定値を実装後に変えない。",
       "残存リスク（作者承認済み（2026-10-10））: (1) D-VANISHED=Aでは、最終の状態に記録の無いsubjectのcurrentEstablishedがnullなので、同じsubjectの古い報の容量拒否の記録（admission、U-Qなど）は、遅れて届いた失効済みの報では解除されず、そのrunの間、新しい有効な報が来るまで未充足の表示が残る（今は偶然に解除していた。安全側の残り方）。(2) AC01で足さない報はwatermarkを残さないので、同じ報の再送は毎回changed/revisionOnly（state・通知は変わらない）になり、duplicateにならない。U-Vの満杯のsliceへのactiveの期限だけを過ぎた報も同じ。(3) 前のactiveのpendingを撤回しない遅着: U-Lは、記録のある官署へactiveの続報を受けてから180秒の内に48時間を過ぎた新しい解除が届くと、記録は消えpendingが残る（時刻の境界の条件なし。D-L-OUTCOME=CならK4の配送まで、Aなら続く）。U-Q・U-Nの取消でない遅着は、前の報をactiveのまま受けた直後に期限の境界をまたぐ180秒の窓だけ。(4) D-L-OUTCOME=A・Cでは（CはK4の配送まで）、U-Lは同じreduceで回収した記録をaccepted（ended・cancelled）とcurrentEstablishedで返し続ける（U-Lはadmissionを作らないので解除の材料にはならない）。(5) trainingの自己退去（U-V・U-L・U-R）の結果（acceptedに残らない記録・currentEstablished）はK4で揃うまで今のまま。(6) U-T・U-E・U-W・U-F・U-B（未配送）は同型の検査をしていない（U-Rは36時間を過ぎた報をstaleで返し、到着の時点で期限を過ぎた採用が無い）。(7) 回収のある受信では保存の世代が2つ進むことがある（F12の1→3。+1に揃えない、計画）。(8) 起草時の試作のゲートはNode v26.8.1で走らせた。対応のNode 20/22/24での実行はこの環境では未実施（blocked）。(9) 遅着・到着の時点で期限を過ぎた報の実配信の頻度は未集計。(10) U-VでAC01により足さなかった報でも、復旧不足の照合（liveShortfalls、volcano-unit.ts:569など）は今どおり走り（P4-VOLCANO-RECORD-001 で外した）、新しい報なら不足を消して保存世代を進めうる。(1)のadmissionの「解除しない」とは向きが逆（不足の表示は失効済みの報で消える）。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-FINAL-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK3のbaseOidを割り当てる。K2（配送e0d3f0f1）の後のbaseで、U-Q・U-N・U-Vの製品と試験のfileがK4と同時に編集されないことを確かめる（計画の順K5→K1→K2→K3→K4）。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "Q-FINAL-BRANCHESのclosed"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "aa6c95b749fa1e21ebc64e1a2200e6068a206986",
-    "sha256": "22aef1a3f49a3b78e1688bfa6e4b623dc06d105fb9f3ad36b6927dce998244a7",
+    "sha256": "d361250b1fed9aa3c68723af54438bd3e0444f500c7918af2322a2f91a88788e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -104,7 +104,7 @@
         "closed": "e05y-P の最大 RSS は 374.5・362.3・380.6MiB で 3 run とも Pass（上限 400MiB、前回 p3-e05y-20261013 は 392.9・407.5・387.7）。対照の素の E05-P は 364.1・354.6・361.3MiB で Pass（前回 383.3・390.3・381.7）。上乗せの区間の最大は周 0 で 361.2・362.3・366.3、周 1 で 366.5・362.0・374.2MiB（前回の周 0 は 387.2〜407.5）。窓の最大は run2 を除き失効の後の約 797.6 秒（上乗せの区間の外）で、対照も同じ時刻。E02 の p99 は 2.66〜2.85ms で Pass。上乗せの成立の確かめは 3 run とも passed（checked 6、missing 0）。deferred の heapUsed の最大は上乗せの窓で 38.1・44.5・44.7MiB（前回 56.2〜56.3）。余裕は最小 19.4MiB",
         "remaining": "判定場所は Pi（P5）。Pi の E03（処理の時間）への効き（手元で deferred の 1 入力 +3〜7%）は Pi で確かめる。対照も前回より 19〜36MiB 下がっていて、上乗せとの差（10.4・7.7・19.3MiB）は前回（9.6・17.2・6.0）と同じ幅に収まる",
         "reason": "e05y-P の測り直しを記録して閉じる"
-      }
+      }, {"id": "Q-DYL-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は fef851af に割り当て済み（c95fc3a0、2026-10-14）。実装は c8cc8614 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-DYL-PRECHECK に在る", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）", "requiredEvidence": ["baseOidの割当（起草・発注前点検はaa6c95b7）。割当の時点でanchorのずれが0件であることをcheck-contractで確かめる", "割当の前にhost.tsへの別のcommitが入っていれば、host.tsの行をanchorで引く契約と本文の行の参照を数え直し、127行を引くのがQ-DYL-LINES(2)の2件だけであることを確かめ直す"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -303,19 +303,6 @@
       "AC02(2)の一致の表（入力ごとのoutputの一致・保存のslotのsha256の一致）とAC03の表（上限なし・上限ありの各入力のheapTotal・heapUsed・new_space・時間、機械・Node・load average）と測定のscriptの中身",
       "残存リスク（作者承認 2026-10-14午後、ご主人、(1)〜(10)の全部。Q-DYL-AUTHOR）: (1) e05y-PがE05の内側に入るかは本契約では示さない。正式のrun2は上限を7.5MiB越えていて、試しのheapTotalの下がり（約−40MiB）がRSSに同じだけ出るかは窓でしか分からない (2) 若い世代を小さくすると回収（scavenge）が増え、deferredの1入力の時間が手元で+3〜7%（確率の報82.7ms・VPWP50 196.1ms）。Piの時間（E03 p99≤1秒）への効きは未確認 (3) 小さすぎる上限は、回収の増えで処理が遅れ、deferredの入力の待ち（E07の5秒）、U-F・U-Yの保存のack（E14の3秒）、ownerの監視（5秒でstalled）に近づく。手元の値（約0.2秒）では余裕は大きいが、Piでは測っていない (4) 早い昇格: 若い世代に収まらない値が古い世代へ早く移り、古い世代が増えてmark-compact（止まる時間の長いGC）が増えうる。山のheapUsedは減らず、RSSの下がりの一部が古い世代の増えで相殺されうる (5) 効きはMac miniのNode 22で測る。Pi（glibc・arm64）でheapTotalの下がりがRSSに同じだけ出るかは測り直しとP5まで分からない (6) Nodeの版を上げるとV8の若い世代の既定と上限の効き方（8と12がどちらもnew_space 8MiBになる段）が変わりうる。版を上げるときにE05-Pを測り直す (7) 上限は若い世代だけで古い世代は縛らないので、メモリ不足でthreadが落ちる経路は足さないが、古い世代の増えも止めない (8) 試しは確率の報とVPWP50だけ。deferredのほかのunit（U-L・U-R・U-B・U-M）とreadyでない入力のdecodeへの効きは測らない（値は変わらず、時間だけが変わりうる） (9) 配送でp3-e05p-typhoon.jsonとp3-e05y-split.jsonのanchorの«sha16»とmeta.sha256が変わる。本文の『今weatherCurrentだけ』は起草時の事実のまま残る (10) weatherCurrentとpublisherの山（e05y-Pの山はVPWS50の処理の終わりの約0.3秒後で、weatherCurrentと重なる）は本契約では変えない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-DYL-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）",
-        "requiredEvidence": [
-          "baseOidの割当（起草・発注前点検はaa6c95b7）。割当の時点でanchorのずれが0件であることをcheck-contractで確かめる",
-          "割当の前にhost.tsへの別のcommitが入っていれば、host.tsの行をanchorで引く契約と本文の行の参照を数え直し、127行を引くのがQ-DYL-LINES(2)の2件だけであることを確かめ直す"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

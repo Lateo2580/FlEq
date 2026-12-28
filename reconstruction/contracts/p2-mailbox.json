@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "7b4e92fbaad8381d50165ba962c9e71f9a51ddffc08c65c6d85576ffaf1cc6a0",
+    "sha256": "4000ddedc2deff973ef5e773606b9fe96311e287b65bfb137840364b1f250aa1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -145,7 +145,7 @@
         "closed": "P1公開型改訂0件。A2がMailboxEnvelopeで相関情報を保持する",
         "remaining": "実測でinputId相関不能が判明した場合だけP1契約改訂",
         "reason": "計画§6.2"
-      }
+      }, {"id": "Q-PERF", "status": "closed", "source": "reconstruction/test/eew-e01/evidence/windows/a10-p2-20260930b/closure.md（A10 は「移管付き完了」）と、P3-E01-REACCEPT-001 の P3-C4-CLOSE-VERDICTS（記録の片づけ、2026-12-29）", "closed": "A10 の manifest（a10-p2-20260930b、0bf317fa で凍結）で測った。E07 の N・C の各 60 分の窓は P3-E01-REACCEPT-001（Q-C3B-E07-C4）が引き取り、書込み権の契約の後の測り直し（p3-mh-uwr-20261011 の aux-e07-N・aux-e07-C）で 2 つとも Pass。O09 の列の番地は同契約の Q-C4-O09-SUBSET、投入の位置（1 ms、受ける範囲 0〜5 ms）は A10 の manifest の reference で決めた", "remaining": "判定の場所が Pi の項目は P5（P3-C4-MACHINES=B）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract"
@@ -514,23 +514,6 @@
       "追実装で閉じる項目(A2-B3): stopInputAndDrainMailboxだけがbeginDrainを起動し、受付連番境界までのpending/in-flightを既存Mailboxで排出する。無いとA3がshutdown stateを直接進める。完了・失敗・deadlineExceeded時はMailboxStatsのpendingItems/inFlightItemsをshutdownStageResultの未処理件数として返し、Mailbox自身へ終了phaseや別queueを追加しない",
       "追実装で閉じる項目(A2-isStalled、2026-09-28): drainDiagnosticsのstalled述語（進捗起点・期限だけ未完了の起点・閾値5秒）を読むだけのisStalled(nowMonotonicMs): booleanを足す。共有型は変えない。実装はA10（P2-A10-AC13、allowedPathsにmailbox.tsを限定追加）が行う。無いとhostがDisplayWorkerViewへ写すために別の判定式を複製する（P4-RECEIVE-QUEUE-001 で改める: isStalled は無くなる。画面へ送る停滞は場所ごとの見張りだけで決まる）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-PERF",
-        "owner": "integrator",
-        "blocks": [
-          "共通Q-PERFのA10測定manifestに依存する本契約の部分。独立した未決・期限を新設しない",
-          "E07正式N/C負荷",
-          "通常入力5秒・停止後排出10秒の採用値",
-          "O09 P2 queue投入offset"
-        ],
-        "resolveBy": "EEW A/B測定前（計画§6.1、A10）",
-        "requiredEvidence": [
-          "N/Cの入力hash・順序・周期・warm-up終了点",
-          "queue件数・byte・年齢・周期末backlogの予備測定",
-          "最大XML処理中の緊急投入offsetと実際の進行条件"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

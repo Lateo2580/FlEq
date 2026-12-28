@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "05f7ebab9d46598283806bfb82ccd020e9333917",
-    "sha256": "205732d94c8feb57b85059dd5c304412be9332c4e40a46370587bc28b623d3da",
+    "sha256": "9d615a80053aa45292819fbdc764f3e615c25ce4f20d13237d7b10ead1888aea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -74,7 +74,7 @@
         "source": "起草（2026-11-09 夜）",
         "closed": "check-contract.mjs は baseOid の木に契約の file があるかを確かめるので、起草は unassigned にし、発注の時に統合担当が契約を入れた commit を付ける（P3-TERMINAL-LAYOUT-014 と同じ）",
         "remaining": "発注の時の baseOid（統合担当）。作者の裁定の後に、B を選んだ分岐の項を外してから付ける"
-      }
+      }, {"id": "Q-TL15-RULINGS", "status": "closed", "source": "本契約の decisionBranches の P3-TL15-D-UM-TITLE・P3-TL15-D-TS-WINDOW・P3-TL15-D-TIP-DIGITS（記録の片づけ、2026-12-29）", "closed": "3 つとも ruling の欄に「A（作者の裁定、2026-11-10）」と在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -323,17 +323,6 @@
       "原文の改訂（統合担当が配送の commit で当てる。どれも既存の行の中の書き換えか書き足しで、行の数は変えない。[ ] は当てる条件）: (1) [D-UM-TITLE=A] docs/specs/cli-terminal-output.md:585 の「（Q-TO13-VPWW-TITLE）、全国の集約通報」の間に「、気象解説情報（全般 VPZJ51・地方 VPCJ51・府県 VPFJ51）も Head/Title を題名にし、Head/Title が無いか空の報も対象を付けない（P3-TL15-D-UM-TITLE、P3-TERMINAL-LAYOUT-015）」を足す (2) [D-TS-WINDOW] 同 :613 の「届いた間隔は写しに時刻が無く未確認」を「Pi の旧築が受けた時刻（~/events）で 2026-11-02 11:00〜11-09 23:00 の 31 便を測ると、1 便の幅は 119.0〜144.1 秒、報の間の最大は 3.4〜6.2 秒。Q-TL15-TS-INTERVAL」に替える。A なら同じ行の「最後の報から 8 秒か最初の報から 90 秒の早い方」を「最後の報から 8 秒か最初の報から 180 秒の早い方〔最初の報から 90 秒では 1 便が 2 つのブロックに割れるので、上限だけ長くした。P3-TL15-D-TS-WINDOW〕」に替え、B なら実測の句の後に「。最初の報から 90 秒の上限で 1 便が 2 つのブロックに割れ、各ブロックが件数と種類を出す」を足す (3) [D-TS-WINDOW=A] 同 :887 の Q-TO12-VPWP50 の「まとめ方は降灰予報（定時）と同じ規則で、」を「まとめ方は降灰予報（定時）と同じ規則で（最初の報からの上限だけは 180 秒。P3-TL15-D-TS-WINDOW）、」に替える (4) [D-TS-WINDOW=A] reconstruction/contracts/p3-terminal-layout11.json の :291（P3-TL11-AC01）の末尾に「（P3-TERMINAL-LAYOUT-015 で VPWP50 の最初に置いてからの上限を 180,000 ms に改めた。最後に置いてからの 8,000 ms は変えない）」、:382（T02 の behavior）の末尾に「（P3-TERMINAL-LAYOUT-015 で (c) を 36 報・180 秒に改めた）」、:475（残存）の末尾に「（(1) の間隔は P3-TERMINAL-LAYOUT-015 の Q-TL15-TS-INTERVAL で測り、最初の報からの上限を 180 秒にした。(3) の最長は 180 秒になった）」を書き足す (5) [D-TIP-DIGITS=A] docs/specs/cli-terminal-output.md:708 の「幅の中に読点が無い文は字の境目で折って 2 字下げる。」を「幅の中に読点が無い文は字の境目で折って 2 字下げるが、半角の英数字の並び（「35℃」「M9.0」「earthquake」など）の途中では折らず、並びの手前で折る（並びが続きの行に入らないときだけ字の境目。P3-TL15-D-TIP-DIGITS、P3-TERMINAL-LAYOUT-015）。」に替える (6) [分岐なし] 同 :808 の Q-TO-S-3 の答え「足さない（Q-TO3-REASON で改めた。Q-TO13-RELEASED でも改めた）」を「基本は足さない。報によって足す行（段の理由の行 Q-TO3-REASON、全国の月間火山概況の表 Q-TO4-MONTHLY、噴火速報の活動の文と市町村の表 Q-TO5-FLASH、解除の行 Q-TO13-RELEASED）と、見出し文の代わりに表や種類・火山の名前の行を出す形（全国の集約通報 Q-TO9-VPWS50-TARGET、降灰予報（定時）と気象警報・注意報時系列情報の 2 件以上のまとめ Q-TO11-VFVO53・Q-TO12-VPWP50）は §5.4 に書く（P3-TERMINAL-LAYOUT-015 で書き直した）」に替える (7) [分岐なし] 同 :481 の「見出し文は省略せず、長ければ折り返す。」を「見出し文は切り詰めずに全文を出し、長ければ折り返す（全国の集約通報の表の形と、降灰予報（定時）・気象警報・注意報時系列情報の 2 件以上のまとめは見出し文を出さない。下の各項）。」に替える (8) [分岐なし] reconstruction/contracts/p3-terminal-layout.json:318 の P3-TL-AC11 の requirement の末尾に「（後の契約で改めた: 段の理由の行 P3-TERMINAL-LAYOUT-002、全国の月間火山概況の表 P3-TERMINAL-LAYOUT-003、噴火速報の活動の文と市町村の表 P3-TERMINAL-LAYOUT-004、全国の集約通報の表 P3-TERMINAL-LAYOUT-008、降灰予報（定時）のまとめ P3-TERMINAL-LAYOUT-010、時系列情報のまとめ P3-TERMINAL-LAYOUT-011、解除の行 P3-TERMINAL-LAYOUT-012。spec §8 の Q-TO-S-3。P3-TERMINAL-LAYOUT-015 で書き足した）」を書き足す。«» の付け直し（同じ commit）: 中身の変わる行は reanchor-target.py が使えない（同じ anchor の行が無く「0 行」で止まる）ので、新しい行の anchor（check-manifest.mjs の lineAnchor と同じ式。前後の空白を除いた行の UTF-8 の sha256 の先頭 16 桁）を出して «» を手で替える。起草の時に全契約を grep した相手: spec:585 は p3-terminal-layout9.json:294・:346 と本契約の AC01、spec:613 は p3-terminal-layout11.json:293・:326・:358 と p3-terminal-layout14.json:155 と本契約の AC02、spec:887 は p3-terminal-layout11.json:294 と本契約の AC02、spec:708 は p3-terminal-layout13.json:177 と本契約の AC03、spec:808・:481 と p3-terminal-layout.json:318 と p3-terminal-layout11.json の 3 行は 0 件（本契約の AC04 は spec:808・:481・p3-terminal-layout.json:318 を引くので、(6)〜(8) を当てたら本契約の 3 つも替える）。B を選んだ分岐の改訂 (1)(3)(4)(5) は当てないので、その行の付け直しは要らない。(2) は D-TS-WINDOW=B でも spec:613 を書き換えるので、613 の相手（p3-terminal-layout11.json:293・:326・:358、p3-terminal-layout14.json:155、本契約の AC02）の付け直しはどちらでも要る。そのあと、書き換えた契約（p3-terminal-layout.json・layout9・layout11・layout13・layout14・本契約）の meta.sha256 を取り直してから check-contract を通す。src の行: AC01 は format.ts の 733〜737 行の中だけ、AC02 は output.ts の 39・40・336 行だけで行を足さず、AC03 は format.ts の tipLines（900 行より下）の中で行が増えるが、format.ts の 907 行より下を «» で引く契約は無い（起草の時に grep）。実装が別の行を動かしたら、中身の同じ行は reanchor-target.py で番号を付け直す"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-TL15-RULINGS",
-        "owner": "user",
-        "blocks": [
-          "発注（baseOid の割り当て）"
-        ],
-        "resolveBy": "発注の前",
-        "requiredEvidence": [
-          "P3-TL15-D-UM-TITLE・D-TS-WINDOW・D-TIP-DIGITS の作者の裁定（A か B）。B を選んだ分岐の項は統合担当が外す"
-        ]
-      },
       {
         "id": "Q-TL15-ARRIVAL",
         "owner": "integrator",

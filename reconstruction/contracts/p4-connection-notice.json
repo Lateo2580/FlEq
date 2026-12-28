@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "cde8ce02205767d2c3b8baefa3f819b2e8fc043c",
-    "sha256": "8526e3fcc042828c9388600dba510a7e3b6a47146d1ead41cf734519b7cca583",
+    "sha256": "df24c7c3f05ad75675589f84da212ebfda41f5a73725c70a1b840b9f3540eb7d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -52,7 +52,7 @@
         "reason": "端末の行が「受信を止めています」と言う間も、入力の行が「繋ぎ直し 1 回目」のまま残る。B なら、AC06 を入れた commit 1 つを外す"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [{"id": "Q-CN-PROMPT", "status": "closed", "source": "本契約の decisionBranches の P4-CN-D-PROMPT（記録の片づけ、2026-12-29）", "closed": "入力の行の前と後の実物を見せた問いへの、作者の答え「どちらも推奨でどうぞ！」（2026-12-27）で、字を替える", "remaining": "なし"}],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
@@ -245,18 +245,6 @@
       "期待を変えてよい今ある試験は P3-TO-T11 の authRejected の字だけ。同じ試験の入力の connection は、失敗した後に host が返す disconnected に替える（期待は変えない）。ほかに出たら、変えずに止めて報告する",
       "push の前に、AC04 の「作者に見せていない」差を作者に見せる"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-CN-PROMPT",
-        "owner": "user",
-        "blocks": [
-          "P4-CN-AC06"
-        ],
-        "resolveBy": "push の前",
-        "requiredEvidence": [
-          "入力の行の前と後の字を見せた後の、作者の答え"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

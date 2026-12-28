@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3095a6c21caa96e06fc3b3a6d2f906534ef5441b",
-    "sha256": "4bd5343858855cc17f069a3170735f37eded1054d5e99ae4b1382f62581204b6",
+    "sha256": "029aa58f16a320f6849f140ab2d8179608ba173959524481674356cfd7c42b5b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -90,7 +90,7 @@
         "closed": "A を、人の確認を待たない形で採った（作者 2026-12-23「名前を変えて書く」、P4-CHECKPOINT-UNREADABLE-001）",
         "remaining": "なし",
         "reason": "読めないslotは上書きせず、名前を変えて残してから保存を続ける"
-      }
+      }, {"id": "Q-PERF", "status": "closed", "source": "reconstruction/test/eew-e01/evidence/windows/a10-p2-20260930b/closure.md（A10 は「移管付き完了」）と、P3-E01-REACCEPT-001 の P3-C4-CLOSE-VERDICTS（記録の片づけ、2026-12-29）", "closed": "A10 の manifest（a10-p2-20260930b、0bf317fa で凍結）で測った。A10 で測り終えなかった E15 は P3 へ移り、P3-C4-CLOSE-E15 で報告を閉じた", "remaining": "判定の場所が Pi の項目は P5（P3-C4-MACHINES=B）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract"
@@ -678,22 +678,6 @@
       "P2-A3-A8-LINK発注前(a)の追従対象/次段allowed_pathsへreconstruction/test/integration/private-eew.mjs、reconstruction/test/notification-delivery/delivery-fixture.ts、reconstruction/test/notification-delivery/notification-delivery.test.tsを含める。無いと型検査外の正式入口がunit付きoutcomeを読めず、probe前の配送停止で既存配送系列が成立しない。private-eewのobserve/accepted判定はunit=U-Eとentry.outcomeのkind/subjectsで照合し、startRuntimeへprobe結果を直接渡さずidle起動→notificationProbeCompletedへ変更する。delivery-fixtureの配送可能emptyはstartup後に明示probe完了を採用し、復元系列もprobe前attempt0→完了後に既存配送/TTL/再試行期待を維持する。private正式検収は既存の明示private corpus入口のみ、通常vitestへ混ぜず、原本未配置を公開fixture成功で代替しない。"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-PERF",
-        "owner": "integrator",
-        "blocks": [
-          "共通Q-PERFのA10測定manifestに依存する本契約の部分。独立した未決・期限を新設しない",
-          "最大正常U-W checkpoint encode状態（R61で参考測定の条件）",
-          "O09参考測定（最大U-W encode中）の投入offset。P2限定E01の正式対象ではない",
-          "E15の処理占有時間とencode/write byte正式測定"
-        ],
-        "resolveBy": "EEW A/B測定前（計画§6.1、A10）",
-        "requiredEvidence": [
-          "最大U-W stateの生成条件・payload hash・encoded byte",
-          "encode開始とEEW T0の実offset 0〜5msおよび処理中証拠",
-          "unit/generation/stage/attemptへ対応したencode時間・byte記録"
-        ]
-      },
       {
         "id": "Q-MIGRATION",
         "owner": "integrator",

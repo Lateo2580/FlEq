@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "bf95b8a365fdc82ff297e0dc91fa79a2a7ea7815",
-    "sha256": "16a0f3b1f88b8d60806e8f2857dc9eb9a2c8853b7010469c10f014a3f1c724d0",
+    "sha256": "132c3c67f7e87f2cd3ea515d79a3ec7516cd645c7d6198a55580cba6cfd4952e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -98,7 +98,7 @@
         "status": "closed",
         "resolution": "dmdataの公式文書（https://dmdata.jp/docs/reference/api/v2/websocket 、2026-10-10に統合担当が取得）の「type: start」で、WebSocketは接続が成功したときにSocket Start v2で作成した内容を送り、その例が\"time\": \"2020-01-01T00:00:00.000Z\"（ISO 8601、ミリ秒3桁、UTCのZ）。AC13はこのtimeをDate.parseで読む。形が違う・無い場合は条文どおりWARN hostClockUnverified。",
         "source": "dmdata公式文書・統合担当"
-      }
+      }, {"id": "Q-LIFE-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は cc2370a1 に割り当て済み（2a7c78b7、2026-10-10）。実装は 7a4c70a8 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし", "blocks": ["implementation"], "resolveBy": "発注前点検でK6のbaseOidを割り当てる（計画§9:348の数値の文言は起草時に確定値へ同期済み）。K5と並走する場合、共有の試験ファイルが重ならないことを確かめる（K5はvolcano/nankaiだけ）。", "requiredEvidence": ["git rev-parse HEADとgit status --porcelain", "check-contract FAIL 0", "残存リスク(1)〜(8)の作者の承認（Q-LIFE-RESIDUAL、2026-10-10 承認済み）"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -526,20 +526,6 @@
       "申し送り（handoff、P3-LIFE-D-HARNESS=Aの後続）: E01/C4の計測harnessの充填規則（frames.mjsのnearCapacityFrames「時刻は動かさない」、windows.mjsのE14の束の時刻、draft.mjsの規則文）とevidenceの凍結文言（initial-state.json等）を、次のE01正式計測（C22のPi計測を含む）の前に別の作業で組み直す。K6の後はEEWの報時刻を充填時のhostの壁時計へ寄せ、U-Eの充填のactiveが窓の間（currentは起点から10分）に失効しないよう、窓の長さか再充填を計測の設計として決める。この作業が終わるまでE01/C4の正式計測を始めない。 組み直しではE01のWS投入側のstart frame（run.mjsのsendStart）にもhostの時計と同じtimeを足す（無いとAC13のhostClockUnverifiedが毎接続出る）。",
       "残存リスク（作者の承認: (1)(2)(4)〜(8)は2026-10-10承認、(3)はAC13の時計チェックを条件に同日承認）: (1) gateの24時間は系列の長さだけを根拠にした余裕で、取消の時刻の分布は材料に無い。(2) 24時間内に1 familyで512件を超えるnormal EventIDは従来どおりcapacityExceeded。(3) hostの時計が10分以上進んでいると、新しいEEWがすべてhorizon外のstaleになる。接続ごとの時計チェック（AC13）で300秒以上の進みはERROR hostClockAheadの診断が出て、staleにはeewHorizonStaleが出る。それでも進んだまま運用するとEEWは表示・通知されない（時刻は補正しない）。時計未確認の間のEEWは分岐P3-CK-D-UNVERIFIED-EEW=A（EEWの閉じ方の契約で入れる）。(4) 再起動（A1）・gateの期限回収・容量退去の後は、horizon内の旧報が新規として再び採用・通知されうる。(5) D-HORIZON=Aにより、T・V等の無期限activeは記憶を失った後の古報を新規として受け入れうる。(6) U-Fは未来時刻の報と長いvalidUntilがその官署のsubjectを次の報まで占有する（未来時刻は既存の挙動）。K6より前に旧式（報時刻＋7日）で保存したP10D級のsubjectは引き上げないので、報時刻＋7日で消える（その保存物に限りF11が残る。復元で延ばさない裁定どおり）。(7) P3-LIFE-D-HARNESS=Aにより、E01/C4の計測harnessの充填はK6の後に成り立たない（下の申し送り）。 (8) currentが失効した後に同じ版の非終端の報（未来時刻の報だけが辿る経路）が届くと、gateの比較材料が一致してduplicateになり、currentを作り直さない（旧比較ではwarningClassの比較の飛ばしでcurrentが作り直されえた。古いEEWを復活させない向き）。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-LIFE-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK6のbaseOidを割り当てる（計画§9:348の数値の文言は起草時に確定値へ同期済み）。K5と並走する場合、共有の試験ファイルが重ならないことを確かめる（K5はvolcano/nankaiだけ）。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "残存リスク(1)〜(8)の作者の承認（Q-LIFE-RESIDUAL、2026-10-10 承認済み）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

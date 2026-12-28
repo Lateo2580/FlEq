@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "c6c7ddf0d0449465ecedd50cb0c934da4c29962f439e78293ba95d0033595a42",
+    "sha256": "2080825ac76540d50909b85cc21f4e4daa6e01877c0bb7c57e8918bd1fb70587",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -183,7 +183,7 @@
         "closed": "P2-A9-T03:AC04:capacityExceededNotNoAlert が Pass（summary 配送で activeCount 512・状態行『[通常] 緊急地震速報: 処理できていない報がある（容量超過）』、full 配送でカード 512 枚と同じ状態行）。43 項目のうち Fail は P2-A9-env:chromeVersion だけ（条件 154.0.8037.58、実 155.0.8059.39、環境の差で本契約の範囲外）",
         "remaining": "なし",
         "reason": "容量の行が新しい欄（unconfirmed・unavailable の capacityExceeded）で出ることを実ブラウザで確かめる（AC06(4)）"
-      }
+      }, {"id": "Q-CC-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は e37e40ec に割り当て済み（9729b93a、2026-10-15）。実装は a1d964db で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-CC-PRECHECK に在る", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "発注前点検の後（統合担当、点検の commit への割当）", "requiredEvidence": ["baseOid の割当（起草は 3fe5dd69、発注前点検は 68f076a6）。割当の時点で本契約の anchor のずれが 0 件であることを check-contract で確かめる", "割当の前に allowedPaths の file へ別の commit が入っていれば、本契約と他の契約の anchor を付け直し、その file の行を anchor で引く契約の参照を数え直して Q-CC-PRECHECK の (5) の数と照らす"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -777,19 +777,6 @@
       "追加・変更した各試験が受入条件／契約境界／実不具合／corpus 履歴のどれに当たるかを 1 行。期待値を変えた・消した既存の試験の名前と理由（Q-CC-EXISTING-TESTS）",
       "残存リスク（2026-10-15 作者承認済み）: (1) 台帳 85 が開いている間、容量の未確認（whole=capacityExceeded）はその run の間消えない。回復の契約が coverageVerified を作るまで (2) 再起動で確認状態は startup から始まり、容量という理由の名前は消える（未確認のまま。どの報かは診断のファイルにだけ残る） (3) 印と書き換えを含む世代の保存の ack の前に落ちて再起動すると、印は戻らず、desktop の pending は時刻なしの元の文面で元の期限の内なら鳴りうる。保存の失敗が続けば窓は元の期限まで残る（3 秒・10 秒は保存の完了の上限ではない）。拒否の前の世代の ack では印も書き換えも保存されていない (4) D-PENDING=A では、失敗した報が解除・引下げだったときも、まだ鳴っていない発令・引上げの通知が元の期限（音 60 秒・desktop 180 秒）まで鳴る。時刻が付くのは desktop の文面だけで、音は今の通知と同じ段階の音で過去の出来事と区別できず、desktop が使えない環境では音だけが鳴る（画面は最終確認と未確認を出す） (5) D-SHOW=A では、最新を処理できていない警報を件数・塗りでは今の警報と同じに数える。U-W・U-F の印は現況から外す形のままで、分野によって数え方が違う。状態行は件数を出さない (6) U-E は印を持たない。同じ EventID の別 family が採用済みのとき、その EEW の card は印なしで出る（拒否は状態行で分かる）。到達には同じ family の新しい EventID が 10 分の内に 512 件要る (7) U-T の観測は印を持たない。観測の拒否は U-T 全体の未確認になり、どの観測が古いかは画面から分からない（観測の記録は最終の値のまま出る） (8) 印は fit の内に収まるときだけ付く。世代の上限ちょうどでは印も入らず、記録は印なしの古い値のまま出る（unit/operation の未確認と状態行だけで分かる）。印のある記録が容量の退去で消えると印も消える（退去そのものは監査 B2・C10 の範囲外） (9) chrome-eew は U-Q・U-W・U-F とほかの分野を描かないので、その印と未確認は snapshot にだけ出る（画面は P4） (10) snapshot の schemaVersion を 1 のまま admission の欄を除くので、本契約より前の chrome-eew を開いたままのタブは再読込まで新しい snapshot を不正として捨てる（heartbeat は今どおり採るので『更新未確認の最終情報』の帯も出ず、更新の前の表示のまま止まる） (11) 本契約の保存物を本契約より前の版で開くと、印なしの古い値を今の値として出し、保存し直すと印が消える（schemaVersion を v1 のままにするため）。失敗警報の intent が残っている保存物（失敗警報から最長 180 秒の間に保存したもの）は、旧版の decode が拒み、その unit は空から始まる (12) 回復の契約が照合の包含の範囲を持たないまま coverageVerified を作ると、照合の後の容量の拒否まで消える（Q-CC-LEDGER85 の条件で防ぐ） (13) main が書き換えの前に選んで予約した試行は元の文面で鳴り、書き換えが追加の退去なしで収まらないときも元の文面のまま鳴る (14) 拒否した報そのものの通知は鳴らない。D-FAILNOTICE=A の失敗警報が鳴るのは、その報の段階が warning 以上のときだけで、注意報以下・観測・（U-T の観測は 2026-12-09 に P3-UNIT-T-OVER-NOTICE-001 で【処理できていません】を出す形に改めた）取消の報の拒否は画面の状態行だけで分かる（U-Q は (9) のとおり今の画面に出ず snapshot だけ） (15) 失敗警報は、拒否が世代か通知の上限ちょうどで起きると収まらず出ない。後で拒否した報より新しい報が採用されると、記録が古いままなので引上げとしてもう一度鳴る (16) 失敗警報は unit×operation で 1 つなので、同じか軽い段階の拒否が続く間（失敗警報の intent が残る間）は、別の subject の拒否でも鳴らない（画面の印と状態行で分かる。U-Q は (9) のとおり snapshot だけ）。失敗警報の intent が回収された後（最長 180 秒、U-Q は終端記録の上限で早まりうる）は同じ段階の拒否でも再び鳴る (17) 同じ拒否報を後で正常に採用すると、失敗警報（subject の通知と切り離してあるので置き換わらない）と通常の通知の両方が鳴りうる (18) 同じ subject の正常な取消を採用した後も、失敗警報は期限（最長 180 秒）まで残り、まだ鳴っていなければ鳴る"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-CC-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検の commit への割当）",
-        "requiredEvidence": [
-          "baseOid の割当（起草は 3fe5dd69、発注前点検は 68f076a6）。割当の時点で本契約の anchor のずれが 0 件であることを check-contract で確かめる",
-          "割当の前に allowedPaths の file へ別の commit が入っていれば、本契約と他の契約の anchor を付け直し、その file の行を anchor で引く契約の参照を数え直して Q-CC-PRECHECK の (5) の数と照らす"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

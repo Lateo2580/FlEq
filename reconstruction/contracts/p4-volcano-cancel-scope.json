@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ccb0c15a148caad3d99291fc4111864badfcf7de",
-    "sha256": "96fc860c370d75acf4522b2604b51d5cb6a8f8b45768bd2c85224c0ba0341293",
+    "sha256": "c1c70898bd372fc0b552f8c6c55ab9a0e2c93caeea5fcdcaaf1ef99df47e7984",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -86,7 +86,7 @@
         "source": "2026-12-16 起草",
         "closed": "2026-12-17 の配送の commit で当てた: (1) 定型の 1 文「（P4-VOLCANO-CANCEL-SCOPE-001 で改めた。噴火・降灰の記録と取消の範囲は報の種類ごとで、P4-VOLCANO-CANCEL-SCOPE-001 の AC01（記録と取消）・AC02（降灰の速報と詳細をそれぞれの期限まで出す）・AC03（保存）による）」を、行を足さずに 12 か所へ足した。p3-volcano-unit.json の P3-C9-ERUPTION-SUBJECT の A（:10、末尾）・P3-C9-SUBJECTS の A（:67、末尾）・P3-C9-CANCEL-SCOPE の A（:94、(2) の直後）・I-U-V の revisionOrder（:332、降灰の速報詳細の文の直後）・eruptionSemantics（:340、末尾）・ashfallSemantics（:341、末尾）・降灰と定時の AC（:1011、「VFVO54/55は共通の系列で…」の文の直後）、p3-version-material.json の P3-VM-D-SAME-REPORT の A（:19、(3) の直後）・比べ方の置き換えの AC（:443、降灰の文の直後）、p3-volcano-unit.types.ts の噴火と降灰の注（:93・:118、行の末尾）、p3-authority-evidence.json:242（末尾）。契約適合のレビューの P3 で、p3-expiry-form.json の AC02 (4)（:465、(4) の直後）と残存リスク (18)（:804、(18) の直後）にも同じ 1 文を足した (2) 中身の変わった行を引く «» を付け直した: p3-revision-order.json が引く p3-volcano-unit.json:332 の 1 か所、p3-eew-same-correction.json が引く p3-version-material.json:443 の 1 か所。付け直した 2 file の行をさらに引く所は無い（全 file の «» を走査） (2b) sequences.json が引く 4 行（p3-volcano-unit.json の :10・:94・:332、p3-version-material.json の :443）の expectationBasis・basisRefs の延べ 54 か所を付け直し、meta.sha256 を取り直した。変えた契約の JSON の meta.sha256 も取り直した",
         "remaining": "統合担当の配送の commit: (3) 開発機の新築の stateDirectory の U-V の v8 の slot を消す（P3-MIG-AC02 (2)、作者の了承の後）。(4) integrationContractIds は I-U-V（docs/specs/reconstruction-p0-contracts.md:604 の「三系列、火山 identity、取消」）。spec 本体の字は本契約で変えない。(5) 降灰の不足（P3-C9-SHORTFALL=A、volcano-unit.ts の liveShortfalls）は照合に報の種類を見ないので、後の速報が詳細の不足を外す形だが、今の src に降灰の不足を作る所は無く利用者に出る差が無いので本契約では変えない。将来、降灰の不足を作る契約では照合に報の種類を足す（統合担当の決め 2026-12-16）"
-      }
+      }, {"id": "Q-VCS-BASEOID", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 52f62e32 に割り当て済み（bfbc34ac、2026-12-16）。実装は 1d8715e5・285052dc で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -483,18 +483,6 @@
       "受信経路の計算量: 火山コードの無い取消の一致は、同じ種類・同じ eventId の記録を索引で引く（受信ごとに降灰の全件を走査しない。I-U-V.computation）",
       "参考（実装の手順の指定ではない）: 記録が分かれると、降灰の同じ報の対の判定（volcano-unit.ts の sameAshfallReport）は使われなくなる。subject の字で噴火と降灰を分けている所（:242・:1115・:1124）は、AC01 (6) を満たす形に直す必要がある"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-VCS-BASEOID",
-        "owner": "integrator",
-        "blocks": [
-          "発注"
-        ],
-        "resolveBy": "本契約の file を commit した後に、統合担当が baseOid を割り当てる（check-contract は baseOid の木に本契約の file を求める）",
-        "requiredEvidence": [
-          "git cat-file -e <baseOid>:reconstruction/contracts/p4-volcano-cancel-scope.json の成功"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

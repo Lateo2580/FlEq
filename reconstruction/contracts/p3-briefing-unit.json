@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f219134a012165f26ceb71584a11a15146acb608",
-    "sha256": "eb889f0e328619220ccd38cf0da6f62a9040b2d2750223664af450254b93a8b7",
+    "sha256": "87c8a0ea26aaaf3fa198de58e9db23945ac727a45b8e3dba2aff3d8265a442f4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -500,7 +500,7 @@
         "source": "統合担当の発注前点検（2026-10-10夜、HEAD 45b05061）",
         "closed": "Q-C12-PLACE: P3-C12-PLACEのruling（A＝deferred、統合担当の確定。spec:1027・C11の確定と同じ読みで、改訂1でも受信1回の処理と記録1件の上界5,534 byteは保存量・処理量の材料を変えない。S4の本文は読んでいない）。I-U-B.status・I-U-B.runtimeRows・P3-C12-INTERFERENCE.statusの表記を確定に直した。Q-C12-VPBS51: P3-C12-VPBS51のruling（A、notPortedのまま）。材料は改訂1の生HTML（一覧のVPBS51の行は配信状況の欄が空で「配信開始時期未定」、個別ページwe02342（更新2026/10/8）は「当面の間は配信が見送られます」、範囲表記の別名の行は無い）。Q-C12-CORPUS: (1) U-Bの既存のstep（O02:44、O03:16〜21・23・24、O08:15）のsubjectをP3-C12-SUBJECTS=Aの`${operation}/${headType}/${series}`に直し（fixtureのEventIDで確かめた。O03:24はfixture名がHJPNB202608270458でEventIDはHJPNB202608270308_202608270308）、decision・notices・intentsをQ-NOTICEと条文で埋めた。checksの「原文の対象区域/現象を照合して対応報へ置換」はP3-C12-ALIAS（VPOA50の系列sとVPBS50の系列「K」＋s）に、「対応報置換の前後で既存の取消記憶を保持」は「cancelledのVPOA50はaliasにしない」に直した。O03:24は発生（加賀・能登）で予測YJPNB202608270448の能登が除かれ、itemsが0でreplacedになる（P3-C12-REPLACE=B・P3-C12-REPLACE-PENDING=A） (2) unmet:O03:17はsynthetic_VPOA50_JPTK_cancel（phase6bのVPOA50 JPTK202608221709_202608221709のSerial 1から、InfoType取消・Serial 2・Control/DateTimeを17:09に）で埋めた: heldのVPOA50を取り消してcancelled（changed/revisionOnly、通知なし）、続くKJPTKの採用でaliasにしない。unmet:O08:16は相関の窓の時計の系列として:16〜:21に具体の時刻で埋めた（逆行→holdUntilの到来でrelease（desktop＋sound）→逆行でheldへ戻らず鳴り直さない→2本目のheldを約1時間の補正でholdUntil＋60秒以後に無音でreleased→retainUntilの到来で2件とも無音で回収。fixtureは既存のVPOA50 2本） (3) O01:89〜96（記録雨のKJPTK202608221709の系列のSerial 1→2→3、重複、合成の訂正（事実が同じでもcorrectionで通知、changeはrevisionOnly）、合成の取消、取消の記憶の期限の後の遅着）とO07:64〜70（保存→復元でheldを無音でreleased・pendingは元の時刻で戻る→直後の続報→直後のVPOA50の取消は対応するVPBS50へ波及しない）を足した。合成の訂正・取消はphase6bのKJPTKのSerial 3から作った2本（synthetic_VPBS50_KJPTK_correction・synthetic_VPBS50_KJPTK_cancel） (4) sequences.jsonのQ-VALUESからVPBS50の行をP3-C12-EMPTYで閉じ、Q-ALIASをP3-C12-ALIAS・P3-C12-REPLACE・P3-C12-VPOAで閉じて一覧から削った (5) expectedDecisionsとexpectationEvidenceは1→22（O01:90〜96、O02:44、O03:16〜21・23・24、O07:65・66・69・70、O08:15・19）、unmet 92→90。fixtureIdsに合成3本を足し（28→31本、正常26→27本）、AC09・T09の件数を直した。manifest 298件（XML 277、合成102）、P1契約・P1-T01・check-manifest・READMEの件数を直し、全契約のhashを付け直した。sequencesのeffectiveはVPBS50のactive→active、cancelled→inactive/cancelled、記録が無い→inactive/expiredで書き、VPOA50のheld・released・aliasedとVPBS50のreplacedはchecksに書いてeffectiveはnullにした（射影の語彙に当たる値が無い）。anchor: 本契約の行の根拠は45b05061でcheck-contract PASS（改訂1のf219134aから変わらない）。Q-C12-AUTHOR-RULINGS-2（AC17・T15）とP3-C12-RESIDUAL-RISKS（作者承認17件）が条文に入っていることを確かめた",
         "reason": "発注前点検の項目を閉じる。baseOidの割当を止める未決は残さない（Q-C12-BASEは実装の着手だけを止める）"
-      }
+      }, {"id": "Q-C12-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 2e2aed8d に割り当て済み（bb5c9a17、2026-10-10）。実装は 5f77c0d7 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-C12-PRECHECK に在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -1350,21 +1350,6 @@
       "容量の実測: 実装後に、I-U-B.capacityMeasurementのfixtureと実配信の形で実際の記録・intentのencode byteを測り、契約の値と並べて報告する（10%以上違えば統合担当がI-U-Bの数を直す）",
       "改訂1の受入（AC14〜AC17）の試験は各1つのit（T12〜T15）で、どれも契約の境界か作者裁定の受入に当たる。T15は作者裁定Aの形の行だけを作る"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-C12-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "baseOidの割当（統合担当、C11の配送の後）",
-        "requiredEvidence": [
-          "baseOidの割当（C11の配送1be76f18・K1〜K6とK4Nの配送の後、f219134aかその後。改訂1はf219134aでanchorを確かめ、発注前点検の45b05061でも全部一致、Q-C12-PRECHECK）",
-          "割当の時点で本契約のanchor（unit-coverage.ts・composition-root.ts・view-projector.ts・p2-snapshot-sse.types.ts・notification-delivery.ts・p2-notification-delivery.types.ts・K1〜K6の契約の行を含む）がずれていないかを確かめ、ずれたanchorを直す",
-          "RES-02の通知期限の数（f219134aのp2-notification-delivery.types.ts:46は9×128＝1,152、C12でU-Bを足して1,280）を確かめる",
-          "unit-table/type-contract.tsの負の型検査（f219134aでU-B、:67・:71・:73）とunit-table.test.tsのnotPortedの代表（VPBS50→U-B、:48）をC12でU-Mへ替える前提を確かめる（artifactRequirements）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

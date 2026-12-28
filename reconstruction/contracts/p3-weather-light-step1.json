@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e02a413fc240931f1830e966ac94dde1e27aa5f5",
-    "sha256": "4d8029061e04d8ad8af3acf9c81a0802dca29ea16eedfad72f3bab358b0a32f6",
+    "sha256": "dfdc8551b9fecb7764fa586c1fc20ee65af2963745e2ac72dbad86f8289dcb0d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -85,7 +85,7 @@
         "closed": "既存で足りる: 実体参照と文字参照の値と上限（P1の試験A、&#x1F600;を上限まで並べる非BMPの参照を含む）、未宣言の実体と不正な文字参照の拒否（試験B）、先頭ゼロ（P1-T03のa=\"007\"・EventID 001）、CDATAの値の保持（試験A）、BOM（試験D）、構造上限の直前・一致・+1（P1-T05）、全corpusの分類（P1-T01）、EditorialOffice・Area・Codeの欠落と空・重複Control・重複Office・重複Area・重複Statusの拒否の理由と順番（P2-A5-T01）、AC13の予約込みの計量Bの境界（P2-A5-T11、partialにescape文字を含む）。足りない: (a) 参照を使わない非BMP文字そのもの・CDATAの中の非BMP文字・CRLFを含むtextの、上限の直前・一致・+1（今はArray.fromに頼っており、数え方を変えると.lengthとの取り違えが出る） (b) Kindの段の境界: 空のStatus（<Status/>）と欠落、子要素を含むStatus・Code、なし以外のStatusでCodeの欠落、なしのStatusでCodeあり、VPWWのCodeの重複、Nameの重複と子要素を含むName、先頭ゼロのCodeがrowsに文字列のまま残ること (c) historyを含む状態での計量Bの境界（今の境界の試験はhistoryを含まない） (d) encodeの守り（payload 16MiBの一致と+1、pendingの128件と131072 byteの+1）。U-Wのencodeが投げることを確かめる試験は今は無い。既存のnot.toThrow() 10か所は投げないことだけを見ており、復元できることは見ていない（T08で強化） (e) 受理とencodeの費用の回帰（測ったreportを測り直さない、encodeで全量を直列化しない）",
         "remaining": "なし",
         "reason": "同値性の比較に加えて常設で残す試験を、既存で足りない境界だけに絞る（AGENTS.mdの最小テスト）"
-      }
+      }, {"id": "Q-WL1-PI-STAGES", "status": "closed", "source": "P3-WEATHER-LIGHT-002 の Q-WL2-PI-STEP1 と D-WL2-SCANS（記録の片づけ、2026-12-29）", "closed": "Pi の段ごとの内訳は 2026-10-09 に測った（最大の VPWS50 1 件の処理は、段 1 の前 p50 2,197.9 ms → 後 1,542.8 ms、各 60 件）。それで段 2 の範囲を決め（D-WL2-SCANS の A）、段 2 は 90e9aad4 で配送した", "remaining": "processing の参考値は P3-WEATHER-LIGHT-002 の Q-WL2-PI-STAGES に残る。Mac mini の前後の表と、heapUsed・RSS の参考値は見つからない（作業ノートの進捗に在るのは MacBook の参考の値だけ）"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -421,21 +421,6 @@
       "T04とT07は、baseOidのsrcに当てると赤になることを、実行の記録（失敗した試験名と理由）で示す",
       "残存リスクとして書く: (1) encode用の関数はpersistedValueと同じ確かめを別に並べるので、後でpersistedValueに確かめを足すとき、encode側の足し忘れをコンパイラは止めない（AC06(3)の比較は今の版の一致だけを示す） (2) 段1の後も木は2本作られ、heapの山（台帳66）とE05-Pは残る（D-WL1-E05P） (3) 段1の効果はMacの値で、Piの段の比率が同じかは未確認（Q-WL1-PI-STAGES）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-WL1-PI-STAGES",
-        "owner": "integrator",
-        "blocks": [
-          "段2の契約の範囲の決定（A3とA4のどちらまで変えるか、limitsの統合の要否）"
-        ],
-        "resolveBy": "本契約の配送の後",
-        "requiredEvidence": [
-          "Mac miniで、本契約のbaseOidと配送後の版を同じ手順（作業ノートのFlEq-P3-vpws50-profile-2026-10-08のvpws50-prof.mjsのhost・stagesのmode、warm-up 5・20件）で測った前後の表",
-          "Piで、配送後の版の最大VPWS50の段ごとの内訳（base64〜metadata・domain・unit・射影、各p50・最大、1件の中のGC）と、OwnerHost.handleの1件のp50・p95・p99・最大。Node・起動option・温度・動作周波数・throttle・swapを記録する",
-          "Piのprocessing（T2→dispatch完了、summarizeE03と同じ定義）の参考値。E03の正式の判定（p99≤1秒）は段2の後に、契約の標本数で行う",
-          "weatherCurrentのownerのheapUsedの最大とprocess RSS（参考、D-WL1-E05P）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
