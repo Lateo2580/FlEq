@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "a4f1615bf2c68a22c17a8fac815e90b7741c20bbc550c56d20b5d99c63541a05",
+    "sha256": "62cb35a358fb1bffb035cff2de5b9b57f4d10d505055a1bcfefc6b6b2c4df048",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -124,7 +124,7 @@
     "contractId": "P4-EEW-UNKNOWN-AREA-001",
     "mode": "implementation",
     "objective": "新しい画面の緊急地震速報のカード（1 枚・2 枚・3 枚以上）で、最大予測震度の表示の横に別の区域の名前が出る誤りを直す（構造的欠陥台帳 205）。最大予測震度の区域が FlEq の区域の表に無ければ地域名を空け、表に無い区域がある報に「区域不明 N」の印を出し、「5弱以上」の横には「5弱以上」の区域の名前を出す",
-    "baseOid": "unassigned",
+    "baseOid": "abfeac64ef32f9a8132211a11eefa9b19ffc0aaf",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
