@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "da0ca268beeefa0a8d9851bf7fe68d3650814796",
-    "sha256": "165ace6605a4b2bd157c0671c91b8d51ff87821e30f5c146cf138037de7a94fe",
+    "sha256": "0e67840a13d760459a9b0f75fdb173d501ee4535f96de4051674b4c811542d84",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -277,8 +277,8 @@
       {
         "id": "P4-SN-RES-01",
         "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
-        "limit": 61966,
-        "unit": "byte（この契約の時は 53,614〔その前の 53,340 に、host の最大の形の 274 を足した数〕。P4-REMOVAL-NAMES-001 の発注 1 が、消えた物の名前の分の 8,352 を足した）",
+        "limit": 62060,
+        "unit": "byte（この契約の時は 53,614〔その前の 53,340 に、host の最大の形の 274 を足した数〕。P4-REMOVAL-NAMES-001 の発注 1 が、消えた物の名前の分の 8,352 を足した。P4-REGION-READ-001 が、設定した地域の番号 home の分の 94 を足した）",
         "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので（P4-TSW-AC02 (4)）、newPath.sum と NEW_PATH_FIXED_BOUND は変わらない。保護 3 分野（緊急地震速報・津波・地震）から落ちる物は無い。ほかの 9 分野は AC06 (25)",
         "source": "p4-display-wire-max.mjs の式を写した手元の計算（起草。script は流していない）。script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
       }
@@ -305,7 +305,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-SN-AC01",
-        "requirement": "【発注 1】画面へ送る値（P4-SN-D-VALUE）。(1) 新しい経路の snapshot の最上位に、欄 host を 1 つ足す。中身は 3 つ。failure: 最後に終わった接続の失敗の理由（HostStatus の lastFailure と同じ語と同じ消え方。無ければ null）。lostFrameAt: 確立した接続を最後に失った時の、生存確認も含む最後の受信の時刻（HostStatus の lastLossFrameWallMs。1 度も無ければ null。切れている間は進まない）。faults: 止まった処理と、端末に知らせた後の応答しない処理の、場所と種類（HostStatus の ownerFaults と同じ物を同じ順で。時刻は送らない） (2) 公開のきっかけ。lostFrameAt か faults が変わった時と、failure が変わり、変更の前か後のどちらかが、画面が理由を読む状態（1 度も繋がっていない、キーを断られた）の時は、それだけで、電文が 1 通も来なくても次の公開が出る。遅れは、host の 1 秒ごとの処理と、急がない公開をまとめる 1 秒の和まで。場面: 静かな夜の 22:00:05 に、繋ぎ直しでキーを断られる → 22:00:07 までに、画面に届く値の failure が authRejected になる。何も変わらない間は、この欄を理由に公開しない (3) 起動の最初の公開（保存を読み戻した時）から、3 つとも読める。値を渡さない起動（replay・試験で runtime だけを起こす時）では、failure と lostFrameAt は null、faults は空 (4) 1 度も繋がっていない間に接続が閉じた時は、理由を決めてから切断を写す。例: 08:10:00 の起動の 1 回目の接続が、開始の知らせの前に接続の数の上限で閉じられる → 切断を写す最初の値で failure が capacity（今の順のままだと、先に回線の案内が出る）。閉じた時の処理の中の順の入れ替えだけで足り、端末は 1 秒ごとに status を読むので、端末の行と通知は変わらない (5) 今ある connection・worker・channels・recovery・notices の形と値、古い経路の値は変えない。API キー・URL・socket の番号・失敗の文は載せない (6) wire の版は p4-display-wire-v3 のまま（P4-SN-D-VERSION）。共通部の最大は P4-SN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
+        "requirement": "【発注 1】画面へ送る値（P4-SN-D-VALUE）。(1) 新しい経路の snapshot の最上位に、欄 host を 1 つ足す。中身は 3 つ（後から、設定した地域の番号 home が加わった。P4-RGN-AC04）。failure: 最後に終わった接続の失敗の理由（HostStatus の lastFailure と同じ語と同じ消え方。無ければ null）。lostFrameAt: 確立した接続を最後に失った時の、生存確認も含む最後の受信の時刻（HostStatus の lastLossFrameWallMs。1 度も無ければ null。切れている間は進まない）。faults: 止まった処理と、端末に知らせた後の応答しない処理の、場所と種類（HostStatus の ownerFaults と同じ物を同じ順で。時刻は送らない） (2) 公開のきっかけ。lostFrameAt か faults が変わった時と、failure が変わり、変更の前か後のどちらかが、画面が理由を読む状態（1 度も繋がっていない、キーを断られた）の時は、それだけで、電文が 1 通も来なくても次の公開が出る。遅れは、host の 1 秒ごとの処理と、急がない公開をまとめる 1 秒の和まで。場面: 静かな夜の 22:00:05 に、繋ぎ直しでキーを断られる → 22:00:07 までに、画面に届く値の failure が authRejected になる。何も変わらない間は、この欄を理由に公開しない (3) 起動の最初の公開（保存を読み戻した時）から、3 つとも読める。値を渡さない起動（replay・試験で runtime だけを起こす時）では、failure と lostFrameAt は null、faults は空 (4) 1 度も繋がっていない間に接続が閉じた時は、理由を決めてから切断を写す。例: 08:10:00 の起動の 1 回目の接続が、開始の知らせの前に接続の数の上限で閉じられる → 切断を写す最初の値で failure が capacity（今の順のままだと、先に回線の案内が出る）。閉じた時の処理の中の順の入れ替えだけで足り、端末は 1 秒ごとに status を読むので、端末の行と通知は変わらない (5) 今ある connection・worker・channels・recovery・notices の形と値、古い経路の値は変えない。API キー・URL・socket の番号・失敗の文は載せない (6) wire の版は p4-display-wire-v3 のまま（P4-SN-D-VERSION）。共通部の最大は P4-SN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire.types.ts",
           "reconstruction/contracts/p3-cli-repl.types.ts",

@@ -48,7 +48,7 @@ export type FleqSettings = Readonly<{
   sound?: boolean;
   eewLog?: boolean;
   eewLogFields?: Readonly<Partial<Record<EewLogField, boolean>>>;
-  // 自宅の市区町村（spec 16.2.1）。書いた文字をそのまま持ち、区域の対応表の契約がコードの体系と存在の検査を足す。
+  // 自宅の市区町村（spec 16.2.1）。書いた文字をそのまま持つ。形と、番号への直し方は P4-RGN-AC01。
   region?: string;
   regionScope?: RegionScope;
   // mute の終わりと条件。P3-CLI-D-O2-MUTE-PERSIST=B
