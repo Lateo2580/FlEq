@@ -24,6 +24,8 @@ function eewMap(snapshot: DisplayWireSnapshot, { scale, areas, anchors, pref }: 
   const wire = snapshot.current.eew.wire, cards = wire?.cards, composites = wire?.composites;
   if (cards == null || composites == null) return { map: [], marks: [], title: null };
   if (!isList(cards) || !isList(composites)) throw new TypeError("eew wire: cards or composites is not a list");
+  // 札は名札を描く時に初めて字として読む。ここで断らないと、描く途中で止まり、取り消された地震の × 印が画面に残る（P4-EMAP-AC04 (3)(4)）
+  if (cards.some((card) => typeof card.letter !== "string")) throw new TypeError("eew wire: a card has no letter");
   const paints = composites.length === 0 ? [] : composites[0]; // 通常の報の合成の 1 枚だけが届く（P4-DW-D-OPERATION=A）
   if (!isList(paints)) throw new TypeError("eew wire: composites[0] is not a list");
   const column = (LAYOUT.screen.w - LAYOUT.right.x) * scale / 100;
