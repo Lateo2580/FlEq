@@ -9,7 +9,7 @@ import type {
   DiagnosticDetails,
   DiagnosticEvent,
   LossTally,
-  NotificationIntentUpdate,
+  NotificationIntent, NotificationIntentUpdate,
   PersistenceStatus,
   RejectionReason,
   RestoreUnitResult,
@@ -50,7 +50,7 @@ type OwnerState = Readonly<{
   // false once the shutdown input was applied: a later parser input is not applied (P2-WIRE-T04).
   accepting: boolean;
   // true once finalized: no deadline and no input is applied (spec §5.9 step 4).
-  finalized: boolean;
+  finalized: boolean; desktopMissing?: true; restoredIntents?: ReadonlySet<string>; // P4-RN-AC04: デスクトップ通知の道具が無いと決まった印と、前の回の保存から戻した待ちの restoredKey（どちらも保存しない）
 }>;
 
 type OwnerStep = Readonly<{
@@ -286,7 +286,7 @@ function session(start: OwnerState, units: UnitTable, clock: ClockReading | null
   const reduceJob = (job: UnitJob, clock: ClockReading, receive: boolean, step = computeStep(job)) => { const unit = job.unit; // job は unitJob か notifyUnreadable が組む
     const previous = ownUnit(next, unit);
     // P3-NL-AC14 (4)(5): unit の採用の結果の診断を数える。同じ入力で unit が世代を進めたなら、その世代に含める。
-    const losses = addLosses(next.losses[unit], unit, step.diagnostics, clock.wallTimeMs);
+    const losses = addLosses(next.losses[unit], unit, toldLosses(next, previous.intents, step.diagnostics, clock.wallTimeMs), clock.wallTimeMs);
     if (losses != null) next = { ...next, losses: { ...next.losses, [unit]: losses } };
     const bump = losses != null && step.state.persistence.currentGeneration <= previous.persistence.currentGeneration;
     const persistence = bump ? raised(step.state.persistence, clock.monotonicMs) : step.state.persistence;
@@ -412,10 +412,10 @@ function restoreOwner(input: Readonly<{ runId: string; place: ExecutionPlace; cl
 units: UnitTable, codecs: CodecMap<RuntimeUnitStates>): OwnerStep & Readonly<{ restoration: Partial<RuntimeRestoration> }> {
   const own = placeUnits(input.place);
   if (input.runId.length === 0 || own.some((unit) => input.restored[unit] == null)) throw new RangeError("invalid startup input");
-  checkClock(input.clock);
+  checkClock(input.clock); const restoredIntents = new Set<string>();
   const pick = <T>(value: (unit: RuntimeUnitId) => T) => Object.fromEntries(own.map((unit) => [unit, value(unit)]));
   const start: OwnerState = { runId: input.runId, place: input.place, units: pick((unit) => initialUnits[unit]),
-    deadlines: pick(() => null), checkpointAttempts: {}, losses: {}, unreadable: {}, accepting: true, finalized: false };
+    deadlines: pick(() => null), checkpointAttempts: {}, losses: {}, unreadable: {}, accepting: true, finalized: false, restoredIntents };
   const work = session(start, units, input.clock, input.basis);
   const restoration: Partial<Record<RuntimeUnitId, RuntimeRestoration[RuntimeUnitId]>> = {};
   const restoreUnit = <K extends RuntimeUnitId>(unit: K) => {
@@ -431,7 +431,7 @@ units: UnitTable, codecs: CodecMap<RuntimeUnitStates>): OwnerStep & Readonly<{ r
     if (decoded.kind !== "restored") { restoration[unit] = { kind: "unavailable", reason: "noValidSlot" }; return; }
     const persistence: PersistenceStatus = { kind: "saved", currentGeneration: envelope.generation,
       savedGeneration: envelope.generation, savedCapturedAt: envelope.capturedAt, savedAckAt: null, dirtySince: null };
-    const seeded = { ...decoded.state, persistence };
+    const seeded = { ...decoded.state, persistence }; for (const intent of decoded.state.intents) restoredIntents.add(restoredKey(intent));
     // P3-NL-AC14 (6): lastAt＋24 時間を過ぎた行は復元のときに外す。
     const kept = keptLosses(envelope.losses ?? [], input.clock.wallTimeMs).losses;
     // P3-UM-AC11 (4)(6): 受信時刻＋24 時間を過ぎたカードは復元のときに外す（H39 には数えない）。
@@ -585,7 +585,7 @@ function intentUpdateOwner<K extends RuntimeUnitId>(state: OwnerState, unit: K, 
       throw new Error("unit did not adopt the correlated intent update");
   }
   // P3-NL-AC14 (4): 採用した更新の lossReason を数える（終端の更新だけが持ち、採用で世代は進んでいる）。
-  const losses = addLosses(work.state.losses[unit], unit, updates.flatMap((update) => update.lossReason == null ? [] : [{ reason: update.lossReason }]),
+  const losses = addLosses(work.state.losses[unit], unit, updates.flatMap((update) => update.lossReason == null || update.lossReason === "notificationExpired" && quietExpiry(state, originals.get(update.id)) ? [] : [{ reason: update.lossReason }]),
     decision.wallTimeMs);
   if (losses != null) work.state = { ...work.state, losses: { ...work.state.losses, [unit]: losses } };
   return { ...work.finish(), adopted: true };
@@ -1173,4 +1173,16 @@ function quakeText(records: readonly WireTransient[] | undefined, request: Bulle
   if (revision !== request.revision) return { kind: "error", reason: "versionChanged", revision };
   const { text, nextAdvisory, comment, counts } = record.body;
   return { kind: "ok", part: "text", id: record.subject, revision, text, nextAdvisory, comment, counts };
+}
+
+// ---- P4-REMOVAL-NAMES-001 発注 2: 通知の道具が無い機械での H39 の件数 ----
+// 今回の起動で作ったデスクトップの通知は、道具が無ければ出しようが無いので、期限で終わっても数えない（P4-RN-AC04 (1)）。前の回の保存から戻した分は今どおり数える（同 (4)）。
+const quietExpiry = (state: OwnerState, intent: Pick<NotificationIntent, "id" | "channel" | "createdAt"> | undefined): boolean =>
+  state.desktopMissing === true && intent?.channel === "desktop" && state.restoredIntents?.has(restoredKey(intent)) !== true;
+// 取り直しの読めない報の通知の ID は起動ごとに同じになりうるので、作った時刻と組にする。
+const restoredKey = (intent: Pick<NotificationIntent, "id" | "createdAt">): string => `${intent.createdAt}/${intent.id}`;
+// 分野の期限切れの診断は、当てる前の待ちのうち期限の来た物の全部を、種類を分けずに 1 つの数で持つ。数えない分を引く（診断の行は変えない、同 (5)）。
+function toldLosses(state: OwnerState, intents: readonly NotificationIntent[], diagnostics: readonly DiagnosticDetails[], wallTimeMs: number): readonly DiagnosticDetails[] {
+  return state.desktopMissing !== true ? diagnostics : diagnostics.map((item) => item.reason !== "notificationExpired" || item.count == null ? item
+    : { ...item, count: item.count - intents.filter((intent) => intent.expiresAt <= wallTimeMs && quietExpiry(state, intent)).length });
 }

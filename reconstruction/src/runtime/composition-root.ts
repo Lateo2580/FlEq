@@ -508,7 +508,7 @@ class RuntimeCompositionRoot {
     if (monitor.stopped) return;
     const slot = this.slotOf(request);
     if (slot != null) monitor.sent[slot] = clock.monotonicMs;
-    this.sendRequest(place, { ...request, clock, sharedMs: this.sharedNow(), basis: this.contentBasis(clock) });
+    this.sendRequest(place, { ...request, clock, sharedMs: this.sharedNow(), basis: this.contentBasis(clock), ...this.current?.notificationChannels.desktop.kind === "unavailable" ? { desktopMissing: true } : {} });
   }
 
   private slotOf(request: OwnerRequestBody): MonitorSlot | null {
