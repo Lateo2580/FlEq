@@ -166,6 +166,15 @@
   .fx-eew-trainstack { flex-direction: row; flex-wrap: wrap; align-items: center; } .fx-eew-trainstack > .fx-eewc-label { flex: 1; } .fx-eew-trainstack > .fx-eewc-area { flex-basis: 100%; }
   /* 長さの変わる字は、eew-cards.ts の lines が決めた行（改行で区切った字）をそのまま出し、画面には折らせない（P4-EEWL-AC01。折りも許す pre-line・pre-wrap にしない）。上の地域・場所・区域名・Condition も同じ。第N報と共用の class は行の中だけに掛ける */
   .fx-eew-hypo, .fx-eew-sub, .fx-eew-text, .fx-eew-line .fx-eewc-b, .fx-eew-cancelrow .fx-eewc-b { white-space: pre; }
+  /* 区域不明の印（P4-EUA-AC03、DS-EEW-28・29）: 破線の枠は震度の「不明」と同じ物（.fx-int.is-pending）。「最大予測震度」の字の行の右端で、「訓練」があればその左 */
+  .fx-eew-unknown { height: var(--eew-card-small-text); margin-left: auto; padding: 0 var(--eew-card-train-pad); font-weight: 400; white-space: nowrap; }
+  .fx-eew-unknown.is-tight { padding: 0 var(--eew-card-unknown-tight); }
+  .fx-eew-unknown.is-bare { width: var(--eew-card-chip-small-w); padding: 0; }
+  /* 左の余りは印が取る。「訓練」にも auto が残ると、余りが 2 つに割れて間が 10px にならない */
+  .fx-eew-unknown + .fx-eew-train { margin-left: 0; }
+  .fx-eew-trainstack { column-gap: var(--eew-card-row); }
+  /* 地域名が空でも 1 行分の高さを取る。取らないと、続報で地域名が入ったときに「最大予測震度」の字の行が上へ動く（DS-EEW-29） */
+  .fx-eew-unknown ~ .fx-eewc-area { min-height: var(--eew-card-small-region); }
 </style>
 </head>
 <body>

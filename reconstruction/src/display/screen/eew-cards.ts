@@ -1,6 +1,6 @@
 // P4-EEW-DISPLAY-002（E0 発注 1b）緊急地震速報のカードの source。wire の cards から 1 枚ずつ、場所（slot）つきの ShellCard を返す（P4-EEW2-AC08）。
 // 行の字・token・高さは表 p4-eew-display-002-tables.md §4.1〜§4.4。高さは宣言し、DOM で測らない（P4-DS D-AC06）。
-import type { DisplayLevel, EewAreaRow, EewCard } from "../../../contracts/p4-display-wire.types";
+import type { DisplayLevel, EewAreaRow, EewCard, EewMini } from "../../../contracts/p4-display-wire.types";
 import type { ShellCard, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
@@ -145,6 +145,20 @@ function headRows(card: EewCard, height: number, big: boolean): ShellRow[] {
   return [row(height, "eew-head", [group(`eq-${card.letter.toLowerCase()}`, [[card.letter, null]]), text(title(card), "eew-title"), text(serial, "eew-serial")])];
 }
 
+// 段の表示の字を数で持つ（「以上」は ＋10、最小の欄 EewMini と同じ形）。不明・表外は null
+function stage(from: DisplayLevel, to: DisplayLevel): number | null {
+  const level = to === 10 ? from : to ?? from;
+  return level == null || level < 0 || level > 9 ? null : to === 10 ? level + 10 : level;
+}
+// 区域の表に無い区域がある報の印の [字, token]（P4-EUA-AC03）。2 枚以上のカードは行が狭く、訓練・試験の報と 100 以上では件数が入らない
+function unknownMark(card: EewCard, big: boolean): [string, string] | null {
+  const count = card.unknownAreas;
+  if (count === 0) return null;
+  if (!big && operationLabel(card) != null) return ["不明", "eew-unknown-bare"];
+  if (!big && count > 99) return ["区域不明", "eew-unknown"];
+  return count < 10 ? [`区域不明 ${count}`, "eew-unknown"] : [`区域不明${count}`, "eew-unknown-tight"];
+}
+
 // 生きているカード（大・2 件・3 件以上）。発表時刻の行をカードの下端に置き、一覧との間を詰め物で埋める。
 // 大カードは入らない区域の行を次のページへ（DS-EEW-13）、2 件のカードは入るだけ（最後の行の下端が発表時刻の行の上端より上か同じ、DS-EEWS-10）
 function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][] {
@@ -154,10 +168,19 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   const training = operationLabel(card);
   const rows = "rows" in card ? strongFirst(card.rows) : card.top ?? [];
   const minis = "mini" in card ? [...card.mini].sort((a, b) => ((b[1] ?? -3) % 10) - ((a[1] ?? -3) % 10)) : [];
-  // 地域は最大予測震度の区域の名前（いちばん強い行）。区域が無ければ空ける（DS-EEW-23）
-  const region = card.detectOnly ? "" : rows[0] != null ? nameOf(rows[0].c) : minis[0] != null ? nameOf(minis[0][0]) : "";
+  // 地域は、最大予測震度と同じ字になる区域のうち電文で先の物の名前（P4-EUA-AC02）。top は 23 行で切れているので、全部の区域から探す。
+  // 無いとき、表に無い区域がある報は別の区域の名前を出さずに空け、ほかはいちばん強い行の名前。区域が無ければ空ける（DS-EEW-23）
+  const areaStages: readonly EewMini[] = "rows" in card ? card.rows.map((item) => [item.c, stage(item.f, item.t)]) : card.mini;
+  const maxStage = stage(card.max.f, card.max.t);
+  const maxCode = (maxStage == null ? null : areaStages.find(([, level]) => level === maxStage)?.[0])
+    ?? (card.unknownAreas > 0 ? null : rows[0]?.c ?? minis[0]?.[0]);
+  const region = card.detectOnly || maxCode == null ? "" : nameOf(maxCode);
   const maxChip = chip(big ? "large" : "mid", card.max.f, card.max.t, training != null);
-  const trainTexts = training == null ? [] : [text(training, "eew-train")];
+  // 「最大予測震度」の字の行。印は「訓練」の左（DS-EEW-19・29）
+  const unknown = unknownMark(card, big);
+  const labels: [string, string][] = [["最大予測震度", "eew-label"]];
+  if (unknown != null) labels.push(unknown);
+  if (training != null) labels.push([training, "eew-train"]);
   // 字の行（置き場に入らなければ上限で減らす物）: 地域か場所の文、大カードの場所の文、震源、M・深さ
   // 小さいカードの地域の字は札の横の列の幅いっぱい（preview:163〜165）。最大予測震度のみの報は地域の代わりに場所の文で、無ければ詰める（EewCardSmall の preview:14〜19、DS-EEWS-06〜08）
   const place = big ? region : card.detectOnly ? card.place?.text ?? null : region;
@@ -174,13 +197,14 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   const buildHead = (): ShellRow[] => {
     const head: ShellRow[] = [pad(size.top), ...headRows(card, size.head, big), pad(gap)];
     if (big && maxWords != null) {
-      // 大カードは「最大予測震度」の字の行（右端に「訓練」）、その下に札と地域（間 20px）（EewCard の preview:6・7・37、DS-EEW-19）
-      head.push(row(E.big.text, "eew-labelrow", [text("最大予測震度", "eew-label"), ...trainTexts]), pad(gap),
+      // 大カードは「最大予測震度」の字の行（右端に印と「訓練」）、その下に札と地域（間 20px）（EewCard の preview:6・7・37、DS-EEW-19）
+      head.push(row(E.big.text, "eew-labelrow", labels.map(([value, token]) => text(value, token))), pad(gap),
         row(maxWords.height(maxWords.count), "eew-maxrow", [maxChip, text(shown(maxWords), "eew-region")]));
     } else {
-      // 小さいカードは札の横に「最大予測震度」と地域の字（34px）。「訓練」は「最大予測震度」の字の行の右端
-      const stack = group(training == null ? "eew-stack" : "eew-stack-train", [["最大予測震度", "eew-label"], ...(training == null ? [] : [[training, "eew-train"] as [string, string]]),
-        ...(maxWords == null ? [] : [[shown(maxWords), "eew-region-small"] as [string, string]])]);
+      // 小さいカードは札の横に「最大予測震度」と地域の字（34px）。印と「訓練」は「最大予測震度」の字の行の右端
+      const beside = [...labels];
+      if (maxWords != null) beside.push([shown(maxWords), "eew-region-small"]);
+      const stack = group(labels.length === 1 ? "eew-stack" : "eew-stack-train", beside);
       head.push(row(maxWords == null ? Math.max(E.chip.mid.h, E.small.text) : maxWords.height(maxWords.count), "eew-maxrow", [maxChip, stack]));
     }
     if (placeWords != null) head.push(row(placeWords.height(placeWords.count), "eew-line", [text(shown(placeWords), "eew-place")]));
