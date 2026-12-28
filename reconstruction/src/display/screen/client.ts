@@ -64,6 +64,15 @@ function checkLink(sinceHeard: number, sinceLinked: number, closed: boolean): Re
   return { silent, relink: (silent || closed) && sinceLinked >= RELINK_MS };
 }
 
+// ---- 地図の file の取り直し（P4-MRT-AC01・AC02）----
+const MAP_SLOW_MS = 5_000, MAP_RETRY_MS = 30_000;
+
+// 引数は、組を始めてからの ms と、その組の状態（動いている・読めずに終わった・読めた）。打ち切った組が終わってから次を始めるので、abort と ask は同時に立たない
+function checkMap(sinceAsked: number, state: "loading" | "failed" | "ready"): Readonly<{ failed: boolean; abort: boolean; ask: boolean }> {
+  const due = sinceAsked >= MAP_RETRY_MS;
+  return { failed: state === "loading" && sinceAsked >= MAP_SLOW_MS, abort: state === "loading" && due, ask: state === "failed" && due };
+}
+
 // 送れる snapshot がまだ無い heartbeat は数えない。数えると、FlEq が保存を読み戻す間、前の起動のカードが札の無いまま残る（P4-SR-D-ARRIVED）
 function heartbeatCounts(data: unknown): boolean {
   if (typeof data !== "string") return false;
@@ -73,4 +82,4 @@ function heartbeatCounts(data: unknown): boolean {
   } catch { return false; }
 }
 
-export { acceptSnapshot, checkLink, detailAnswered, detailRequested, heartbeatCounts };
+export { acceptSnapshot, checkLink, checkMap, detailAnswered, detailRequested, heartbeatCounts };

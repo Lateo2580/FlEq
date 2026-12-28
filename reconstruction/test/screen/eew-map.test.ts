@@ -108,6 +108,7 @@ describe("P4-EMAP-T02 unreadable epicenters and missing or broken values", () =>
     expect(shown.map).toHaveLength(35);
     // (a) 形が無い
     expect(noShapes).toEqual({ ...shown, ...NOTHING });
+    expect(draw(snapshot, { map: false })).toEqual({ ...noShapes, status: [expect.objectContaining({ token: "status-strong" })] }); // P4-MRT-T01: 読めない時。足されるのは知らせる行だけ
     // (b) 1 通も届いていない・版が合わない
     for (const frame of [draw(null), draw(snapshot, {}, true)]) expect(frame).toMatchObject({ ...NOTHING, diagnostics: [] });
     // (c) 無い・空

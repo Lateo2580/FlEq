@@ -12,7 +12,7 @@ import { LAYOUT } from "./tokens.js";
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
 const STATUS_SILENT = "画面の更新が止まっています"; // P4-SR-D-WORD
-const STATUS_DETAIL_FAILED = "詳細を表示できません";
+const STATUS_DETAIL_FAILED = "詳細を表示できません", STATUS_MAP_FAILED = "地図を表示できません"; // 後ろは P4-MRT-D-WORD（仮の字）
 const statusCardFailed = (titles: readonly string[]): string => `表示できない情報があります（${titles.join("・")}）`; // P4-SCF-D-WORD
 
 // ---- 返ったカードの形の確かめ（P4-SCF-AC03）。合わない最初の欄の名前を返し、型のとおりなら null。形の誤りを後の比べや描画の例外にしない ----
@@ -202,7 +202,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
-  const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）
+  const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...(input.map === false ? [strong(STATUS_MAP_FAILED)] : [])]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
@@ -322,7 +322,7 @@ const isForecast = fields<MapForecastLayer>({
 // 作れない時は地図だけを空にする。ここで受け止めないと、値の 1 か所の不具合でカードの続報と取消まで描かれない（P4-EMAP-D-FAULT）
 function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
   const none = { map: [], marks: [], title: null, faults: [] };
-  if (map == null || snapshot == null || unsupported) return none;
+  if (map == null || map === false || snapshot == null || unsupported) return none;
   try {
     const layer = eewMap(snapshot, map), wrong = isForecast(layer);
     if (wrong != null) throw new TypeError(`map${wrong}`);

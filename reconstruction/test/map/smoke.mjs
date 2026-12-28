@@ -1,7 +1,7 @@
-// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09）。node reconstruction/test/map/smoke.mjs
+// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09。終わりに P4-EMAP-T03・P4-MRT-T03）。node reconstruction/test/map/smoke.mjs
 // 統合担当が開発機で走らせる（子の sandbox は listen できない）。先に tsc の 4 本（reconstruction/dist と dist/screen を作る）が要る。
 // dist/screen の module を一時の dir へ写し、試験用のカードの登録（cards.js）と、frame・表示スケール・描き直しの入口を読む 3 か所だけを差し替える（製品の module は変えない）。
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { createServer, request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -35,7 +35,7 @@ const patch = (pattern, replacement) => {
 // frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（部品だけを見る場面。最後の P4-EMAP-T03 は差し替えずに、届いた値から描く）
 patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
-patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
+patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/drawMap\(next\);/, (call) => `${call} window.__drew?.(client.snapshot?.sequence ?? null);`); // P4-MRT-T03: 描いた 1 回ごとの記録
 writeFileSync(join(modules, "main.js"), main);
 
 // 形の file の中身を G0 の形でない JSON に替えた dir
@@ -383,6 +383,102 @@ async function run() {
   const cancelledMap = await evaluate(readMap);
   const kept = await evaluate(`["map-land-shape", "map-area-622"].every((id) => document.getElementById(id)?.__smoke === true)`);
   check("P4-EMAP-T03 取消の値で、塗り・× 印・名札・「予測震度」が全部消え、陸と区域の形の要素は同じ物のまま", kept && JSON.stringify(cancelledMap) === JSON.stringify({ painted: 0, crosses: [], names: [], title: null }), JSON.stringify({ kept, cancelledMap }));
+
+  // ---- P4-MRT-T03（P4-MRT-AC01〜AC04）: 地図の file の取り直し。frame は差し替えない。30 秒は、画面の単調な時計を進めて待たずに見る（P4-SR-T03 と同じ形） ----
+  // Date.now は止め、分の替わり目の描き直しを入れない（描き直しを頼み忘れても地図が出てしまうため）。秒の境目に止め、時計の tick は 1.02 秒ごとのまま
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
+    const monotonic = performance.now, wall = Math.floor(Date.now() / 1000) * 1000;
+    window.__skew = 0; performance.now = () => monotonic.call(performance) + window.__skew; Date.now = () => wall;
+    window.__picture = () => document.getElementById("map").innerHTML + document.getElementById("map-marks").innerHTML;
+    window.__draws = []; window.__drew = (sequence) => {
+      const land = (document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 0;
+      window.__draws.push({ at: performance.now(), sequence, land, rows: [...document.querySelectorAll("#status > .row")].map((row) => row.textContent), picture: land ? window.__picture() : "" });
+    };
+  })();` });
+  const ROW = "地図を表示できません", lit = (draw) => draw.rows.includes(ROW);
+  const draws = () => evaluate("window.__draws.map(({ picture, ...rest }) => rest)");
+  const rowOut = `window.__draws.at(-1)?.rows.includes("${ROW}") === true`, landOut = "window.__draws.at(-1)?.land === true";
+
+  // (a) 代表点の file だけが壊れている間に続報が来て、file を直すと、次の報を待たずに続報の値で全部出る
+  const mending = join(work, "mending");
+  cpSync(anchorsBroken, mending, { recursive: true });
+  const mended = await serve(mending);
+  servers.push(mended);
+  mended.publishWire({ ...eewSnapshot(1, report, paints), smokeRight: 1 }, true);
+  await chrome.open(`http://127.0.0.1:${mended.port}/display`);
+  await until(`${rowOut} && document.querySelectorAll(".card").length === 1`);
+  const unread = await evaluate(`({ rows: window.__draws.at(-1)?.rows, map: document.getElementById("map").children.length, marks: document.getElementById("map-marks").children.length, cards: document.querySelectorAll(".card").length })`);
+  check("P4-MRT-T03 (a) 代表点の file だけが壊れている: 行が 1 つ、陸の要素は 0、カードは在る", JSON.stringify(unread) === JSON.stringify({ rows: [ROW], map: 0, marks: 0, cards: 1 }), JSON.stringify(unread));
+  const moved = { ...report, hypo: { text: "日向灘", cut: false }, epi: { text: "+32.1+132.1-30000/", cut: false } }, raised = paints.map(([code, level]) => [code, level + 1]);
+  mended.publishWire({ ...eewSnapshot(2, moved, raised), smokeRight: 1 }, true);
+  await until("window.__draws.at(-1)?.sequence === 2");
+  const drawnBefore = (await draws()).length;
+  cpSync(join(SHAPES, "forecastLocalE.anchors.v1.json"), join(mending, "forecastLocalE.anchors.v1.json"));
+  await evaluate("window.__skew = 30000; true");
+  await until(landOut);
+  const mendedDraws = (await draws()).slice(drawnBefore), mendedPicture = await evaluate("window.__draws.at(-1)?.picture ?? null"), mendedMap = await evaluate(readMap);
+  const asked = await evaluate(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length`);
+  await chrome.open(`http://127.0.0.1:${mended.port}/display`);
+  await until(`${landOut} && document.getElementById("map-title") != null`);
+  const freshPicture = await evaluate("window.__picture()");
+  check("P4-MRT-T03 (a) 直した後、新しい snapshot が無くても、陸が出たのと同じ 1 回の描画で、続報の塗り・× 印・名札・「予測震度」が初めから読めたページと同じになり、行が消える。要求は 6",
+    mendedDraws.length === 1 && mendedDraws[0].land && mendedDraws[0].sequence === 2 && mendedDraws[0].rows.length === 0 && mendedPicture === freshPicture
+    && mendedMap.painted === 35 && mendedMap.crosses.length === 1 && JSON.stringify(mendedMap.names) === JSON.stringify(["日向灘"]) && mendedMap.title === "予測震度" && asked === 6,
+    JSON.stringify({ mendedDraws, same: mendedPicture === freshPicture, mendedMap, asked }));
+
+  // 地図の file の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何組目の何の file かから、返すまでの ms（Infinity は返さない、null は 404）を決める
+  // seen は、地図の file の要求の数・残っている数・同時に残った最多・返し終える前に切れた数
+  const relay = async (wait) => {
+    const product = await serve(SHAPES), seen = { requests: 0, open: 0, most: 0, cut: 0 };
+    const front = createServer((incoming, outgoing) => {
+      const name = /^\/display\/map\/([\w.]+)$/.exec(incoming.url)?.[1];
+      if (name == null) {
+        const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: incoming.headers }, (answer) => {
+          answer.on("error", () => outgoing.destroy());
+          outgoing.writeHead(answer.statusCode, answer.headers); outgoing.flushHeaders(); answer.pipe(outgoing);
+        });
+        upstream.on("error", () => outgoing.destroy());
+        outgoing.on("close", () => upstream.destroy());
+        upstream.end();
+        return;
+      }
+      const ms = wait(name, Math.floor(seen.requests++ / 3));
+      seen.most = Math.max(seen.most, ++seen.open);
+      outgoing.on("close", () => { seen.open--; if (!outgoing.writableFinished) seen.cut++; });
+      if (ms == null) { outgoing.writeHead(404); outgoing.end(); return; }
+      if (ms === Infinity) return;
+      setTimeout(() => { outgoing.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); outgoing.end(readFileSync(join(SHAPES, name))); }, ms);
+    });
+    await new Promise((done) => front.listen(0, "127.0.0.1", done));
+    servers.push({ close: () => { front.closeAllConnections(); front.close(); return product.close(); } });
+    return { url: `http://127.0.0.1:${front.address().port}/display`, seen };
+  };
+  // 行が出てから陸が出る描画の前まで行が消えず、陸が出た描画で消える
+  const litUntilLand = (list) => { const from = list.findIndex(lit), land = list.findIndex((draw) => draw.land); return from >= 0 && land > from && list.slice(from, land).every(lit) && list.slice(land).every((draw) => !lit(draw)); };
+
+  // (b) 応答が 8 秒遅れる: 5 秒で行が出て、同じ 1 回目の要求の応答で陸が出る
+  const slow = await relay(() => 8000);
+  await chrome.open(slow.url);
+  await until(landOut, 20000);
+  const slowDraws = await draws(), slowRow = slowDraws.find(lit);
+  check("P4-MRT-T03 (b) 応答が 8 秒遅れると、5 秒の後に行が出て、2 回目の要求が無いまま陸が出て、行が消える", slowRow != null && slowRow.at >= 5000 && slowRow.at < 8000 && litUntilLand(slowDraws) && slow.seen.requests === 3 && slow.seen.cut === 0,
+    JSON.stringify({ slowDraws, seen: slow.seen }));
+
+  // (c) 1 組目は代表点だけ 404 で残りは応答しない、2 組目は 3 つとも応答しない、3 組目で読める
+  const stuck = await relay((name, group) => (group === 0 ? (name.startsWith("forecastLocalE.anchors") ? null : Infinity) : group === 1 ? Infinity : 0));
+  await chrome.open(stuck.url);
+  await until(rowOut);
+  await evaluate("window.__skew = 30000; true");
+  for (let i = 0; i < 160 && stuck.seen.requests < 6; i++) await sleep(50);
+  const second = { ...stuck.seen };
+  await evaluate("window.__skew = 60000; true");
+  await until(landOut);
+  await evaluate("window.__skew = 90000; true");
+  await sleep(3000);
+  const stuckDraws = await draws(), stuckRow = stuckDraws.find(lit);
+  check("P4-MRT-T03 (c) 2 組続けて止まると、30 秒ごとに前の組を切ってから次の組を始め、3 組目で陸が出る。1 組目の行は 5 秒を待たず、要求は 9 本、同時に 3 本まで、読めた後は増えない",
+    stuckRow != null && stuckRow.at < 5000 && second.requests === 6 && litUntilLand(stuckDraws) && JSON.stringify(stuck.seen) === JSON.stringify({ requests: 9, open: 0, most: 3, cut: 5 }),
+    JSON.stringify({ stuckDraws, second, seen: stuck.seen }));
 }
 
 try {

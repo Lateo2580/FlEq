@@ -3,7 +3,7 @@
 
 import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
-import { acceptSnapshot, checkLink, heartbeatCounts } from "./client.js";
+import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame } from "./frame.js";
 import { reduceShell } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
@@ -241,7 +241,7 @@ let mapScale: MapDisplayScale = 100;
 let mapView: MapView | null = null, mapOrder = "";
 type MapLayers = { pref: AreaShapeLayer; areas: AreaShapeLayer; anchors: AreaAnchorTable; land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
   outside: SVGGElement; inside: SVGGElement; labels: SVGGElement; links: SVGGElement; region: Map<string, { group: SVGGElement; path: SVGPathElement }> };
-let mapLayers: MapLayers | null = null;
+let mapLayers: MapLayers | null = null, mapLoading: AbortController | null = null, mapAskedAt = 0, mapFailed = false; // 動いている組・組を始めた時刻（単調な時計）・読めない印（P4-MRT-AC01）
 let mapTitleEl: HTMLElement | null = null;
 const svg = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Readonly<Record<string, string | number>> = {}): SVGElementTagNameMap[K] => {
   const node = document.createElementNS(SVG_NS, name);
@@ -251,24 +251,24 @@ const svg = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Readonly
 // 色は COLORS にある token だけ（表に無い token は塗らない）
 const mapColor = (token: string): string | null => (Object.hasOwn(COLORS, token) ? `var(--c-${token})` : null);
 
-// 起動の時に 1 回、形の file を 3 つ取る（P4-MAP-RES-01）。取れないときと G0 の形でないときは地図を海の色のまま置く（P4-MAP-AC03 (5)）
+// 形の file を 3 つ 1 組で取る（P4-MAP-RES-01）。1 つでも読めなければ組ごと読めず、地図は海の色のまま置く（P4-MAP-AC03 (5)）。次の組は watchMap が始める
 async function loadMap(): Promise<void> {
   const controller = new AbortController();
   const drop = track(() => controller.abort());
+  mapLoading = controller; mapAskedAt = performance.now();
+  const load = async <T>(name: string, read: (value: unknown) => T | null): Promise<T> => {
+    const response = await fetch(`/display/map/${name}.v1.json`, { signal: controller.signal }), shape = response.ok ? read(await response.json()) : null;
+    if (shape == null) throw new Error(`${name}: ${response.status}`);
+    return shape;
+  };
+  const files = [load("pref.overview", readShapes), load("forecastLocalE.overview", readShapes), load("forecastLocalE.anchors", readAnchors)] as const;
   try {
-    const [pref, areas, anchors] = await Promise.all(["pref.overview", "forecastLocalE.overview", "forecastLocalE.anchors"].map(async (name) => {
-      const response = await fetch(`/display/map/${name}.v1.json`, { signal: controller.signal });
-      return response.ok ? response.json() : null;
-    }));
-    const prefShapes = readShapes(pref), areaShapes = readShapes(areas), anchorTable = readAnchors(anchors);
-    if (prefShapes == null || areaShapes == null || anchorTable == null) { console.warn("mapShapesInvalid"); return; }
-    buildMap(prefShapes, areaShapes, anchorTable);
+    buildMap(...await Promise.all(files));
     requestFrame();
-  } catch (error) {
-    if (!controller.signal.aborted) console.warn("mapShapesUnavailable", error);
-  } finally {
-    drop();
-  }
+  } catch (error) { if (!controller.signal.aborted) failMap(error); } // 30 秒の打ち切りは watchMap が先に知らせ、ページを離れた後は描かない
+  await Promise.allSettled(files); // 1 つが読めなくても、残りの結果が出そろうまでが 1 組（P4-MRT-AC02 (2)）
+  drop();
+  mapLoading = null;
 }
 
 // 層の順: 陸 → 塗り（段 9 でない区域）→ 県境と海岸 → 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 段 9 の境の線と内側の枠 → 区域の字 → × 印。震度 7 の枠は県境の線に覆わせない（表 §3 の 4）。段 9 でない区域は陸の形で切り抜き、区域の境の線を海の上に出さない（P4-COLOR-AC03 (e)）
@@ -471,7 +471,7 @@ function checkNow(): void {
   const now = performance.now();
   const next = checkLink(now - heardAt, now - linkedAt, link?.source.readyState === EventSource.CLOSED);
   if (next.relink) connect();
-  if (next.silent !== silent) { silent = next.silent; requestFrame(); }
+  if (next.silent !== silent) { silent = next.silent; requestFrame(); } watchMap(now);
 }
 
 // 版違いの読み直し（P4-SR-AC04）。印は、読める値を採る前の 2 回目を止める。印を持てないブラウザでは、止められないので読み直さない
@@ -526,9 +526,25 @@ function drawMore(more: ShellFrame["more"]): void {
   screenEl.append(moreEl);
 }
 
-// 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）
-function mapShapes(): ShellMapShapes | null {
-  return mapLayers == null ? null : { scale: mapScale, areas: mapLayers.areas, anchors: mapLayers.anchors, pref: mapLayers.pref };
+// 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）。まだなら null、読めないなら false（P4-MRT-AC04 (6)）
+function mapShapes(): ShellMapShapes | null | false {
+  return mapLayers == null ? (mapFailed ? false : null) : { scale: mapScale, areas: mapLayers.areas, anchors: mapLayers.anchors, pref: mapLayers.pref };
+}
+
+// 地図を読めない事を、ページを開いてから 1 回だけ記録して行を出す。印は読めるまで下ろさない（取り直しの最中も行を消さない。P4-MRT-AC04 (2)）
+function failMap(reason: unknown): void {
+  if (mapFailed) return;
+  mapFailed = true;
+  console.warn("mapShapesUnavailable", reason);
+  requestFrame();
+}
+
+// 毎秒の確かめで、動いている組の遅れと打ち切り、次の組の始めを見る（P4-MRT-AC02）
+function watchMap(now: number): void {
+  const next = checkMap(now - mapAskedAt, mapLayers != null ? "ready" : mapLoading != null ? "loading" : "failed");
+  if (next.failed) failMap("slow");
+  if (next.abort) mapLoading?.abort();
+  if (next.ask) void loadMap();
 }
 
 // 1 秒ごとの処理 1 回分だけページを進め、出すページが替わったかを返す（P4-SCN-AC01 (5)）。
