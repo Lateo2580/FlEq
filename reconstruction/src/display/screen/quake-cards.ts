@@ -1,6 +1,6 @@
 // P4-QUAKE-CARD-001（C0 の 1 本目）左の列の閉じたカード「地震 24時間」。届いた行と津波の分野の値だけから、毎回作る（前の値を覚えない、AC08 (4)）。
 // 行の字は表 p4-quake-card-tables.md §1、高さは §2。高さは宣言し、DOM で測らない（P4-DS D-AC06）。
-import type { DisplayWireSnapshot, EarthquakeRowWire } from "../../../contracts/p4-display-wire.types";
+import type { DisplayWireSnapshot, EarthquakeRowWire, TsunamiForecastRow } from "../../../contracts/p4-display-wire.types";
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
@@ -33,43 +33,45 @@ const nameOf = (quake: EarthquakeRowWire): string | null => (quake.hypo == null 
 const NUMBER = /^[+-]?\d+(?:\.\d+)?$/;
 // 2 行目の字の行と、時刻を次の行へ送る値か（AC02 (3)(4)(5)）。送るかは値の種類で決め、幅では決めない（DS-QROW-16）
 function subLines(quake: EarthquakeRowWire): Readonly<{ rows: string[]; drop: boolean }> {
+  if (nameOf(quake) == null) {
+    const names = quake.strongest.map((code) => areaName("forecastLocalE", code) ?? code);
+    if (quake.omittedStrongest > 0) names.push(`ほか ${quake.omittedStrongest} 地域`);
+    return { rows: packed(names, inner(BOX.mid.w)), drop: names.length > 0 };
+  }
   const { mag, depth } = quake, measured = mag != null && NUMBER.test(mag.v);
   const magText = mag == null ? null : measured ? `M${mag.v}` : mag.desc?.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)) ?? null;
   // 深さは座標の字の高さ（m、下向きが負）。字が空の座標は読めない深さで、数に直すと 0（ごく浅い）になる
   const km = depth == null || !NUMBER.test(depth.v) ? null : Math.round(Math.abs(Number(depth.v)) / 1000);
   const depthText = km == null ? null : km === 0 ? "ごく浅い" : `深さ ${km}km${quake.depthBound === "lower" ? " 以上" : ""}`;
   const words = [magText, depthText].filter((word) => word != null);
-  if (quake.hypo == null || (nameOf(quake) == null && words.length === 0)) {
-    const names = quake.strongest.map((code) => areaName("forecastLocalE", code) ?? code);
-    if (quake.omittedStrongest > 0) names.push(`ほか ${quake.omittedStrongest} 地域`);
-    return { rows: packed(names, inner(BOX.mid.w)), drop: names.length > 0 };
-  }
   // M が数なら、いちばん長い「M9.9 深さ 700km 以上」も 1 行に入る。字の幅の見積もりは「.」を広く数えるので、折りに掛けない
   return { rows: measured || magText == null ? (words.length === 0 ? [] : [words.join(" ")]) : packed(words, inner(BOX.mid.w)), drop: (km ?? 0) >= 100 || (magText != null && !measured) };
 }
 
 // 津波の警報・注意報が出ていないと、津波の分野の値だけで言えるか（AC03 (3) の (イ)〜(ニ)）。
-// 受け取りの確かめは分野の外形しか見ない。欄が欠けた津波の値で例外にすると、地震の行まで全部消えるので、言えない側にする
-function noTsunami({ current: { tsunami }, recovery }: DisplayWireSnapshot): boolean {
+// 受け取りの確かめは分野の外形しか見ない。使う欄の全部が良い値と一致した時だけ言う。欄が欠けた値や型の違う値は言えない側で、例外にもしない（地震の行まで全部消える）。
+// 進み具合に、画面の分野のどれでもない名の項が在れば、名の壊れた津波の項かもしれない
+function noTsunami({ current, recovery }: DisplayWireSnapshot): boolean {
   try {
-    const progress = recovery.progress?.find((entry) => entry.unit === tsunami.unit)?.state;
-    return tsunami.items[0].confirmation.state === "confirmed" && progress !== "unsatisfied" && progress !== "running" && tsunami.wire.omittedEvents === 0
-      && tsunami.wire.forecasts.every((forecast) => forecast.operation === "training" || forecast.operation === "test" || (forecast.unknownAreas === 0
-        && [...forecast.rows, ...forecast.unkeyed].every(({ k }) => k === "forecast" || k === "released" || k === "none")));
+    const { unit, items: [normal], wire } = current.tsunami, known = Object.values(current).map((domain) => domain.unit), calm = ({ k }: Pick<TsunamiForecastRow, "k">): boolean => k === "forecast" || k === "released" || k === "none";
+    return typeof unit === "string" && normal.confirmation.state === "confirmed" && wire.omittedEvents === 0
+      && (recovery.progress === null || recovery.progress.every((entry) => known.includes(entry.unit) && (entry.unit !== unit || entry.state === "recovered" || entry.state === "notRecovered")))
+      && wire.forecasts.every(({ operation, unknownAreas, rows, unkeyed }) => operation === "training" || operation === "test" || (operation === "normal" && unknownAreas === 0 && rows.every(calm) && unkeyed.every(calm)));
   } catch { return false; }
 }
 
 const INVESTIGATING = ["0216", "0217", "0229"], SEA_CHANGE = ["0212", "0213", "0214", "0221", "0222", "0223", "0224", "0225", "0226", "0227", "0228"], NO_WORRY = ["0215", "0203"];
 const ABOUT_TSUNAMI = ["0211", ...INVESTIGATING, ...SEA_CHANGE, ...NO_WORRY, "0230"]; // 津波の事を書いた番号。0230 は「日本への津波の影響はありません」で、調査中ではない
-// 津波と長周期の表示（AC03）。取消の行には出さない
+// 津波と長周期の表示（AC03）。取消の行には出さない。届かなかった番号（omittedTsunamiCodes）に 0211 が在るかは分からないので、在れば「津波の心配はありません」を出さない
 function badges(quake: EarthquakeRowWire, clear: boolean): ShellText[] {
-  if (quake.cancelled) return [];
+  if (quake.cancelled === true) return [];
+  if (!quake.tsunamiCodes.every((code) => typeof code === "string")) throw new TypeError("tsunamiCodes"); // 字でない番号を読み飛ばすと、0211 が在っても「津波の心配はありません」が出る
   const normal = quake.operation === "normal", has = (codes: readonly string[]): boolean => quake.tsunamiCodes.some((code) => codes.includes(code));
-  const lifted = clear && normal, issued = has(["0211"]), train = normal ? "" : "-train", felt = quake.maxInt ?? 0; // felt は 3〜9 が震度 3〜7。10 は段の無い「over」で、箱は「不明」
+  const lifted = clear && normal, issued = has(["0211"]), train = normal ? "" : "-train", felt = quake.maxInt; // felt は 3〜9 が震度 3〜7。10 は段の無い「over」で、箱は「不明」
   const tsunami = issued && !lifted ? text("津波情報あり", `quake-badge${train}`)
     : has(INVESTIGATING) || (nameOf(quake) == null && !has(ABOUT_TSUNAMI)) ? text("津波　調査中", `quake-badge-pending${train}`)
       : has(SEA_CHANGE) ? text("津波情報あり", `quake-badge${train}`)
-        : has(NO_WORRY) && lifted && !issued && !quake.overseas && felt >= 3 && felt <= 9 ? text("津波の心配はありません", "quake-badge-plain") : null;
+        : has(NO_WORRY) && lifted && !issued && quake.omittedTsunamiCodes === 0 && quake.overseas === false && quake.cancelled === false && felt != null && Number.isInteger(felt) && felt >= 3 && felt <= 9 ? text("津波の心配はありません", "quake-badge-plain") : null;
   const level = quake.maxLg ?? 0;
   return [...(tsunami == null ? [] : [tsunami]), ...(level >= 1 && level <= 4 ? [text(`長周期 階級${level}`, normal ? `quake-badge-lg${level}` : "quake-badge-train")] : [])];
 }
