@@ -409,27 +409,27 @@ async function run() {
   await until(`${rowOut} && document.querySelectorAll(".card").length === 1`);
   const unread = await evaluate(`({ rows: window.__draws.at(-1)?.rows, map: document.getElementById("map").children.length, marks: document.getElementById("map-marks").children.length, cards: document.querySelectorAll(".card").length })`);
   check("P4-MRT-T03 (a) 代表点の file だけが壊れている: 行が 1 つ、陸の要素は 0、カードは在る", JSON.stringify(unread) === JSON.stringify({ rows: [ROW], map: 0, marks: 0, cards: 1 }), JSON.stringify(unread));
-  const moved = { ...report, hypo: { text: "日向灘", cut: false }, epi: { text: "+32.1+132.1-30000/", cut: false } }, raised = paints.map(([code, level]) => [code, level + 1]);
+  const moved = { ...report, hypo: { text: "日向灘", cut: false }, epi: { text: "+32.1+132.1-30000/", cut: false } }, raised = paints.map(([code, level]) => [code, code === "741" ? 3 : level + 1]); // 741 だけは 1 字の段。2 字の段は 100% でどの区域にも載らず、字の描き忘れを見つけられない
   mended.publishWire({ ...eewSnapshot(2, moved, raised), smokeRight: 1 }, true);
   await until("window.__draws.at(-1)?.sequence === 2");
   const drawnBefore = (await draws()).length;
   cpSync(join(SHAPES, "forecastLocalE.anchors.v1.json"), join(mending, "forecastLocalE.anchors.v1.json"));
   await evaluate("window.__skew = 30000; true");
   await until(landOut);
-  const mendedDraws = (await draws()).slice(drawnBefore), mendedPicture = await evaluate("window.__draws.at(-1)?.picture ?? null"), mendedMap = await evaluate(readMap);
+  const mendedDraws = (await draws()).slice(drawnBefore), mendedPicture = await evaluate("window.__draws.at(-1)?.picture ?? null"), mendedMap = await evaluate(readMap), mendedLabels = await evaluate(`[...document.querySelectorAll(".map-label")].map((text) => text.textContent)`);
   const asked = await evaluate(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length`);
   await chrome.open(`http://127.0.0.1:${mended.port}/display`);
   await until(`${landOut} && document.getElementById("map-title") != null`);
   const freshPicture = await evaluate("window.__picture()");
-  check("P4-MRT-T03 (a) 直した後、新しい snapshot が無くても、陸が出たのと同じ 1 回の描画で、続報の塗り・× 印・名札・「予測震度」が初めから読めたページと同じになり、行が消える。要求は 6",
+  check("P4-MRT-T03 (a) 直した後、新しい snapshot が無くても、陸が出たのと同じ 1 回の描画で、続報の塗り・× 印・名札・区域の字・「予測震度」が初めから読めたページと同じになり、行が消える。要求は 6",
     mendedDraws.length === 1 && mendedDraws[0].land && mendedDraws[0].sequence === 2 && mendedDraws[0].rows.length === 0 && mendedPicture === freshPicture
-    && mendedMap.painted === 35 && mendedMap.crosses.length === 1 && JSON.stringify(mendedMap.names) === JSON.stringify(["日向灘"]) && mendedMap.title === "予測震度" && asked === 6,
-    JSON.stringify({ mendedDraws, same: mendedPicture === freshPicture, mendedMap, asked }));
+    && mendedMap.painted === 35 && mendedMap.crosses.length === 1 && JSON.stringify(mendedMap.names) === JSON.stringify(["日向灘"]) && mendedMap.title === "予測震度" && JSON.stringify(mendedLabels) === JSON.stringify(["3"]) && asked === 6,
+    JSON.stringify({ mendedDraws, same: mendedPicture === freshPicture, mendedMap, mendedLabels, asked }));
 
   // 地図の file の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何組目の何の file かから、返すまでの ms（Infinity は返さない、null は 404）を決める
-  // seen は、地図の file の要求の数・残っている数・同時に残った最多・返し終える前に切れた数
+  // seen は、地図の file の要求の数・残っている数・同時に残った最多・返し終える前に切れた数・組の最初の要求を受けた直前に残っていた数
   const relay = async (wait) => {
-    const product = await serve(SHAPES), seen = { requests: 0, open: 0, most: 0, cut: 0 };
+    const product = await serve(SHAPES), seen = { requests: 0, open: 0, most: 0, cut: 0, left: [] };
     const front = createServer((incoming, outgoing) => {
       const name = /^\/display\/map\/([\w.]+)$/.exec(incoming.url)?.[1];
       if (name == null) {
@@ -442,6 +442,7 @@ async function run() {
         upstream.end();
         return;
       }
+      if (seen.requests % 3 === 0) seen.left.push(seen.open);
       const ms = wait(name, Math.floor(seen.requests++ / 3));
       seen.most = Math.max(seen.most, ++seen.open);
       outgoing.on("close", () => { seen.open--; if (!outgoing.writableFinished) seen.cut++; });
@@ -477,7 +478,7 @@ async function run() {
   await sleep(3000);
   const stuckDraws = await draws(), stuckRow = stuckDraws.find(lit);
   check("P4-MRT-T03 (c) 2 組続けて止まると、30 秒ごとに前の組を切ってから次の組を始め、3 組目で陸が出る。1 組目の行は 5 秒を待たず、要求は 9 本、同時に 3 本まで、読めた後は増えない",
-    stuckRow != null && stuckRow.at < 5000 && second.requests === 6 && litUntilLand(stuckDraws) && JSON.stringify(stuck.seen) === JSON.stringify({ requests: 9, open: 0, most: 3, cut: 5 }),
+    stuckRow != null && stuckRow.at < 5000 && second.requests === 6 && litUntilLand(stuckDraws) && JSON.stringify(stuck.seen) === JSON.stringify({ requests: 9, open: 0, most: 3, cut: 5, left: [0, 0, 0] }),
     JSON.stringify({ stuckDraws, second, seen: stuck.seen }));
 }
 
