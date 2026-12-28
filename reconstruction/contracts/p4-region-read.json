@@ -1,0 +1,327 @@
+{
+  "meta": {
+    "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
+    "sha256": "0a3bc6d9ad5936cf844a9ba45db5169af7db5d7dca7f875c4e58cb771fb26a54",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-RGN-D-ONE-CITY",
+        "kind": "P0 spec",
+        "ruling": "地域は市区町村 1 つ。緊急地震速報の区域と津波予報区は、市区町村から気象庁の対応表で引く",
+        "status": "確定（P0 spec 16.2.1 の字。作者の言葉そのものではない）",
+        "reason": "振る舞い表の判断 13 と 2026-10-19 夜のチャットの記録から書かれた条文"
+      },
+      {
+        "id": "P4-RGN-D-WEATHER-AREA",
+        "kind": "作者",
+        "question": "設定した市が気象の区域 2 つにまたがるとき",
+        "ruling": "「問Yは案3で進めてください。」",
+        "status": "確定（作者、2026-11-27 17:37。DS-WARN-39）",
+        "reason": "選ばれた案の字は「設定のときに区域を選ぶ（R0）」。11-26 の判断カードの問い 1（部分ごとに電文の区域名を添える）の後の答えで、こちらに従う。問いは 2 つにまたがる市。3 つ・5 つにまたがる 5 市区町村にも同じく選ばせるのは、統合担当の読み"
+      },
+      {
+        "id": "P4-RGN-D-TSUNAMI-BOTH",
+        "kind": "作者",
+        "ruling": "「地図についてはすべて推奨でお願いします。」",
+        "status": "確定（作者、2026-11-21 17:51。P4-GIS-D-TSUNAMI-REGION=A）",
+        "reason": "作者に見せた文は「2 つに分かれる市町村は両方の予報区を『設定した地域』にする。内陸の市区町村は津波の設定した地域を持たない」。22 市町村が 2 つ、743 が 1 つ、1,129 が無し。設定の時に選ばせない"
+      },
+      {
+        "id": "P4-RGN-D-SPLIT",
+        "kind": "統合担当",
+        "ruling": "地域の設定を「値を読んで画面へ送る」分（この契約）と「設定を変える」分（P4-SETTINGS-REGION-001）に割る",
+        "status": "確定（統合担当、2026-12-28 の依頼文）",
+        "reason": "設定した地域のカード・緊急地震速報の行・津波の行が、この値を待っている"
+      },
+      {
+        "id": "P4-RGN-D-FORM",
+        "kind": "統合担当",
+        "A": "設定の region は今の 1 つの字のまま。形は「市区町村」か「市区町村/気象の区域」。市区町村は 7 桁の番号か、府県名と表の名前を続けた字。気象の区域は 7 桁の番号か表の名前。書いた字をそのまま保存し、起動の時に番号へ直す",
+        "B": "config set の時に番号へ直して保存する",
+        "C": "気象の区域を別の設定の項目にする",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "設定の画面が後から番号で書いても、読む側を変えずに済む。今ある設定の file と、P3-CLI-T01・repl.test.ts の期待も変わらない。B は、config show に番号だけが出る。C は、36 市区町村の利用者が 1 つずつ打ち直す事になり、片方だけが古い組が起きる"
+      },
+      {
+        "id": "P4-RGN-D-CHECK-PLACE",
+        "kind": "統合担当",
+        "A": "表と照らすのは、config set region の新しい値と、起動の時に番号へ直す所だけ。設定の file の読み戻しは、今の「空でない字」のまま",
+        "B": "設定の file の読み戻しでも表と照らす",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "B だと、表に無い字が 1 つ在るだけで FlEq が起動せず、config set で直すこともできない（12-22 の試作で起きた）。接続名 appName と同じ分け方"
+      },
+      {
+        "id": "P4-RGN-D-CLI",
+        "kind": "統合担当",
+        "A": "config set region が、番号か名前を受けて表と照らす。府県名だけを打つと、断って、その府県の番号と名前の一覧を出す",
+        "B": "今のまま何でも保存し、起動の時の 1 行だけで知らせる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "今の main には、番号を知る手段も、書いた字が表に在るかを知る手段も無い。設定の画面は後の契約なので、それまで正しい値を入れる手段が要る"
+      },
+      {
+        "id": "P4-RGN-D-PLACE",
+        "kind": "統合担当",
+        "A": "今ある欄 host に、欄 home を 1 つ足す。設定が無い時は、欄を付けない",
+        "B": "snapshot の最上位に新しい欄を足す",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "値を渡す経路（host から新しい経路の射影まで）がもう在り、起動の最初の公開から載る。composition-root.ts を変えずに済み、射影の側（緊急地震速報の 7 件目の入れ替え）も後で同じ値を読める。共通部なので要約にならない"
+      },
+      {
+        "id": "P4-RGN-D-VERSION",
+        "kind": "統合担当",
+        "A": "wire の版は p4-display-wire-v3 のまま",
+        "B": "v4 に上げる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "欄を足しただけの配送は、今まで v3 のまま（P4-SN-D-VERSION）"
+      },
+      {
+        "id": "P4-RGN-D-PARTIAL",
+        "kind": "統合担当",
+        "A": "市区町村は決まるが気象の区域が決まらない時は、気象の番号だけを null にし、ほかの番号は送る",
+        "B": "全体を「表に無い」にする",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "B だと、気象の区域が決まらないだけで、緊急地震速報と津波の行まで消える"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。設定の値を番号に直して送るだけで、電文の受信・判定・通知・保存は変わらない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-REGION-READ-001",
+    "mode": "implementation",
+    "objective": "設定に在る自宅の市区町村（region）を番号として読み、確かめ、新しい画面（/display）へ送る値に載せる。今の region は、どんな字でも保存するだけで、読む所が無い。直した後は、「栃木県宇都宮市」か「0920100」を、市区町村・気象の区域・緊急地震速報の区域・津波予報区の番号に直して送る。表に無い字は、黙って「地域なし」にせず、別の値で送り、端末に 1 行出す。設定した地域のカード、緊急地震速報の「設定した地域」の行、津波の到達予想の行が、この値を待っている。画面の見た目は、この契約では変わらない。設定を変える画面・ブラウザから変える経路・減光は P4-SETTINGS-REGION-001 に残す。発注は 1 回。残る差は AC05 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-region-read.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p4-status-notices.json",
+      "reconstruction/contracts/p4-gis-city-map-tables.md",
+      "reconstruction/contracts/p4-gis-city-map.types.ts",
+      "reconstruction/contracts/p4-gis-assets.types.ts",
+      "reconstruction/assets/gis",
+      "reconstruction/src/cli",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/screen/area-names.ts（T01 (b) が名前の表を読む）",
+      "reconstruction/test/cli",
+      "reconstruction/test/host/host.test.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/cli/region.ts（新しい file。設定の字から番号へ直す関数と、断る時の字）",
+      "reconstruction/src/cli/cli.ts（config set の検査と成功の後の 1 行、起動の時に番号へ直して host へ渡す所、端末の 1 行だけ）",
+      "reconstruction/src/cli/settings.ts（region の説明の字だけ。検査は変えない）",
+      "reconstruction/contracts/p4-display-wire.types.ts（型 DisplayHostView の欄 home だけ）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（host の最大の形に home を足すだけ）",
+      "reconstruction/src/view-projector/display-wire.ts（host の値を写す所だけ）",
+      "reconstruction/src/host/host.ts（起動の設定の型に欄 home を足し、host の値を渡す関数で写す所だけ）",
+      "reconstruction/test/cli/region.test.ts（新しい file。T01）",
+      "reconstruction/test/cli/cli.test.ts（T02 を足すだけ。今ある試験の期待は変えない）",
+      "reconstruction/test/display-wire/display-wire.test.ts（T03 を足す。今ある P4-DW-T01 は、共通部の組の host に home を足すだけ）",
+      "reconstruction/test/host/host.test.ts（末尾に T04 を足すだけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC06 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P4-GIS-ASSETS-001",
+      "P4-GIS-CITY-MAP-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-STATUS-NOTICES-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayHostView",
+      "reconstruction/contracts/p3-cli-repl.types.ts#FleqSettings"
+    ],
+    "publicFunctions": [
+      "DisplayHostView に、無くてもよい欄 home を 1 つ足す（AC04 (1)）。無いと、設定した地域の番号が画面に届かない",
+      "設定の字から番号へ直す関数を 1 つ（src/cli/region.ts）。config set と起動の 2 か所が同じ物を使う。無いと、保存できた字が起動の時に決まらない食い違いが起きる"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない。対応表は reconstruction/assets/gis の 5 つの JSON（known-codes・area-codes・area-membership・city-weather-map・tsunami-region） を今ある読み方（import）で使い、新しい表を作らない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-RGN-RES-01",
+        "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
+        "limit": 62060,
+        "unit": "byte（P4-REMOVAL-NAMES-001 の発注 1 の後に p4-display-wire-max.mjs が出す 61,966 に、home の最大の形の 94 を足した数）",
+        "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので、newPath.sum（588,831）と NEW_PATH_FIXED_BOUND は変わらない。上限で落ちる物は無い（AC05 (10) を除く）。予約 65,536 の残りは 3,476（足し算。足した後の script は流していない）。P4-SN-RES-01 に当てる「後」の数も同じ",
+        "source": "61,966 は、P4-REMOVAL-NAMES-001 の発注 1 の後の木で script を流した値（2026-12-28）。94 は最大の形の JSON の byte を数えた値で、足した後の script は流していない。script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "欄 home の値（起動の時に設定の region から作る。保存しない）"
+    ],
+    "outOfScope": [
+      "気象が要約で届いている間の、その市に出ている種別（作者「Pは案1」、DS-WARN-38）。番号だけでは出せないので、番号のほかに値がもう 1 つ要る。受け手は設定した地域のカードの契約（C0 の 4 本目）。気象と土砂の 2 つの報のどちらから描くか、確かめ終わっていない時に「警報なし」と読ませない形と、一緒に決める",
+      "設定した地域のカードと、その中の津波の到達予想の行（C0 の 4 本目）",
+      "緊急地震速報のカードの「設定した地域」の行と、2 件の時に 24 番目より弱い区域の到達予想時刻（DS-EEW-31）、7 件目の入れ替えで設定した地域を見る事（P4-EEW-D-AREA-HALF。常に偽のまま）。緊急地震速報のカードの行を足す契約が受ける（まだ無い）",
+      "下げた緊急地震速報のカードを、設定した地域の予測震度が上がった時に戻す事（DS-LAYER-50、P4-EEW2-D-REGION-R0）。P4-SETTINGS-REGION-001 か、上の行の契約が受ける",
+      "表に無い時・気象の区域が決まらない時の、画面での出し方（Q-RGN-NOTFOUND-SCREEN）",
+      "設定を変える画面、ブラウザから変える経路、起動し直さずに効かせる事、初めの既定、fleq init で地域を聞く事、減光、画面を起こす設定、表示スケール（P4-SETTINGS-REGION-001 か、その持ち主の契約）",
+      "regionScope（全部を出すか、設定した地域だけを出すか）、「設定した地域は対象外」の字としきい値、対象外の音（P4-SETTINGS-REGION-001）。設定した地域は判定と通知に効かないので、P3-CLI-D-O2-SETTINGS-VERSION の前提は崩れない",
+      "火山・川・竜巻などの「設定した地域」（C1、DS-OPEN-74）",
+      "対応表の中身と版上げ（P4-GIS-ASSETS-001・P4-GIS-CITY-MAP-001）",
+      "合併や再編の前の番号から後の番号へ、自動で替える事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-RGN-AC01",
+        "requirement": "設定の字から番号へ。(1) 字の形は「市区町村」か「市区町村/気象の区域」（区切りは半角の / 1 つ）。前後と区切りの両側の空白は除く。市区町村は、7 桁の番号か、府県名と known-codes の名前を続けた字に、完全に一致する物だけ。気象の区域は、その市区町村の候補（city-weather-map の行）のうち、7 桁の番号か area-codes の weatherCity の名前に、完全に一致する物だけ。一部が合う字・似た字を当てはめない (2) 府県は area-membership の city の行から引き、番号の頭の桁から推し量らない。府県名は area-codes の prefecture。決まった時の値は 5 つ: 府県、市区町村、気象の区域、緊急地震速報の区域（known-codes の forecastLocalE）、津波予報区（tsunami-region の順のまま、0〜2 個） (3) 気象の区域の候補が 1 つの 1,858 市区町村では、書かなくても決まる。2 つ以上の 36 では、書いてある時だけ決まる (4) 例。「栃木県宇都宮市」と「0920100」→ 府県 09、市区町村 0920100、気象 0920100、緊急地震速報 311、津波は無し。「北海道札幌北区」→ 01、0110200、気象は市全体の 0110000、101、無し。「栃木県日光市/日光市今市」と「0920600/0920601」→ 09、0920600、0920601、310、無し。「北海道八雲町/八雲町熊石」→ 01、0134600、0134602、105、津波は 102 と 111。「神奈川県横須賀市」→ 14、1420100、1420100、360、津波は 312 と 330 (5) 市区町村が決まらない字（「宇都宮市」、「東京都北区」〔表の名前は「東京北区」〕、今の表に無い「2213100」）は「表に無い」。市区町村は決まり、気象の区域が書かれていないか候補に無い字（「栃木県日光市」「栃木県宇都宮市/日光市今市」）は、気象の区域だけを null にする（P4-RGN-D-PARTIAL）。「0920100/」のように / の後が空の字も、候補に無い字と同じに扱う（候補が 1 つの市区町村でも null で、config set は断る） (6) region の欄が無い時は「未設定」。「表に無い」を「未設定」と同じ値にしない",
+        "evidenceRefs": [
+          "reconstruction/assets/gis/known-codes.v1.json",
+          "reconstruction/assets/gis/area-codes.v1.json",
+          "reconstruction/assets/gis/area-membership.v1.json",
+          "reconstruction/assets/gis/city-weather-map.v1.json",
+          "reconstruction/assets/gis/tsunami-region.v1.json",
+          "reconstruction/contracts/p4-gis-city-map-tables.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-RGN-AC02",
+        "requirement": "fleq config set region。(1) AC01 で全部決まる字だけを、書いた字のまま（前後の空白は除く）保存する。成功の「設定しました: region」の次に、1 行「栃木県宇都宮市（0920100）。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません」を出す。気象の区域が 2 つ以上の市区町村では「栃木県日光市（0920600）、気象の区域は日光市今市（0920601）。動いている…」。番号で打った時も名前が出るので、違う市の番号に気付ける (2) 断る時は何も書かず、code 1。今ある「region に設定できない値です: 」に続けて、理由と次にする事を出す。(イ) 府県名だけ（47 のどれか）→ その府県の市区町村の番号と名前を 1 行に 1 つ、番号の順で全部。例「栃木県」で 25 行 (ロ) 気象の区域が要るのに無いか、候補に無い → その市区町村の候補の番号と名前の全部と、打つ字の例「0920600/0920601」 (ハ) 気象の区域の候補が 1 つの市区町村に、違う区域が書いてあるか、/ の後が空 → (ロ) と同じ形で、その 1 つを出す (ニ) そのほか →「市区町村の一覧にありません。府県名だけを入れると、その府県の一覧が出ます（例: fleq config set region 栃木県）」 (3) config unset region・config show・ほかの key の動きと出す字は変えない (4) config keys と config show の region の説明は「自宅の市区町村。番号か、府県名と市区町村名（例: 0920100、栃木県宇都宮市）。府県名だけを入れると一覧が出ます。画面の表示にはまだ効きません」。(1) の行とこの説明の最後の 1 文は、最初に使うカードの契約が外す",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-RGN-AC03",
+        "requirement": "設定の file と起動。(1) 設定の file の region の読み戻しは、今と同じ「空でない字」だけ。表に無い字が入っていても、起動・config show・config set・config unset・REPL の保存は、どれも断らない。場面: 前から「宇都宮」と書いてある → FlEq は起動し、config set region 0920100 で直せる (2) 起動の時に 1 回だけ番号へ直す。動いている間に別の端末で config set region か config unset region をしても、次の起動までは前の値のまま (3)「表に無い」時は、端末に 1 行「設定した地域（region）は、市区町村の一覧にありません。fleq config show で今の値を確かめ、fleq config set region で設定し直してください」。気象の区域だけが決まらない時は「設定した地域（region）の気象の区域が決まりません。fleq config set region で選び直してください」。出すのは起動ごとに 1 回で、情報ディスプレイを開かない起動でも出す。設定の字そのものは、この行に入れない（端末の制御の字が混ざりうる） (4) 未設定の時と、全部決まった時は、何も出さない (5) 受信・判定・音・通知・保存は、どの値でも変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/contracts/p3-cli-repl.types.ts"
+        ]
+      },
+      {
+        "id": "P4-RGN-AC04",
+        "requirement": "画面へ送る値。(1) 新しい経路の snapshot の欄 host に、欄 home を 1 つ足す。未設定なら欄そのものが無い。「表に無い」なら字 \"notFound\"。決まった時は {pref, city, weather, eew, tsunami}。pref（2 桁）・city・eew は番号の字、weather は番号の字か null、tsunami は番号の字の並び（0〜2 個） (2) 名前と設定の字は送らない（名前は画面が area-names.ts から引く） (3) 起動の最初の公開（保存を読み戻した時を含む）から載り、起動している間は変わらない。この欄を理由に公開しない (4) 読む側の決まり: 欄が無い時は「未設定」、\"notFound\" と weather の null は「設定は在るが決まらない」。後の 2 つを、警報が出ていない事や未設定と同じに見せない。値を渡さない起動（fleq replay と、試験で host か runtime だけを起こす時）と、この配送より前の FlEq では、欄が無い (5) 共通部に置くので、気象などの 9 分野が要約になっても欄は残る。残るのは番号だけで、その市に出ている種別は残らない（outOfScope の 1 つ目） (6) 射影の入力でも同じ値が読める (7) 今ある failure・lostFrameAt・faults の値と公開のきっかけ、古い経路の値は変えない。wire の版は p4-display-wire-v3 のまま。共通部の最大は P4-RGN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p4-display-wire-max.mjs",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p4-status-notices.json"
+        ]
+      },
+      {
+        "id": "P4-RGN-AC05",
+        "requirement": "残る差の全部（配送の後も残る）。(1) この契約だけでは、画面に見える物は何も増えない。設定した地域のカードと行は、使う契約が入った日から出る (2) 引っ越して config set region をしても、config unset region で消しても、FlEq を起動し直すまで、画面へは前の市の番号が届く (3) 区の再編や合併で番号と名前が表から消えると、新しい表の入った FlEq に替えて起動し直した時から、設定した地域の値が 3 つの使い手の全部で無くなる。端末には起動の時の 1 行だけが出る。端末を見ない人には、画面からは分からない（画面での出し方は Q-RGN-NOTFOUND-SCREEN）。例: 「静岡県浜松中区」は今の表に無い (4) 番号が残って指す範囲だけが変わった時は、何も知らせない (5) 市区町村の気象の区域が、新しい表で 2 つ以上に分かれると、選び直すまで気象の分だけが無くなる。緊急地震速報と津波の分は残る (6) 表の名前は、ふだんの書き方と違う物がある。「東京都北区」「北海道札幌市北区」は断られ、府県名を入れて一覧から番号を選ぶ事になる (7) 番号を打ち間違えて別の市の番号になった時、気付く手がかりは config set の 1 行だけ (8) 日光市で「日光市今市」を選ぶと、日光市栗山だけに出た警報は、設定した地域の警報として扱われない（区域を選ぶ事は作者の答え。3 つ・5 つにまたがる市にも当てるのは統合担当の読み、P4-RGN-D-WEATHER-AREA） (9) 横須賀市のように津波予報区が 2 つの 22 市町村では、自分の側でない予報区も設定した地域になる。表に載らない 1,129 市区町村は津波の設定した地域を持たない（どちらも作者の答え）。政令市は、横浜青葉区・浜松天竜区のような内陸の区にも、市の予報区が付く（P4-GIS-I-TSUNAMI-CITY-DETAIL、統合担当の決め） (10) 全体が 1 MiB の境目にある時は、最大 94 byte だけ早く、気象などの 9 分野のどれかが要約に変わる（合成） (11) 電文の側の番号が先に変わり、FlEq の表が古いままの時は、設定は全部決まるので端末の 1 行も出ず、送った番号が電文のどの区域にも当たらない。FlEq を新しい表の版に替えるまで、その市の警報が在っても、使う側には「出ていない」と同じに見える。番号が合わない形は、2019 年の見本の電文（日光市が 0920600、今の表は 0920601〜0920605）で見える。電文が先に変わる場面そのものは合成",
+        "evidenceRefs": [
+          "reconstruction/assets/gis/known-codes.v1.json",
+          "reconstruction/assets/gis/tsunami-region.v1.json",
+          "reconstruction/contracts/p4-gis-city-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-RGN-AC06",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P3-CLI-REPL-001 の AC03 (3)・(5) と AC08 の region の所（AC03 (9) は AC08 の文を指すだけなので、改めない）、P3-CLI-D-REGION の「区域の対応表の契約が足す」、p3-cli-repl.types.ts の region の注 (2) P4-STATUS-NOTICES-001 の P4-SN-RES-01（P4-TSW-AC02 (4) は数を書かず、ここを指す）と AC01 (1) (3) p4-order-plan.md の R0 の行と C0 の行 (4) p4-gis-city-map-tables.md §9 の「R0 へ: 配る経路」 (5) P4-EEW-D-AREA-HALF の「地域を wire へ渡すのは R0」。(1) の D-REGION と (5) は配送済みの契約の分岐の記録なので、当てるかは統合担当が決める。前と後の字は、起草の記録（作業の記録〔repo 外〕）に並べた",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p4-status-notices.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-gis-city-map-tables.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-RGN-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RGN-AC01",
+          "P4-RGN-AC02"
+        ],
+        "behavior": "契約境界。region.test.ts。(a) AC01 (4)・(5) の字ごとに、番号の組・「表に無い」・気象の区域だけ null を照らす (b) known-codes の 1,894 の全部で、番号の字と「府県名＋名前」の字が同じ市区町村に決まり、出る番号がどれも area-names.ts の表に在る（日光市など 36 は、候補の 1 つずつで） (c) AC02 (2) の (イ)〜(ニ) の断る字を 1 つずつ。「栃木県」は 25 行"
+      },
+      {
+        "testId": "P4-RGN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RGN-AC02",
+          "P4-RGN-AC03"
+        ],
+        "behavior": "受入条件。cli.test.ts。番号で config set すると名前の付いた 1 行が出て、file には打った字が残る。断られた時は file が変わらない。file に表に無い字がある時: 起動は host に「表に無い」を渡し、端末に 1 行を出し、その行に設定の字が入らず、config set で直せる。気象の区域の無い「栃木県日光市」の file では、気象だけ null を渡して 1 行を出す。region が無い時と決まった時は、1 行を出さない"
+      },
+      {
+        "testId": "P4-RGN-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RGN-AC04"
+        ],
+        "behavior": "契約境界。display-wire.test.ts。決まった値・weather が null の値・\"notFound\" を渡すと、同じ値が host.home に載る。渡さないと欄が無い。同じ home で続けて射影しても公開は出ない"
+      },
+      {
+        "testId": "P4-RGN-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RGN-AC04"
+        ],
+        "behavior": "受入条件。host.test.ts の末尾。本物の host に home を渡して起動し、画面へ送る最初の値に載る事を照らす"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部と、root の npm run build・npm test",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "host.ts・cli.ts・settings.ts・display-wire.ts・p4-display-wire.types.ts は、ほかの契約に行の番号で引かれている。行の数を変えずに書ける所は、行の中で書く",
+      "足した試験が狙った理由で落ちるのを、製品の直しだけを戻して確かめて報告する。「表に無い」を「未設定」と同じ値にする欠陥を 1 つ入れて、T02 が落ちるのを確かめる。今ある試験の期待（P3-CLI-T01、repl.test.ts、P4-SN-T03・T04）が変わるなら、変えずに止めて報告する",
+      "割り当ての時に統合担当が確かめる: 起草案の分岐 0 件、同じ file（host.ts・cli.ts・display-wire.ts・p4-display-wire.types.ts）を持つ契約の順、P4-RGN-RES-01 の数"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-RGN-NOTFOUND-SCREEN",
+        "owner": "user",
+        "blocks": [
+          "設定した地域のカードの契約（C0 の 4 本目）の起草。この契約の発注は止めない"
+        ],
+        "resolveBy": "C0 の 4 本目の起草の前（図と一緒に聞く）",
+        "requiredEvidence": [
+          "設定した地域の番号が表に無い時に、画面に何を出すかの作者の答え（カードの場所に出す・上の中央の 1 行・画面には出さない）"
+        ]
+      }
+    ]
+  }
+}
