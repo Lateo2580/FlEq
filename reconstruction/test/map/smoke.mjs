@@ -32,7 +32,7 @@ const patch = (pattern, replacement) => {
   if (!pattern.test(main)) throw new Error(`main.js に ${pattern} が無い（smoke の差し替え）`);
   main = main.replace(pattern, replacement);
 };
-// frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（値をつなぐ E0 発注 2 の前の検収）
+// frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（部品だけを見る場面。最後の P4-EMAP-T03 は差し替えずに、届いた値から描く）
 patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
@@ -358,6 +358,31 @@ async function run() {
   check("T08 測定の JSON が AC09 の (1)〜(3) を持つ", [measured.overview.firstPaintMs, measured.overview.repaintMs, measured.zoom.firstPaintMs, measured.zoom.repaintMs, measured.switchMs, ...measured.dragIntervals].every(finite)
     && measured.overview.elements >= 1 && measured.zoom.elements >= 1 && measured.dragIntervals.length > 0 && typeof measured.hitMatch === "boolean"
     && typeof measured.chromium === "string" && measured.chromium.length > 0 && finite(measured.innerWidth) && finite(measured.devicePixelRatio), JSON.stringify({ ...measured, hits: measured.hits.length }));
+
+  // ---- P4-EMAP-T03: frame を差し替えず、届いた値から描く。先に公開してからページを開き、次の報を待たずに出るかを見る（P4-EMAP-AC02 (8)） ----
+  const live = await serve(SHAPES);
+  servers.push(live);
+  const eewSnapshot = (sequence, card, composite) => { const base = snapshot(sequence, 0);
+    return { ...base, current: { ...base.current, eew: { ...base.current.eew, wire: { cards: [card], composites: [composite], omitted: 0 } } } }; };
+  const report = { eventId: "20240417231454", operation: "normal", letter: "A", detectOnly: false, assumed: false, hypo: { text: "豊後水道", cut: false },
+    epi: { text: /<jmx_eb:Coordinate[^>]*>([^<]*)</.exec(xml)[1], cut: false }, cancel: null };
+  live.publishWire(eewSnapshot(1, report, paints), true);
+  await chrome.open(`http://127.0.0.1:${live.port}/display`);
+  const readMap = `({ painted: [...document.querySelectorAll("#map-regions > g, #map-regions-7 > g")].filter((g) => g.getAttribute("display") === "inline").length,
+    crosses: [...document.querySelectorAll("#map g[transform^='translate']")].map((g) => g.getAttribute("transform").match(/-?[0-9.]+/g).map(Number)),
+    names: [...document.querySelectorAll(".map-name")].map((name) => name.textContent), title: document.getElementById("map-title")?.textContent ?? null })`;
+  await until(`document.querySelectorAll("#map-regions > g[display=inline]").length > 0`, 15000);
+  const forecast = await evaluate(readMap);
+  // 期待の点は、陸の形を写す投影と全体図の view（どちらも P4-MAP-T07 が陸の形で見た物）に、電文の緯度と経度を入れた点
+  const at = await evaluate(`(async () => { const map = await import("/display/map.js"), view = map.overviewView(100), [x, y] = map.project(132.4, 33.2); return [view.scale * x + view.tx, view.scale * y + view.ty]; })()`);
+  check("P4-EMAP-T03 公開の後に開いたページに、35 区域の塗り・× 印・名札・「予測震度」が出る", paints.length === 35 && forecast.painted === 35 && JSON.stringify(forecast.names) === JSON.stringify(["豊後水道"]) && forecast.title === "予測震度"
+    && forecast.crosses.length === 1 && forecast.crosses[0].every((value, i) => Math.abs(value - at[i]) < 0.01), JSON.stringify({ forecast, at }));
+  await evaluate(`document.getElementById("map-land-shape").__smoke = true; document.getElementById("map-area-622").__smoke = true`);
+  live.publishWire(eewSnapshot(2, { ...report, epi: null, cancel: { at: "2024-04-17T23:17:00+09:00", text: null, form: "one" } }, []), true);
+  await until(`document.getElementById("map-title") == null`);
+  const cancelledMap = await evaluate(readMap);
+  const kept = await evaluate(`["map-land-shape", "map-area-622"].every((id) => document.getElementById(id)?.__smoke === true)`);
+  check("P4-EMAP-T03 取消の値で、塗り・× 印・名札・「予測震度」が全部消え、陸と区域の形の要素は同じ物のまま", kept && JSON.stringify(cancelledMap) === JSON.stringify({ painted: 0, crosses: [], names: [], title: null }), JSON.stringify({ kept, cancelledMap }));
 }
 
 try {

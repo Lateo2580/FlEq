@@ -1,7 +1,7 @@
 // P4-DISPLAY-SHELL-001（S0）DOM の入口。ここだけが DOM・EventSource・performance・timer を触る（P4-DS-AC01 (1)）。
 // 描くのは screenFrame が返した値だけで、行の字と矩形を DOM の側で作らない（P4-DS-AC08 (2)）。
 
-import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
+import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame } from "./frame.js";
@@ -193,7 +193,7 @@ function drawStatus(status: readonly ShellRow[]): void {
 
 function render(): void {
   const now = Date.now();
-  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell, silent });
+  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell, silent, map: mapShapes() });
   clipMiddle(next.cover);
   drawCards(next.cards);
   const { rect } = next.clock;
@@ -203,8 +203,8 @@ function render(): void {
   drawStatus(next.status); drawMore(next.more);
   drawMap(next);
   for (const item of next.diagnostics) {
-    // 作れなかったカードは登録と番目ごとに 1 回。例外の字や理由を鍵に入れると、長時間の表示で増え続ける（P4-SCF-RES-01）
-    const key = item.reason === "cardSourceOverMax" ? `${item.reason}:${item.entry}:${item.returned}:${item.max}` : `card:${item.entry}:${item.index}`;
+    // 作れなかったカードは登録と番目ごとに 1 回、地図は 1 回（P4-EMAP-AC04 (5)）。例外の字や理由を鍵に入れると、長時間の表示で増え続ける（P4-SCF-RES-01）
+    const key = item.reason === "cardSourceOverMax" ? `${item.reason}:${item.entry}:${item.returned}:${item.max}` : item.reason === "mapThrew" ? item.reason : `card:${item.entry}:${item.index}`;
     if (!loggedDiagnostics.has(key)) { loggedDiagnostics.add(key); console.warn(item.reason, item); }
   }
   frame = next;
@@ -314,7 +314,7 @@ function drawMap(next: ShellFrame): void {
   drawTitle(next.mapTitle, next.status);
   if (layers == null) return;
   const painted = new Map(next.map.filter((item) => item.layer === "forecastLocalE").map((item) => [item.code, item] as const));
-  const outside: SVGElement[] = [], inside: SVGElement[] = [], labels: SVGElement[] = [], edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
+  const outside: SVGElement[] = [], inside: SVGElement[] = [], owns: SVGElement[] = [], labels: SVGElement[] = [], edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
   for (const [code, { group }] of layers.region) {
     const item = painted.get(code), color = item == null ? null : item.hatch ? "url(#map-hatch)" : mapColor(item.token);
     group.setAttribute("display", color == null ? "none" : "inline");
@@ -323,9 +323,9 @@ function drawMap(next: ShellFrame): void {
     // 震度 7 の枠（表 §3 の 4）: 外側は外へ int-7-edge → ink-dark、内側は境から ink-dark → int-7-edge。段 9 の区域の境の線は g に置かず、自分の形で切り抜いた use で内側の 0.5px だけに引き（陸の形でも切り、海の上に出さない。P4-COLOR-AC03 (e)）、枠はその手前（P4-COLOR-D-INT7-LINE=C）
     if (item?.int7Edge === "outside") outside.push(svg("use", { href, class: "map-int7-line", "stroke-width": 2 * (edge + line) }), svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * edge }));
     if (item?.int7Edge != null) {
-      const clip = svg("clipPath", { id: `map-clip-${code}` }), own = svg("use", { href, fill: "none", "stroke-width": LAYOUT.map.region, "clip-path": `url(#map-clip-${code})` }), ashore = svg("g", { "clip-path": "url(#map-land-clip)" });
-      clip.append(svg("use", { href })); own.style.stroke = REGION_LINE[item.token] ?? ""; ashore.append(own);
-      inside.push(clip, ashore, ...(item.int7Edge === "inside" ? [svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
+      const clip = svg("clipPath", { id: `map-clip-${code}` }), own = svg("use", { href, fill: "none", "stroke-width": LAYOUT.map.region, "clip-path": `url(#map-clip-${code})` });
+      clip.append(svg("use", { href })); own.style.stroke = REGION_LINE[item.token] ?? ""; owns.push(own);
+      inside.push(clip, ...(item.int7Edge === "inside" ? [svg("use", { href, class: "map-int7-edge", "stroke-width": 2 * (edge + line), "clip-path": `url(#map-clip-${code})` }),
         svg("use", { href, class: "map-int7-line", "stroke-width": 2 * line, "clip-path": `url(#map-clip-${code})` })] : []));
     }
     if (item?.label != null) {
@@ -339,7 +339,7 @@ function drawMap(next: ShellFrame): void {
   const ranks = Object.keys(REGION_LINE), order = [...painted.values()].sort((a, b) => ranks.indexOf(a.token) - ranks.indexOf(b.token)), key = order.map((item) => `${item.code}:${item.int7Edge ?? ""}`).join();
   if (key !== mapOrder) { mapOrder = key; for (const item of order) { const group = layers.region.get(item.code)?.group; if (group != null) (item.int7Edge != null ? layers.top : layers.regions).append(group); } }
   layers.outside.replaceChildren(...outside);
-  layers.inside.replaceChildren(...inside);
+  if (owns.length > 0) { const ashore = svg("g", { "clip-path": "url(#map-land-clip)" }); ashore.append(...owns); inside.unshift(ashore); } layers.inside.replaceChildren(...inside); // 陸で切るまとまりは全部の区域で 1 つ。区域ごとに作ると、描く時間が震度 7 の区域の数だけ延びる（P4-EMAP-D-CLIP）
   layers.labels.replaceChildren(...labels);
   drawMarks(layers, next.marks, view);
 }
@@ -510,7 +510,7 @@ function connect(): void {
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）。client が変わった受信は shell を新しい object にし、次に描くまで押下を止める（P4-EFR-AC02、DS-LAYER-23）
-    shell = { ...receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell, silent }) };
+    shell = { ...receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell, silent, map: mapShapes() }) };
     requestFrame();
   });
   link = { source, end: () => { dropClose(); close(); offHeartbeat(); offSnapshot(); } };
@@ -524,6 +524,11 @@ function drawMore(more: ShellFrame["more"]): void {
   moreEl.textContent = more.text;
   moreEl.style.left = px(more.rect.x); moreEl.style.top = px(more.rect.y); moreEl.style.width = px(more.rect.w); moreEl.style.height = px(more.rect.h);
   screenEl.append(moreEl);
+}
+
+// 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）
+function mapShapes(): ShellMapShapes | null {
+  return mapLayers == null ? null : { scale: mapScale, areas: mapLayers.areas, anchors: mapLayers.anchors, pref: mapLayers.pref };
 }
 
 boot();
