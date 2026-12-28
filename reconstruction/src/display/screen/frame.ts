@@ -6,7 +6,7 @@ import type {
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
-import { clockText, formatJstTime } from "./time.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types";
+import { clockText, formatJstTime } from "./time.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
@@ -311,11 +311,23 @@ function domainRows({ current, connection, recovery }: DisplayWireSnapshot, sile
 }
 
 // ---- 緊急地震速報の地図（P4-EEW-MAP-001）----
+// 画面が読む欄の全部。型に合わない字は、描く途中で初めて例外になり、取り消された地震の × 印が残る（P4-EMAP-AC04 (3)(4)）
+const isForecast = fields<MapForecastLayer>({
+  map: list(fields<ShellMapPaint>({ layer: isString, code: isString, token: isString, hatch: oneOf(true, false), int7Edge: oneOf(null, "inside", "outside"),
+    label: orNull(fields<NonNullable<ShellMapPaint["label"]>>({ text: isString, x: isNumber, y: isNumber, token: isString })) })),
+  marks: list(fields<ShellMapMark>({ id: isString, lat: isNumber, lon: isNumber, token: isString, kind: oneOf("eewEpicenter"), letter: orNull(isString),
+    label: orNull(fields<NonNullable<ShellMapMark["label"]>>({ text: isString, x: isNumber, y: isNumber, training: oneOf(true, false) })) })),
+  title: orNull(isString),
+});
 // 作れない時は地図だけを空にする。ここで受け止めないと、値の 1 か所の不具合でカードの続報と取消まで描かれない（P4-EMAP-D-FAULT）
 function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
   const none = { map: [], marks: [], title: null, faults: [] };
   if (map == null || snapshot == null || unsupported) return none;
-  try { return { ...eewMap(snapshot, map), faults: [] }; } catch (error) { return { ...none, faults: [{ reason: "mapThrew", error }] }; }
+  try {
+    const layer = eewMap(snapshot, map), wrong = isForecast(layer);
+    if (wrong != null) throw new TypeError(`map${wrong}`);
+    return { ...layer, faults: [] };
+  } catch (error) { return { ...none, faults: [{ reason: "mapThrew", error }] }; }
 }
 
 export { receiveShell, screenFrame, shellSync };
