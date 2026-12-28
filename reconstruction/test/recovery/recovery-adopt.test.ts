@@ -2645,3 +2645,72 @@ describe("P4-NMK-T05 acceptance / P4-NMK-AC04: a warning that never rang before 
     }
   });
 });
+
+describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirmed after a reconnection", () => {
+  const UNITS = ["U-T", "U-N", "U-V"] as const;
+  type World = Awaited<ReturnType<typeof setup>>;
+  const E = (n: number) => `2099123100070${n}`;
+  const tsunami = (n: number, atMs: number, operation: ListHead["operation"] = "normal") => report(E(n), atMs, [{ code: "311", name: "a", kind: "62" }], operation);
+  // 同じ区域の code が 2 つある報は U-T が断る。
+  const refused = (n: number, atMs: number, operation: ListHead["operation"] = "normal") =>
+    report(E(n), atMs, [{ code: "311", name: "a", kind: "51" }, { code: "311", name: "b", kind: "51" }], operation);
+  const confirmed = (t: World) => UNITS.filter((unit) => t.whole(unit) == null);
+  // 起動の取り直しで 3 分野が確認済みになった所から始める。
+  async function world(): Promise<World> {
+    const t = await setup(undefined, undefined, true, ["telegram.earthquake", "telegram.volcano"]);
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.h.root.attachRecovery(t.io, Object.fromEntries(UNITS.map((unit) => [unit, walkStart(null, "empty", t.now.wallTimeMs)])),
+      Promise.resolve(UNITS.map((unit) => ({ unit, kind: "listed" as const, heads: [] }))));
+    await t.drive();
+    expect(confirmed(t)).toEqual(UNITS);
+    return t;
+  }
+  // 切れてすぐ戻り、60 秒の後の取り直しが成功するまで。
+  async function reconnected(t: World) {
+    t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now });
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.advance(MINUTE);
+    t.h.root.tick(t.now);
+    await t.drive();
+    expect(UNITS.map((unit) => t.progress(unit)?.state)).toEqual(["recovered", "recovered", "recovered"]);
+    return confirmed(t);
+  }
+
+  it("P4-FRH-T01 acceptance / AC01・AC02: the failed unit alone stays unconfirmed for its range, and is confirmed by the next recovery after it", async () => {
+    const t = await world();
+    await t.live(refused(1, T0));
+    expect(await reconnected(t)).toEqual(["U-N", "U-V"]);
+    // 後の報を正しく採っても外れず、日数も変わらない。取り直しの結果を採る時が、失敗から 7 日の 1 ms 前。
+    await t.live(tsunami(2, T0 + MINUTE));
+    expect(t.h.unit("U-T").forecasts.map((item) => item.eventId)).toEqual([E(2)]);
+    t.advance(7 * 24 * 60 * MINUTE - 2 * MINUTE - 1);
+    expect(await reconnected(t)).toEqual(["U-N", "U-V"]);
+    // 日数が過ぎただけでは戻らず、次の取り直しで戻る。
+    t.advance(MINUTE);
+    t.h.root.tick(t.now);
+    await t.drive();
+    expect(confirmed(t)).toEqual(["U-N", "U-V"]);
+    expect(await reconnected(t)).toEqual(UNITS);
+  });
+
+  it("P4-FRH-T02 contractBoundary / AC01 (2): the reports that are not remembered are confirmed by the next recovery", async () => {
+    const cards = (t: World, unit: "U-T" | "U-V") => (t.h.root.state.mirror[unit].view.unreadableCards ?? []).map((card) => card.kind);
+    // seen は、切れる前にその報がその扱いになった事。
+    const rows: readonly Readonly<{ name: string; send: (t: World) => Promise<unknown>; seen: (t: World) => unknown; expected: unknown }>[] = [
+      { name: "古い続報", send: async (t) => { await t.live(tsunami(3, T0)); await t.live(tsunami(3, T0 - 5 * MINUTE)); },
+        seen: (t) => [t.h.unit("U-T").forecasts.length, cards(t, "U-T"), confirmed(t)], expected: [1, [], UNITS] },
+      { name: "噴火速報の失敗", send: (t) => uwLive(t, "VFVO56", volcanoXml("67_01_01_140927_VFVO56").replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>x")),
+        seen: (t) => [cards(t, "U-V"), t.whole("U-V")], expected: [["unreadable"], "unreadableReport"] },
+      { name: "訓練の津波の失敗", send: (t) => t.live(refused(4, T0, "training")),
+        seen: (t) => [cards(t, "U-T"), t.whole("U-T", "training")], expected: [["unreadable"], "unreadableReport"] },
+      { name: "電文として読めない津波の報", send: (t) => t.live(tsunami(5, T0).replace("</Head>", "</Hed>")),
+        seen: (t) => cards(t, "U-T"), expected: ["unidentified"] },
+    ];
+    for (const { name, send, seen, expected } of rows) {
+      const t = await world();
+      await send(t);
+      expect(seen(t), name).toEqual(expected);
+      expect(await reconnected(t), name).toEqual(UNITS);
+    }
+  });
+});

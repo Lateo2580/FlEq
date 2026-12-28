@@ -70,7 +70,7 @@ import {
 import type { MirrorUnit, PublisherState, RuntimeMirror } from "./shared-runtime";
 import { classifyHeadType, executionPlaces, placeOfHeadType, runtimeUnits } from "./unit-coverage";
 import { familyFor } from "../decode-material/decode-material";
-import { RECOVERABLE_UNITS, WALK_ORDER, bodiesFor, buildDigest, recoveryPlan, recoveryStart, walkDiagnostics, widerStart, windowOf } from "../recovery/recovery";
+import { RECOVERABLE_UNITS, WALK_ORDER, bodiesFor, bodyType, buildDigest, recoveryPlan, recoveryStart, walkDiagnostics, widerStart, windowOf } from "../recovery/recovery";
 import type { Restored, WalkStart } from "../recovery/recovery";
 import { EewWindow, FreshnessLedger } from "../recovery/watch";
 import type { DmdataClassification } from "../../contracts/p3-dmdata-connect.types";
@@ -405,7 +405,7 @@ class RuntimeCompositionRoot {
   private readonly unhealthy = new Set<ExecutionPlace>();
   // P3-C3B-AC08: an input waiting for its unit's held expiry update to be sent first (at most one per place).
   // P3-UWR-AC04 の自分の保存中の留保もここに置く（新しい queue を作らない、P3-UWR-RES-02）。
-  private readonly delayedInputs = new Map<ExecutionPlace, ParserEnvelope>();
+  private readonly delayedInputs = new Map<ExecutionPlace, ParserEnvelope>(); private readonly inputTypes = new Map<ExecutionPlace, string>(); // inputTypes: 場所ごとの処理中の 1 件の種類（返信には載らない。P4-FRH-AC01 (1)）
   // P3-UWR-AC04: 非緊急の実行場所ごとの、保存で留保した入力を置いた時刻（注入時計の monotonic）。再保存へ切り替えても延ばさない。
   private readonly holdSince = new Map<ExecutionPlace, number>();
   // P3-UWR-HOLD-REPEAT=A: 留保が満了した時に出ていた自分の権。その checkpointDone を反映するまで、その owner の入力を再び留保しない。
@@ -834,7 +834,7 @@ class RuntimeCompositionRoot {
       confirmation: confirmOutput(state.confirmation, this.units, output, clock, evidenceSequence) };
     // P3-REC-AC09 (1)(2): unit×operation ごとの最後の負の証拠の入力番号（absorb ごとに O(証拠)）。
     if (evidenceSequence != null) for (const evidence of output.confirmationEvidence)
-      if (evidence.source !== "acceptedReport") for (const scope of evidence.scopes) this.noteNegative(scope.unit, scope.operation, evidenceSequence);
+      if (evidence.source !== "acceptedReport") for (const scope of evidence.scopes) { this.noteNegative(scope.unit, scope.operation, evidenceSequence); if (evidence.source === "unreadableReport" && scope.operation === "normal" && bodyType(scope.unit, this.inputTypes.get(place) ?? "")) this.failedAtMs.set(scope.unit, clock.monotonicMs); } // P4-FRH-AC01
     output.diagnostics.forEach((event) => this.enqueueDiagnostic(event));
     return true;
   }
@@ -867,7 +867,7 @@ class RuntimeCompositionRoot {
   // P3-UWR-AC04: 非緊急の owner は、自分の保存中もその入力を留保する（2 つの遅延は別に判定し、両方が消えたときだけ送る）。
   private sendInput(place: ExecutionPlace, envelope: ParserEnvelope): void {
     const clock = this.clock();
-    this.reclaimExpired(clock, placeUnits(place));
+    this.reclaimExpired(clock, placeUnits(place)); this.inputTypes.set(place, envelope.payload.item.headType);
     if (this.inputWaits(place, clock.monotonicMs)) this.delayedInputs.set(place, envelope);
     else this.post(place, { kind: "input", envelope });
   }
@@ -2061,7 +2061,7 @@ class RuntimeCompositionRoot {
   // 起動の取り直しが採用で終わっていない unit の起動の範囲（AC02 (7) の最も古い起点）。
   private readonly uncovered = new Map<RuntimeUnitId, WalkStart>();
   // unit×operation ごとの最後の負の証拠の入力番号（AC09 (1)(2)）。
-  private readonly negatives = new Map<string, number>();
+  private readonly negatives = new Map<string, number>(); private readonly failedAtMs = new Map<RuntimeUnitId, number>(); // failedAtMs: 取り直しで本文を取る種類の通常の報に、最後に失敗した時（monotonic、保存しない）。無いと、中身を取れていないまま次の取り直しで確認済みに戻る（P4-FRH-AC01）
   // settle は adopt の返信を反映する前に同期で当てる口（P3-RB-AC02 (1)）。
   private readonly recoveryReplies = new Map<string, Readonly<{ place: ExecutionPlace; done: (reply: RecoveryDone | null) => void; settle?: (reply: RecoveryDone) => void }>>();
   // P3-RB-AC02 (2): adopt を送ってから返信を反映するまでの unit（候補は全体で 1 つ）。その間は権を出さない（無いと owner が上がった世代を古い境界で書き、
@@ -2347,7 +2347,7 @@ class RuntimeCompositionRoot {
     } else if (same) this.recoveryUnsatisfied(unit, "notAdopted", notAdopted); // P3-RR-AC04: 本文は取れたので取得の失敗の語にしない
     // 解決の後にも穴（取り直しの間に断った入力ほか）が残る unit には確認を出さない（統合担当の決め、r0 Opus (C)）。
     // P4-RCF-AC01 の K1・AC02 (2): 受信中になる前に引いた一覧は繋がるまでの報を覆わず、この回の途中で満了した疑い（やり直しの印の start）はこの一覧が見ていない。
-    const scopes = complete && same && run.confirmable && this.wanted.get(unit)?.start == null && !this.checkpoint.boundaries.hasHole(unit)
+    const scopes = complete && same && run.confirmable && this.wanted.get(unit)?.start == null && !this.checkpoint.boundaries.hasHole(unit) && clock.monotonicMs - (this.failedAtMs.get(unit) ?? -Infinity) >= windowOf(unit) // P4-FRH-AC02 (1): 失敗から範囲の日数の間は確認を出さない
       ? recoveredOperations.filter((operation) => (this.negatives.get(`${unit}/${operation}`) ?? -Infinity) <= run.listSequence)
         .map((operation) => ({ unit, kind: "unit" as const, operation })) : [];
     if (scopes.length !== 0) this.dispatch({ kind: "coverageVerified", runId: this.state.runId, epoch: run.epoch, scopes, clock });

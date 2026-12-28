@@ -526,6 +526,6 @@ function buildDigest(results: readonly UnitWalkResult[], starts: Readonly<Partia
   return { digest, utf8Bytes: jsonBytes(digest) };
 }
 
-export { BodyRequestLane, ListRequestLane, RECOVERABLE_UNITS, WALK_ORDER, windowOf, bodiesFor, buildDigest, fetchBody, listTelegramPage, pollClassification, recoveryPlan,
+export { BodyRequestLane, ListRequestLane, RECOVERABLE_UNITS, WALK_ORDER, windowOf, bodiesFor, bodyType, buildDigest, fetchBody, listTelegramPage, pollClassification, recoveryPlan,
   recoveryStart, startupPlan, walkDiagnostics, walkList, walkStart, widerStart };
 export type { Restored, WalkStart };
