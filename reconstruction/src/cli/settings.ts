@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import type { EewLogField, FleqSettings, LegacyNotifyCategory, MuteRule, PersistedMute } from "../../contracts/p3-cli-repl.types";
-import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types";
+import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types"; import type { MapDisplayScale } from "../../contracts/p4-map.types";
 
 // P3-CLI-AC03・AC04・AC17: 新築の設定ファイルの場所・読み戻し・書き込み・今までの fleq の設定の移行・REPL の保存の列。
 // 読み戻しは欄ごとに確かめて組み立てる。無いと: 壊れた値が黙って既定に戻り、受信区分が 5 区分へ広がる（P3-CLI-D-INVALID）。
@@ -25,7 +25,7 @@ const EEW_LOG_FIELDS: readonly EewLogField[] = [
   "hypocenter", "originTime", "coordinates", "magnitude", "forecastIntensity", "maxLgInt", "forecastAreas",
   "lgIntensity", "isPlum", "hasArrived", "diff", "maxIntChangeReason",
 ];
-const MUTE_LEVELS: readonly MuteRule["level"][] = ["normal", "warning", "critical"];
+const MUTE_LEVELS: readonly MuteRule["level"][] = ["normal", "warning", "critical"]; const DISPLAY_SCALES: readonly MapDisplayScale[] = [100, 90, 80, 70, 60, 50];
 // 18 分野×3 段（同じ組の重複なし、P3-CLI-RES-04）。
 const MUTE_RULE_LIMIT = 54;
 const APP_NAME_MAX_BYTES = 24;
@@ -153,7 +153,7 @@ const FIELDS: Readonly<Record<keyof FleqSettings, Field>> = {
   display: { kind: "bool", description: "情報ディスプレイ (ブラウザ表示サーバ) の有効/無効 (true/false)", reason: BOOL,
     check: (v, o) => typeof v === "boolean" && put(o, "display", v) },
   displayPort: { kind: "number", description: "情報ディスプレイのポート (1〜65535、既定 7789)", reason: "1〜65535 の 10 進の整数",
-    check: (v, o) => isInt(v, 1, 65535) && put(o, "displayPort", v) }, tsunamiBlink: { kind: "bool", description: "情報ディスプレイの地図で、津波の線を点滅させるか (true/false、既定 true)。false なら点いたままにします。津波注意報の線と予測震度 7 の枠は同じ黄なので、点いたままでは見分けにくくなります", reason: BOOL, check: (v, o) => typeof v === "boolean" && put(o, "tsunamiBlink", v) }, // P4-TSL-AC11
+    check: (v, o) => isInt(v, 1, 65535) && put(o, "displayPort", v) }, tsunamiBlink: { kind: "bool", description: "情報ディスプレイの地図で、津波の線を点滅させるか (true/false、既定 true)。false なら点いたままにします。津波注意報の線と予測震度 7 の枠は同じ黄なので、点いたままでは見分けにくくなります", reason: BOOL, check: (v, o) => typeof v === "boolean" && put(o, "tsunamiBlink", v) }, displayScale: { kind: "number", description: `情報ディスプレイのカードと時計の大きさ (%)。${DISPLAY_SCALES.join(", ")} のどれか、既定 100。小さくすると、空いた所に中身を多く出します。地図の大きさは列の幅に合わせて変わります`, reason: `${DISPLAY_SCALES.join(", ")} のどれか（% は付けない）`, check: (v, o) => put(o, "displayScale", v) }, // P4-TSL-AC11。displayScale は P4-DSC-D-FILE: ここで断ると、手で書いた誤りで起動も直しもできない。6 つの値かは displayScaleOf で見る
   displayHost: { kind: "string", description: "情報ディスプレイのバインド先 (今は 127.0.0.1 だけ)", reason: "127.0.0.1 だけ",
     check: (v, o) => v === "127.0.0.1" && put(o, "displayHost", v) },
   displayToken: { kind: "string", description: "情報ディスプレイのアクセストークン（今は 127.0.0.1 からだけ開くので使われません）", reason: "空でない文字列",
@@ -352,7 +352,7 @@ function showLines(settings: FleqSettings): string[] {
     if (found == null) continue;
     const [, value] = found;
     const shown = (key === "apiKey" || key === "displayToken") && typeof value === "string" ? mask(value)
-      : key === "mute" && settings.mute != null ? muteText(settings.mute)
+      : key === "mute" && settings.mute != null ? muteText(settings.mute) : key === "displayScale" && displayScaleOf(value) == null ? "（表示スケールに使えない値）"
       : Array.isArray(value) ? value.join(", ") : typeof value === "object" ? JSON.stringify(value) : String(value);
     lines.push(`${key} = ${shown}`, `# ${fieldOf(key)?.description ?? ""}`);
   }
@@ -408,6 +408,14 @@ function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) =
   return { request, idle: async () => { while (running != null) await running; return afterClose; } };
 }
 
-export { appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSettingsSaver, EEW_LOG_FIELDS, fieldOf, loadSettings, mask,
+// ── 表示スケール（P4-DISPLAY-SCALE-001） ──
+
+/** 6 つの値ならその値、ほかは null。 */
+const displayScaleOf = (value: unknown): MapDisplayScale | null => DISPLAY_SCALES.find((item) => item === value) ?? null;
+/** 起動の時に端末へ出す 1 行（P4-DSC-AC01 (5)）。file に書いた null は「設定が無い」ではなく使えない値なので、undefined とだけ比べる。 */
+const displayScaleNotice = (value: unknown): string | null => value === undefined || displayScaleOf(value) != null ? null
+  : `表示スケール（displayScale）は、${DISPLAY_SCALES.join(", ")} のどれでもないので、100% にします。fleq config set displayScale で設定し直してください`;
+
+export { appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSettingsSaver, displayScaleNotice, displayScaleOf, EEW_LOG_FIELDS, fieldOf, loadSettings, mask,
   NOTIFY_CATEGORIES, NOTIFY_KEYS, parseClassifications, Refusal, rereadSettings, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText };
 export type { Context, Loaded, ReplOverlay };
