@@ -1547,4 +1547,66 @@ describe("P4-RN-T04 regression / P4-RN-AC04: a desktop notice of this run that e
     await h.settle();
     expect([waits(h), counted(h)]).toEqual([[], [["notificationExpired", 2]]]);
   });
+
+  const expiredOf = (h: Harness, place: "urgent" | "seismic", unit: "U-T" | "U-Q") => h.owners.get(place)!["state"]!.losses[unit]?.find((row) => row.reason === "notificationExpired")?.count ?? 0;
+  const drive = async (h: Harness) => { for (let turn = 0; turn < 30; turn += 1) { await h.settle(); await new Promise((done) => setTimeout(done, 0)); } };
+  // 1 分野・本文 1 件の取り直し。body は本文の取得を待たせる口。
+  const recover = (h: Harness, unit: "U-T" | "U-Q", headType: string, clock: ClockReading, body: () => Promise<string>) => h.root.attachRecovery({ classifications: ["telegram.earthquake"],
+    walk: async (plan) => plan.map((item) => ({ unit: item.unit, kind: "listed" as const, heads: [] })), fetchBody: async () => ({ kind: "ok", bytes: Buffer.from(await body()), contentType: "application/xml" }), notBefore: () => -Infinity },
+  { [unit]: walkStart(null, "empty", clock.wallTimeMs) }, Promise.resolve([{ unit, kind: "listed", heads: [{ id: "rn", unit, headType, receivedAtMs: clock.wallTimeMs, operation: "normal", title: "", headline: null, reportDateTime: null,
+    infoType: "発表", serial: null, eventId: null, controlDateTime: null, controlStatus: "通常", test: false, editorialOffice: null }] }]));
+  const adoptions = (h: Harness) => h.delivered.flatMap(({ reply }) => reply.kind === "recoveryDone" ? [reply.result.kind] : []);
+
+  // 受入条件 P4-RN-AC04 (2): 道具の確かめの前に開いた取り直しの候補の中で期限が来て、毎秒の処理より先に採られる順（ヘルツのレビューの P2-1）。
+  it("does not count a desktop notice that expires inside a recovery candidate opened before the tool was found missing", async () => {
+    let now = at(0), give!: (xml: string) => void;
+    const text = Buffer.from(unitBodies["U-Q"].body).toString("utf8").replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>2024-04-17T23:14:00+09:00"), h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: notStarted });
+    await startHarness(h, "t11", now, false);
+    await submit(h, envelope("t11", "VXSE53", "drill", Buffer.from(text.replace("<Status>通常</Status>", "<Status>訓練</Status>")), now));
+    expect(h.unit("U-Q").intents.map((item) => [item.channel, item.expiresAt - item.createdAt])).toEqual([["desktop", 180_000]]);
+    now = at(1_000);
+    recover(h, "U-Q", "VXSE53", now, () => new Promise((done) => { give = done; }));
+    await drive(h);
+    expect(adoptions(h)).toEqual(["opened"]);
+    now = at(3_000);
+    h.root.dispatch({ kind: "notificationProbeCompleted", channels: { desktop: unavailable, sound: { kind: "idle" } }, clock: now });
+    // 本文は期限の 10 ms 前に送られ、分野の側が期限の 10 ms 後に読む。
+    now = at(179_990);
+    const unhold = h.holdRequests((place, request) => place === "seismic" && request.kind === "input");
+    give(text.replace(/<EventID>[^<]*<\/EventID>/, "<EventID>20240417231500</EventID>"));
+    await drive(h);
+    expect(h.heldRequests.map(({ request }) => request.kind)).toEqual(["input"]);
+    now = at(180_010);
+    unhold();
+    h.releaseRequests("seismic");
+    await drive(h);
+    expect([adoptions(h), h.unit("U-Q").intents.filter((item) => item.operation === "training"), expiredOf(h, "seismic", "U-Q")]).toEqual([["opened", "adopted"], [], 0]);
+    await h.root.diagnostics.flush();
+  });
+
+  // 契約境界 P4-RN-AC04 (4): 読めない報の通知の ID は取り直しの番号から作るので、次の起動の別の通知と同じになる（ヘルツのレビューの P2-2）。
+  it("counts the restored notice once and not this run's notice that reuses its ID", async () => {
+    const config = await settings(), unread = vtse41({ eventId: "20240417231400", at: "2024-04-17T23:14:00+09:00", areas: [] }).replace("<Head", "<Hd").replace("</Head>", "</Hd>");
+    let now = at(0);
+    const run = async () => { const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: notStarted }); await startProbed(h, now, { desktop: unavailable, sound: unavailable }); return h; };
+    const desktops = (h: Harness) => h.unit("U-T").intents.flatMap((item) => item.channel === "desktop" ? [item.id] : []);
+    const before = await run();
+    recover(before, "U-T", "VTSE41", now, async () => unread);
+    await drive(before);
+    const old = desktops(before);
+    expect(old).toHaveLength(1);
+    await before.root.driveCheckpoint(); await before.settle(); await before.root.diagnostics.flush();
+    now = { wallTimeMs: at(300_000).wallTimeMs, monotonicMs: 0 };
+    const h = await run();
+    h.root.tick(now); await h.settle();
+    const restored = expiredOf(h, "urgent", "U-T");
+    expect([desktops(h), restored]).toEqual([[], old.length + 1]); // 戻したデスクトップと音
+    recover(h, "U-T", "VTSE41", now, async () => unread);
+    await drive(h);
+    expect(desktops(h)).toEqual(old);
+    now = { wallTimeMs: at(481_000).wallTimeMs, monotonicMs: 181_000 };
+    h.root.tick(now); await h.settle();
+    expect([desktops(h), expiredOf(h, "urgent", "U-T") - restored]).toEqual([[], 1]); // 今回の分は音だけ
+    await h.root.diagnostics.flush();
+  });
 });

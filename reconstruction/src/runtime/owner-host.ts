@@ -105,7 +105,7 @@ class OwnerHost {
     const switched = (request.kind === "restore" || request.kind === "input" || request.kind === "deadline")
       && this.switchedToVerified(request.basis); this.settles = request.basis === "verified" && (request.kind === "input" || request.kind === "deadline");
     if (request.kind === "restore") { this.restore(request.runId, switched); return; }
-    if (this.state != null && request.desktopMissing === true && this.state.desktopMissing !== true) this.state = { ...this.state, desktopMissing: true }; const state = this.state;
+    if (this.state != null && request.desktopMissing === true && this.state.desktopMissing !== true) { this.state = { ...this.state, desktopMissing: true }; if (this.candidate != null) this.candidate.shadow = { ...this.candidate.shadow, desktopMissing: true }; } const state = this.state; // P4-RN-AC04 (2): 開いている候補の件数は採用で live に置き換わるので、候補にも立てる
     if (state == null) throw new Error("owner has not restored");
     if (state.finalized && request.kind !== "checkpointGrant") throw new Error("owner is finalized");
     switch (request.kind) {

@@ -50,7 +50,7 @@ type OwnerState = Readonly<{
   // false once the shutdown input was applied: a later parser input is not applied (P2-WIRE-T04).
   accepting: boolean;
   // true once finalized: no deadline and no input is applied (spec §5.9 step 4).
-  finalized: boolean; desktopMissing?: true; restoredIntents?: ReadonlySet<string>; // P4-RN-AC04: デスクトップ通知の道具が無いと決まった印と、前の回の保存から戻した待ちの ID（どちらも保存しない）
+  finalized: boolean; desktopMissing?: true; restoredIntents?: ReadonlySet<string>; // P4-RN-AC04: デスクトップ通知の道具が無いと決まった印と、前の回の保存から戻した待ちの restoredKey（どちらも保存しない）
 }>;
 
 type OwnerStep = Readonly<{
@@ -431,7 +431,7 @@ units: UnitTable, codecs: CodecMap<RuntimeUnitStates>): OwnerStep & Readonly<{ r
     if (decoded.kind !== "restored") { restoration[unit] = { kind: "unavailable", reason: "noValidSlot" }; return; }
     const persistence: PersistenceStatus = { kind: "saved", currentGeneration: envelope.generation,
       savedGeneration: envelope.generation, savedCapturedAt: envelope.capturedAt, savedAckAt: null, dirtySince: null };
-    const seeded = { ...decoded.state, persistence }; for (const intent of decoded.state.intents) restoredIntents.add(intent.id);
+    const seeded = { ...decoded.state, persistence }; for (const intent of decoded.state.intents) restoredIntents.add(restoredKey(intent));
     // P3-NL-AC14 (6): lastAt＋24 時間を過ぎた行は復元のときに外す。
     const kept = keptLosses(envelope.losses ?? [], input.clock.wallTimeMs).losses;
     // P3-UM-AC11 (4)(6): 受信時刻＋24 時間を過ぎたカードは復元のときに外す（H39 には数えない）。
@@ -1177,8 +1177,10 @@ function quakeText(records: readonly WireTransient[] | undefined, request: Bulle
 
 // ---- P4-REMOVAL-NAMES-001 発注 2: 通知の道具が無い機械での H39 の件数 ----
 // 今回の起動で作ったデスクトップの通知は、道具が無ければ出しようが無いので、期限で終わっても数えない（P4-RN-AC04 (1)）。前の回の保存から戻した分は今どおり数える（同 (4)）。
-const quietExpiry = (state: OwnerState, intent: Pick<NotificationIntent, "id" | "channel"> | undefined): boolean =>
-  state.desktopMissing === true && intent?.channel === "desktop" && state.restoredIntents?.has(intent.id) !== true;
+const quietExpiry = (state: OwnerState, intent: Pick<NotificationIntent, "id" | "channel" | "createdAt"> | undefined): boolean =>
+  state.desktopMissing === true && intent?.channel === "desktop" && state.restoredIntents?.has(restoredKey(intent)) !== true;
+// 取り直しの読めない報の通知の ID は起動ごとに同じになりうるので、作った時刻と組にする。
+const restoredKey = (intent: Pick<NotificationIntent, "id" | "createdAt">): string => `${intent.createdAt}/${intent.id}`;
 // 分野の期限切れの診断は、当てる前の待ちのうち期限の来た物の全部を、種類を分けずに 1 つの数で持つ。数えない分を引く（診断の行は変えない、同 (5)）。
 function toldLosses(state: OwnerState, intents: readonly NotificationIntent[], diagnostics: readonly DiagnosticDetails[], wallTimeMs: number): readonly DiagnosticDetails[] {
   return state.desktopMissing !== true ? diagnostics : diagnostics.map((item) => item.reason !== "notificationExpired" || item.count == null ? item
