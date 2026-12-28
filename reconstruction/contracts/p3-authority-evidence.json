@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e4e8e3ab8b58b7cbf8fe7c653767d6633cb51fe2",
-    "sha256": "1f51fc94694813539ecc7ae011d8303805e70f8b4e9e0e7fa34500b751cbbeca",
+    "sha256": "599b63f8c402871bb94ac28af965eb566c0e9c48fe956eceecd3f3bb3f10a4fc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -63,7 +63,7 @@
         "status": "closed",
         "resolution": "作者裁定（2026-10-10）: P3-AUTH-D-N-BUDGET=A（U-Nを288 KiB＝294,912）、P3-AUTH-D-SCHEMA=A、P3-AUTH-D-LAND-CANCEL=A。残存リスク(1)〜(8)を承認。独立レビュー（Opus、条件付きGO・P1 0・P2 1・P3 5）の指摘を条文に入れた: P2-1 T01の版の証拠の小試験を現況に効かないVYSE52で組み直す（74_01_04はCode 120で現況に効き、直す前から復元した現況のwatermarkでstale・duplicateになる）、P3-1 U-Vの旧保存の見分けをpayload単位にする、P3-2 Q-AUTH-BOUNDの内訳（81・83 byte）、P3-4 残存リスク(6)にVPNO50の終了、P3-5 計画§9のK1の行。P3-3（reportDateTimeMsを25 byteで数える）は安全側なのでそのまま。",
         "source": "作者裁定2026-10-10・独立レビュー"
-      }
+      }, {"id": "Q-AUTH-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は f34df161 に割り当て済み（f2c567c4、2026-10-10）。実装は e0d3f0f1 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -469,20 +469,6 @@
       "spec §4.2のU-Nの行（spec:477）の予算は、統合担当が起草のcommitで「288 KiB（2026-10-10 作者裁定 P3-AUTH-D-N-BUDGET=A、K2。当初 256 KiB）」へ改訂した（K5のspec:484、C11のspec:485と同じ形）。同じcommitで、spec:477を引くp3-nankai-unit.jsonの3参照・sequences.jsonの4参照・本契約の参照を新anchorへ、sequences.jsonの自己digestとそれを引く全契約のsequencesSha256・自己digestを機械同期した（期待値・旧契約の本文は変えていない）。実装担当はspecを変えず、定数（GENERATION_LIMIT）とdecodeの世代検査を294,912に揃える。",
       "残存リスク（作者承認済み（2026-10-10））: (1) A1の移行: K2より前の保存物ではU-Nの証拠が0件で、旧保存からの最初の復元ではF03が閉じない（新しい報で証拠ができるまで）。U-Vの両側のある警報はfamilyごとのidentityが分からず、そのfamilyの新しい報が来るまで火山コードの無い取消がidentityMissingのまま。U-Wのすでに後退した疑義は直らない。(2) 証拠は64件・7日（情報系列と同じ）で、退去・期限の後の古報はP3-LIFE-D-HORIZON=Aの保証外で新規に受理しうる。(3) 復元した証拠は事実を持たないので、復元の後の同じ版の再送は事実を比べずduplicate（食い違いのWARNが出ない、expiredと同じ）。復元の後の情報のviewは空のまま（本文を保存しない裁定）。(4) U-Nの保存の回数が増える（情報だけの報・情報の期限の回収で保存世代が進む）。(5) D-LAND-CANCEL=Aでは、VFVO50の取消で警報全体がcancelledになり、海上の警報がまだ有効でも新しいVFSVが来るまで表示から消える（P3-C9-MARINE=Aの既存の挙動。P3-UNIT-V-002 で解消）。(6) U-Wの疑義は上限以上の正常報の採用まで残るので、不正報の後に配信元が上限以上の正常報を出さないと疑義の表示が続く（単調にした代償）。clearMonitoringはVPNO50の終了でも通る（weather-current.ts:580）ので、上限より古い終了でも疑義の表示が残る。(7) 取消先着・land/marineの混在・不正報の後の古い正常報の実配信の頻度は未集計。(8) D-SCHEMA=Aでは、schemaVersionの文字列が保存の形を区別せず、新しい鍵の有無が旧保存の印になる（U-Nはevidenceの鍵、U-Vはpayloadの警報の全部が鍵を持つか全部持たないかで見分け、混在は拒否する）。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-AUTH-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK2のbaseOidを割り当てる。K1（配送e4e8e3ab）の後のbaseで、U-N・U-Vの試験fileがK3・K4と同時に編集されないことを確かめる（計画の順K5→K1→K2→K3→K4）。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "分岐と残存リスクの作者裁定（Q-AUTH-BRANCHES、2026-10-10 closed）"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

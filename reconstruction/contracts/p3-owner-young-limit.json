@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1eb82ad961a7c338bc58f8d9adfa785aee93fc91",
-    "sha256": "2213710c134d2171ca34eebb1d523cf2670c9a7489cf9827483d194ec0c3b782",
+    "sha256": "42c79b29397f1249ddd703aadb933f53ceec54c8d80be10a687e52b7e575517e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -89,7 +89,7 @@
         "closed": "E05-P の最大 RSS は 370.7・389.3・388.9MiB で 3 run とも Pass（上限 400MiB）。失効の前／後は 370.7／354.0・389.3／348.0・388.9／350.9MiB。E02-P の p99 は 2.82・2.94・3.14ms で Pass。ownerHeap の weatherCurrent の処理直後の heapUsed の最大は 157.3MiB（木の後 289.5、その前 413.3）。余裕は最大 10.7MiB",
         "remaining": "判定場所は Pi（P5）。Pi の E03（処理の時間、Q-WL2-PI-E03）への効き（手元で 1 入力 約 1.10 倍）は Pi で確かめる",
         "reason": "E05-P の測り直しを記録して閉じる"
-      }
+      }, {"id": "Q-WYL-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 185c0cdd に割り当て済み（f136497b、2026-10-12）。実装は cc3d1aea で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-WYL-PRECHECK に在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -272,20 +272,6 @@
       "AC02の表（上限なし・上限ありの各4件のheapTotalと時間、機械・Node・load average）と測定のscriptの中身",
       "残存リスク（作者承認 2026-10-12夕、ご主人、(1)〜(6)の全部。Q-WYL-AUTHOR）: (1) E05-Pが上限の内側に入るかは本契約では示さない。見込みは山が−25〜40MiBで、前回の最大420.3MiBから見て余裕は小さい (2) 若い世代を小さくすると回収（scavenge）が増え、weatherCurrentの1入力の時間が手元で約5〜10%増える。PiのE03（VPWS50のT2→dispatch p99≤1秒、Q-WL2-PI-E03）への効きは未確認 (3) 効きはMacのNode 22で測る。Pi（glibc・arm64）とMac mini（macOSのmalloc）でRSSがheapTotalと同じだけ下がるかは測り直しまで分からない (4) publisher（main thread）の枠の広がり（山で約+23MiB）は残る (5) Nodeの版を上げると（Node 24など）V8の若い世代の既定と上限の効き方が変わりうる。版を上げるときにE05-Pを測り直す (6) 上限は若い世代だけで、古い世代は縛らないので、メモリ不足でthreadが落ちる経路は足さない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-WYL-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "本契約の発注前点検",
-        "requiredEvidence": [
-          "baseOidの割当（起草は1eb82ad9）。decisionBranchesに起草案・作者の承認待ちが0件であること",
-          "host.tsの行をanchorで引く契約の有無を、全契約のevidenceRefsと本文の中の行の参照で確かめる（P3-XML-TREE-COMPACT-001の誤記の再発防止）",
-          "計画のE05-Pの節に本契約の行を足す"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

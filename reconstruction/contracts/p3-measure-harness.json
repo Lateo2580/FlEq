@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e7440188a03355302dea96f68773497a834f1076",
-    "sha256": "8660ca1298deb3d824f576209fca8552a948a0504f156627fcecafb31754906b",
+    "sha256": "9890d9a767f3df31c14d3bdd81feadd20f26527501d7faab68f41e96c3b0fcce",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -81,7 +81,7 @@
         "status": "frozen",
         "rule": "変えないもの: 負荷N・P・Cの再生の順序・offset・periodMs（frozen.tsがA10と文字列で比べる）、wallOriginMs、E01の判定の規則（judge.tsのsummarizeP3E01・establishTrial・分位点・時計区間・欠落）、fixedBacklog・maxVpws50ParseStarted・maxVpws50ReceivedThenEewの条件、ping・livenessの値、--windowsの再実行の規則と未確認の窓を同じmanifestで取り直さない規則（P3-C4-AC11）、通知はreal backendで出力をミュート（Q-C4-SOUND）、E14の窓はsilent、C4専用のadoption.mjs、C6の津波の試行と判定（P3-TSUNAMI-E01-001）",
         "reason": "測定のharnessを今の製品に合わせる最小の変更に限る（作者裁定 2026-10-11朝）"
-      }
+      }, {"id": "Q-MH-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 476d7420 に割り当て済み（f3d905a5、2026-10-11）。実装は 40d040c0 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-MH-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-MH-PRELIM", "status": "closed", "source": "manifest の凍結の commit 23306674・7d458fbf の文と、本契約の Q-MH-E14（記録の片づけ、2026-12-29）", "closed": "AC08 の予備（Mac mini、e3bd4e02 と 165df6d1）の後に、p3-mh-e05p-20261011 と p3-mh-uwr-20261011 を凍結し、どちらも正式の窓まで済んだ。E14 の束は予備で 3 分野の重なりが 10 束中 0 で、作者へ戻して Q-MH-E14 で改めた", "remaining": "(a)〜(g) を 1 つずつ並べた記録は見つからない。凍結の commit の文に在るのは (a)(g) と、保存の 3 母集団の成立の数"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -469,31 +469,6 @@
       "工程の成果物（統合担当が実走して記録する）: AC08の予備の記録、3つの測り直しの凍結manifest（AC06(1)(2)(4)）、版付き結果、作者への報告",
       "残存リスク（作者承認 2026-10-11朝、ご主人、(1)〜(10)の全部。Q-MH-AUTHOR）: (1) 充填のEEW 1,024件は報時刻が同じなので、失効は1回の期限入力でまとめて起きる（実際の発表では起きない最悪の形）。P3-MH-FULL-STATEがB・DならこのことがE02-P・E05-Pの窓に入る (2) U-W・U-Fの充填はwallOrigin（2026-06-05T18:00+09:00）に依存したまま（P3-MH-RETIME-SCOPE=A）。wallOriginを変える版ではU-Fの充填の付け直しが要る (3) Dでは、P窓の失効の後とC窓・E14はC4より小さい状態（充填のcurrent 0）で測る。E02-P・E05-Pの失効の後の値と、E06・E07-C・E14の値は、C4とは状態の定義が違い1対1に比べない（P窓は失効の前の値を比べる）。C窓では周期の続報が作るcurrentが周期0〜9で約10件まで増え、warm-up（継いだ5周期）の後の定常の区間の最初の5周期にこの増加が入る（E06・E07-Cの傾きと周期末の保持に小さく正に効く） (4) 3つの保存母集団の値はUWRの後の保存の始まりに合わせた条件で、C4（UWRの前、tickの予測）の値と同じ指標と呼ばない。forecastDeadlineOverlapではsnapshotのnoticeの満了で1秒の格子の外のdeadline要求が出うるので、その試行は不成立として数える（標本にならない） (5) AC15・E06・E12は入力を付け直すが本契約では測り直さない。AC15のΔNはU-Eのcurrentの数（activeCount）を使い、AC15の窓（1充填あたり約21分）の途中でK6の失効が起きるので、AC15の判定の前提はK6の後に崩れている（後続の契約で見直す） (6) PiのE03の窓はChromeを確かめない（backend単独） (7) 凍結manifestは契約のself digestを固定するので、凍結から測定の終わりまでに載せた契約のfileを変えると照合で止まる。C4・C6の凍結manifestは今すでに通らない（C4は11本、C6は9本の契約のhashとO09のsequencesSha256） (8) P3-MH-FULL-STATEをAにした場合、窓の中のEEWの入力がC4の0件から約1,900件（E02-P）に増える (9) P3-C6-AC09のPi予備確認とQ-UWR-REMEASUREのPi第1・2段（第2段はPi backend＋Mac miniのChrome）は、本契約の後も走らせられない。別機械のharness（hostをPiで起動、ChromeはMac、別機械の時計の往復対応）は別の契約が要り、作者裁定（残りは全部この後）はこの2つについて閉じない【P3-TSUNAMI-HARNESS-001（2026-10-27）で、津波の照合を harness の 1 組へ開く部分は、別機械の harness の契約でなく P3-TSUNAMI-HARNESS-001 が引き受けた（Pi の第 2 段と P3-C6-AC09 は別機械の harness の契約に残る）】 (10) E12の新側の報時刻は基準時刻＋atMsで、旧側の所要の分だけhostの壁時計より前になる（600秒の内なら採用は変わらない）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-MH-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "baseOidの割当（統合担当、発注前点検の後）",
-        "requiredEvidence": [
-          "baseOidの割当（発注前点検の直しのcommit。点検はe51b06e9で行った、Q-MH-PRECHECK）とcheck-contract FAIL 0",
-          "割当の時点で本契約のanchor（frames.mjs・windows.mjs・run.mjs・draft.mjs・aux-measures.mjs・frozen.ts・eew.ts・composition-root.ts・host.tsと、K6・UWR・C6・WL2・P3-E01-REACCEPT-001の契約の行）がずれていないかを確かめ、ずれたanchorを直す"
-        ]
-      },
-      {
-        "id": "Q-MH-PRELIM",
-        "owner": "integrator",
-        "blocks": [
-          "AC06の各manifestの凍結"
-        ],
-        "resolveBy": "本契約の配送の後、凍結の前",
-        "requiredEvidence": [
-          "AC08の(a)〜(g)の記録（Mac mini）",
-          "前提が外れた項目の原因の分類と作者への報告"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "454bf5094fc473e997dd51b1e04d344fd04e0ebf1e0355f6c5e33c3a5e0f1acd",
+    "sha256": "fe80ffb7f12fe88891ed1ed0b7d2a87971189d591312e583871a28c8adff278d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -511,7 +511,7 @@
         "source": "C13実装（2026-10-12夜、414ed498の上、実装Sonnet 5.5）",
         "closed": "(1) 既存試験の変更（統合担当の許可、期待値の意味は変えない）: U-Mの行・値の機械的な追加16本、unsavedUnits 10→11とdeferredの4→5（unit-write-right・execution-split・review-regressions）、「まだnotPortedの代表」の差し替え3か所（unit-table/type-contract.tsのn5b・n6a・n6bをU-M→U-Y、unit-table.test.tsのnotPortedの代表をVPTW60（U-Y）、shared-runtime.test.tsのrouteの無い入力の代表をVXSE56→VPTW60の実fixture） (2) 実装役が仕様の読みで決めた5点は契約適合レビューがどれも条文どおりと判定: 期限で見えなくなる移行はchanged/semantic（I-U-M.currentSemantics(6)）、restoreは期限切れのintentを回収せず最初の期限処理へ送る（I-U-M.restore(5)）、終了の入力はstate同一参照、同じ版で既存が見えない記録ならduplicate、NameもCodeも無いKindはactiveに数える（fail-bright） (3) レビューで直した不具合: 見える期限とretainUntilが同時に来たactiveが期限の判定なしに除かれていた、熱中症のareaNameを切ってもtruncatedが立たなかった、同じ版の対の後着が遅着で前のpendingを撤回していた、Headlineの無い竜巻の非取消を受理していた、Headlineに竜巻のInformationがありItemが0個のときもBodyを読んでいた、Body/WarningのAreaの欠落で報を拒否していた（FACTSどおり区域を出さない形へ）。試験の追加で見つかった不具合: 同じ版の重複の判定を遅着で作り変えた記録と比べていた（記憶の期限の後の同じ版がstale＋診断になる）ので、時計に依らない記録と比べる形へ直した (4) AC12は1,152記録（竜巻128・熱中症256・transient 768の期限を同じ時刻にそろえた）で測り直した。EEWの待ちは最大4.26 ms、一括の期限回収は7.4 ms（Mac）【P3-HOST-FOLLOWUP-001（2026-10-27）: 1,152 記録だったのは各回の 1 回目だけで、2 回目以降は 256 記録の回収だった。全回 1,152 記録に直した後の bulk 3 回（Mac（MacBook、--maxWorkers=1、既定の bulk runs）、値は max の幅）は、EEW の投入→T2 1.66〜4.50 ms、一括の期限回収 deadlineMs 7.19〜9.02 ms、recordsAdopted 1152/1152】。最大のVPWP50の後ろの竜巻の待ちは残存リスク(21) (5) AC07: 竜巻128のdomain 700,072 byte・熱中症256は259,617 byte・両方で958,631 byte、snapshot全体は最大972,000 byteで1 MiBの内側（full）。分野の予算65,536 byteを超えるのは竜巻12件目・熱中症65件目から（P4へ申し送る）。記録1件のencode byteは契約の値との差が+5.6%以内（契約適合レビューが再計算） (6) Q-ENUM.familyTableの竜巻のBodyのAreaの書き方をP3-C13-TORNADO-FACTSに揃えた",
         "reason": "実装の段で決めたことを閉じる"
-      }
+      }, {"id": "Q-C13-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は aa4dc6b8 に割り当て済み（414ed498、2026-10-12）。実装は dcf8ea8c で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-C13-PRECHECK に在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -1376,19 +1376,6 @@
       "check-contractで、本契約が行を足すファイル（composition-root.ts・owner-runtime.ts・shared-runtime.ts・view-projector.ts・unit-coverage.ts・persistent-diagnostic-sink.ts・p2-shared-runtime.types.ts・p2-snapshot-sse.types.ts・p2-notification-delivery.types.ts）を引く他の契約と本契約のanchorだけがFAILするのは想定内として報告する。統合担当が、合流と同じcommitで、そのanchorとmeta.sha256を直す。それ以外のFAILは想定外として扱う",
       "容量の実測: 実装後に、I-U-M.capacityMeasurementのfixtureで実際の記録・intentのencode byteを測り、契約の値と並べて報告する（10%以上違えば統合担当がI-U-Mの数を直す）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-C13-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "baseOidの割当（発注前点検のcommit）",
-        "requiredEvidence": [
-          "割当の時点で本契約のanchor（unit-coverage.ts・view-projector.ts・p2-snapshot-sse.types.ts・p2-shared-runtime.types.ts・notification-delivery.ts・K1〜K6の契約の行を含む）がずれていないかを確かめ、ずれたanchorを直す",
-          "RES-02の通知期限の数（U-Bまでの1,280、U-Mを足して1,408）を確かめる"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

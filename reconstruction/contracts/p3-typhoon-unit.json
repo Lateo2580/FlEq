@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "dcf8ea8c961e62549a537d72d5942394ebb2d6d2",
-    "sha256": "04ff628f6df37a2f90f825fc4ff82285d11af5a00563bcfd1b776150703fffda",
+    "sha256": "48346a272a854d255f56d2217bd8d5cb5dc71089b3fb043579fa462ad8e51ca6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -511,7 +511,7 @@
         "source": "C14実装（2026-10-13、baseOid b3df1e3fの上、実装Sonnet 5.5）",
         "closed": "(1) 自身を退去した報（P3-C14-EVICT-OPERATION(2)）は台風消滅の解析でも同じTCの確率を終わらせない（stateの参照と保存世代を変えない規則がP3-C14-TERMINALより先。P3-C14-TERMINALのruling・P3-C14-CAPACITYのAに1句。TERMINALのAはsequences.jsonが引くのでrulingに書いた） (2) 記録の時刻のfield（validTime・baseTime）はdecodeでNumber.isSafeIntegerかつ|t|≦8.64e15（I-U-Y.decode・P3-C14-BOUNDS）。intentの時刻（createdAt・expiresAt・nextAttemptAt）は他のunitと同じくfinite（品質レビューの2巡目で直した: 本番のownerの時計は小数で、整数に限るとintentが1件でも残る世代のdecodeがinvalidになり、再起動の後U-Yが恒常的にunavailableになる。T07に小数の時刻のintentを持つ世代がrestoredになる境界を足した）。intentのbyteはdelivery-growthの予約と「pendingの実byte＋予約＋終端記録」229,376の上限で数えるので、静的上界は変わらない (3) 5日積算が全地域0で3時間ごとだけ1以上の確率の報はrequiredStructureInvalid（Q-ENUM.familyTable・P3-C14-PROB-VALIDATION） (4) 見える期限を過ぎて届いた終わりの報のendCauseはterminal（lateRule(2)のexpiredよりP3-C14-TERMINALが先。P3-C14-RETENTION・P3-C14-TERMINALのruling） (5) 確率のareas・prefecturesはcodeの昇順で保存し、decodeも昇順を求める（I-U-Y.decode・P3-C14-PROB-FACTSのruling） (6) moveConditionはSpeedの空タグのconditionを先に、無ければDirectionのcondition（P3-C14-ANALYSIS-FACTSのruling） (7) 予報・延長予報の中心はProbabilityCircleのBasePoint、実況・推定はCoordinate（P3-C14-ANALYSIS-FACTSのAで既に決まっている。延長予報も予報と同じBasePointとrulingに明記しただけ） (8) T07から8,388,609 byteの世代を外した（decodeの上限の下では作れない）。T13は保存物をJSONで直接組んだ最大に近い形（validTime・baseTime +8.64e15、infoType 発表、normal、forecast、pendingあり）でdecodeがrestored、generationBytes≦静的上界を確かめる（実測7,206,941）。静的上界は時刻を17文字（decodeが通すvalidTime・baseTimeの最長、-8640000000000000）で数え直して7,227,295→7,230,623 byte（解析1件29,061→29,111、確率1件80,258→80,260、8 MiBの余り1,157,985。I-U-Y.capacityReserve・P3-C14-PROB-FACTSのreason・ruling・P3-C14-INTERFERENCE・RES-01・T13を揃えた。PROB-FACTSのAの文はsequences.jsonが引くので旧値のまま）。契約適合レビューが組んだ最悪の形（時刻-8640000000000000、報の年9999、operation training、origin recovery、kind extendedForecast、intentは全部終端記録、infoTypeRawにtrimで消える制御文字）は7,228,915 byteで、上界7,230,623の内側（余り1,708）。試験の定数は7,230,623（typhoon-unit.test.ts:707） (9) 見えない記録（記憶）への訂正のtransitionはactivated、記憶に同じ版で事実（記憶では記憶の種類。確率のendedの記憶は比べない）の違う報はstale＋typhoonRevisionConflict、見える解析の無いまま確率を終わらせる終わりの報のoutcomeのchangeはsemantic（Q-NOTICE.transition・P3-C14-PARAMETERSのidentityRevision・adoptionOutcome。Q-ENUM.revisionOrderとI-U-Y.currentSemanticsの文はsequences.jsonが引くので変えない） (10) corpusの照合: 1入力で複数subjectを変えるstep（O02:59）はsubjectごとにdecisionとrevisionを照合し、expected.effectiveも照合する（AC10・T10）。sequences.jsonのexpected:O02:59は実装役が直した（確率のrevisionはSerial 41のVPTAの版） (11) AC12（Mac、正式E01ではない）: EEWの待ちは最大5.25 ms（確率の報の処理中、中央2.9）・U-Yの最大のencode中0.67 ms・128記録の一括の期限回収中0.70 msで、約40 msの線から遠い。確率の報の後ろの竜巻（U-M）は最大84.7 ms、最大のVPWP50の後ろの確率の報は最大150.2 ms、U-Yのencodeの後ろのVPWP50は15.5 ms・VPHW51は16.0 ms。合法最大の状態のencodeは最大14.97 ms・toView 0.21 ms・decode 43.1 ms・reduce（最大状態で）9.5 ms。確率の報1通の非中断処理は中央59.7 msだが、forks poolの2/3セッションで1.1〜1.3秒の同期的な停止が再現した（threads＋--trace-gcの180試行では出ずGC停止は最大3.8 ms、macOS側の停止の見立てで未確認）。同じ計測で1つのisolateのheapが638 MBに達した。外れ値は除かない。残存リスク(14)・(21)に追記（作者承認 2026-10-13夜） (12) AC07: 解析64のdomainは456,767 byte・そのときのsnapshot全体は471,345 byte、確率64のdomainは2,126,906 byte、両方でdomain 2,582,657 byte。確率64・解析64＋確率64でsnapshotが1 MiBを超えsummaryに落ちる。domainが65,536を超えるsubjectの数は確率2・解析10（作者とP4へ渡す） (13) 既存試験の変更（契約のartifactRequirementsの差し替えの一覧の内側、期待値の意味は変えない）: reconstruction/testの変更は26ファイル（新設はtyphoon-unit/の5ファイル、既存21ファイル）。既存のうち差し替えは3ファイル: unit-table/type-contract.tsのn5b・n6aをU-Y→U-Z（存在しないunit名。n6bはU-Yのまま）、unit-table.test.tsのnotPortedの代表をVPTW60（U-Y）→VPBS51（U-B）、shared-runtime.test.tsのrouteの無い入力の代表とP2-A1-T04のoperationの試験をVPBS50の本文をVPBS51の型で流す形へ。ほかの18ファイルはU-Yの行の機械的な追加（Record<RuntimeUnitId,…>の行・unitの一覧・件数など）",
         "reason": "実装の段で決めたことを閉じる"
-      }
+      }, {"id": "Q-C14-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は b3df1e3f に割り当て済み（45d0eb71、2026-10-13）。実装は 7955db54 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-C14-PRECHECK に在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -1306,19 +1306,6 @@
       "check-contractで、本契約が行を足すファイル（composition-root.ts・owner-runtime.ts・shared-runtime.ts・view-projector.ts・unit-coverage.ts・persistent-diagnostic-sink.ts・p2-shared-runtime.types.ts・p2-snapshot-sse.types.ts・p2-notification-delivery.types.ts）を引く他の契約と本契約のanchorだけがFAILするのは想定内として報告する。統合担当が合流と同じcommitで直す。それ以外のFAILは想定外",
       "容量の実測: 実装後に、I-U-Y.capacityMeasurementのfixtureで実際の記録・intentのencode byteを測り、契約の値と並べて報告する（10%以上違えば統合担当がI-U-Yの数を直す）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-C14-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "baseOidの割当（発注前点検のcommit）",
-        "requiredEvidence": [
-          "割当の時点で本契約のanchor（unit-coverage.ts・view-projector.ts・p2-snapshot-sse.types.ts・p2-shared-runtime.types.ts・notification-delivery.ts・K1〜K6の契約の行を含む）がずれていないかを確かめ、ずれたanchorを直す",
-          "RES-02の通知期限の数（U-Mまでの1,408、U-Yを足して1,536）を確かめる"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

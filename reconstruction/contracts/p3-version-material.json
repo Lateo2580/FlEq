@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "d565a116b326a3de2e6ab2407b9b9ca11ae8ae7e3e8b689e0eb8dc75f6582a76",
+    "sha256": "f6df83fc6c02cbbf53fd92bc79737f6ea1b0b882544c7aeec27a13350bd873ce",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -175,7 +175,7 @@
         "closed": "発注 2b（AC03・AC04・AC08 の U-L・U-R・U-B・U-M・U-Y・U-W・U-F の分、base c5e2bfdc）を配送した。品質レビュー ヘルツ（Astra high、新しい thread）は NO-GO→NO-GO→GO→GO、契約適合 Opus は条件付き GO→条件付き GO。修正波の要点: (1) U-F の同じ報の判定に予報の意味（periodMeaning）を入れた（版の欄が同じでも予報の意味が違う報は同じ報にせず、門を残して印を付ける） (2) U-W の疑いの上限の更新と解除（P3-AUTH-AC05 の (1)(2)）を compareVersion で比べる形にした（ReportDateTime だけで比べると、Head が同じで Control/DateTime の古い報の採用が疑いを解いていた） (3) U-M・U-Y の見えない記録（記憶・証拠）は事実を持たないので、同じ比べる時刻では正規化した InfoType の一致だけで duplicate にした（U-Y は記憶の種類も見る） (4) U-W の印の孤児（全国の入れ替え・履歴の退去で系列が state から消えた後に残る印）を消し、codec は今ある系列（current・履歴・墓標・unavailable）に無い印を invalid にした (5) U-W の容量不足（capacityExceeded の unavailable）では、捨てる仮の採用の state でなく元の state の印を基にし、今回の系列の印だけを当てる (6) 印の寿命を 7 unit でそろえた（下の読み替え (i)）。読み替え（契約適合の案をそのまま使う）: (i) AC04 の (b) の (ii) と Q-VM-IMPL-2A の (ii) の「期限で消えた」は、系列の記録が state から消えること（retainUntil の到来）と読む。見える期限を過ぎて記憶・証拠になった記録は、印を持ったまま保存して復元し、retainUntil で記録と一緒に消える。取消の採用では、時刻の読める印も時刻の無い印も外れる。ほかに印が消えるのは、容量の退去で記録ごと消えるときと、U-W で系列が消えるとき。これは 2a の残存リスク (a) と同じく、C16 の取り直しで確かめ直す範囲に入る (ii) 見えない記録は事実を持たないので、正規化した InfoType の一致だけで duplicate にする（AC03 の同じ秒の中身の比べを記憶・証拠の記録に当てた形）。上界（AC08、作者裁定 2026-10-21 夜）: U-R の器 17,019,904 byte（flood-unit.ts の GENERATION_LIMIT＝16 MiB＋全 512 記録が読み戻しの上限いっぱいの印を持つ最悪の分 512×474＝242,688。印の無い上界は Control/DateTime を含めて 16 MiB の内側で、試験が印を外した encode で確かめる。全記録に印を付けた上界の state の payload は 16,916,487）、U-M の器 4,885,760 byte（local-bulletins-unit.ts の GENERATION_LIMIT＝4 MiB＋印の最悪の分 691,456。印の無い上界は 4 MiB の内側）。どちらも作者裁定のときの点検の数え（U-R 16,930,144・U-M 4,729,566）より大きい。器を「元の器＋印の分」で決め、2a の後の余り（U-R 89,760・U-M 150,434）を持ち越したため。U-M は subject を 1 単位 3 byte、transient を全部最長の VPAW51 の形で数えた。統合担当はこの値をそのまま採り、作者に伝える。U-L 1,400,044（2 MiB の余り 697,108）、U-B 1,785,440（余り 311,712）、U-Y 7,294,879（8 MiB の余り 1,093,729）は予算の内側で器を変えない。U-L の ReportDateTime の読み戻しは受理（A1）の形を確かめる（Date.parse に任せない、Q-VM-PRECHECK-2B の (5) の (ii)）。U-W・U-F は byte の実測で守るので式の上界を足さない（残存リスク (a)）。版は 7 unit を v3→v4 にし、discardableSchemaVersions を v1・v2・v3 にした。既存の試験の変更（Q-VM-EXISTING-TESTS、実装の記録）: 同じ版の食い違いの試験（U-L の P3-C10-T03、U-R の P3-C11-T03、U-B の T03、U-M の P3-C13-T03、U-Y の P3-C14-T05）は「state が変わらない」を「先着を保ち後着の報の未確認の印が付く（保存・復元で残り、新しい版で外れる）」に。P3-ORDER-T02（landslide-unit.test.ts）は表を P3-VM-AC03 の形に（同じ時刻では取消が勝ち、Serial を比べず、InfoType が違えば先着を保って印）書き換え、題も改めた。P3-ORDER-T01 は期待を変えない。U-M の P3-C13-T05 と U-Y の P3-C14-T05 の Serial の行は Serial を比べないので duplicate（U-Y は事実も違う 1 行が stale）に、U-Y の A03（2 通目の訂正）は Control/DateTime が新しいので changed に（O01:115 と同じ）。同じ時刻だと印になる訂正・取消を後の Control/DateTime にした機械的な変更: U-R の P3-C11-T03 の続報と T06、U-B の T04（VPOA50 の自分の取消と取消の記憶）・T07、U-M の P3-C13-T02（対の判定は Control/DateTime を見ないので対の規則は今のまま確かめる）・T05、U-Y の P3-C14-T08。静的上界: U-L の P3-C10-T04 は bound の時刻を A1 の形の 40 文字にし（読み戻しが A1 の形だけを受ける）定数を 1,400,044・記録 9,178 に、U-B は 1,785,440（記録 6,009・held 3,395）、U-Y の P3-C14-T13 は 7,294,879、U-R（T04）と U-M（P3-C13-T13）は器（maxEnvelopeBytes）と比べ、印を外した上界が 16 MiB・4 MiB の内側で、印の分が広げた量の内側であることを足した（U-R の表示の定数 16,916,487・32,599）。version-material.test.ts の P3-VM-T07 は印の判定を「中身のある印か」にし（U-W は空の印の列を常に書く）、2b の 7 unit に同じ時刻の訂正の往復を足した。版の字（7 unit の v4、configRevision）と U-W の空の state の unconfirmed: [] を fixture と試験に足した。期待を変えなかったもの: U-B の T12、U-F の T01（同時刻の取消）、U-W の同時刻の stale・monitor の unknown の試験（P2-A1-DISPLAY-CHANGES の 2 本・P2-A5-T04。点検の :384・:393 は同時刻の食い違いの試験ではなかった）、uf-history.test.ts（注記だけ直した）。新しい試験は P3-VM-T02（U-L、時刻の無い報の印は newer の採用で外れず取消の採用で外れる）と P3-VM-T03（U-W 4 本・U-F 1 本: 印の保存と復元、同じ秒の取消で外れる、全国の入れ替えの孤児・容量不足・疑いの上限の再発防止、U-F の予報の意味の違う同じ版）。ほかの 5 unit は既存の試験の中で印の保存・復元・寿命（見える期限の後も印を持って保存し、retainUntil で消える）を確かめ、version-material.test.ts は 7 unit に同じ時刻の訂正で印が付くことを足した。corpus（sequences.json）: 試験の上書き 6 step（O03:17 → unchanged/stale・effective null〔JPTK は held のまま〕、O01:115 → changed/semantic・active・通知あり、O01:116〜118 → unchanged/stale・active・通知なし、O01:119 → changed/semantic・active・通知なし）を移し、typhoon-corpus.test.ts と briefing-corpus.test.ts の上書きと、それに合わせた独自の確かめを外した。O01:119 は合成の取消（synthetic_VPTW60_cancel）の Control/DateTime が訂正（:115）より古いため取消が効かず、10_05_04 が再出現でなく続報になって通知が出なくなる（実配信の挙動の変化ではなく合成の時刻の帰結）。O03:18 は JPTK が held のまま対応報を受けるので aliased になり、accepted は KJPTK と JPTK。取消の採用を確かめる step として、Control/DateTime を元の報より後にした合成の取消を各 sequence の末尾に足した（step 番号は動かさない）: synthetic_VPTW60_cancel_newer（07:00:00Z、親 10_05_01）で O01:123〜127（restart→10_05_01→取消 changed/semantic・cancelled・通知あり→遅着の 10_05_01 stale・cancelled→10_05_04 changed/semantic・active・通知あり）、synthetic_VPOA50_JPTK_cancel_newer（08:09:40Z、親 phase6b_VPOA50_JPTK202608221709_202608221709）で O03:27〜30（restart→VPOA50 held→取消 changed/revisionOnly・cancelled・通知なし→対応報 VPBS50 changed/semantic・active、JPTK は alias にせず取消の記憶が残る）。両 corpus の試験は取消の通知・記憶の確かめを新しい step へ移した。manifest は 313 件（XML 292）で、check-manifest.mjs・README・P1-PARSER-BOUNDARY-001 と P1-T01 の件数を直した。AC09 の改訂: (1)(5)(14)(15)、(16) の U-L・U-R・U-B・U-Y と U-M（Q-VM-PRECHECK-2B の統合担当の決定）、(17) の 7 unit の v4 を配送の commit で行の数を変えずに当てた。(14) に合わせて P3-AUTH-AC05 の (1)(2) を compareVersion に読み替え、(15) で P2-WEATHER-TIMESERIES-UNIT-001 の Q-REV-UF の resolveBy に決めた形を添えた。上界の数字はそれを書く unit の契約に添え、P3-C11-RES-01・P3-C13-RES-01 の limit を器の値にした。compare の行が消えた 2 件（P3-REVISION-ORDER-001 の landslide-unit.ts:115、P3-E05P-TYPHOON-001 の typhoon-unit.ts:127・:131）は landslide-unit.ts の judge と typhoon-unit.ts の stepVersion の行へ付け直し、P3-E05P-TYPHOON-001 の (3) の文に今の比べ方を添えた。本契約 AC03 の地の文の 2b の unit の行番号を今の比べる所へ直した",
         "remaining": "残存リスク（配送の記録）: (a) U-W（16 MiB）と U-F（32 MiB）は保存の大きさを byte の実測で守り、印の式の上界を持たない。印の分だけ U-W は退去が早まり、U-F は容量の拒否が早まる。容量の端で印を置くと収まらないときは、印を置かず capacityExceeded と WARN（capacityRejected）で unit／operation の未確認へ寄せる（2a の (a) と同じ形。Q-VM-C16-HANDOFF に足した） (b) U-W の墓標・unavailable の報の再送は同じ報として duplicate になった（前は monitor の unknown の freshness の記録を作っていた） (c) 測定の道具 test/eew-e01 の U-W・U-F の frame の Control/DateTime（frames.mjs の atReport）は、次の測り直し（Q-VM-REMEASURE）の前に直す（比べ方の結果に効かない、Q-VM-PRECHECK-2B の (7)） (d) 容量の退去・U-W の系列の消滅・取消の採用・retainUntil の到来で印が消える（読み替え (i)）。C16 の取り直しで確かめ直す（Q-VM-C16-HANDOFF）。作者へ伝えること: U-R・U-M の器の値（17,019,904・4,885,760）が裁定のときの数え（16,930,144・4,729,566）より大きい理由（上の上界）。次: Q-VM-REMEASURE（発注 2b の後の測り直し）",
         "reason": "発注 2b の配送の記録。AC03・AC04 は上の読み替えで読み、本契約の他の行は Q-VM-C16-HANDOFF に行の中で足したのと、AC03・AC09 の (18) の地の文の行番号を直しただけ"
-      }
+      }, {"id": "Q-VM-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は c5e2bfdc に割り当て済み（b03cfe1b、2026-10-21）。実装は bed24a59・625863fd・f47975f1 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。発注 1・2a・2b で割り当て直した。今の baseOid は発注 2b の分。着手の前の確かめの結果は Q-VM-PRECHECK・Q-VM-PRECHECK-2A・Q-VM-PRECHECK-2B に在る", "remaining": "なし"}, {"id": "Q-VM-EXISTING-TESTS", "status": "closed", "source": "本契約の Q-VM-IMPL-2A・Q-VM-IMPL-2B の「Q-VM-EXISTING-TESTS」の記録（記録の片づけ、2026-12-29）", "closed": "期待を変えた試験と理由は、発注 2a（625863fd）と発注 2b（f47975f1）の配送の記録に在る。発注 1（bed24a59）で変えた試験は、名前を並べた欄が見つからないので差分で読む", "remaining": "なし"}, {"id": "Q-VM-REMEASURE", "status": "closed", "source": "p3-order-plan.md の「測り直し（2026-10-21 夜、統合担当、Q-VM-REMEASURE・Q-DC-REMEASURE）」の行（記録の片づけ、2026-12-29）", "closed": "f47975f1 で W1 の 3 日・N1〜N3・R2 を測り直し、前の結果と並べた。判定は前と同じで、新しく 90% を越えた器は無い", "remaining": "なし"}, {"id": "Q-VM-C16-HANDOFF", "status": "closed", "source": "P3-RECOVERY-001 の P3-REC-AC05 (a)・P3-REC-T14（reconstruction/test/recovery/recovery-adopt.test.ts）と Q-REC-IMPL-3（記録の片づけ、2026-12-29）", "closed": "申し送りは P3-RECOVERY-001 が受けた。時刻の無い報の印は、取り直しでも外れない形に改まった（同契約の P3-REC-D-LIST-FORCE。この項の requiredEvidence の字）", "remaining": "時刻の無い取消が手元の警報に勝てず、警報と「未確認」の印が残る（同じ字に在る、受け入れ済みの差）", "blocks": ["C16 P3-RECOVERY-001 の検収"], "resolveBy": "C16 の起草と検収", "requiredEvidence": ["C16 の検収への申し送り: 時刻の無い報の印（AC04 の (b)。D-MISSING=A の (3) の置き換えと undecidable の報）は newer の採用では外れず、外す入口は C16 の取り直しだけ（ほかは期限か取消で系列が消えたとき）。C16 は dmdata の一覧で印の報と手元の版の正しい順を確かめたときに印を外し、順が手元の版と逆なら印の報の側を採ること。T02 の A の例（時刻の無い取消→保存復元→時刻の読める古い警報①→①より新しい警報②）を C16 の取り直しの後まで延ばして確かめる（2026-10-28 P3-RECOVERY-001 の発注 3 の配送で、作者の裁定 P3-REC-D-LIST-FORCE=A により改めた: C16 は一覧の順による強制の採用をせず、取り直しでは印を外さない。取り直しの本文も通常の版の比べだけにかけ、版が決まらない本文は採らない〔held〕。時刻の無い取消が手元の警報に勝てず、警報と印が残る欠けを作者が受け入れた。P3-REC-AC05 の (a)・P3-REC-T14）。加えて（Q-VM-IMPL-2A の残存リスク (a)）: 容量の端で系列の未確認の印と印の ReportRef を保存できず unit／operation の未確認へ寄せた所は、WARN の診断だけが残る。C16 はその unit／operation の全体を取り直しで確かめ直し、WARN の診断の inputId を永続の証拠に数えない。加えて（Q-VM-IMPL-2B の残存リスク (a)(d)）: U-W・U-F は容量の端で印を置くと収まらないとき、印を置かず capacityExceeded と WARN で unit／operation の未確認へ寄せるので、C16 は同じくその unit／operation の全体を取り直しで確かめ直す。印は容量の退去で記録ごと消えるとき、U-W で系列（current・履歴・墓標・unavailable）が消えるとき、取消の採用と retainUntil の到来で消える（見える期限を過ぎた記憶・証拠の記録は印を持ったまま保存・復元する）ので、C16 はそれらの系列の順を一覧から確かめ直す"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -675,29 +675,6 @@
     ],
     "unresolvedQuestions": [
       {
-        "id": "Q-VM-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検の commit への割当。発注ごとに割り当て直す）",
-        "requiredEvidence": [
-          "baseOid の割当（起草は meta.draftedFromOid）。割当の時点で本契約の anchor のずれが 0 件であることを check-contract で確かめる",
-          "allowedPaths の file の行を anchor で引く他の契約の参照の数（とくに checkpoint.ts・composition-root.ts・各 unit の比較の行）と、K9 との合流の順"
-        ]
-      },
-      {
-        "id": "Q-VM-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "期待値を変える既存の試験の変更"
-        ],
-        "resolveBy": "実装の途中、変える前に報告",
-        "requiredEvidence": [
-          "期待値が変わる・消える既存の試験の名前と理由。起草時の見込み: P3-AUTH-T05 の 2 本と P3-CC-T09 の旧保存の部分（AC09 の (6)(7) で消す）、K1 の F02 の 6 順列の試験（Serial を比べないので最終が「未確認」の印つきに変わりうる）、Serial の stale を期待する EEW・U-R・U-B の試験、同じ ReportDateTime の陸上と海上の U-V の試験、schemaVersion の文字列を書いた試験、P2-A3-AC09 の未知 schema の試験、tsunami-unit.test.ts の fragment の食い違いで state が変わらないことを見る試験（印が付くので変わる）、津波観測の同じ時刻・同じ報番号の訂正を元の報に重ねる試験（higher、InfoType を鍵に入れるので重ねない）"
-        ]
-      },
-      {
         "id": "Q-VM-FRAGMENT",
         "owner": "integrator",
         "blocks": [
@@ -706,28 +683,6 @@
         "resolveBy": "配送の後、実配信の津波観測を受けたとき",
         "requiredEvidence": [
           "実配信の VTSE51/52 の fragment の Head/ReportDateTime・Serial・Control/DateTime の組。P3-VM-D-SAME-REPORT=A は揃っても揃わなくても同じ結果なので、発注は止めない。気象庁のサンプル集の VTSE51 の取消 2 通（38-39_03_02/03_210805_VTSE51、同じ秒・同じ報の 2 つの部分）が合成で「値の食い違い」にならないことは実装のときに確かめる"
-        ]
-      },
-      {
-        "id": "Q-VM-REMEASURE",
-        "owner": "integrator",
-        "blocks": [
-          "本契約の閉鎖"
-        ],
-        "resolveBy": "発注 2b の配送の後",
-        "requiredEvidence": [
-          "災害の日の道具（P3-DISASTER-CAPACITY-001）で W1・N1〜N3・R2 を測り直し、ReportRef の byte の増えで器の使用率がどれだけ動いたかを前の結果（W1 は H44 の配送の後の測り直し 4614dee9〔p3-order-plan.md の 2026-10-21 の測り直しの行〕、N1〜N3・R2 は gitHead c01fe598）と並べた記録（Q-DC-REMEASURE）"
-        ]
-      },
-      {
-        "id": "Q-VM-C16-HANDOFF",
-        "owner": "integrator",
-        "blocks": [
-          "C16 P3-RECOVERY-001 の検収"
-        ],
-        "resolveBy": "C16 の起草と検収",
-        "requiredEvidence": [
-          "C16 の検収への申し送り: 時刻の無い報の印（AC04 の (b)。D-MISSING=A の (3) の置き換えと undecidable の報）は newer の採用では外れず、外す入口は C16 の取り直しだけ（ほかは期限か取消で系列が消えたとき）。C16 は dmdata の一覧で印の報と手元の版の正しい順を確かめたときに印を外し、順が手元の版と逆なら印の報の側を採ること。T02 の A の例（時刻の無い取消→保存復元→時刻の読める古い警報①→①より新しい警報②）を C16 の取り直しの後まで延ばして確かめる（2026-10-28 P3-RECOVERY-001 の発注 3 の配送で、作者の裁定 P3-REC-D-LIST-FORCE=A により改めた: C16 は一覧の順による強制の採用をせず、取り直しでは印を外さない。取り直しの本文も通常の版の比べだけにかけ、版が決まらない本文は採らない〔held〕。時刻の無い取消が手元の警報に勝てず、警報と印が残る欠けを作者が受け入れた。P3-REC-AC05 の (a)・P3-REC-T14）。加えて（Q-VM-IMPL-2A の残存リスク (a)）: 容量の端で系列の未確認の印と印の ReportRef を保存できず unit／operation の未確認へ寄せた所は、WARN の診断だけが残る。C16 はその unit／operation の全体を取り直しで確かめ直し、WARN の診断の inputId を永続の証拠に数えない。加えて（Q-VM-IMPL-2B の残存リスク (a)(d)）: U-W・U-F は容量の端で印を置くと収まらないとき、印を置かず capacityExceeded と WARN で unit／operation の未確認へ寄せるので、C16 は同じくその unit／operation の全体を取り直しで確かめ直す。印は容量の退去で記録ごと消えるとき、U-W で系列（current・履歴・墓標・unavailable）が消えるとき、取消の採用と retainUntil の到来で消える（見える期限を過ぎた記憶・証拠の記録は印を持ったまま保存・復元する）ので、C16 はそれらの系列の順を一覧から確かめ直す"
         ]
       }
     ]

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f7485e896ec590097a4749a4bc09ab534bb89b2",
-    "sha256": "252b85dd6a957ee0029f38a44765519879643ccdbe19604cc2e6b91f6408ef6c",
+    "sha256": "df35d854874ce559c3adb2cf0f063cd81e835a540be292a3f9cbe80c1039e862",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -114,7 +114,7 @@
         "closed": "AC02・AC10 の WARN の count を『範囲の中の period の数』から『受け取った報の period の数』に読み替えた。範囲の真偽を祖先から渡す引数（inSeries・inItem・inKind・inProperty・inPart・inScope）、unclearTimes、ownValue の中の数え方を削った（今の消費者は診断の数字だけで、範囲の印を保存するのは K14）。知らないものだけの範囲を missing にしない規則（Q-WS-LEVELS）と INFO の skipped は保つ。typhoon の Property の重複は、別の Set と削除のループをやめ、重複したキーを null にして has で既出を見る（重複した欄は採らない、truncated は保つ）",
         "remaining": "範囲の印と影響した period の数が要るなら K14 で印の形と一緒に作る（本契約の本文の AC02・AC10 の行は他から引かれうるので書き換えない）",
         "reason": "削っても既知の値の保持・知らない要素の検知・拒否の一覧は変わらない"
-      }
+      }, {"id": "Q-WS-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は b7585577 に割り当て済み（da883f0d、2026-10-20）。実装は 4614dee9 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-WS-PRECHECK に在る", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）", "requiredEvidence": ["baseOidの割当（起草はmeta.draftedFromOid）。割当の時点で本契約のanchorのずれが0件であることをcheck-contractで確かめる", "allowedPathsのfileの行をanchorで引く他の契約の参照の数（変えるfileはweather-timeseries.ts・weather-timeseries-unit.ts・typhoon.ts・view-projector.ts・persistent-diagnostic-sink.ts・p2-shared-runtime.types.ts）。数えた: anchor 109件（weather-timeseries.ts 2・weather-timeseries-unit.ts 30・typhoon.ts 0・view-projector.ts 48・persistent-diagnostic-sink.ts 4・p2-shared-runtime.types.ts 25）。ずれの扱いはAC09(4)（Q-WS-PRECHECKの(3)）"]}, {"id": "Q-WS-EXISTING-TESTS", "status": "closed", "source": "配送の commit 4614dee9 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "配送済み。変えた既存の試験の file は 2 本: typhoon-unit/typhoon-unit.test.ts・weather-timeseries-unit/weather-timeseries-unit.test.ts。どちらも起草の時の見込みに在る。変えた期待を 1 件ずつ並べた報告は本契約に見つからない（配送の記録は Q-WS-IMPL）ので、中身はこの差分で読む", "remaining": "なし"}, {"id": "Q-WS-REMEASURE", "status": "closed", "source": "p3-order-plan.md の「測り直し（2026-10-21、統合担当、AC06・Q-DC-REMEASURE）」の行と、構造的欠陥台帳 89（解消 2026-10-21。記録の片づけ、2026-12-29）", "closed": "4614dee9 で W1 の 3 日を前と同じ入力と道具で測り直した。「VPWP50 rejected:」は 133・265・149 → 3 日とも 0。計画の行と台帳 89 の状態は、どちらも書き足し済み", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -450,42 +450,6 @@
       "追加・変更した各試験が受入条件／契約境界／実不具合／corpus履歴のどれに当たるかを1行。期待値を変えた既存の試験の名前と理由（Q-WS-EXISTING-TESTS、変える前に報告）",
       "残存リスク（2026-10-20 作者承認済み、Q-WS-AUTHOR）: (1) 知らない要素の中身は読まない。H44の間はU-Fの記録にも画面にも印が残らず、診断（INFOとWARNの件数）だけになる。範囲の既知のCodeは既知のまま出るので、知らない要素が範囲の値（危険度・雨量・風速など）の意味を変えていても、K14で範囲の区分不明の印を保存しP4が出すまで分からない。K14の後は、外の階層に要素が1つ足されると範囲の全部に区分不明の印が付く。知らないものだけの範囲（新しいPartだけのPropertyなど）は値0件のまま受理するので、気象庁が警報級の値を新しい要素だけで出したとき、その値は要約に入らず、H44の間は診断にしか残らない（報全体が知らないものだけならperiod 0件で拒否）。原文はK14が入るまで残らない（2026-10-26、P3-UNREADABLE-MARK-001 の発注 1 で閉じた: 範囲の区分不明は記録の印の part〔site は階層の名、scope は範囲〕と原文の欠片で保存する。範囲の既知の Code は既知のまま。画面に出すのは P4。AC15 の (1)） (2) 00（値なし）は要約でnone（なし）に数える。運用区分のactiveなU-Fが00だけなら「なし」と出る (3) 〔2026-10-20 照合済みで解消〕既知のCodeの11個は、気象庁の公式の表（気象警報・注意報時系列情報（Ｒ０６）の解説資料の別表類の「別表4_危険度と対応するコード」、https://xml.kishou.go.jp/jmaxml_20261009_Manual(pdf).zip の xlsx、sha256 b263e918…、と コード管理表 jmaxml_20261019_code.xlsx の code.Significancy）と、Codeも区分も一致した。公式にだけある10（注意報級）はR06の時系列では「とらない」と明記されている。P2-WEATHER-TIMESERIES-UNIT-001のQ-VALUES.evidenceStageの「別表5」はVPWW用の別表類の番号で、中身は時系列の別表4と同じ。00は公式では「予測の確度が十分でないか予測対象外」の意味なので、P4の画面の文言で「なし＝安全」と読ませない (4) U-Yの確率で、時刻の意味が外れた時間帯（PT3Hでない・隙間・timeIdの順の外れ）から後と65個目からの時間帯は読まず、その確率はpeakに入らない。peakが実際より低く出うる（U-Yの既存のtruncatedで分かる）。最初の時間帯から外れた報は今どおり拒否 (5) U-Yで確率の値の読めない地域・同じ節か時系列に重なる地域を持つ報と、同じtypeの風の域が2つある解析は、今どおり報ごと拒否する（K14で読めなかった電文のカード。K14で地域ごとに「不明」と出す〔2026-10-20 作者裁定〕）（2026-10-28、P3-UNREADABLE-MARK-001 の発注 3 で一部閉じた: 拒否した報は U-Y の envelope に unreadable のカードになる。地域ごとの「不明」〔カードの areas〕は発注 4。AC11） (6) D-ADDITION=Aでは付加事項の語（うねり・竜巻・突風・ひょう・塩害）を中身として持たず、P4では原文を開いて読む形になる（原文の欠片はK14から）。付加事項に印を立てると約6割の報で印が出る（K14への申し送り）（2026-10-26、P3-UNREADABLE-MARK-001 の発注 1 で閉じた: 付加事項の原文は part〔site addition、scope は Property の Type〕の欠片で残し、「読めない所あり」の印としては view に出さない。AC15 の (2)、P3-UM-D-ADDITION-MARK の A） (7) 受理する報が増えるので（W1の3日で547通）、U-Fのstate・保存・受信の処理は平常の大きさに戻る（P2-A6のQ-PERIODの58官署で15.6〜15.8 MB、上限32 MiB）。Mac miniのW1で器を測り直す（AC06）が、Piの実時間とRSSは測らない（P3-DISASTER-CAPACITY-001の残存リスク(1)と同じ） (8) U-Wの要約の最高区分も表の外のCodeを外す（本契約の外、Q-WS-NONE-READS (6)） (9) NameがmissingかemptyでCodeが既知の危険度は既知の最大に入らない。ほかの既知の最大がadvisory以上なら、その危険度が警報級でも最高区分はadvisoryのまま（Q-WS-NONE-READS (7)） (10) D-TYPHOON=Aで軸が3本以上の域は軸の向きと半径を持たず閾値の風速だけになり、時刻の中の読めない欄（気圧・中心など）は空欄になる (11) 拒否のまま残す所（Q-WS-REJECTIONS）は、K14が読めなかった電文のカード（H43）を作るまで診断の1行だけになり、H51に反する状態が段3まで続く（新築はまだ画面に出ていない）（2026-10-28、P3-UNREADABLE-MARK-001 の発注 3 で閉じた: 拒否のまま残す報は振り分け先の unit の envelope に unreadable のカードになり、view の unreadableCards に渡る。画面に描くのは P4。台風の確率の報の地域ごとの「不明」は発注 4。AC11） (12) D-ADDITIONの(b)で値の名前でない要素の同じ鍵のperiodが2つあるとき、1つ目を値として持ち2つ目を読み飛ばす。D-TYPHOONの(4)（2個以上は組の全部をnull）と揃えるかはK14で決める（2026-10-26、P3-UNREADABLE-MARK-001 の発注 1 で閉じた: 読みは今のまま〔1 つ目を値に持つ〕で、2 つ目を part〔site duplicateValue〕の小さな印にする。AC15 の (3)） (13) Bodyの直下のMeteorologicalInfos以外の子要素は、今も読まずに黙って捨てている（:89。W1で出現数を測りK14で印を決める）（2026-10-26、P3-UNREADABLE-MARK-001 の発注 1 で閉じた: 捨てる子要素は part〔site bodyOther〕の小さな印にし、区分不明にはしない。AC15 の (4)）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-WS-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）",
-        "requiredEvidence": [
-          "baseOidの割当（起草はmeta.draftedFromOid）。割当の時点で本契約のanchorのずれが0件であることをcheck-contractで確かめる",
-          "allowedPathsのfileの行をanchorで引く他の契約の参照の数（変えるfileはweather-timeseries.ts・weather-timeseries-unit.ts・typhoon.ts・view-projector.ts・persistent-diagnostic-sink.ts・p2-shared-runtime.types.ts）。数えた: anchor 109件（weather-timeseries.ts 2・weather-timeseries-unit.ts 30・typhoon.ts 0・view-projector.ts 48・persistent-diagnostic-sink.ts 4・p2-shared-runtime.types.ts 25）。ずれの扱いはAC09(4)（Q-WS-PRECHECKの(3)）"
-        ]
-      },
-      {
-        "id": "Q-WS-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "期待値を変える既存の試験の変更"
-        ],
-        "resolveBy": "実装の途中、変える前に報告",
-        "requiredEvidence": [
-          "期待値が変わる既存の試験の名前と理由。起草時の見込み: reconstruction/test/typhoon-unit/typhoon-unit.test.tsの拒否の表のうち『DateTime type outside the table』『forecast hours below 3』『estimate other than 1 hour』『25 times』『3 axes』『coordinate form』『coordinate latitude 95』『Number not 4 digits』（解析。実況の時刻の欄ならnull、ほかの時刻なら時刻を落とす）、『two Items in a time』（作り手がItemを2個にする時刻が実況でなければ受理）と、節の検証の『TimeDefine gap』『65 TimeDefines』（確率）が受理＋truncatedに変わる。『PT6H』（全部の時間帯）・『value 101』・『5-day section shows a code twice』・synthetic_VPTA50_duplicate_areaは拒否のまま。要約で既知がbelow以下と未知が並ぶ試験があればnullに変わる（P3-UFP-T02の要約の行のdigest〔uf-history.test.ts〕もAC03で行が変われば対象。起草の見込みでは、T01の列の未知のCodeの報〔81_03_01〕は既知31があるので行は変わらない）。知らない要素を差し込んで拒否を確かめるU-Fの試験があれば受理に変わる。reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts:293〜:303の5件（『<TimeDefines>broken』『<Body>broken』『<Kind>broken』『<Base>broken<Significancy/>』『<Local>broken<Significancy/>』）は、地の文を読み飛ばすと子が空になり、TimeDefineの無い系列（:168）・容器の無い報（:112）・報全体のperiodの0件（:270）・値の名前の要素のrefIDの欠け（:216）で、requiredStructureInvalidからrequiredStructureMissingに変わる。DiagnosticReasonの閉集合を数える試験があれば2語増える"
-        ]
-      },
-      {
-        "id": "Q-WS-REMEASURE",
-        "owner": "integrator",
-        "blocks": [
-          "本契約の閉鎖"
-        ],
-        "resolveBy": "配送の後",
-        "requiredEvidence": [
-          "AC06のW1の3日の結果のfile（自己hashつき、gitHeadが配送のcommitを含むことのgit merge-base --is-ancestor）と前の結果（gitHead c01fe598）との並べ",
-          "測り直しの行を計画（p3-order-plan.md）へ足した記録と、構造的欠陥台帳89の局所修正の状態の更新"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

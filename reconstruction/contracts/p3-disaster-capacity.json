@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "5acda25f0433b2ee13f4c7975336ba53c9066701bae862fc6dc044a09d2a9762",
+    "sha256": "8724aaef5feb9e44b07532fab6f29c68148dfc99f47e55852398486a0ee167f2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -144,7 +144,7 @@
         "closed": "(1) t0: 正式のrunのN1・N2・N3は、x-2026-06-26の採取物から求めたt0だけで流し、採取物が無ければ3つともblocked（dataMissing）。既定のt0は常時の試験と開発の流しだけで使う。結果のfileに使ったt0とその出所を書く (2) 気象庁の公開サンプル（R2）の不正・容量以外の拒否は、合成と同じく測定不成立（blocked）にする。筋書きが中身を決める入力なので、AC05(3)・P3-DC-ORACLE(5)の『実電文の不正は数えて報告』は採取物（W1・R1）だけに当てる (3) 筋書きが明示するunchangedは、frameに期待するreason（duplicate・stale・noChange）を持たせ、完全一致のときだけ採用扱い (4) 合成のVXSE51はTargetDateTimeを発生時刻（t0）に保つ（製品はVXSE51のTargetDateTimeを発生時刻に使う）。ほかの型でTargetDateTimeを報の時刻に書き換えるのは、TargetDateTimeがReportDateTimeと同じ型か製品が読まない型だけ (5) U-Qの容量の欠けはsubjectの件数（合否）に加え、EventIDごとの件数を並べて書く (6) 要約の切り替わりの記録の印と区切りの記録の印は、違う時点のsnapshot（保存の前と後でpersistenceの欄の分だけ外枠が違う）を測る。切り替わりの印をrun全体の判定として読まない。T09の境界の例は製品の要約の判定だけで二分探索し（n＝22,828で切り替わりのpublishのtotal 1,048,577）、外枠を152 byte少なく数える旧い式では落ちることを確かめた",
         "remaining": "Q-DC-RUN（配送の後の正式のrun）",
         "reason": "実装とレビューで決めた条文の読み方の記録"
-      }
+      }, {"id": "Q-DC-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は e37e40ec に割り当て済み（9729b93a、2026-10-15）。実装は c01fe598 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-DC-PRECHECK に在る", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）", "requiredEvidence": ["baseOidの割当と、その時点のcheck-contractで本契約のanchorのずれが0件であること", "R2の公式の時刻（14:49・15:14・15:30・3/12 03:20・3/12 20:20・3/13 07:30・3/13 17:58）を気象庁技術報告第133号と2011-03-13 18:30の報道発表の原文で確かめ、違えばP3-DC-SCENARIOSを直す（15:14の拡大はサンプル32-39_11_11の15:12で代える）。揃った: 7つとも原文と合った（Q-DC-PRECHECKの(6)）", "P3-DC-SYNTHの〔推測〕の印の数をそのまま発注するかの確かめ。揃った: 作者が残存リスク(3)としてこの置き値で承認済み（Q-DC-AUTHOR）、一覧はQ-DC-PRECHECKの(7)"]}, {"id": "Q-DC-EXISTING-TESTS", "status": "closed", "source": "配送の commit c01fe598 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "変えた既存の試験の file は 0 本。足したのは reconstruction/test/disaster/ の新しい file だけ", "remaining": "なし"}, {"id": "Q-DC-ACQUIRE-EQ", "status": "closed", "source": "P3-FINAL-GATE-001 の Q-FG-R1（closed、2026-11-15）と、手元の ~/dev/fleq-corpus-p0/20261115-noto2024/ と index.json（記録の片づけ、2026-12-29）", "closed": "能登 2024 の telegram.earthquake の 2 file を 2026-11-15 に取った。要求は一覧 2・本体 2、429 なし（requests.log）。index.json に 2 行在る。2 file とも .item.json の sha256 と合う。R1 の digest は a4435015…（Q-FG-R1）", "remaining": "なし"}, {"id": "Q-DC-DATA", "status": "closed", "source": "手元の ~/dev/fleq-corpus-p0/20260923-capacity を 2026-12-29 に照らした結果と、Q-DC-RUN の正式の run（記録の片づけ）", "closed": "W1 の 3 日とも、tar.gz の sha256 は .item.json と合い、展開した file は tar.gz の中身と全部同じ（2026-06-03 は 4,480 file、06-26 は 5,044 file、09-21 は 3,712 file。余分な file は 0）。Mac mini の正式の run は、期待の digest が違えば走らずに blocked になる形で終わっている", "remaining": "digest の値は結果の file（repo の外）に在り、この片づけでは開いていない"}, {"id": "Q-DC-RUN", "status": "closed", "source": "構造的欠陥台帳 87〜90 と作業ノートの進捗（2026-10-15 の正式の run、gitHead c01fe598）、P3-FINAL-GATE-001 の Q-FG-ORDER3-DELIVERY の (9)（記録の片づけ、2026-12-29）", "closed": "最初の正式の run は R2 が Pass、W1・N1〜N3 が Fail、W2 が道具の不具合で blocked、R1 は電文を取る前で走っていない。結果は台帳に写し、直しの選択肢を作者に出した。最終のゲートの run（c1fec0fc、Mac mini、R1 を含む 8 回）は、pass の 3 欄が 8 回とも 0、blocked 0", "remaining": "地震・津波・緊急地震速報の要約が残る分は P4 が持つ（P3-FG-D-STAGE4）"}, {"id": "Q-DC-REMEASURE", "status": "closed", "source": "p3-order-plan.md の 2026-10-21 の測り直しの 2 行と、P3-FINAL-GATE-001 の Q-FG-ORDER3-DELIVERY の (9)（祖先は git merge-base --is-ancestor で確かめた。記録の片づけ、2026-12-29）", "closed": "名指しの 4 つの配送の後に、それぞれ測りが在る: P3-UF-PUBLIC-001（963351a7）は c01fe598、P3-CURRENCY-COVERAGE-001（a1d964db）と P3-WEATHER-SHAPE-001 は 4614dee9、U-W の単位（P3-UW-CANON-001、8c16d9d8）は c1fec0fc", "remaining": "P4 の配送の後の測り直しは、この欄の範囲に無い"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -603,32 +603,6 @@
     ],
     "unresolvedQuestions": [
       {
-        "id": "Q-DC-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）",
-        "requiredEvidence": [
-          "baseOidの割当と、その時点のcheck-contractで本契約のanchorのずれが0件であること",
-          "R2の公式の時刻（14:49・15:14・15:30・3/12 03:20・3/12 20:20・3/13 07:30・3/13 17:58）を気象庁技術報告第133号と2011-03-13 18:30の報道発表の原文で確かめ、違えばP3-DC-SCENARIOSを直す（15:14の拡大はサンプル32-39_11_11の15:12で代える）。揃った: 7つとも原文と合った（Q-DC-PRECHECKの(6)）",
-          "P3-DC-SYNTHの〔推測〕の印の数をそのまま発注するかの確かめ。揃った: 作者が残存リスク(3)としてこの置き値で承認済み（Q-DC-AUTHOR）、一覧はQ-DC-PRECHECKの(7)"
-        ]
-      },
-      {
-        "id": "Q-DC-ACQUIRE-EQ",
-        "owner": "integrator",
-        "blocks": [
-          "R1の正式のrun"
-        ],
-        "resolveBy": "本契約の配送の前後どちらでもよい（R1以外の筋書きは待たない）",
-        "requiredEvidence": [
-          "P3-DC-ACQUIREの手順で取ったtelegram.earthquakeの2 file（2024-01-01・02）の.item.json（archiveId・requestUrl・sha256・byteLength・acquiredAt）とindex.jsonの行",
-          "要求の数と間隔の記録（一覧は最悪6・本体2、429の有無）と、rest-acquisition-plan.md:71の探索上限とは別の枠で使った旨",
-          "R1の筋書きのdigest（P3-DC-AC01(2)の式）"
-        ]
-      },
-      {
         "id": "Q-DC-ACQUIRE-EEW",
         "owner": "integrator",
         "blocks": [
@@ -638,55 +612,6 @@
         "requiredEvidence": [
           "eew.forecastの2 file（2024-01-01・02）をpersonalの作業木のprivate-corpus/eew-20240101-noto/に置いたcommitと、sha256・byteLength・acquiredAt",
           "mainにもcorpus-p0にも置いていないことの確かめ"
-        ]
-      },
-      {
-        "id": "Q-DC-DATA",
-        "owner": "integrator",
-        "blocks": [
-          "W1・W2・N1・N2・N3の正式のrun（N1・N2・N3はx-2026-06-26の採取物からt0を求め、無ければ3つともblocked〔dataMissing〕）"
-        ],
-        "resolveBy": "正式のrunの前",
-        "requiredEvidence": [
-          "W1の3日（~/dev/fleq-corpus-p0/20260923-capacityのx-2026-06-03・06-26・09-21）を測る機械に写し、筋書きのdigestを記録する",
-          "その展開物が同じ場所のtar.gz（.item.jsonのsha256）から無改変で展開したものであることの確かめ"
-        ]
-      },
-      {
-        "id": "Q-DC-RUN",
-        "owner": "integrator",
-        "blocks": [
-          "本契約の閉鎖"
-        ],
-        "resolveBy": "配送の後",
-        "requiredEvidence": [
-          "7筋書き（W1は3日、R1は取得の後）の結果のfile（自己hashつき）とMac miniでの所要",
-          "筋書きごとのPass・Fail・blockedと、届いた上限ごとのP3-DC-OPTIONSの選択肢を作者に出した記録（P3-DC-D-CLOSEの形）",
-          "結果を構造的欠陥台帳に転記した記録と、正式の結果のfileを置いた場所"
-        ]
-      },
-      {
-        "id": "Q-DC-REMEASURE",
-        "owner": "integrator",
-        "blocks": [
-          "配送の後の器と要約の読み直し"
-        ],
-        "resolveBy": "P3-UF-PUBLIC-001・P3-CURRENCY-COVERAGE-001・U-Wの単位（3つ目の単位）・P3-WEATHER-SHAPE-001（影響する筋書きはW1・W2・N3、4614dee9で配送）の配送のたび（P3-UF-PUBLIC-001は963351a7で配送済みでbaseOidの祖先になるので、本契約の最初の正式のrunがその配送の後の測定に当たる）",
-        "requiredEvidence": [
-          "その配送のcommitを含むgitHeadで、影響する筋書き（U-F・U-Wの公開はW1・W2・N3、C1とcurrencyは拒否の起きた筋書き）を同じ道具で測り直した結果のfile",
-          "結果のfileのgitHeadが配送のcommitを含むことの確かめ（git merge-base --is-ancestor）と、前の結果との並べ",
-          "計画（p3-order-plan.md）への測り直しの行（統合担当が足す）"
-        ]
-      },
-      {
-        "id": "Q-DC-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "期待値を変える既存の試験の変更"
-        ],
-        "resolveBy": "実装の途中、変える前に報告",
-        "requiredEvidence": [
-          "変える見込みは無い（新しい試験はreconstruction/test/disaster/の下だけ）。変える必要が出たら試験の名前・旧の期待・理由"
         ]
       }
     ]

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3fe5dd693e3472ba1d3383731deb32ed4a16d779",
-    "sha256": "7a693acbedf002ce10eaa7a71ca6924eb4c7b62e7514b5ce1465d77c2913f196",
+    "sha256": "b742e3eeb50c46e3b1b49e912fe4787e28fb0af83bb56b6d6cb89de0447429cf",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -148,7 +148,7 @@
         "closed": "(1) 分岐: D-FIELDS・D-DETAIL-SCREENとも作者裁定A（Q-UFP-AUTHOR）。裁定前の書き方（状態の起草案・裁定の欄の未裁定、『=Aのとき』『=Bなら』『=Cを選んだ場合』の場合分け、残存リスクの『作者の承認を待つ』）を裁定の形に直し、契約の中に残っていないことを文字列の検索で確かめた（『起草案』の字は、別の契約の状態を指す所〔Q-UFP-LIMIT-RULESのP3-LIMIT-RULES-001の2か所、Q-UFP-BASEのP3-CURRENCY-COVERAGE-001の1か所〕と本項だけ） (2) 未決: 残りはQ-UFP-BASE（baseOidの割当、点検の後の定型）・Q-UFP-EXISTING-TESTS（実装の途中の報告）・Q-UFP-E05-FILL（RSSの前後の比較で、本契約の受入ではない）で、発注を止めるものは無い (3) 実在: readPaths 20・allowedPaths 11はどれも有る。fixtureIds 16・sequenceIds（O02）・dependsOnContractIds 6はcheck-contractが照合した。publicFunctionsの既存のもの（toWeatherTimeseriesView・weatherTimeseriesUnit.normalDisplaySubjects・RuntimeCompositionRoot・startDisplayServer）は有り、ほかは新設。moduleIds（B02・B06・B08・B11・M08）とintegrationContractIds（I-U-F）はspecに有る (4) anchor: evidenceRefsの113件（25 file）とcontractTypeRefを3fe5dd69の行で読み、条文の主張と合うことを確かめた（check-contractの照合でずれ0件）。AC09の頭書きの凍結manifestの記述は、pinを持つ17本を数え直した結果 (5) 他の契約が引く行: 本契約が変えるfileの行を、追跡済みの契約がanchorで88か所引いている（host.ts 20、view-projector.ts 25、composition-root.ts 16、owner-runtime.ts 10、p2-shared-runtime.types.ts 7、weather-timeseries-unit.ts 6、owner-host.ts 4、ほかの3 fileは0）。行が動く見込みはview-projector.tsの936・938行（3か所、timeseriesTallyの行数が変わるとき）とcomposition-root.tsの615行以降（8か所）、新しいimportの行を足すならweather-timeseries-unit.ts（6か所）とowner-host.ts（4か所）。host.tsは表示のserverのoptionsの既存の行に足せば0か所。書き方の優先と付け直しはAC09の(12)。未追跡の起草案（P3-LIMIT-RULES-001・P3-CURRENCY-COVERAGE-001）が引く行は、その起草の側で付け直す (6) AC05の前提の測り（baseのdist〔~/dev/FlEq/reconstruction/dist、2026-10-13のbuild。unit・decode・projectorのsrcは3fe5dd69と同じで、その後のsrcのcommitはhost.tsだけ〕を読むだけで使い、fixtureを1通ずつunitに通したviewのJSONのbyteを数えた）: 地震32-35_01_03_240613_VXSE53は25,630 byte、32-35_04_04_240613_VXSE53は16,156 byte、津波32-39_11_11_250206_VTSE41は16,070 byte、EEW 77_01_01_240613_VXSE45は1,465 byte。地震1件では分野が64 KiBに届かず、起草のAC05の前提は成り立たなかった（監査A3の『広く揺れた地震1回で約99,686 byte』は、HEADのU-Qのview〔観測点を載せない、P3-C7-AC12〕では再現しない）。EventIDだけを替えると2件50,785、3件75,950、4件101,115 byteなので、AC05・T05を地震3件に直した (7) 計画§9の表の本契約の行は統合担当が足す（この点検で書ける範囲の外）",
         "remaining": "なし（baseOidの割当はQ-UFP-BASE）",
         "reason": "発注前点検の項目を閉じる"
-      }
+      }, {"id": "Q-UFP-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 9b0248ac に割り当て済み（ff51da45、2026-10-15）。実装は 963351a7 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-UFP-PRECHECK に在る", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）", "requiredEvidence": ["baseOidの割当（起草・発注前点検は3fe5dd69）。割当の時点で本契約のanchorのずれが0件であることをcheck-contractで確かめる", "C1の単位（候補2、起草案P3-CURRENCY-COVERAGE-001）・U-Wの単位（候補3）との順（Q-UFP-ORDER）", "割当の前にallowedPathsのfileへ別のcommitが入っていれば、そのfileの行をanchorで引く契約の参照を数え直し、Q-UFP-PRECHECKの(5)の数と照らす"]}, {"id": "Q-UFP-EXISTING-TESTS", "status": "closed", "source": "配送の commit 963351a7 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "配送済み。変えた既存の試験の file は 9 本: execution-split/execution-split.test.ts・shared-runtime/shared-runtime.test.ts・snapshot-sse/boundaries.test.ts・snapshot-sse/corpus.test.ts・snapshot-sse/cost.test.ts・snapshot-sse/http-sse.test.ts・snapshot-sse/projection-fixture.ts・snapshot-sse/startup.test.ts・weather-timeseries-unit/weather-timeseries-unit.test.ts。起草の時の見込みに在る file と、shared-runtime の試験。変えた期待を 1 件ずつ並べた報告は本契約に見つからないので、中身はこの差分で読む", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -627,30 +627,6 @@
       "残存リスク（作者承認済み、2026-10-15、Q-UFP-AUTHOR）: (1) A3はU-Fだけでは閉じない。U-Wのview（nationalとpartialsのsnapshot）だけで全体が1 MiBを越えうる。残りは3つ目の単位（Q-UFP-UW-VIEW） (2) 公開形式の1鍵は文字列の欄の長さと区域の数に比例する（RES-01の式）。前提（実配信の範囲）の外の合法な入力（P1のtextの上限16,384文字、restoreは32 MiBの世代の中で任意）では伸び、合法の鍵の数512・区域81ならVは約1.19 MBでU-F自身が1 MiBを越えて他分野を巻き込みうる（実配信の見込みは官署58×operation 3＝174鍵で約0.40 MB）。詳細の要求のURLは鍵がidと短い版なので官署名に依らず208 byte以下で、長い官署名は索引で256 byteに切って見せる (3) P3-UFP-D-FIELDS=Aでは、収まるときU-Fがfullで配られ、snapshotの1回の直列化に実例の上界で約135 KBが乗る。E01のT3→T4への影響は測っていない（C4・E01の窓で見る） (4) 詳細の口はU-Fだけ。ほかの分野はP4 (5) 詳細と索引はその時点のstateから作るので、読む間にsubject（索引ならU-Fのどれか）が更新されると409になる。58官署が同じ時刻に出す時間帯は409が続きうる（自動の再試行はしない、spec §7.10の5）。runが替わると版は全部替わる（streamIdで切る） (6) RSSの効果は測らない（Q-UFP-E05）。E05の窓の結果は本契約の後に変わりうる (7) normalの公開の制限の間はnormalの詳細も索引も返さない。候補2で制限の形が変われば合わせ直す (8) projectorの内部のseverityRefsの件数の数え方が変わる（公開の値は同じ） (9) 詳細の射影中のE01（spec §7.10）: 1ページの射影はdeferredのownerで動きEEWのownerとは別だが、同じプロセスのCPUを使う。開始済みの射影の非中断区間をE01の負荷条件に入れて測るのはC4・E01の窓の範囲で、本契約では測らない（T11は順の確かめだけ） (10) deferredに通常の入力が続く間は詳細が始まらず、2秒でtimeoutになる（通常受理を下げない、spec §7.10）"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-UFP-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）",
-        "requiredEvidence": [
-          "baseOidの割当（起草・発注前点検は3fe5dd69）。割当の時点で本契約のanchorのずれが0件であることをcheck-contractで確かめる",
-          "C1の単位（候補2、起草案P3-CURRENCY-COVERAGE-001）・U-Wの単位（候補3）との順（Q-UFP-ORDER）",
-          "割当の前にallowedPathsのfileへ別のcommitが入っていれば、そのfileの行をanchorで引く契約の参照を数え直し、Q-UFP-PRECHECKの(5)の数と照らす"
-        ]
-      },
-      {
-        "id": "Q-UFP-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "期待値を変える既存の試験の変更"
-        ],
-        "resolveBy": "実装の途中、変える前に報告",
-        "requiredEvidence": [
-          "期待値が変わる既存の試験の名前と理由。起草時の見込み: test/snapshot-sse/cost.test.ts（stringifyの対象がsubjectから公開形式へ）、projection-fixture.ts・corpus.test.ts・startup.test.ts・http-sse.test.ts・boundaries.test.ts（U-Fのcurrentを全subjectで組む所）、test/weather-timeseries-unitのviewのseriesを読む試験、test/unit-table/linked-calls.ts、test/execution-splitのU-Fのviewを読む試験"
-        ]
-      },
       {
         "id": "Q-UFP-E05-FILL",
         "owner": "integrator",

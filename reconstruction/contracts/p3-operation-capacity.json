@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b117d77a234640203a68f72e9d090249ce6d14bb",
-    "sha256": "be6aa74a199c59f9b34753355060dbc55132313f4ab04c112626eb6371d8f229",
+    "sha256": "015d390efb4c55473efb09d59ad972fd637e7f15d1ffb26762c3dd7fac037e3e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -74,7 +74,7 @@
         "status": "closed",
         "resolution": "作者裁定（2026-10-10）: P3-OPCAP-D-PAST-RETENTION=A。残存リスク(1)〜(9)を承認。独立レビュー（Opus、NO-GO・P1 1・P2 1・P3 3）の指摘は起草に入れ、P1・P2の直しは同じレビューの再確認でGO: P1-1 U-Wのfitの除外をunavailableのreasonがcapacityExceededの入力だけに絞る（historyUnavailableのnormalの取消もtrainingを退去して採用する）、P2-1 D-PAST-RETENTIONの理由をownerの受信前の期限の回収（AとBの差はreducerを直に呼ぶときだけ）に直す、P3 触った関数の上のコメントの更新・VFVO51のentryの自身の退去の試験・Bの書き方の明確化。",
         "source": "作者裁定2026-10-10・独立レビュー"
-      }
+      }, {"id": "Q-OPCAP-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 05659af4 に割り当て済み（08ef8fb7、2026-10-10）。実装は 1d307989 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -460,20 +460,6 @@
       "本契約ファイルの実装時の編集権はevidenceRefのanchorと自己digestの同期だけに限り、受入条件・裁定値を実装後に変えない。",
       "残存リスク（作者承認済み（2026-10-10））: (1) D-PAST-RETENTION=A: reducerを直に呼ぶとき（試験・監査）だけ、retainUntilを過ぎたnormalの記録が回収されていない満杯にtraining/testが来ると不採用（U-TはcapacityExceeded、U-V・U-L・U-Rは自身の退去）になる。製品の経路はownerが受信の前に期限を回収する（owner-runtime.ts:436）ので差は出ない。(2) D-OPERATION=Aの代償: normalで満杯のとき、training/testの報は記録されず表示されない（U-TはcapacityExceededでruntimeにtrainingの容量拒否の記録が残る）。訓練や試験・replayをまとまって投入すると境界に達しうる。(3) 自身の退去は記録もwatermarkも残さないので、同じtraining/testの報は届くたびにchanged/revisionOnly（duplicateにならない、今と同じ）。(4) U-Vで自身を退去したtraining/testの取消は、そのsubjectのpendingを置き換えない（U-L・U-Rは置き換える）。自身の退去はindexの無いsubjectだけなので、pendingが残るのは同じsubjectの記録が先に退去されていた場合だけ。(5) （P4-WEATHER-HISTORY-001 で廃止）。(6) U-Q・U-N・U-E・U-F・U-B（未配送）はoperationの適格性の同型の検査をしていない（U-Qは計画でK4の対象外、U-BはC12で揃える）。(7) normal同士の退去で取消の記憶が消えた後の古い報の復活はD-HORIZON=Aの保証外のまま。(8) 起草時の試作のゲートはNode v26.8.1で走らせた。対応のNode 20/22/24での実行はこの環境では未実施（blocked）。(9) 容量の境界・遅着の実配信の頻度は未集計。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-OPCAP-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK4のbaseOidを割り当てる。K3（配送b117d77a）の後のbaseで、U-T・U-V・U-L・U-R・U-Wの製品と試験のfileが他の契約と同時に編集されないことを確かめる（計画の順K5→K1→K2→K3→K4）。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "Q-OPCAP-BRANCHESの解決"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

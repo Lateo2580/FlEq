@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f130ed396687593783f92e10757ef9863dea0bc2",
-    "sha256": "0b15844a82d13df4d8a0f6eb588fd8018d45bd43984bd13709b0e71fa09c1f87",
+    "sha256": "be87d99e8570190bd22fadea3bcc6b9749cec42bcb00a47b8e548f71fe24b1b8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -88,7 +88,7 @@
         "source": "統合担当の発注前点検（2026-10-13夜、HEAD f130ed39）",
         "closed": "(1) 分岐: 3つ（FREQ・PLACE・CONTROL）とも作者裁定A。rulingに未裁定・起草案・仮置きは0件。裁定前の書き方15か所をAの形に直した: P3-E05Y-FREQのAの案（『PLACE=Aなら…、B・Cなら3束』）、objective（『置く位置と対照の窓は作者裁定』）、RES-01のunit、AC01（『Aなら』）、AC04(2)(3)、AC05(1)②と⑤（CONTROL=Bの場合を外した）、AC05(2)の2か所（区間のB・Cの場合、『CONTROL=Aなら』）、AC07の2か所、残存リスクの見出しと(3)(6)。decisionBranchesのB・Cの案は記録として残した (2) anchor: evidenceRefsの60件（異なる行は57）とcontractTypeRefをf130ed39の行で読み、条文の主張と合うことを確かめた（E05-Pの結果の最大RSS 370.7・389.3・388.9MiB、負荷PのdurationMs 360,000と最後のoffset 305,612、VPTA51のoffset 3,001,210、fixture 3本のbyteLength 1,850,328・1,849,665・1,848,419、VPTA50のready（U-Y）とU-Yのdeferred、host.tsのresourceLimitsがweatherCurrentだけ、--e02-countの既定60、input-<seq>、generationRaisedのunit、76_01_03が全ゼロ〔試験のserialRaw 87のzero、合成のzeroの親〕を含む）。起草の後のcommitは無く、anchorはずれていない。直したanchorは0件 (3) 他の契約が引く行: reconstruction/contracts/の45のjsonを数えた。windows.mjsの行を引くのは4契約・42件（異なる行34）: 分類の窓 15件14行（50・89・180・215・323・330・331・336・353・355・376・497・814・824）、本契約 15件14行（29・36・66・323・326・331・336・353・356・357・360・376・815・827）、MH 11件11行（90・181・203・207・220・290・331・622・647・681・778）、WL2 1件1行（442）。p3.test.tsの行を引く契約は0（本契約と分類の窓のallowedPathsに名があるだけ）。行を足すと落ちる範囲: 824行までで行の数が変わると他の契約の行がずれ、825〜828行では本契約の827行だけがずれる。replayPumpの定義（29行）は本契約だけが引くので第5引数は足せるが、e02Windowのpumpの呼び出し（336行）と引数（323行）は分類の窓が引く（e02Windowの中では330・331・353・355・376も）ので、AC02(2)の『呼び出しに第5引数を渡す』は336行では書けない。約束をAC06に足した（①829行以後に置く ②他の契約が引く行を変えない ③anchorと同じ文面の行を足さない ④第4引数の印と、どの契約も引かない行〔30・337・342・358〕とopenE02Hostで入れる書き方 ⑤書けなければ止めて報告）。AC02(2)とP3-E05Y-CODE-READにその参照を足した (4) 実装の形: replayPumpの呼び出し元は4つ（windows.mjsの336 e02Window・392 e03Series・703 E07の窓〔第4引数startHr〕、run.mjsの472 E01の背景〔sendが(frame, event)を受ける〕）で、どれも引数4つ以下なので、省略可の第5引数で振る舞いは変わらない。上乗せの口はAC06④の書き方で、run.mjs・frozen.ts・draft.mjs・frames.mjs・aux-measures.mjs・製品のsrcを変えずに入る（上乗せのReplayLoadはframes.mjsのreplayLoadで作れ、loadEventsがsha256を照合して名前からheadTypeを取る）。host-obsの行: T1（host.ts 306）・T2（133）・decode（134）・processing（153）・ownerHeap（389）はhostのemit、generationRaisedはcomposition-rootのmeasuring.observe（1627）で、host.tsのmeasure: emitで同じ記録に出る。host.send（windows.mjsのopenHost）はinjector.send（run.mjs）の{seq, injectedHrMs}をそのまま返し、host.hostMs(at)がhostの時計への換算。--aux e05y-P-run1はrun.mjsのselectAuxWindowsがauxWindowsのidから選び、--windowsは与えた順に回すので、AC04(2)の交互の順はそのまま書ける。U-Yは周ごとの報を報告時刻の新しい版として採り、採るとdirtyで世代を上げる（typhoon-unit.ts）ので、AC02(6)④の行は各入力で出る見込み（予備AC07(a)で確かめる）。直した文面はAC02(2)・AC06・P3-E05Y-CODE-READの補足だけで、承認済みの合否の線と裁定値は変えていない (5) 最小実装・計算量: 足す仕組みは上乗せのReplayLoadの定数とreplayPumpの第5引数（AC01）、上乗せの印・pumpとsendの包み・結果（AC02）、並べる条件（AC03）で、各ACの『無いと』に対応する。試験はT01・T02の契約境界とT03の既存の回帰だけ。host（受信経路）には何も足さず、集計は窓の終わりに記録を1回なめる（RES-02）。336行のpumpは上乗せの窓では作るだけで呼ばない（行の約束の代償。送らないので負荷は変わらない） (6) 計画§9の横断の条文P3-X-C1〜C6: unitの規則（identity・寿命・最終候補・codec・退去・通知）の条文で、本契約は製品の規則と入力を変えず測定の窓だけを足すので対象外",
         "reason": "発注前点検の項目を閉じる。Q-E05Y-BASEはbaseOidの割当だけを残す"
-      }
+      }, {"id": "Q-E05Y-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は c43e9033 に割り当て済み（f8c4fc1e、2026-10-13）。実装は 841b748e で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-E05Y-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-E05Y-PRELIM", "status": "closed", "source": "manifest の凍結の commit 0179eb5d の文（記録の片づけ、2026-12-29）", "closed": "Mac mini の予備（p3-prelim-20261013T122356）で AC07 の (a)〜(c) とも成立し、p3-e05y-20261013 を凍結した。正式の記録は 06df4c22", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -385,31 +385,6 @@
       "工程の成果物（統合担当が実走して記録する）: AC07の予備の記録、凍結manifest（AC04(1)）、版付き結果、作者への報告（AC05(2)）",
       "残存リスク（作者承認 2026-10-13夜、ご主人、(1)〜(10)を一括。Q-E05Y-AUTHOR）:(1) stateの確率の記録はTC2001（確率あり）とTC2606の2つで、TC2606は周ごとに76_01_02で確率あり→76_01_03で全ゼロ（zeroの記憶）に変わる。台風3つが同時に確率を持つ形にはならない。処理するXMLはどれも約1.85MBで、メモリの測りとしては成り立つ。記録の大きさは1つ数十KBの見込みで、山（1通の生きた木8.8MiB、処理中の確保）に比べて小さい (2) headTypeは3通ともVPTA50で、実際の台風3つならVPTA50・51・52になる。U-Yへの振り分け（unit-coverage）は同じなので、処理とメモリは変わらない見込み (3) 1周に3通を入れるので、測定の中に2束（6通、3束目の約1,020秒は測定の終わりの後）が入り、10倍速で台風3つの報が毎時来る形になり、実配信（6時間ごと）より6倍多い。Passでも他の頻度・配置で通るとは言えない（入力の数と最大RSSは単調でない）。Failでも現実の頻度で越えるとは言えない（AC05(3)で切り分ける） (4) 判定はMac mini（macOSのmalloc）で、Pi（glibc、処理は約6.3倍遅い）の山の形と待ちは違いうる。PiはC22 (5) E05-Pの3 runの最大はrunごとに約19MiB違い（前回370.7〜389.3MiB）、上乗せの寄与がこの幅より小さければ対照との差は言えない。差は報告で、合否はsummarizeE05の判定（400MiBの線と欠測の条件）とAC02(6)の確かめだけで決める (6) 充填の失効は充填の開始から600秒で、測定の開始からは約530秒。1周目の束（測定の開始から約300秒）は通常は失効の前、2周目（約660秒）は後で、stateの量が違う。充填と静まりが延びると1周目も後になりうるので、束ごとの前後（AC02(4)）で読む (7) 上乗せの窓のE02は判定しない（/healthzはpublisherのthreadで、U-Yのdeferredと別） (8) C14の実装の計測の638MB（C14の残存リスク(21)）は1つのisolateの値で、測った条件はこの窓と別で、hostの窓で同じ形になるかは分からない。窓が見るのはprocess全体のRSS（1秒）と、ownerのheap（deadlineDoneの返信ごと）だけで、処理の最中のheapは見えない (9) 凍結manifestは本契約のself digestを固定するので、凍結から窓の終わりまでに本契約のfileを変えるとrunnerの照合で止まる (10) 通知（typhoon-unit.tsのprobabilityLaneのnotice、AC05のevidenceRefs）: 76_01_01（TC2001）は1周目で発生の通知（activated）、2周目からは5日の最大が同じ（100%）で通知なし。76_01_02（TC2606）は前が無いかzeroなので周ごとに発生の通知、76_01_03は見える記録からzeroへ変わるので周ごとに解除の通知（released）で、TC2606は周ごとに往復する。各通知はdesktop・soundのintentを作るが、実際の配送は置換と配送の状態にもよる。正式はreal backend（出力はミュート）なので、上乗せの窓にだけこの通知の処理が測定の間に入り、対照との差に混ざる"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-E05Y-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "baseOidの割当（統合担当、発注前点検の後）",
-        "requiredEvidence": [
-          "baseOidの割当（発注前点検の直しのcommit。点検はf130ed39で行った、Q-E05Y-PRECHECK）とcheck-contract FAIL 0",
-          "割当の時点で本契約のanchor（windows.mjs・frames.mjs・draft.mjs・run.mjs・host.ts・composition-root.ts・unit-coverage.ts・typhoon-unit.tsとその試験、C14と分類の窓の契約の行、E05-Pのmanifest・initial-state・結果の行、corpusの台帳）がずれていないかを確かめ、ずれたanchorを直す"
-        ]
-      },
-      {
-        "id": "Q-E05Y-PRELIM",
-        "owner": "integrator",
-        "blocks": [
-          "AC04の凍結"
-        ],
-        "resolveBy": "本契約の配送の後、凍結の前",
-        "requiredEvidence": [
-          "AC07の(a)〜(c)の記録（Mac mini）",
-          "前提が外れた項目の内容と作者への報告"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1be76f18ff4d20dcc9dc2e19f8c8499b0f2b11bc",
-    "sha256": "2bdc5da3abc42b8d9b057d95c26580a9bc43980921e562f4575e0958e39313c0",
+    "sha256": "9454202797e4ab96287423ba1312485ad540d01f207c354556179a5e466858bd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -50,7 +50,7 @@
         "status": "closed",
         "resolution": "(1) volcano-unit.tsのVFVO51の不足の照合を1回の走査に（品質レビュー ヘルツ thread 01a12381の指摘、bf95b8a3からの既存、統合担当の決定）。採用したentryの火山コードを集めてliveShortfallsを1回だけ呼ぶ。振る舞いは変えない。",
         "source": "統合担当の決定（K5レビュー後の一括修正）"
-      }
+      }, {"id": "Q-CODEC-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 06f810ff に割り当て済み（bf95b8a3、2026-10-10）。実装は 22e6b875 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。上の同じ id の記録（発注前点検は未完、と書いた時点の物）の続き。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -379,20 +379,6 @@
       "specの実装時編集権はAC08のU-V予算セルだけ。関連する旧契約とcorpusのanchor/digestの機械同期は統合担当が検収前に行い、同期未了のchecker失敗を成功扱いしない。",
       "K2で新しい保存fieldを足す場合は同じfield別手順で上界を再計算する。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-CODEC-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK5のbaseOid・許可範囲・C11との重なりを割り当てる。D-LIMITの数値裁定はAで解決済み。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "C11配送済みのcodecとK5の受理・復元境界の照合"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

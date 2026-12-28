@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d458fbfc4c126e18cd1881cf4a5cc1832b1a78a",
-    "sha256": "7159254f855dd416e7637ea189324920de0307a84e5a696c6f86d4651c2fded7",
+    "sha256": "1a31f40deb78d3e9d51af4156b1a957c5c437aea71717206288718ae1eb724e9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -107,7 +107,7 @@
         "source": "作者裁定A（2026-10-12昼、ご主人）・分類の窓の結果（p3-e05c-20261012、Mac mini、checkout 21302075、記録はa7f470e6のevidence/windows/p3-e05c-20261012）と、統合担当がMac miniのrawで読んだe05c-gc-run2の133.5秒の山の行",
         "closed": "窓の分類は判定表（AC03(3)）では混合（作者へ）で、GCのrun1がJ1、run2が混合（主J1＋従J3）。作者はこれを実質J1（GC待ち）と読む。次の手はAC03(5)のJ1の①（weatherCurrentの大型処理〔VPWS50〕の確保を減らす、WL2の後続）だけを起こす。J1の②（resourceLimits）・③（E05の定義）と、(4)のweatherCurrentの②＋④に対する保持元の特定（heap snapshot）は起こさず、候補として残す。判定表の境界は変えない（AC03(6)）",
         "reason": "run2のJ3の山（t_p 133.47秒、R_p 380.2MiB、ΔX＋ΔO＝0.87E、g 0.91、r 0.69）では、t_pのweatherCurrentの最新の行が133.05秒（heapUsed 52.0MiB、古さ422msでJ0の1,000msの内側）で、次の行は465ms後だった。同じ時刻の閾値のGCの行（forcedGc）では、weatherCurrentの前のheapUsedが135.7MiBで、通常のGCの後は60.0MiBだった。処理中のthreadのheap約84MiBが成分のOに入った形（残存リスク(2)）で、heapの増えが通常のGCで回収され、last-resortの後にRSSも戻っている（J1の形）。ほかの山は、観測だけのrunの24山中23がJ1/J4（1つはJ2）で、どちらのrunも最大のrssの山（408.0・447.2MiB）の主な成分はΔUだった。GCのrunのJ1の山は2つとも、gが0.92、rが0.93だった。(4)はweatherCurrentが②＋④（D_start 28.7・S 34.4・D_late 43.8・Grow 17.5MiB）で、ほかの3 threadは①。Σ D_startは46.0MiB、Σ D_lateは57.2MiB"
-      }
+      }, {"id": "Q-E05C-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 3a6decf8 に割り当て済み（5aa9ab78、2026-10-11）。実装は 8a04189e で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-E05C-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-E05C-PRELIM", "status": "closed", "source": "本契約の Q-E05C-GC-ARM と、manifest の凍結の commit 21302075（記録の片づけ、2026-12-29）", "closed": "予備の 1 回目（p3-prelim-20261011T231322）で GC の run の測定の中の山が 0 になり、作者へ戻して窓を改めた（Q-E05C-GC-ARM）。2 回目の予備の後に p3-e05c-20261012 を凍結し、正式の窓まで済んだ（Q-E05C-RESULT）", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -438,31 +438,6 @@
       "工程の成果物（統合担当が実走して記録する）: AC07の予備の記録、凍結manifest（AC05(1)）、版付き結果、作者への報告（窓の分類・ふだんの差の判定・次の手の候補）",
       "残存リスク（作者承認 2026-10-11夕、ご主人、(1)〜(10)の全部。Q-E05C-AUTHOR。(11)は2026-10-12朝、ご主人）: (1) GCのrunのE02・E05は山をGCで切った値で、E05-Pと比べない。400MiBを越えるかは観測だけのrunでしか見えない (2) 200msの観測は処理中のthreadの値を取れない（timerが処理の後に回る）。処理の最中のheap（parseの木など）はtimerの間隔の伸びとして見えるだけで、t_pでその状態のthreadがあれば山はJ0（未確認）になる (3) 通常のgc()はheapを回収してもV8が解放したpageをOSへ返さないことが多い（起草時の実測で、通常のGCの後のRSSは戻る分の約1/4しか下がらない、P3-E05C-GC-PROBE）。そのため、RSSの戻りはlast-resortの後で見る。last-resortは通常の運転では起きない強いGC（weakの参照やcacheも捨てうる）なので、rが大きいことは『製品が通常の運転でRSSを返す』ことを意味しない（自然の返し方は観測だけのrunの一段の下がりで見る）。4 threadのGCは同時でない（処理中のthreadは遅れる）。pageの返却が2秒より遅いとrが小さく出てJ3に寄る（5秒後のRSSを並べて読む）。last-resortのflavorがMac miniのNode 22.23.3で効かなければ、窓はblockedで作者に戻る（AC07(d)） (4) preloadの観測（4 threadで毎秒20回のmemoryUsageとGCの記録）が負荷を足すので、観測だけのrunもE05-Pと同一の条件ではない（AC07(c)で差を見る） (5) 分類はMac mini（macOSのmalloc）の結果で、Pi（glibc）ではallocatorの形が違いうる。Piの分類は対象外 (6) 予備の--aux allに分類の窓が入る（--e02-countの既定60で各約2分） (7) ふだんの差の比べる相手（C4の最小値）はrepoの外の材料（C4の窓のraw）からの値で、本契約の本文に値だけを写す (8) 判定表の境界（0.5・0.6・0.3、1,000ms・2,000ms、20MiB・10MiB、2/3・1/4・1/3、300秒）は材料の山の大きさから置いた起草の値で、理論の値ではない。境界の近くの山は、近い境界によって別の判定に入れ替わりうる。そのため山ごとに、効いた境界までの距離（値−境界）を並べて報告する（AC03(2)。(8)の文は2026-10-11夜に直して作者が再承認、ご主人） (9) 凍結manifestは本契約のself digestを固定するので、凍結から窓の終わりまでに本契約のfileを変えるとrunnerの照合で止まる (10) E05-Nは分類しない（Failしていない） (11) 〔Q-E05C-GC-ARMで追加、作者承認 2026-10-12朝〕GCのrunの山は閾値の近くに来る（予備と試しで、測定の直前の床238〜270MiBに山の上がり幅+105〜+147MiBで、山は381.4〜394.2MiB）。runごとのばらつき（E05-Pの3 runの最大は406〜446MiB）で、GCのrunの測定の中の山が閾値に届かないと、そのrunは未確認（山が1つも無い）になり、窓は分類を出さない。そのときはAC03(3)どおり作者へ報告し、改訂と新しいmanifestIdで測り直す（同じmanifestIdで未確認のrunを選び直さない）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-E05C-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "baseOidの割当（統合担当、発注前点検の後）",
-        "requiredEvidence": [
-          "baseOidの割当（発注前点検の直しのcommit。点検はd8713f30で行った、Q-E05C-PRECHECK）とcheck-contract FAIL 0",
-          "割当の時点で本契約のanchor（probe-preload.mjs・windows.mjs・aux-measures.mjs・run.mjs・host-launcher.mjs・frozen.ts・host.ts・owner-host.ts・unit-coverage.tsと、MH・WL2・P3-E01-REACCEPT-001の契約の行、E05-Pのmanifestと結果の行）がずれていないかを確かめ、ずれたanchorを直す"
-        ]
-      },
-      {
-        "id": "Q-E05C-PRELIM",
-        "owner": "integrator",
-        "blocks": [
-          "AC05の凍結"
-        ],
-        "resolveBy": "本契約の配送の後、凍結の前",
-        "requiredEvidence": [
-          "AC07の(a)〜(f)の記録（Mac mini）",
-          "前提が外れた項目の内容と作者への報告"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
