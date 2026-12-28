@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b92fcd4f814222bae3a37b3c7e47a9115f63c43a",
-    "sha256": "a97976c175d79d82cdeb7a6ba7286a1d3265390f7e3f6e385fe61e3dfda4f38e",
+    "sha256": "78ca820e792ab336b2f0f41c453e07642bb76f7be7db43879536c606b26688d1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -117,7 +117,7 @@
     "contractId": "P4-SCENE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）で、2 ページ目から先が時間で出るようにする。今は、列のカードも緊急地震速報の大きいカードの中も、何ページあっても 1 ページ目しか出ない（ページの番号が 0 と空のまま）。44 区域の予報（77_01_26）なら、区域の一覧の 14 ページ（図の道具の値、DS-PAGE-22）のうち 13 ページが出ない。直した後は、左の列・右の列・緊急地震速報のカードの中が、それぞれ 12 秒ごとに次のページへ進む。緊急地震速報は、最大予測震度が上がった時だけ 1 ページ目へ戻る。S1 の発注 1 を割った 1 本目で、時間で進む事だけを入れる。製品の列のカードはまだ 0 枚なので、この契約だけで見え方が変わるのは緊急地震速報の大きいカード。津波のカード（T0）と、今日の地震・気象のカード（C0）は、この契約の上に載る。残る差は AC06 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "8a1d42a30a16e25598393ee09652927bc8a5a98a",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
