@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "f521dd87ca15d002a4a250d229f246aac18f3440f2daa7ce16742378e436fe60",
+    "sha256": "b7df201f0a09e919ffd5895bf3c577421b721f906d5362fc6647086f5e1072a7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -111,7 +111,7 @@
     "contractId": "P4-EEW-MAP-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の地図に、緊急地震速報の予測震度の塗りと、震央の × 印・名札・上の中央の「予測震度」を出す。今は、値も、描く部品（P4-MAP-001）も在るが、間をつなぐ所が無いので、緊急地震速報が出ても地図は変わらない。E0 発注 2 から、つなぐ分だけを切り離した 1 本。配送は 1 回。画面へ送る値・保存・通知・端末・今の画面（/）は変えない。地図は動かさない（寄せる動きは S1 発注 2 と M0 発注 2）。",
-    "baseOid": "unassigned",
+    "baseOid": "a569e1fa3f5bdf836aae231715b249d383a54518",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
