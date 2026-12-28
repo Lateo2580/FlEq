@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d89a98fcf536aedb4b41231c2374498105bc4ab",
-    "sha256": "c515bf30d2652de2fae075359d230413321dabfc89a818b759dc8fb6438e4dad",
+    "sha256": "6bee49d7eaa22d1414174b6e7b782a6c2aaf8036ed9bd7dcb051645c3490ba64",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -312,7 +312,7 @@
       },
       {
         "id": "P4-ST-AC02",
-        "requirement": "screenFrame の比べと受け渡し。(1) 行の比べ sameRows は、同じ位置の行どうしを線形に走査し、行の id・height・token・texts の数、各要素の kind、字なら text と token、束なら token と中の字の数と各字の text と token、continuation（同じ比べ）を全部見る。割りの使い回しは行が全部同じときだけ前の結果を返し、行の id だけ・束の token だけが違う入力で古い行を返さない (2) カードの比べ sameCard は今の欄（id・column・place・take・slot・mayHide・forms〔firstPage を含む、P4-EEW-CANCEL-CARD-001〕・opened）のままで、カードの token と inner は比べない（割りに効かないので、毎受信の割り直しを避ける）。描く時に token と inner はその frame の最新のカード（collect が集めたカード）から読む（S0 の AC08 (12) の「全部の欄」は表 §6 の 1 で改める） (3) ShellDrawCard の token はその frame の最新のカードの ShellCard.token をそのまま入れる（列のカード・slot のカード・開いたカードとも） (4) frame は行と束と id を書き換えない (5) 費用: 比べは行と字と束の数に比例。snapshot の全体を直列化しない",
+        "requirement": "screenFrame の比べと受け渡し。(1) 行の比べ sameRows は、同じ位置の行どうしを線形に走査し、行の id・height・token・texts の数、各要素の kind、字なら text と token、束なら token と中の字の数と各字の text と token、continuation（同じ比べ）を全部見る。割りの使い回しは行が全部同じときだけ前の結果を返し、行の id だけ・束の token だけが違う入力で古い行を返さない (2) カードの比べ sameCard は今の欄（id・column・place・take・slot・mayHide・forms〔firstPage を含む、P4-EEW-CANCEL-CARD-001。keepPages を含む、P4-QUAKE-CARD-001〕・opened）のままで、カードの token と inner は比べない（割りに効かないので、毎受信の割り直しを避ける）。描く時に token と inner はその frame の最新のカード（collect が集めたカード）から読む（S0 の AC08 (12) の「全部の欄」は表 §6 の 1 で改める） (3) ShellDrawCard の token はその frame の最新のカードの ShellCard.token をそのまま入れる（列のカード・slot のカード・開いたカードとも） (4) frame は行と束と id を書き換えない (5) 費用: 比べは行と字と束の数に比例。snapshot の全体を直列化しない",
         "evidenceRefs": [
           "reconstruction/src/display/screen/frame.ts",
           "reconstruction/contracts/p4-display-shell.json"
