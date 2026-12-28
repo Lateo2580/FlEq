@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "444cc4e9c5330af04d35dfc54401e5ad27d4c701441e168335db179ffc0d3348",
+    "sha256": "78ef593c0eaa037b863a982d6d9dd1643a3bd440ba469eb9a77396c1ebe6d89a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -72,7 +72,7 @@
     "contractId": "P4-MAP-RETRY-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）が、地図の 3 つの file（陸・細分区域・代表点）を読めなかった時に、30 秒ごとに取り直し、読めない間は上の中央に 1 行出す。今は、開いた時に 1 回取るだけで、1 つでも読めないと、人が読み直すまで、陸も緊急地震速報の予測震度の塗りも × 印も出ず、知らせる行も無い。発注は 1 回。画面へ送る値・file の中身・配る経路・保存・通知・端末・今の画面（/）は変えない。",
-    "baseOid": "unassigned",
+    "baseOid": "632e2af8e1ac60084d8a4cc3db4cf236b5548255",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
