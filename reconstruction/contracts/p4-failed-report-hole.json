@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "0e657f097a4d49851598494591e7b02ff3a5dc11257724954035d0f1914e7652",
+    "sha256": "7412dc0c5d0c52085668aaee4d627134cc7ccecb5e260c42fabf807c59998bad",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -78,7 +78,7 @@
     "contractId": "P4-FAILED-REPORT-HOLE-001",
     "mode": "implementation",
     "objective": "FlEq が 1 通の処理に失敗すると、その分野は「情報が未確認」になる。今は、その後に回線が切れて戻ると、失敗した報の中身を取れていないのに、分野が「確認済み」に戻る。例: 21:12 に南海トラフ地震臨時情報（VYSE50）の処理に失敗し、21:40 に 5 秒切れると、約 1 分後に「情報が未確認 南海トラフ」の行が消える。直した後は、約 1 分後の取り直しが済んでも、この行が残る。失敗した報の中身は取り直さない。故障はどれも試験で入れた物で、実配信で起きた記録は無い。",
-    "baseOid": "unassigned",
+    "baseOid": "4cdf83647ba1ba98dfc05be9ed144303c7e982fb",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
