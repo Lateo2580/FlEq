@@ -105,7 +105,7 @@ class OwnerHost {
     const switched = (request.kind === "restore" || request.kind === "input" || request.kind === "deadline")
       && this.switchedToVerified(request.basis); this.settles = request.basis === "verified" && (request.kind === "input" || request.kind === "deadline");
     if (request.kind === "restore") { this.restore(request.runId, switched); return; }
-    const state = this.state;
+    if (this.state != null && request.desktopMissing === true && this.state.desktopMissing !== true) this.state = { ...this.state, desktopMissing: true }; const state = this.state;
     if (state == null) throw new Error("owner has not restored");
     if (state.finalized && request.kind !== "checkpointGrant") throw new Error("owner is finalized");
     switch (request.kind) {

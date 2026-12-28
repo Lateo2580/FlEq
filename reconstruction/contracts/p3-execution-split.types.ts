@@ -48,7 +48,7 @@ export type WriteCounts = Readonly<Record<"checkpoint" | "tmp" | "diagnosticLog"
 // (intentUpdate.decisionClock, finalize.cutoff) is used as is and never extrapolated.
 // Measured time (T2, decode, processing marks, CheckpointMeasurement): the publisher's real monotonic clock,
 // sharedNow - publisherTimeOriginMs, with no injected offset (P2-A10-AC03: measurements use Node's real monotonic clock).
-export type SentClock = Readonly<{ clock: ClockReading; sharedMs: number; basis: WallBasis }>; // P3-EF-AC01: clock と同じ時点の時計の根拠（外挿しない）
+export type SentClock = Readonly<{ clock: ClockReading; sharedMs: number; basis: WallBasis; desktopMissing?: true }>; // P3-EF-AC01: clock と同じ時点の時計の根拠（外挿しない）。desktopMissing: デスクトップ通知の道具が無いと起動の確かめで決まった後の要求だけが持つ（P4-RN-AC04 (1)）
 
 export type ParserEnvelope = Extract<MailboxEnvelope, Readonly<{ payload: Readonly<{ kind: "parser" }> }>>;
 

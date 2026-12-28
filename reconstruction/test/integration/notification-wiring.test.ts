@@ -1010,7 +1010,7 @@ it("P4-NQ-T04 acceptance / AC03: a sounding light notice is stopped only when a 
 });
 
 // P3-NL-T06 の publisher の行（P3-NL-AC14 (4)）: reclaimExpired の失効は main の診断の行のままで owner は数えない。owner が数えるのは unit の
-// 診断か採用した更新の lossReason のどちらか一方（ここでは unit の期限が先に外し、publisher の失効の更新は採られない）なので、2 件は 2 件。
+// 診断か採用した更新の lossReason のどちらか一方（ここでは unit の期限が先に外し、publisher の失効の更新は採られない）。道具の無いデスクトップの分は数えない（P4-RN-AC04）ので、2 件のうち音の 1 件だけ。
 it("P3-NL-T06 contractBoundary / AC14: the publisher's reclaim is not counted again by the owner", async () => {
   let now = at(0);
   const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: adapter() });
@@ -1023,7 +1023,7 @@ it("P3-NL-T06 contractBoundary / AC14: the publisher's reclaim is not counted ag
   await h.root.diagnostics.flush();
   const lines = (await h.root.readDiagnostics({ limit: 100 })).records.filter((item) => item.reason === "notificationExpired");
   expect([lines.map((item) => [item.component, item.count]), h.root.state.mirror["U-E"].pendingIntents]).toEqual([[["runtime", 2], ["eew", 2]], []]);
-  expect(h.owners.get("urgent")!["state"]!.losses["U-E"]).toMatchObject([{ reason: "notificationExpired", count: 2 }]);
+  expect(h.owners.get("urgent")!["state"]!.losses["U-E"]).toMatchObject([{ reason: "notificationExpired", count: 1 }]);
 });
 
 // P3-NFR-T02 受入（P3-NFR-AC03 (4)）: 直近の試行が失敗で終わった sound は公開の snapshot で failing、次の delivered で available に戻る。
@@ -1483,3 +1483,68 @@ for (const basis of ["verified", "awaiting"] as const)
     const stopping = h.root.shutdownRuntime(1, now); await h.settle(); unhold(); h.release(); await stopping;
     expect([fake.attempts.length, h.unit("U-E").intents]).toEqual([0, []]);
   }, 60_000);
+
+// P4-REMOVAL-NAMES-001 発注 2（P4-RN-AC04）: 通知の道具が無い機械（作者の Pi の形。notify-send は無く、音は在る）での H39 の件数。外へ出せずに期限で終わる形は、
+// 道具を 1 つも起動できない返事（notStarted）で作る。
+describe("P4-RN-T04 regression / P4-RN-AC04: a desktop notice of this run that expires unsent is not counted when the desktop tool is missing", () => {
+  const notStarted = { run: async (attempt: NotificationAttempt, clock: () => ClockReading): Promise<NotificationResult> => ({ kind: "failed", reason: "notStarted",
+    attemptId: attempt.attemptId, intentId: attempt.intentId, channel: attempt.channel, completedAt: clock() }), abort: async () => ({ stopped: true }) };
+  const counted = (h: Harness) => (h.owners.get("urgent")!["state"]!.losses["U-E"] ?? []).map((row) => [row.reason, row.count]);
+  const waits = (h: Harness) => h.unit("U-E").intents.map((item) => item.channel);
+  // 期限の 1 秒後に、毎秒の処理（分野の側が先）か、別の場所への入力（返信を受けた通知の側が先）のどちらかを起こす。
+  const lapse = async (order: "unit" | "publisher", desktop: Channels["desktop"]) => {
+    let now = at(0);
+    const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: notStarted });
+    await startProbed(h, now, { desktop, sound: { kind: "idle" } });
+    await eew(h, now);
+    expect([waits(h), counted(h)]).toEqual([["desktop", "sound"], []]);
+    const mark = h.sent.length;
+    now = at(16_000);
+    if (order === "unit") { h.root.tick(now); await h.settle(); } else await submit(h, envelope("t11", "VPWS50", "other-place", unitBodies["U-W"].body, now, 90));
+    const urgent = h.sent.slice(mark).flatMap(({ place, request }) => place === "urgent" ? [request.kind] : []);
+    expect([urgent[0], waits(h)]).toEqual([order === "unit" ? "deadline" : "intentUpdate", []]);
+    await h.root.diagnostics.flush();
+    return counted(h);
+  };
+
+  it("(a)(b) counts only the sound, whether the unit or the publisher ends the notices first; with the tool both count", async () => {
+    const found = [];
+    for (const desktop of [unavailable, { kind: "idle" }] as const) for (const order of ["unit", "publisher"] as const) found.push(await lapse(order, desktop));
+    expect(found).toEqual([[["notificationExpired", 1]], [["notificationExpired", 1]], [["notificationExpired", 2]], [["notificationExpired", 2]]]);
+  });
+
+  // 緊急地震速報のほかの分野は、音が 60 秒、デスクトップが 180 秒で期限が来る。
+  it("counts the sound that expires while the desktop notice of the same report still waits, and not the desktop after it", async () => {
+    let now = at(0);
+    const h = harnessedRoot(await settings(), linkedUnitCodecs, { clock: () => now, notificationAdapter: notStarted });
+    await startProbed(h, now, { desktop: unavailable, sound: { kind: "idle" } });
+    await submit(h, quake("rn-quake", now));
+    const found = [];
+    for (const time of [61_000, 181_000]) {
+      now = at(time);
+      h.root.tick(now);
+      await h.settle();
+      found.push([h.unit("U-Q").intents.map((item) => item.channel), h.owners.get("seismic")!["state"]!.losses["U-Q"]?.map((row) => [row.reason, row.count])]);
+    }
+    expect(found).toEqual([[["desktop"], [["notificationExpired", 1]]], [[], [["notificationExpired", 1]]]]);
+  });
+
+  // 契約境界 P4-RN-AC04 (4): 前の回の保存から戻した通知は、道具が無くても今どおり数える。
+  it("still counts a desktop notice restored from the previous run", async () => {
+    const config = await settings();
+    let now = at(0);
+    const before = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: notStarted });
+    await startProbed(before, now, { desktop: unavailable, sound: unavailable });
+    await eew(before, now);
+    await before.root.driveCheckpoint();
+    await before.settle();
+    now = at(1_000);
+    const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: notStarted });
+    await startProbed(h, now, { desktop: unavailable, sound: unavailable });
+    expect(waits(h)).toEqual(["desktop", "sound"]);
+    now = at(16_000);
+    h.root.tick(now);
+    await h.settle();
+    expect([waits(h), counted(h)]).toEqual([[], [["notificationExpired", 2]]]);
+  });
+});
