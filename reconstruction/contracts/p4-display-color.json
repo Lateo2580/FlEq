@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "d9d1f71bf039a4d69e69217952d0803102aa067aeeab87ac3110fad9fe6b4804",
+    "sha256": "5b7b2dad65cb8cdea9847edf2ef5dd3e4efc1de2ff66bc6b0d8a458b7d31a107",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -226,7 +226,7 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1303 «3ddb474200a0b9f1»",
           "docs/specs/reconstruction-display-design.md:1304 «76468dafb383af24»",
-          "docs/specs/reconstruction-display-design.md:981 «897c1df13e333df8»",
+          "docs/specs/reconstruction-display-design.md:981 «2c249f4813bdb71a»",
           "docs/specs/reconstruction-display-design.md:244 «3d1e564a00750b50»",
           "docs/specs/reconstruction-display-design.md:1082 «9ee16bfc70465b92»",
           "docs/specs/reconstruction-display-design.md:1295 «aa711f381edf4910»",
