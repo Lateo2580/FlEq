@@ -1,0 +1,302 @@
+{
+  "meta": {
+    "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
+    "sha256": "a4f1615bf2c68a22c17a8fac815e90b7741c20bbc550c56d20b5d99c63541a05",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EUA-D-NAME",
+        "kind": "作者",
+        "A": "最大予測震度の区域が FlEq の区域の表に無いときは、最大予測震度の表示の横の地域名を空ける",
+        "B": "電文の区域名を出す（「5弱 愛媛県南予」）",
+        "recommended": "B（問いの時の統合担当の推し）",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:21）",
+        "ruling": "A。作者の答え「案ア: 地域名を空ける」（原文は作業ノート〔repo 外〕の 2026-12-19 夜の問いと答え、写しは表示設計 spec の DS-EEW-27）",
+        "reason": "H51（意味の分からないものを推測で既知の値に読み替えない）のまま"
+      },
+      {
+        "id": "P4-EUA-D-MARK",
+        "kind": "作者",
+        "A": "破線の枠の中に「区域不明 1」",
+        "B": "破線の枠の「不明」と、その後ろの字「1 区域」",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-19 22:27）",
+        "ruling": "A。作者の答え「形 1: 破線の枠に「区域不明 1」」（原文は作業ノート〔repo 外〕の 2026-12-19 夜の問いと答え、DS-EEW-28）。数字が表に無い区域の数であることと、最大予測震度の区域の名前が出る報にも印を出すことは、図の形からの統合担当の読み",
+        "reason": "B は、震度の値が分からないときの「不明」（DS-EEW-24）と同じ形になる"
+      },
+      {
+        "id": "P4-EUA-D-PLACE",
+        "kind": "作者",
+        "A": "カードが 2 枚以上のときも、印は「最大予測震度」の字の行の右端",
+        "B": "地域名が空なら地域名の場所、あれば「最大予測震度」の行の右端",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 14:50）",
+        "ruling": "A。作者の答え「いつも「最大予測震度」の行の右端」（原文は作業ノート〔repo 外〕の 2026-12-20 午後の問いと答え、DS-EEW-29）。選んだ選択肢の説明（統合担当の字）が、2 桁は空白を省いた「区域不明12」、訓練の報は件数の無い「不明」と決めている。訓練の「不明」を「訓練」の左に置くのは図の形。試験の報にも訓練と同じに当てるのは統合担当の読み（図に無い。2026-12-28 に確定）",
+        "reason": "1 枚・2 枚・3 枚以上で場所が同じで、続報で地域名が入っても動かない"
+      },
+      {
+        "id": "P4-EUA-D-TRAINING-TWO",
+        "kind": "作者",
+        "A": "2 枚以上のカードの訓練の報で、最大予測震度も区域も不明のとき、1 枚のカードに破線の枠の「不明」が 2 つ出る形のままにする",
+        "B": "別の形を図にして聞く",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 14:59。15:18 に製品の形の図で聞き直した）",
+        "ruling": "A。作者の答え「このままでよい」（2 回とも。原文は作業ノート〔repo 外〕の 2026-12-20 午後の問いと答え、DS-EEW-30）",
+        "reason": "左の大きい「不明」が震度、「訓練」の左の小さい「不明」が区域不明の印"
+      },
+      {
+        "id": "P4-EUA-D-OVER-NAME",
+        "kind": "作者",
+        "A": "最大が「5弱以上」の報で、「5弱以上」の横に「5弱以上」の区域の名前を出す。表に無い区域が無い報にも当てる",
+        "B": "今のまま（電文で先に書かれた「5弱」の区域の名前が出ることがある）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者、2026-12-20 朝）",
+        "ruling": "A。作者の答え「正しい区域名に直す」。選択肢の字（統合担当）は「区域不明の直しと一緒に、「5弱以上」の区域の名前を出す」（原文は作業ノート〔repo 外〕の 2026-12-20 朝の答え・朝の問いの一覧）。直すのは名前だけで、一覧の並びは問いに無い",
+        "reason": "r2 の「表に無い区域が 1 つも無い報は今の出力のまま」を替える"
+      },
+      {
+        "id": "P4-EUA-D-SAME-LABEL",
+        "kind": "統合担当",
+        "A": "最大予測震度の区域は、予測震度を画面の震度の字にした時に、報の最大予測震度と同じ字になる区域。仮定震源要素の報で、一覧に「−」と出る区域（到達の状況が 0 か 1）も、「−」でなく予測震度の字で比べる。「3〜4」の表示は「4」なので「4」と同じ。「5弱以上」と「5弱」は別。「不明」は、どの区域とも同じと見ない",
+        "B": "予測震度の From と To の組が、報の最大予測震度の組と同じ区域（r2 の決め）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者には聞いていない）",
+        "ruling": "A",
+        "reason": "3 枚以上のカードが受け取る値は、震度の幅の下の値を持たない。B では、全体 4・表に無い区域 4・広島県南西部「3〜4」の報で、1 枚と 2 枚は地域名が空き、3 枚以上は「4 広島県南西部」と出て、カードの枚数で名前が変わる。A なら画面へ送る値を変えずに 3 つの形がそろい、一覧の「4」の行とも合う。実の配信では、VXSE45 の 64 通のうち 29 通に、組まで同じ区域が 1 つも無い（レビューの数え）。B なら、区域が 1 つ表に無いだけで名前が空く。「不明」どうしは、元の値が同じかを画面が確かめられない（H51）"
+      },
+      {
+        "id": "P4-EUA-D-MANY",
+        "kind": "統合担当",
+        "A": "数が 2 桁以上なら、どの形でも空白を省いて左右の余白を 4px に詰める。2 枚以上のカードの通常の報で 100 以上なら、件数の無い「区域不明」",
+        "B": "2 枚以上のカードの 100 以上は、件数の無い「不明」（作者に見せた図の一部に描いた形。問いにはしていない）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者には聞いていない）",
+        "ruling": "A",
+        "reason": "DS-OPEN-159 の (1)・(6)。B は、震度の表示が「5弱」なのに右に「不明」が出て、最大予測震度が不明と読める。1 枚のカードの訓練の報は、詰めないと 20 以上で「訓練」の箱が右へ越え、詰めれば 3 桁まで入る。1 枚の 10〜99 も詰めるのは、2 枚目のカードが加わっても字が替わらないようにするため。「区域不明」だけの形は図に描いていない。100 以上も訓練の 20 以上も、手元の電文には無い"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-EUA-FACTS",
+        "status": "closed",
+        "source": "2026-12-28 r3 の起草（e2e0d9ca の木のコードの読み。動かしていない）と、test/fixtures の数え",
+        "closed": "(1) 誤りは main に在る。画面へ送る値は、表に無い区域を行に入れず unknownAreas に数える。カードの地域名は、送られた行のいちばん強い区域から取り、unknownAreas を読まない。1 枚・2 枚・3 枚以上で同じ (2) 別の名前が出る報は、合成だけで作れる。test/fixtures の VXSE43・44・45 は 17 本で、予測震度の区域がある 13 本のうち、表に無いコードを持つのは手製の 2 本。77_01_30 は区域が「テスト地域」の 1 つだけなので、今は地域名が空き、印が無いだけになる。synthetic_phase4a_VXSE45_special は新築が受けない（2026-12-20 の r2 の記録）。「以上」の区域があるのも後の 1 本だけ。残る 11 本は、今の名前と、この契約の決まりの名前が同じ。実の配信（2024-04 と 2026-10 の千島列島の地震の 2 組。電文を契約の決まりで数えた物で、製品は動かしていない。レビューの数え、2026-12-28）では、新築が受ける種類で予測震度の区域がある報は VXSE45 の 64 通で、表に無い区域・名前が変わる報・「以上」の区域・仮定震源要素の報は、どれも 0。VXSE43 はこの 2 組に無い (3) 推し量り: 実の配信で起きるのは、気象庁が緊急地震速報の区域を足すか番号を替え、FlEq の表（188 区域）が追いついていない間"
+      },
+      {
+        "id": "Q-EUA-EXITS",
+        "status": "closed",
+        "source": "2026-12-28 r3 の起草（e2e0d9ca の木のコードの読み。動かしていない）",
+        "closed": "別の地域の名前が最大予測震度の横に出る出口は、新しい画面の緊急地震速報のカードだけ。区域の表から名前を引くのは eew-cards.ts だけ。端末の最大の行は、幅も含めた字（「3〜4」と「4」、「5弱程度以上」と「5弱」は別）が最大予測震度と同じ区域の、電文の区域名を並べる。デスクトップ通知の警報は、電文の見出しの「…で強い揺れ」の地方を書く。上の中央の「緊急地震速報が警報に変わりました」は区域の名前を持たない"
+      },
+      {
+        "id": "Q-EUA-MULTI",
+        "status": "closed",
+        "source": "作者の答え 2026-12-20 14:50・14:59・15:18",
+        "closed": "P4-EUA-D-PLACE・P4-EUA-D-TRAINING-TWO。DS-OPEN-154 も閉じる"
+      },
+      {
+        "id": "Q-EUA-SAME-MAX",
+        "status": "closed",
+        "source": "DS-OPEN-159 の (2)・(3)・(5)、統合担当の決め（2026-12-28）",
+        "closed": "(2) 表に無い区域と表に有る区域が同じ最大予測震度なら、表に有る区域の名前と印の両方を出す。名前は正しく、足りない区域があることは印が示す (3) 同じ表に無いコードが 1 つの報に 2 回あれば 2 と数える。今の値のまま (5) 左右に 1 枚ずつ分かれた 2 枚の形も、カードの幅は同じ 540px で、同じ条文を当てる"
+      },
+      {
+        "id": "Q-EUA-MANY",
+        "status": "closed",
+        "source": "統合担当の決め（2026-12-28。作者には聞いていない）",
+        "closed": "P4-EUA-D-MANY の A。どちらの組も合成の報でしか作れない。(1) 2 枚以上のカードの通常の報で 100 区域以上が表に無い時は「区域不明」 (2) 数が 2 桁以上の字は、1 枚のカードでも空白を省いて詰める"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。地域名の決まりは訓練・試験の報にも同じに当て、2 枚以上のカードの印の字だけが違う（AC03）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-UNKNOWN-AREA-001",
+    "mode": "implementation",
+    "objective": "新しい画面の緊急地震速報のカード（1 枚・2 枚・3 枚以上）で、最大予測震度の表示の横に別の区域の名前が出る誤りを直す（構造的欠陥台帳 205）。最大予測震度の区域が FlEq の区域の表に無ければ地域名を空け、表に無い区域がある報に「区域不明 N」の印を出し、「5弱以上」の横には「5弱以上」の区域の名前を出す",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-unknown-area.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-display-002-tables.md",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "test/fixtures/77_01_04_240613_VXSE45.xml"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/eew-cards.ts（生きているカードの、地域名を選ぶ所と「最大予測震度」の字の行だけ。:113 を «» で引く契約があるので、前の行を増減しない）",
+      "reconstruction/src/display/screen/tokens.ts（印の見た目の鍵と、要るなら eewCard の値。:11・:23・:24・:83 を «» で引く契約があるので、:83 までは今の行の中に書く）",
+      "reconstruction/src/display/screen/index.html（印の style と、小さいカードの「最大予測震度」の行の並びだけ。:53 より後ろ）",
+      "reconstruction/test/screen/eew-cards.test.ts（T01・T02 を末尾に足すだけ。今ある期待は変えない）",
+      "reconstruction/test/screen/smoke.mjs（T03 の場面を、緊急地震速報のカードの場面の並びに足すだけ。:339 より後ろ）",
+      "統合担当だけ（配送の commit）: AC05 の原文の改訂（docs/specs/reconstruction-display-design.md、p4-eew-display-002.json、p4-eew-display-002-tables.md、p4-eew-map.json）"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002",
+      "P4-DISPLAY-WIRE-001",
+      "P4-EEW-LINES-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#EewCard"
+    ],
+    "publicFunctions": [
+      "変えない。画面へ送る値・カードの型・export を足さない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_04_240613_VXSE45"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "電文の区域名を新しい画面のカードに出すこと（作者は案ア）と、区域名を読む詳細の画面",
+      "区域の表に区域を足すこと、画面へ送る値、表に無い区域の数え方",
+      "予測地域の一覧の並び（「5弱」と「5弱以上」は電文の順のまま）と、地図の塗り",
+      "列を格納している間の予報の 1 行のお知らせ（DS-LAYER-75。main に無い。作る契約が AC02 の決まりを使う）",
+      "画面の字の間（P4-LETTER-SPACING-001。main に無い）、時計未確認の印、設定した地域の欄（DS-EEW-31）",
+      "端末・通知・音・要約・EEW ログ（同じ誤りは無い）と旧築（src/）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EUA-AC01",
+        "requirement": "実不具合（台帳 205）。入力: 気象庁の見本 77_01_04（豊後水道 M5.8、第4報、23:14:59 発表、最大予測震度 5弱）の愛媛県南予（5弱）のコード 622 を、表に無い 999 に替えた報。(1) 前: カードは「5弱」の横に「高知県西部」（この区域の予測は 4）と出し、表に無い区域があることを出さない。後: 「5弱」の横が空き、「最大予測震度」の字の行の右端に「区域不明 1」が出る (2) 23:15:20 に別の地震のカードが加わって 2 枚・3 枚になっても、この報のカードは地域名が空いたまま「区域不明 1」を出し続ける (3) 第何報・発表時刻・「5弱」・震源・M と深さ・一覧の行は、前と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "docs/specs/reconstruction-display-design.md",
+          "test/fixtures/77_01_04_240613_VXSE45.xml"
+        ]
+      },
+      {
+        "id": "P4-EUA-AC02",
+        "requirement": "地域名。1 枚・2 枚・3 枚以上で同じ。最大予測震度の区域（P4-EUA-D-SAME-LABEL の A。仮定震源要素の報の「−」の区域も含む）が表に有れば、電文の順で先の区域の名前。無いとき、表に無い区域が 1 つ以上ある報は空け、1 つも無い報は今の名前のまま。例（全体／表に無い区域／表に有る区域を電文の順に → 地域名）: (a) 5弱／5弱／高知県西部 4 → 空 (b) 5弱／4／高知県西部 4・愛媛県南予 5弱 → 愛媛県南予 (c) 5弱／5弱／高知県西部 5弱 → 高知県西部 (d) 5弱以上／5弱以上／高知県西部 5弱 → 空 (e) 5弱以上／なし／高知県西部 5弱・愛媛県南予 5弱以上 → 愛媛県南予（今は高知県西部。P4-EUA-D-OVER-NAME） (f) 4／4／広島県南西部 3〜4 → 広島県南西部 (g) 不明／不明／高知県西部 不明 → 空 (h) 5弱／なし／高知県西部 4 だけ → 高知県西部（今のまま） (i) 5弱／全部の区域／なし → 空で、一覧の見出しと行も空（今と同じ）。2 枚の形の一覧に載らない後ろの区域（強い順の 24 番目から）が最大予測震度の区域でも、その名前を出す。地域名が空のとき、欄の高さは 1 行の名前と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-EUA-AC03",
+        "requirement": "印。N は表に無い区域の数。0 なら出さず、1 以上なら地域名の有無によらず出す。取消のカードと、最大予測震度のみの報（区域が 0 の報だけがこの扱い）には出ない。置き場は「最大予測震度」の字の行の右端で、訓練・試験の報では「訓練」「試験」が右端のまま（DS-EEW-19）、その左に 10px 空けて置く。\n字の表（カード／区分 → N が 1〜9／10〜99／100〜999）:\n1 枚／通常・訓練・試験 → 「区域不明 1」／「区域不明12」／「区域不明200」\n2 枚以上／通常 → 「区域不明 1」／「区域不明12」／「区域不明」\n2 枚以上／訓練・試験 → どれも「不明」\n形: 枠 3px の破線 ink-muted、地の色なし、字 ink・30px・太さ 400、高さ 37.5px、折らない。左右の内側は 12px、2 桁以上の数字がある字は 4px、「不明」は幅 72px。\n余り（「最大予測震度」の字の右の 10px を除いた残り。その桁でいちばん広い数、書体の送り幅からの計算。いちばん狭い組は、作業の記録〔repo 外〕の図の道具の実測と合う）: 1 枚の訓練は 21.2・24.4・1.6px、2 枚以上の通常は 3.2・6.4・36.0px、2 枚以上の訓練は 20.0px。1,000 以上は受入に入れない（区域の表の全部で 188）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/src/display/screen/tokens.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-EUA-AC04",
+        "requirement": "変わらない物: カードの高さ・一覧の行の数と並び・ページの数（名前が替わるか空く報で、前の名前が 2 行だったときなどの、名前の行の数の差による増減を除く）、表に無い区域が無く、最大予測震度の区域が今の名前と同じ報の全部の出力、画面へ送る値、今ある試験の期待。不変条件: 印の幅を、行の数・高さ・ページの計算に使わない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/test/screen/eew-cards.test.ts"
+        ]
+      },
+      {
+        "id": "P4-EUA-AC05",
+        "requirement": "【配送の commit、統合担当】原文の改訂。改める行と前後の字は、起草の記録（作業の記録〔repo 外〕の fleq-night1227/notes/unk3.md）の表のとおり: p4-eew-display-002.json の P4-EEW2-AC11 (1)、p4-eew-display-002-tables.md の §4.1 の大カードの行と §4.4 の区域 0 件の行、表示設計 spec の DS-EEW-27・28・29、DS-OPEN-154・159。ほかに、P4-EEW-MAP-001 が先に main に入っていたら、p4-eew-map.json の P4-EMAP-AC07 (24)（前「番号が表に無い区域は、塗られないだけでなく、カードにも知らせが出ない」→ 後「番号が表に無い区域は塗られない。カードには「区域不明 N」の印が出る（P4-EEW-UNKNOWN-AREA-001 の AC03。件数の出ない形は、同じ契約の AC06 (2)）」）。この契約が先に入る時は、P4-EEW-MAP-001 の配送で同じ字を当てる。どれも行の中の置き換えで、行を足さない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p4-eew-display-002-tables.md"
+        ]
+      },
+      {
+        "id": "P4-EUA-AC06",
+        "requirement": "残る差（直さない。見えなくなる物・違って見える物の全部）: (1) 表に無い区域の名前・予測震度・到達予想時刻は、新しい画面のどこにも出ない（作者の案ア）。端末には電文の区域名で出る (2) 2 枚以上のカードの訓練・試験の報と、通常の報の 100 以上では、件数も出ない。訓練では、震度が不明の時と同じ字「不明」になる（作者「このままでよい」） (3) 全体 4・表に無い区域 4・広島県南西部「3〜4」の報は「4 広島県南西部」と出る。一覧のこの区域も「4」。端末の最大の行は「4」の区域の名前だけを並べるので、この名前は出ない。実の配信の、全体「7」・区域「5弱〜7」（千島列島の地震）と同じ形 (4) 表に無い区域が無く、どの区域も最大予測震度と合わない報（AC02 (h)）は、今と同じに、いちばん強い区域の名前が出る。例: 全体「5弱以上」・高知県西部「5弱」だけの報は「5弱以上 高知県西部」。統合担当の決めで、作者の答えは無い (5) 「5弱以上 愛媛県南予」の報で、一覧の 1 行目が電文の順で「5弱 高知県西部」のことがある (6) 同じ表に無いコードが 1 つの報に 2 回あれば 2 と数える (7) 仮定震源要素の報では、「5弱」の横に名前の出た区域が、一覧では「−」になることがある（今と同じ）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EUA-T01",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EUA-AC01",
+          "P4-EUA-AC04"
+        ],
+        "behavior": "実不具合（台帳 205）。AC01 の報を、1 枚・2 枚・3 枚のカードで流し、地域名が空、「最大予測震度」の行の字が「最大予測震度」「区域不明 1」、カードの高さが 1000・492・322。1 枚では全部のページで同じ。直す前の木では「高知県西部」で落ちる"
+      },
+      {
+        "testId": "P4-EUA-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-EUA-AC02",
+          "P4-EUA-AC03"
+        ],
+        "behavior": "契約の境界。(1) AC02 の (b)〜(h) の地域名を、1 枚・2 枚・3 枚の 3 つの形で見る。仮定震源要素の報で、最大予測震度の区域の一覧が「−」でも名前が出る組を 1 つ。(e) は直す前の木で「高知県西部」で落ちる (2) 強い順の 24 番目より後ろに最大予測震度の区域がある 2 枚の形 (3) AC03 の字の表の 9 つの組の字と、訓練の報の「訓練」までの並び、N が 0 の報に印が無いこと。試験の報は 1 組だけ"
+      },
+      {
+        "testId": "P4-EUA-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EUA-AC03"
+        ],
+        "behavior": "受入条件。画面の smoke（実 Chrome、BIZ UDPゴシック）で、余りの少ない組 = 1 枚の訓練の 200、2 枚の通常の 2 と 20、3 枚の訓練の 1 を描き、印が「最大予測震度」の字と同じ行にあり、字との間が 10px 以上、「訓練」との間が 10px（±0.5）、右端が行の内側の右端（±0.5）、高さ 37.5px、枠が破線。書体が無いときは幅の確かめを Pass にしない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke と地図の smoke を含む）と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は reconstruction/test/screen/eew-cards.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "最初に、DS-EEW-19・27〜30 を読み、使う見た目の鍵と倣う style の行を申告する。次に T01 を書き、直す前の木で「高知県西部」で落ちるのを確かめる",
+      "今ある試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "割り当ての時に統合担当が確かめる: eew-cards.ts・tokens.ts・index.html・smoke.mjs を持つほかの契約（P4-SCENE-001、P4-QUAKE-CARD-001、P4-LETTER-SPACING-001、取消のカードの契約、T0）と同時に進めない。後に入る方が、main に合わせてから試験を流す",
+      "配送の前に統合担当が撮る図: 製品の画面の、AC01 の報の 1 枚・2 枚・3 枚と、2 枚の訓練"
+    ],
+    "unresolvedQuestions": []
+  }
+}
