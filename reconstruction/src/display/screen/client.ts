@@ -1,10 +1,10 @@
 // P4-DISPLAY-SHELL-001（S0）snapshot client の状態遷移（D02、表 §2.3）。ブラウザの API を触らない。
 // 持つのは最新の snapshot 1 個・開いている詳細 1 件（P4-DS-RET-01）。旧版・差分・通知の履歴は持たない。
 
-import type { DisplayWireSnapshot, WireDetailRequest } from "../../../contracts/p4-display-wire.types";
+import type { DisplayWireSnapshot, DisplayWireVersion, WireDetailRequest } from "../../../contracts/p4-display-wire.types";
 import type { ShellClientState, ShellDetail, ShellDetailAnswer, ShellDomainKey } from "../../../contracts/p4-display-shell.types";
 
-const WIRE_VERSION = "p4-display-wire-v3";
+const WIRE_VERSION: DisplayWireVersion = "p4-display-wire-v3";
 
 // 12 分野の key。unit の名前では分岐しない（P4-DW-AC11）ので、unit は snapshot の欄どうしで照らす。
 const DOMAIN_KEYS: readonly ShellDomainKey[] = ["eew", "tsunami", "earthquake", "weatherCurrent", "weatherTimeseries", "nankai",
