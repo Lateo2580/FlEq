@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "0a3bc6d9ad5936cf844a9ba45db5169af7db5d7dca7f875c4e58cb771fb26a54",
+    "sha256": "89ef0d7fbf287c7cb05ee51edafd87d4975ef0c7af2dcdd5ada7fe2fc3c347dc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -100,7 +100,7 @@
     "contractId": "P4-REGION-READ-001",
     "mode": "implementation",
     "objective": "設定に在る自宅の市区町村（region）を番号として読み、確かめ、新しい画面（/display）へ送る値に載せる。今の region は、どんな字でも保存するだけで、読む所が無い。直した後は、「栃木県宇都宮市」か「0920100」を、市区町村・気象の区域・緊急地震速報の区域・津波予報区の番号に直して送る。表に無い字は、黙って「地域なし」にせず、別の値で送り、端末に 1 行出す。設定した地域のカード、緊急地震速報の「設定した地域」の行、津波の到達予想の行が、この値を待っている。画面の見た目は、この契約では変わらない。設定を変える画面・ブラウザから変える経路・減光は P4-SETTINGS-REGION-001 に残す。発注は 1 回。残る差は AC05 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "e9c693a8d2f90f156fdb189cdbb50c31ca12f952",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
