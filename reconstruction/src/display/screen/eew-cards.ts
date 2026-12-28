@@ -1,7 +1,7 @@
 // P4-EEW-DISPLAY-002（E0 発注 1b）緊急地震速報のカードの source。wire の cards から 1 枚ずつ、場所（slot）つきの ShellCard を返す（P4-EEW2-AC08）。
 // 行の字・token・高さは表 p4-eew-display-002-tables.md §4.1〜§4.4。高さは宣言し、DOM で測らない（P4-DS D-AC06）。
 import type { DisplayLevel, DisplayWireSnapshot, EewAreaRow, EewCard, EewMini } from "../../../contracts/p4-display-wire.types";
-import type { ShellCard, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardForm, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
 import { LAYOUT } from "./tokens.js";
@@ -274,17 +274,35 @@ function cancelRows(card: EewCard, one: boolean, height: number): ShellRow[] {
     pad(size.gap), row(atLine, "eew-at", [text(`${clock(card.cancel?.at ?? null, false)} 取消`, time)]), pad(size.bottom)], [hypo, body], height);
 }
 
+// 右の列へ下ろした取消のカードの低い形（P4-CCD-AC02）。電文の文は列の 1 ページ目にだけ出す。震源は 2 行、文は 3 行までで「…」にする（P4-CCD-D-CUT）
+function lowForm(card: EewCard): ShellCardForm {
+  const height = (count: number) => E.small.text * count;
+  const hypo = words(`震源 ${card.hypo?.text ?? ""}`, E.font.body, INNER, 700, height), body = words(card.cancel?.text?.text ?? "", E.font.body, INNER, 400, height);
+  hypo.count = Math.min(hypo.count, 2);
+  body.count = Math.min(body.count, 3);
+  const training = operationLabel(card), sentence = shown(body);
+  const times = [`${clock(card.reportTime)} 発表`, `\u3000${clock(card.cancel?.at ?? null, false)} 取消`];
+  return { body: [], maxPages: null, minBodyRows: 0, head: [pad(E.small.top),
+    row(E.small.head, "eew-head", [group("chip-low-cancel", [["取消", null]]), text(title(card), "eew-title"), ...(training == null ? [] : [text(training, "eew-train")])]),
+    row(height(hypo.count), "eew-line", [text(shown(hypo), "eew-bold")]), row(E.small.text, "eew-times", [group("eew-time", times.map((time) => [time, "eew-time"]))]), pad(E.low.bottom)],
+    ...(sentence === "" ? {} : { firstPage: [row(height(body.count), "eew-text", [text(sentence)]), pad(E.low.bottom)] }) };
+}
+
 // カードの id は運用の区分と EventID（続報で変わらず、訓練と通常で重ならない。sync の組が報ごとに変わらないため）
 const cardId = (card: EewCard): string => `eew:${card.operation}:${card.eventId}`;
 
 const eewCards: ShellCardSource = (snapshot) => {
   const cards = snapshot.current.eew.wire.cards;
   const shape = cards.length === 1 ? 1 : cards.length === 2 ? 2 : 3;
+  // 右の列が全部取消で 2 枚までの間、手前に置かず列へ下ろす（P4-CCD-AC01）。欄の欠けた 1 枚がここで例外になると、ほかのカードも出ない（P4-SCF-AC02）
+  const right = cards.filter((card) => card?.slot?.column === "right"), lowering = right.length <= 2 && right.every((card) => card.cancel != null);
   return cards.map((card) => (): ShellCard => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
     const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null };
     const height = shape === 1 ? LAYOUT.eew.one.h : shape === 2 ? LAYOUT.eew.two.h : LAYOUT.eew.small.h;
     if (card.cancel != null) {
+      // place はほかの右の列のカード（0 から）より上で、段の順
+      if (lowering && base.column === "right") return { ...base, slot: null, place: card.slot.row - 3, token: frameToken(card, "small"), inner: null, forms: [lowForm(card)], cancelHeight: null };
       const rows = cancelRows(card, card.cancel.form === "one", height);
       return { ...base, token: frameToken(card, card.cancel.form === "one" ? "big" : "small"), inner: [rows], cancelHeight: sum(rows) };
     }

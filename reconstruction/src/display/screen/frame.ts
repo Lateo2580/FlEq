@@ -46,7 +46,7 @@ const isCard = fields<ShellCard>({
   id: is((value) => typeof value === "string" && value !== ""), column: oneOf("left", "right"), place: isNumber, take: isNumber,
   slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
   inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
-  forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber })),
+  forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)) })),
   opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })),
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
@@ -85,13 +85,13 @@ function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; 
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
-// frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す
+// frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す。取消のカードを列へ下ろしている間は、rightCards を偽にして右の列の上げた状態を終える（P4-CCD-D-RAISED）
 function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, { kind: "sync" }> {
   const { cards } = collect(state, nowMs);
-  const slotted = slotCards(cards);
-  return { kind: "sync", eew: slotted.map((card) => card.id), report: slotted.map((card) => card.report),
+  const lowered = loweredCards(cards), eew = [...lowered, ...slotCards(cards)];
+  return { kind: "sync", eew: eew.map((card) => card.id), report: eew.map((card) => card.report),
     left: cards.filter((card) => card.slot == null && card.column === "left").map((card) => card.id), openable: cards.some((card) => card.opened != null),
-    rightCards: cards.some((card) => card.slot == null && card.column === "right"), frame: null };
+    rightCards: lowered.length === 0 && cards.some((card) => card.slot == null && card.column === "right"), frame: null };
 }
 
 // snapshot を採った時の 1 回（合流しない、D3）。状態を変えるのは受けた時と押した時だけで、描く 1 回（screenFrame）は状態を変えない。
@@ -127,7 +127,7 @@ const sameRows = (a: readonly ShellRow[], b: readonly ShellRow[]): boolean => a.
   && sameRows(row.continuation, b[i].continuation));
 const sameCard = (a: ShellCard, b: ShellCard): boolean => a.id === b.id && a.column === b.column && a.place === b.place && a.take === b.take
   && a.slot === b.slot && a.mayHide === b.mayHide && a.forms.length === b.forms.length
-  && a.forms.every((form, i) => form.maxPages === b.forms[i].maxPages && form.minBodyRows === b.forms[i].minBodyRows
+  && a.forms.every((form, i) => form.maxPages === b.forms[i].maxPages && form.minBodyRows === b.forms[i].minBodyRows && sameRows(form.firstPage ?? [], b.forms[i].firstPage ?? [])
     && sameRows(form.head, b.forms[i].head) && sameRows(form.body, b.forms[i].body))
   && (a.opened == null ? b.opened == null : b.opened != null && sameRows(a.opened.rows, b.opened.rows)
     && a.opened.rect.x === b.opened.rect.x && a.opened.rect.y === b.opened.rect.y && a.opened.rect.w === b.opened.rect.w && a.opened.rect.h === b.opened.rect.h);
@@ -146,10 +146,10 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[]): ShellCo
 function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input;
   const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input), diagnostics = [...cardFaults, ...forecast.faults];
-  const slotted = slotCards(cards);
+  const slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
-  // 形は作れなかったカードも数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
-  const eewCount = slotted.length === 0 ? 0 : slotted.length + lostEew;
+  // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
+  const eewCount = slotted.length === 0 ? 0 : slotted.length + lowered.length + lostEew;
   const slots = eewSlots(eewCount, slotNumbers);
   // 場所の列は slot だけで決まり、取消のカードの高さは中身の高さ（P4-EEW2-AC04 (1)）
   const eew: ShellMiddle[] = slotted.map((card, i) => ({ id: card.id, column: slotNumbers[i] < 3 ? "right" : "left", rect: { ...slots[i], h: card.cancelHeight ?? slots[i].h } }));
@@ -211,7 +211,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted + lostEew) : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: eew.map((slot) => slot.id), mapTitle: forecast.title,
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), mapTitle: forecast.title,
     map: forecast.map, marks: forecast.marks, diagnostics,
   };
 }
@@ -328,6 +328,11 @@ function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput):
     if (wrong != null) throw new TypeError(`map${wrong}`);
     return { ...layer, faults: [] };
   } catch (error) { return { ...none, faults: [{ reason: "mapThrew", error }] }; }
+}
+
+// 右の列へ下ろした取消のカード（slot は無く、報の区分が在る）を上から順に。下ろすのは右の列の全部なので、slot のあるカードはどれも左の列で、この後に並ぶ（P4-CCD-AC01 (1)）
+function loweredCards(cards: readonly ShellCard[]): ShellCard[] {
+  return cards.filter((card) => card.slot == null && card.report != null).sort((a, b) => a.place - b.place);
 }
 
 export { receiveShell, screenFrame, shellSync };

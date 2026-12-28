@@ -46,7 +46,7 @@ const LAYOUT = {
       large: { w: 220, h: 140, text: 100, top: 84, over: 40, edge: 10 }, mid: { w: 96, h: 72, text: 48, top: 40, over: 22, edge: 6 },
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
-    letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, // unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）
+    letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
   },
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
@@ -89,7 +89,7 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   ...Object.fromEntries((["big", "small"] as const).flatMap((size) => ([["", ""], ["-forecast", " is-forecast"], ["-train", " is-train"], ["-cancel", " is-cancel"]] as const)
     .map(([kind, modifier]) => [`eew-${size}${kind}`, `${size === "big" ? "fx-eew" : "fx-eewc"}${modifier}`]))),
   "eew-pad": "fx-eew-pad", "eew-head": "fx-eew-head", "eew-labelrow": "fx-eew-labelrow", "eew-maxrow": "fx-eew-maxrow", "eew-line": "fx-eew-line", "eew-listhead": "fx-eew-listhead",
-  "eew-area": "fx-eew-arearow", "eew-cancelrow": "fx-eew-cancelrow", "eew-rule": "fx-rule", "eew-text": "fx-eew-text", "eew-at": "fx-eewc-at", "eew-foot": "fx-eew-foot",
+  "eew-area": "fx-eew-arearow", "eew-cancelrow": "fx-eew-cancelrow", "eew-rule": "fx-rule", "eew-text": "fx-eew-text", "eew-at": "fx-eewc-at", "eew-times": "fx-eew-times", "chip-low-cancel": "fx-int is-cancel is-low", "eew-foot": "fx-eew-foot",
   "eew-title": "fx-eew-title", "eew-title-big": "fx-eew-title is-big", "eew-serial": "fx-eewc-b", "eew-serial-big": "fx-eewc-b is-big", "eew-cardhead": "fx-eew-cardhead", "eew-label": "fx-eewc-label", "eew-bold": "fx-eewc-b",
   "eew-region": "fx-eew-area", "eew-region-small": "fx-eewc-area", "eew-place": "fx-eew-place", "eew-hypo-big": "fx-eew-hypo", "eew-sub-big": "fx-eew-sub", "eew-time": "fx-eewc-time", "eew-time-big": "fx-eewc-time is-big",
   "eew-train": "fx-eew-train", "eew-unknown": "fx-int is-pending fx-eew-unknown", "eew-unknown-tight": "fx-int is-pending fx-eew-unknown is-tight", "eew-unknown-bare": "fx-int is-pending fx-eew-unknown is-bare", "eew-cd": "fx-eew-cd", "eew-name": "fx-eew-name", "eew-col": "fx-eew-col", "eew-stack": "fx-eew-stack", "eew-stack-train": "fx-eew-stack fx-eew-trainstack",

@@ -821,4 +821,46 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     screen.press(1260, 300);
     expect([screen.at("W")?.layer, screen.at("R2")?.layer, screen.at("A")?.layer]).toEqual(["top", "top", "middle"]);
   });
+
+  // 右の列へ下ろした取消のカード（slot は無く、報の区分が在る）。text は 1 ページ目だけの行の字
+  const lowered = (id: string, text = "取消の文"): ShellCard => card(id, "right", { place: -3, report: "cancel", forms: [{ ...form(100, []), firstPage: [row(50, text)] }] });
+
+  // P4-CCD-T03 契約境界（P4-CCD-AC04）
+  it("P4-CCD-T03: 下ろした取消のカードは組と枚数に残り、右の列を暗くせず、右の列の上げた状態を終える", () => {
+    let list: ShellCard[] = [eewCard("A", 0), home, tsunami, quake, warnCard];
+    let screen = run(() => list);
+    screen.sync();
+    expect(screen.press(300, 700)).toMatchObject({ open: true });
+    list = [lowered("A"), home, tsunami, quake, warnCard];
+    const kept = screen.sync();
+    expect(kept).toMatchObject({ open: true, eew: ["A"] });
+    // 同じ値をもう 1 回受けても、描いてある画面への押下が効く
+    expect(screen.sync()).toBe(kept);
+    list = [home, tsunami, quake, warnCard];
+    expect(screen.sync()).toMatchObject({ open: false });
+
+    for (const next of ["forecast", "warning"] as const) {
+      list = [eewCard("A", 0, "warning"), warnCard];
+      screen = run(() => list);
+      screen.sync();
+      expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true });
+      list = [lowered("A"), warnCard];
+      const down = screen.sync();
+      expect([screen.at("A"), screen.at("W")]).toMatchObject([{ rect: rect(1340, 40, 540, 150), dimmed: false }, { rect: rect(1340, 207, 540, 543), dimmed: false, shifted: false }]);
+      expect(screen.press(1600, 60)).toBe(down);
+      list = [eewCard("A", 0, next), warnCard];
+      screen.sync();
+      expect(screen.at("A"), next).toMatchObject({ layer: "top", dimmed: false });
+    }
+
+    use(cards([lowered("A"), eewCard("D", 3, "cancel", SHORT_CANCEL), eewCard("E", 4, "cancel", SHORT_CANCEL)]));
+    const frame = screenFrame(input(live));
+    expect([frame.eew, find(frame, "D")?.rect, find(frame, "E")?.rect]).toEqual([["A", "D", "E"], rect(40, 40, 540, SHORT_CANCEL), rect(40, 379, 540, SHORT_CANCEL)]);
+  });
+
+  // P4-CCD-T02 契約境界（P4-CCD-AC03 (6)）
+  it("P4-CCD-T02: 1 ページ目だけの行の字が替わると、前の割りを使い回さない", () => {
+    const shownOf = (text: string) => { use(cards([lowered("A", text)])); return find(screenFrame(input(live)), "A")?.rows.map(textOf); };
+    expect([shownOf("前の文"), shownOf("後の文")]).toEqual([["head", "前の文"], ["head", "後の文"]]);
+  });
 });

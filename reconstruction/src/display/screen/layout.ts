@@ -91,7 +91,7 @@ function placeLayers(input: ShellLayerInput): ShellLayerResult {
 
 // ---- 列の割り（表 §4）----
 
-type Plan = Readonly<{ card: ShellCard; index: number; form: ShellCardForm; headH: number; bodyless: boolean }>;
+type Plan = Readonly<{ card: ShellCard; index: number; form: ShellCardForm; headH: number; firstH: number; bodyless: boolean }>; // firstH は列の 1 ページ目にだけ足す行の高さ（P4-CCD-AC03）
 type Placed = { plan: number; from: number; to: number; cont: boolean; natural: number; height: number; y: number };
 type Division = Readonly<{ pages: Placed[][]; overflow: boolean; reached: number[]; started: number[] }>;
 type Solved = Readonly<{ plans: readonly Plan[]; division: Division }>;
@@ -122,7 +122,7 @@ function flow(plans: readonly Plan[], limit: number, markH: number, fixed: Reado
     let used = 0, blocked = false, placedBody = false;
     plans.forEach((plan, i) => {
       const before = page.length > 0 ? gap : 0;
-      if (plan.bodyless) { page.push({ plan: i, from: 0, to: 0, cont: false, natural: plan.headH, height: 0, y: 0 }); used += before + plan.headH; return; }
+      if (plan.bodyless) { const h = plan.headH + (pages.length === 0 ? plan.firstH : 0); page.push({ plan: i, from: 0, to: 0, cont: false, natural: h, height: 0, y: 0 }); used += before + h; return; }
       const body = plan.form.body;
       if (blocked || next[i] >= body.length) return;
       if (reached[i] < 0) reached[i] = pages.length;
@@ -146,7 +146,7 @@ function flow(plans: readonly Plan[], limit: number, markH: number, fixed: Reado
     const last = page[page.length - 1];
     if (last != null) last.natural += markH;
     // 組ごとの固定した高さ。足りない分は、ページに残る高さの範囲で空ける
-    const sig = page.map((item) => plans[item.plan].card.id).join(SEP);
+    const sig = groupOf(plans, page, pages.length);
     let free = limit - page.reduce((total, item, k) => total + item.natural + (k > 0 ? gap : 0), 0);
     if (free < 0) overflow = true;
     let y = LAYOUT.left.top;
@@ -167,7 +167,7 @@ function byPlace(plans: readonly Plan[]): Plan[] {
 
 function makePlan(card: ShellCard, index: number, formIndex: number): Plan {
   const form = card.forms[formIndex];
-  return { card, index, form, headH: sumHeights(form.head), bodyless: form.body.length === 0 };
+  return { card, index, form, headH: sumHeights(form.head), firstH: sumHeights(form.firstPage ?? []), bodyless: form.body.length === 0 };
 }
 
 // 形の選び（表 §4.1）: take の順に、先に選び終えたカードとこの形で 1 回流し、4 つの条件を見る。
@@ -209,8 +209,8 @@ function formFits(plan: Plan, plans: readonly Plan[], limit: number, markH: numb
 
 function groupMax(solved: Solved): Map<string, number> {
   const out = new Map<string, number>();
-  for (const page of solved.division.pages) {
-    const sig = page.map((item) => solved.plans[item.plan].card.id).join(SEP);
+  for (const [p, page] of solved.division.pages.entries()) {
+    const sig = groupOf(solved.plans, page, p);
     for (const item of page) {
       const key = solved.plans[item.plan].card.id + SEP + sig;
       out.set(key, Math.max(out.get(key) ?? 0, item.natural));
@@ -260,7 +260,7 @@ function build(column: ShellColumn, solved: Solved, limit: number, multi: boolea
     const cardsOut: ShellCardSlice[] = page.map((item) => {
       const { card, form } = plans[item.plan];
       const body = form.body.slice(item.from, item.to);
-      const rows = [...form.head, ...(item.cont ? form.body[item.from].continuation : []), ...body];
+      const rows = [...form.head, ...(p === 0 ? form.firstPage ?? [] : []), ...(item.cont ? form.body[item.from].continuation : []), ...body];
       const y = alone ? LAYOUT.right.top : item.y;
       return { id: card.id, rect: rect(x, y, LAYOUT.right.w, alone ? limit : item.height), form: card.forms.indexOf(form), rows };
     });
@@ -277,12 +277,12 @@ const reportOf = (state: ShellState, id: string): ShellState["report"][number] =
 
 // 緊急地震速報のカードを今覆っている物: 右の列の上げた状態、開いたカード、左の列の上げたカードの id（下がっていなければ空）
 type ShellCover = "right" | "open" | readonly string[];
-// frame の緊急地震速報のカードごとの今の覆い（eew の順）。中間の層に下がったカードだけ、右の列は右の列の上げた状態、開いている間の左の列は開いたカード（under は開いたカードの id）、ほかは under（P4-EEW2-AC07 (3)(6)）
+// frame の緊急地震速報のカードごとの今の覆い（eew の順）。中間の層に下がったカードだけ、右の列は右の列の上げた状態、開いている間の左の列は開いたカード（under は開いたカードの id）、ほかは under（P4-EEW2-AC07 (3)(6)）。暗くない物は列へ下ろした取消のカードで、覆われていない（P4-CCD-AC04 (1)。数えると、同じ値の受信のたびに状態が新しくなり、押下が効かない）
 function coversOf(cards: readonly ShellDrawCard[], eew: readonly string[], open: boolean): ShellCover[] {
   const byId = new Map(cards.map((card) => [card.id, card] as const));
   return eew.map((id): ShellCover => {
     const card = byId.get(id);
-    return card == null || card.layer !== "middle" ? [] : card.column === "right" ? "right" : open ? "open" : card.under;
+    return card == null || card.layer !== "middle" || !card.dimmed ? [] : card.column === "right" ? "right" : open ? "open" : card.under;
   });
 }
 // 基準の寿命（P4-EEW2-AC07 (7)）: 外すのは出来事だけで、そのカードの列の上げた・開いた状態が終わったとき（左の列は上げたカードが 0 枚で開いていない）、戻したとき、カードが消えたとき。
@@ -387,6 +387,12 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   // 左の列に緊急地震速報のカードがある間は、暗くない今日の地震を押しても変えない（DS-LAYER-23、P4-EEW2-AC06 (3)）
   if (target.openable && leftEew.length === 0) return { ...state, open: true };
   return state;
+}
+
+// 高さをそろえるカードの組の名前。firstPage のあるカードが並ぶ 1 ページ目は別の組にする。同じにすると、2 ページ目から後に文の分の空きが残る（P4-CCD-AC03 (4)）
+function groupOf(plans: readonly Plan[], page: readonly Placed[], at: number): string {
+  const ids = page.map((item) => plans[item.plan].card.id).join(SEP);
+  return at === 0 && page.some((item) => plans[item.plan].firstH > 0) ? ids + SEP : ids;
 }
 
 export { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell };

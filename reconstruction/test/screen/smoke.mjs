@@ -548,7 +548,7 @@ async function run() {
     return el.textContent.split("\\n").map((line) => { const range = document.createRange(); range.setStart(el.firstChild, at); range.setEnd(el.firstChild, at + line.length); at += line.length + 1;
       const rects = [...range.getClientRects()], top = rects[0]?.top, ok = rects.length > 0 && top > above + 1 && rects.every((r) => Math.abs(r.top - top) < 0.5 && r.right <= right + 0.5 && r.bottom <= bottom + 0.5);
       above = top; return { line, ok }; }); })()`;
-  const cancelText = (text) => [eewCard(0, { cancel: { at: "2099-01-01T09:01:00+09:00", text: { text, cut: false }, form: "one" } })];
+  const cancelText = (text) => [eewCard(0, { cancel: { at: "2099-01-01T09:01:00+09:00", text: { text, cut: false }, form: "one" } }), eewCard(1)]; // 右の列に生きている別の地震が在る間は、大きい形のまま手前に残る（P4-CCD-AC01）
   const BODY = ".fx-eew-text > span";
   for (const [name, cards, reads] of [
     ["取消の本文（句点と読点と括弧）", cancelText("誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。"), [[BODY, ".row", ["誤報のため、緊急地震速報（警報）", "を取り消します。", "強い揺れは来ません。"]]]],
@@ -586,6 +586,20 @@ async function run() {
     check(id, value != null && value.text === text && value.label === "最大予測震度" && Math.abs(value.middle) <= 1 && value.before >= 10 && (operation === "training" ? value.after != null && Math.abs(value.after - 10) <= 0.5 : value.after == null)
       && Math.abs(value.end) <= 0.5 && Math.abs(value.height - 37.5) < 0.1 && value.border === "dashed" && (count === 1 ? value.area == null : Math.abs(value.area - 42.5) < 0.1) && await probe(fits), JSON.stringify(value));
   }
+
+  // P4-CCD-T04（P4-CCD-AC02）: 訓練の取消 1 枚の低い形。震源 1 行と文 2 行で 238（表の計算。画面の実測から作らない）
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [{ ...cancelled(0), operation: "training" }], 0), true);
+  const lowPainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const low = lowPainted ? await probe(`(() => { const card = document.querySelector("#cards-middle .fx-eewc.is-cancel"), chip = card?.querySelector(".fx-int.is-low"); if (chip == null) return null;
+    const row = chip.closest(".row"), c = card.getBoundingClientRect(), k = chip.getBoundingClientRect(), t = row.querySelector(".fx-eew-train").getBoundingClientRect(), range = document.createRange();
+    range.selectNodeContents(row.querySelector(".fx-eew-title")); const title = range.getBoundingClientRect(), right = row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight);
+    return { card: [c.left, c.top, c.width, c.height], sum: [...card.querySelectorAll(".row")].reduce((total, r) => total + r.getBoundingClientRect().height, 0), chip: [k.width, k.height], gap: title.left - k.right, before: t.left - title.right, end: t.right - right,
+      middles: [title, t].map((r) => (r.top + r.bottom - k.top - k.bottom) / 2), inside: [...card.querySelectorAll(".row span")].every((s) => { const r = s.getBoundingClientRect(); return r.left >= c.left && r.right <= right + 0.5; }) }; })()`) : null;
+  const lowId = "P4-CCD-T04 訓練の取消 1 枚の低い形: 行の高さの和がカードの高さで、「取消」・見出し・「訓練」が 1 行に収まり、字が箱からはみ出さない";
+  if (FONT_DIR == null) results.push({ id: lowId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(low)}` });
+  else check(lowId, low != null && JSON.stringify(low.card) === "[1340,40,540,238]" && Math.abs(low.sum - 238) < 0.1 && Math.abs(low.chip[0] - 84) <= 0.5 && Math.abs(low.chip[1] - 37.5) < 0.1 && Math.abs(low.gap - 10) <= 0.5
+    && low.before >= 10 && Math.abs(low.end) <= 0.5 && low.middles.every((value) => Math.abs(value) <= 1) && low.inside && await probe(fits), JSON.stringify(low));
 
   // P4-SCF-T05（P4-SCF-AC04・AC05）: 作れないカードと緊急地震速報のカードがある公開を 3 回。緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件
   const warned = [], thrown = [];

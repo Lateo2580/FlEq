@@ -93,4 +93,18 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(p11.pages).toHaveLength(1);
     expect(p11.pages[0].cards.map((slice) => [slice.id, slice.rect])).toEqual([["A", rect(40, 40, 540, 700)]]);
   });
+
+  // P4-CCD-T02 契約境界（P4-CCD-AC03）: 列の 1 ページ目だけの行
+  it("P4-CCD-T02: firstPage の行は 1 ページ目に 1 回だけ出て、その分の行は次のページへ送られ、2 ページ目から後に空きを残さない", () => {
+    const low = (id: string, place: number, head: number, first: number) => card(id, "right", { place, forms: [{ ...form(head, []), firstPage: [row(first, `${id} の文`)] }] });
+    const long = card("W", "right", { place: 1, take: 1, forms: [form(90, rows(85, 37.5))] });
+    const one = check("right", [low("A", -3, 151, 49.5), long]);
+    expect(counts(one, "W")).toEqual([17, 18, 18, 18, 14]);
+    expect(one.pages.map((page) => [page.cards[0].id, page.cards[0].rect.h, page.cards[0].rows.map(textOf)])).toEqual(
+      [["A", 200.5, ["head", "A の文"]], ...[1, 2, 3, 4].map(() => ["A", 151, ["head"]])]);
+    // いちばん高い 2 枚と本文の無い 264px の 1 枚: 1 ページ目に本文の行は入らず、2 ページ目から全部出る（P4-CCD-RES-01）
+    const full = check("right", [low("A", -3, 188.5, 124.5), low("B", -2, 188.5, 124.5), card("S", "right", { forms: [form(264, [])] }), long]);
+    expect(full.pages[0].cards.map((slice) => [slice.id, slice.rect.y, slice.rect.h])).toEqual([["A", 40, 313], ["B", 370, 313], ["S", 700, 309.5]]);
+    expect(full.pages[1].cards.map((slice) => slice.id)).toEqual(["A", "B", "S", "W"]);
+  });
 });

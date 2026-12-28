@@ -2,10 +2,11 @@ import { describe, expect, it } from "vitest";
 
 import type { RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
 import type { ShellCard, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
-import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import type { DisplayWireSnapshot, EewCard } from "../../contracts/p4-display-wire.types";
 import { eewCards } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
 import { areaName } from "../../src/display/screen/area-names";
+import { rect } from "./screen-fixture";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import type { EewArea } from "../display-wire/display-wire-fixture";
 import { eewStep, eewXml, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
@@ -82,8 +83,9 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
   });
 
   // 警報の取消の本文は本物の書体の 400 で 486.01px で 488px に 1 行、700 なら 489.01px で 2 行（太さの取り違えはここで落ちる）
+  // 1 件の取消は、右の列に生きている別の地震（synth(9)）が後から入ると、大きい形のまま手前に残る（P4-CCD-AC01 (5)）
   it("取消: 1 件は大きい形（札なし、中身の高さ 310・347.5・392.5）、2 件の中の取消は小さい形で、短い字の組 259.5・長い字の組 297", async () => {
-    const [one] = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"]], [[fixture("37_01_03_240613_VXSE43"), "VXSE43"]]);
+    const [one] = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"]], [[fixture("37_01_03_240613_VXSE43"), "VXSE43"]], [synth(9)]);
     expect([one.token, one.report, one.cancelHeight, height(page(one))]).toEqual(["eew-big-cancel", "cancel", 310, 310]);
     expect(chips(page(one))).toEqual(["chip-mid-cancel"]);
     expect(words(page(one))).toEqual(["緊急地震速報（警報）", "取消", "震源 豊後水道", "23:15:10 発表", "緊急地震速報（警報）を取り消します。", "23:17 取消"]);
@@ -97,8 +99,8 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
     const longCancel = long.find((card) => card.report === "cancel")!;
     expect([words(page(longCancel))[3], longCancel.cancelHeight]).toEqual(["震源 熊本県天草・芦北地方", 297]);
     // 大きい形の予報の取消（本文 2 行）と長い字の組（震源 36px で 2 行・本文 2 行）。図の値（DS-EEWS-22・23）
-    const [forecastOne] = await cardsOf([[fixture("77_01_01_240613_VXSE45"), "VXSE45"]], [[fixture("77_01_33_240613_VXSE45"), "VXSE45"]]);
-    const [longOne] = await cardsOf([[kumamoto, "VXSE45"]], [[fixture("77_01_33_240613_VXSE45"), "VXSE45"]]);
+    const [forecastOne] = await cardsOf([[fixture("77_01_01_240613_VXSE45"), "VXSE45"]], [[fixture("77_01_33_240613_VXSE45"), "VXSE45"]], [synth(9)]);
+    const [longOne] = await cardsOf([[kumamoto, "VXSE45"]], [[fixture("77_01_33_240613_VXSE45"), "VXSE45"]], [synth(9)]);
     expect([forecastOne.cancelHeight, longOne.cancelHeight]).toEqual([347.5, 392.5]);
   });
 
@@ -115,7 +117,7 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
     const [trainSmall] = await cardsOf([synth(1, { status: "訓練", areas: [["412", "4", "4"]] }), synth(2), synth(3)]);
     expect([rowOf(trainSmall, "eew-maxrow")?.height, rowOf(trainSmall, "eew-maxrow")?.texts[1]]).toEqual([80, { kind: "group", token: "eew-stack-train",
       texts: [{ kind: "text", text: "最大予測震度", token: "eew-label" }, { kind: "text", text: "訓練", token: "eew-train" }, { kind: "text", text: NAME("412"), token: "eew-region-small" }] }]);
-    const [cancelled] = await cardsOf([synth(1, { status: "訓練" })], [synth(1, { status: "訓練", serial: 2, cancel: true })]);
+    const [cancelled] = await cardsOf([synth(1, { status: "訓練" })], [synth(1, { status: "訓練", serial: 2, cancel: true })], [synth(9)]);
     expect(page(cancelled)[1].texts.at(-1)).toEqual({ kind: "text", text: "訓練", token: "eew-train" });
   });
 
@@ -325,7 +327,8 @@ describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the 
   it("計算で決めた行が改行で区切られて出て、カードの高さはその行の数から出る", async () => {
     const sample = fixture("37_01_03_240613_VXSE43");
     const cancelOf = async (body: string, others: readonly Input[] = []) => {
-      const cards = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"], ...others], [[sample.replace("緊急地震速報（警報）を取り消します。", body), "VXSE43"]]);
+      const cards = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"], ...others], [[sample.replace("緊急地震速報（警報）を取り消します。", body), "VXSE43"]],
+        ...(others.length === 0 ? [[synth(9)]] : [])); // 1 件の取消を手前の大きい形に残す（P4-CCD-AC01 (5)）
       const card = cards.find((item) => item.report === "cancel")!;
       return [words([rowOf(card, "eew-text")!])[0].split("\n"), card.cancelHeight] as const;
     };
@@ -354,6 +357,51 @@ describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the 
       i: [["震", "。"], 347.5],
       j: [["震".repeat(10), "震".repeat(10)], 347.5],
     });
+  });
+});
+
+// P4-CCD-T01 受入条件（P4-CCD-AC01・AC02）: 公開の列ごとの、カードの出る所（手前か右の列か）と矩形。並びは届いたカードの順
+describe("P4-CCD-T01 AC01 AC02: the cancel cards go down to the right column in the low form", () => {
+  const WARNING: Input = [fixture("37_01_02_240613_VXSE43"), "VXSE43"], CANCEL: Input = [fixture("37_01_03_240613_VXSE43"), "VXSE43"];
+  const cancelled = (index: number): Input => synth(index, { serial: 2, cancel: true });
+  const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
+  const frameOf = (snapshot: DisplayWireSnapshot) => screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false, map: null });
+  const seen = (snapshot: DisplayWireSnapshot) => { const frame = frameOf(snapshot); return snapshot.current.eew.wire.cards.map((item) => {
+    const card = frame.cards.find(({ id }) => id === `eew:${item.operation}:${item.eventId}`)!;
+    expect(height(card.rows)).toBe(card.rect.h);
+    return [card.layer === "top" ? "手前" : card.dimmed ? "暗い" : "列", card.rect];
+  }); };
+  // カードが 10 分で消えた後と、列が替わった後の値（合成）。places は残すカードの列と段で、null は消えたカード
+  const withCards = (snapshot: DisplayWireSnapshot, change: (card: EewCard, i: number) => readonly EewCard[]): DisplayWireSnapshot => {
+    const { eew } = snapshot.current;
+    return { ...snapshot, current: { ...snapshot.current, eew: { ...eew, wire: { ...eew.wire, cards: eew.wire.cards.flatMap(change) } } } };
+  };
+  const placed = (snapshot: DisplayWireSnapshot, places: readonly (EewCard["slot"] | null)[]) => withCards(snapshot, (card, i) => { const slot = places[i]; return slot == null ? [] : [{ ...card, slot }]; });
+  const RIGHT = ([0, 1, 2] as const).map((row) => ({ column: "right", row }) as const), LEFT = ([0, 1, 2] as const).map((row) => ({ column: "left", row }) as const);
+  const right = (y: number, h: number) => rect(1340, y, 540, h);
+
+  it("右の列が全部取消で 2 枚までの間だけ下り、生きている速報が右の列に入ると手前へ戻る", async () => {
+    const one = await play([WARNING], [CANCEL]);
+    expect([seen(one), words(frameOf(one).cards[0].rows)]).toEqual([[["列", right(40, 200.5)]],
+      ["取消", "緊急地震速報（警報）", "震源 豊後水道", "23:15:10 発表", "　23:17 取消", "緊急地震速報（警報）を取り消します。"]]);
+    expect(seen(await play([[fixture("77_01_01_240613_VXSE45"), "VXSE45"]], [[fixture("77_01_33_240613_VXSE45"), "VXSE45"]]))).toEqual([["列", right(40, 238)]]);
+    // 文が空ならほかのページと同じ形。いちばん高い形は震源 2 行と文 3 行で、越えた字は「…」（P4-CCD-RES-01）
+    expect(seen(withCards(one, (card) => [{ ...card, cancel: card.cancel == null ? null : { ...card.cancel, text: null } }]))).toEqual([["列", right(40, 151)]]);
+    const tallest = await play([[WARNING[0].replace(/(<Hypocenter><Area><Name>)[^<]*/, `$1${"震".repeat(64)}`), "VXSE43"]], [[CANCEL[0].replace("緊急地震速報（警報）を取り消します。", "取".repeat(64)), "VXSE43"]]);
+    expect([seen(tallest), words(frameOf(tallest).cards[0].rows).filter((value) => value.endsWith("…")).map((value) => value.split("\n").length)]).toEqual([[["列", right(40, 313)]], [2, 3]]);
+    const beside = await play([WARNING, synth(1)], [CANCEL]);
+    expect(seen(beside)).toEqual([["手前", right(40, 259.5)], ["手前", right(548, 492)]]);
+    expect(seen(placed(beside, [RIGHT[0], null]))).toEqual([["列", right(40, 200.5)]]);
+    expect(seen(await play([WARNING], [CANCEL], [synth(1)]))).toEqual([["手前", right(40, 310)], ["手前", right(548, 492)]]);
+    expect(seen(await play([WARNING, synth(1)], [CANCEL, cancelled(1)]))).toEqual([["列", right(40, 200.5)], ["列", right(257.5, 200.5)]]);
+    const three = await play([WARNING, synth(1), synth(2)], [CANCEL, cancelled(1), cancelled(2)]);
+    expect(seen(three).map(([place]) => place)).toEqual(["手前", "手前", "手前"]);
+    expect(seen(placed(three, [null, RIGHT[0], RIGHT[1]]))).toEqual([["列", right(40, 200.5)], ["列", right(257.5, 200.5)]]);
+    // 左の列の 2 枚は続いている速報。取消の前と同じ矩形で残り、1 枚が右の列へ移ると取消は手前へ戻る
+    const before = seen(placed(await play([WARNING, synth(1), synth(2)]), [RIGHT[0], LEFT[0], LEFT[1]]));
+    const split = await play([WARNING, synth(1), synth(2)], [CANCEL]);
+    expect(seen(placed(split, [RIGHT[0], LEFT[0], LEFT[1]]))).toEqual([["列", right(40, 200.5)], ...before.slice(1)]);
+    expect(seen(placed(split, [RIGHT[0], RIGHT[1], LEFT[0]]))[0]).toEqual(["手前", right(40, 259.5)]);
   });
 });
 

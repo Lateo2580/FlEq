@@ -48,7 +48,7 @@ describe("P4-SCF-T01 a fault in another entry does not stop the cancel", () => {
     const receive = (snapshot: DisplayWireSnapshot): ShellFrame => { shell = receiveShell(input(snapshot, {}, shell)); return screenFrame(input(snapshot, {}, shell)); };
     const seen = [warning, { ...warning, sequence: warning.sequence + 1 }, { ...cancel, sequence: cancel.sequence + 1 }].map(receive);
     expect(seen.map((frame) => [frame.cards.map((card) => card.token), frame.status.map(textOf)])).toEqual([
-      [["eew-big"], []], [["eew-big"], ["表示できない情報があります（作り物）"]], [["eew-big-cancel"], ["表示できない情報があります（作り物）"]]]);
+      [["eew-big"], []], [["eew-big"], ["表示できない情報があります（作り物）"]], [["eew-small-cancel"], ["表示できない情報があります（作り物）"]]]);
   });
 });
 
@@ -116,6 +116,7 @@ describe("P4-SCF-T03 the shape of the returned cards", () => {
         ["開いた時の行が無い", bad({ opened: { rect: OPENED.rect } }), ".opened.rows"], ["開いた時の矩形が NaN", bad({ opened: { ...OPENED, rect: rect(40, Number.NaN, 540, 717) } }), ".opened.rect.y"],
         ["ページの並びが空", bad({ inner: [] }), ".inner"], ["ページが並びでない", bad({ inner: [null] }), ".inner[0]"],
         ["列のカードに形が無い", bad({ forms: [], inner: [[row(50, "p")]] }), ".forms"], ["場所のカードに形も中のページも無い", bad({ slot: 0, forms: [] }), ".forms"],
+        ["1 ページ目だけの行が並びでない", bad({ forms: [{ ...form(90, []), firstPage: null }] }), ".forms[0].firstPage"], // P4-CCD-AC03 (6)
         ["同じ id の 2 枚目", bad({ id: "good" }), ".id (duplicate)"],
       ] as const).map(([name, wrong, field]) => [name, entry(good, wrong), ["good"], invalid(field)] as const),
       // (b) 登録そのものの失敗
