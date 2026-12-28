@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "da0ca268beeefa0a8d9851bf7fe68d3650814796",
-    "sha256": "d45192ae129f7b2ef5f6c9092fd81ce2fbafdec466710662252844319a69f8c5",
+    "sha256": "165ace6605a4b2bd157c0671c91b8d51ff87821e30f5c146cf138037de7a94fe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -277,8 +277,8 @@
       {
         "id": "P4-SN-RES-01",
         "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
-        "limit": 53614,
-        "unit": "byte（今の 53,340 に、host の最大の形の 274 を足した数）",
+        "limit": 61966,
+        "unit": "byte（この契約の時は 53,614〔その前の 53,340 に、host の最大の形の 274 を足した数〕。P4-REMOVAL-NAMES-001 の発注 1 が、消えた物の名前の分の 8,352 を足した）",
         "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので（P4-TSW-AC02 (4)）、newPath.sum と NEW_PATH_FIXED_BOUND は変わらない。保護 3 分野（緊急地震速報・津波・地震）から落ちる物は無い。ほかの 9 分野は AC06 (25)",
         "source": "p4-display-wire-max.mjs の式を写した手元の計算（起草。script は流していない）。script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
       }
