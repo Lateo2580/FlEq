@@ -117,9 +117,10 @@ describe("P4-EMAP-T02 unreadable epicenters and missing or broken values", () =>
       expect(frame).toMatchObject(NOTHING);
       expect(frame).toEqual(draw(value, { map: null }));
     }
-    // (d) 並びでない。後の 2 つはカードも作れない時で、それでも 1 行。最後は訓練の札が字でない時（訓練は札の色を引かないので、描く所まで気付かれない）
+    // (d) 並びでない。3 つ目はカードも作れない時で、それでも 1 行。後の 2 つは、訓練の札と震源名が字でない時（値を作る間は例外にならず、名札を描く所で初めて止まる）
     for (const value of [withWire(snapshot, { composites: {} }), withWire(snapshot, { composites: [{}] }), withWire(snapshot, { cards: {} }),
-      withWire(snapshot, { cards: snapshot.current.eew.wire.cards.map((card) => ({ ...card, operation: "training", letter: 7 })) })]) {
+      withWire(snapshot, { cards: snapshot.current.eew.wire.cards.map((card) => ({ ...card, operation: "training", letter: 7 })) }),
+      withWire(snapshot, { cards: snapshot.current.eew.wire.cards.map((card) => ({ ...card, hypo: { text: [{ toString: null }], cut: false } })) })]) {
       const frame = draw(value), before = draw(value, { map: null });
       expect(frame).toMatchObject(NOTHING);
       expect([frame.cards, frame.clock]).toEqual([before.cards, before.clock]);

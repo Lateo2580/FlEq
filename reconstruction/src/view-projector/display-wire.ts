@@ -1250,7 +1250,7 @@ function projectRemovals(previous: DisplayRemovalWire, byUnit: ReadonlyMap<Runti
   if (source.restored) return previous;
   let next = previous;
   const add = (unit: UnitId, item: DisplayRemovalItem) => {
-    const old = next[unit], items = [item, ...(old?.items ?? []).filter((held) => held.ref.id !== item.ref.id)]; // また出た回の計算が失敗すると古い行が残る。同じ物を 2 行にしない（P4-RN-AC02 (2)）
+    const old = next[unit], items = [item, ...(old?.items ?? []).filter((held) => unit === "U-E" || held.ref.id !== item.ref.id)]; // また出た回の計算が失敗すると古い行が残る。同じ物を 2 行にしない（P4-RN-AC02 (2)。U-E は今のまま、同 AC03 (2)）
     next = { ...next, [unit]: { items: items.slice(0, REMOVALS_PER_UNIT), omitted: (old?.omitted ?? 0) + Math.max(0, items.length - REMOVALS_PER_UNIT) } };
   };
   // U-E の分はカードごとに wire が決めた 1 件（P4-EEW-D-REMOVAL-CARD、表 §9.1 (i)）。
