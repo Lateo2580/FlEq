@@ -47,7 +47,7 @@ const LAYOUT = {
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
     letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
-  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 98 }, // 地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量って確かめる仮の値）
+  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101 }, // 地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
     // 県境 pref は陸の形で切り抜くので、海岸はその半分の 1px になる（§3 の 3）

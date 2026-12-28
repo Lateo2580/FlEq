@@ -55,14 +55,19 @@ describe("P4-QCD-T02 the rows of the card", () => {
     eventId: (origin ?? "none").replace(/\D/g, "").slice(0, 14), operation: "normal", origin, reportTime: origin, hypo: text("石川県能登地方"), mag: { v: "5.7", desc: "Ｍ５．７", cut: false }, depth: { v: "-10000", desc: null, cut: false },
     depthBound: null, maxInt: 6, cancelled: false, overseas: false, maxLg: null, tsunami: null, strongest: [], omittedStrongest: 0, tsunamiCodes: [], omittedTsunamiCodes: 0, marks: [], unknownAreas: 0, ref: { id: "x", rev: null }, ...extra });
   const AT = Date.parse("2024-01-01T23:30:00+09:00");
-  type Sea = Readonly<{ classes?: readonly TsunamiForecastWire["rows"][number]["k"][]; unknownAreas?: number; state?: "confirmed" | "partial"; progress?: "running" | "unsatisfied" | "recovered" }>;
+  type Tsunami = DisplayWireSnapshot["current"]["tsunami"];
+  // broken は、欄の欠けた値を作る（型では書けない）
+  type Sea = Readonly<{ classes?: readonly TsunamiForecastWire["rows"][number]["k"][]; unknownAreas?: number; state?: "confirmed" | "partial"; progress?: "running" | "unsatisfied" | "recovered";
+    unkeyed?: TsunamiForecastWire["unkeyed"]; operation?: TsunamiForecastWire["operation"]; omittedEvents?: number; broken?: (tsunami: Tsunami) => object }>;
   function show(rows: readonly EarthquakeRowWire[], sea: Sea = {}, count = rows.length, nowMs = AT): ShellCard {
-    const forecast: TsunamiForecastWire = { eventId: "20240101161010", operation: "normal", serial: 1, reportTime: null, comment: null, unread: false, marks: [], omittedUnkeyed: 0, unknownAreas: sea.unknownAreas ?? 0, dupAreas: 0,
-      ref: { id: "t", rev: "r" }, rows: (sea.classes ?? []).map((k, i) => ({ c: `${360 + i}`, k, first: { raw: null, cond: null }, h: null })), unkeyed: [] };
+    const forecast: TsunamiForecastWire = { eventId: "20240101161010", operation: sea.operation ?? "normal", serial: 1, reportTime: null, comment: null, unread: false, marks: [], omittedUnkeyed: 0, unknownAreas: sea.unknownAreas ?? 0, dupAreas: 0,
+      ref: { id: "t", rev: "r" }, rows: (sea.classes ?? []).map((k, i) => ({ c: `${360 + i}`, k, first: { raw: null, cond: null }, h: null })), unkeyed: sea.unkeyed ?? [] };
     const { tsunami, earthquake } = empty.current, [normal, ...others] = tsunami.items;
     const progress = sea.progress == null ? null : [sea.progress === "unsatisfied" ? { unit: "U-T" as const, state: sea.progress, reason: "fetchFailed" as const } : { unit: "U-T" as const, state: sea.progress }];
+    const seen: Tsunami = { ...tsunami, items: [{ ...normal, confirmation: { state: sea.state ?? "confirmed", confirmedAt: null } }, others[0], others[1]],
+      wire: { ...tsunami.wire, omittedEvents: sea.omittedEvents ?? 0, forecasts: sea.classes == null && sea.unknownAreas == null ? [] : [forecast] } };
     return cardOf({ ...empty, recovery: { ...empty.recovery, progress }, current: { ...empty.current,
-      tsunami: { ...tsunami, items: [{ ...normal, confirmation: { state: sea.state ?? "confirmed", confirmedAt: null } }, others[0], others[1]], wire: { ...tsunami.wire, forecasts: sea.classes == null && sea.unknownAreas == null ? [] : [forecast] } },
+      tsunami: (sea.broken?.(seen) ?? seen) as Tsunami,
       earthquake: { ...earthquake, wire: { ...earthquake.wire, rows, heldRows: rows.length, daily: earthquake.wire.daily.map((item) => (item.operation === "normal" ? { ...item, count } : item)) } } } }, nowMs);
   }
   const INFO = "津波情報あり", PENDING = "津波　調査中", SAFE = "津波の心配はありません";
@@ -84,11 +89,20 @@ describe("P4-QCD-T02 the rows of the card", () => {
     const clear = [SAFE, null, null, INFO, INFO, PENDING], held = [null, INFO, INFO, INFO, INFO, PENDING];
     expect([{}, { classes: ["warning"] }, { classes: ["forecast"] }, { state: "partial" }, { progress: "unsatisfied" }, { progress: "running" }, { classes: ["forecast"], unknownAreas: 1 }].map((sea) => words(sea as Sea)))
       .toEqual([clear, held, clear, held, held, held, held]);
+    // 番号の無い予報区の警報、画面へ届かない件数、訓練だけの警報
+    const more: Sea[] = [{ classes: ["forecast"], unkeyed: [{ name: text("石川県能登"), k: "warning" }] }, { omittedEvents: 1 }, { classes: ["warning"], operation: "training" }];
+    expect(more.map(words)).toEqual([held, held, clear]);
+    // 津波の値の一部が欠けても地震の行は出て、津波が無いとは言わない
+    const broken: Sea["broken"][] = [(sea) => ({ ...sea, items: undefined }), (sea) => ({ ...sea, items: [{}] }), (sea) => ({ ...sea, wire: { ...sea.wire, forecasts: undefined } }), (sea) => ({ ...sea, wire: { ...sea.wire, forecasts: [{ operation: "normal", unknownAreas: 0 }] } })];
+    expect(broken.map((item) => words({ broken: item }))).toEqual([held, held, held, held]);
   });
 
   it("(c) the numbers of the tsunami comment, and the rows without the words that nothing is to be feared", () => {
     const word = (codes: readonly string[], extra: Partial<EarthquakeRowWire> = {}) => { const [row] = body(show([quake("2024-01-01T16:06:00+09:00", { tsunamiCodes: codes, ...extra })])); return row.slice(row.indexOf("16:06") + 1); };
     expect([["0215", "0241"], ["0203"], ["0212"], ["0229", "0228"], ["0230"], ["0999"]].map((codes) => word(codes))).toEqual([[SAFE], [SAFE], [INFO], [PENDING], [], []]);
+    // 震源の名前が無い行は、津波の事を書いた番号が無ければ「調査中」
+    expect([["0241"], ["0999"], ["0230"], ["0215"]].map((codes) => word(codes, { hypo: null }))).toEqual([[PENDING], [PENDING], [], [SAFE]]);
+    expect([3, 9, 10, -1, -2].map((maxInt) => word(["0215"], { maxInt }))).toEqual([[SAFE], [SAFE], [], [], []]);
     expect([{ maxInt: 2 }, { maxInt: null }, { overseas: true }, { operation: "training" as const }, { cancelled: true }].map((extra) => word(["0215"], extra))).toEqual([[], [], [], [], []]);
   });
 
@@ -112,6 +126,11 @@ describe("P4-QCD-T02 the rows of the card", () => {
       [145, "5強", "石川県能登地方", "M5.7 深さ 700km 以上", "17:00"], [107.5, "5強", "石川県能登地方", "ごく浅い", "16:00"], [259, "訓練", "5強", "石川県能登地方", "M5.7 深さ 10km", "15:00", INFO, "長周期 階級4"]]);
     expect(tokensOf(card.forms[0].body[7])).toEqual(["quake-subhead", "quake-gap", "chip-mid-train", null, "quake-body", "quake-name", "quake-sub", "quake-time", "quake-badge-train", "quake-badge-train"]);
     expect(card.forms.map((form) => form.body.length)).toEqual([8, 8, 0]);
+    // 空の字の震源の名前と、圧縮の形の長い名前（時刻不明の行だけ折る）
+    const names = show([quake("2024-01-01T14:00:00+09:00", { hypo: text("") }), quake("2024-01-01T13:00:00+09:00", { hypo: text("カムチャツカ半島付近") }), quake("2024-01-01T12:00:00+09:00", { hypo: text("ニュージーランド付近") }),
+      quake(null, { reportTime: "2024-01-01T11:00:00+09:00", hypo: text("ニュージーランド付近") })]);
+    expect([body(names)[0], ...body(names, 1)]).toEqual([[159.5, "5強", "震源は調査中です", "M5.7 深さ 10km", "14:00", PENDING], [115.5, "5強", "震源は調査中です", "14:00", PENDING],
+      [66, "5強", "カムチャツカ半島付近", "13:00"], [66, "5強", "ニュージーランド付近", "12:00"], [103.5, "5強", "ニュージーランド付\n近", "時刻不明"]]);
     const drills = show([quake("2024-01-01T15:00:00+09:00", { operation: "training" })], {}, 0);
     expect([wordsOf(drills.forms[0].head[0]), drills.forms.map((form) => form.body.length)]).toEqual([["地震 24時間", "0 件"], [1, 1]]);
   });

@@ -674,11 +674,14 @@ async function run() {
   // P4-QCD-AC07 (4)(5): 字の幅。震央地名はコード表（シート 41）の全部
   process.env.FLEQ_JMA_CODES = join(repo, JSON.parse(readFileSync(join(repo, "reconstruction/assets/gis/manifest.json"), "utf8")).knownCodes.source.inputPath);
   const placeNames = (await import("../../tools/telegram-gen/telegram-gen.mjs")).choices("VXSE53").places.map(({ name }) => name);
-  const quakeWidths = await evaluate(`(async () => { const { lines } = await import("/display/eew-cards.js"), { LAYOUT } = await import("/display/tokens.js"), ctx = document.createElement("canvas").getContext("2d");
+  // 折った行の数は、製品のカードの行から読む（折りの決まりを smoke に写さない）
+  const nameBase = quakeSnapshot(0), nameSnapshot = { ...nameBase, current: { ...nameBase.current, earthquake: { ...nameBase.current.earthquake, wire: { ...nameBase.current.earthquake.wire, rows: [...placeNames, "震源は調査中です"].map((name, i) => ({ ...quakeRows[0], eventId: `n${i}`, hypo: { text: name, cut: false } })) } } } };
+  const quakeWidths = await evaluate(`(async () => { const { quakeCards } = await import("/display/quake-cards.js"), { LAYOUT } = await import("/display/tokens.js"), ctx = document.createElement("canvas").getContext("2d");
     const width = (text, size, weight) => { ctx.font = weight + " 100px 'BIZ UDPGothic'"; return Math.round(ctx.measureText(text).width * size) / 100; };
     const time = Math.max(...Array.from({ length: 1440 }, (_, i) => width(String(Math.floor(i / 60)).padStart(2, "0") + ":" + String(i % 60).padStart(2, "0"), 30, 400)));
     // 名前ごとに、実の幅が入るのに折った物と、入らないのに 1 行にした物
-    const names = [["ふつう", 32, 376], ["圧縮", 30, 392 - LAYOUT.quakeCard.time]].map(([form, size, room]) => { const read = [...${JSON.stringify(placeNames)}, "震源は調査中です"].map((name) => ({ name, real: width(name, size, 700), rows: lines(name, size, room, 700).length }));
+    const made = quakeCards(${JSON.stringify(nameSnapshot)}, 0)[0]();
+    const names = [["ふつう", 32, 376], ["圧縮", 30, 392 - LAYOUT.quakeCard.time]].map(([form, size, room], k) => { const read = made.forms[k].body.map((row) => { const drawn = row.texts.at(-1).texts[0].text, name = drawn.replaceAll("\\n", ""); return { name, real: width(name, size, 700), rows: drawn.split("\\n").length }; });
       return { form, room, widest: Math.max(...read.map((item) => item.real)), over: read.filter((item) => item.real > room), folded: read.filter((item) => item.rows > 1 && item.real <= room), missed: read.filter((item) => item.rows === 1 && item.real > room) }; });
     const asked = Object.fromEntries(["山梨県東部・富士五湖", "熊本県天草・芦北地方", "カムチャツカ半島付近", "ニュージーランド付近", "震源は調査中です"].map((name) => [name, [width(name, 32, 700), width(name, 30, 700)]]));
     const sub = { "20:02": width("20:02", 30, 400), "M7.4 深さ 50km": width("M7.4 深さ 50km", 30, 400), "M9.9 深さ 700km 以上": width("M9.9 深さ 700km 以上", 30, 400), "津波の心配はありません": width("津波の心配はありません", 30, 400) };
