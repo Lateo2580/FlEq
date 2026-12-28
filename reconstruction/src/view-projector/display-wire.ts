@@ -6,10 +6,10 @@ import type { LossReason, LossTally, MarkViewed, PersistenceStatus, ReportRef, R
   SubjectUnavailable, UnitId, UnreadableCardView } from "../../contracts/p2-shared-runtime.types";
 import type { DisplayChannelView, DisplaySummaryItem, SnapshotProjectionInput, SnapshotProjectionState, VisibleNotice } from "../../contracts/p2-snapshot-sse.types";
 import type { EarthquakeEventView, LongPeriodSubject, SeismicIntensityItem, SeismicIntensityValue, SeismicRecentQuake, SeismicUnitView } from "../../contracts/p3-seismic-unit.types";
-import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiObservationFamily, TsunamiObservationSubject, TsunamiStation, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types";
+import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiObservationFamily, TsunamiObservationSubject, TsunamiStation, TsunamiUnitView } from "../../contracts/p3-tsunami-unit.types"; import type { NankaiUnitView } from "../../contracts/p3-nankai-unit.types";
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
-  DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayHostView, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
+  DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayHostView, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalName, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
   DisplayVocabDomain, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCard, EewCardHeader, EewCardLetter, EewMini, EewWire, LongPeriodWire,
   TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiWire, VocabFact, VocabItem, VocabUnit, VocabWire,
 } from "../../contracts/p4-display-wire.types";
@@ -1145,7 +1145,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     }, () => stopped(stopVocab(unit, published?.current[key])));
   };
   const parts = byKey(partOf);
-  const removals = attempt(failed, "removals", () => projectRemovals(base?.removals ?? NO_REMOVALS, byUnit, input.removalLoss, eew.projection?.removals ?? []), () => base?.removals ?? NO_REMOVALS);
+  const removals = attempt(failed, "removals", () => projectRemovals(base?.removals ?? NO_REMOVALS, byUnit, input.removalLoss, eew.projection?.removals ?? [], views), () => base?.removals ?? NO_REMOVALS);
   const losses = attempt(failed, "losses", () => projectLosses(base?.losses ?? null, input.removalLoss), () => base?.losses ?? emptyLosses());
   // 隠す計算の失敗は、この公開のお知らせを 0 件にし、次の公開でまた前の印から計算する。
   const hidden = attempt<ReadonlySet<string> | null>(failed, "notices", () => hiddenNotices(base?.hidden ?? NO_HIDDEN, byUnit,
@@ -1246,7 +1246,7 @@ function updatedAtOf(before: RuntimeDisplaySubject): number | null {
 // 一覧は mergedByUnit の後の差分から作る（同じ公開で消えて戻った subject は載らない、P4-RL-AC01 (3)）。載せるのは before.current のある消失だけで、
 // expiredWhileStopped と restored の返信の差分は載せない（AC04 (2)(4)）。分野ごとに新しい 4 件を残し、落とした数を数える（1 件 O(1)）。
 function projectRemovals(previous: DisplayRemovalWire, byUnit: ReadonlyMap<RuntimeUnitId, readonly RuntimeDisplayChange[]>, source: RemovalLossSource,
-  eew: readonly EewRemoval[]): DisplayRemovalWire {
+  eew: readonly EewRemoval[], views: DisplayWireViews): DisplayRemovalWire {
   if (source.restored) return previous;
   let next = previous;
   const add = (unit: UnitId, item: DisplayRemovalItem) => {
@@ -1255,13 +1255,13 @@ function projectRemovals(previous: DisplayRemovalWire, byUnit: ReadonlyMap<Runti
   };
   // U-E の分はカードごとに wire が決めた 1 件（P4-EEW-D-REMOVAL-CARD、表 §9.1 (i)）。
   for (const item of eew) {
-    const base = { unit: "U-E" as const, operation: item.operation, at: source.at, ref: { id: sha256(["U-E", item.operation, item.subject]) } };
-    add("U-E", item.reason === "expired" ? { ...base, reason: "expired", updatedAt: item.updatedAt } : { ...base, reason: item.reason });
+    const ref = { id: sha256(["U-E", item.operation, item.subject]) };
+    add("U-E", { unit: "U-E", operation: item.operation, at: source.at, ref, reason: item.reason, updatedAt: item.updatedAt, name: null });
   }
-  for (const [unit, changes] of byUnit) for (const change of changes) {
-    if (unit === "U-E" || change.after != null || change.before?.current == null || change.removal === "expiredWhileStopped") continue;
-    const base = { unit, operation: change.operation, at: source.at, ref: { id: sha256([unit, change.operation, change.subject]) } };
-    add(unit, change.removal === "expired" ? { ...base, reason: "expired", updatedAt: updatedAtOf(change.before) } : { ...base, reason: change.removal });
+  for (const [unit, changes] of byUnit) if (unit !== "U-E") {
+    next = withoutReturned(next, unit, changes);
+    for (const { operation, subject, before, reason } of goneOf(unit, changes, views))
+      add(unit, { unit, operation, at: source.at, ref: { id: sha256([unit, operation, subject]) }, reason, updatedAt: updatedAtOf(before), name: removalName(before) });
   }
   return next;
 }
@@ -1366,6 +1366,80 @@ function observationWires(projection: TsunamiProjection): Pick<TsunamiWire, "obs
       .slice(0, WIRE_COUNTS.tsunamiObservations).map((item) => item.wire);
   });
   return { observations, omittedObservations: projection.observations.size - observations.length };
+}
+
+// ---- 消えた物の名前と、載せる物（P4-REMOVAL-NAMES-001） ----
+
+// 消える直前まで画面に出ていた記録から名前を取る（取消・解除の報の字は使わない、P4-RN-AC01 (1)）。
+function removalName(before: RuntimeDisplaySubject): DisplayRemovalName | null {
+  const title = (value: string): DisplayRemovalName | null => value === "" ? null : { k: "title", text: cutText(value, WIRE_LIMITS.removalTitle) };
+  const part = (value: string | null) => cutOrNull(filled(value), WIRE_LIMITS.removalPart);
+  const code = (value: string | null) => bounded(filled(value), WIRE_LIMITS.rawText);
+  if (before.current == null) return null;
+  switch (before.unit) {
+    case "U-E": case "U-F": case "U-Q": return null; // 一覧に載せるかも名前も、まとめの 1 か所の契約が決める（P4-RN-D-NO-NAME）
+    case "U-W": return { k: "prefecture", code: code(before.current.prefecture) };
+    case "U-T": {
+      if ("stations" in before.current) return { k: "tsunami", cls: null };
+      const held = new Set([...before.current.areas.map((area) => area.areaClass), ...before.current.unkeyedAreas.map((area) => classOf(area.kindCode))]);
+      return { k: "tsunami", cls: TSUNAMI_ORDER.find((item) => held.has(item)) ?? null };
+    }
+    case "U-V": {
+      const { current } = before;
+      if ("title" in current) return title(current.title);
+      if (current.effective !== "active") return null;
+      return { k: "volcano", volcano: part(current.volcanoName), text: part("kind" in current ? current.kind.name : "phenomenon" in current ? current.phenomenon.name : null),
+        family: code("variant" in current ? current.variant : null) };
+    }
+    case "U-Y": {
+      const { name, title: text } = before.current;
+      return { k: "typhoon", number: code(name.number), name: part(name.name), kana: part(name.nameKana), text: part(text) };
+    }
+    case "U-N": return "title" in before.current ? title(before.current.title) : null;
+    case "U-L": case "U-R": case "U-B": case "U-M": return title(before.current.title);
+  }
+}
+
+// 一覧の番号の元。津波は予報も観測も 1 つの津波の番号にする（P4-RN-AC02 (2)）。
+const rowSubject = (value: RuntimeDisplaySubject): string => value.unit === "U-T" && value.current != null ? tsunamiSubject(value.current) : value.subject;
+const tsunamiSubject = (value: Readonly<{ operation: Operation; eventId: string }>): string => `${value.operation}/VTSE41/${value.eventId}`;
+// また画面に出た物を外す（P4-RN-AC03 (2)）。一覧に在る物は画面に無いので、前に無くて今在る差分だけを見る。
+function withoutReturned(wire: DisplayRemovalWire, unit: UnitId, changes: readonly RuntimeDisplayChange[]): DisplayRemovalWire {
+  const old = wire[unit];
+  if (old == null || old.items.length === 0) return wire;
+  const returned = new Set(changes.flatMap(({ before, after, operation }) => after?.current == null || before?.current != null ? [] : [sha256([unit, operation, rowSubject(after)])]));
+  const items = old.items.filter((item) => !returned.has(item.ref.id));
+  return items.length === old.items.length ? wire : { ...wire, [unit]: { ...old, items } };
+}
+// この公開で消えた物のうち載せる物。置き換えは新しい報が画面に在るので載せない。気象警報の府県の行だけは代わりのカードが無いので載せる（P4-RN-D-REPLACED）。
+type Gone = Readonly<{ operation: Operation; subject: string; before: RuntimeDisplaySubject; reason: DisplayRemovalItem["reason"] }>;
+function goneOf(unit: UnitId, changes: readonly RuntimeDisplayChange[], views: DisplayWireViews): readonly Gone[] {
+  const gone = changes.flatMap((change): Gone[] => change.after != null || change.before?.current == null || change.removal === "expiredWhileStopped"
+    || change.removal === "replaced" && unit !== "U-W" ? [] : [{ operation: change.operation, subject: rowSubject(change.before), before: change.before, reason: change.removal }]);
+  if (gone.length === 0) return gone;
+  return unit === "U-T" ? goneTsunamis(gone, views.tsunami) : unit === "U-N" ? goneNankai(gone, views.nankai) : gone;
+}
+// 予報も観測も画面から無くなった津波だけを 1 行にする。値は予報の物、予報が消えていなければ発表の新しい観測（同じ時刻なら海岸）の物（P4-RN-AC02 (1)(3)）。
+function goneTsunamis(gone: readonly Gone[], view: TsunamiUnitView): readonly Gone[] {
+  const rank = ({ before }: Gone): readonly [number, number] => before.unit === "U-T" && before.current != null && "stations" in before.current
+    ? [updatedAtOf(before) ?? -Infinity, before.current.family === "VTSE51" ? 1 : 0] : [Infinity, 0];
+  const rows = new Map<string, Gone>();
+  for (const item of gone) {
+    const held = rows.get(item.subject), [time, coast] = rank(item), [heldTime, heldCoast] = held == null ? [-Infinity, -1] : rank(held);
+    if (time > heldTime || time === heldTime && coast > heldCoast) rows.set(item.subject, item);
+  }
+  // 津波が消えた公開でだけ、出ている記録（予報 512・観測 512×2 まで）を 1 度見る。射影の Map でなく view を見るのは、津波の表示が止まった後も決められるように。
+  for (const shown of [...view.forecasts, ...view.observations]) rows.delete(tsunamiSubject(shown));
+  return [...rows.values()];
+}
+// 1 つの報から作った現況と情報は、現況の 1 件にまとめる。情報だけが消えた時も、同じ報の現況がまだ出ていれば載せない（P4-RN-AC03 (4)）。
+function goneNankai(gone: readonly Gone[], view: NankaiUnitView): readonly Gone[] {
+  const report = ({ operation, eventId, source }: Readonly<{ operation: Operation; eventId: string; source: ReportRef }>) =>
+    JSON.stringify([operation, eventId, source.family, source.reportDateTimeRaw, source.controlDateTimeRaw]);
+  const shown = new Set(view.currents.map(report));
+  const lost = new Set(gone.flatMap(({ before, reason }) => before.unit === "U-N" && before.current != null && "line" in before.current ? [`${reason} ${report(before.current)}`] : []));
+  return gone.filter(({ before, reason }) => before.unit !== "U-N" || before.current == null || "line" in before.current
+    || !shown.has(report(before.current)) && !lost.has(`${reason} ${report(before.current)}`));
 }
 
 export { NEW_PATH_FIXED_BOUND, WIRE_COUNTS, WIRE_LIMITS, cutText, projectDisplayWire };

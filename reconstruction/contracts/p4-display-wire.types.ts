@@ -251,10 +251,10 @@ export type DisplayVocabDomain<Unit extends VocabUnit> = Readonly<{ unit: Unit; 
 
 // ---- 消えた理由の一覧と H39 の欄（P4-REMOVAL-LOSS-001、表 §3） ----
 // 一覧の 1 件（P4-RL-AC08 (2)）。id は B0 の ref と同じ sha256([unit, operation, subject])、at は射影した時の publisher の wall。
-// expiredWhileStopped は一覧に載らない。期限切れだけが消える前の記録の最終更新（報時刻、無ければ null）を運ぶ（C2 が H23 を出す）。
-export type DisplayRemovalItem = Readonly<{ unit: UnitId; operation: Operation; at: number; ref: Readonly<{ id: string }> }> & (
-  | Readonly<{ reason: "expired"; updatedAt: number | null }>
-  | Readonly<{ reason: Exclude<DisplayRemoval, "expired" | "expiredWhileStopped"> }>);
+// expiredWhileStopped は一覧に載らない。updatedAt は消える前の記録の発表の時刻（読めなければ null。U-E は期限切れだけが持つ）、name は何が消えたか（P4-RN-AC01、型は file の末尾）。
+export type DisplayRemovalItem = Readonly<{ unit: UnitId; operation: Operation; at: number; ref: Readonly<{ id: string }>;
+  reason: Exclude<DisplayRemoval, "expiredWhileStopped">; updatedAt: number | null;
+  name: DisplayRemovalName | null }>;
 // 分野ごとに新しい順の 4 件と、落とした件数（P4-RL-D-WIRE-CAP=B、RL-RET-01）。消えたことの無い分野は欄を持たない。stream ごとに空から始まる。
 export type DisplayRemovalWire = Readonly<Partial<Record<UnitId, Readonly<{ items: readonly DisplayRemovalItem[]; omitted: number }>>>>;
 // H28 の 10 分で外した EEW の未確認の区間（publisher の手元、P4-RL-AC07）。区間が無ければ count 0 と null。
@@ -280,3 +280,12 @@ export type TsunamiObservationWire = Readonly<{
   eventId: string; operation: Operation; family: TsunamiObservationFamily; reportTime: string | null; stations: number; top: TsunamiTopStation | null;
   unread: boolean; marks: readonly DisplayStateMark[]; unknownAreas: number; ref: DisplayDetailRef; estimations: readonly TsunamiEstimationRow[];
 }>;
+
+// ---- 消えた物の名前（P4-REMOVAL-NAMES-001、P4-RN-AC01・AC02） ----
+// 電文の字と番号を分けたまま送り、並べ方と、番号から引く名前は画面が決める（P4-RN-D-SHAPE）。字が空か無い所と、上限を越えた番号は null。
+export type DisplayRemovalName =
+  | Readonly<{ k: "title"; text: DisplayCutText }>
+  | Readonly<{ k: "prefecture"; code: string | null }>
+  | Readonly<{ k: "tsunami"; cls: TsunamiAreaClass | null }>
+  | Readonly<{ k: "volcano"; volcano: DisplayCutText | null; text: DisplayCutText | null; family: string | null }>
+  | Readonly<{ k: "typhoon"; number: string | null; name: DisplayCutText | null; kana: DisplayCutText | null; text: DisplayCutText | null }>;

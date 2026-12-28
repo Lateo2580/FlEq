@@ -14,7 +14,7 @@ const MS = Number.MAX_SAFE_INTEGER;
 const LIMIT = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192,
   firstWave: 48, unkeyedName: 192, tsunamiEval: 384, cardTitle: 1536, cardHeadline: 1536,
-  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192, condition: 36,
+  cardTitleShort: 96, cardHeadlineShort: 384, comment: 2048, cancelText: 192, condition: 36, removalTitle: 192, removalPart: 96, rawText: 40,
   // unit が持つ 4,096 字（tsunami.ts:197）を、1 字が \u00XX の 6 byte に escape される最悪で数えた値。
   commentFull: 4096 * 6,
 };
@@ -175,12 +175,17 @@ const progress = { unit: "U-E", state: "unsatisfied", reason: widest("fetchFaile
 const CHANNEL = widest("checking", "available", "unavailable", "isolated", "failing");
 // 取り直しのまとめは作るときに 16,384 byte に収める（P3-REC-RES-06）ので、その上限で数える（引用符の 2 byte を含む）。
 const digest = text(16384 - 2);
-// 消えた理由の一覧は 12 分野 × 新しい 4 件と分野ごとの落とした件数（P4-RL-D-WIRE-CAP=B）。1 件は一覧に載る最長の語で、updatedAt は期限切れの項目だけが持つが上界に数える。
+// 消えた理由の一覧は 12 分野 × 新しい 4 件と分野ごとの落とした件数（P4-RL-D-WIRE-CAP=B）。1 件は一覧に載る最長の語と、分野ごとの一番長い名前（P4-RN-RES-01）で数える。
 // H39 の欄は 12 unit の 5 区分・欠け・rev と U-E の区間（P4-RL-D-H39-SHAPE=B）。
 const REMOVAL_REASON = widest("cancelled", "ended", "expired", "retentionEnded", "evicted", "replaced", "mixed", "unknown");
 const removalItem = { unit: "U-E", operation: OPERATION, at: MS, ref: { id: text(64) }, reason: REMOVAL_REASON, updatedAt: MS };
+// 名前の無い分野（U-E・U-F・U-Q）は null。火山は題・区分のある形・降灰（区分が無く、電文の種類を持つ）の長い方。府県の番号は、数字だけと確かめた区域コード（parseScopeToken）の先頭 2 字（cellsOf）。
+const removalTitle = { k: "title", text: cut(LIMIT.removalTitle) }, removalPart = nullable(cut(LIMIT.removalPart));
+const removalNames = { ...perUnit(removalTitle), "U-E": null, "U-F": null, "U-Q": null, "U-W": { k: "prefecture", code: "18" }, "U-T": { k: "tsunami", cls: TSUNAMI_CLASS },
+  "U-V": widest(removalTitle, { k: "volcano", volcano: removalPart, text: removalPart, family: null }, { k: "volcano", volcano: removalPart, text: null, family: nullable(text(LIMIT.rawText)) }),
+  "U-Y": { k: "typhoon", number: nullable(text(LIMIT.rawText)), name: removalPart, kana: removalPart, text: removalPart } };
 const lossRow = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: widest(true, false, null), rev: text(64) };
-const removals = perUnit({ items: array(4, removalItem), omitted: MS });
+const removals = Object.fromEntries(UNITS.map((unit) => [unit, { items: array(4, { ...removalItem, name: removalNames[unit] }), omitted: MS }]));
 const losses = { ...perUnit(lossRow), "U-E": { ...lossRow, eewWindow: { count: MS, from: MS, to: MS } } };
 // host の欄（P4-SN-RES-01）。faults は場所ごとに 1 つで 4 件まで。1 件は一番長い語で数える。古い経路には載らない。
 const host = { failure: widest("network", "dmdata", "authRejected", "capacity", "startUncertain", "noContract", null), lostFrameAt: MS,

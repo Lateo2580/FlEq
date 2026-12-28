@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import type { EewCurrent } from "../../contracts/p2-eew-unit.types";
 import type { ClockReading, InputBoundary, RuntimeDisplayChange, UnitId } from "../../contracts/p2-shared-runtime.types";
 import type { ListHead } from "../../contracts/p3-recovery.types";
-import type { DisplayLossWire, DisplayRemovalWire, DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import type { DisplayLossWire, DisplayRemovalName, DisplayRemovalWire, DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
 import { InputBoundaries } from "../../src/checkpoint/checkpoint";
 import type { DiagnosticFileSystem } from "../../src/checkpoint/persistent-diagnostic-sink";
@@ -102,7 +102,7 @@ describe("P4-RL-T04 contractBoundary: removals ride the display changes into the
     live.h.root.tick(live.move(10 * MINUTE));
     await live.h.settle();
     expect(lastWire(live.wires).removals["U-E"]).toEqual({ items: [{ unit: "U-E", operation: "normal", at: live.at.wallTimeMs, ref: { id: eventKey }, reason: "expired",
-      updatedAt: Date.parse("2024-04-17T14:14:59Z") }], omitted: 0 });
+      updatedAt: Date.parse("2024-04-17T14:14:59Z"), name: null }], omitted: 0 });
     // 停止の確定: finalizeDone の差分（停止の入力の期限の回収）は次の公開の新しい射影にだけ渡る。
     const stop = await boot();
     await stop.send(VXSE43);
@@ -241,8 +241,8 @@ describe("P4-RL-T07 contractBoundary: the removal list and the H39 field on the 
     const counted = typeof script === "object" && script != null && "removalLoss" in script ? script.removalLoss : null;
     const whole = typeof script === "object" && script != null && "newPath" in script ? script.newPath : null;
     const MS = Number.MAX_SAFE_INTEGER, units: readonly UnitId[] = ["U-E", "U-W", "U-F", "U-T", "U-Q", "U-N", "U-V", "U-L", "U-R", "U-B", "U-M", "U-Y"];
-    const removals: DisplayRemovalWire = Object.fromEntries(units.map((unit) => [unit, { items: Array.from({ length: 4 }, () =>
-      ({ unit: "U-E" as const, operation: "training" as const, at: MS, ref: { id: "x".repeat(64) }, reason: "retentionEnded" as const, updatedAt: MS })), omitted: MS }]));
+    const cut = (n: number) => ({ text: "x".repeat(n), cut: false }), part = cut(96), names: Partial<Record<UnitId, DisplayRemovalName | null>> = { "U-E": null, "U-F": null, "U-Q": null, "U-W": { k: "prefecture", code: "18" }, "U-T": { k: "tsunami", cls: "majorWarning" }, "U-V": { k: "volcano", volcano: part, text: part, family: null }, "U-Y": { k: "typhoon", number: "x".repeat(40), name: part, kana: part, text: part } };
+    const removals: DisplayRemovalWire = Object.fromEntries(units.map((unit) => [unit, { items: Array.from({ length: 4 }, () => ({ unit: "U-E" as const, operation: "training" as const, at: MS, ref: { id: "x".repeat(64) }, reason: "retentionEnded" as const, updatedAt: MS, name: unit in names ? names[unit] ?? null : { k: "title" as const, text: cut(192) } })), omitted: MS }]));
     const row = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: false, rev: "x".repeat(64) };
     const losses: Partial<DisplayLossWire> = Object.fromEntries(units.map((unit) => [unit, unit === "U-E" ? { ...row, eewWindow: { count: MS, from: MS, to: MS } } : row]));
     expect(counted).toMatchObject({ removals: Buffer.byteLength(JSON.stringify(removals)), losses: Buffer.byteLength(JSON.stringify(losses)) });
@@ -255,22 +255,22 @@ describe("P4-RL-T07 contractBoundary: the removal list and the H39 field on the 
     const record = forecast.displayChanges[0].after;
     if (record?.unit !== "U-T" || record.current == null) throw new Error("no forecast");
     const tsunamis = Array.from({ length: 4 }, (_, index): RuntimeDisplayChange => ({ unit: "U-T", operation: "normal", subject: `normal/VTSE41/T${index}`,
-      before: null, after: { ...record, subject: `normal/VTSE41/T${index}`, current: { ...record.current!, subject: `normal/VTSE41/T${index}` } } }));
+      before: null, after: { ...record, subject: `normal/VTSE41/T${index}`, current: { ...record.current!, subject: `normal/VTSE41/T${index}`, eventId: `T${index}` } } }));
     const gone = (change: RuntimeDisplayChange): RuntimeDisplayChange => ({ unit: change.unit, operation: change.operation, subject: change.subject, before: change.after,
       after: null, removal: "evicted" });
     const filled = await wire({ eew: steps[0].state, tsunami: forecast.state }, [...currents.map((item) => eewChange(null, item)), ...tsunamis], null);
-    const four = await wire({ eew: steps[0].state, tsunami: forecast.state }, [...currents.slice(0, 4).map((item) => eewChange(item, null)), ...tsunamis.map(gone)], filled.state);
+    const four = await wire({ eew: steps[0].state }, [...currents.slice(0, 4).map((item) => eewChange(item, null)), ...tsunamis.map(gone)], filled.state);
     const tsunamiList = projected(four).snapshot.removals["U-T"];
     expect([projected(four).snapshot.removals["U-E"]?.items.length, tsunamiList?.items.length, tsunamiList?.omitted]).toEqual([4, 4, 0]);
-    const fifth = await wire({ eew: steps[0].state, tsunami: forecast.state }, [eewChange(currents[4], null)], four.state);
+    const fifth = await wire({ eew: steps[0].state }, [eewChange(currents[4], null)], four.state);
     const eewList = projected(fifth).snapshot.removals["U-E"]!;
     const eventIds = (list: typeof eewList) => list.items.map((item) => item.ref.id);
     const id = (item: EewCurrent) => sha256(["U-E", item.operation, item.subject]);
     expect([eventIds(eewList), eewList.omitted]).toEqual([[id(currents[4]), id(currents[3]), id(currents[2]), id(currents[1])], 1]);
     expect(projected(fifth).snapshot.removals["U-T"]).toBe(tsunamiList);
     // (d) 一覧と H39 の欄の変わらない step（EEW の追加だけ）は前の snapshot の object を使う。
-    const quiet = await wire({ eew: steps[0].state, tsunami: forecast.state }, [eewChange(currents[5], null), eewChange(null, currents[5])], fifth.state);
-    const added = await wire({ eew: steps[0].state, tsunami: forecast.state }, [eewChange(null, currents[0])], quiet.state);
+    const quiet = await wire({ eew: steps[0].state }, [eewChange(currents[5], null), eewChange(null, currents[5])], fifth.state);
+    const added = await wire({ eew: steps[0].state }, [eewChange(null, currents[0])], quiet.state);
     const before = quiet.state.snapshot!, after = projected(added).snapshot;
     expect([after.removals === before.removals, after.losses === before.losses, after.sequence > before.sequence]).toEqual([true, true, true]);
     // (c) 新しい streamId の射影は一覧を空から始める。
@@ -592,5 +592,172 @@ describe("P4-RL2-T05 contractBoundary: U-R still compares the whole record after
     expect(lastWire(t.wires).removals["U-R"]?.items.map((item) => [item.ref.id, item.reason])).toContainEqual(
       [sha256(["U-R", "normal", "normal/VXKO50/100000000001"]), "expired"]);
     await t.after.root.diagnostics.flush();
+  });
+});
+
+// P4-REMOVAL-NAMES-001 の試験。既存の行を動かさず末尾に足すので、足した試験の import はここに置く。
+import type { DecodedMaterial } from "../../contracts/p1-parser-boundary.types";
+import type { DisplayRemovalItem } from "../../contracts/p4-display-wire.types";
+import { linkedUnitTable } from "../../src/runtime/composition-root";
+import { initialUnits } from "../../src/runtime/owner-runtime";
+import type { DisplayWireInput, DisplayWireState } from "../../src/view-projector/display-wire";
+import { replaceTag } from "../flood-unit/flood-fixture";
+import { emptyState as noTsunami, observation, run as runTsunami } from "../tsunami-unit/tsunami-fixture";
+import { fixture, material } from "./display-wire-fixture";
+
+type Views = DisplayWireInput["views"];
+const DAY_MS = 24 * HOUR_MS;
+// 分野の処理の 1 歩が出した表示差分と、その後の view を、そのまま新しい射影へ渡す。
+const publish = async (views: Partial<Views>, changes: readonly RuntimeDisplayChange[], previous: DisplayWireState | null, at = 0) =>
+  projected(await wire({}, changes, previous, (base) => ({ ...base, ...views }), { ...quietLosses, at }));
+type Step<S> = Readonly<{ state: S; displayChanges: readonly RuntimeDisplayChange[] }>;
+type Reduce<S> = (state: S, input: Readonly<{ kind: "receive"; material: DecodedMaterial; clock: ClockReading }> | Readonly<{ kind: "deadline"; clock: ClockReading }>) => Step<S>;
+// 電文（受信は報の 1 秒後か、名指した時刻）と期限の処理（数だけの時刻）を順に当て、公開ごとの、その分野の一覧を返す。
+type Input = DecodedMaterial | readonly [DecodedMaterial, number] | number;
+async function lists<S>(unit: UnitId, empty: S, reduce: Reduce<S>, view: (state: S) => Partial<Views>, inputs: readonly Input[]) {
+  let state = empty, wired: DisplayWireState | null = null;
+  const found: (readonly DisplayRemovalItem[])[] = [], omitted: number[] = [], texts: string[] = [];
+  for (const input of inputs) {
+    const at = typeof input === "number" ? input : "operation" in input ? Date.parse(input.reportDateTimeRaw) + 1_000 : input[1], clock = { wallTimeMs: at, monotonicMs: 0 };
+    const step = reduce(state, typeof input === "number" ? { kind: "deadline", clock } : { kind: "receive", material: "operation" in input ? input : input[0], clock });
+    const result = await publish(view(step.state), step.displayChanges, wired, at);
+    state = step.state;
+    wired = result.state;
+    found.push(result.snapshot.removals[unit]?.items ?? []);
+    omitted.push(result.snapshot.removals[unit]?.omitted ?? 0);
+    texts.push(JSON.stringify(result.snapshot));
+  }
+  return { found, omitted, last: found.at(-1)!, text: texts.at(-1)! };
+}
+const flood = (inputs: readonly Input[]) => lists("U-R", initialUnits["U-R"], linkedUnitTable["U-R"].reduce, (state) => ({ flood: linkedUnitTable["U-R"].toView(state) }), inputs);
+const tornado = (inputs: readonly Input[]) => lists("U-M", initialUnits["U-M"], linkedUnitTable["U-M"].reduce, (state) => ({ localBulletins: linkedUnitTable["U-M"].toView(state) }), inputs);
+const typhoon = (inputs: readonly Input[]) => lists("U-Y", initialUnits["U-Y"], linkedUnitTable["U-Y"].reduce, (state) => ({ typhoon: linkedUnitTable["U-Y"].toView(state) }), inputs);
+const nankai = (inputs: readonly Input[]) => lists("U-N", initialUnits["U-N"], linkedUnitTable["U-N"].reduce, (state) => ({ nankai: linkedUnitTable["U-N"].toView(state) }), inputs);
+const volcano = (inputs: readonly Input[]) => lists("U-V", initialUnits["U-V"], linkedUnitTable["U-V"].reduce, (state) => ({ volcano: linkedUnitTable["U-V"].toView(state) }), inputs);
+const briefing = (inputs: readonly Input[]) => lists("U-B", initialUnits["U-B"], linkedUnitTable["U-B"].reduce, (state) => ({ briefing: linkedUnitTable["U-B"].toView(state) }), inputs);
+const weather = (inputs: readonly Input[]) => lists("U-W", initialUnits["U-W"], linkedUnitTable["U-W"].reduce, (state) => ({ weatherCurrent: linkedUnitTable["U-W"].toView(state) }), inputs);
+
+const whole = (text: string) => ({ text, cut: false });
+const cancelled = (xml: string) => xml.replace("<InfoType>発表", "<InfoType>取消");
+const idOf = (unit: UnitId, subject: string, operation = "normal") => sha256([unit, operation, subject]);
+const told = (items: readonly DisplayRemovalItem[]) => items.map(({ name, reason, updatedAt }) => [name, reason, updatedAt]);
+// 福井県の府県予報区等の 1 行だけの報（weather-current-unit.test.ts の P4-RL-T01 と同じ切り出し）。
+const FUKUI = fixture("18_00_01_260830_VPWW55_fukui_L5").replace(/(<Warning type="気象警報・注意報（府県予報区等）">[\s\S]*?<\/Warning>)[\s\S]*<\/Body>/, "$1</Body>");
+const VXKO50 = fixture("16_02_01_220728_VXKO50");
+// 手製の差分の元: 見本の洪水の記録。subject・題を替えて使う。
+function floodChange(subject: string, title?: string) {
+  const step = linkedUnitTable["U-R"].reduce(initialUnits["U-R"], { kind: "receive", material: material(VXKO50, "VXKO50"), clock: { wallTimeMs: Date.parse("2019-05-27T09:00:01+09:00"), monotonicMs: 0 } });
+  const after = step.displayChanges[0].after;
+  if (after?.unit !== "U-R" || after.current == null) throw new Error("no flood");
+  const shown = { ...after, subject, current: { ...after.current, subject, title: title ?? after.current.title } }, base = { unit: "U-R" as const, operation: "normal" as const, subject };
+  return { on: { ...base, before: null, after: shown }, off: { ...base, before: shown, after: null, removal: "ended" as const } };
+}
+
+describe("P4-RN-T01 acceptance / P4-RN-AC01: the removal list carries the name and the report time of what left the display", () => {
+  it("names each unit's record from the last one shown, whatever the reason", async () => {
+    const asked = replaceTag("EventID", "20220318193600")(retime("2022-03-18T19:36:00+09:00")(fixture("selected_xml/74_01_01_200512_VYSE50")));
+    const mistaken = await nankai([material(asked, "VYSE50"), material(fixture("selected_xml/74_03_01_220318_VYSE50"), "VYSE50")]);
+    const named = fixture("synthetic_VPTW60_TC2606");
+    expect([
+      told((await flood([material(VXKO50, "VXKO50"), material(cancelled(retime("2019-05-27T09:10:00+09:00")(VXKO50)), "VXKO50")])).last),
+      told((await tornado([material(fixture("synthetic_VPHW50_tokyo_pair"), "VPHW50"), material(fixture("synthetic_VPHW50_tokyo_cancel"), "VPHW50")])).last),
+      told((await typhoon([material(named, "VPTW60"), material(cancelled(retime("2026-06-02T09:20:00+09:00")(named)), "VPTW60")])).last),
+      told(mistaken.last),
+      told((await volcano([material(fixture("67_01_03_140927_VFVO56"), "VFVO56"), material(fixture("67_01_04_140927_VFVO56"), "VFVO56")])).last),
+      told((await volcano([material(fixture("45_01_01_200522_VFVO50"), "VFVO50"), material(fixture("synthetic_VFVO50_cancel"), "VFVO50")])).last),
+      told((await volcano([material(fixture("66_01_02_210514_VFVO54"), "VFVO54"), Date.parse("2021-05-14T13:31:00+09:00")])).last),
+      told((await weather([material(FUKUI, "VPWW55"), material(fixture("18_00_01_260830_VPNO50_switch"), "VPNO50")])).last),
+    ]).toEqual([
+      [[{ k: "title", text: whole("○○川上流氾濫警戒情報") }, "cancelled", Date.parse("2019-05-27T09:00:00+09:00")]],
+      [[{ k: "title", text: whole("東京都竜巻注意情報") }, "cancelled", Date.parse("2014-02-12T13:19:00+09:00")]],
+      [[{ k: "typhoon", number: "2606", name: whole("JANGMI"), kana: whole("チャンミー"), text: whole("台風解析・予報情報") }, "cancelled", Date.parse("2026-06-02T09:10:00+09:00")]],
+      [[{ k: "title", text: whole("南海トラフ地震臨時情報（調査中）") }, "cancelled", Date.parse("2022-03-18T19:36:00+09:00")]],
+      [[{ k: "volcano", volcano: whole("御嶽山"), text: whole("噴火したもよう"), family: null }, "cancelled", Date.parse("2014-09-27T12:10:00+09:00")]],
+      [[{ k: "volcano", volcano: whole("浅間山"), text: whole("レベル３（入山規制）"), family: null }, "cancelled", Date.parse("2020-05-22T13:03:00+09:00")]],
+      [[{ k: "volcano", volcano: whole("桜島"), text: null, family: "VFVO54" }, "expired", Date.parse("2021-05-14T12:40:00+09:00")]],
+      [[{ k: "prefecture", code: "18" }, "ended", Date.parse("2026-08-30T06:51:00+09:00")]],
+    ]);
+    // 取り消した理由の字は、値のどこにも載らない（P4-RN-D-TEXT）。
+    expect(mistaken.text).not.toContain("誤り");
+  });
+
+  it("cuts a title over 192 bytes and a volcano name over 96 bytes, and sends no name for an empty title or an EEW", async () => {
+    const eruption = linkedUnitTable["U-V"].reduce(initialUnits["U-V"], { kind: "receive", material: material(fixture("67_01_03_140927_VFVO56"), "VFVO56"), clock: { wallTimeMs: Date.parse("2014-09-27T12:10:01+09:00"), monotonicMs: 0 } }).displayChanges[0];
+    if (eruption.after?.unit !== "U-V" || eruption.after.current == null || !("phenomenon" in eruption.after.current)) throw new Error("no eruption");
+    const mountain = { unit: "U-V" as const, operation: "normal" as const, subject: eruption.subject }, erupting = { ...eruption.after, current: { ...eruption.after.current, volcanoName: "山".repeat(33) } };
+    const floods = [["1", "川".repeat(65)], ["2", "川".repeat(64)], ["3", ""]].map(([id, title]) => floodChange(`normal/VXKO50/${id}`, title));
+    const [step] = eews(1), current = step.state.current[0];
+    const start = await publish({}, [], null);
+    const shown = await publish({}, [...floods.map(({ on }) => on), { ...mountain, before: null, after: erupting }, eewChange(null, current)], start.state);
+    const { removals } = (await publish({}, [...floods.map(({ off }) => off), { ...mountain, before: erupting, after: null, removal: "expired" }, eewChange(current, null)], shown.state)).snapshot;
+    expect(removals["U-R"]?.items.map(({ name }) => name)).toEqual([null, { k: "title", text: whole("川".repeat(64)) }, { k: "title", text: { text: "川".repeat(64), cut: true } }]);
+    expect(removals["U-V"]?.items.map(({ name }) => name)).toEqual([{ k: "volcano", volcano: { text: "山".repeat(32), cut: true }, text: whole("噴火したもよう"), family: null }]);
+    expect(removals["U-E"]?.items.map(({ name }) => name)).toEqual([null]);
+  });
+});
+
+describe("P4-RN-T02 acceptance / P4-RN-AC02: one tsunami takes one row, once nothing of it is left on the display", () => {
+  const EVENT = "20240101161010", T0730 = "2024-01-02T07:30:00+09:00", ROW = `normal/VTSE41/${EVENT}`;
+  const forecast = (at: string, kind: string, more: Partial<Parameters<typeof vtse41>[0]> = {}) => decodeXml(vtse41({ eventId: EVENT, at, areas: [{ code: "390", name: "石川県能登", kind }], ...more }), "VTSE41");
+  const observed = (at: string, serial: number, more: Partial<Parameters<typeof observation>[0]> = {}) =>
+    decodeXml(observation({ eventId: EVENT, at, serial, stations: [{ code: "21001", height: "1.2" }], ...more }), more.family ?? "VTSE51");
+  const tsunami = (inputs: readonly Input[]) => lists("U-T", noTsunami(), runTsunami, (state) => ({ tsunami: linkedUnitTable["U-T"].toView(state) }), inputs);
+  const rows = (items: readonly DisplayRemovalItem[]) => items.map(({ ref, name, reason, updatedAt }) => [ref.id, name, reason, updatedAt]);
+
+  it("lists the lifted forecast and observation as one advisory, and drops the row when a forecast of the tsunami is back", async () => {
+    const { found } = await tsunami([forecast(T0730, "62"), observed("2024-01-02T07:31:00+09:00", 1), forecast("2024-01-02T10:00:00+09:00", "71"), forecast("2024-01-02T10:30:00+09:00", "62")]);
+    expect(found.map(rows)).toEqual([[], [], [[idOf("U-T", ROW), { k: "tsunami", cls: "advisory" }, "ended", Date.parse(T0730)]], []]);
+    // 見本の津波注意報の取消（元の報は作り物）。
+    const issued = "2021-08-05T10:40:00+09:00", { last } = await tsunami([forecast(issued, "62", { eventId: "20210805103531" }), material(fixture("38-39_03_01_210805_VTSE41"), "VTSE41")]);
+    expect(rows(last)).toEqual([[idOf("U-T", "normal/VTSE41/20210805103531"), { k: "tsunami", cls: "advisory" }, "cancelled", Date.parse(issued)]]);
+  });
+
+  it("does not list a cancelled observation while the warning goes on, and lists a tsunami with observations alone by the newer report", async () => {
+    const watched = await tsunami([forecast(T0730, "51"), observed("2024-01-02T07:31:00+09:00", 1), observed("2024-01-02T07:31:00+09:00", 1, { infoType: "取消", control: "2024-01-01T22:40:00Z" })]);
+    expect(watched.found).toEqual([[], [], []]);
+    expect(JSON.parse(watched.text).current.tsunami.wire).toMatchObject({ forecasts: [{ eventId: EVENT }], observations: [] });
+    const alone = await tsunami([observed("2024-01-02T07:33:00+09:00", 1, { family: "VTSE52" }), observed("2024-01-02T07:31:00+09:00", 1), Date.parse("2024-01-03T07:33:00+09:00")]);
+    expect(rows(alone.last)).toEqual([[idOf("U-T", ROW), { k: "tsunami", cls: null }, "expired", Date.parse("2024-01-02T07:33:00+09:00")]]);
+  });
+
+  it("keeps a drill of the same EventID on its own row, named by the heaviest class including an area without a code", async () => {
+    const drill = { operation: "training" as const, areas: [{ code: "390", name: "石川県能登", kind: "62" }, { name: "番号の無い区", kind: "51" }] };
+    const { last } = await tsunami([forecast(T0730, "62"), forecast(T0730, "62", drill), forecast("2024-01-02T10:00:00+09:00", "60"),
+      forecast("2024-01-02T10:01:00+09:00", "60", { ...drill, areas: drill.areas.map((area) => ({ ...area, kind: "60" })) })]);
+    expect(rows(last)).toEqual([[idOf("U-T", `training/VTSE41/${EVENT}`, "training"), { k: "tsunami", cls: "warning" }, "ended", Date.parse(T0730)],
+      [idOf("U-T", ROW), { k: "tsunami", cls: "advisory" }, "ended", Date.parse(T0730)]]);
+  });
+});
+
+describe("P4-RN-T03 contractBoundary / P4-RN-AC03: what stays off the removal list", () => {
+  it("drops a flood that is shown again without touching the omitted count, and puts it first when it leaves again", async () => {
+    const at = (index: number) => floodChange(`normal/VXKO50/${index}`), id = (index: number) => idOf("U-R", `normal/VXKO50/${index}`);
+    const start = await publish({}, [], null), shown = await publish({}, [1, 2, 3, 4, 5].map((index) => at(index).on), start.state);
+    const five = await publish({}, [1, 2, 3, 4, 5].map((index) => at(index).off), shown.state, 1);
+    const back = await publish({}, [at(3).on], five.state, 2);
+    const other = await publish({}, [at(9).on], back.state, 3);
+    const again = await publish({}, [at(3).off], other.state, 4);
+    const list = ({ snapshot }: typeof five) => [snapshot.removals["U-R"]?.items.map((item) => [item.ref.id, item.at]), snapshot.removals["U-R"]?.omitted];
+    expect([five, back, again].map(list)).toEqual([[[[id(5), 1], [id(4), 1], [id(3), 1], [id(2), 1]], 1], [[[id(5), 1], [id(4), 1], [id(2), 1]], 1],
+      [[[id(3), 4], [id(5), 1], [id(4), 1], [id(2), 1]], 1]]);
+    expect(other.snapshot.removals).toBe(back.snapshot.removals);
+  });
+
+  it("leaves out a replaced briefing but keeps a replaced prefecture row", async () => {
+    const t = Date.parse("2026-08-27T04:48:00+09:00"), report = (name: string) => material(fixture(name), "VPBS50");
+    const replaced = await briefing([[report("VPBS50_YJPNB202608270448"), t], [report("VPBS50_HJPNB202608270308"), t + 30_000]]);
+    expect([replaced.found, replaced.omitted]).toEqual([[[], []], [0, 0]]);
+    const moved = retime("2026-08-30T11:10:00+09:00")(FUKUI).replaceAll("<Code>180000</Code>", "<Code>170000</Code>");
+    expect(told((await weather([material(FUKUI, "VPWW55"), material(moved, "VPWW55")])).last)).toEqual([[{ k: "prefecture", code: "18" }, "replaced", Date.parse("2026-08-30T06:51:00+09:00")]]);
+  });
+
+  it("lists the Nankai current and information of one report once", async () => {
+    const report = (name: string, family = "VYSE50") => material(fixture(`selected_xml/${name}`), family), ids = (items: readonly DisplayRemovalItem[]) => items.map((item) => item.ref.id);
+    const CURRENT = idOf("U-N", "normal/nankai/current");
+    const advisory = await nankai([report("74_01_05_200512_VYSE50"), Date.parse("2020-05-12T16:32:00+09:00") + 7 * DAY_MS]);
+    const bulletin = await nankai([report("75_01_01_200512_VYSE51", "VYSE51"), Date.parse("2020-05-12T16:38:00+09:00") + 7 * DAY_MS]);
+    const issued = Date.parse("2020-05-12T16:28:00+09:00"), warning = await nankai([report("74_01_04_200512_VYSE50"), issued + 7 * DAY_MS, issued + 14 * DAY_MS]);
+    expect([advisory.found, bulletin.found, warning.found].map((found) => found.map(ids))).toEqual([[[], [CURRENT]], [[], [idOf("U-N", "normal/VYSE51/20200512163800")]], [[], [], [CURRENT]]]);
+    expect(warning.omitted).toEqual([0, 0, 0]);
   });
 });
