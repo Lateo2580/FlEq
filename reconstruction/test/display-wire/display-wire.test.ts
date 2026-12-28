@@ -118,19 +118,19 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const unrestored: Required<RuntimeRestoration["U-E"]> = { kind: "unavailable", reason: "conflictingGeneration" };
     const progress: Required<RecoveryProgressUnit> = { unit: "U-E", state: "unsatisfied", reason: "clockEvidenceMissing" };
     const recovery: Required<DisplayRecoveryView> = { restoration: perUnit(unrestored), digest: null, eewUnverified: { fromWallMs: MS, toWallMs: MS }, progress: Object.keys(perUnit(0)).map(() => progress) };
-    const removal: Required<DisplayRemovalItem> = { unit: "U-E", operation: "training", at: MS, ref: { id: x(64) }, reason: "expired", updatedAt: MS };
-    // 一覧に載る最長の語 retentionEnded は updatedAt を持たない。script は両方を持つ上界で数えるので、語の差だけ足す。
-    const removalWords = 12 * 4 * ("retentionEnded".length - "expired".length);
+    // 消えた物の名前は、分野ごとに起こりうる一番長い形で組む（P4-RN-RES-01）。火山は区分のある形、府県の番号は 2 桁。
+    const removal: Omit<Required<DisplayRemovalItem>, "name"> = { unit: "U-E", operation: "training", at: MS, ref: { id: x(64) }, reason: "retentionEnded", updatedAt: MS }, part = cut(WIRE_LIMITS.removalPart);
+    const removalNames: Readonly<Record<UnitId, DisplayRemovalItem["name"]>> = { ...perUnit({ k: "title", text: cut(WIRE_LIMITS.removalTitle) }), "U-E": null, "U-F": null, "U-Q": null, "U-W": { k: "prefecture", code: "18" }, "U-T": { k: "tsunami", cls: "majorWarning" }, "U-V": { k: "volcano", volcano: part, text: part, family: null }, "U-Y": { k: "typhoon", number: x(WIRE_LIMITS.rawText), name: part, kana: part, text: part } };
     const loss: Omit<Required<DisplayLossRow>, "eewWindow"> = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: false, rev: x(64) };
     const domains: Readonly<Record<keyof DisplayWireSnapshot["current"], 0>> = { eew: 0, tsunami: 0, earthquake: 0, weatherCurrent: 0, weatherTimeseries: 0, nankai: 0, volcano: 0,
       landslide: 0, flood: 0, briefing: 0, localBulletins: 0, typhoon: 0 };
     const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
       semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
-      channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: perUnit({ items: Array.from({ length: 4 }, () => removal), omitted: MS }),
+      channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: Object.fromEntries(Object.entries(removalNames).map(([unit, name]) => [unit, { items: Array.from({ length: 4 }, () => ({ ...removal, name })), omitted: MS }])),
       losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })) } };
     const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
     const { removals: _removals, losses: _losses, host: _host, ...rest } = shell;
-    const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) + removalWords };
+    const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) };
     expect(typeof script === "object" && script != null && "common" in script ? script.common : null).toEqual(common);
     expect(total + 131_072 + common.sum).toBeLessThanOrEqual(NEW_PATH_FIXED_BOUND);
     // 古い経路は共通部が 65,536 byte を越えると snapshot の全体を断る（P2-A8-RES-04。T0 で古い経路が消えるまで、P4-TSW-AC02 (6)）。

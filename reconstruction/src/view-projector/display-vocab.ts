@@ -21,7 +21,7 @@ import type {
 const WIRE_LIMITS = {
   eventId: 40, time: 40, hypocenter: 192, coordinate: 64, valueRaw: 32, description: 96, place: 192, firstWave: 48,
   unkeyedName: 192, tsunamiEval: 384, cardTitle: 96, cardHeadline: 384, comment: 2048,
-  phenomenonName: 1536, office: 256, inundationText: 1536, rawText: 40, cancelText: 192, condition: 36, // condition は EEW の区域の Condition の字（P4-EEW2-AC01、表 §7）
+  phenomenonName: 1536, office: 256, inundationText: 1536, rawText: 40, cancelText: 192, condition: 36, removalTitle: 192, removalPart: 96, // condition は EEW の区域の Condition の字（P4-EEW2-AC01、表 §7）。removalTitle・removalPart は消えた物の名前の題と、火山・台風の字 1 つ（P4-RN-AC01 (3)）
 } as const;
 
 const escapedBytes = (value: string): number => Buffer.byteLength(JSON.stringify(value)) - 2;
