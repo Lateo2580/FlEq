@@ -28,42 +28,48 @@ function packed(words: readonly string[], width: number): string[] {
   return rows;
 }
 
+// 震源の名前。電文の名前が空の字の時も、無い時と同じ
+const nameOf = (quake: EarthquakeRowWire): string | null => (quake.hypo == null || quake.hypo.text.trim() === "" ? null : quake.hypo.text);
 const NUMBER = /^[+-]?\d+(?:\.\d+)?$/;
 // 2 行目の字の行と、時刻を次の行へ送る値か（AC02 (3)(4)(5)）。送るかは値の種類で決め、幅では決めない（DS-QROW-16）
 function subLines(quake: EarthquakeRowWire): Readonly<{ rows: string[]; drop: boolean }> {
-  if (quake.hypo == null) {
-    const names = quake.strongest.map((code) => areaName("forecastLocalE", code) ?? code);
-    if (quake.omittedStrongest > 0) names.push(`ほか ${quake.omittedStrongest} 地域`);
-    return { rows: packed(names, inner(BOX.mid.w)), drop: names.length > 0 };
-  }
   const { mag, depth } = quake, measured = mag != null && NUMBER.test(mag.v);
   const magText = mag == null ? null : measured ? `M${mag.v}` : mag.desc?.replace(/[！-～]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0)) ?? null;
   // 深さは座標の字の高さ（m、下向きが負）。字が空の座標は読めない深さで、数に直すと 0（ごく浅い）になる
   const km = depth == null || !NUMBER.test(depth.v) ? null : Math.round(Math.abs(Number(depth.v)) / 1000);
   const depthText = km == null ? null : km === 0 ? "ごく浅い" : `深さ ${km}km${quake.depthBound === "lower" ? " 以上" : ""}`;
   const words = [magText, depthText].filter((word) => word != null);
+  if (quake.hypo == null || (nameOf(quake) == null && words.length === 0)) {
+    const names = quake.strongest.map((code) => areaName("forecastLocalE", code) ?? code);
+    if (quake.omittedStrongest > 0) names.push(`ほか ${quake.omittedStrongest} 地域`);
+    return { rows: packed(names, inner(BOX.mid.w)), drop: names.length > 0 };
+  }
   // M が数なら、いちばん長い「M9.9 深さ 700km 以上」も 1 行に入る。字の幅の見積もりは「.」を広く数えるので、折りに掛けない
   return { rows: measured || magText == null ? (words.length === 0 ? [] : [words.join(" ")]) : packed(words, inner(BOX.mid.w)), drop: (km ?? 0) >= 100 || (magText != null && !measured) };
 }
 
-// 津波の警報・注意報が出ていないと、津波の分野の値だけで言えるか（AC03 (3) の (イ)〜(ニ)）
+// 津波の警報・注意報が出ていないと、津波の分野の値だけで言えるか（AC03 (3) の (イ)〜(ニ)）。
+// 受け取りの確かめは分野の外形しか見ない。欄が欠けた津波の値で例外にすると、地震の行まで全部消えるので、言えない側にする
 function noTsunami({ current: { tsunami }, recovery }: DisplayWireSnapshot): boolean {
-  const progress = recovery.progress?.find((entry) => entry.unit === "U-T")?.state;
-  return tsunami.items[0].confirmation.state === "confirmed" && progress !== "unsatisfied" && progress !== "running" && tsunami.wire.omittedEvents === 0
-    && tsunami.wire.forecasts.every((forecast) => forecast.operation !== "normal" || (forecast.unknownAreas === 0
-      && [...forecast.rows, ...forecast.unkeyed].every(({ k }) => k === "forecast" || k === "released" || k === "none")));
+  try {
+    const progress = recovery.progress?.find((entry) => entry.unit === tsunami.unit)?.state;
+    return tsunami.items[0].confirmation.state === "confirmed" && progress !== "unsatisfied" && progress !== "running" && tsunami.wire.omittedEvents === 0
+      && tsunami.wire.forecasts.every((forecast) => forecast.operation === "training" || forecast.operation === "test" || (forecast.unknownAreas === 0
+        && [...forecast.rows, ...forecast.unkeyed].every(({ k }) => k === "forecast" || k === "released" || k === "none")));
+  } catch { return false; }
 }
 
 const INVESTIGATING = ["0216", "0217", "0229"], SEA_CHANGE = ["0212", "0213", "0214", "0221", "0222", "0223", "0224", "0225", "0226", "0227", "0228"], NO_WORRY = ["0215", "0203"];
+const ABOUT_TSUNAMI = ["0211", ...INVESTIGATING, ...SEA_CHANGE, ...NO_WORRY, "0230"]; // 津波の事を書いた番号。0230 は「日本への津波の影響はありません」で、調査中ではない
 // 津波と長周期の表示（AC03）。取消の行には出さない
 function badges(quake: EarthquakeRowWire, clear: boolean): ShellText[] {
   if (quake.cancelled) return [];
   const normal = quake.operation === "normal", has = (codes: readonly string[]): boolean => quake.tsunamiCodes.some((code) => codes.includes(code));
-  const lifted = clear && normal, issued = has(["0211"]), train = normal ? "" : "-train";
+  const lifted = clear && normal, issued = has(["0211"]), train = normal ? "" : "-train", felt = quake.maxInt ?? 0; // felt は 3〜9 が震度 3〜7。10 は段の無い「over」で、箱は「不明」
   const tsunami = issued && !lifted ? text("津波情報あり", `quake-badge${train}`)
-    : has(INVESTIGATING) || (quake.hypo == null && quake.tsunamiCodes.length === 0) ? text("津波　調査中", `quake-badge-pending${train}`)
+    : has(INVESTIGATING) || (nameOf(quake) == null && !has(ABOUT_TSUNAMI)) ? text("津波　調査中", `quake-badge-pending${train}`)
       : has(SEA_CHANGE) ? text("津波情報あり", `quake-badge${train}`)
-        : has(NO_WORRY) && lifted && !issued && !quake.overseas && (quake.maxInt ?? 0) >= 3 ? text("津波の心配はありません", "quake-badge-plain") : null;
+        : has(NO_WORRY) && lifted && !issued && !quake.overseas && felt >= 3 && felt <= 9 ? text("津波の心配はありません", "quake-badge-plain") : null;
   const level = quake.maxLg ?? 0;
   return [...(tsunami == null ? [] : [tsunami]), ...(level >= 1 && level <= 4 ? [text(`長周期 階級${level}`, normal ? `quake-badge-lg${level}` : "quake-badge-train")] : [])];
 }
@@ -80,15 +86,19 @@ const badgesHeight = (count: number): number => (count === 0 ? 0 : Q.stack + cou
 type Content = Readonly<{ height: number; parts: readonly ShellPart[] }>;
 // 地震 1 件の、線より下の中身と高さ（表 §2）
 function normalContent(quake: EarthquakeRowWire, clear: boolean): Content {
-  const name = lines(quake.hypo?.text ?? "震源は調査中です", Q.name, inner(BOX.mid.w), 700), sub = subLines(quake), time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
+  const name = lines(nameOf(quake) ?? "震源は調査中です", Q.name, inner(BOX.mid.w), 700), sub = subLines(quake), time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
   const drop = sub.rows.length > 0 && (sub.drop || time === UNKNOWN_TIME);
   return { height: name.length * Q.nameLine + Q.stack + Math.max(sub.rows.length + (drop ? 1 : 0), 1) * Q.line + badgesHeight(shown.length),
     parts: [box(quake, "mid"), group(drop ? "quake-body-drop" : "quake-body", text(name.join("\n"), "quake-name"), ...(sub.rows.length === 0 ? [] : [text(sub.rows.join("\n"), "quake-sub")]), text(time, "quake-time"), ...shown)] };
 }
+// 字の幅の見積もりでは圧縮の形に入らず、本物の書体では入る震央地名の幅（30px・太字、2026-12-28 に実 Chrome で量った 287.70・281.11 の切り上げ）。
+// eew-cards.ts の FIXED に足すと、緊急地震速報のカードの折り方も変わる（AC08 (2)）
+const NAME_WIDTHS: ReadonlyMap<string, number> = new Map([["カムチャツカ半島付近", 288], ["ニュージーランド付近", 282]]);
 // 圧縮の形（AC05 (1)(ロ)）。震源の名前と時刻の 1 行と、在れば表示
 function compactContent(quake: EarthquakeRowWire, clear: boolean): Content {
   const time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
-  const name = lines(quake.hypo?.text ?? "震源は調査中です", Q.cname, inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time), 700);
+  const full = nameOf(quake) ?? "震源は調査中です", room = inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time);
+  const name = (NAME_WIDTHS.get(full) ?? Infinity) <= room ? [full] : lines(full, Q.cname, room, 700);
   return { height: (shown.length === 0 ? BOX.xs.h : Q.line) + (name.length - 1) * Q.line + badgesHeight(shown.length),
     parts: [box(quake, "xs"), group("quake-body", text(name.join("\n"), "quake-cname"), text(time, "quake-time"), ...shown)] };
 }

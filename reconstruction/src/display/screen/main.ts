@@ -549,7 +549,7 @@ function watchMap(now: number): void {
 
 // 1 秒ごとの処理 1 回分だけページを進め、出すページが替わったかを返す（P4-SCN-AC01 (5)）。
 // 比べる前の側は、画面に出ている番号。描く側が越えた番号を先に丸めているので、覚えた番号と比べると、見た目の替わらない描き直しが増える
-// 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今は左の列のカードが 0 枚で、覆いは送りで替わらない。P4-SCN-D-SHELL）
+// 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は地震 24時間の 1 枚で、どのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
 function turnPages(shown: ShellFrame): boolean {
   const last = pages, counts = { ...shown.pageCount, eew: last.eew == null ? 1 : shown.innerPageCount[last.eew.id] ?? 1 };
   pages = nextPages(last, shown, frameLevels);
