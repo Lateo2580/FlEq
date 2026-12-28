@@ -1321,9 +1321,9 @@ function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<Runtim
 
 // ---- host の値（P4-STATUS-NOTICES-001） ----
 
-// 欄ごとに写すので、host が渡す object に時刻などが付いていても画面へは出ない（P4-SN-AC01 (1)）。
+// 欄ごとに写すので、host が渡す object に時刻などが付いていても画面へは出ない（P4-SN-AC01 (1)）。home だけは、cli/region.ts が番号だけで組んだ値をそのまま渡す（P4-RGN-AC04 (2)）。
 function hostWire(host: DisplayHostView | undefined): DisplayHostView {
-  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })) };
+  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }) };
 }
 // failure は繋ぎ直しの試みのたびに変わりうるので、画面が理由を読む状態（1 度も繋がっていない・キーを断られた）が前か後にある時だけ公開のきっかけにする（P4-SN-AC01 (2)）。
 const readsFailure = (host: DisplayHostView): boolean => host.lostFrameAt == null || host.failure === "authRejected";

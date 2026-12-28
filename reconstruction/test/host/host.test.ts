@@ -3035,5 +3035,11 @@ describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
     tick(1_000);
     expect(last().host.faults).toEqual([stopped]);
   });
+
+  // P4-RGN-T04 acceptance (P4-RGN-AC04 (3)): 設定した地域の番号は、最初に公開する値から載る。
+  it("P4-RGN-T04: the home codes given at start are on the first published value", async () => {
+    const source = { wsUrl: (await localServer()).url, home: { pref: "14", city: "1420100", weather: "1420100", eew: "360", tsunami: ["312", "330"] } };
+    expect((await watched(source)).seen[0].host).toEqual({ ...EMPTY, home: source.home });
+  });
 });
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";

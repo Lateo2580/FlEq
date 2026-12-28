@@ -127,7 +127,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
       semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
       channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: Object.fromEntries(Object.entries(removalNames).map(([unit, name]) => [unit, { items: Array.from({ length: 4 }, () => ({ ...removal, name })), omitted: MS }])),
-      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })) } };
+      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] } } };
     const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
     const { removals: _removals, losses: _losses, host: _host, ...rest } = shell;
     const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) };
@@ -1601,6 +1601,18 @@ it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the
   ] as const) {
     const want = { ...host, faults: host.faults.map((fault) => (fault === stopped ? sent : fault)) };
     expect([name, step(host), step(structuredClone(host))]).toEqual([name, published ? want : "unchanged", "unchanged"]);
+  }
+});
+
+// P4-RGN-T03 契約境界（P4-RGN-AC04 (1)(3)）: 設定した地域の番号は host の欄 home にそのまま載り、公開のきっかけにならない。
+it("P4-RGN-T03 contractBoundary / AC04: home goes out as given, is absent when not given, and never publishes again by itself", async () => {
+  const { input, old } = await baseInput();
+  const none: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] }, yokosuka = { pref: "14", city: "1420100", weather: "1420100", eew: "360", tsunami: ["312", "330"] };
+  for (const home of [yokosuka, { ...yokosuka, weather: null }, "notFound" as const, undefined]) {
+    const step = (state: DisplayWireState | null) => projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, host: { ...none, home: structuredClone(home) } }, state);
+    const first = projected(step(null));
+    expect(first.snapshot.host).toStrictEqual(home == null ? none : { ...none, home });
+    expect(step(first.state).kind).toBe("unchanged");
   }
 });
 
