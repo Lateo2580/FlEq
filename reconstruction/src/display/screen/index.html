@@ -28,7 +28,7 @@
   .t-sub { font-size: var(--card-text); color: var(--c-ink-muted); }
   .mark { position: absolute; display: flex; align-items: center; color: var(--c-ink-muted); }
   .mark.last { left: 0; right: var(--space-s5); bottom: 0; height: var(--page-mark-row); justify-content: flex-end; }
-  .mark.head { right: var(--space-s5); top: var(--card-border); }
+  .mark.head { position: static; margin-right: auto; }
   .dot { margin-left: var(--dots-gap); box-sizing: border-box; border-radius: 50%; width: var(--dots-off); height: var(--dots-off);
     border: var(--dots-line) solid var(--c-ink-muted); }
   .dot.on { width: var(--dots-on); height: var(--dots-on); background: var(--c-ink); border-color: var(--c-ink); }
@@ -177,6 +177,36 @@
   .fx-eew-trainstack { column-gap: var(--eew-card-row); }
   /* 地域名が空でも 1 行分の高さを取る。取らないと、続報で地域名が入ったときに「最大予測震度」の字の行が上へ動く（DS-EEW-29） */
   .fx-eew-unknown ~ .fx-eewc-area { min-height: var(--eew-card-small-region); }
+  /* 地震 24時間のカード（P4-QUAKE-CARD-001、DS-CSS-02・03・06・16・18・19・21）。行の左右は .card の outline の線の内側から s5。
+     見出しの行の高さは、カードの下の内側と線の分も持つ。行をその分だけ上へずらして描き、最後の行の下に内側を空ける（高さの和は変わらない） */
+  .fx-quakes .row { padding: 0 calc(var(--space-s5) + var(--card-border)); }
+  .fx-quakes .fx-quake-head { gap: var(--space-s3); padding-top: calc(var(--quake-card-pad-y) + var(--card-border)); }
+  .fx-quake-row { position: relative; top: calc(-1 * (var(--quake-card-pad-y) + var(--card-border))); flex-wrap: wrap; align-items: flex-start; align-content: flex-start; column-gap: var(--space-s4); }
+  .fx-quake-day, .fx-quake-subhead, .fx-quake-line, .fx-quake-gap { flex: 0 0 100%; box-sizing: border-box; }
+  .fx-quake-day { margin-top: var(--space-s3); color: var(--c-ink-muted); }
+  .fx-quake-subhead { margin-top: var(--space-s3); height: var(--quake-card-subhead); padding: var(--quake-card-stack) var(--space-s3); border-radius: var(--eew-card-train-radius);
+    background: var(--c-ink-muted); color: var(--c-ink-dark); font-weight: 700; }
+  .fx-quake-line { margin: var(--space-s3) 0; border-top: var(--card-divider) solid var(--c-divider); }
+  .fx-quake-gap { height: var(--space-s3); }
+  .fx-quakes .fx-int.is-mid:not(.is-pending, .is-cancel, .is-far) { font-size: var(--quake-card-chip); }
+  .fx-int.is-far { border: var(--eew-card-chip-dash) solid var(--c-ink-muted); color: var(--c-ink); font-size: var(--eew-card-chip-pending); }
+  .fx-quake-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-s4); align-items: start; flex: 1 1 0; min-width: 0; }
+  .fx-quake-name { grid-column: 1 / -1; font-size: var(--quake-card-name); font-weight: 700; white-space: pre; }
+  .fx-quake-name.is-small { grid-column: 1; font-size: var(--quake-card-cname); }
+  .fx-quake-sub { grid-column: 1; margin-top: var(--quake-card-stack); white-space: pre; }
+  .fx-quake-time { grid-column: 2; margin-top: var(--quake-card-stack); white-space: nowrap; }
+  .fx-quake-name.is-small + .fx-quake-time { margin-top: 0; }
+  .is-drop .fx-quake-sub, .is-drop .fx-quake-time { grid-column: 1 / -1; }
+  .is-drop .fx-quake-time { margin-top: 0; justify-self: end; }
+  .fx-quake-badge { grid-column: 1 / -1; justify-self: start; display: inline-flex; align-items: center; box-sizing: border-box; height: var(--quake-card-badge); margin-top: var(--quake-card-stack);
+    padding: 0 var(--space-s3); border-radius: var(--card-radius); background: var(--c-ink); color: var(--c-ink-dark); font-weight: 700; white-space: nowrap; }
+  .fx-quake-badge + .fx-quake-badge { margin-top: var(--quake-card-badge-gap); }
+  .fx-quake-badge.is-plain { padding: 0; background: none; color: var(--c-ink); font-weight: 400; }
+  .fx-quake-badge.is-train { background: none; color: var(--c-ink-muted); border: var(--eew-card-chip-border) solid var(--c-ink-muted); }
+  .fx-quake-badge.is-pending { background: none; border: var(--eew-card-chip-dash) dashed var(--c-ink-muted); font-weight: 400; }
+  .fx-quake-badge.is-pending:not(.is-train) { color: var(--c-ink); }
+  .fx-quake-badge.lg1 { background: var(--c-int-3); } .fx-quake-badge.lg2 { background: var(--c-int-5m); } .fx-quake-badge.lg3 { background: var(--c-int-6m); } .fx-quake-badge.lg4 { background: var(--c-int-6p); }
+  .fx-quake-badge.lg1, .fx-quake-badge.lg4 { color: var(--c-ink); border: var(--eew-card-chip-border) solid var(--c-line); }
 </style>
 </head>
 <body>

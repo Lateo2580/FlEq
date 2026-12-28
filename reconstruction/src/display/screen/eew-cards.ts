@@ -326,4 +326,4 @@ function eewLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, nu
   return levels;
 }
 
-export { eewCards, eewLevels, FIXED };
+export { chip, eewCards, eewLevels, FIXED, lines };

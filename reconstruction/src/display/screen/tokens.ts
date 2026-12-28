@@ -47,7 +47,7 @@ const LAYOUT = {
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
     letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
-  },
+  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 98 }, // 地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量って確かめる仮の値）
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
     // 県境 pref は陸の形で切り抜くので、海岸はその半分の 1px になる（§3 の 3）
@@ -96,10 +96,15 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   "eew-dots": "fx-eew-dots", "eew-dot": "dot", "eew-dot-on": "dot on", "chip-top": "fx-int-top", "chip-over": "fx-int-over",
   ...Object.fromEntries((["a", "b", "c", "d", "e", "f"] as const).map((letter) => [`eq-${letter}`, `fx-eq eq-${letter}`])),
   // 震度の札（DS-CSS-03・04）: 大きさ × 段・破線・0 ちょうど・訓練・取消
-  ...Object.fromEntries((["large", "mid", "small", "xs"] as const).flatMap((size) => ["i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7", "pending", "zero", "train", "cancel"]
+  ...Object.fromEntries((["large", "mid", "small", "xs"] as const).flatMap((size) => ["i1", "i2", "i3", "i4", "i5m", "i5p", "i6m", "i6p", "i7", "pending", "zero", "train", "cancel", "far"]
     .map((kind) => [`chip-${size}-${kind}`, `fx-int is-${size} ${kind.startsWith("i") ? kind : `is-${kind}`}`]))),
   // 上の中央の状態の行（P4-SN-AC04 (3)）: 目立たせる白い行と、控えめな灰色の行。赤い 1 行と、その訓練・試験の形（P4-SN-AC05 (3)）
   "status-strong": "is-strong", "status-quiet": "is-quiet", "status-alert": "is-alert", "status-drill": "is-drill", "status-domains": "is-quiet is-domains", "status-names": "is-names", // 後ろの 2 つは分野の行と、その名前の束（P4-DR-AC03）
+  // 地震 24時間のカード（P4-QUAKE-CARD-001）。行は 1 件ごとに、日付の区切り・小見出し・線・震度の箱・右の束の順
+  "quake-card": "fx-quakes", "quake-head": "r-head fx-quake-head", "quake-row": "fx-quake-row", "quake-day": "fx-quake-day", "quake-subhead": "fx-quake-subhead", "quake-line": "fx-quake-line", "quake-gap": "fx-quake-gap",
+  "quake-body": "fx-quake-body", "quake-body-drop": "fx-quake-body is-drop", "quake-name": "fx-quake-name", "quake-cname": "fx-quake-name is-small", "quake-sub": "fx-quake-sub", "quake-time": "fx-quake-time",
+  "quake-badge": "fx-quake-badge", "quake-badge-pending": "fx-quake-badge is-pending", "quake-badge-plain": "fx-quake-badge is-plain", "quake-badge-train": "fx-quake-badge is-train", "quake-badge-pending-train": "fx-quake-badge is-pending is-train",
+  ...Object.fromEntries([1, 2, 3, 4].map((level) => [`quake-badge-lg${level}`, `fx-quake-badge lg${level}`])),
 };
 
 // 予測の地図の区域の境の線の色（P4-COLOR-D-EDGE-TABLE、表 p4-display-color-tables.md §2）。塗りの色から計算しない（相対輝度 0.24 の境で丸めにより向きが変わるため）。
