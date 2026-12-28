@@ -376,8 +376,8 @@ const unlisted = (xml: string, code: string) => xml.replace(`<Code>${code}</Code
 describe("P4-EUA-T01 AC01 AC04: the strongest area is not in the area table", () => {
   it("1 枚・2 枚・3 枚とも地域名が空で「区域不明 1」が出て、カードの高さは変わらない（1 枚は全部のページ）", async () => {
     const cards = await shapesOf([unlisted(fixture("77_01_04_240613_VXSE45"), "622"), "VXSE45"]);
-    expect(cards.map((card) => (card.inner ?? []).map((rows) => [labelOf(rows), height(rows)]))).toEqual([1000, 492, 322].map((h, index) =>
-      Array.from({ length: cards[index].inner?.length ?? 0 }, () => [{ region: "", line: ["最大予測震度", "区域不明 1"] }, h])));
+    expect(cards.map((card) => (card.inner ?? []).map((rows) => [labelOf(rows), height(rows)]))).toEqual([[1000, 2], [492, 1], [322, 1]].map(([h, pages]) =>
+      Array.from({ length: pages }, () => [{ region: "", line: ["最大予測震度", "区域不明 1"] }, h])));
   });
 });
 
