@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "fde6e29ba6a73445b12bd07d23e58d5aa64e2ab4c1fd9de39a273bdca43e74fc",
+    "sha256": "6ebe8bee374d4b048e8a9504184dd12f298dd13d797cf0ec2ecbf74d198d957c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -201,7 +201,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-SR-AC01",
-        "requirement": "45 秒なにも届かなければ、画面に出す。場面: 23:14:59 に愛媛県の緊急地震速報（見本 37_01_01）のカードが出て、最後の heartbeat が 23:15:10 に届いた後、切れた知らせの無いまま、なにも届かなくなる。今: 時計は進み、第 1 報のカードが残り、古いとは分からない。後: 23:15:55 から 1 秒以内に、上端の中央の札に「画面の更新が止まっています」が出る（作者が選んだ字。P4-SR-D-WORD）。(1) 届いたと数えるのは 2 つ。snapshot（中身を問わない。版が違う物も、同じ番号の再送も数える）と、FlEq に送れる snapshot がもう在ると書いた heartbeat（latestVersion が null でない物）。latestVersion が null の heartbeat は数えない。FlEq が起き直して、保存を読み戻している間に来る物で、これを数えると、前の起動のカードが残ったまま札が消える (2) 45 秒ちょうどから無受信。44.999 秒はまだ (3) 1 度も届いていない画面は、ページを開いた時から数える。同じ字を出し、時刻は書かない (4) 次に (1) の物が届いたら、次の描画で札が消える。電文が何時間も来なくても、(1) の heartbeat が届いていれば出ない (5) 無受信の間も、最後のカード・地図・時計・開いた状態・上げた状態は変えない (6) ほかの札と同時なら、版違い、無受信、作れなかったカードの 1 行（P4-SCREEN-CARD-FAULT-001）、詳細の失敗の順に並べる（間に入る行は P4-STATUS-NOTICES-001 の AC02・AC03。この 4 つの前後は変わらない） (7) 描くのは screenFrame の返す値だけ、という決まりは変えない。無受信の印は ShellFrameInput の silent で渡す",
+        "requirement": "45 秒なにも届かなければ、画面に出す。場面: 23:14:59 に愛媛県の緊急地震速報（見本 37_01_01）のカードが出て、最後の heartbeat が 23:15:10 に届いた後、切れた知らせの無いまま、なにも届かなくなる。今: 時計は進み、第 1 報のカードが残り、古いとは分からない。後: 23:15:55 から 1 秒以内に、上端の中央の札に「画面の更新が止まっています」が出る（作者が選んだ字。P4-SR-D-WORD）。(1) 届いたと数えるのは 2 つ。snapshot（中身を問わない。版が違う物も、同じ番号の再送も数える）と、FlEq に送れる snapshot がもう在ると書いた heartbeat（latestVersion が null でない物）。latestVersion が null の heartbeat は数えない。FlEq が起き直して、保存を読み戻している間に来る物で、これを数えると、前の起動のカードが残ったまま札が消える (2) 45 秒ちょうどから無受信。44.999 秒はまだ (3) 1 度も届いていない画面は、ページを開いた時から数える。同じ字を出し、時刻は書かない (4) 次に (1) の物が届いたら、次の描画で札が消える。電文が何時間も来なくても、(1) の heartbeat が届いていれば出ない (5) 無受信の間も、最後のカード・地図・時計・開いた状態・上げた状態は変えない（残っているカードのページは時間で送る、P4-SCENE-001 の AC05 (2)） (6) ほかの札と同時なら、版違い、無受信、作れなかったカードの 1 行（P4-SCREEN-CARD-FAULT-001）、詳細の失敗の順に並べる（間に入る行は P4-STATUS-NOTICES-001 の AC02・AC03。この 4 つの前後は変わらない） (7) 描くのは screenFrame の返す値だけ、という決まりは変えない。無受信の印は ShellFrameInput の silent で渡す",
         "evidenceRefs": [
           "reconstruction/src/display/screen/main.ts",
           "reconstruction/src/display/screen/frame.ts",

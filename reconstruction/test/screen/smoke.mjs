@@ -519,7 +519,7 @@ async function run() {
   const scnCount = Number(scn.shown[0]?.text.split("/")[1]), [scnSecond, scnThird, scnBack] = scn.shown;
   check("P4-SCN-T03 緊急地震速報の大カードのページが 12 回の処理で 1 つ進み、描き直しの予約は 12 回目の 1 つだけ、点と区域名が替わり、timer は 1 本。時計が 1 時間戻っても 1 つだけ進む",
     scn.painted && scnCount >= 3 && scnSecond?.text === `2/${scnCount}` && scnSecond.dot === 1 && JSON.stringify(scn.asked[1]) === "[0,0,0,0,0,0,0,0,0,0,0,1]" && scnThird?.text === `3/${scnCount}` && scnThird.dot === 2
-      && scnThird.names.length >= 1 && scnThird.names.every((name) => !scnSecond.names.includes(name)) && scn.shown.every((item) => item?.timers === 1) && scnBack?.text === `${(3 % scnCount) + 1}/${scnCount}`, JSON.stringify(scn));
+      && scnSecond.names.length >= 1 && scnThird.names.length >= 1 && scnThird.names.every((name) => !scnSecond.names.includes(name)) && scn.shown.every((item) => item?.timers === 1) && scnBack?.text === `${(3 % scnCount) + 1}/${scnCount}`, JSON.stringify(scn));
 
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
   // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 448±1px なら Pass。

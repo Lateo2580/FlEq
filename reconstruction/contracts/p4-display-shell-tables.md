@@ -92,7 +92,7 @@
 ### 2.4 frame.ts（Q-PWT3-ROWS-FN、reconstruction/contracts/p4-persona-walk-tools3.json:380 «210bdb0a83dd3b3c»）
 
 - `screenFrame(input: ShellFrameInput): ShellFrame`。
-  - input: client の状態、時刻（epoch ms）、列ごとのページの番号、カードの中のページの番号 innerPage（カードの id をキーとする辞書で、指定が無ければ {} を渡す。必須の欄、main.ts は S1 発注 1 まで {}、P4-SHELL-TYPES-001）、ShellState、無受信の印 silent（P4-SCREEN-RECONNECT-001）。
+  - input: client の状態、時刻（epoch ms）、列ごとのページの番号、カードの中のページの番号 innerPage（カードの id をキーとする辞書で、指定が無ければ {} を渡す。必須の欄、main.ts は P4-SCENE-001 の番号を渡す、P4-SHELL-TYPES-001）、ShellState、無受信の印 silent（P4-SCREEN-RECONNECT-001）。
   - カード: `cards.ts` の `CARD_SOURCES`（ShellCardEntry〔source と max と title〕の配列）を順に呼んで集める。S0 の登録は 0 本。各カードの契約が 1 行ずつ足す（reconstruction/contracts/p4-order-plan.md:227 «46dcf235570bb3f4»）。
   - 中間の層: 列ごとに `paginateColumn` の結果のうち、ページの番号のページ。番号がページの数以上なら最後のページ（自動の送りと番号の引継ぎは S1）。
   - 最上層: slot のあるカードを slot の小さい順に並べ、その順で `eewSlots`（枚数、6 まで）（作れなかったカードがある時は、全部作れた時の枚数）の場所に置く。7 枚目からは置かない（7 件目は E0、DS-LAYOUT-07）。置いたカードの id を frame の eew に返す。開いているときは opened のあるカードの opened を open として placeLayers に渡す。上がったカードと下げる緊急地震速報のカードは placeLayers が決める（§3.1・§5.2）。
@@ -106,7 +106,7 @@
   - 描く行: 列の割りに参加したカード（押して上がった後も）は割りのページの行（head・continuation・本文）。slot のカード（最上層でも、上がったカードに重なって中間の層へ下がっても）は forms[0] の head と本文を場所の矩形へ描く。開いたカードは opened.rows を opened.rect へ描く。どちらも inner があれば、forms[0]・opened.rows の代わりに innerPage の番号のページの行を描く（番号の持ち主は S1 発注 1、ページの割り方は E0 発注 1b・C0〔DS-OPEN-65〕、ページの表示の形と押す相手は S1 発注 1・E0 発注 1b・C0、P4-SHELL-TYPES-001 の AC04）。
   - 時計: `clockRect`（frame に置いた緊急地震速報のカードの枚数（frame.eew.length、最大 6）。7 枚目からは置かないので数えない）と `clockText(nowMs)`。6 件の字は formatJstTime(nowMs, "minute")（時と分だけ。P4-DISPLAY-SHELL-003）。P4-DISPLAY-SHELL-004 で clockText(nowMs, 6 件か) の { date, time, sec }。
   - status: 次の順に札を入れる。(1) unsupported のとき、版が合わないときの札「受け取った情報を表示できません」、作れなかったカードがある時の 1 行（P4-SCREEN-CARD-FAULT-001） (2) state.detail.status が failed のとき、詳細を読めなかったときの札「詳細を表示できません」。両方なら版が合わない方を先に置く。無受信の札は、版が合わない札の次（P4-SCREEN-RECONNECT-001 の P4-SR-AC01 (6)）。ほかの行と全部の順は P4-STATUS-NOTICES-001 の AC02・AC03。どれも無ければ空。failed の札は detailRequested で loading になるか、置き換えで refetch になれば次の frame で消える。字は作者の裁定 2026-11-25 19:09（ヘルツの指摘 19）。
-  - map・marks: 空の配列（M0 が埋める）。pageCount: 列ごとのページの数（S1 が読む）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
+  - map・marks: 空の配列（M0 が埋める）。pageCount: 列ごとのページの数（S1 が読む）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は P4-SCENE-001 の AC01 (1)・AC03 (5) で決めた（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
   - snapshot が無いか unsupported なら、カードを出さず時計と status だけ。
 - 開いている間は、中間の層に開いたカード（opened のあるカード）を渡さない（DS-LAYER-16、docs/specs/reconstruction-display-design.md:662 «7a349ded311fd8b3»。統合担当の決め・読み（作者の裁定 2026-11-25 07:0x（「判断事項については、全て推奨で進めてください。」）、P4-DS-D-SECOND-GROUP=A で凍結））。
 - main.ts は ShellFrame だけを描く。行の字と矩形を DOM の側で作らない。毎秒の tick の時計の字は time.ts の clockText の値を描く（P4-DISPLAY-SHELL-004 の AC03 (7)）。
@@ -242,7 +242,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | i | AC05 (7)(h)(i): 形を選ぶカードは左の列に 1 枚まで、右の列に 0 枚で、take がいちばん大きい。本文のある形の minBodyRows は 1 以上。形を選ぶカードが 2 枚以上あるか、後ろに高さを取るカードがあると、先に選んだ形の条件が後のカードで破れ、場所があるのにカードを消す入力がある（P12・P13 とヘルツの 3 枚の例。入力の置き場は JSON の Q-DS-R11）。1 枚で最後なら、選んだ時の割りがそのまま最後の割りになる | 作者の裁定 2026-11-26 06:45「判断についてはA(判断カードでのAダッシュ)で進めてください。」（判断カードの A′）。(i) は統合担当の決め 2026-11-26 06:47。§4.2 の P1〜P11 は全部満たす（形を選ぶカードは P1〜P6・P10・P11 の左の列の 1 枚だけで take が最大、P7〜P9 は形 1 つ・maxPages なし・minBodyRows 1 で mayHide なし。minBodyRows 0 は P4〜P6 の本文の無い F4 だけ） |
 | P7 | 2 ページ以上の右の列で、1 枚だけのページはそのカードを列いっぱい（1000）にする。1 ページの列のカードは伸ばさない | 1000 と「列いっぱい」は統合担当の字（作者の 2026-11-24 20:08 の字は「変わってよい形で進めてください。」）。1 ページの列で伸ばさないのは、表 §3.2 の L1・L2・L4 と、作者が 2026-11-24 20:54 に受けた版 13 の図 sp-05 の右の警報が 40〜583（543px）であることから（統合担当の決め 2026-11-25 19:07） |
 
-- 左右の列の間の進め方（見本の図はページの少ない列が最後のページのまま、作業ノート 2026-11-23 15:2x）は S1。
+- 左右の列の間の進め方（見本の図はページの少ない列が最後のページのまま、作業ノート 2026-11-23 15:2x）は、P4-SCENE-001 の AC01 (1) で決めた（左右それぞれで進める）。
 - c の上の間は、r7 の 1 回目では欄が無く決めが要る所だったが、統合担当の決め 2026-11-25 19:12で tokens.ts の PAGE_MARK_GAP 8 にした（型に欄は足さない）。
 
 ### 4.5 見本の図の 5 場面を r7 の条文で割り直した結果（Q-DS-COLUMN-FLOW、統合担当 2026-11-25 19:30 に閉じた）
@@ -293,7 +293,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 - main.ts は snapshot を採るたびに sync を当て（合流しない）、描く前にも同じ nowMs で当てる。{A} → {A, B} → {A} が描く前に届いても、最初の変化で raised が空になる（ヘルツの指摘 4、根 A の 4）。その間の押下は、描いてある frame の shell が今の state と違うので何も変えない（R2）。（P4-DISPLAY-SHELL-002 で改めた: rightRaised も偽になる）
 - 左の列に緊急地震速報のカードがあるかは、sync の eew の件数（slot の順で 4 件目からが左の列）から reducer が知る。開いた矩形を reducer に渡さない。（→ P4-EEW-DISPLAY-002 で改める: 左の列にあるかは件数でなく slot の列で決める。AC06）
-- 開いている間も自動のページ送りを止めない（DS-LAYER-08 の「自動のページ送りは残す」。送るのは S1）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
+- 開いている間も自動のページ送りを止めない（DS-LAYER-08 の「自動のページ送りは残す」。送るのは S1）。開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は P4-SCENE-001 の AC01 (1)・AC03 (5) で決めた（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
 - 津波の札を押して報を流し直す機能は作らない（docs/specs/reconstruction-display-design.md:658 «94475680c2e2c1c8»、docs/specs/reconstruction-display-design.md:531 «abc435e01262f910»。作者の裁定 13:52、13:51 の「流し直しを外してください。」）。
 - D3 が働くには、E0 が slot のカードの id を event ごとに 1 つにする（続報で id を変えない）。§12 の 11。
 - sync の組の比べは id の組の等しさで、費用は id の数（6 まで）。（P4-DISPLAY-SHELL-002 で改めた: 右の列のカードの有無の比べは O(1)）
@@ -336,7 +336,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 
 | 行 | 今の字（要旨） | 変え方 | 理由 |
 |---|---|---|---|
-| reconstruction/src/host/host.ts:12 «6969316868aaa201» | http-sse の import と DisplaySnapshot の型の import | 行の中に DisplayWireSnapshot の型の import を足す | (2)(3) の型 |
+| reconstruction/src/host/host.ts:12 «08be583b0fb733f7» | http-sse の import と DisplaySnapshot の型の import | 行の中に DisplayWireSnapshot の型の import を足す | (2)(3) の型 |
 | :91（空の行） | — | `let latestWire: DisplayWireSnapshot \| null = null;` を置く | 表示の包みが読む変数は startRuntime より前に宣言する（reconstruction/src/host/host.ts:589 «7f172fccc2943a05»） |
 | reconstruction/src/host/host.ts:98 «52e271abb5fe5d25» | displayOptions の onSerialize と detail | 行の中に wireAssets（htmlPath `reconstruction/src/display/screen/index.html`、moduleDirectory `reconstruction/dist/screen/src/display/screen`）を足す | http-sse は wireAssets があるときだけ /display を出す（reconstruction/src/http-sse/http-sse.ts:151 «853cc54e43d574a5»、reconstruction/src/http-sse/http-sse.ts:198 «b2c7deb0d7775352»） |
 | reconstruction/src/host/host.ts:180 «98e51eb62bd5aee7» | root へ渡す display の object の後半 | 行の中に publishWire（latestWire を置き換え、`server?.publishWire(snapshot, urgent)`）と flushWire（`server?.flushWire()`）を足す | root は display の publishWire?・flushWire? を呼ぶ（reconstruction/src/runtime/composition-root.ts:143 «85f8cd15e6437efe»、reconstruction/src/runtime/composition-root.ts:992 «bc426f3e1ac45869»）。今の host は渡していない（reconstruction/src/host/host.ts:179 «70546fc46d529e96»） |
@@ -430,7 +430,7 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 | host の latestWire | 表示の開き直しで、次の電文まで新しい画面が空 |
 
 - 型の file（p4-display-shell.types.ts）の型はどれも上の関数の入出力で、ほかの契約（S1・E0・C0・M0・X0）が読む。実装が 1 つしかない interface・設定の層は足していない。
-- ページの番号を外から替える公開物は置かない（番号を替えるのは S1。統合担当の決め 2026-11-25 21:3x、r10-items.md の #17）。
+- ページの番号を外から替える公開物は置かない（時間で替えるのは P4-SCENE-001。統合担当の決め 2026-11-25 21:3x、r10-items.md の #17）。
 
 ## 10. 凍結に入れた「統合担当の決め・読み」と、作者の裁定の区分
 
@@ -485,8 +485,8 @@ L1〜L9 は placeLayers の入力（raised は空、T02）。「最上層」の�
 15. D-AC05（spec:1842）: 押して上げたカードが緊急地震速報のカード（大カードを含む）の手前に出る形を、作者の裁定（2026-11-23 21:44・21:51、2026-11-24 20:54）による例外として書く（ユーザーが押した間だけ、組が変われば戻る、DS-LAYER-21）。下端の補正とページの操作を隠さないは C0（DS-OPEN-65）。〔本文を置き換えない形に決めた（統合担当の決め、Q-DS-SPEC-REVISION）〕
 16. 計画:114 の群の分け方: DS-LAYER-03 の 40・379・718px は DS-LAYOUT-05〜06 から来ると書く。DS-OPEN-64 は 2 つ目の群から統合担当の決め（2026-11-24 22:0x）へ移したと書く。
 17. §12 の 1・2・3・7・9・18 が書き換える行を引く本契約の «» 9 本（計画 :114 が 3 本、:227 が 2 本、:91、:124〔この節の 18〕、p4-persona-walk-tools3.json:323、p0-contracts:1855）を、書き換えの後に付け直す。〔配送で付け直した数は Q-DS-DELIVERY の (3)〕
-18. 計画の C0 の行（reconstruction/contracts/p4-order-plan.md:124 «5ed9c02e98b66d32»）: 詳細の取得と、200・409 以外の応答を failed に変える所と、log（reason "detailFailed"）は、最初に詳細を開くカードの契約（C0・C1）が main.ts に足す、の受けを書く（統合担当の決め 2026-11-25 21:3x、r10-items.md の #11）。
-19. S1 の起草: 開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は S1 が決める（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
+18. 計画の C0 の行（reconstruction/contracts/p4-order-plan.md:124 «126414274f7b61c8»）: 詳細の取得と、200・409 以外の応答を failed に変える所と、log（reason "detailFailed"）は、最初に詳細を開くカードの契約（C0・C1）が main.ts に足す、の受けを書く（統合担当の決め 2026-11-25 21:3x、r10-items.md の #11）。
+19. S1 の起草: 開いている間の左の列の pageCount は、開いたカードを外した割りのページの数。その送りの受け方は P4-SCENE-001 の AC01 (1)・AC03 (5) で決めた（統合担当の決め 2026-11-25 21:3x、r10-items.md の #16）。
 20. 各カードの契約（C0・T0 ほか）: 形を選ぶカード（形が 2 つ以上・null でない maxPages・2 以上の minBodyRows・mayHide）は左の列の take がいちばん後ろの 1 枚（今日の地震）だけ（AC05 (7)(h)）。ほかに要る契約は、その契約で (h) と形の選び（layout.ts の choose）を広げる。津波の小さい形（docs/specs/reconstruction-display-design.md:540 «91fefbe84a51be3a» が T0 へ送った字）は、津波が先に高さを取るので今の順では使われず、T0 が扱いを決める。本文のある形の minBodyRows は 1 以上（(i)）。計画の C0・T0 の行に配送で書く。
 
 ## 13. 確かめた所（起草時に開いた行）

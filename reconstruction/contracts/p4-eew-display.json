@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "55f37826b78db946d25db8c86baa35562fe065fcb6b5deb4c0160bcb846c939b",
+    "sha256": "6292cc7f6b0bc1675e5c4f036592de0cbc0631ec3b74045d0feca2d7b9ec6389",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -296,7 +296,7 @@
       {
         "id": "P4-EEW-D-AREA-HALF",
         "kind": "統合担当",
-        "A": "1a は 06:29 の決まりのうち警報の分だけを入れ、「設定した地域に予測がある報」は常に偽として扱う。地域を wire へ渡すのは R0（P4-SETTINGS-REGION-001）",
+        "A": "1a は 06:29 の決まりのうち警報の分だけを入れ、「設定した地域に予測がある報」は常に偽として扱う。地域を wire へ渡すのは R0（P4-SETTINGS-REGION-001）（→ 番号は P4-REGION-READ-001 が送った。ここを真にするのは、設定した地域の行を足す契約）",
         "B": "1a で地域の設定を wire へ渡す",
         "C": "7 件目の選び方の一部を描画の側に置く",
         "recommended": "A",
