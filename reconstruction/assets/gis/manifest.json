@@ -82,7 +82,7 @@
   "tsunamiRegion": {
     "output": {
       "path": "reconstruction/assets/gis/tsunami-region.v1.json",
-      "sha256": "4884823475ebe5994f27c037c41c888239e9e79f9807d252a72482b3c3826e46"
+      "sha256": "8a9fe07299bd87edc53b3af719160b6c5ac8b048b675294907d72cd4daba84c4"
     },
     "source": {
       "url": "https://www.jma.go.jp/jma/kishou/know/jishin/joho/tsunami-yohoku/tsunami_shichouson.pdf",
@@ -94,7 +94,7 @@
       "transcriptionPath": "reconstruction/assets/gis/source/tsunami-shichouson/transcription.tsv",
       "transcriptionSha256": "5db00f487eaf629ad0dbf437d1519bd580ceea0860870adce888b0b01d9c70cc",
       "matchPath": "reconstruction/assets/gis/source/tsunami-shichouson/match.tsv",
-      "matchSha256": "7d793fc086525df3bde8e50a50b1badf62a2d9366d1dad43b66134d62acd6f90"
+      "matchSha256": "f74b6a6248cd9a9509e0509348ae4010f06245d040e16da240d4c2301fc54ead"
     },
     "license": "気象庁ホームページの利用規約（公共データ利用規約 第1.0版）",
     "transform": {
@@ -105,7 +105,7 @@
     "expectedCodeCount": {
       "transcriptionItems": 675,
       "tsunamiArea": 66,
-      "rows": 765
+      "rows": 767
     },
     "knownGapsAndExclusions": [
       {

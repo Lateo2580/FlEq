@@ -41,8 +41,10 @@ function homeOf(text: string): Home {
     tsunami: tsunamiRegion.rows.find((row) => row.city === city.code)?.tsunamiAreas ?? [] };
 }
 
+/** 市の名前だけでは本土の番号に決まり、島が別の番号を持つ市（P4-ISL-AC02）。 */
+const ISLANDS: Readonly<Record<string, Area | undefined>> = { "4220201": { code: "4220202", name: "宇久島・寺島" }, "4621501": { code: "4621502", name: "甑島" } };
 const listed = (areas: readonly Area[]): string => areas.map(({ code, name }) => `${code} ${name}`).join("\n");
-/** config set region の値を確かめる（P4-RGN-AC02 (1)(2)）。line は成功の後の 1 行（番号の打ち間違いに気付けるよう名前を出す）、reason は断る理由と次にする事。 */
+/** config set region の値を確かめる（P4-RGN-AC02 (1)(2)）。line は成功の後の行（番号の打ち間違いに気付けるよう名前を出す）、reason は断る理由と次にする事。 */
 function checkRegion(text: string): Readonly<{ ok: true; line: string }> | Readonly<{ ok: false; reason: string }> {
   const read = readRegion(text);
   if (read == null) {
@@ -53,7 +55,8 @@ function checkRegion(text: string): Readonly<{ ok: true; line: string }> | Reado
   const { city, candidates, weather } = read, name = `${city.name}（${city.code}）`;
   if (weather == null) return { ok: false, reason: `${name}の気象の区域を、次の中から選んで / の後に書いてください（例: fleq config set region ${city.code}/${candidates[0].code}）\n${listed(candidates)}` };
   const area = candidates.length > 1 ? `、気象の区域は${weather.name}（${weather.code}）` : "";
-  return { ok: true, line: `${name}${area}。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません` };
+  const island = ISLANDS[city.code], other = island == null ? "" : `\n${island.name}を設定する時は、別の番号です（fleq config set region ${island.code}）`;
+  return { ok: true, line: `${name}${area}。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません${other}` };
 }
 
 /** 起動の時に端末へ出す 1 行（P4-RGN-AC03 (3)(4)）。端末の制御の字が混ざりうるので、設定の字は入れない。 */
