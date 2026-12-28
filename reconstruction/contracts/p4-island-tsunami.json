@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "6e21d50b5c7aecbfa1d6c42b0ba3c9670f32f2c0c4e9e2a68fafd65898f49ef1",
+    "sha256": "25a04c079aac51c10bfc183d984b55fd28960286b61d7f4412d9d7f2cb70030f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -141,7 +141,7 @@
       },
       {
         "id": "P4-ISL-AC02",
-        "requirement": "config set region の返事。(1) 4220201 か 4621501 に決まった時は、名前で打っても番号で打っても、今の「設定しました: region」と名前の 1 行の次に、1 行を足す。佐世保市は「宇久島・寺島を設定する時は、別の番号です（fleq config set region 4220202）」、薩摩川内市は「甑島を設定する時は、別の番号です（fleq config set region 4621502）」。どちらも端末の 80 桁に入る（74 桁と 66 桁。今の名前の 1 行は 111 桁で、前から折れる） (2) 足す行が出るのは、この 2 つの番号に決まった時だけ。島の番号で打った時と、ほかの市区町村では、返事は今と同じ。寺島は、宇久島と同じ宇久町（気象庁の区域の表の「長崎県佐世保市のうち宇久町」）なので、名前を書く (3) 保存する字・終了 code・断る条件と断る字・config show・config keys は変えない。「長崎県佐世保市」は断らず、今と同じに 4220201 に決まる",
+        "requirement": "config set region の返事。(1) 4220201 か 4621501 に決まった時は、名前で打っても番号で打っても、今の「設定しました: region」と名前の 1 行の次に、1 行を足す。佐世保市は「宇久島・寺島を設定する時は、別の番号です（fleq config set region 4220202）」、薩摩川内市は「甑島を設定する時は、別の番号です（fleq config set region 4621502）」。どちらも端末の 80 桁に入る（74 桁と 66 桁。今の名前の 1 行は 111 桁と 115 桁で、前から折れる） (2) 足す行が出るのは、この 2 つの番号に決まった時だけ。島の番号で打った時と、ほかの市区町村では、返事は今と同じ。寺島は、宇久島と同じ宇久町（気象庁の区域の表の「長崎県佐世保市のうち宇久町」）なので、名前を書く (3) 保存する字・終了 code・断る条件と断る字・config show・config keys は変えない。「長崎県佐世保市」は断らず、今と同じに 4220201 に決まる",
         "evidenceRefs": [
           "reconstruction/src/cli/region.ts",
           "reconstruction/src/cli/cli.ts",

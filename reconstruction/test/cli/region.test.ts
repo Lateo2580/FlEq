@@ -67,10 +67,10 @@ describe("P4-RGN-T01 contractBoundary: the text of region becomes codes", () => 
 
 // P4-ISL-T02 受入条件（P4-ISL-AC02）
 it("P4-ISL-T02 acceptance: the reply for the mainland side of the two cities names the island's code", () => {
-  const second = (text: string): string | undefined => { const checked = checkRegion(text); return checked.ok ? checked.line.split("\n")[1] : checked.reason; };
-  expect(["長崎県佐世保市", "4621501", "4220202"].map(second)).toEqual([
-    "宇久島・寺島を設定する時は、別の番号です（fleq config set region 4220202）",
-    "甑島を設定する時は、別の番号です（fleq config set region 4621502）",
-    undefined,
+  const rest = (text: string): string[] => { const checked = checkRegion(text); return checked.ok ? checked.line.split("\n").slice(1) : [checked.reason]; };
+  expect(["長崎県佐世保市", "4621501", "4220202"].map(rest)).toEqual([
+    ["宇久島・寺島を設定する時は、別の番号です（fleq config set region 4220202）"],
+    ["甑島を設定する時は、別の番号です（fleq config set region 4621502）"],
+    [],
   ]);
 });
