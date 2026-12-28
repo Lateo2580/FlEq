@@ -1,0 +1,247 @@
+{
+  "meta": {
+    "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
+    "sha256": "0e657f097a4d49851598494591e7b02ff3a5dc11257724954035d0f1914e7652",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-FRH-D-ADD",
+        "kind": "作者",
+        "question": "21:12 に南海トラフの情報 1 通の処理が失敗し、21:40 に回線が 5 秒切れて戻った時（合成の場面）、「未確認」の表示を残す？ 失敗した報の中身は、どちらでも次の報まで出ない。（統合担当の字。もう 1 つの選択肢は「今のまま」）",
+        "ruling": "「「未確認」を残す」",
+        "status": "確定（作者、2026-12-28）",
+        "reason": "選んだ選択肢に付けた説明（統合担当の字）は「取りこぼしが在ると画面で分かる。後の報を正しく受け取っても、表示は最長で南海トラフと火山は 30 日、津波は 7 日残る。」。この説明と違う動きは Q-FRH-DIFF で見せ直し、「この動きで実装する」の答えをもらった"
+      },
+      {
+        "id": "P4-FRH-D-SHAPE",
+        "kind": "統合担当",
+        "A": "失敗した報は取り直さず、分野ごとに、いちばん新しい失敗の時だけを覚える",
+        "B": "失敗した報の本文を取り直す（3 巡目までの草案）",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "B は 3 巡とも、別の警報の表示・通知・音を失う列か、終わった情報が戻る列が見つかった（notes/fhole.md）。契約の名前の HOLE は前の形の物で、替えない"
+      },
+      {
+        "id": "P4-FRH-D-TYPES",
+        "kind": "統合担当",
+        "A": "取り直しで本文を取る種類の報だけを覚える",
+        "B": "噴火速報や津波の観測の報の失敗も覚える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "B は、見直し 7 の候補 3（P7-3）を「やめて今のまま」とした 2026-12-27 の答えを変える。B にした時の差は Q-FRH-DIFF の 3"
+      },
+      {
+        "id": "P4-FRH-D-RESTART",
+        "kind": "統合担当",
+        "A": "起動し直した後は、今の main のまま（確認済みに戻る）",
+        "B": "保存に失敗の時を足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "B は 10 分野の保存の形と版が変わる。残る差は P4-FRH-AC04 (2)"
+      },
+      {
+        "id": "P4-FRH-D-CLOCK",
+        "kind": "統合担当",
+        "A": "日数は、失敗からの経過した時間（monotonic）で数える",
+        "B": "報の受信時刻と、今の PC の時計の差で数える",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "B では、起動の直後に遅れていた時計が合った時に、日数が一度に過ぎた事になり、未確認が早く消える。覚えは起動の間だけなので、A で足りる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-FRH-ADD",
+        "status": "closed",
+        "source": "作者の答え（2026-12-28、AskUserQuestion）",
+        "closed": "「「未確認」を残す」。P4-FRH-D-ADD"
+      },
+      {
+        "id": "Q-FRH-DIFF",
+        "status": "closed",
+        "source": "作者の答え 2026-12-28 20:54 ごろ（AskUserQuestion）「この動きで実装する」",
+        "closed": "前の説明と違う動き 3 つ（日数を過ぎても次に回線が切れて戻るまで残る・FlEq を起動し直すと約 1 分で消える・噴火速報と津波の観測の失敗では残らない）を見せて、この契約の形のまま実装する。ほかの選択肢は「噴火速報なども残す」「やめて今のまま」（問いと選択肢の字は統合担当の物）",
+        "remaining": "なし"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。覚えるのは通常の報だけ。取り直しが確認済みに戻すのも通常だけ（P3-REC-AC09 (1)）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-FAILED-REPORT-HOLE-001",
+    "mode": "implementation",
+    "objective": "FlEq が 1 通の処理に失敗すると、その分野は「情報が未確認」になる。今は、その後に回線が切れて戻ると、失敗した報の中身を取れていないのに、分野が「確認済み」に戻る。例: 21:12 に南海トラフ地震臨時情報（VYSE50）の処理に失敗し、21:40 に 5 秒切れると、約 1 分後に「情報が未確認 南海トラフ」の行が消える。直した後は、約 1 分後の取り直しが済んでも、この行が残る。失敗した報の中身は取り直さない。故障はどれも試験で入れた物で、実配信で起きた記録は無い。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-unreadable-mark.json",
+      "reconstruction/contracts/p4-report-fault.json",
+      "reconstruction/contracts/p4-recovery-confirm.json",
+      "reconstruction/contracts/p4-domain-status.json",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/contracts/p4-failed-report-hole.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/recovery/recovery.ts（本文を取り直す種類の判定を渡す export だけ）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（P4-FRH-T01・T02）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: P4-FRH-AC05 の字の改めと、それぞれの meta.sha256、check-contract の FAIL になった «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B08"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-UNREADABLE-MARK-001",
+      "P3-RECOVERY-001",
+      "P4-RECOVERY-CONFIRM-001",
+      "P4-REPORT-FAULT-001",
+      "P4-DOMAIN-STATUS-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [
+      "publisher（composition-root）の中に、分野ごとの失敗の時の覚えと、確認済みに戻す条件 1 つを足す。見込みは composition-root.ts が約 11 行、recovery.ts が 1 行"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "失敗した報の中身の取り直し（P4-FRH-D-SHAPE）",
+      "起動し直した後も残す事（P4-FRH-D-RESTART）",
+      "取り直しで本文を取らない種類（噴火速報 VFVO56、津波の観測 VTSE51・VTSE52 など。P4-FRH-D-TYPES）、緊急地震速報、気象の時系列",
+      "電文として読めずに断った報（P3-23「やめて今のまま」）と、容量で断った報（見直し 7 の問い 16）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-FRH-AC01",
+        "requirement": "表示を残す報。(1) ふだんの受信で受けた通常の報のうち、取り直しで本文を取る種類で、分野が断ったか、処理が例外になり、その分野が「読めない報」で未確認になった物。覚えは分野ごとに、いちばん新しい失敗の時 1 つで、起動の間だけ持つ（保存しない） (2) 次の報は覚えず、いつ確認済みに戻るかは今の main のまま: 採った報、古い続報、重複、訓練・試験の報、容量で断った報、電文として読めずに断った報、取り直しで本文を取らない種類の報、取り直しで来た報。だから、この契約だけが理由で、確認済みの分野が新しく未確認になる事は無い",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/recovery/recovery.ts"
+        ]
+      },
+      {
+        "id": "P4-FRH-AC02",
+        "requirement": "表示を外す条件。(1) 範囲の日数: 失敗の時からの経過が、その分野の取り直しの範囲の長さ（南海トラフ・火山 30 日、津波・台風 7 日、地方の情報 3 日、土砂災害 54 時間、地震・洪水 42 時間、気象警報 24 時間、気象防災速報 9 時間。今の recovery.ts の値を使い、新しい値を置かない）に届くまでは、取り直しが成功しても確認済みに戻さない。届いた後は、次に取り直しが成功した時に、今の条件だけで確認済みに戻す。日数が過ぎただけでは戻さず、取り直しも起こさない。失敗の時は、失敗を伝える返信を受けた時、届いたかは、取り直しの結果を採る時に比べる。数え方は P4-FRH-D-CLOCK (2) 後の報: 同じ分野の報を正しく採っても（続報・解除・調査終了でも）外さず、日数も変えない。その後に別の報の処理がまた失敗したら、その時から数え直す (3) 起動し直し: 覚えは消える。起動の取り直しが成功すれば、今の main のとおり確認済みになる。場面（合成）: 21:12 に失敗して「情報が未確認 南海トラフ」。21:40:00 に切れて「切断中」、21:40:05 に戻って「再取得中 南海トラフ」、21:41 ごろに取り直しが済んで、また「情報が未確認 南海トラフ」。今はここで行が消える",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-FRH-AC03",
+        "requirement": "変えない物。取り直しのきっかけ・範囲・本文の選び・順・上限、境界と穴、読めない報のカード、通知と音、保存の形と版、画面へ送る値の型と画面の字。ほかの報の表示・通知・音は、出る時も中身も今の main と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts"
+        ]
+      },
+      {
+        "id": "P4-FRH-AC04",
+        "requirement": "残る差の全部。中身: (1) 失敗した報の中身は出ない。日数を過ぎた後の取り直しでは、中身が出ないまま確認済みに戻る（いちばん短い気象防災速報は、失敗から 9 時間の後）。未確認が消える物（どれも今の main と同じ）: (2) FlEq を起動し直すと（更新・停電を含む）、中身が出ていないまま約 1 分後に確認済みに戻る (3) AC01 (2) の報は、次の取り直しで消える。噴火速報の処理の失敗も、津波の観測の失敗も、緊急地震速報の失敗も残らない。未確認が長く残る物: (4) 日数は上限ではない。過ぎた後も、次に回線が切れて戻る（か、ほかのきっかけで取り直す）まで残る。残っている記録では、切断は 116.6 時間に 1 回。処理の失敗が続けば、最後の失敗から数える (5) 後の報を全部正しく採っていても残る。失敗した報の中身が、同じ中身の再送や、ほかの理由の取り直しで後から画面に出ても残る（2 回目は処理できた時だけ） (6) 行には、どの報が、いつ失敗したかは出ない。処理できなかった電文のカードは、受信から 24 時間を過ぎると保存の時に外れるので、その後は行だけになる (7) 津波が未確認の間、これから作る画面では、津波のカードの場所にも未確認の字が出て（DS-TSUNAMI-07）、地震の行に「津波の心配はありません」が出ない（DS-QROW-61）。失敗の後に正しく採った津波の情報や、津波の心配の無い別の地震でも同じ。行が見えない時: (8) 回線が切れている間と画面の更新が止まっている間は隠れる。取り直しの間は「再取得中」、取り直しに失敗すれば「再取得失敗」になり、読めない報があった事とは見分けられない（P4-DOMAIN-STATUS-001 の AC01）。ほかの行との並び: (9) 行が残る間に緊急地震速報が警報に変わると、赤い 1 行は、残った行の下に出る（今は、ほかの行が無ければ先頭）。字と出る時は同じ",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts"
+        ]
+      },
+      {
+        "id": "P4-FRH-AC05",
+        "requirement": "ほかの契約と仕様の字の改め（統合担当が配送の commit で当てる。前の字は、main b72a0d48 でどれも file に 1 か所だけ）。(1) p4-report-fault.json の AC08 (1): 前「取り直しで同じ報が来るたび（起動し直した時、繋がり直した時）にカードが 1 枚増え、その分野は「再取得失敗」と出る。起動し直した時は、AC04 の種類なら通知と音ももう 1 回出る」後「通常の報で、取り直しで本文を取る種類なら、回線が切れて戻っても中身は取り直さず、その分野は未確認のまま残る（P4-FAILED-REPORT-HOLE-001）。起動の前後の約 1 分に受けた報のように、取り直しの範囲に入った時だけは同じ報がまた来る。また失敗すれば、カードが 1 枚増え、その分野は「再取得失敗」と出て、起動し直した時は、AC04 の種類なら通知と音ももう 1 回出る」 (2) p4-recovery-confirm.json の AC01 の表: 前「気象だけの条件（K8、P3-7、発注 1）」後「| K9 | 取り直しで本文を取る種類の通常の報の処理に、範囲の日数の内に失敗していない（起動の間だけ覚える） | 今の理由のまま | P4-FAILED-REPORT-HOLE-001 |（改行）気象だけの条件（K8、P3-7、発注 1）」 (3) p4-domain-status.json の AC06 (13): 前「読めない報・入り切らない報の後の「情報が未確認」は、次の取り直しで、取り直しの対象の報が全部採れるまで残る。」後「入り切らない報の後の「情報が未確認」は、次の取り直しで、取り直しの対象の報が全部採れるまで残る。読めない報の後は、分野ごとの日数（9 時間〜30 日）を過ぎた後の取り直しまで残り、起動し直せば消える（P4-FAILED-REPORT-HOLE-001）。」 (4) docs/specs/reconstruction-display-design.md の DS-EEWS-61: 前「（津波の観測報などの対象でない報は、取り戻さないまま消える。」後「（読めない報の後は、分野ごとの日数〔南海トラフ・火山 30 日、津波・台風 7 日、ほかは 9 時間〜3 日〕を過ぎた後の再取得まで残り、起動し直せば消える〔P4-FAILED-REPORT-HOLE-001〕。津波の観測報などの対象でない報は、取り戻さないまま消える。」",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-report-fault.json",
+          "reconstruction/contracts/p4-recovery-confirm.json",
+          "reconstruction/contracts/p4-domain-status.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-FRH-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-FRH-AC01",
+          "P4-FRH-AC02"
+        ],
+        "behavior": "受入条件（合成の故障）。recovery-adopt.test.ts に 1 つ。津波の 1 通を分野が断る → 切れて戻り、取り直しが成功 → 未確認のまま。直す前の木では確認済みになって落ちる。続けて、別の津波の報を正しく採る → 切れて戻る → 未確認のまま → 失敗から 7 日を過ぎる → まだ未確認 → 切れて戻る → 確認済み"
+      },
+      {
+        "testId": "P4-FRH-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-FRH-AC01"
+        ],
+        "behavior": "契約境界。覚えない報の表: 古い続報、噴火速報の失敗、訓練の津波の失敗、電文として読めない津波の報。それぞれの後に切れて戻ると、通常の報の確認が今の main と同じに確認済みに戻る。ここが崩れると、ふだんの日に未確認が何日も残る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/recovery/recovery-adopt.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/",
+        "stage": "implementation",
+        "purpose": "実装担当が手元で 1 回。名指しの 1 file"
+      },
+      {
+        "command": "AGENTS.md の reconstruction ゲートの全部と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction/",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。--sequence.shuffle も"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、実行した命令と結果、未実行の検証と理由、残存リスク",
+      "最初の作業: T01 の 1 つ目の列を先に足し、直す前の木で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する",
+      "品質のレビューはヘルツ（並行性・状態機械）、契約適合は Claude。配送の前に統合担当が、偽の dmdata の相手で AC02 の場面を 1 回流し、画面の行を見る"
+    ],
+    "unresolvedQuestions": []
+  }
+}
