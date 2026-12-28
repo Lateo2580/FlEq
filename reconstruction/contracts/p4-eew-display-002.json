@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "6fd3550a40254b7b188d304282b5dd274d21ef331ffe5aa0d7bc488d34b7f5b2",
+    "sha256": "aacdfe5e4713e96b5564ad632d74cc18343ca334254240c05519fac7aa23375c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -91,7 +91,7 @@
         "provisional": "A",
         "status": "確定（作者の裁定 2026-12-13 19:33）",
         "ruling": "A（作者の答えの字「案ア 実線の枠の「0」」。札「遠地」と同じ形は選択肢の字で統合担当の字、spec の DS-EEW-20）",
-        "reason": "P4-EEW-D-FIGURE-D9 の札の分を閉じる。地図の塗り（0 は灰の面）は spec の DS-MAP-78（作者 2026-12-13 20:22）で、部品は M0 発注 1（P4-MAP-001）、値をつなぐのは E0 発注 2"
+        "reason": "P4-EEW-D-FIGURE-D9 の札の分を閉じる。地図の塗り（0 は灰の面）は spec の DS-MAP-78（作者 2026-12-13 20:22）で、部品は M0 発注 1（P4-MAP-001）、値をつなぐのは P4-EEW-MAP-001"
       },
       {
         "id": "P4-EEW2-D-PLUM-UNLISTED",
@@ -301,7 +301,7 @@
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。訓練・試験のカードは DS-EEW-19・DS-EEWS-21 の形で、通常のカードと同じく場所・開く・戻すの規則に入る（区分で分けない。統合担当の読み）。地図に塗らないのは E0 発注 2（P4-DW-D-OPERATION=A）"
+      "rule": "運用区分の扱いを変えない。訓練・試験のカードは DS-EEW-19・DS-EEWS-21 の形で、通常のカードと同じく場所・開く・戻すの規則に入る（区分で分けない。統合担当の読み）。地図に塗らないのは P4-EEW-MAP-001（P4-DW-D-OPERATION=A）"
     }
   },
   "contract": {
@@ -447,7 +447,7 @@
       "EewAreaRow.cd の字（wire。保存しない）"
     ],
     "outOfScope": [
-      "地図（予測震度の塗り・× 印・名札。予想震度 0 の区域の灰の面〔DS-MAP-78〕、区域の無い報の地図〔DS-MAP-75〕を含む）: 部品は M0 発注 1（P4-MAP-001）、wire の値を部品へつなぐのは E0 発注 2。予測での拡大とパン（camera、DS-MAP-19）は P4-MAP-001 の Q-MAP-EEW-CAMERA で未決",
+      "地図（予測震度の塗り・× 印・名札。予想震度 0 の区域の灰の面〔DS-MAP-78〕、区域の無い報の地図〔DS-MAP-75〕を含む）: 部品は M0 発注 1（P4-MAP-001）、wire の値を部品へつなぐのは P4-EEW-MAP-001（配送済み）。予測での拡大とパン（camera、DS-MAP-19）は S1 発注 2（動き）・M0 発注 2（描画）（P4-MAP-001 の Q-MAP-EEW-CAMERA は P4-EMAP-D-CAMERA で閉じた）",
       "設定した地域（行・札・設定した地域の予測震度の比べ〔AC07 (5)〕・3 件以上の小さいカードの EewMini に ks が無いこと）: R0（表 §8 の計画の R0 の行）",
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: 発注 1c（P4-EEW-D-SCOPE-1C）",
       "取消のカードを下ろす（DS-EEWS-15、作者 2026-12-04 19:33。2026-12-06 18:49 のページ B の問い 2・3 の答えは spec に行が無い、P4-EEW2-D-CANCEL-LOWER）: 後の発注。1b の間は、右の列で取消のカードより下のカードは暗くならず、ずれない（作者の裁定 2026-12-15 夜、判断カード e0-cancel-interim の A）。S0 の列のカードの入力の条件（P4-DISPLAY-SHELL-001 の AC05 (7)）を読んでから起草する",
@@ -597,7 +597,7 @@
       },
       {
         "id": "P4-EEW2-AC11",
-        "requirement": "区域の無い報と予測の無い報のカード（表 §4.4、spec の DS-OPEN-128）。どの形かは表 §4.4 の入力の欄の順で決まる（取消 → 最大予測震度のみの報 → 予測震度の無い報 → 区域 0 件の報）。(1) 最大予測震度があり区域の一覧だけが無い報と、仮定震源要素の報で区域 0 件の報は、最大予測震度の札に値を出し、地域名の欄と一覧の見出しを空ける（作者の裁定 2026-12-14 19:59「案ア 空けたまま」、DS-EEW-23） (2) 予測震度の無い報（P4-DW-D-NO-INTENSITY=A のふつうのカード）の最大予測震度の札は破線の札「不明」（作者の裁定 2026-12-14 19:59「案ア 破線の枠の「不明」」、DS-EEW-24） (3) 最大予測震度のみの報（detectOnly）は、epi の有無によらず M・深さ・区域の一覧を出さず、場所の文を出す。場所の文が無い（place が null）ときは場所の行を詰める（DS-EEW-10・11・18、DS-EEWS-07・08） (4) 仮定震源要素の報は震源の行が「震源は調査中です」で M・深さを出さない（DS-EEW-05）",
+        "requirement": "区域の無い報と予測の無い報のカード（表 §4.4、spec の DS-OPEN-128）。どの形かは表 §4.4 の入力の欄の順で決まる（取消 → 最大予測震度のみの報 → 予測震度の無い報 → 区域 0 件の報）。(1) 最大予測震度があり区域の一覧だけが無い報と、仮定震源要素の報で区域 0 件の報は、最大予測震度の札に値を出し、地域名の欄と一覧の見出しを空ける（作者の裁定 2026-12-14 19:59「案ア 空けたまま」、DS-EEW-23）。区域の表に無い区域がある報の地域名と印は P4-EEW-UNKNOWN-AREA-001 (2) 予測震度の無い報（P4-DW-D-NO-INTENSITY=A のふつうのカード）の最大予測震度の札は破線の札「不明」（作者の裁定 2026-12-14 19:59「案ア 破線の枠の「不明」」、DS-EEW-24） (3) 最大予測震度のみの報（detectOnly）は、epi の有無によらず M・深さ・区域の一覧を出さず、場所の文を出す。場所の文が無い（place が null）ときは場所の行を詰める（DS-EEW-10・11・18、DS-EEWS-07・08） (4) 仮定震源要素の報は震源の行が「震源は調査中です」で M・深さを出さない（DS-EEW-05）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1113 «8967296226c703d6»",
           "docs/specs/reconstruction-display-design.md:1152 «24502bf04275aa76»",

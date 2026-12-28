@@ -2,7 +2,7 @@ import type { DisplayPaint, EewCardLetter } from "./p4-display-wire.types";
 import type { ShellMapMark, ShellMapPaint } from "./p4-display-shell.types";
 
 // P4-MAP-001（M0 発注 1）: 全体図の海・陸・県境・海岸の線と、緊急地震速報の予測の地図の部品の公開の型。
-// 値をつなぐ所（wire の eew から MapForecastInput を作り、frame の map・marks・mapTitle へ入れる所）は E0 発注 2（表 p4-map-tables.md §1）。
+// 値をつなぐ所（wire の eew から MapForecastInput を作り、frame の map・marks・mapTitle へ入れる所）は P4-EEW-MAP-001（表 p4-map-tables.md §1）。
 
 // 表示スケール（DS-SCALE-05 の 6 段）。値を届ける契約は決めていない（Q-MAP-SCALE-SOURCE）。届くまでは既定の 100。
 export type MapDisplayScale = 100 | 90 | 80 | 70 | 60 | 50;
@@ -10,7 +10,7 @@ export type MapDisplayScale = 100 | 90 | 80 | 70 | 60 | 50;
 // mainProjection で写した viewBox の座標から画面の px へ: x' = scale·x + tx、y' = scale·y + ty。
 export type MapView = Readonly<{ scale: number; tx: number; ty: number }>;
 
-// 予測の地図の × 印・名札の入力の報 1 件（wire の EewCard の 1 枚から E0 発注 2 が作る。試験の報は入れない、DS-MAP-86）。
+// 予測の地図の × 印・名札の入力の報 1 件（wire の EewCard の 1 枚から P4-EEW-MAP-001 が作る。試験の報は入れない、DS-MAP-86）。
 // detectOnly は最大予測震度のみの報、assumed は仮定震源要素の報（2 つは同時に真になりうる、DS-MAP-64）。
 // training は訓練の報（× 印の芯を ink-muted にし、名札に札「訓練」を付ける、DS-MAP-76）。
 // id は wire のカードの operation と eventId を "<operation>/<eventId>" に並べた字で、出力の ShellMapMark.id にそのまま写す（運用区分が違えば同じ EventID でも別の id）。
