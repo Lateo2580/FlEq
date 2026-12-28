@@ -1,0 +1,360 @@
+{
+  "meta": {
+    "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
+    "sha256": "b07ad08f0f620410728baf3a6c98bef703c4225b68a61b021164dbfebf5a7d85",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-RN-D-TEXT",
+        "kind": "統合担当",
+        "A": "取消の報の字（見出し・本文）は添えない。消えた物の名前と、発表の時刻を足す",
+        "B": "報の字を添える",
+        "recommended": "A",
+        "status": "確定（統合担当の決め 2026-12-28。作者の答えではない）",
+        "reason": "Q-RL-H17-REASON-TEXT。実配信の取消は XML 17,539 通に 2 通（緊急地震速報と震度速報）で、取り消す理由の字は無い。気象庁の見本 14 通では「誤りですので」が 2 通（南海トラフ臨時情報・伊豆東部）。ほかは「先ほどの、津波注意報を取り消します。」の形で、名前を足せば同じ事が読める。見本の VXSE56 は、取消なのに見出しが「…を発表します。」なので、見出しをそのまま出すと誤る"
+      },
+      {
+        "id": "P4-RN-D-SHAPE",
+        "kind": "統合担当",
+        "A": "名前は、電文の題・番号・区分を分けたまま送り、並べ方と、番号から引く名前は画面が決める",
+        "B": "送る側で 1 つの字に組む",
+        "recommended": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "府県と津波の区分は、ほかの値と同じく番号と語で送り、画面が名前を引く。B は、府県の名前の表を送る側にも持つ事になり、台風と火山は、どこまでが電文の字か分からなくなる"
+      },
+      {
+        "id": "P4-RN-D-NO-NAME",
+        "kind": "統合担当",
+        "A": "緊急地震速報・地震・気象の時系列は、名前を null で送る",
+        "B": "緊急地震速報と地震に震源名を付ける",
+        "recommended": "A",
+        "status": "確定（統合担当の決め 2026-12-28。作者の答えではない）",
+        "reason": "緊急地震速報の取消は、カードが 10 分残り（DS-LAYOUT-12）、取り消された地震は行に残る（H18）。時系列は画面に描いていない。3 分野を一覧に載せるかは、まとめの 1 か所の契約が決める。載せると決まったら、その契約が名前を足す"
+      },
+      {
+        "id": "P4-RN-D-TSUNAMI",
+        "kind": "統合担当",
+        "A": "津波は、1 つの津波（運用区分と EventID）で 1 行。予報も観測も画面に出る物が無くなった時に載せる",
+        "B": "予報と観測を別の行にする（今の形）",
+        "recommended": "A",
+        "status": "確定（統合担当の決め 2026-12-28。作者の答えではない）",
+        "reason": "今の形は、能登の 2024-01-02 10:00 の解除 1 回で 2 行になる。緊急地震速報のカードごとに 1 件（P4-EEW-D-REMOVAL-CARD）と同じ考え"
+      },
+      {
+        "id": "P4-RN-D-BACK",
+        "kind": "統合担当",
+        "A": "今また出ている物は、送る側が一覧から外す",
+        "B": "送る側は変えず、画面が外す（見直し 7 の候補 25 の字）",
+        "recommended": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "分野が要約で届く間は、画面は今ある物の番号を持たないので、外せない。4 件の中に今ある物が居ると、その分だけほかの物が見えない。2026-06-26 は、消えた 183 件のうち 116 件が、その日のうちにまた出た"
+      },
+      {
+        "id": "P4-RN-D-REPLACED",
+        "kind": "統合担当",
+        "A": "置き換えで消えた物は、一覧に載せない。気象警報の府県の行だけは載せる",
+        "B": "載せる（今の形）",
+        "recommended": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "気象防災速報の置き換えは、新しい報の方が画面に在る。気象警報の府県の行は、その府県に出す物が 1 つも無くなった時だけ消えるので、置き換えでも、代わりのカードは無い。例: 府県の気象台が「発表警報・注意報はなし」と出し、全国の報の行も外れる"
+      },
+      {
+        "id": "P4-RN-D-KEEP",
+        "kind": "作者",
+        "ruling": "P4-RL-D-WIRE-CAP=B のまま、分野ごとに新しい 4 件。作者の原文「では、カード8はAで進め、ほかも推奨でお願いします！」（2026-11-22）",
+        "status": "確定（作者、2026-11-22）",
+        "reason": "地方の情報だけ竜巻を先に残す形は入れない。順を変えるかは、まとめの 1 か所の問いのページで聞く。残る差は AC05 (2)"
+      },
+      {
+        "id": "P4-RN-D-COUNT",
+        "kind": "統合担当",
+        "A": "通知の道具（デスクトップ通知）が無い機械では、今回の起動で作り、期限で終わったデスクトップの通知を「落とした通知」の件数に入れない。音と、道具が在る時の数え方は変えない",
+        "B": "今のまま数える",
+        "recommended": "A",
+        "status": "確定（統合担当の決め 2026-12-28。作者の答えではない）",
+        "reason": "作者の答え 2026-12-27「出さない」（通知を出す道具が入っていない機械で、通知の行を出すか。DS-EEWS-53）に合わせる。作者の Pi には notify-send が無い。今のままだと、まとめの件数が毎日増える"
+      },
+      {
+        "id": "P4-RN-D-VERSION",
+        "kind": "統合担当",
+        "A": "wire の版は p4-display-wire-v3 のまま",
+        "recommended": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "この一覧を読む画面はまだ無い。P4-TSO-D-VERSION と同じ扱い"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "rule": "運用区分（通常・訓練・試験）の扱いは変えない。一覧の 1 件は今どおり operation を持ち、津波の 1 行も運用区分ごとに分ける。件数は今どおり運用区分を分けない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-REMOVAL-NAMES-001",
+    "mode": "implementation",
+    "objective": "新しい画面へ送る「消えた物の一覧」（removals）を、画面を開き直した後でも読める形に直す。今は、分野・理由・消えた時刻と番号だけなので、画面が前の値を持っていないと、何が消えたかを書けない。直した後は、消えた物の名前と発表の時刻が付き、津波は 1 つの津波で 1 行になり、今また出ている物と置き換えで消えた物（気象警報を除く）は載らない。もう 1 つ、通知の道具が無い機械で「落とした通知」の件数が増え続けるのを止める。発注は 2 回: 発注 1 は一覧（AC01〜AC03）、発注 2 は件数（AC04）。2 つは触る file が重ならず、どちらが先でもよい。一覧も件数も、描く画面はまだ無いので、見え方は変わらない。保存の形と、消えた理由の決め方は変えない。まとめの 1 か所（C2 の 3 本目の残り）の契約の前提になる。気象解説情報などを一覧に載せるか、残す順を変えるかは、作者に聞く前。この契約は今の答え（分野ごとに新しい 4 件）のままで、発注 1 はその答えを待たない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-removal-names.json",
+      "reconstruction/contracts/p4-removal-loss.json",
+      "reconstruction/contracts/p4-removal-loss-tables.md",
+      "reconstruction/contracts/p4-removal-loss-002.json",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p3-notice-ledger.json",
+      "reconstruction/contracts/p4-tsunami-observation.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire-max.mjs",
+      "reconstruction/contracts/p2-shared-runtime.types.ts",
+      "reconstruction/contracts/p3-execution-split.types.ts",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/contracts/p3-volcano-unit.types.ts",
+      "reconstruction/contracts/p3-typhoon-unit.types.ts",
+      "reconstruction/contracts/p3-local-bulletins-unit.types.ts",
+      "reconstruction/contracts/p3-uw-canon.types.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/view-projector/display-vocab.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/runtime/owner-host.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/src/notification-delivery/notification-delivery.ts",
+      "reconstruction/src/notification-delivery/adapter.ts",
+      "reconstruction/test/display-wire/removal-loss.test.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/integration/notification-wiring.test.ts",
+      "reconstruction/src/units/nankai/nankai-unit.ts"
+    ],
+    "allowedPaths": [
+      "【発注 1】reconstruction/contracts/p4-display-wire.types.ts（一覧の 1 件の型と、名前の型だけ）",
+      "【発注 1】reconstruction/contracts/p4-display-wire-max.mjs（一覧の数え方だけ）",
+      "【発注 1】reconstruction/src/view-projector/display-wire.ts（一覧を作る所と、名前の字の上限だけ。NEW_PATH_FIXED_BOUND は変えない）",
+      "【発注 1】reconstruction/src/view-projector/display-vocab.ts（字の上限の表に足す時だけ）",
+      "【発注 1】reconstruction/test/display-wire/removal-loss.test.ts・reconstruction/test/display-wire/display-wire.test.ts（T01〜T03 と、AC06 に書いた直しだけ）",
+      "【発注 2】reconstruction/src/runtime/composition-root.ts・reconstruction/src/runtime/owner-host.ts・reconstruction/src/runtime/owner-runtime.ts・reconstruction/contracts/p3-execution-split.types.ts（期限で終わった通知を件数に足す所と、道具の有無を届ける所だけ）",
+      "【発注 2】reconstruction/test/integration/notification-wiring.test.ts（T04 と、AC06 に書いた期待の直し）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "B06",
+      "B07",
+      "B08"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-REMOVAL-LOSS-001",
+      "P4-REMOVAL-LOSS-002",
+      "P4-DISPLAY-VOCAB-001",
+      "P4-EEW-DISPLAY-001",
+      "P4-TSUNAMI-OBSERVATION-001",
+      "P4-REPORT-FAULT-001",
+      "P3-NOTICE-LEDGER-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayRemovalItem",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayRemovalWire",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayLossRow",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts#TsunamiAreaClass"
+    ],
+    "publicFunctions": [
+      "DisplayRemovalItem の形: { unit, operation, at, ref: { id }, reason, updatedAt: number | null, name: 名前 | null }。updatedAt は期限切れだけでなく、どの理由でも持つ。reason の語は変えない",
+      "名前の形（k で分ける 5 つ）: { k: \"title\", text } ・ { k: \"prefecture\", code } ・ { k: \"tsunami\", cls: TsunamiAreaClass | null } ・ { k: \"volcano\", volcano: 字 | null, text: 字 | null, family: string | null } ・ { k: \"typhoon\", number: string | null, name: 字 | null, kana: 字 | null, text }。字は DisplayCutText（text と、切った印 cut）",
+      "新しい要求・新しい関数の export は足さない。件数の欄（losses）と part \"losses\" の形は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__38-39_03_01_210805_VTSE41",
+      "test__fixtures__16_02_01_220728_VXKO50",
+      "test__fixtures__67_01_03_140927_VFVO56",
+      "test__fixtures__67_01_04_140927_VFVO56",
+      "test__fixtures__synthetic_VFVO50_cancel",
+      "test__fixtures__synthetic_VPHW50_tokyo_cancel",
+      "test__fixtures__selected_xml__74_03_01_220318_VYSE50",
+      "test__fixtures__synthetic_VPTW60_cancel",
+      "test__fixtures__66_01_02_210514_VFVO54"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [
+      {
+        "id": "P4-RN-RET-01",
+        "target": "消えた物の一覧",
+        "limit": 4,
+        "unit": "件（分野ごと）",
+        "scope": "今と同じ数で、12 分野で最大 48 件。越えた分は omitted に数える。起動し直すと空から始まり、時間では消えない（今のまま）",
+        "source": "P4-RL-D-WIRE-CAP=B、RL-RET-01"
+      }
+    ],
+    "resourceLimits": [
+      {
+        "id": "P4-RN-RES-01",
+        "target": "共通部の最大（消えた物の一覧を含む）",
+        "limit": 65536,
+        "unit": "UTF-8 JSON bytes",
+        "scope": "前 → 後（script の写しに、この契約の型を足して流した値）: 一覧 9,901 → 18,253、共通部 53,614 → 61,966。予約の 65,536 に入るので、newPath.sum と NEW_PATH_FIXED_BOUND（588,831）、全体の余り（424,807）は変わらない。予約の残りは 3,570。同じ共通部を増やす P4-REGION-READ-001（home の 94）は後に入り、その契約が両方の数（62,060、予約の残り 3,476）で書き直す。名前の最大は、分野ごとに起こりうる一番長い形で数える",
+        "source": "p4-display-wire-max.mjs"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "一覧の名前と発表の時刻（一覧は保存しない。消える直前の記録から作る）",
+      "通知の道具が無い事を件数の側へ届ける印（起動ごとに決まる）"
+    ],
+    "outOfScope": [
+      "一覧・件数・停電の後のまとめを描く所と、その置き場、行の字と並べ方（まとめの 1 か所の契約。作者の答えの後）",
+      "気象解説情報など 3 時間で消える物を、一覧に載せるか。4 件の中で竜巻を先に残すか（どちらも作者に聞く前。まとめの 1 か所の契約が当てる）",
+      "緊急地震速報・地震・気象の時系列を一覧に載せるかと、その名前（P4-RN-D-NO-NAME）",
+      "カードの場所に、取消・解除・期限切れをしばらく残す事と、そこに出す報の字（津波は T0、気象は C0、ほかは C1）。南海トラフ臨時情報の取消の「誤りですので」も、カードの契約が決める",
+      "消えた理由の決め方（P4-RL-AC02・AC03）、停止中に期限が切れた物を載せない決まり（同 AC04・P4-REMOVAL-LOSS-002。見直し 7 の候補 35 もここでは入れない）、公開を待つ・待たないの判定",
+      "音の道具が無い時の数え方、保存してある件数を減らす事、今ある件数の 24 時間の決まり",
+      "津波の若干の海面変動だけの報の終わり方（T0 の終わり方の契約）",
+      "地図の津波の線（P4-TSUNAMI-LINE）、画面の file、古い経路（/）の値、端末の字と通知"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-RN-AC01",
+        "requirement": "【発注 1】消えた物の名前と、発表の時刻。(1) 名前は、消える直前まで画面に出ていた記録から取る。取り消した報・解除した報の字からは取らない (2) 分野ごとの出どころ。土砂災害・洪水・気象防災速報・地方の情報（竜巻・熱中症・解説など）・南海トラフ・火山の解説など: title。text は、その記録の電文の題（例「六角川レベル２氾濫注意報」「千葉県土砂災害警報・注意報」「和歌山県気象防災速報（竜巻注意）」）。気象警報: prefecture。code は府県の番号（例 \"18\"。画面が福井県と引く）。津波: AC02。火山の警報: volcano。volcano は火山の名前、text は区分の名前（例「桜島」と「レベル３（入山規制）」）。噴火速報・噴火の観測報: volcano と、text に現象の名前（例「御嶽山」と「噴火したもよう」）。降灰予報: volcano と、text は null。family は、降灰予報だけが持つ電文の種類（VFVO54 が速報、VFVO55 が詳細）で、ほかは null。台風: typhoon。number は台風の番号（例 \"2607\"。番号の無い熱帯低気圧は null）、name は英字の名前（例 MEKKHALA）、kana はカナの名前（例「メーカラー」）、text は題。どちらの名前を描くかは画面が決める (3) 字は電文の字のまま。空白・全角の数字・「（警報解除）」も変えない。上限は、JSON に書いた時の byte（引用符を除く）で、title の text が 192、volcano と typhoon の字が 1 つ 96。越えたら字の境で切り、cut を true にする。番号と family は、今ある上限（40）を越えたら null。実配信と見本でいちばん長い字は、題が 112（「火山名  草津白根山（白根山（湯釜付近））  火山の状況に関する解説情報（臨時）」）、火山の名前が 48 で、切れる物は無い (4) 字が空か無い所は null。title の題が無い時だけ、name ごと null にする。例外を外へ出さない (5) updatedAt は、消える直前の記録の発表の時刻（報が 2 通以上なら新しい方）で、理由によらず入れる。読めなければ null。at（消えた時刻）の意味は変えない (6) 緊急地震速報・地震・気象の時系列は name が null（P4-RN-D-NO-NAME）。緊急地震速報の 1 件の作り方と updatedAt は今のまま（期限切れだけが時刻を持ち、ほかは null） (7) 場面（実配信。日本時間）: 2026-06-25 13:43 に六角川の解除 → {title「六角川レベル２氾濫注意報」、ended、発表 05:40}。2026-06-03 21:38 に千葉県の解除 → {title「千葉県土砂災害警報・注意報」、ended、発表 19:27}。2026-06-26 03:39 → {title「大分県気象防災速報（線状降水帯直前予測）」、expired、発表 00:39}。場面（見本、2014-09-27 の御嶽山）: 噴火速報の取消 → {volcano「御嶽山」、text「噴火したもよう」、cancelled、発表 12:10}。画面を開き直した後も、同じ値が届く",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/view-projector/display-vocab.ts",
+          "reconstruction/contracts/p3-volcano-unit.types.ts",
+          "reconstruction/contracts/p3-typhoon-unit.types.ts",
+          "reconstruction/contracts/p3-uw-canon.types.ts",
+          "reconstruction/contracts/p2-shared-runtime.types.ts"
+        ]
+      },
+      {
+        "id": "P4-RN-AC02",
+        "requirement": "【発注 1】津波は 1 つの津波で 1 行（P4-RN-D-TSUNAMI）。(1) 津波は、運用区分と EventID で数える。1 行を載せるのは、その津波の予報（VTSE41）も、海岸と沖合の観測（VTSE51・VTSE52）も、画面に出る記録が無くなった公開の時に 1 回。予報だけ、観測だけが先に消えて、ほかが残っている間は載せない (2) ref の id は、いつも、その津波の予報の番号と同じ作り方（観測だけの津波でも同じ）。同じ津波の行は 2 つ出ない (3) 理由・cls・updatedAt は、その公開で予報が消えたなら予報の物。予報が消えていなければ、その公開で消えた観測のうち発表の新しい方（同じ時刻なら海岸）の物で、cls は null (4) cls は、消える直前の予報の区域の中で、いちばん重い区分（番号の無い区域も入れる。重い順は、今ある津波の値の並びと同じ） (5) 同じ津波の予報か観測がまた画面に出たら、その行を外す (6) 場面（実配信 2024-01-02、能登）: 07:30 の予報と 07:31 の観測が出ている時に、10:00 の報で全部解除 → 1 行 {cls「advisory」、ended、発表 07:30}。今は 2 行。10:03 の観測の報では変わらない。場面（見本の 38-39_03_01、津波注意報の取消。元の報は作り物）: → 1 行 {advisory、cancelled}。場面（合成）: 海岸の観測の報だけが取り消され、津波警報は続いている → 載らない。予報の無い観測だけの津波が、24 時間の期限で消える → 1 行 {cls null、expired}",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/contracts/p4-tsunami-observation.json",
+          "reconstruction/contracts/p4-eew-display.json"
+        ]
+      },
+      {
+        "id": "P4-RN-AC03",
+        "requirement": "【発注 1】載せない物と、残す順。(1) 置き換え（replaced）で消えた物は載せない。omitted にも数えない。気象警報だけは、今どおり replaced のまま載せる（P4-RN-D-REPLACED） (2) 一覧に載っている物がまた画面に出たら、その公開で一覧から外す（omitted は変えない）。その後にまた消えたら、新しい時刻の 1 件として先頭に載る。だから、同じ番号の物は、一覧に 1 件まで。緊急地震速報の分は対象の外（今のまま） (3) 残すのは、今と同じ、分野ごとに新しい 4 件（P4-RN-D-KEEP）。古い物から外し、外した数を omitted に足す (4) 南海トラフは、1 つの報から作った現況と情報が、同じ公開で同じ理由で消えた時、1 件にまとめる。番号は現況の物。現況だけが消えた時は、その 1 件を載せる。情報だけが消えた時は、同じ報の現況がまだ画面に出ていれば載せず（omitted にも数えない）、出ていなければ載せる (5) 一覧が変わらない公開では、前の値の object をそのまま使う（P4-RL-AC08 (5) のまま）。手間は、その公開で変わった記録の数と、その分野の 4 件に比例する。津波は、ほかの記録が残っているかを、消えた津波についてだけ見る (6) 起動で保存を読み戻した時の値、停止中に期限が切れた物、1 つの分野の表示が止まった時（P4-RF-AC06）の、載る・載らないは今のまま。津波の表示が止まった後の、AC02 の数え方だけは、止まる前の値で決めてよい (7) 場面（実配信 2026-06-25。00:00 から流す）: 13:43 に六角川が解除で載り、20:53 に六角川がまた出る → 一覧から外れる。場面（見本。南海トラフの巨大地震注意を受けた後の、合成の取消か 7 日の期限切れ）: 1 件。今は、現況と情報の 2 件",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-removal-loss.json",
+          "reconstruction/contracts/p4-report-fault.json",
+          "reconstruction/src/units/nankai/nankai-unit.ts",
+          "reconstruction/src/units/weather-current/weather-current-public.ts"
+        ]
+      },
+      {
+        "id": "P4-RN-AC04",
+        "requirement": "【発注 2】通知の道具が無い機械での件数（P4-RN-D-COUNT）。(1) デスクトップ通知の道具が無いと起動の確かめで決まった後は、今回の起動で作ったデスクトップの通知が、送られないまま期限で終わっても、件数の行（notificationExpired）に足さない。だから、画面へ送る dropped にも、part \"losses\" の行にも、保存にも増えない (2) どちらが先に片づけても同じ: 分野の側が期限の処理か受信の中で外した時も、通知の側が先に終えた時も、入らない (3) 同じ回に期限で終わった音の通知は、今どおり数える。例: 1 通の報で作ったデスクトップと音が、両方とも送られないまま期限で終わる → 今は 2、直した後は 1 (4) 道具が在る機械では、数え方を 1 つも変えない（隔離中・失敗・ミュート・設定で切った時を含む）。容量で外した通知（notificationCapacityEvicted）、通知したか不明（notificationOutcomeUnknown）、前の回の保存から戻した通知（notificationExpiredClockUnverified を含む）も、道具の有無によらず今のまま (5) 通知の待ちが消える時刻、通知済みの印、取消の通知を出すかの決まり、音の順、診断の記録の行（notificationExpired の INFO）は変えない (6) 件数だけのために保存の世代が進む事（P3-NL-AC14 (5)）は、数えない通知では起きない (7) 場面（電文は実配信、機械は notify-send の無い Pi）: 2026-06-02 の 1 日に作られるデスクトップ通知は 187 件。音が全部鳴れば、直した後の dropped は 0 のまま。今は、送られずに期限で終わった分だけ増える",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/runtime/owner-host.ts",
+          "reconstruction/src/notification-delivery/notification-delivery.ts",
+          "reconstruction/src/notification-delivery/adapter.ts",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p3-execution-split.types.ts"
+        ]
+      },
+      {
+        "id": "P4-RN-AC05",
+        "requirement": "残る差（見えなくなる物・違って読める物は、ここだけに書く。断りの無い物は合成かコードの読み）。一覧から見えない物: (1) 分野ごとに 5 件目からは、件数だけになる。実配信の 1 日で、土砂災害は最大 22 件（2026-06-03）、洪水は 15 件（同じ日）が消えた。古い物から見えなくなり、名前は画面のどこでも読めない (2) 同じ分野の中では重さを見ないので、竜巻注意情報が、3 時間で消える気象解説情報などに押し出される。2026-06-25 19:40 に消えた「和歌山県気象防災速報（竜巻注意）」は、4 分で一覧から外れる。2026-06-26 は最短 10 分。熱中症は日の終わりに一斉に期限が来るので、2025-09-06 00:00 は 14 地域が同時に消え、その前に残っていた竜巻 4 件（16:40〜17:40）も、熱中症の 10 件も、一覧から外れる (3) 気象防災速報の記録的短時間大雨と線状降水帯、火山の噴火警報と解説も、同じ分野の 4 件を分け合う（実配信の 2 日では、火山は 1 件も消えていない） (4) ふつうの警報の解除は、府県の行が残るので載らない（P4-RL-D-CELL=A）。特別警報の終了や置き換えで府県の行ごと消えた時は載るが、何の警報だったかは分からない（府県の行が消えた事は、実配信 10 日で 0 件） (5) また出た後は、1 度消えた事が分からない（2026-06-25 の六角川の 13:43 の解除） (6) 津波の観測の報だけの取消、観測だけが先に期限で消えた事は、津波が続いている間は載らない。観測の期限の印（closed）は今のまま届く (7) 予報が容量で押し出され、観測だけが残った津波は、観測が消えた時に、観測の理由で載る（予報が押し出された事は分からない）。違って読める物: (8) 名前は、消える直前の報の題なので、「広渡川水系広渡川レベル２氾濫注意報（警報解除）」のように、題の中にも「解除」の字が在る物がある。「土砂災害警報・注意報」は、警報と注意報のどちらだったかが分からない (9) 津波の区分は、いちばん重い 1 つだけ。津波警報と注意報が一緒に解除されても、津波警報だけになる。区域の名前と数は届かない (10) 発表の時刻は、消えた物の最後の報の時刻で、解除や取消の報の時刻ではない（解除を受けた時刻に近いのは at） (11) 取り消した理由の字（南海トラフ臨時情報の「誤りですので」など）は届かない (12) 緊急地震速報・地震・気象の時系列は、名前が無い。容量で押し出された地震が、どの地震かは分からない。番号も名前も無い台風は、題だけになる。件数の側: (13) 前の回の保存から戻したデスクトップの通知と、道具の有無を確かめ終わる前に期限で終わる分は、今どおり数える（1 回の起動で、残っていた待ちの数まで） (14) 配送の前に増えた件数は、最後に足した時から 24 時間は残る (15) 通知の道具が無い機械では、通知が出なかった事は、件数からも分からない（DS-EEWS-53 と同じ） (16) 音の道具が無い機械では、音の通知が今どおり数えられ、毎日増える。画面には「サウンドの問題が発生しています」が出る",
+        "evidenceRefs": [
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-removal-loss.json",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-RN-AC06",
+        "requirement": "期待や組み方を変えてよい、今ある試験（AGENTS.md の「変更前に理由を報告」を、ここで済ませる）。発注 1: (1) display-wire.test.ts の P4-DW-T01 の、型から組む一覧の 1 件に、分野ごとの一番長い名前を足す（AC01。script の数と等しい事を見るのは変えない） (2) removal-loss.test.ts で、一覧の 1 件を全部の欄で照らしている所に name: null を足し、P4-RL-T07 (a) の最大の値に名前を足す（AC01） (3) 同じ file の P4-RL-T07 (b) の津波 4 件は、EventID が全部同じで、消えた後の値にも同じ津波が残る。4 つの別の津波が全部消える形に組み直す（AC02。4 件・omitted 0 の期待は変えない）。発注 2: (4) notification-wiring.test.ts の P3-NL-T06（デスクトップも音も道具が無い）の、分野の側の件数の期待 2 を 1 にする（AC04 (3)）。診断の行の期待は変えない。ほかの試験の期待が変わる時は、変えずに止めて、試験の名前・前の期待・理由を報告する",
+        "evidenceRefs": [
+          "reconstruction/test/display-wire/display-wire.test.ts",
+          "reconstruction/test/display-wire/removal-loss.test.ts",
+          "reconstruction/test/integration/notification-wiring.test.ts"
+        ]
+      },
+      {
+        "id": "P4-RN-AC07",
+        "requirement": "配送の commit で、統合担当が、この変更で古くなる字を直す（行の中の置き換えで、行を足さない）: p4-removal-loss.json の Q-RL-H17-REASON-TEXT（閉じる）・P4-RL-AC08 (2)（1 件の形と、載せる物）・範囲の外の H17 の項、p4-removal-loss-tables.md の §3（「描画は前の snapshot の要素と id で結ぶ」と一覧の形・勘定）、p3-notice-ledger.json の P3-NL-AC14 (4) の後ろ（道具の無い時）、p4-status-notices.json の P4-SN-RES-01 の共通部の数、p4-order-plan.md の C2 の行・§4.1 の末尾・display-wire.ts の直列の行、P0 spec §16 の H17・H39 の行。配送の後に、上の file を「9,901」「53,614」で引き、残りが「その契約の時の数」と読める所だけである事を見る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-removal-loss.json",
+          "reconstruction/contracts/p4-removal-loss-tables.md",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p4-status-notices.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-RN-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RN-AC01"
+        ],
+        "behavior": "受入条件。removal-loss.test.ts に表の it 1 つ。見本の電文を分野の処理に通して出た「消えた」差分を公開し、一覧の 1 件の name・reason・updatedAt を照らす: 洪水・竜巻（合成の取消）・台風（合成の取消。英字とカナの両方）・南海トラフ（見本の取消。「誤りですので」の字が値のどこにも無い事も見る）・噴火速報（67_01_03 → 67_01_04）・噴火警報（合成の取消）・降灰予報（66_01_02 の期限切れ。text が null で family が VFVO54）・気象警報の府県。続けて、192 byte を越える題と 96 byte を越える火山の名前で cut が true、題が空で name が null、緊急地震速報の 1 件で name が null"
+      },
+      {
+        "testId": "P4-RN-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RN-AC02"
+        ],
+        "behavior": "受入条件。removal-loss.test.ts に 1 本。能登の形（予報と海岸の観測が、同じ公開で解除）で 1 行・予報の番号・advisory・予報の発表の時刻。同じ津波の予報がまた出ると 0 行。海岸の観測だけの取消は 0 行。観測だけの津波の期限切れは 1 行で cls が null、番号は予報の作り方。訓練の同じ EventID は別の行"
+      },
+      {
+        "testId": "P4-RN-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RN-AC03"
+        ],
+        "behavior": "契約境界。removal-loss.test.ts に 1 本。洪水（手製の差分）: 消える → また出る（外れ、omitted は変わらない）→ また消える（先頭に 1 件）。気象防災速報の置き換えは載らず、omitted も 0。気象警報の置き換えは replaced で載る。南海トラフの現況と情報が一緒に消えて 1 件、同じ報の現況が出ていない情報だけが消えて 1 件。巨大地震警戒は、情報だけが消える 7 日目は 0 件、現況が消える 14 日目に 1 件。変わらない公開では、一覧が前と同じ object"
+      },
+      {
+        "testId": "P4-RN-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-RN-AC04"
+        ],
+        "behavior": "実不具合の再発防止（作者の Pi の形）。notification-wiring.test.ts に 1 本。デスクトップの道具が無く、音は在る起動で、(a) 分野の側の期限の処理が先に片づける順と、(b) 次の受信の前に通知の側が先に終える順のどちらでも、デスクトップの分が件数に入らず、鳴らずに期限で終わった音の分は入る。道具が在る起動の同じ列では、両方が入る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file と、AC06 に書いた試験の fileだけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク。発注 1 は、script の出力（common・newPath・removalLoss）を、直す前と後で並べる",
+      "最小の実装にする。名前は、消えた記録から取る関数 1 つにまとめる。分野の処理（units）・保存・差分の型は触らない。触らないと守れない条文が見つかったら、触らずに止めて報告する",
+      "発注 2 の注意: 通知の側の期限切れの理由（composition-root.ts の lossReason）を外すだけでは足りない。毎秒の処理は、分野への期限の要求を先に送るので、分野の側が先に片づけて数える。今ある P3-NL-T06 が、その順を見ている",
+      "足した試験が狙った理由で落ちるのを、製品の直しを戻すか欠陥を 1 つ入れて確かめて報告する。T04 は、(a) と (b) の片方だけを直した時に落ちる事も見る",
+      "display-wire.ts・p4-display-wire.types.ts・composition-root.ts・owner-host.ts・owner-runtime.ts は、ほかの契約に行の番号で引かれている。行の中か、file の末尾に書ける所は、そうする",
+      "割り当ての時に統合担当が確かめる: display-wire.ts の直列。P4-REPORT-FAULT-001 の発注 2 (ロ) の後（main に在る）で、T0 の津波のカード・終わり方の契約の前。同時に進めない。P4-TSUNAMI-LINE は display-wire.ts を触らないので、並べてよい",
+      "統合担当の確かめ（Mac mini。実配信は repo の外に在るので、試験には入れない）: 2026-06-03・06-25・06-26 の気象の電文と、2024-01-01〜02 の能登の電文を、画面へ送る値まで通して流し、AC01 (7)・AC02 (6) と AC03 (7) の六角川の値と照らす。火山は実配信の 2 日（2021-05-14・15）で 0 件なので、見本の御嶽山だけ",
+      "まとめの 1 か所の契約への申し送り: (1) title の字が cut の時は、切れた事が分かる印を付ける (2) 津波の cls・降灰の family・府県の番号を、どの字にするかを決める (3) 解説を載せない答えなら、送る側で外す（4 件の中を空けるため） (4) 津波の終わり方の契約が、解除・取消で消えた津波の区分と時刻を要る時は、この一覧の 1 行を読み、同じ値を 2 つ作らない"
+    ],
+    "unresolvedQuestions": []
+  }
+}
