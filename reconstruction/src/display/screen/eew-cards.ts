@@ -1,6 +1,6 @@
 // P4-EEW-DISPLAY-002（E0 発注 1b）緊急地震速報のカードの source。wire の cards から 1 枚ずつ、場所（slot）つきの ShellCard を返す（P4-EEW2-AC08）。
 // 行の字・token・高さは表 p4-eew-display-002-tables.md §4.1〜§4.4。高さは宣言し、DOM で測らない（P4-DS D-AC06）。
-import type { DisplayLevel, EewAreaRow, EewCard, EewMini } from "../../../contracts/p4-display-wire.types";
+import type { DisplayLevel, DisplayWireSnapshot, EewAreaRow, EewCard, EewMini } from "../../../contracts/p4-display-wire.types";
 import type { ShellCard, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
@@ -293,4 +293,17 @@ const eewCards: ShellCardSource = (snapshot) => {
   });
 };
 
-export { eewCards, FIXED };
+// カードの id ごとの最大予測震度の段（「以上」は下の段、P4-SCN-D-EEW-KEEP）。不明は入れない。
+// 外形しか確かめていない値を 1 秒ごとの処理が読む。例外にすると、その秒の時計の後の処理が止まる
+function eewLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, number> {
+  const levels = new Map<string, number>();
+  try {
+    for (const card of snapshot?.current.eew.wire.cards ?? []) {
+      const level = stage(card.max.f, card.max.t);
+      if (level != null) levels.set(cardId(card), level % 10);
+    }
+  } catch { /* 欄が欠けたカードは作れず、ページも無い（P4-SCF-AC02） */ }
+  return levels;
+}
+
+export { eewCards, eewLevels, FIXED };

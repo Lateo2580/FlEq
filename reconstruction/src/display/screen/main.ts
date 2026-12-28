@@ -1,11 +1,11 @@
 // P4-DISPLAY-SHELL-001（S0）DOM の入口。ここだけが DOM・EventSource・performance・timer を触る（P4-DS-AC01 (1)）。
 // 描くのは screenFrame が返した値だけで、行の字と矩形を DOM の側で作らない（P4-DS-AC08 (2)）。
 
-import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
+import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame } from "./frame.js";
-import { reduceShell } from "./layout.js";
+import { reduceShell } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -60,10 +60,10 @@ function readViewport(): void {
 // ---- 状態 ----
 let client: ShellClientState = { snapshot: null, unsupported: false, changed: [], detail: null };
 let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
-// ページの番号を替えるのは S1（自動のページ送り）。S0 は 0 のまま。ページを送る処理を足すときは、送った後に receiveShell と同じく覆いで戻す判定を当てる（描く 1 回は状態を変えない、P4-EEW2-AC07 (7)）
-const page: Record<ShellColumn, number> = { left: 0, right: 0 };
-// カードの中のページの番号（カードの id → 番号）を替えるのも S1。今は空で、全部のカードが 1 ページ目（P4-ST-AC04 (1)）
-const innerPage: Readonly<Partial<Record<string, number>>> = {};
+// ページの番号と秒（P4-SCENE-001）。替えるのは 1 秒ごとの処理（turnPages）だけで、描く処理と受信の処理は読むだけ（P4-SCN-AC02 (4)）
+// shell とは別に持つ。shell は替わると描く前の押下を捨てる印を兼ねるので、番号を入れると 12 秒ごとに押下が効かなくなる（P4-SCN-D-STATE）
+let pages: PageState = { left: null, right: null, eew: null };
+const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page } });
 let frame: ShellFrame | null = null;
 // 接続（P4-SCREEN-RECONNECT-001）。時刻はブラウザの単調な時計で、heardAt の 0 はページを開いた時（P4-SR-AC01 (3)）
 let link: Readonly<{ source: EventSource; end: () => void }> | null = null;
@@ -193,7 +193,7 @@ function drawStatus(status: readonly ShellRow[]): void {
 
 function render(): void {
   const now = Date.now();
-  const next = screenFrame({ state: client, nowMs: now, page, innerPage, shell, silent, map: mapShapes() });
+  const next = screenFrame({ state: client, nowMs: now, ...shownPages(), shell, silent, map: mapShapes() });
   clipMiddle(next.cover);
   drawCards(next.cards);
   const { rect } = next.clock;
@@ -436,8 +436,8 @@ function armClock(now: number): void {
     if (frame == null) return;
     const clock = clockText(at, frame.clock.rect.w === LAYOUT.clock.sixW);
     const changed = clock.date !== clockDate.textContent || clock.time !== ownText(clockTime);
-    writeClock(clock);
-    if (changed) requestFrame();
+    writeClock(clock); const turned = turnPages(frame);
+    if (changed || turned) requestFrame();
   }, 1000 - (((now % 1000) + 1000) % 1000) + 20);
   const drop = track(() => clearTimeout(id));
 }
@@ -510,7 +510,7 @@ function connect(): void {
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）。client が変わった受信は shell を新しい object にし、次に描くまで押下を止める（P4-EFR-AC02、DS-LAYER-23）
-    shell = { ...receiveShell({ state: client, nowMs: Date.now(), page, innerPage, shell, silent, map: mapShapes() }) };
+    shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes() }) };
     requestFrame();
   });
   link = { source, end: () => { dropClose(); close(); offHeartbeat(); offSnapshot(); } };
@@ -529,6 +529,14 @@ function drawMore(more: ShellFrame["more"]): void {
 // 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）
 function mapShapes(): ShellMapShapes | null {
   return mapLayers == null ? null : { scale: mapScale, areas: mapLayers.areas, anchors: mapLayers.anchors, pref: mapLayers.pref };
+}
+
+// 1 秒ごとの処理 1 回分だけページを進め、出すページが替わったかを返す（P4-SCN-AC01 (5)）。
+// 比べる前の側は、画面に出ている番号。描く側が越えた番号を先に丸めているので、覚えた番号と比べると、見た目の替わらない描き直しが増える
+function turnPages(shown: ShellFrame): boolean {
+  const last = pages, counts = { ...shown.pageCount, eew: last.eew == null ? 1 : shown.innerPageCount[last.eew.id] ?? 1 };
+  pages = nextPages(last, shown, eewLevels(client.snapshot));
+  return (["left", "right", "eew"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
 }
 
 boot();

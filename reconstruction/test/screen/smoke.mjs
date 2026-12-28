@@ -59,7 +59,7 @@ const patch = (pattern, replacement) => {
   main = main.replace(pattern, replacement);
 };
 patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, y: event\.clientY \/ scale \}\)/, (call) => `(window.__press = { x: event.clientX / scale, y: event.clientY / scale }, ${call})`);
-patch(/const page = \{ left: 0, right: 0 \};/, "const page = window.__page = { left: 0, right: 0 };");
+patch(/let pages = \{ left: null, right: null, eew: null \};/, (line) => `${line} window.__page = { set right(page) { pages = { ...pages, right: { page, seconds: 0 } }; } };`); patch(/const turned = turnPages\(frame\);/, "const turned = window.__paging === true && turnPages(frame);"); // P4-SCN-T03 のほかの場面では、時間でページを進めない
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
 // P4-SR-T03: 描いた状態の行の字の記録
@@ -492,7 +492,7 @@ async function run() {
   }
 
   // ヘルツの 5 巡目の P1: 大カードで区域 622・412 の順と逆の順、412 だけ Condition（36 byte）。どちらも 1 ページ目の行がカードの中で、一覧が 1 行以上出る。
-  // 2 ページ目は S0 では送れない（main.ts の innerPage は空）ので、2 ページ目の高さは eew-cards.test.ts の試験が見る
+  // ここでは時間でページを進めない（window.__paging）ので、2 ページ目の高さは eew-cards.test.ts の試験が見る
   for (const order of [["622", "412"], ["412", "622"]]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: "W".repeat(192), cut: true }, rows: order.map((c) => area(c, 4, c === "412" ? "W".repeat(36) : null)) })], 0), true);
@@ -500,6 +500,27 @@ async function run() {
     const rowsIn = painted ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
     check(`P4-EEW2 大カードの区域 ${order.join("・")} の順・412 だけ Condition で、行がカードの中に入り一覧が 1 行以上出る`, painted && rowsIn >= 1 && await probe(fits), JSON.stringify({ rowsIn }));
   }
+  // P4-SCN-T03（P4-SCN-AC01・AC03）: 大カードの中のページが 12 回の時計の処理ごとに 1 つ進む。12 回は 1 回の呼びの中で続けて流す（実の timer を間に入れない）。
+  // その間は描かれないので、回ごとに描き直しの予約（rAF）の数を読む。最初の 13 回は、数え始めの 1 回と 1 ページ目の 12 回。最後の 12 回は途中で時計を 1 時間戻す（時分が替わるので予約は見ない）
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [eewCard(0, { eventId: "20990101000099", rows: Array.from({ length: 24 }, (_, i) => area(String(600 + i), 4)) })], 0), true);
+  const scn = { painted: await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`), shown: [], asked: [] };
+  const scnAt = (second, hour = 7) => JST(2026, 12, 5, hour, 0, second, 500);
+  await fire(scnAt(0));
+  await settle();
+  for (const times of [Array.from({ length: 13 }, (_, i) => scnAt(1 + i)), Array.from({ length: 12 }, (_, i) => scnAt(14 + i)), Array.from({ length: 12 }, (_, i) => scnAt(26 + i, i < 5 ? 7 : 6))]) {
+    scn.asked.push(await evaluate(`(() => { window.__paging = true; const asked = ${JSON.stringify(times)}.map((ms) => { window.__now = ms; window.__lastTimeout.run(); return window.__count().frames; }); window.__paging = false; return asked; })()`));
+    await settle();
+    scn.shown.push(await evaluate(`(() => { const card = document.querySelector(".fx-eew"), foot = card?.querySelector(".fx-eew-foot"); return foot == null ? null : { text: foot.querySelector(".fx-eewc-time")?.textContent ?? "",
+      dot: [...foot.querySelectorAll(".dot")].findIndex((dot) => dot.className === "dot on"), names: [...card.querySelectorAll(".fx-eew-name")].map((name) => name.textContent), timers: window.__count().timers }; })()`));
+  }
+  await fire(null);
+  await settle();
+  const scnCount = Number(scn.shown[0]?.text.split("/")[1]), [scnSecond, scnThird, scnBack] = scn.shown;
+  check("P4-SCN-T03 緊急地震速報の大カードのページが 12 回の処理で 1 つ進み、描き直しの予約は 12 回目の 1 つだけ、点と区域名が替わり、timer は 1 本。時計が 1 時間戻っても 1 つだけ進む",
+    scn.painted && scnCount >= 3 && scnSecond?.text === `2/${scnCount}` && scnSecond.dot === 1 && JSON.stringify(scn.asked[1]) === "[0,0,0,0,0,0,0,0,0,0,0,1]" && scnThird?.text === `3/${scnCount}` && scnThird.dot === 2
+      && scnThird.names.length >= 1 && scnThird.names.every((name) => !scnSecond.names.includes(name)) && scn.shown.every((item) => item?.timers === 1) && scnBack?.text === `${(3 % scnCount) + 1}/${scnCount}`, JSON.stringify(scn));
+
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
   // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 448±1px なら Pass。
   // 448 は置き場のモデルの数（2 件の形のカードの高さ 492 − 発表時刻の行の高さ 44、eew-cards.test.ts の AT_TOP と同じ）で、画面の実測から作らない（P4-R1-TESTS-001）。行の中の字の上下（実測 455px）は縛らない
