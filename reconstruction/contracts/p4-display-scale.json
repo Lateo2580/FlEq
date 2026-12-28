@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "381c41f516b7b39eba6a6feb35b77a295d7e2dc52bdaacde35923c6361369fdd",
+    "sha256": "4d62b6751c9365c1b8e2b469b173c84318b64bd88cd7cf285e289aba85baca6f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -130,7 +130,7 @@
     "contractId": "P4-DISPLAY-SCALE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）のカードと時計の大きさを、設定で 100・90・80・70・60・50% の 6 つから選べるようにする。今は 100% に固定で、画面の近くで見る人には字が大きく、地図が狭い。直した後は、fleq config set displayScale 80 をして FlEq を起動し直すと、カードと時計が 80% に縮み、縮んで空いた所に行が多く入り、地図の陸が大きくなる。設定画面は後の契約（P4-SETTINGS-REGION-001）で、それまでは設定コマンドで変える。発注は 2 回（届ける側・画面の側）、main への配送は 1 回。残る差は AC06 だけに書く。段ごとの数は reconstruction/contracts/p4-display-scale-tables.md。",
-    "baseOid": "unassigned",
+    "baseOid": "36ff60252d53a06c5db9ea896b03c4ba61032ce3",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
