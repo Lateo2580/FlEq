@@ -277,7 +277,7 @@ const reportOf = (state: ShellState, id: string): ShellState["report"][number] =
 
 // 緊急地震速報のカードを今覆っている物: 右の列の上げた状態、開いたカード、左の列の上げたカードの id（下がっていなければ空）
 type ShellCover = "right" | "open" | readonly string[];
-// frame の緊急地震速報のカードごとの今の覆い（eew の順）。中間の層に下がったカードだけ、右の列は右の列の上げた状態、開いている間の左の列は開いたカード（under は開いたカードの id）、ほかは under（P4-EEW2-AC07 (3)(6)）。暗くない物は列へ下ろした取消のカードで、覆われていない（P4-CCD-AC04 (1)。数えると、同じ値の受信のたびに状態が新しくなり、押下が効かない）
+// frame の緊急地震速報のカードごとの今の覆い（eew の順）。中間の層に下がったカードだけ、右の列は右の列の上げた状態、開いている間の左の列は開いたカード（under は開いたカードの id）、ほかは under（P4-EEW2-AC07 (3)(6)）。暗くない物は列へ下ろした取消のカードで、覆われていない（P4-CCD-AC04 (1)。数えると、同じ値の sync でも基準を採って捨て、状態が新しい object になる）
 function coversOf(cards: readonly ShellDrawCard[], eew: readonly string[], open: boolean): ShellCover[] {
   const byId = new Map(cards.map((card) => [card.id, card] as const));
   return eew.map((id): ShellCover => {

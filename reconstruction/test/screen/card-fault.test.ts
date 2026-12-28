@@ -72,6 +72,15 @@ describe("P4-SCF-T02 the remaining EEW cards keep the places of the full set", (
     }
   });
 
+  // P4-CCD-AC01 (1)(2): 列の読めない 1 枚が在る間は、右の列が全部取消かを決められない
+  it("生きている速報か別の取消の列が読めない時、残った取消は列へ下りず、手前の場所・大きさ・札のまま", async () => {
+    const otherCancel: Input = [fixture("77_01_33_240613_VXSE45").replace(/<EventID>[^<]*<\/EventID>/, "<EventID>20240417999999</EventID>"), "VXSE45"];
+    const [, one, both] = await play([OTHER, WARNING], [CANCEL], [otherCancel]);
+    const full = screenFrame(input(one));
+    expect(full.cards[1]).toMatchObject({ layer: "top", rect: rect(1340, 548, 540, 259.5), token: "eew-small-cancel" });
+    for (const snapshot of [one, both]) expect(screenFrame(input(broken(snapshot, 0))).cards).toEqual([full.cards[1]]);
+  });
+
   it("6 件と omitted 2 で 1 枚が作れない時、5 枚と時計は 6 件とも作れた時と同じ場所、箱は同じ場所に「ほか 3 件」", async () => {
     const [eight] = await play(Array.from({ length: 8 }, (_, i): Input => [eewXml({ eventId: `2099010100000${i}`, at: `2099-01-01T00:00:0${i}+09:00`, areas: [["622", "3", "3"]] }), "VXSE43"]));
     const full = screenFrame(input(eight));

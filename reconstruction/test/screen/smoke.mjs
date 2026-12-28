@@ -480,6 +480,8 @@ async function run() {
     // 1 件は区域の一覧（412・622 を予測震度 4）を持つ大カード。一覧を出す報で 1 行も出なければ Fail（作者の裁定 2026-12-16 問い 2 A、ヘルツの 4 巡目の P2）
     const cards = Array.from({ length: count }, (_, i) => eewCard(i, { operation: training ? "training" : "normal", ...(count === 1 ? { rows: [area("412", 4), area("622", 4)] } : {}),
       ...(i === 0 ? make(full(LIMIT[field], ch), count) : {}) }));
+    // 1 件の取消は、右の列に生きている別の地震が在る間だけ、手前の大きい形で残る（P4-CCD-AC01）
+    if (field === "cancel" && count === 1) cards.push(eewCard(1));
     const listed = count === 1 && field !== "place" && field !== "cancel";
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, cards, 0), true);
@@ -487,7 +489,7 @@ async function run() {
     const read = painted ? await probe(limitRead) : null;
     const rowsIn = listed ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
     const shown = field === "cond" && count === 3 ? true : await evaluate(`[...document.querySelectorAll(".fx-eew, .fx-eewc")].some((card) => card.textContent.includes(${JSON.stringify(ch.repeat(5))}))`);
-    const placed = read != null && read.length === count && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at && card.wrong.length === 0) && (!listed || rowsIn >= 1);
+    const placed = read != null && read.length === cards.length && read.every((card) => card.over === 0 && card.below <= 0.5 && card.at && card.wrong.length === 0) && (!listed || rowsIn >= 1);
     check(`P4-EEW2 上限 ${field} ${kindName}${training ? " 訓練" : ""} ${count} 件`, placed && shown, JSON.stringify({ shown, read, rowsIn }));
   }
 
@@ -520,6 +522,39 @@ async function run() {
   check("P4-SCN-T03 緊急地震速報の大カードのページが 12 回の処理で 1 つ進み、描き直しの予約は 12 回目の 1 つだけ、点と区域名が替わり、timer は 1 本。時計が 1 時間戻っても 1 つだけ進む",
     scn.painted && scnCount >= 3 && scnSecond?.text === `2/${scnCount}` && scnSecond.dot === 1 && JSON.stringify(scn.asked[1]) === "[0,0,0,0,0,0,0,0,0,0,0,1]" && scnThird?.text === `3/${scnCount}` && scnThird.dot === 2
       && scnSecond.names.length >= 1 && scnThird.names.length >= 1 && scnThird.names.every((name) => !scnSecond.names.includes(name)) && scn.shown.every((item) => item?.timers === 1) && scnBack?.text === `${(3 % scnCount) + 1}/${scnCount}`, JSON.stringify(scn));
+
+  // P4-SCN-AC03 (1) 実不具合の再発防止: 2 ページ目で 5弱 に下がった続報を描き、6弱 の続報を受けて描く前に 1 秒の処理が 1 回来ても、描いた後の次の処理で 1 ページ目へ戻る。
+  // 描く前の処理が、描いていない 6弱 を見た事にすると、上がった事に気づかない
+  const raiseCard = (level) => eewSnapshot(sequence, [eewCard(0, { eventId: "20990101000098", max: { f: level, t: level }, rows: Array.from({ length: 24 }, (_, i) => area(String(600 + i), 4)) })], 0);
+  const raisePainted = () => until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const raiseTick = async (from, count = 1) => { await evaluate(`(() => { window.__paging = true; for (const ms of ${JSON.stringify(Array.from({ length: count }, (_, i) => scnAt(from + i)))}) { window.__now = ms; window.__lastTimeout.run(); } window.__paging = false; })()`); };
+  const raiseShown = async () => { await settle(); return evaluate(`(() => { const card = document.querySelector(".fx-eew"); return [card?.querySelector(".fx-int.is-large")?.textContent, card?.querySelector(".fx-eew-foot .fx-eewc-time")?.textContent.split("/")[0]]; })()`); };
+  sequence += 1;
+  server.publishWire(raiseCard(7), true);
+  const raise = { painted: [await raisePainted()], shown: [] };
+  await fire(scnAt(0));
+  await settle();
+  await raiseTick(1, 13);
+  raise.shown.push(await raiseShown());
+  sequence += 1;
+  server.publishWire(raiseCard(5), true);
+  raise.painted.push(await raisePainted());
+  raise.shown.push(await raiseShown());
+  raise.held = await hold();
+  sequence += 1;
+  raise.received = await deliver(raiseCard(7));
+  await raiseTick(14);
+  raise.unpainted = await evaluate(`document.querySelector(".fx-eew .fx-int.is-large")?.textContent`);
+  raise.released = await release();
+  raise.painted.push(await raisePainted());
+  raise.shown.push(await raiseShown());
+  await raiseTick(15);
+  raise.shown.push(await raiseShown());
+  await fire(null);
+  await settle();
+  check("P4-SCN-AC03 (1) 下がった続報を描いた後、上がった続報を描く前に 1 秒の処理が来ても、描いた後の次の処理で 1 ページ目へ戻る",
+    raise.painted.every(Boolean) && raise.held && raise.received && raise.unpainted === "5弱" && raise.released
+      && JSON.stringify(raise.shown) === JSON.stringify([["6弱", "2"], ["5弱", "2"], ["6弱", "2"], ["6弱", "1"]]), JSON.stringify(raise));
 
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
   // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 448±1px なら Pass。
@@ -600,6 +635,15 @@ async function run() {
   if (FONT_DIR == null) results.push({ id: lowId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(low)}` });
   else check(lowId, low != null && JSON.stringify(low.card) === "[1340,40,540,238]" && Math.abs(low.sum - 238) < 0.1 && Math.abs(low.chip[0] - 84) <= 0.5 && Math.abs(low.chip[1] - 37.5) < 0.1 && Math.abs(low.gap - 10) <= 0.5
     && low.before >= 10 && Math.abs(low.end) <= 0.5 && low.middles.every((value) => Math.abs(value) <= 1) && low.inside && await probe(fits), JSON.stringify(low));
+
+  // P4-CCD-RES-01: 低い形のいちばん高い 1 枚（震源 2 行・文 3 行で 313）。震源と文は「…」で切れ、2 つの時刻の行が残る
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [eewCard(0, { ...FIELDS.hypo(full(LIMIT.hypo, "震")), ...FIELDS.cancel(full(LIMIT.cancel, "取"), 1) })], 0), true);
+  const tallPainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const tall = tallPainted ? { read: await probe(limitRead), ...await probe(`(() => { const card = document.querySelector("#cards-middle .fx-eewc.is-cancel"); if (card == null) return null;
+    return { height: card.getBoundingClientRect().height, lines: [".fx-eew-line .fx-eewc-b", ".fx-eew-text > span"].map((name) => { const value = card.querySelector(name).textContent; return [value.split("\\n").length, value.endsWith("…")]; }), times: card.querySelector(".fx-eew-times").textContent }; })()`) } : null;
+  check("P4-CCD-RES-01 低い形の上限（震源 64 字・文 64 字）: 高さ 313、震源 2 行と文 3 行が「…」で切れ、字が行に収まり、時刻の行が残る", tall != null && tall.height === 313 && JSON.stringify(tall.lines) === "[[2,true],[3,true]]"
+    && tall.times === "09:00:10 発表　09:01 取消" && tall.read.length === 1 && tall.read.every((card) => card.over === 0 && Math.abs(card.below) <= 0.5 && card.at && card.wrong.length === 0), JSON.stringify(tall));
 
   // P4-SCF-T05（P4-SCF-AC04・AC05）: 作れないカードと緊急地震速報のカードがある公開を 3 回。緊急地震速報は続報に替わり、上の中央に 1 行、console の診断は 1 回、外へ出た例外は 0 件
   const warned = [], thrown = [];

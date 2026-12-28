@@ -834,7 +834,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     list = [lowered("A"), home, tsunami, quake, warnCard];
     const kept = screen.sync();
     expect(kept).toMatchObject({ open: true, eew: ["A"] });
-    // 同じ値をもう 1 回受けても、描いてある画面への押下が効く
+    // 同じ値をもう 1 回当てても、状態の object は替わらない
     expect(screen.sync()).toBe(kept);
     list = [home, tsunami, quake, warnCard];
     expect(screen.sync()).toMatchObject({ open: false });

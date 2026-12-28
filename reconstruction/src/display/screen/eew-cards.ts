@@ -294,8 +294,10 @@ const cardId = (card: EewCard): string => `eew:${card.operation}:${card.eventId}
 const eewCards: ShellCardSource = (snapshot) => {
   const cards = snapshot.current.eew.wire.cards;
   const shape = cards.length === 1 ? 1 : cards.length === 2 ? 2 : 3;
-  // 右の列が全部取消で 2 枚までの間、手前に置かず列へ下ろす（P4-CCD-AC01）。欄の欠けた 1 枚がここで例外になると、ほかのカードも出ない（P4-SCF-AC02）
-  const right = cards.filter((card) => card?.slot?.column === "right"), lowering = right.length <= 2 && right.every((card) => card.cancel != null);
+  // 右の列が全部取消で 2 枚までの間、手前に置かず列へ下ろす（P4-CCD-AC01）。列の読めない 1 枚は、右の列で続いている速報かもしれないので、その間は下ろさない。
+  // 欄の欠けた 1 枚がここで例外になると、ほかのカードも出ない（P4-SCF-AC02）
+  const columns = cards.map((card) => card?.slot?.column), right = cards.filter((_, i) => columns[i] === "right");
+  const lowering = columns.every((column) => column === "left" || column === "right") && right.length <= 2 && right.every((card) => card.cancel != null);
   return cards.map((card) => (): ShellCard => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
     const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null };
