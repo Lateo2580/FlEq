@@ -25,6 +25,14 @@ describe("P4-RGN-T01 contractBoundary: the text of region becomes codes", () => 
     // P4-ISL-T01: 市と別の番号を持つ島
     ["4220202", { pref: "42", city: "4220202", weather: "4220202", eew: "737", tsunami: ["730"] }],
     ["鹿児島県薩摩川内市甑島", { pref: "46", city: "4621502", weather: "4621502", eew: "775", tsunami: ["773"] }],
+    // P4-ISL-T01: 北九州市の 7 区。八幡東区・八幡西区は、気象庁の対応表が名指ししない
+    ["4010800", { pref: "40", city: "4010800", weather: "4010000", eew: "711", tsunami: ["711"] }],
+    ["福岡県北九州八幡西区", { pref: "40", city: "4010900", weather: "4010000", eew: "711", tsunami: ["711"] }],
+    ["4010100", { pref: "40", city: "4010100", weather: "4010000", eew: "711", tsunami: ["710"] }],
+    ["4010300", { pref: "40", city: "4010300", weather: "4010000", eew: "711", tsunami: ["711"] }],
+    ["4010500", { pref: "40", city: "4010500", weather: "4010000", eew: "711", tsunami: ["711"] }],
+    ["4010600", { pref: "40", city: "4010600", weather: "4010000", eew: "711", tsunami: ["711"] }],
+    ["4010700", { pref: "40", city: "4010700", weather: "4010000", eew: "711", tsunami: ["710"] }],
     ["宇都宮市", "notFound"], ["東京都北区", "notFound"], ["2213100", "notFound"], ["栃木県", "notFound"],
     ["栃木県日光市", { pref: "09", city: "0920600", weather: null, eew: "310", tsunami: [] }],
     ["栃木県宇都宮市/日光市今市", { pref: "09", city: "0920100", weather: null, eew: "311", tsunami: [] }],
