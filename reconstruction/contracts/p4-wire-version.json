@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "22eb16c9c5a87df99ff84cc692ca7bb887db80b233c70b46ebf660e92aeffbcd",
+    "sha256": "18949f155214c115dcdc583b88fdcbbdf21e86483ea2b4129f8da408a954f355",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -72,7 +72,7 @@
     "contractId": "P4-WIRE-VERSION-001",
     "mode": "implementation",
     "objective": "画面へ送る値の形が変わったのに、版の字（今は p4-display-wire-v3）を上げ忘れたまま配送するのを、試験で止める。画面は、版の字が違えば自分で 1 回読み直す（P4-SCREEN-RECONNECT-001）が、同じなら読み直さない。だから、/display を開いたまま FlEq だけを新しい版に替えた時、版の字が同じで値の形だけが違うと、古い画面が読み違える（構造的欠陥台帳の 244。実際に起きた記録は無い）。足すのは、試験 1 つ、決まり 1 文、画面の版の字を型で縛る事。画面の見た目、画面へ送る値、保存、通知、音は変えない。",
-    "baseOid": "unassigned",
+    "baseOid": "e781d213dcf87300b74e5375941a7f63585e07c8",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
