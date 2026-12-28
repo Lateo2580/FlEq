@@ -588,7 +588,9 @@ async function run() {
   for (const [name, cards, reads] of [
     ["取消の本文（句点と読点と括弧）", cancelText("誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。"), [[BODY, ".row", ["誤報のため、緊急地震速報（警報）", "を取り消します。", "強い揺れは来ません。"]]]],
     // 実の幅が計算の幅よりずっと狭い字。画面が折る形（normal）では行の区切りが消えて 1 行になる
-    ["取消の本文（半角の i 40 字）", cancelText("i".repeat(40)), [[BODY, ".row", ["iiiiiiiiiiiiiiii", "iiiiiiiiiiiiiiii", "iiiiiiii"]]]],
+    ["取消の本文（半角の i 40 字）", cancelText("i".repeat(40)), [[BODY, ".row", ["iiiiiiiiiiiiiiiii", "iiiiiiiiiiiiiiiii", "iiiiii"]]]],
+    // P4-LS-T02 (2): 計算か CSS の片方だけが字の間を足すと落ちる（描いた行が欄を越えるか、2 行になる）
+    ["取消の本文（漢字 16 字と句点）", cancelText("震震震震震震震震震震震震震震震震。"), [[BODY, ".row", ["震震震震震震震震震震震震震震震震。"]]]],
     ["小さい形の取消の震源", [{ ...cancelled(0), hypo: { text: "山梨県東部・富士五湖東方沖", cut: false } }, eewCard(1)], [[".fx-eewc.is-cancel .fx-eew-cancelrow .fx-eewc-b", ".fx-eew-stack", ["震源 山梨県東部・", "富士五湖東方沖"]]]],
     ["大カードの Condition と 40px の区域名", [eewCard(0, { rows: [area("412", 6), area("740", 5, "震震、震震震震震震震震震")] })],
       [[".fx-eew .fx-eew-cd", ".fx-eew-col", ["震震、", "震震震震震震震震", "震"]], [".fx-eew-maxrow .fx-eew-area", ".fx-eew-maxrow", ["山梨県東部・", "富士五湖"]], [".fx-eew .fx-eew-name", ".fx-eew-col", ["山梨県東部・", "富士五湖"]]]],
@@ -603,6 +605,23 @@ async function run() {
       drawnLines.every(({ expected, drawn }) => drawn != null && JSON.stringify(drawn.map(({ line }) => line)) === JSON.stringify(expected) && drawn.every(({ ok }) => ok)), JSON.stringify(drawnLines));
     check(`P4-EEWL-T02 ${name}: 長さの変わる字だけが white-space: pre`, read != null && read.length === cards.length && read.every((card) => card.wrong.length === 0), JSON.stringify(read));
   }
+
+  // P4-LS-T02 (1)・T03 (1): 上の最後の場面（大カード）が出ている画面で、字の間がその字の大きさの割合で掛かり、時計の数字の箱が字の間 0 の「0」の幅より同じ量だけ狭い。期待の数は字で書く
+  const spacing = await probe(`(() => { const of = (selector) => { const s = getComputedStyle(document.querySelector(selector)); return [parseFloat(s.fontSize), parseFloat(s.letterSpacing)]; };
+    const box = document.querySelector("#clock-time > .fx-d"), zero = document.createElement("span");
+    zero.style.display = "inline-block"; zero.style.letterSpacing = "0"; zero.textContent = "0"; box.parentNode.append(zero);
+    const narrower = zero.getBoundingClientRect().width - box.getBoundingClientRect().width; zero.remove();
+    return { read: [of(".fx-eew .fx-eew-name"), of("#clock-time > .fx-d"), of(".fx-eew .fx-int.is-large .fx-int-top")], narrower }; })()`);
+  check("P4-LS-T02 30px・56px・84px の字の letter-spacing が −1.2px・−2.24px・−3.36px", spacing != null
+    && [[30, -1.2], [56, -2.24], [84, -3.36]].every(([size, want], i) => spacing.read[i][0] === size && Math.abs(spacing.read[i][1] - want) < 0.005), JSON.stringify(spacing));
+  check("P4-LS-T03 時計の時分の数字の箱が、字の間 0 の「0」の幅より 2.24px 狭い", spacing != null && Math.abs(spacing.narrower - 2.24) <= 0.1, JSON.stringify(spacing));
+  // P4-LS-T03 (2)（P4-LS-AC04 (2) の例）: 左の列の取消 D・E。E の震源名が 1 行に入ってカードが時計の矩形に掛からず、時計は左下の年月日つき
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [cancelled(3), eewCard(4, { hypo: { text: "震".repeat(13), cut: false }, cancel: { at: "2099-01-01T09:01:00+09:00", text: { text: "震".repeat(64), cut: false }, form: "small" } })], 0), true);
+  const leftPainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const left = leftPainted ? await probe(`(() => { const e = [...document.querySelectorAll(".fx-eewc.is-cancel")].find((card) => card.textContent.startsWith("E")), clock = document.getElementById("clock");
+    return { height: e?.getBoundingClientRect().height ?? null, left: e?.getBoundingClientRect().left ?? null, bottom: e?.getBoundingClientRect().bottom ?? null, clockLeft: clock.getBoundingClientRect().left, date: document.getElementById("clock-date").textContent }; })()`) : null;
+  check("P4-LS-T03 左の列の取消 E が左 40px・高さ 409px・下端 957px で、時計は左 40px の年月日つき", left != null && left.height != null && Math.abs(left.height - 409) < 0.5 && Math.abs(left.left - 40) < 0.5 && Math.abs(left.bottom - 957) < 0.5 && Math.abs(left.clockLeft - 40) < 0.5 && left.date !== "", JSON.stringify(left));
 
   // P4-EUA-T03（P4-EUA-AC03）: 区域不明の印が「最大予測震度」の字の行に収まる。余りの少ない組だけを描く。地域名はどれも空なので、小さいカードは空の欄が 1 行分の 42.5px を取ることも見る（P4-EUA-AC02）
   for (const [name, count, operation, unknownAreas, text] of [["1 枚の訓練の 200", 1, "training", 200, "区域不明200"], ["2 枚の通常の 2", 2, "normal", 2, "区域不明 2"],
@@ -633,7 +652,7 @@ async function run() {
       middles: [title, t].map((r) => (r.top + r.bottom - k.top - k.bottom) / 2), inside: [...card.querySelectorAll(".row span")].every((s) => { const r = s.getBoundingClientRect(); return r.left >= c.left && r.right <= right + 0.5; }) }; })()`) : null;
   const lowId = "P4-CCD-T04 訓練の取消 1 枚の低い形: 行の高さの和がカードの高さで、「取消」・見出し・「訓練」が 1 行に収まり、字が箱からはみ出さない";
   if (FONT_DIR == null) results.push({ id: lowId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(low)}` });
-  else check(lowId, low != null && JSON.stringify(low.card) === "[1340,40,540,238]" && Math.abs(low.sum - 238) < 0.1 && Math.abs(low.chip[0] - 84) <= 0.5 && Math.abs(low.chip[1] - 37.5) < 0.1 && Math.abs(low.gap - 10) <= 0.5
+  else check(lowId, low != null && JSON.stringify(low.card) === "[1340,40,540,238]" && Math.abs(low.sum - 238) < 0.1 && Math.abs(low.chip[0] - 81.6) <= 0.5 && Math.abs(low.chip[1] - 37.5) < 0.1 && Math.abs(low.gap - 10) <= 0.5
     && low.before >= 10 && Math.abs(low.end) <= 0.5 && low.middles.every((value) => Math.abs(value) <= 1) && low.inside && await probe(fits), JSON.stringify(low));
 
   // P4-CCD-RES-01: 低い形のいちばん高い 1 枚（震源 2 行・文 3 行で 313）。震源と文は「…」で切れ、2 つの時刻の行が残る
@@ -674,20 +693,20 @@ async function run() {
   // P4-QCD-AC07 (4)(5): 字の幅。震央地名はコード表（シート 41）の全部
   process.env.FLEQ_JMA_CODES = join(repo, JSON.parse(readFileSync(join(repo, "reconstruction/assets/gis/manifest.json"), "utf8")).knownCodes.source.inputPath);
   const placeNames = (await import("../../tools/telegram-gen/telegram-gen.mjs")).choices("VXSE53").places.map(({ name }) => name);
-  // 折った行の数は、製品のカードの行から読む（折りの決まりを smoke に写さない）
+  // 折った行の数は、製品のカードの行から読む（折りの決まりを smoke に写さない）。幅はどれも字の間を足した値（canvas の measureText は CSS の字の間を含まない）
   const nameBase = quakeSnapshot(0), nameSnapshot = { ...nameBase, current: { ...nameBase.current, earthquake: { ...nameBase.current.earthquake, wire: { ...nameBase.current.earthquake.wire, rows: [...placeNames, "震源は調査中です"].map((name, i) => ({ ...quakeRows[0], eventId: `n${i}`, hypo: { text: name, cut: false } })) } } } };
   const quakeWidths = await evaluate(`(async () => { const { quakeCards } = await import("/display/quake-cards.js"), { LAYOUT } = await import("/display/tokens.js"), ctx = document.createElement("canvas").getContext("2d");
-    const width = (text, size, weight) => { ctx.font = weight + " 100px 'BIZ UDPGothic'"; return Math.round(ctx.measureText(text).width * size) / 100; };
-    const time = Math.max(...Array.from({ length: 1440 }, (_, i) => width(String(Math.floor(i / 60)).padStart(2, "0") + ":" + String(i % 60).padStart(2, "0"), 30, 400)));
+    const width = (text, size, weight) => { ctx.font = weight + " 100px 'BIZ UDPGothic'"; return Math.round((ctx.measureText(text).width + [...text].length * LAYOUT.letterSpacing * 100) * size) / 100; };
+    const declared = LAYOUT.quakeCard.time + 5 * LAYOUT.letterSpacing * 30, time = Math.max(...Array.from({ length: 1440 }, (_, i) => width(String(Math.floor(i / 60)).padStart(2, "0") + ":" + String(i % 60).padStart(2, "0"), 30, 400)));
     // 名前ごとに、実の幅が入るのに折った物と、入らないのに 1 行にした物
     const made = quakeCards(${JSON.stringify(nameSnapshot)}, 0)[0]();
-    const names = [["ふつう", 32, 376], ["圧縮", 30, 392 - LAYOUT.quakeCard.time]].map(([form, size, room], k) => { const read = made.forms[k].body.map((row) => { const drawn = row.texts.at(-1).texts[0].text, name = drawn.replaceAll("\\n", ""); return { name, real: width(name, size, 700), rows: drawn.split("\\n").length }; });
+    const names = [["ふつう", 32, 376], ["圧縮", 30, 392 - declared]].map(([form, size, room], k) => { const read = made.forms[k].body.map((row) => { const drawn = row.texts.at(-1).texts[0].text, name = drawn.replaceAll("\\n", ""); return { name, real: width(name, size, 700), rows: drawn.split("\\n").length }; });
       return { form, room, widest: Math.max(...read.map((item) => item.real)), over: read.filter((item) => item.real > room), folded: read.filter((item) => item.rows > 1 && item.real <= room), missed: read.filter((item) => item.rows === 1 && item.real > room) }; });
     const asked = Object.fromEntries(["山梨県東部・富士五湖", "熊本県天草・芦北地方", "カムチャツカ半島付近", "ニュージーランド付近", "震源は調査中です"].map((name) => [name, [width(name, 32, 700), width(name, 30, 700)]]));
     const sub = { "20:02": width("20:02", 30, 400), "M7.4 深さ 50km": width("M7.4 深さ 50km", 30, 400), "M9.9 深さ 700km 以上": width("M9.9 深さ 700km 以上", 30, 400), "津波の心配はありません": width("津波の心配はありません", 30, 400) };
     const head = { "地震 24時間": width("地震 24時間", 40, 700), "5/5": width("5/5", 30, 400), "2048 件": width("2048 件", 30, 400) };
     const chips = Object.fromEntries([["まだ", 30, 58], ["不明", 30, 58], ["遠地", 30, 58], ["取消", 32, 64]].map(([text, size, room]) => [text, { real: width(text, size, 700), room }]));
-    return { places: ${placeNames.length}, time, declared: LAYOUT.quakeCard.time, names, asked, sub, head, chips }; })()`);
+    return { places: ${placeNames.length}, time, declared, names, asked, sub, head, chips }; })()`);
   const quakeSum = (values) => Object.values(values).reduce((total, value) => total + value, 0);
   results.push({ id: "P4-QCD-AC07 (4)(5) 量った幅（px）。chips は小さい震度の箱の字と、枠の線の内側の幅", status: "Record", detail: JSON.stringify(quakeWidths) });
   if (FONT_DIR != null) check("P4-QCD-AC07 (3)(4) 実の幅が入る震央地名は折らず、入らない名前は折る。時刻・2 行目・見出しの字が置き場に入る", quakeWidths != null && quakeWidths.places === 343 && quakeWidths.time <= quakeWidths.declared && quakeWidths.names.every((item) => item.folded.length + item.missed.length === 0)
@@ -768,7 +787,7 @@ async function run() {
     ["再取得失敗 10 分野と緊急地震速報", "unsatisfied", true, [[128, "再取得失敗", TEN_LINES], [48, "情報が未確認", ["緊急地震速報"]]]],
     ["情報が未確認 10 分野", "recovered", false, [[128, "情報が未確認", TEN_LINES]]],
     ["再取得中 10 分野", "running", false, [[128, "再取得中", TEN_LINES]]],
-    ["情報が未確認 11 個", "recovered", true, [[168, "情報が未確認", ["緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風"]]]],
+    ["情報が未確認 11 個", "recovered", true, [[168, "情報が未確認", ["緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・土砂災害・", "洪水・気象防災速報・地方の情報・", "台風"]]]],
   ]) {
     const boxes = await statusRows(domainsOf(state, eewLost)), inks = boxes == null ? null : await probe(domainRead);
     check(`P4-DR-T02 ${name}: 高さと段の字、間 16、中央 960、状態の字だけ太字で 1 段目、名前の左の端はそろい間 18、面と字の色は token のとおり、字は箱の中`, boxes != null && boxes.length === want.length

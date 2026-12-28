@@ -12,6 +12,8 @@ import { measure, servePage } from "./measure.mjs";
 
 const repo = join(import.meta.dirname, "../../..");
 const SHAPES = join(repo, "reconstruction/assets/gis/shapes");
+// 本物の書体（BIZ UDPGothic の BIZUDPGothic-Regular.ttf・Bold.ttf）の dir。書体の file は repo に入れない（screen/smoke.mjs と同じ）
+const FONT_DIR = process.env.FLEQ_SMOKE_FONT_DIR ?? null;
 const work = mkdtempSync(join(tmpdir(), "fleq-m0-smoke-"));
 const results = [];
 const check = (id, ok, detail) => { results.push({ id, status: ok ? "Pass" : "Fail", detail }); };
@@ -188,6 +190,14 @@ async function run() {
   await chrome.open(`http://127.0.0.1:${server.port}/display`);
   check("T07 形の要素ができる", await until(`(document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 1000`, 15000), "#map-land-shape");
   await until(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length >= 4`);
+  // P4-LS-T05: 本物の書体を、字を描く前に入れる。代わりの書体では字の幅の確かめにならないので、入っていなければ Fail（無い書体の名前で量った幅と比べる）
+  const b64 = (name) => readFileSync(join(FONT_DIR, `BIZUDPGothic-${name}.ttf`)).toString("base64");
+  const faces = FONT_DIR == null ? "" : `for (const [weight, data] of [["400", "${b64("Regular")}"], ["700", "${b64("Bold")}"]]) {
+    const face = new FontFace("BIZ UDPGothic", Uint8Array.from(atob(data), (x) => x.charCodeAt(0)), { weight }); await face.load(); document.fonts.add(face); }`;
+  check("書体 BIZ UDPGothic が page に入った", await evaluate(`(async () => { ${faces}
+    const ctx = document.createElement("canvas").getContext("2d"), width = (font) => { ctx.font = font; return ctx.measureText("緊急地震速報（警報）を取り消します。").width; };
+    const [regular, bold, other] = ["100px 'BIZ UDPGothic'", "700 100px 'BIZ UDPGothic'", "100px 'NoSuchFont123'"].map(width);
+    return regular !== other && bold !== regular; })()`), FONT_DIR ?? "FLEQ_SMOKE_FONT_DIR が無い");
   const resources = await evaluate(`performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith("/display/map/")).sort()`);
   check("T07 取った形の file が 4 つ（P4-MAP-RES-01、P4-TSL-T04 (d)）", JSON.stringify(resources) === JSON.stringify(["/display/map/forecastLocalE.anchors.v1.json", "/display/map/forecastLocalE.overview.v1.json", "/display/map/pref.overview.v1.json", "/display/map/tsunamiArea.overview.v1.json"]), JSON.stringify(resources));
   const expected = await evaluate(`(async () => { const map = await import("/display/map.js"); const pref = map.readShapes(await (await fetch("/display/map/pref.overview.v1.json")).json()); return map.shapePaths(pref, map.overviewView(100)).map((item) => item.d).join(""); })()`);
@@ -227,6 +237,12 @@ async function run() {
     const text = item == null ? null : [...document.querySelectorAll(".map-label")].find((t) => Number(t.getAttribute("x")) === item.x && Number(t.getAttribute("y")) === item.y);
     return text == null ? null : [text.textContent, getComputedStyle(text).fill]; })()`);
   check("T07 区域の字の色は token のとおり（741 の「4」は ink-dark）", JSON.stringify(label741) === JSON.stringify(["4", "rgb(0, 0, 0)"]), JSON.stringify(label741));
+  // P4-LS-T05: 区域の字の字の間と描いた送り幅、名札の箱の幅が、計算の幅（17.27px・131.2px）と合う
+  const widths = await evaluate(`(() => { const item = window.__mapFrame.map.find((p) => p.code === "741")?.label;
+    const text = item == null ? null : [...document.querySelectorAll(".map-label")].find((t) => Number(t.getAttribute("x")) === item.x && Number(t.getAttribute("y")) === item.y);
+    return text == null ? null : { spacing: parseFloat(getComputedStyle(text).letterSpacing), advance: text.getComputedTextLength(), name: document.querySelector(".map-name").getBoundingClientRect().width }; })()`);
+  check("P4-LS-T05 区域の字の letter-spacing が −0.96px、741 の「4」の送り幅が 17.27px、名札の幅が 131.2px", widths != null
+    && Math.abs(widths.spacing + 0.96) < 0.005 && Math.abs(widths.advance - 17.27) <= 0.1 && Math.abs(widths.name - 131.2) <= 0.5, JSON.stringify(widths));
   // × 印の外形（表 §3 の 5・DS-CSS-14）: 線の端は丸く、太さは 24・18・10、ink の線の外接は箱 56px
   const cross = await evaluate(`(() => { const paths = [...document.querySelectorAll("#map g[transform^='translate'] path")];
     const ink = paths[0], box = ink?.getBBox(), width = Number(ink?.getAttribute("stroke-width"));

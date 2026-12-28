@@ -144,14 +144,14 @@ function forecastRow(level: number): MapKindRow | null {
   const no = level >= 1 && level <= 9 ? level : level === 0 ? 10 : level === -1 ? 11 : level === -2 ? 12 : null;
   return no == null ? null : MAP_KINDS[no - 1];
 }
-// 字の幅（表 §3 の 8）。「1」だけ狭く、2 字の段は 2 字の幅
-const glyphWidth = (text: string): number => (text === "1" ? LAYOUT.map.glyph.one : text.length === 1 ? LAYOUT.map.glyph.digit : LAYOUT.map.glyph.pair);
+// 字の幅（表 §3 の 8）。「1」だけ狭く、2 字の段は 2 字の幅。glyph は字の間 0 の値なので、字の間を字の数だけ足す（P4-LS-AC05）
+const glyphWidth = (text: string): number => (text === "1" ? LAYOUT.map.glyph.one : text.length === 1 ? LAYOUT.map.glyph.digit : LAYOUT.map.glyph.pair) + text.length * LAYOUT.letterSpacing * LAYOUT.map.glyph.size;
 // 字の色（表 §2 の入力の例、DS-MAP-05・06）
 const INK_ON = new Set(["int-3", "int-6p", "int-7"]);
 
-// 名札の箱の幅と高さ（表 §3 の 6）。shortcut: 字の幅は 1 字 30px で数える（半角の字も全角の幅）。半角を含む震源名が出たら字の表で数える
+// 名札の箱の幅と高さ（表 §3 の 6）。shortcut: 字の幅は 1 字 30px に字の間を足して数える（半角の字も全角の幅）。半角を含む震源名が出たら字の表で数える
 function nameSize(text: string, lettered: boolean, training: boolean): readonly [number, number] {
-  const n = LAYOUT.map.name, chars = [...text].length * n.text;
+  const n = LAYOUT.map.name, chars = [...text].length * (1 + LAYOUT.letterSpacing) * n.text;
   if (lettered) {
     // shortcut: letter の札の大きさは地震の札 fx-eq を仮に当てた（DS-OPEN-129・Pi の段で決め直す）
     const inner = n.eq.left + n.eq.chip + n.eq.gap + (training ? n.training.chip + n.training.gap : 0) + chars + n.eq.right;

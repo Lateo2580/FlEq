@@ -42,7 +42,7 @@ function cssVariables(): void {
   const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
   const put = (name: string, value: string) => document.documentElement.style.setProperty(name, value);
   const walk = (prefix: string, value: unknown): void => {
-    if (typeof value === "number") put(`--${prefix}`, prefix === "dim" ? String(value) : `${value}px`);
+    if (typeof value === "number") put(`--${prefix}`, prefix === "dim" || prefix === "letter-spacing" ? String(value) : `${value}px`);
     else if (typeof value === "object" && value !== null && !Array.isArray(value))
       for (const [key, inner] of Object.entries(value)) walk(prefix === "" ? kebab(key) : `${prefix}-${kebab(key)}`, inner);
   };

@@ -6,10 +6,10 @@
 <style>
   /* px と色は tokens.ts の値を main.ts が起動の時に CSS の変数へ入れる。ここに数と色の字を直に書かない（P4-DS-AC01 (5)）。 */
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-ground-sea); }
-  /* 画面の根（DS-CSS-01）: 字 ink、tabular-nums、keep-all、行の高さ 1.25 */
+  /* 画面の根（DS-CSS-01）: 字 ink、tabular-nums、keep-all、行の高さ 1.25。字の間（DS-TYPE-17）は全部の要素に掛ける。根だけだと、根の字の大きさで決まった px が子へ渡る（P4-LS-AC02） */
   #screen { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); transform-origin: 0 0;
     color: var(--c-ink); font-family: "BIZ UDPGothic", sans-serif; font-size: var(--card-text); line-height: 1.25; word-break: keep-all;
-    font-variant-numeric: tabular-nums; }
+    font-variant-numeric: tabular-nums; } #screen, #screen * { letter-spacing: calc(var(--letter-spacing) * 1em); }
   /* 層ごとの container。中間の層は cover の切り抜き（clip-path）を main.ts が当てる */
   #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); }
   #cards-middle { z-index: 1; }
@@ -42,8 +42,8 @@
   #clock-time { font-size: var(--clock-text-time); font-weight: 700; line-height: 1; }
   /* 秒（DS-CLOCK、spec:826）: 時分の後ろに space-2 空けて 28px。太さ・色・行の高さは #clock-time から受け、字の下端は baseline で時分とそろう */
   .fx-clock-sec { font-size: var(--clock-text-sec); margin-left: var(--space-s2); }
-  /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ幅 1ch の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。コロンと「/」は箱の外 */
-  .fx-d { display: inline-block; width: 1ch; text-align: center; }
+  /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ同じ幅の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。1ch は字の間を含まないので足す（P4-LS-D-CLOCK-BOX）。コロンと「/」は箱の外 */
+  .fx-d { display: inline-block; width: calc(1ch + var(--letter-spacing) * 1em); text-align: center; }
   /* 状態の行の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。面を持つのは行ごとの箱で、幅は字の長さ（P4-SN-AC04）。字は根の大きさ */
   #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;
     display: flex; flex-direction: column; align-items: center; gap: var(--status-gap); white-space: nowrap; }

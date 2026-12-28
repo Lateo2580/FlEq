@@ -29,13 +29,13 @@ const FIXED: ReadonlyMap<string, readonly [number, number]> = new Map<string, re
 const glyph = (ch: string): number => (/[0-9]/.test(ch) ? 0.76 : ch === " " ? 0.334 : ch === "\u3000" ? 0.667 : /[a-z]/.test(ch) ? 0.96
   : /[、。，．・（）「」『』［］〔〕：；]/.test(ch) ? 0.601 : 1);
 // 行はここで決め、改行でつないで渡す。画面は折らない（P4-EEWL-AC01）: 折り方が 2 つあると、画面だけが折る字で最後の行が切れる。空白か閉じる約物の後と、始めの括弧の前で折る（P4-EEWL-AC03）。
-// どちらの式も空白を次の字の頭に付けて切り出す（行の頭の空白だけを落とせば済む）。PIECES は 1 行に入らない語を分ける形で、約物 3 字までを前の字から離さない
+// どちらの式も空白を次の字の頭に付けて切り出す（行の頭の空白だけを落とせば済む）。PIECES は 1 行に入らない語を分ける形で、約物 3 字までを前の字から離さない。幅には字の間を全部の字に足す。CSS は行の最後の字の後ろにも入れる（P4-LS-D-LAST-CHAR）
 const BREAKS = /(?<![ \u3000])(?=[ \u3000]+[^ \u3000、。，．・）」』］〕！？])|(?<=[、。，．・）」』］〕！？])(?![ \u3000、。，．・）」』］〕！？])|(?<![ \u3000（「『［〔])(?=[（「『［〔])/;
 const PIECES = /[ \u3000]*[^ \u3000](?:[ \u3000]*[、。，．・）」』］〕！？]){0,3}/gu;
 function lines(text: string, size: number, width: number, weight: Weight): string[] {
   const clean = text.replace(/[\t-\r \u0085\u2028\u2029]+/g, " ").replace(/^[ \u3000]+|(?<![ \u3000])[ \u3000]+$/g, ""); // 改行をそのまま渡すと計算に無い行が増える（P4-EEWL-AC02）
-  if ((FIXED.get(clean)?.[weight === 400 ? 0 : 1] ?? Infinity) * size <= width) return [clean];
-  const end = (from: number, part: string): number => [...(from > 0 ? part : part.replace(/^[ \u3000]+/, ""))].reduce((total, ch) => total + glyph(ch) * size, from);
+  if (((FIXED.get(clean)?.[weight === 400 ? 0 : 1] ?? Infinity) + LAYOUT.letterSpacing * [...clean].length) * size <= width) return [clean];
+  const end = (from: number, part: string): number => [...(from > 0 ? part : part.replace(/^[ \u3000]+/, ""))].reduce((total, ch) => total + (glyph(ch) + LAYOUT.letterSpacing) * size, from);
   const split = (part: string, finer: RegExp): string[] => (end(0, part) <= width ? [part] : part.match(finer) ?? []);
   const rows = [""]; let used = 0;
   for (const word of clean.split(BREAKS)) for (const [index, piece] of split(word, PIECES).flatMap((part) => split(part, /[ \u3000]*[^ \u3000]/gu)).entries()) {

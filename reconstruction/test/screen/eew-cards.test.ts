@@ -82,7 +82,7 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
       .toEqual([[322, false], [322, false], [322, false]]);
   });
 
-  // 警報の取消の本文は本物の書体の 400 で 486.01px で 488px に 1 行、700 なら 489.01px で 2 行（太さの取り違えはここで落ちる）
+  // 警報の取消の本文は字の間 −0.04em で 400 なら 464.41px、700 なら 467.41px で、どちらも 488px に 1 行（太さの取り違えはここでは落ちない。P4-LS-AC08）
   // 1 件の取消は、右の列に生きている別の地震（synth(9)）が後から入ると、大きい形のまま手前に残る（P4-CCD-AC01 (5)）
   it("取消: 1 件は大きい形（札なし、中身の高さ 310・347.5・392.5）、2 件の中の取消は小さい形で、短い字の組 259.5・長い字の組 297", async () => {
     const [one] = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"]], [[fixture("37_01_03_240613_VXSE43"), "VXSE43"]], [synth(9)]);
@@ -171,12 +171,12 @@ describe("P4-EEW2-T04 AC09: the chips and texts of the area rows", () => {
 
   it("震源のある報の区域名と Condition の列は 256px（488−72−10−10−140、DS-CSS-08）で、入らない字は折って行の高さを中身に合わせる。「以上」の札の行は 60", async () => {
     const cond = (code: string, value: string) => (xml: string) => xml.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${value}</Condition>`);
-    // 「既に主要動到達と推測」は 300px で 256px に入らず 2 行、270px の字（8 字と読点）も 2 行、36 byte の字（12 字、WIRE_LIMITS.condition の上限）は 2 行（DS-EEW-26）
-    // 数字 12 字は DS-GAP-09 の実測（30px で 22.80px）で 273.6px、256px に入らず 2 行（ヘルツの P1:「0」14 字の見積もり 231px が実測 319.2px より小さかった）。11 字の 250.8px は 256px に 1 行で入る（行の中の間 16 の 244px なら 2 行）。「W」9 字は本物の書体の英大文字の最大 1.0em で 270px、2 行（smoke の英大文字の Fail）
+    // 幅は字の間 −0.04em を足した値（P4-LS-AC03）。「既に主要動到達と推測」は 288px で 256px に入らず 2 行、8 字と読点は 247.23px で 1 行（行の中の間 16 の 244px なら 2 行）、36 byte の字（12 字、WIRE_LIMITS.condition の上限）は 2 行（DS-EEW-26）
+    // 数字 12 字は 259.2px で 256px に入らず 2 行（ヘルツの P1:「0」14 字の見積もり 231px が字の間 0 の実測 319.2px より小さかった）。11 字の 237.6px は 1 行で入る。「W」9 字は本物の書体の英大文字の最大 1.0em で数えて 259.2px、2 行（smoke の英大文字の Fail）
     const [card] = await cardsOf([synth(1, { areas: [["622", "4", "4"], ["620", "4", "4"], ["632", "4", "4"], ["760", "5-", "over"], ["631", "4", "4"], ["621", "4", "4"], ["630", "4", "4"]],
       body: (body) => cond("630", "W".repeat(9))(cond("621", "0".repeat(11))(cond("631", "0".repeat(12))(cond("632", "震".repeat(12))(cond("620", `${"震".repeat(8)}、`)(cond("622", "既に主要動到達と推測")(body)))))) })]);
     const of = (code: string) => (card.inner ?? []).flat().find((row) => row.token === "eew-area" && areaOf(row)[2] === NAME(code))!;
-    expect([of("622").height, of("620").height, of("632").height, of("760").height, of("631").height, of("621").height, of("630").height]).toEqual([12 + 3 * 37.5, 12 + 3 * 37.5, 12 + 3 * 37.5, 12 + 60, 12 + 3 * 37.5, 12 + 2 * 37.5, 12 + 3 * 37.5]);
+    expect([of("622").height, of("620").height, of("632").height, of("760").height, of("631").height, of("621").height, of("630").height]).toEqual([12 + 3 * 37.5, 12 + 2 * 37.5, 12 + 3 * 37.5, 12 + 60, 12 + 3 * 37.5, 12 + 2 * 37.5, 12 + 3 * 37.5]);
     expect(areaOf(of("760")).slice(0, 2)).toEqual(["chip-small-i5m", "5弱以上"]);
   });
 
@@ -333,29 +333,31 @@ describe("P4-EEWL-T01 AC02-AC05: the lines of the cancel text are the lines the 
       return [words([rowOf(card, "eew-text")!])[0].split("\n"), card.cancelHeight] as const;
     };
     const mistaken = "誤報のため、緊急地震速報（警報）を取り消します。強い揺れは来ません。";
-    const [marks, marksHeight] = await cancelOf("。".repeat(28));
+    const [marks, marksHeight] = await cancelOf("。".repeat(30));
     expect({
       a: await cancelOf(mistaken),
       b: await cancelOf(mistaken, [synth(1), synth(2)]),
       c: await cancelOf("先ほどの、緊急地震速報（地震動予報）を取り消します。"),
       d: await cancelOf("震\t\n震\u2028震  震"),
-      e: await cancelOf(`${"震".repeat(16)}。`),
-      f: [marks.length, marks.every((line) => line.length <= 27), marks.join(""), marksHeight],
+      e: await cancelOf(`${"震".repeat(16)}0。`),
+      f: [marks.length, marks.every((line) => line.length <= 28), marks.join(""), marksHeight],
       g: await cancelOf(`誤報のため、${"震".repeat(20)}`),
-      h: await cancelOf(`${"震".repeat(15)}」。」`),
+      h: await cancelOf(`${"震".repeat(15)}0」。」`),
       i: await cancelOf(`震${"\u3000".repeat(24)}。`),
       j: await cancelOf(`${"震".repeat(10)}\u3000${"震".repeat(10)}`),
+      k: await cancelOf(`震（${"震".repeat(15)}0」`),
     }).toEqual({
       a: [["誤報のため、緊急地震速報（警報）", "を取り消します。", "強い揺れは来ません。"], 385],
-      b: [["誤報のため、緊急地震速報（警報）", "を取り消します。強い揺れは来ま…"], 297],
-      c: [["先ほどの、緊急地震速報", "（地震動予報）を取り消します。"], 347.5],
+      b: [["誤報のため、緊急地震速報（警報）", "を取り消します。強い揺れは来ませ…"], 297],
+      c: [["先ほどの、緊急地震速報（地震動予報）", "を取り消します。"], 347.5],
       d: [["震 震 震 震"], 310],
-      e: [["震".repeat(15), "震。"], 347.5],
-      f: [2, true, "。".repeat(28), 347.5],
+      e: [["震".repeat(16), "0。"], 347.5],
+      f: [2, true, "。".repeat(30), 347.5],
       g: [["誤報のため、", "震".repeat(16), "震".repeat(4)], 385],
-      h: [["震".repeat(14), "震」。」"], 347.5],
+      h: [["震".repeat(15), "0」。」"], 347.5],
       i: [["震", "。"], 347.5],
       j: [["震".repeat(10), "震".repeat(10)], 347.5],
+      k: [["震", `（${"震".repeat(15)}0」`], 347.5],
     });
   });
 });

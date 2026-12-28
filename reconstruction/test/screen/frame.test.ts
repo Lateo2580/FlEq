@@ -295,7 +295,7 @@ describe("P4-DR-T01 the domain rows", () => {
       ["緊急地震速報の起動・切断・記録の片づけの理由だけ", shown({ eew: [null, "unconfirmed"] }, { startup: 1, disconnected: 1, scopeCapacity: 1, scopeRetired: 1 }), []],
       ["10 分野が確認済みで緊急地震速報だけ", shown(same(TEN, ["recovered", "confirmed"]), LOST), [EEW_ROW]],
       ["11 個で 4 段", shown(same(TEN, ["recovered", "unconfirmed"]), LOST),
-        [UNVERIFIED(168, "緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風")]],
+        [UNVERIFIED(168, "緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・土砂災害・", "洪水・気象防災速報・地方の情報・", "台風")]],
       // 届いた値に欄が無い時は、その分野の失敗のほかだけが出ない（P4-DR-AC01 (7)）
       ...([["items が無い", undefined], ["確認の欄が無い", [{}, item("unconfirmed"), item("unconfirmed")]]] as const).flatMap(([name, items]) => [
         [`${name}分野`, without(shown({ flood: ["running", "unconfirmed"], typhoon: ["running", "unconfirmed"] }), items), [RUNNING(48, "台風")]],

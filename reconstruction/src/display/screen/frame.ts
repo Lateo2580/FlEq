@@ -278,14 +278,14 @@ const DOMAIN_NAMES: readonly (readonly [key: keyof DisplayWireSnapshot["current"
 // 緊急地震速報を受け損ねたか、画面の値が止まった事を表す理由。起動・切断・記録の片づけは表さない（P4-DR-D-EEW）
 const EEW_LOST = ["freshnessSuspect", "unreadableReport", "capacityExceeded"] as const;
 
-// DOM では測らず、宣言した字の幅で「・」の後ろを折る（P4-DR-AC02 (4)・AC03 (4)）
+// DOM では測らず、宣言した字の幅に字の間を足して「・」の後ろを折る（P4-DR-AC02 (4)・AC03 (4)、P4-LS-AC12）
 function domainRow(label: string, names: readonly string[]): ShellRow[] {
   if (names.length === 0) return [];
-  const { status } = LAYOUT, lines = [""];
+  const { status, letterSpacing } = LAYOUT, lines = [""];
   let width = 0;
   for (const [i, name] of names.entries()) {
     const last = i === names.length - 1;
-    const w = name.length * status.char + (last ? 0 : status.dot);
+    const w = name.length * status.char + (last ? 0 : status.dot) + (name.length + (last ? 0 : 1)) * letterSpacing * status.char;
     if (width + w > status.names) { lines.push(""); width = 0; }
     lines[lines.length - 1] += last ? name : `${name}・`;
     width += w;
