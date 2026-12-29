@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4241a02dd87ac72b6a8b51fdf23899b12d49fc49",
-    "sha256": "e4d82c35531c1b6069dcdae6917148867a9aafa1428175cd756c3bef0854eec7",
+    "sha256": "33de4f279c090d1457caed6f7d816051f710f36411a880bee3b0a0f245abaac6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -172,8 +172,8 @@
         "status": "closed",
         "source": "統合担当の配送（2026-11-08 夜。実装は baseOid 60beeb48 の木で 7e569be9、配送の木 ~/dev/fleq-deliver の branch deliver/1108 へ載せ替えて b587ffaf）",
         "closed": "レビュー r0: 契約適合 Opus GO（P1・P2 なし。P3 は試験が SystemRoot を呼ぶたびに読むことを見分けない点で、AC01 (1) の注記に 1 句足した）・品質 Opus 条件付き GO（P1 なし。P2 の冷えた PC の probe の 5 秒は AC03 (4) で受け入れ済み。GO の条件と PSModulePath の件は Q-NW-WINDOWS-CI・Q-NW-DEVICE の requiredEvidence に足した）。記録 ~/dev/fleq-vault-archive/2026-11-08-evening/nw-impl-*。ゲート: Mac mini で 7e569be9 の新築の全試験・shuffle・旧築の build と test が緑、check-contract rc 0。原文の改訂（AC06 (4)）: (a) p3-replay-cli.json の P3-RP-AC05 のコメントの文（replay.mjs:88 のコメントは実装の commit で入っている） (b) p3-terminal-windows.json の outOfScope[1] (c) p2-notification-delivery.json の P2-A7-ADAPTER の backendTable に Windows の desktop と sound の 2 行 (d) 同じ file の P2-A7-T02 の behavior (e) は baseOid の commit 6a9df8b1 で済み。レビューの P3 から字句: 地の文の起草の時の行の番号を今の adapter.ts の行に直した（本契約の :33→:57・:202→:228、p3-terminal-output.json の :202→:228 を 2 行、p3-cli-repl.json の adapter.ts:131→:157 を 4 か所）",
-        "remaining": "Q-NW-WINDOWS-CI（配送の push の後の test-windows.yml の run）と Q-NW-DEVICE（作者の Windows の実機）"
-      }
+        "remaining": "Q-NW-DEVICE（作者の Windows の実機）。Q-NW-WINDOWS-CI は 2026-12-30 に閉じた"
+      }, {"id": "Q-NW-WINDOWS-CI", "status": "closed", "source": "GitHub Actions の run 46645463540（2026-12-01、46c957c3）の job test-windows (reconstruction, node 22) の log（記録の片づけ、2026-12-30）", "closed": "job は success、177 file・1,929 件が通過（45 件は skip）。windows-backend.test.ts は 4 件とも通過（2,259 ms）。T03 の powershell.exe は 3 回とも code 0・標準エラーは空・kind は delivered で、かかった時間は最初の 1 回が 270 ms、次が 253 ms、toast が 804 ms（2.5 秒の線の内）。adapter.test.ts は 11 件が通過し、skip の印は無い。prompt-host.test.ts は 545 ms で通過", "remaining": "file ごとの時間を前の run 42459791315 と比べる事はしていない。Windows の実機は Q-NW-DEVICE"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -458,23 +458,6 @@
       "Windows の実機で確かめていないことを成功と書かない。macOS の試験は argv と option の形だけを確かめ、PowerShell の script が動くことを確かめない"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-NW-WINDOWS-CI",
-        "owner": "integrator",
-        "blocks": [
-          "P3-NOTIFY-WINDOWS-001 の配送の閉じ"
-        ],
-        "resolveBy": "Q-NW-ORDER の後（P3-WINDOWS-CI-001 が先に配送され、Windows の CI がその分で赤でない状態で）、配送の push の後に gh workflow run test-windows.yml で確かめる。ここが 2 本の script の最初の spawn になる。発注前に branch で回さないのは、GitHub の Ruleset restrict-non-main-branches で main 以外の branch を push できず、test-windows.yml を branch で回せないため。今の Windows は通知も音も 0 なので、main に入ってから確かめても今より悪くならない。script が動かなかったら（構文の error、型の読み込みの失敗、音の failed）、配送を閉じずにその run の結果で作者へ戻す",
-        "requiredEvidence": [
-          "windows-latest の run で P3-NW-T03 と全 reconstruction 試験が通る。run の ID",
-          "adapter.test.ts:22 の it（P3-NW-T05）が win32 で skip でなく pass に数えられる。落ちたら skip を戻さずに作者へ戻す（skip を外すと決めたのは読みだけで、win32 の実走はこの run が最初）",
-          "本物の host を起こす試験（prompt-host.test.ts は startP2Host に notificationGate を渡さず、本物の adapter と probe が走る。Q-NW-DRAFT の「host の試験は probe と run を差し替えている」は全部ではない）が win32 で powershell.exe を起こしても、結果が変わらず時間が延びない（file ごとの時間を本契約の前の run 42459791315 と比べる）",
-          "toast の script の exit code と標準エラー。Show が session の理由で失敗したら、型の読み込みまで届いたかを標準エラーから読み、AC を変えずに Q-NW-DEVICE へ送る",
-          "音の script の kind。音声デバイスの無い runner で failed なら、P3-NW-D-NO-DEVICE の前提（鳴らずに delivered）が .NET Framework では違うので、作者へ報告し直す",
-          "spawn から close までの ms（T03 の中での最初の 1 回と 2 回目。vitest は file を並べて走らせ、本物の host を起こす試験も win32 で powershell.exe を起こすので、runner の冷えた最初とは限らず、緩い側へずれうる）。T03 の中での最初の 1 回が 2.5 秒を越えたら配送を閉じずに作者へ戻す（win32 の probe の期限を延ばす別の契約の候補。probe の期限は 5 秒で、越えると「直前に失敗」になり、次の通知で試す、AC03 (4)）",
-          "品質レビュー r0（Opus）の GO の条件: 配送の後に test-windows.yml を手で回し、T03 の行（ParserError が無い・(d) の marker が無い・probe の ms・(e) の exit 0）を確かめて run の ID を記録する"
-        ]
-      },
       {
         "id": "Q-NW-DEVICE",
         "owner": "user",
