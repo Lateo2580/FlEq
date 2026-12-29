@@ -192,9 +192,7 @@ describe("P4-DW-T08 acceptance: the new path", () => {
       for (const stream of [events, wireA, wireB]) stream.response.destroy();
     } finally {
       // 実時計に戻すと偽の timer は数えられなくなるので、戻す前に閉じて数える。
-      await server.close();
-      left = vi.getTimerCount();
-      vi.useRealTimers();
+      try { await server.close(); left = vi.getTimerCount(); } finally { vi.useRealTimers(); }
     }
     expect(left).toBe(0);
   });
