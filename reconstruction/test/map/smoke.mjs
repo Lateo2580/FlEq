@@ -491,6 +491,7 @@ async function run() {
   const stuck = await relay((name, time) => (isPref(name) || time > 1 ? 0 : time === 0 && isAnchors(name) ? null : Infinity));
   await chrome.open(stuck.url);
   await until(rowsAre(COLOR_ROW, LABEL_ROW));
+  const cutEarly = stuck.seen.cut; // 組を打ち切る前に、503 の本文だけが切れている
   await evaluate("window.__skew = 30000; true");
   for (let i = 0; i < 160 && stuck.seen.requests < 5; i++) await sleep(50);
   const second = stuck.seen.requests;
@@ -500,9 +501,9 @@ async function run() {
   await sleep(3000);
   const stuckDraws = await draws();
   check("P4-MRT-T03 (c) 503 が在っても 5 秒までは陸も行も無い。止まった組を 30 秒で切ってから次の組を始め、3 組目で塗りと数字が出る。陸は消えず、要求は 7 本（3・2・2）、同時に 3 本まで、読めた後は増えない",
-    cutAtFive(stuckDraws) && second === 5 && stays(stuckDraws, (draw) => draw.land) && seen37(stuckDraws.at(-1), { land: true, painted: 35, labels: 2, rows: [] })
+    cutAtFive(stuckDraws) && cutEarly === 1 && second === 5 && stays(stuckDraws, (draw) => draw.land) && seen37(stuckDraws.at(-1), { land: true, painted: 35, labels: 2, rows: [] })
     && same([stuck.seen.requests, stuck.seen.open, stuck.seen.cut, stuck.seen.left], [7, 0, 4, [0, 0, 0]]) && stuck.seen.most <= 3 && stuck.seen.names.slice(3).every((name) => name !== "pref.overview"),
-    JSON.stringify({ stuckDraws, second, seen: stuck.seen }));
+    JSON.stringify({ stuckDraws, cutEarly, second, seen: stuck.seen }));
 
   // (d) 陸だけ・区域の形だけ・3 つともが壊れた server。塗りの色は、全部読めたページで選んだ同じ点の画素で見る（塗りが切り抜かれて見えなくなる形は、要素の数では見つからない）
   const sevenPaints = paints.map(([code, level]) => [code, code === "571" ? 9 : level]); // 震度 7 の予測が在る見本は無いので、571 の段だけを替えた合成
