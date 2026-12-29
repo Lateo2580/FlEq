@@ -144,6 +144,19 @@ describe("P3-REC-T01 contractBoundary: the list walk (AC01, AC02, AC03)", () => 
     expect(waits[3]).toBeGreaterThanOrEqual(500);
   });
 
+  // 見直し P5-38（受入条件 P3-REC-AC03）: 1 分野の一覧の失敗で、後ろの分野の一覧を捨てない。
+  it("an HTML page with status 200 and a list that never answers fail only their own unit; the next unit is walked", async () => {
+    https.handle = (url) => {
+      const types = url.searchParams.get("type");
+      return types === "VTSE41" ? { status: 200, raw: Buffer.from("<html>maintenance</html>") } : types === "VFVO50" ? { status: 200, delayMs: null } : page([]);
+    };
+    const results = await walk([{ unit: "U-T", bundles: [["VTSE41"]], fetchFromMs: NOW - DAY, stopAtId: null },
+      { unit: "U-V", bundles: [["VFVO50"]], fetchFromMs: NOW - DAY, stopAtId: null },
+      { unit: "U-Q", bundles: [["VXSE53"]], fetchFromMs: NOW - DAY, stopAtId: null }]);
+    expect(results.map((result) => [result.unit, result.kind === "listed" ? "listed" : result.reason])).toEqual(
+      [["U-T", "fetchFailed"], ["U-V", "fetchFailed"], ["U-Q", "listed"]]);
+  });
+
   // 実不具合（レビュー r0 ヘルツ P2）: Retry-After 29 の後の要求が答えないと、exchange の 15 秒で t=44 秒まで延びていた。
   // 境目（レビュー r1 ヘルツ P2）: 約 29.9 秒で届いた応答の処理の間に 30 秒を越えると、timer が走る前でも採らない。
   it("the 30 s budget also cuts the request after a Retry-After; an answer after the deadline is not taken", async () => {
@@ -442,6 +455,16 @@ describe("P3-REC-T12 contractBoundary: the body boundary (AC01, AC05)", () => {
     const pending = fetchBody(new BodyRequestLane(), API_KEY, listHead("abc"), new AbortController().signal, () => performance.now());
     await vi.advanceTimersByTimeAsync(35_500);
     expect((await pending).kind).toBe("throttled");
+  });
+
+  // 見直し P5-38（受入条件 P3-REC-AC03 (4)）。
+  it("a body answered with 429 is asked again after Retry-After and taken", async () => {
+    vi.useFakeTimers({ now: NOW });
+    https.handle = (): Reply => https.requests.length === 1 ? { status: 429, headers: { "retry-after": "1" } }
+      : { status: 200, raw: Buffer.from("<Report/>"), headers: { "content-type": "application/xml" } };
+    const pending = fetchBody(new BodyRequestLane(), API_KEY, listHead("abc"), new AbortController().signal, now);
+    await vi.runAllTimersAsync();
+    expect([(await pending).kind, https.requests.length]).toEqual(["ok", 2]);
   });
 
   it("a body over 8 MiB is refused without a retry (r1)", async () => {

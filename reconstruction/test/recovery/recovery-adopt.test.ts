@@ -742,6 +742,48 @@ describe("P4-RCF-T02 acceptance: when a recovery confirms (P4-RCF-AC01 K1・K5, 
   });
 });
 
+// 見直し P5-発見1・P5-発見2（受入条件 P3-REC-AC02 (7)）: 鮮度の疑いで起きる取り直しも、残っている穴と、待っている疑いの、古い方から辿る。
+describe("P3-REC-AC02 (7) acceptance: a cut and a freshness suspicion together", () => {
+  const A = "20991231000451", B = "20991231000452", FIRST = "20991231000453";
+  const missed = (id: string, eventId: string, atMs: number) => ({ head: head(id, eventId, atMs), body: xml(report(eventId, atMs, [{ code: "311", name: "a", kind: "51" }])) });
+  async function world(...later: readonly ReturnType<typeof missed>[]) {
+    const t = await setup(), first = missed("first", FIRST, T0 - MINUTE);
+    t.h.root.watchFreshness(["telegram.earthquake"]);
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.bodies.set("first", first.body);
+    await t.startup([first.head]);
+    t.listed = (plan) => plan.map(({ unit, fetchFromMs }) => ({ unit, kind: "listed", heads: later.map((item) => item.head).filter((item) => item.receivedAtMs >= fetchFromMs && item.receivedAtMs <= t.now.wallTimeMs) }));
+    return { t, step: async (ms: number) => { t.advance(ms); t.h.root.tick(t.now); await t.drive(); },
+      reconnect: () => { t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now }); t.h.root.recordConnected(t.now.wallTimeMs); },
+      suspect: (item: ListHead) => t.h.root["freshness"]!.ledger.compare("telegram.earthquake", [item], t.h.root.state.confirmation.epoch, t.now.monotonicMs, t.now.monotonicMs),
+      shown: () => [t.h.unit("U-T").forecasts.map((item) => item.eventId).sort(), t.whole("U-T")] };
+  }
+
+  it("a warning missed in a cut whose recovery failed is shown by a later recovery that a suspicion starts", async () => {
+    const a = missed("a", A, T0 + 6 * MINUTE), b = missed("b", B, T0 + 30 * MINUTE), { t, step, reconnect, suspect, shown } = await world(a, b);
+    reconnect();
+    await step(8 * MINUTE);
+    expect([t.fetched, shown()]).toEqual([["first", "a"], [[FIRST], "disconnected"]]); // a の本文が取れない
+    for (const { head: { id }, body } of [a, b]) t.bodies.set(id, body);
+    await step(23 * MINUTE);
+    suspect(b.head);
+    await step(2 * MINUTE);
+    await step(1_000);
+    expect(shown()).toEqual([[A, B, FIRST], null]);
+  });
+
+  it("a report suspected before a cut is still shown by the recovery after the reconnection", async () => {
+    const a = missed("a", A, T0 - 20 * MINUTE), { t, step, reconnect, suspect, shown } = await world(a);
+    t.bodies.set("a", a.body);
+    suspect(a.head);
+    await step(2 * MINUTE);
+    expect([t.walks.length, shown()]).toEqual([0, [[FIRST], "freshnessSuspect"]]);
+    reconnect();
+    await step(1_000);
+    expect(shown()).toEqual([[A, FIRST], null]);
+  });
+});
+
 describe("P3-REC-T18 acceptance: the U-E confirmation (AC09 (4), P3-REC-D-EEW-CONFIRM=B)", () => {
   it("10 minutes after the start frame U-E normal and training are confirmed once; a cut within the 10 minutes gives none", async () => {
     const t = await setup();
@@ -2680,6 +2722,7 @@ describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirme
     const t = await world();
     await t.live(refused(1, T0));
     expect(await reconnected(t)).toEqual(["U-N", "U-V"]);
+    expect(t.h.unit("U-T").intents.filter((intent) => intent.id.startsWith("U-T:normal/unreadable:recovery:"))).toEqual([]); // 見直し P5-発見6: 前からある読めない報のカードを、読めない報の無い取り直しがもう一度知らせない
     // 後の報を正しく採っても外れず、日数も変わらない。取り直しの結果を採る時が、失敗から 7 日の 1 ms 前。
     await t.live(tsunami(2, T0 + MINUTE));
     expect(t.h.unit("U-T").forecasts.map((item) => item.eventId)).toEqual([E(2)]);

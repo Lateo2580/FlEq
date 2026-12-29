@@ -145,6 +145,8 @@ describe("P3-UWC-T03 contractBoundary (AC08): a save restores the same merge", (
 
 describe("P3-UWC-T04 acceptance (AC04): the national report and partials merge per area and Code", () => {
   const base = () => receive(empty(), decode(NATIONAL, "VPWS50")).state;
+  const items = (pairs: readonly (readonly [string, string])[]) => (xml: string) => xml.replace(/<Body[\s\S]*<\/Body>/, `<Body><Warning type="気象警報・注意報（府県予報区等）">${
+    pairs.map(([area, code]) => `<Item><Kind><Code>${code}</Code><Status>発表</Status></Kind><Area><Code>${area}</Code></Area></Item>`).join("")}</Warning></Body>`);
   const code15 = inBody((body) => body.replace(/<Code>(?:03|10)<\/Code>/g, "<Code>15</Code>"));
   it("a newer partial row (a release too) replaces the national row of the same area and Code; an older one does not", () => {
     const national = base();
@@ -166,10 +168,21 @@ describe("P3-UWC-T04 acceptance (AC04): the national report and partials merge p
     const sameTime = receive(receive(empty(), decode("synthetic_VPWS50_fukui_base", "VPWS50", compose(at("2026-08-30T20:04:00+09:00"), (xml) => xml.replace(/<DateTime>[^<]*<\/DateTime>/, "<DateTime>2026-08-30T11:04:59Z</DateTime>")), "same-time")).state, decode(RELEASE, "VPWW55")).state;
     expect(weatherCurrentAreas(sameTime).filter((item) => item.prefecture === "18").map((item) => item.areas.length)).toEqual([0]);
   });
+  // 見直し P5-40（受入条件 P3-USD-AC03 (2)）: 種類と Code は気象庁の R06 解説資料の別表 1・別表 3 の字で、製品の表から取らない。
+  it("a newer partial that no longer carries its Codes removes exactly the national rows of its own type, for every Code", () => {
+    const families = { VPWW55: "03 10 33 43", VPWW57: "08 19 38 48", VPWW58: "02 05 13 15 32 35", VPWW59: "07 16 37", VPWW60: "06 12 36", VPWW61: "14 17 20 21 22 23 24 25 26 27" };
+    const all = Object.values(families).join(" ").split(" ").sort();
+    const national = receive(empty(), decode(FUKUI, "VPWS50", compose(items(all.map((code) => ["180000", code])), at("2026-08-30T10:00:00+09:00")), "all-codes")).state;
+    const none = (xml: string) => items([["180000", ""]])(xml).replace("<Code></Code><Status>発表</Status>", "<Status>発表警報・注意報はなし</Status>");
+    const left = (state: WeatherCurrentUnitState) => rows(state, "18")!.flatMap((row) => row[2] == null ? [] : [row[2]]);
+    expect(left(national)).toEqual(all);
+    for (const [family, codes] of Object.entries(families)) {
+      const step = receive(national, decode(FUKUI, family, compose(none, at("2026-08-30T10:05:00+09:00")), family));
+      expect([family, left(step.state)]).toEqual([family, all.filter((code) => !codes.split(" ").includes(code))]);
+    }
+  });
   it("an area the national report still carries after a VPNO50 ending stays the national report's, so an older partial row does not come back", () => {
     // r0 品質の P2: 06:00 の partial が 180000 に Code 03、07:00 の全国報が同じ区域に Code 33 と 180010 に Code 15、11:40 の VPNO50 が 33 を外す。
-    const items = (pairs: readonly (readonly [string, string])[]) => (xml: string) => xml.replace(/<Body[\s\S]*<\/Body>/, `<Body><Warning type="気象警報・注意報（府県予報区等）">${
-      pairs.map(([area, code]) => `<Item><Kind><Code>${code}</Code><Status>発表</Status></Kind><Area><Code>${area}</Code></Area></Item>`).join("")}</Warning></Body>`);
     let state = receive(empty(), decode(FUKUI, "VPWW55", compose(items([["180000", "03"]]), at("2026-08-30T06:00:00+09:00")), "old-partial")).state;
     state = receive(state, decode(FUKUI, "VPWS50", compose(items([["180000", "33"], ["180010", "15"]]), at("2026-08-30T07:00:00+09:00")), "national")).state;
     const ended = receive(state, decode("18_00_01_260830_VPNO50_switch", "VPNO50"));
@@ -205,6 +218,7 @@ describe("P3-UWC-T05 contractBoundary (AC05): the view carries public forms only
     const view = toWeatherCurrentView(first.state);
     expect(JSON.stringify([view, first.displayChanges]).includes("phenomena")).toBe(false);
     const area = view.areas.find((item) => item.prefecture === "18")!;
+    expect(area.source.reportDateTimeRaw).toBe("2026-08-30T10:00:00+09:00"); // 見直し P5-40: 府県の発表時刻は、勝った行のうち最も新しい報の物
     expect(Object.keys(area).sort()).toEqual(["areas", "cellCount", "codes", "id", "names", "operation", "prefecture", "restoredCellCount", "revision", "source", "subject"]);
     const active = rows(first.state, "18")!.filter((row) => row[2] != null && row[2] !== "00" && row[3] !== "解除" && row[3] !== "発表警報・注意報はなし");
     expect(Object.values(area.codes).reduce((sum, value) => sum + value, 0)).toBe(new Set(active.map((row) => `${row[0]}|${row[1]}|${row[2]}`)).size);
