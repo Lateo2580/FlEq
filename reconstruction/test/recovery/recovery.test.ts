@@ -460,11 +460,11 @@ describe("P3-REC-T12 contractBoundary: the body boundary (AC01, AC05)", () => {
   // 見直し P5-38（受入条件 P3-REC-AC03 (4)）。
   it("a body answered with 429 is asked again after Retry-After and taken", async () => {
     vi.useFakeTimers({ now: NOW });
-    https.handle = (): Reply => https.requests.length === 1 ? { status: 429, headers: { "retry-after": "1" } }
+    https.handle = (): Reply => https.requests.length === 1 ? { status: 429, headers: { "retry-after": "10" } } // 本文の最低の間隔 7.5 秒より長い
       : { status: 200, raw: Buffer.from("<Report/>"), headers: { "content-type": "application/xml" } };
     const pending = fetchBody(new BodyRequestLane(), API_KEY, listHead("abc"), new AbortController().signal, now);
     await vi.runAllTimersAsync();
-    expect([(await pending).kind, https.requests.length]).toEqual(["ok", 2]);
+    expect([(await pending).kind, gaps().map((gap) => gap >= 10_000)]).toEqual(["ok", [true]]);
   });
 
   it("a body over 8 MiB is refused without a retry (r1)", async () => {

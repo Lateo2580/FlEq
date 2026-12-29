@@ -752,35 +752,43 @@ describe("P3-REC-AC02 (7) acceptance: a cut and a freshness suspicion together",
     t.h.root.recordConnected(t.now.wallTimeMs);
     t.bodies.set("first", first.body);
     await t.startup([first.head]);
-    t.listed = (plan) => plan.map(({ unit, fetchFromMs }) => ({ unit, kind: "listed", heads: later.map((item) => item.head).filter((item) => item.receivedAtMs >= fetchFromMs && item.receivedAtMs <= t.now.wallTimeMs) }));
+    // 本物の一覧と同じく、新しい順に、止める id の手前か下限までを返す。
+    const newest = () => [first, ...later].map((item) => item.head).filter((item) => item.receivedAtMs <= t.now.wallTimeMs).sort((left, right) => right.receivedAtMs - left.receivedAtMs);
+    t.listed = (plan) => plan.map(({ unit, fetchFromMs, stopAtId }) => {
+      const heads = newest(), end = heads.findIndex((item) => item.id === stopAtId || item.receivedAtMs < fetchFromMs);
+      return { unit, kind: "listed", heads: end < 0 ? heads : heads.slice(0, end) };
+    });
+    // 10 分ごとの突き合わせの一覧。前の位置より後の報だけを返す。
+    t.h.root.startFreshness(async (_classification, before) => {
+      const heads = newest(), position = { token: "p", latestRawReceivedAtMs: heads[0].receivedAtMs };
+      return before == null ? { kind: "seeded", position } : { kind: "ok", heads: heads.filter((item) => item.receivedAtMs > before.latestRawReceivedAtMs!), position };
+    });
     return { t, step: async (ms: number) => { t.advance(ms); t.h.root.tick(t.now); await t.drive(); },
       reconnect: () => { t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now }); t.h.root.recordConnected(t.now.wallTimeMs); },
-      suspect: (item: ListHead) => t.h.root["freshness"]!.ledger.compare("telegram.earthquake", [item], t.h.root.state.confirmation.epoch, t.now.monotonicMs, t.now.monotonicMs),
       shown: () => [t.h.unit("U-T").forecasts.map((item) => item.eventId).sort(), t.whole("U-T")] };
   }
 
   it("a warning missed in a cut whose recovery failed is shown by a later recovery that a suspicion starts", async () => {
-    const a = missed("a", A, T0 + 6 * MINUTE), b = missed("b", B, T0 + 30 * MINUTE), { t, step, reconnect, suspect, shown } = await world(a, b);
+    const a = missed("a", A, T0 + 6 * MINUTE), b = missed("b", B, T0 + 30 * MINUTE), { t, step, reconnect, shown } = await world(a, b);
     reconnect();
     await step(8 * MINUTE);
     expect([t.fetched, shown()]).toEqual([["first", "a"], [[FIRST], "disconnected"]]); // a の本文が取れない
     for (const { head: { id }, body } of [a, b]) t.bodies.set(id, body);
-    await step(23 * MINUTE);
-    suspect(b.head);
-    await step(2 * MINUTE);
-    await step(1_000);
+    for (const ms of [1_000, 23 * MINUTE, 2 * MINUTE, MINUTE]) await step(ms); // 突き合わせが b を見つけ、2 分後に疑い、取り直す
     expect(shown()).toEqual([[A, B, FIRST], null]);
   });
 
   it("a report suspected before a cut is still shown by the recovery after the reconnection", async () => {
-    const a = missed("a", A, T0 - 20 * MINUTE), { t, step, reconnect, suspect, shown } = await world(a);
-    t.bodies.set("a", a.body);
-    suspect(a.head);
-    await step(2 * MINUTE);
-    expect([t.walks.length, shown()]).toEqual([0, [[FIRST], "freshnessSuspect"]]);
+    const a = missed("a", A, T0 + MINUTE), b = missed("b", B, T0 + 12 * MINUTE), { t, step, reconnect, shown } = await world(a, b);
+    for (const { head: { id }, body } of [a, b]) t.bodies.set(id, body);
+    for (const ms of [1_000, 10 * MINUTE, 2 * MINUTE]) await step(ms); // 突き合わせが a を見つけ、2 分後に疑う
+    // b は届く（境界が a より 10 分の余白を越えて後ろへ進む。host と同じく境界にも入れる）。
+    const text = report(B, T0 + 12 * MINUTE, [{ code: "311", name: "a", kind: "51" }]), sequence = t.sequence + 1;
+    t.h.root.checkpoint.boundaries.queued({ ...envelope(t.h.root.state.runId, "VTSE41", `input-${sequence}`, Buffer.from(text), t.now, sequence).payload.item, dmdataId: "b" }, "verified");
+    await t.live(text);
     reconnect();
-    await step(1_000);
-    expect(shown()).toEqual([[A, FIRST], null]);
+    for (const ms of [MINUTE, MINUTE]) await step(ms);
+    expect(shown()).toEqual([[A, B, FIRST], null]);
   });
 });
 

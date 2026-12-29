@@ -182,15 +182,16 @@ describe("P3-REC-T05 acceptance (publisher): the H41 cycle on the existing tick 
   // 見直し P5-発見4（受入条件 P3-REC-AC13 (7)）: 1 回の失敗では、位置を保って次の周期も比べる。
   it("one failed list keeps the position; the next cycle compares from it and suspects the report missed meanwhile", async () => {
     const { root, now, tick } = await publisher();
-    const tokens: (string | null)[] = [];
-    const answers: PollResult[] = [{ kind: "seeded", position: { token: "p1", latestRawReceivedAtMs: 10 } }, { kind: "unmatched", reason: "fetchFailed" },
-      { kind: "ok", heads: [head("missing")], position: { token: "p2", latestRawReceivedAtMs: 20 } }];
+    const calls: (PoolPosition | null)[] = [], kept = { token: "p1", latestRawReceivedAtMs: 10 };
+    const answers: PollResult[] = [{ kind: "seeded", position: kept }, { kind: "unmatched", reason: "fetchFailed" },
+      { kind: "ok", heads: [{ ...head("missing"), receivedAtMs: 15 }], position: { token: "p2", latestRawReceivedAtMs: 20 } }];
     root.watchFreshness([EQ]);
-    root.startFreshness(async (_classification, position) => { tokens.push(position?.token ?? null); return answers.shift()!; });
+    root.startFreshness(async (_classification, position) => { calls.push(position); return answers.shift()!; });
     root.recordConnected(now.wallTimeMs);
     await tick();
     for (const minutes of [10, 10, 2]) await tick(minutes * MINUTE);
-    expect([tokens, root.state.confirmation.units["U-Q"].normal.whole]).toEqual([[null, "p1", "p1"], "freshnessSuspect"]);
+    await root.diagnostics.flush(); // 失敗の WARN の書き込みを、後片づけの前に終える
+    expect([calls, root.state.confirmation.units["U-Q"].normal.whole]).toEqual([[null, kept, kept], "freshnessSuspect"]);
   });
 
   // 指摘（発注 2 のレビュー Opus P3）: 帳簿は辿りの完了の前から live の id を集める（AC13 (8)・RET-02）。
