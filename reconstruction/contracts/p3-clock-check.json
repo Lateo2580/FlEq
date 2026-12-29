@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "513fa6ef0c555909e79e1c558e8911f553980fee",
-    "sha256": "45df1a5e1f5a1969c9135542b623e3bfba52c3370d473aee3555a8ac55813e98",
+    "sha256": "f4c4ec222f11d3c6313c319e75c69913ca4566e3ccc16a11b2e31ec70eb594eb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -104,7 +104,7 @@
         "closed": "AC01(5)・AC07(1) の options 2 本（wallBasis と clockDeadlineMissed）と『読む順』の条文を、host が締切の印を反映した通知用の basis を返す wallBasis 1 本に読み替えた（読む順の約束は host の中で閉じる。保存の境界の basis には今のまま生の確かめの状態を使う）。停止の前の失効の理由を覚える一時の Set を削り、理由ごとの件数は stopExpired の前に数える。notification-wiring の T02(f) の言い換えの 1 件（停止の間の unverified は awaiting と同じ枝）を消した",
         "remaining": "なし",
         "reason": "削っても保留・失効・停止の順と診断の件数は変わらない"
-      }
+      }, {"id": "Q-CK-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 847ade25 に割り当て済み（2d9f2f36、2026-10-21）。実装は 1187c2d4 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の確かめの結果は Q-CK-PRECHECK に在る", "remaining": "なし"}, {"id": "Q-CK-EXISTING-TESTS", "status": "closed", "source": "配送の commit 1187c2d4 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "配送済み。変えた既存の試験の file は 3 本: host/dmdata-rest.test.ts・host/host.test.ts・integration/notification-wiring.test.ts。配送の記録は Q-CK-IMPL", "remaining": "変えた期待を 1 件ずつ並べた報告は見つからない。中身は配送の差分で読む"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -411,19 +411,6 @@
     ],
     "unresolvedQuestions": [
       {
-        "id": "Q-CK-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "発注前点検の後（統合担当、点検のcommitへの割当）",
-        "requiredEvidence": [
-          "baseOidの割当（起草はmeta.draftedFromOid）。割当の時点で本契約のanchorのずれが0件であることをcheck-contractで確かめる",
-          "K7の発注1が先に合流していること（P3-CK-AC04の(2)）と、P3-CK-AC04の(4)の対象の直列の合流。K7の配送の後なら本契約のanchorの付け直し",
-          "allowedPathsのfileの行をanchorで引く他の契約の参照の数（変えるfileはhost.ts・composition-root.ts・p2-shared-runtime.types.ts・persistent-diagnostic-sink.ts）"
-        ]
-      },
-      {
         "id": "Q-CK-START-TIME",
         "owner": "integrator",
         "blocks": [
@@ -434,17 +421,6 @@
           "dmdataのstartのtimeが何の時刻か（startを送った時刻か、socket startで作った時刻か）と精度（ミリ秒の桁の有無）を公式文書か実接続で確かめた記録",
           "実接続のd（受けたときの手元のwall−接続先の時刻）とG（頼んでから受けるまで）の、startとRESTそれぞれのMacとPiでの値と、停電の後のPiでNTPが時計を合わせるまでの秒数。幅5秒・Gの上限5秒・30秒・15秒・10分（どれも置き値）を据え置くか決める",
           "{ wsUrl }の経路（試験・測定）で、startのtimeがWebSocketを作る直前（R）より後に刻まれること（[S, S＋G]の前提、ヘルツr5のP1-3）"
-        ]
-      },
-      {
-        "id": "Q-CK-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "期待値を変える既存の試験の変更"
-        ],
-        "resolveBy": "実装の途中、変える前に報告",
-        "requiredEvidence": [
-          "期待値が変わる既存の試験の名前と理由。起草時の見込み: (a) 復元したpendingを持つhostの試験（briefing-host・typhoon-hostなど）は、startを受けて確かめるまで試行が保留される。startのmockのtimeはhostの時計と同じ（P3-LIFE-AC13）なので、受けた後は\"verified\" (b) startを送らずに復元したpendingの試行を見る試験があれば、30秒まで試行0で、その後expiredになる (c) E01のharness（reconstruction/test/eew-e01/run.mjsのsendStart）はhostの時計と同じtimeを送るので確かめは通る。harnessと結果の凍結は本契約の外で、差が出たら変えずに報告する (d) DiagnosticReasonの閉集合を数える試験は1語増える (e) host.test.tsのlistSocketsのmockのokの結果にdate: nullを足す（型が求める）。{ dmdata }の構成で確かめられないまま15秒を越える試験は、接続の試行の外の（\"waiting\"と対でない）listSockets(\"open\")が1回増える"
         ]
       }
     ]

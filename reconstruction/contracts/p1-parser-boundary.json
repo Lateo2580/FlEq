@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "d9990053b44496fd54fa6995148e2a04a5a9c9a3",
-    "sha256": "c75c6673645817c0705c8de5bfe950be308233dcad0659c0ba3e63cdf1b1e1c4",
+    "sha256": "34073e845f1b6a5e4063064d3d3cb4c9399f263bc2ed7c6e9d159dc965be739a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -51,7 +51,7 @@
         "closed": "2026-09-14作者裁定。§11全行の互換必須または廃止可を参照",
         "remaining": "training/test通知・訓練音の具体条件は未確定。統合担当がP2通知契約開始前に固定する。Q-NOTICEの通知契約（P2）へ引き継ぐ",
         "reason": "通知実装はP1対象外だが、Q7裁定依存を未決として残さない"
-      }
+      }, {"id": "Q-ENUM", "status": "closed", "source": "P2-SHARED-RUNTIME-001 の Q-ENUM（closed。「P1#Q-ENUMのP2解決として」）と、12 分野の契約の Q-ENUM（記録の片づけ、2026-12-29）", "closed": "上の同じ id の記録の remaining（Unit reducer の unavailable reason）の続き。P2-SHARED-RUNTIME-001 が、parser の拒否・意味の拒否・unavailable を 3 つに分け、「unavailable列挙は各unit公開型を正本」と決めた。分野ごとの Q-ENUM は、U-E・U-W・U-F が closed、U-Q・U-T・U-V・U-N・U-L・U-R・U-B・U-M・U-Y が frozen", "remaining": "なし"}
     ],
     "operationContract": {
       "origins": ["live", "recovery", "replay"],
@@ -599,14 +599,6 @@
       "未決事項のowner・blocks・resolveBy一覧",
       "追加・変更した各テストのpurposeと対応受入条件"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-ENUM",
-        "owner": "implementer",
-        "blocks": ["Unit reducerのunavailable reason"],
-        "resolveBy": "最初の対象I-U-* reducer契約凍結前（P2）",
-        "requiredEvidence": ["構造拒否と意味上unavailableを混同しないreason表"]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

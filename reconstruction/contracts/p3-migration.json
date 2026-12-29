@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "152ba7fb4d12aa22fb750a4b1e3fa90906571abf",
-    "sha256": "2bbd2224b858d1a4eab44f0eff4ea1b8453c7ec111a9995e30d1cdf06e3d273f",
+    "sha256": "04749833b3111cc7dc46d5305df90680cd11daa16dd446267373f766187845f3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -256,7 +256,7 @@
         "closed": "(1) 一覧は 76 件で起草と同じ（briefing 6・eew 4・flood 8・landslide 7・local-bulletins 6・nankai 7・seismic 6・tsunami 8・typhoon 6・volcano 6・weather-current 5・weather-timeseries 7）。12 file とも配列は 1 行の中にある。12 file の外で一覧を読むのは checkpoint.ts の判定と p2-shared-runtime.types.ts の型だけで、どちらも残す側 (2) 一覧に依る試験の file は allowedPaths の 7 本で漏れも余りも無い（tsunami-unit.test.ts は一覧の語を持たないが v1 の slot で checkpointSchemaDiscarded を期待する）。旧い版の文字列を持つ他の 5 本（local-bulletins・typhoon・seismic の unit の試験、uf-history）は configRevision・envelope・digest に使うだけで範囲に足さない (3) decisionBranches の 18 本はすべて確定で、起草案・裁定待ちは 0 件 (4) checker 3 本は rc 0（P3-MIGRATION-001 は PASS、WARN は baseOid=unassigned だけ）。本契約の anchor 83 件は点検の版と一致 (5) 「一覧に旧い版を足す」と書いた契約は 7 本（p3-expiry-form・p3-notice-ledger・p3-unit-n-series・p3-unit-q-capacity・p3-unreadable-mark・p3-version-material・p2-shared-runtime）あるが、どれも baseOid が割当済みで名指す発注は閉じている。未配送の契約には 0 件なので AC16 に足す改訂は無い (6) 発注 1 は配列を行の中から消し、行は消さない（委譲文に書く）。そうすれば他の契約が引く 12 file の行はずれず、付け直すのは配列の行そのものを引く anchor 2 件（p3-unit-n-series.json の nankai-unit.ts の配列の行、p3-unit-q-capacity.json の seismic-unit.ts の配列の行）だけで、配送の commit で統合担当が付け直す（AC16 の付け直しの手順）。発注 2 で VersionRef に欄を足すと version.ts の行が増え、他の 4 契約の anchor 6 件と素の行番号 1 件がずれうる（発注 2 の発注前点検で数え直す）",
         "remaining": "baseOid は本点検の commit に割り当てる（main への配送の後）",
         "reason": "Q-MIG-BASE の発注 1 の分を記録した（Q-MIG-BASE は発注 2〜5 の点検のために残す）"
-      }
+      }, {"id": "Q-MIG-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 5863e4ed に割り当て済み（22815f34、2026-10-30）。実装は 951e3655 で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。発注 2 以降は作らない（2026-11-13、p3-order-plan.md の C15 の節）ので、割り当ては発注 1 の 1 回だけ。着手の前の確かめの結果は Q-MIG-PRECHECK-1 に在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -877,21 +877,6 @@
       "【発注 5】統合担当: Pi の実物のコピーでの 1 回の報告（Q-MIG-PI-COPY）"
     ],
     "unresolvedQuestions": [
-      {
-        "id": "Q-MIG-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "各発注の実装の着手"
-        ],
-        "resolveBy": "各発注の発注前点検（統合担当）",
-        "requiredEvidence": [
-          "発注ごとの baseOid の割当。発注 1 は P3-XML-READERS-001 の配送の後",
-          "その時点の HEAD で一覧の件数（起草は 76）と一覧に依る試験の file（起草は 7）を数え直す",
-          "decisionBranches に起草案・作者の裁定待ちが 0 件であること",
-          "本契約の anchor のずれが 0 件であること",
-          "【発注 1 の点検】まだ配送されていない契約（起草中・発注待ちを含む）の条文に「discardableSchemaVersions に旧い版を足す」と書いたものが残っていないかを reconstruction/contracts/*.json で数え、残っていれば P3-MIG-D-LIST-AFTER=A（一覧に足さず開発機の保存を消す）に書き換える改訂を AC16 に足す"
-        ]
-      },
       {
         "id": "Q-MIG-FIELD-TABLE",
         "owner": "implementer",

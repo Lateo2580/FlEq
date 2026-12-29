@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4241a02dd87ac72b6a8b51fdf23899b12d49fc49",
-    "sha256": "2ff556984eb4f48baded597096ac18677467fa4f4fe729e5250c6101567a1806",
+    "sha256": "805ac218d996715d4766b8b4d86d5e6a5390315a82ac7e61f32a0b52cdcc5958",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -51,7 +51,7 @@
         "source": "U-T のほかの unit の hold（同じ形の 6 unit）",
         "closed": "P3-HOLD-MARK-UNITS-001 で U-R・U-L・U-B・U-M・U-Y・U-N の 6 unit を 1 本で直した（印を付けた記録の [before, after] を changes に積む形）。U-Q の holdVersion と U-E・U-F・U-W の印は記録の欄でないので別の扱いのまま",
         "remaining": "なし"
-      }
+      }, {"id": "Q-THM-EXISTING-TESTS", "status": "closed", "source": "配送の commit 8b816369 の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "変えた既存の試験の file は 0 本で、期待は変わらなかった。足したのは新しい試験の file 1 本だけ", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -280,18 +280,6 @@
       "tsunami-unit.ts の行の数を変えない。ほかの契約の «» は付け直さない（要るなら止めて報告する）",
       "試験は XDG_CONFIG_HOME を一時のディレクトリへ向けて回し、作者の設定に書かない"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-THM-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "配送"
-        ],
-        "resolveBy": "実装のゲートで既存の試験の期待が変わったら、変える前に報告する",
-        "requiredEvidence": [
-          "起草で読んだ限りでは 0 件（Q-THM-DRAFT-READ の (5)）。試験はこの起草では走らせていない"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a90a284e632b82a1cc92f7bc92f026aaccdb6e07",
-    "sha256": "c20b472110e6be341cf7f1f074c7e6e49eadc834d5bb2f34a2ab774e4f0506a8",
+    "sha256": "c53044364908bf9a8960d2d459cf9b56c5123e231aaf2bbe6b865cba2453492c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [],
@@ -31,7 +31,7 @@
         "status": "closed",
         "source": "2026-11-09 夕 発注前の点検（統合担当）",
         "closed": "起草の base a90a284e から main（417afb1e）まで reconstruction/src の差は 0 行（git diff a90a284e main -- reconstruction/src）なので、allowedPaths の行と AC04 の触らない行の «» は付け直し不要。baseOid は次の commit で割り当てる"
-      }
+      }, {"id": "Q-HMU-EXISTING-TESTS", "status": "closed", "source": "配送の commit 1067b36c の reconstruction/test/ の差分（git show --diff-filter=M。記録の片づけ、2026-12-29）", "closed": "変えた既存の試験の file は 0 本で、期待は変わらなかった。足したのは新しい試験の file 1 本だけ", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -366,18 +366,6 @@
       "試験は XDG_CONFIG_HOME を一時のディレクトリへ向けて回し、作者の設定に書かない",
       "原文の改訂（配送で統合担当が当てる。実装者は触らない）: (1) p3-version-material.json:475 の P3-VM-AC04 の注の末尾に、U-R・U-L・U-B・U-M・U-Y・U-N の hold も P3-HOLD-MARK-UNITS-001 で印を付けた記録の [before, after] を積む形に直した旨を足す（:475 を «» で引く契約は無いので行の中の書き換えで済む） (2) p3-tsunami-hold-mark.json の unresolvedQuestions の Q-THM-FAMILY を questionResolutions へ移して閉じる（閉じた理由: 本契約で 6 unit を 1 本で直した。この file の行を «» で引く契約は無い） (3) p3-unreadable-mark.json の Q-UM の remaining (2) と p3-recovery.json の記録は書き換えない。(1)(2) の後に両 file の meta.sha256 を取り直す"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-HMU-EXISTING-TESTS",
-        "owner": "implementer",
-        "blocks": [
-          "配送"
-        ],
-        "resolveBy": "実装のゲートで既存の試験の期待が変わったら、変える前に報告する",
-        "requiredEvidence": [
-          "起草で読んだ限りでは 0 件（Q-HMU-DRAFT-READ の (9)）。runtime の試験（*-runtime.test.ts）は displayChanges を積んで snapshot の byte を測るので、hold を通る受信があれば積む件数が変わりうる。試験はこの起草では走らせていない"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

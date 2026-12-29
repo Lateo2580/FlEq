@@ -1,0 +1,224 @@
+{
+  "meta": {
+    "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
+    "sha256": "a8446361ca6cd857e136361fd4199580557b7912a4c7dbcb070412f222b1ed6e",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-WV-D-ADOPT",
+        "kind": "作者",
+        "question": "画面へ送る値の形が変わったのに版の字を上げ忘れた時、試験で止めるか",
+        "status": "確定（作者の答え 2026-12-29 朝「番号の上げ忘れを試験で止める」。問いは「地震 24時間のカードを main に入れる前に、画面へ送る値が壊れた時の対策を入れますか？」）",
+        "reason": "ほかの選択肢は「画面で値の形を確かめる」「対策を入れずに進める」。選択肢の字は統合担当の字"
+      },
+      {
+        "id": "P4-WV-D-LOOK",
+        "kind": "統合担当",
+        "A": "画面へ送る値の型から参照で届く宣言（type と interface）を、「file の名#型の名」と中の語の並びで指紋にする。型を指す名前は、指す先の「file の名#型の名」に替える（注と語の間の空白は入らない）",
+        "B": "p4-display-wire.types.ts の 1 file の字を、注と空白を除いて指紋にする",
+        "C": "型を欄 1 つずつまで展開した形を指紋にする",
+        "D": "代表の値の欄の名前の一覧を指紋にする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-29。作者の答えではない）",
+        "reason": "2026-11-22 から 12-28 までの、関わる型の file を触った commit 73 個で比べた（snapshot の型だけを起点にした時）。形が変わったのは 19 個。A は 19 個とも見つけ、余分に落ちるのは 1 個（c9967d25）。B は、別の file から引く型の変更 4 個（d9558159・ea1dac2a・62acad10・461e6d6f）を見逃し、余分に落ちるのは 2 個。C は A と同じ物を見つけて余分は 0 だが、展開する仕組みが A より長い。D は、代表の値に無い形（取消・要約・空の並び）の変更と、語の増減を見逃す（読みだけ。流していない）"
+      },
+      {
+        "id": "P4-WV-D-DETAIL",
+        "kind": "統合担当",
+        "A": "詳細の要求と応答の型も、同じ指紋に入れる",
+        "B": "snapshot の型だけにし、最初に詳細を開くカードの契約が足す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-29。作者の答えではない）",
+        "reason": "今の画面は詳細を取りに行かないので、B でも今は見える差が無い。B は、足し忘れると詳細の形の変更が止まらない。A で落ちる回数は、同じ期間に 4 個増える（e42b100f・ec8de2f1・39cbd33b・d9d0c57b）"
+      },
+      {
+        "id": "P4-WV-D-RULE",
+        "kind": "統合担当",
+        "A": "前からある欄の有無・型・意味のどれか 1 つでも変わる配送では、版の字を上げる。欄を足すだけで、古い画面の今ある判定を変えないなら上げない",
+        "B": "画面のカードが読んでいる欄が変わる時だけ上げる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-29。作者の答えではない）",
+        "reason": "B は、どの欄をどのカードが読むかを毎回調べる必要があり、数え落とすと上げ忘れになる。A の損は、今の画面が読まない欄の変更でも版が上がり、開いたままの画面がそのたびに 1 回読み直す事（その時に起きる物は AC03 (9)、自分で読み直せない画面は AC03 (8)）。A を過去の変更に当てると、2026-11-22 からの 5 週間で、詳細の型を含めて落ちる commit 23 個のうち 16 個が上げる側、7 個が上げない側になる（型の差と題で読んだ数。e3c23741 は自分で v3 に上げた配送なので数えない）。16 個のうち 4 個は、今の画面が読まない失敗の理由の語の増減"
+      },
+      {
+        "id": "P4-WV-D-NOW",
+        "kind": "統合担当",
+        "A": "この配送では p4-display-wire-v3 のままにし、今の型を v3 の形として指紋に置く",
+        "B": "この配送で p4-display-wire-v4 に上げる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め、2026-12-29。作者の答えではない）",
+        "reason": "今の画面が前から読む欄は、緊急地震速報のカードが最初に読んだ be1a8345 から形が変わっていない。意味の変更も、送る側の差と commit の題を読んだ範囲では見つからない。v3 のまま形が変わった津波の高さと地震の daily の maxInt は、地震のカードも読まない。B の得: 2026-12-25 の P4-SCREEN-RECONNECT-001 より後の版で開いた画面は、人が触らなくても 1 回読み直し、地震のカードも出る（A では人が読み直すまで出ない）。B の損: それより前の版で開いた画面（Mac mini の実配信の版 25947c4a など。実際に開いているかは確かめていない）には読み直す仕組みが無く、FlEq だけを替えると「受け取った情報を表示できません」のまま、人が読み直すまで緊急地震速報も出ない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-WV-FACTS",
+        "status": "closed",
+        "source": "2026-12-28 起草（9e7e32d3 の木と git の履歴を読み、試験に置く関数の案を手元の script で動かした）",
+        "closed": "(1) 版の字を製品が持つ所は、型・送る側（display-wire.ts）・画面（client.ts）の 3 つ。送る側は型に縛られ、画面の側は縛られていない。画面の試験と smoke は、手で書いた v3 の値を画面に渡すので、型と送る側だけを上げても通る（読みだけ。動かしていない） (2) 保存の記録と診断に、この版の字は無い（reconstruction/src を p4-display-wire で探した） (3) 今の main 92d1a8b1 と、地震のカードを足した 9e7e32d3 で、画面へ送る値の形は同じ (4) 関数の案は、わざと変えた型で次の結果になった。通る: 注・空白・届かない型。落ちる: 欄を消す・型を替える・足す、別の file の型の欄の名前・語の追加、詳細の応答の欄、版の字。1 回 0.2 秒以内"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-WIRE-VERSION-001",
+    "mode": "implementation",
+    "objective": "画面へ送る値の形が変わったのに、版の字（今は p4-display-wire-v3）を上げ忘れたまま配送するのを、試験で止める。画面は、版の字が違えば自分で 1 回読み直す（P4-SCREEN-RECONNECT-001）が、同じなら読み直さない。だから、/display を開いたまま FlEq だけを新しい版に替えた時、版の字が同じで値の形だけが違うと、古い画面が読み違える（構造的欠陥台帳の 244。実際に起きた記録は無い）。足すのは、試験 1 つ、決まり 1 文、画面の版の字を型で縛る事。画面の見た目、画面へ送る値、保存、通知、音は変えない。",
+    "baseOid": "e781d213dcf87300b74e5375941a7f63585e07c8",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-wire-version.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-screen-reconnect.json",
+      "reconstruction/src/display/screen/client.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/display-wire/display-wire-negative.test.ts",
+      "reconstruction/test/screen/client.test.ts",
+      "test/ui/width-contract.test.ts",
+      "package.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/test/display-wire/wire-version.test.ts（新しい file。P4-WV-T01）",
+      "reconstruction/src/display/screen/client.ts（WIRE_VERSION の型の注釈と、その import だけ。行の数を変えない）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: 指紋の値の取り直し、p4-order-plan.md の行、check-contract が FAIL にした引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D02"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-SCREEN-RECONNECT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireSnapshot",
+      "reconstruction/contracts/p4-display-wire.types.ts#WireDetailRequest",
+      "reconstruction/contracts/p4-display-wire.types.ts#WireDetailResponse",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayWireVersion"
+    ],
+    "publicFunctions": [
+      "変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ（試験は、もう入っている typescript6 を使う）。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "版の字を v4 に上げる事（P4-WV-D-NOW）",
+      "届いた値の形を画面の入口で確かめる事と、カードごとの欠けた値の扱い（P4-QCD-AC03 など、今のまま）",
+      "版の字が同じ配送の後に、開いたままの画面を読み直す事（P4-SR-AC05 (4)）",
+      "前に v3 のまま配送した契約の決めと字を改める事",
+      "今の / の画面と、その経路 /events の値"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-WV-AC01",
+        "requirement": "画面へ送る値の形が変わると、試験が落ちる。場面（合成）: 地震の行の「取消」の欄を、真偽から「取消の時刻を持つ物か、無し」に替え、版の字は v3 のまま配送しようとする。今: どの試験も版の字の事を言わず、開いたままの画面が値を読み違えうる。後: 試験が落ち、決まりの 1 文が出る。(1) 見る物は、画面へ送る値と、詳細の要求・応答の 3 つの型と、そこから参照で届く型の全部。どの file に書いてあるかは問わない (2) 落ちるのは、欄を足す・消す・名前を替える、欄の型を替える、閉じた語の組に語を足す・消す、版の字を替える、のどれか (3) 注と空白の変更、上の 3 つから届かない型の変更では落ちない (4) 落ちた時に人がするのは、(5) の決まりで版を上げるかを決め、指紋の値を取り直す事。取り直すまで配送のゲートは通らない (5) 決まり:「前からある欄の有無・型・意味のどれか 1 つでも変わる配送では、版の字を上げる。欄を足すだけで、古い画面の今ある判定を変えないなら上げない」。この 1 文を、指紋の値の隣と、落ちた時の字に置く。比べる相手は main で、1 つの配送で上げるのは 1 回 (6) 前からある欄の値の範囲が広がる時も、意味が変わったと数える。例: 続いている速報だけを入れていた並びに、取り消した速報も入れる。欄を足すだけでも、12 分野の並びに分野を 1 つ足す時は上げる（古い「地震 24時間」のカードは全部の分野を並べて見るので、値の無い分野が増えると「津波の心配はありません」が消える）。閉じた語の組（津波の区分、失敗の理由など）に語を足す・消すのは、型の変化に数える",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "test/ui/width-contract.test.ts",
+          "reconstruction/test/display-wire/display-wire-negative.test.ts"
+        ]
+      },
+      {
+        "id": "P4-WV-AC02",
+        "requirement": "版の字は、型・送る側・画面の 3 か所でいつも同じ。場面（合成）: 型と送る側だけを v4 に上げ、画面を忘れて配送する。今: 止める物が無く、配送すると、画面は 1 回読み直した後も「受け取った情報を表示できません」のままで、緊急地震速報も出ない。後: 画面の型の検査が落ち、配送できない。画面の動きと、版の字の値は変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/test/screen/client.test.ts",
+          "reconstruction/contracts/p4-screen-reconnect.json"
+        ]
+      },
+      {
+        "id": "P4-WV-AC03",
+        "requirement": "残る差の全部。(1) 型が同じで、値の意味だけが変わる変更（単位、並びの順、件数の数え方、どの字でも入る欄の中身）では、試験は落ちない。配送する人が決まりの 1 文で気づくしかない (2) 試験が落ちた後に、人が「上げなくてよい」と読み違えて指紋だけを取り直すと、上げ忘れは止まらない (3) 版を上げずに欄を足した配送では、開いたままの画面は古いプログラムのままで、新しい欄を使う物は人が読み直すまで出ない（P4-SR-AC05 (4)）。逆に、新しい画面を開いたまま FlEq だけを前の版に戻すと、足した欄が無い値が届く。その時の見え方は、欄を読むカードの契約による（P4-SN-AC02 (7)、P4-QCD-AC03 (3) など） (4) FlEq の計算の誤りで、型と違う値や、型どおりで中身の誤った値が届く事は、止まらない (5) heartbeat の中身は見ない。画面が読むのは、最後に送った番号が在るかどうかだけ。ここの形が変わると、開いたままの画面に「画面の更新が止まっています」が出続けうる (6) 地図の形の file は見ない。画面を開いた時に 1 回読むだけなので、FlEq を替えても開いたままの画面の地図は変わらない (7) 今の / の画面は対象の外。旧い経路が消えるまで、その値の形の変更は止まらない (8) この契約より前の版どうしの食い違いは直らない。P4-SCREEN-RECONNECT-001 より前に開いた画面は、版が違っても自分で読み直さない（P4-SR-AC05 (8)） (9) 版を上げた配送では、開いたままの画面が 1 回読み直し、開いたカード・上げたカード・ページの番号が最初に戻る（P4-SR-AC05 (7)）。読み直しの途中に FlEq が止まる時と、読み直しても版が合わない時は、同じ AC05 の (5)・(6)・(14)・(16)。版の違う最初の 1 通に緊急地震速報の警報が在り、読み直して繋ぎ直す前にその取消が届くと、その画面は警報を 1 度も出さず、取消から出す (10) 形の変わらない書き直し（型の名前を替える、宣言を分ける）と、型を読む道具の版を上げた時、画面へ送らない欄だけの変更（止まった処理の記録 OwnerFault の fromWallMs など）にも、試験が落ちうる。その時は版を上げず、指紋だけを取り直す (11) 値や class から型を作る書き方（typeof、enum、class）を通って届く形は、指紋に入らない。今の 3 つの型から届く所には無い。後で足すと、その先の変更は止まらない (12) 詳細の応答の外側の形（streamId、大きすぎる時の理由の字など）と、要求の URL の名前は見ない。詳細を開くカードが入った後にここだけが変わると、開いたままの画面は詳細を開けなくなりうる。今の画面は詳細を取りに行かない (13) 別のフォルダに同じ名の file が在って、その中の同じ名の型の指す先を替えた時と、1 つの file の 2 つの namespace に同じ名の型が在って中身を替え合った時は、試験は落ちない。今の契約の型の file は 1 つのフォルダに並び、namespace も使っていないので、どちらも当たらない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/contracts/p4-screen-reconnect.json",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-status-notices.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-WV-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WV-AC01"
+        ],
+        "behavior": "契約境界。wire-version.test.ts に 1 つ。今の型から取った指紋が、試験に置いた値と同じ。違えば、決まりの 1 文を出して落ちる。実装の時に、型の写しか一時の書き換えで 4 つを見て、結果を成果物に書く: 地震の行の欄を 1 つ消すと落ちる、別の file に在る津波の区分に語を足すと落ちる、注だけの変更では通る、3 つの型から届かない型の変更では通る。書き換えは戻す"
+      },
+      {
+        "testId": "P4-WV-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WV-AC02"
+        ],
+        "behavior": "契約境界。新しい試験は足さない。画面の型の検査（reconstruction/src/display/screen/tsconfig.json）が受け持つ。配送の前に統合担当が、型の版の字だけを一時に v4 に替えて、送る側と画面の側の 2 つの型の検査がそれぞれ落ちるのを見て、戻す"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/display-wire/wire-version.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/display-wire/wire-version.test.ts",
+        "stage": "implementation",
+        "purpose": "実装担当が手元で 1 回。名指しの 1 file"
+      },
+      {
+        "command": "AGENTS.md の reconstruction ゲートの全部と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction/",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。画面の smoke と地図の smoke も"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、実行した命令と結果、未実行の検証と理由、残存リスク",
+      "T01 の 4 つの結果",
+      "最小実装・最小テスト: 試験は 1 つ。型を展開する仕組み、版の字を自動で上げる仕組み、指紋を書き直す script を足さない",
+      "指紋の値は、ほかの配送と合わせた後の木で統合担当が取り直す"
+    ],
+    "unresolvedQuestions": []
+  }
+}

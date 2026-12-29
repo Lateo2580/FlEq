@@ -80,6 +80,8 @@ describe("P4-QCD-T02 the rows of the card", () => {
       [["地震 24時間", "88 件"], [197, "7", "震源は調査中です", "石川県能登", "23:03", PENDING], [115.5, "7", "震源は調査中です", "23:03", PENDING]],
       [["地震 24時間", "87 件"], [145, "取消", "震源は調査中です", "石川県能登", "23:03"], [66, "取消", "震源は調査中です", "23:03"]],
       [["地震 24時間", "88 件"], [159.5, "3", "佐渡付近", "M4.6 深さ 10km", "23:03", INFO], [115.5, "3", "佐渡付近", "23:03", INFO]]]);
+    // 取消の箱は、通常の行だけ塗る（DS-QROW-35）
+    expect((["normal", "training", "test"] as const).map((operation) => /"(chip-mid-[a-z]+)"/.exec(JSON.stringify(show([quake("2024-01-01T23:03:00+09:00", { ...flash, cancelled: true, operation })]).forms[0]))?.[1])).toEqual(["chip-mid-cancel", "chip-mid-train", "chip-mid-train"]);
   });
 
   it("(b) the tsunami words follow the tsunami domain, not the earthquake reports", () => {

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "5ae33089defe69954857bd3ad5bdcc11ccb8196f",
-    "sha256": "fde2ee1b9d1c743bf361cf016c66c3349f63209e7cf2c55e87f9997a2789d8f8",
+    "sha256": "69e087ab0c604274f5f7558cec0278ada85d4b86b5745f840a271cfe7a3ab63f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -53,7 +53,7 @@
         "closed": "(1) 記録の項目は未保存の世代1つに1つで、ackで刈られる。測定の入力の総数は上限にならない: manifestはwarmupPerRun 100・samplesPerRun 1,000・runCount 3で、runnerは成立した試料が揃うまで投入を続け（run.mjs:464、maxAttempts 2,081）、背景の負荷（N・Pは21件、Cは7件）は窓の長さで繰り返す（windows.mjs:28） (2) 1項目の大きさ: Map<number, [`input-<7桁>`]>を4,096項目×10個作り、gcの前後のheapUsedの差から約140B/項目 (3) 4,096項目の和集合（Setに入れて配列にする）は約0.1ms（Mac） (4) 4,096個の入力ID（7桁）のJSONは65,537B。入力IDはhost.ts:284のinput-<連番>で、連番は安全な整数なので1個22文字以下 (5) 今の伸び方（推定、未測定）: 3秒に1世代のunitが24時間止まると28,800項目・約4MB、復帰後の保存1回の測定の記録は7段×約0.5MB",
         "remaining": "Piでの1項目の大きさと和集合の時間は未測定。ackの間隔（3秒）に上がる世代の上界は証明していない",
         "reason": "P3-OLB-CAPの数字の根拠（入力の総数でなく、ackの間隔に上がる世代の数で読む）"
-      }
+      }, {"id": "Q-OLB-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 95d0a1a8 に割り当て済み（27a4d43b、2026-10-09）。実装は 968126bc で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし", "blocks": ["実装の着手"], "resolveBy": "本契約の発注前点検", "requiredEvidence": ["baseOidの割当（起草は5ae33089）", "割当の時点で本契約のanchorと、Q-OLB-CODE-READの行を読み替える", "計画§9の台帳67の行を本契約のIDへ改める（統合担当）。済（2026-10-09 発注前点検）", "AC05の改める4件（P2-A3-AC10の和集合の固定、P3-UWR-AC05とP3-UWR-T01、P3-UNIT-WRITE-RIGHT-001の残存リスク(3)、P2-EEW-E01のE15の相関）の上限の外のsupersedeを、計画§9の台帳67の行と構造的欠陥台帳に記録する（統合担当、発注前点検のcommitで）。済（2026-10-09 発注前点検、計画§9と台帳67）", "C7（P3-UNIT-Q-001、p3-seismic-unit.json）のallowedPathsはreview-regressions.test.ts・unit-write-right.test.ts・owner-harness.ts・owner-runtime.tsを含み、本契約の試験2本と重なる（事実）。合流は本契約が先（C7は作者裁定待ちで、本契約のほうが小さい）。C7が先に入ったら、persistenceUnitsにU-Qを足し、記録の大きさを「5 unitで約2.9MB」と読み替える"]}, {"id": "Q-OLB-AUTHOR-RULING", "status": "closed", "source": "本契約の decisionBranches の P3-OLB-OVERFLOW（記録の片づけ、2026-12-29）", "closed": "ruling の欄に「作者裁定A（2026-10-09、推奨どおり）」と在る", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -324,34 +324,6 @@
       "check-contractの想定内のFAILは無い（本契約が編集するowner-host.tsと試験2本の行を引く契約は無い）。FAILが出たら想定外として報告する（P3-UNIT-WRITE-RIGHT-001の先例の文に倣い、合流でanchorが動く契約があれば統合担当が同じcommitで直す）",
       "残存リスクとして書く: (1) 上限の外の保存は測定の記録に古い入力IDが残らず、欠けの印も無い（OVERFLOW=A）。測定の外の長い停止の後のE10相当の帰属は弱くなる (2) Piでの1項目の大きさと和集合の時間は未測定（Macで約140B・4,096項目の和集合約0.1ms） (3) ackの間隔（3秒）に上がる世代の上界は証明していないので、測定の中で切り詰めが起きないことは保証しない（起きるのは保存が止まったときで、その測定はE14で不成立） (4) I/Oが戻らないunitは再起動まで保存されない（P3-UWR-AC05のまま。記録は伸びなくなる） (5) C7（P3-UNIT-Q-001）とallowedPathsの試験2本が重なる。合流は本契約が先（Q-OLB-BASE）"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-OLB-AUTHOR-RULING",
-        "owner": "user",
-        "blocks": [
-          "baseOidの割当",
-          "P3-OLB-AC04"
-        ],
-        "resolveBy": "本契約の発注前点検",
-        "requiredEvidence": [
-          "P3-OLB-OVERFLOWの裁定（A/B/C）"
-        ]
-      },
-      {
-        "id": "Q-OLB-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "実装の着手"
-        ],
-        "resolveBy": "本契約の発注前点検",
-        "requiredEvidence": [
-          "baseOidの割当（起草は5ae33089）",
-          "割当の時点で本契約のanchorと、Q-OLB-CODE-READの行を読み替える",
-          "計画§9の台帳67の行を本契約のIDへ改める（統合担当）。済（2026-10-09 発注前点検）",
-          "AC05の改める4件（P2-A3-AC10の和集合の固定、P3-UWR-AC05とP3-UWR-T01、P3-UNIT-WRITE-RIGHT-001の残存リスク(3)、P2-EEW-E01のE15の相関）の上限の外のsupersedeを、計画§9の台帳67の行と構造的欠陥台帳に記録する（統合担当、発注前点検のcommitで）。済（2026-10-09 発注前点検、計画§9と台帳67）",
-          "C7（P3-UNIT-Q-001、p3-seismic-unit.json）のallowedPathsはreview-regressions.test.ts・unit-write-right.test.ts・owner-harness.ts・owner-runtime.tsを含み、本契約の試験2本と重なる（事実）。合流は本契約が先（C7は作者裁定待ちで、本契約のほうが小さい）。C7が先に入ったら、persistenceUnitsにU-Qを足し、記録の大きさを「5 unitで約2.9MB」と読み替える"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

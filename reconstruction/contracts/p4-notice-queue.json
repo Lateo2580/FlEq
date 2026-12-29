@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "49084317932490a700017e01f2ba006188ba52c52b1a1805ed558724b41d94c6",
+    "sha256": "700355e01d07a907b6868225d45b2652f065cdb7cfe61a72f7bc3d3e278da8e0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -139,7 +139,7 @@
       }
     ],
     "questionResolutions": [
-      {"id": "Q-NQ-REAL", "status": "closed", "source": "統合担当の確かめ（2026-12-25、notes/q06.md・i06c.md・q07.md）", "closed": "発注 1: 製品の root と本物の file の保存で起こし直し、期限の内の全部の場面で、重い通知が両方の出口の先頭に出た。軽い物どうしの順は前と同じ、2 回出た通知は 0 件（時計と adapter は偽物、host.ts は通していない）。発注 3: 能登の 362 通で、最も重い音は番号 20240101161010 の 16:11〜16:24 が 9 → 3 回、2 日の全部が 33 → 14 回、増えた通知 2 通、行の差 3 通（owner の関数へ直に流した）。取り直しで通知が作られる場面は、津波注意報 → 大津波警報が最も重い段の 1 組、火山のレベル 3 → 5 が最も軽い段の 1 組で、直す前と同じ。取り直しの後に同じ報がもう 1 度届いても増えない"}
+      {"id": "Q-NQ-REAL", "status": "closed", "source": "統合担当の確かめ（2026-12-25、notes/q06.md・i06c.md・q07.md）", "closed": "発注 1: 製品の root と本物の file の保存で起こし直し、期限の内の全部の場面で、重い通知が両方の出口の先頭に出た。軽い物どうしの順は前と同じ、2 回出た通知は 0 件（時計と adapter は偽物、host.ts は通していない）。発注 3: 能登の 362 通で、最も重い音は番号 20240101161010 の 16:11〜16:24 が 9 → 3 回、2 日の全部が 33 → 14 回、増えた通知 2 通、行の差 3 通（owner の関数へ直に流した）。取り直しで通知が作られる場面は、津波注意報 → 大津波警報が最も重い段の 1 組、火山のレベル 3 → 5 が最も軽い段の 1 組で、直す前と同じ。取り直しの後に同じ報がもう 1 度届いても増えない"}, {"id": "Q-NQ-EXPECT", "status": "closed", "source": "本契約の testMapping の「期待を替える今の試験」と Q-NQ-REAL（記録の片づけ、2026-12-29）", "closed": "発注 1〜4 は配送済み（発注 1 は 642fa4a2 ほか、発注 2 は 6cc1d859 ほか、発注 3 は f2aa4136 ほか、発注 4 は d25c676d・fe822078）。期待を替えた試験は testMapping に名前で在る: 発注 1 は P3-C10-T04、発注 2 は P3-REC-T19、発注 3 は P3-C7-T07・T09・T10、発注 4 は P3-WN-T01・P4-WH-T01・P4-URC-T02 (a)。能登の列の最も重い音は 9 → 3 回（Q-NQ-REAL の「発注 3」）", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -453,21 +453,6 @@
       "【統合担当、配送の前】どの発注も、中間の品質のレビューは Codex に出し、順を変えた試験（shuffle）も流す。実配信の列（unresolvedQuestions の Q-NQ-REAL）を製品の root で流す",
       "【統合担当、配送の commit】改める字。前と後は起草の記録（~/dev/fleq-fix1/notes/k06.md）の §3 の表（発注の番号つき）。対象: P0 仕様の §6.3 の 4・§6.4・§16 の H08、P2-NOTIFICATION-DELIVERY-001・P3-TSUNAMI-UNIT-001・P3-FINAL-GATE・P3-SEISMIC-PLACE-001・P4-UB-SNOW-BRANCH-002・P3-UNIT-M-001 の順の字（作者が承認した残る差 2 つを含む）、地震・火山・洪水・土砂・南海トラフ・府県気象情報・気象の通知の契約の、待ちの上限と置き換えの字、P3-RECOVERY-001 の取り直しで待ちを外す字、気象の通知の一覧の書き方と入る数の字（P3-WEATHER-NOTICE-001・P4-AREA-NAME-001）、sequences.json の expected:O01:52 の段の字"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-NQ-EXPECT",
-        "owner": "implementer",
-        "blocks": [
-          "発注 1〜4"
-        ],
-        "resolveBy": "それぞれの発注の最初の作業",
-        "requiredEvidence": [
-          "【発注 1】9 分野の待ちが一杯の試験と、配送の試験を直した木で流し、期待が変わった行の一覧。変わる行があれば、その試験の file を allowedPaths に足してから進める（起草は試験を流していない）",
-          "【発注 2・3】地震・火山・洪水・土砂・配送・取り直しの試験で、testMapping の「期待を替える」の外に変わった行の一覧",
-          "【発注 3】能登の列の最も重い音が 9 回 → 3 回になる事。違う数が出たら、実装を進めずに報告する",
-          "【発注 4】気象の通知・取り直し・保存の試験を直した木で流し、T09 の「期待を替える」の外に変わった行の一覧。変わる行があれば、変える前に報告する"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

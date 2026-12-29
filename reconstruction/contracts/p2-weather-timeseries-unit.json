@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "dffdb0487b59f73aea7a49c71370ddf4b21e418369a460ab43b327e313bfc789",
+    "sha256": "098ecd6d2de522893e21da6ef1982aabb9c96efe9edb3df95a7686ff7c50e2c9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -193,7 +193,7 @@
           "interpretation": "平常時は15.6〜15.8MB。冬の降雪要素・lastKnown・訓練報を見込み約2倍の32MiBとする。58官署の同時発表で受信ごとの全量JSON直列化がEEWと同じスレッドを数秒止めるため差分計量を必須とする。これらの測定は冬・全operation・全履歴を同時に満たす最大値の証明ではない"
         },
         "laterConfirmation": "2026-12以降に冬の実VPWP50で再計測する。後日の確認でありrequiredEvidenceやA6発注の未決条件にしない"
-      }
+      }, {"id": "Q-LIMIT", "status": "closed", "source": "reconstruction/test/weather-timeseries-unit/weather-timeseries-unit.test.ts の題が T03・T06・T07 の試験（読んだだけ。記録の片づけ、2026-12-29）", "closed": "器の上限の直前・ちょうど・越え（「enforces 32 MiB immediately below, at, and above the reserved boundary」）、513 件目、training・test の退去、lastKnown を残す・落とす段、断る時に前の state を変えない事を、上の試験が確かめる。A6 は配送済み", "remaining": "なし"}, {"id": "Q-UF-N2", "status": "closed", "source": "P3-RECOVERY-001 の P3-REC-D-UF-BASE（ruling の欄は「C（作者の裁定、2026-10-29 昼。…選び直した）」）と Q-REC-IMPL-4b-2（記録の片づけ、2026-12-29）", "closed": "U-F は取り直さない。入口も、U-F の file の変更も無い", "remaining": "なし", "blocks": ["P3-RECOVERY-001 の発注 4b-2 の U-F の入口"], "resolveBy": "P3-RECOVERY-001 の発注 4b-2 の点検（統合担当。作者の分岐 P3-REC-D-UF-BASE の裁定と artifactRequirements の 7 番目の heap の測りの後）", "requiredEvidence": ["N2 の下書き（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5。r2 で 4b-2 に送り、4b-2 の点検で決める）: 取り直しの対象は VPWP50 の官署ごとの最新（鍵は一覧の頭の editorialOffice）、窓 7 日（RETAIN）。入口は weather-timeseries-unit.ts に新設し、候補の作成のときだけ意味を当てる。版の決まらない報は門の印を置かずに noChange。H27 は無し（通知は C20 P3-WEATHER-NOTICE-001）。候補の本文の上限は P3-REC-D-UF-BASE。E22 は P3-REC-AC17 の全部。4b-2 の配送で本項を閉じる → （2026-10-29 C16 の発注 4b-2 の点検し直し、Q-REC-PRECHECK-8）決めた形: 作者の裁定 P3-REC-D-UF-BASE=C（2026-10-29 昼）で U-F は取り直さない。入口・差分の関数・候補の本文の上限の変更は作らない。本項は 4b-2 の配送で「取り直さない」として閉じる → （2026-10-29 昼、C16 の発注 4b-2 の配送、P3-RECOVERY-001 の Q-REC-IMPL-4b-2）「取り直さない」として閉じた（U-F の file は変えていない）"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -604,18 +604,6 @@
     ],
     "unresolvedQuestions": [
       {
-        "id": "Q-LIMIT",
-        "owner": "integrator",
-        "blocks": [
-          "U-F容量境界と段階縮退の実装検収（上限と入力仕様は確定済み）"
-        ],
-        "resolveBy": "A6実装検収前",
-        "requiredEvidence": [
-          "unmet:O02:15〜17の入力仕様を用い、実XMLからdecodeした材料と試験内で膨らませた合法stateで容量直前・一致・+1を作る。境界専用fixtureは焼かない",
-          "P2-A6-T03/T06の全段階・件数境界・保守的加算と実checkpoint byteの一致関係、normal保護・失敗時の原子性を検証した実行結果"
-        ]
-      },
-      {
         "id": "Q-REV-UF",
         "owner": "integrator",
         "blocks": [
@@ -626,17 +614,6 @@
         "requiredEvidence": [
           "同一officeで同ReportDateTimeの訂正・再発表を含む実電文と取得元・元XML hash。syntheticは作らない",
           "採用するならrevisionOnlyかsemanticかの裁定"
-        ]
-      },
-      {
-        "id": "Q-UF-N2",
-        "owner": "integrator",
-        "blocks": [
-          "P3-RECOVERY-001 の発注 4b-2 の U-F の入口"
-        ],
-        "resolveBy": "P3-RECOVERY-001 の発注 4b-2 の点検（統合担当。作者の分岐 P3-REC-D-UF-BASE の裁定と artifactRequirements の 7 番目の heap の測りの後）",
-        "requiredEvidence": [
-          "N2 の下書き（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5。r2 で 4b-2 に送り、4b-2 の点検で決める）: 取り直しの対象は VPWP50 の官署ごとの最新（鍵は一覧の頭の editorialOffice）、窓 7 日（RETAIN）。入口は weather-timeseries-unit.ts に新設し、候補の作成のときだけ意味を当てる。版の決まらない報は門の印を置かずに noChange。H27 は無し（通知は C20 P3-WEATHER-NOTICE-001）。候補の本文の上限は P3-REC-D-UF-BASE。E22 は P3-REC-AC17 の全部。4b-2 の配送で本項を閉じる → （2026-10-29 C16 の発注 4b-2 の点検し直し、Q-REC-PRECHECK-8）決めた形: 作者の裁定 P3-REC-D-UF-BASE=C（2026-10-29 昼）で U-F は取り直さない。入口・差分の関数・候補の本文の上限の変更は作らない。本項は 4b-2 の配送で「取り直さない」として閉じる → （2026-10-29 昼、C16 の発注 4b-2 の配送、P3-RECOVERY-001 の Q-REC-IMPL-4b-2）「取り直さない」として閉じた（U-F の file は変えていない）"
         ]
       }
     ]

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "fc7006e2380edf9a97b601d124341ba4bd7f7f42",
-    "sha256": "bd1d790560117ebc94ae376f5a1dcacc315a84af23db79daa7d845d12d295424",
+    "sha256": "8c55535bbc9313a1df584a5bf490d1a6462e3d75d02aac77013bcf0020207c28",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -171,7 +171,7 @@
           "test/fixtures/18_00_01_260830_VPNO50_switch.xml",
           "reconstruction/src/decode-material/decode-material.ts"
         ]
-      }
+      }, {"id": "Q-LIMIT", "status": "closed", "source": "reconstruction/test/weather-current-unit/weather-current-unit.test.ts の P2-A5-T09・P3-CC-T11・P3-WL1-T06・P4-AC13R-T03（読んだだけ。記録の片づけ、2026-12-29）", "closed": "上限ちょうどで受け、1 byte 越えで断る事、normal の報が training・test を退去させてから断られる事、計量 B と実の checkpoint の byte の差は、上の試験が確かめる。境界の値は、焼いた fixture でなく試験の中で組む", "remaining": "なし"}, {"id": "Q-UW-N2", "status": "closed", "source": "P3-RECOVERY-001 の Q-REC-IMPL-4b-2（closed。記録の片づけ、2026-12-29）", "closed": "P3-RECOVERY-001 の発注 4b-2 で、U-W の取り直しの入口を配送した（2026-10-29）。形は P3-REC-AC12 と Q-REC-PRECHECK-8 に在る", "remaining": "なし", "blocks": ["P3-RECOVERY-001 の発注 4b-2 の U-W の入口"], "resolveBy": "P3-RECOVERY-001 の発注 4b-2 の点検（統合担当。作者の分岐 P3-REC-D-UW-PARTIALS・P3-REC-D-UW-CANCEL-HISTORY の裁定の後）", "requiredEvidence": ["N2 の下書き（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5。r2 で 4b-2 に送り、4b-2 の点検で決める）: 取り直しの対象は VPWS50・VPWW55・57〜61・VPNO50。鍵は一覧の頭の editorialOffice、最新の単位は P3-REC-D-UW-PARTIALS、窓 24 時間、鍵の最新が取消ならその鍵の窓の中を全部。入口は domain の reduceWeatherCurrentMeaning に新設し、候補の作成のときだけ意味を当てる。版の比べが held の報は monitor の FreshnessRecord と印を置かずに noChange（older・duplicate は既存の判定）、domain が ignored にした VPNO50 は stale。取り直しの後の取消の履歴は作者の分岐 P3-REC-D-UW-CANCEL-HISTORY（r1 の older の補充は取り下げ）。取り直しは coverageConfirmed を送らない案（疑いは clearMonitoring だけで消す。取消の正常な採用は clearMonitoring を通らないので、窓の内の疑いが残りうる）。H27 は無し（通知は C20 P3-WEATHER-NOTICE-001）。E22 は P3-REC-AC17 から「既に期限切れの報」を除いたもの。4b-2 の配送で本項を閉じる → （2026-10-29 C16 の発注 4b-2 の点検し直し、Q-REC-PRECHECK-8）決めた形: 最新の単位は P3-REC-D-UW-PARTIALS=A、鍵の最新が取消でも取消 1 件だけ（窓の中を全部取る案は取り下げ）、ignored の VPNO50 は stale、held は印・monitor・WARN を置かずに noChange、coverageConfirmed は送らない、履歴は補わない（P3-REC-D-UW-CANCEL-HISTORY=B）。採用の差分は recoveryChanges → （2026-10-29 昼、C16 の発注 4b-2 の配送、P3-RECOVERY-001 の Q-REC-IMPL-4b-2）閉じた: 上の形で実装した。partial の切りの基点は最新の取消でない VPWS50（取消を基点にすると 1 つ前の VPWS50 から取消までの partial が落ちる）。取り直しの VPWS50 は官署が違っても同じ運用区分の全国の現況と版を比べ、古ければ置き換えない（weather-current.ts の olderNational。live は今どおり）。版の字・codec は変えていない"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -641,34 +641,6 @@
           "expected:O04:9とexpected:O06:31のoperation・時計・出典・履歴を固定したstate builder",
           "旧stepと置換stepの対応表",
           "旧v2で捨てた履歴範囲の報告仕様"
-        ]
-      },
-      {
-        "id": "Q-LIMIT",
-        "owner": "integrator",
-        "blocks": [
-          "U-W合法最大checkpoint",
-          "RES-01の予約込み計量Bによる16MiB直前・一致・+1 fixture",
-          "全国/partial同時最大のencoded byte"
-        ],
-        "resolveBy": "U-W容量fixture作成前",
-        "requiredEvidence": [
-          "新fixture仕様: route=telegram.weather、headType=VPWS50/VPWW55,57-61、EventID/Serialは原報の合法値、ReportDateTime/receivedAtと官署を固定、期待はadmission後16MiB-1と一致で受理・normalだけで+1はcapacityExceededのunavailable（今の器は U-W 16,870,999 byte、P3-UNREADABLE-MARK-001 の RES-09 で広げた）",
-          "最大VPWS50とpartialのnormal 384・training/test 64の生成条件。syntheticは作らない",
-          "RES-01の予約込み計量Bの三境界と実checkpoint byteとの差と超過時に古いcurrentを正常扱いしない期待",
-          "byte境界fixtureはtraining/test占有を含み、件数上限未満でも総量16MiB超過となる状態を用いる。partial subject→全国baseの最古順の退去と、training/test全国baseだけの退去でnormal受理が成功する例、normalだけで16MiB+1となる拒否例、training/test受理ではnormalを退去しない例を固定する。退去後16MiB-1/一致とweatherCurrentCapacityEvictedを確認する",
-          "既存のbyte境界期待は実byteからRES-01のBへ変更する。capture時のgeneration/capturedAtの桁増加を上限内で予約するためで、旧stateが実byte<=16MiBでもB>16MiBなら縮退対象となる。新しい枠・上限を足さず、計量規則はAC13と参照先を正本とする"
-        ]
-      },
-      {
-        "id": "Q-UW-N2",
-        "owner": "integrator",
-        "blocks": [
-          "P3-RECOVERY-001 の発注 4b-2 の U-W の入口"
-        ],
-        "resolveBy": "P3-RECOVERY-001 の発注 4b-2 の点検（統合担当。作者の分岐 P3-REC-D-UW-PARTIALS・P3-REC-D-UW-CANCEL-HISTORY の裁定の後）",
-        "requiredEvidence": [
-          "N2 の下書き（2026-10-28 C16 の発注 4b の点検、Q-REC-PRECHECK-5。r2 で 4b-2 に送り、4b-2 の点検で決める）: 取り直しの対象は VPWS50・VPWW55・57〜61・VPNO50。鍵は一覧の頭の editorialOffice、最新の単位は P3-REC-D-UW-PARTIALS、窓 24 時間、鍵の最新が取消ならその鍵の窓の中を全部。入口は domain の reduceWeatherCurrentMeaning に新設し、候補の作成のときだけ意味を当てる。版の比べが held の報は monitor の FreshnessRecord と印を置かずに noChange（older・duplicate は既存の判定）、domain が ignored にした VPNO50 は stale。取り直しの後の取消の履歴は作者の分岐 P3-REC-D-UW-CANCEL-HISTORY（r1 の older の補充は取り下げ）。取り直しは coverageConfirmed を送らない案（疑いは clearMonitoring だけで消す。取消の正常な採用は clearMonitoring を通らないので、窓の内の疑いが残りうる）。H27 は無し（通知は C20 P3-WEATHER-NOTICE-001）。E22 は P3-REC-AC17 から「既に期限切れの報」を除いたもの。4b-2 の配送で本項を閉じる → （2026-10-29 C16 の発注 4b-2 の点検し直し、Q-REC-PRECHECK-8）決めた形: 最新の単位は P3-REC-D-UW-PARTIALS=A、鍵の最新が取消でも取消 1 件だけ（窓の中を全部取る案は取り下げ）、ignored の VPNO50 は stale、held は印・monitor・WARN を置かずに noChange、coverageConfirmed は送らない、履歴は補わない（P3-REC-D-UW-CANCEL-HISTORY=B）。採用の差分は recoveryChanges → （2026-10-29 昼、C16 の発注 4b-2 の配送、P3-RECOVERY-001 の Q-REC-IMPL-4b-2）閉じた: 上の形で実装した。partial の切りの基点は最新の取消でない VPWS50（取消を基点にすると 1 つ前の VPWS50 から取消までの partial が落ちる）。取り直しの VPWS50 は官署が違っても同じ運用区分の全国の現況と版を比べ、古ければ置き換えない（weather-current.ts の olderNational。live は今どおり）。版の字・codec は変えていない"
         ]
       }
     ]

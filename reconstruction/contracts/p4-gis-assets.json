@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "6abf76a82916c5559db4b688269b27da3902a38d9c107a95076b6db755fbaaec",
+    "sha256": "53c93f36769022b1c975b70c6d7ad19b909f8665532c95c3c337c5a996b25315",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -229,7 +229,7 @@
         "B": "政令市は沿岸の区だけに当てる",
         "recommended": "A",
         "provisional": "A",
-        "status": "確定（統合担当の決め 2026-11-21 17:5x）",
+        "status": "確定（統合担当の決め 2026-11-21 17:5x）。北九州市の八幡東区・八幡西区の分だけは、作者の答え「付ける」（2026-12-29 朝）で改まり、2 区にも福岡県日本海沿岸（711）が付く（P4-ISLAND-TSUNAMI-001 の Q-ISL-YAHATA）",
         "ruling": "A",
         "reason": "気象庁の表に区を分ける記載が無く、沿岸の区だけに絞ると表に無い対応を作る（PDF と境界一覧表の中に絞る道が無い、統合担当の裏取り）。政令市を外すと沿岸の区の人が設定した地域を失うので、広く当てる側が安全。その分、政令市の内陸の区（例 静岡市葵区）もその市の予報区が設定した地域になる"
       },
@@ -643,7 +643,7 @@
       },
       {
         "id": "P4-GIS-AC11",
-        "requirement": "【発注 2、P4-GIS-D-TSUNAMI-REGION=A のときだけ。ほかの発注 2 の AC と依存の裁定を待たない】市区町村→津波予報区の表。入力: 気象庁の「津波予報区に対応する市町村対応表」の PDF（版と sha256 は p4-gis-assets-sources.md の §6.1、repo に置く）（統合担当が AC12 の P6 で reconstruction/assets/gis/source/tsunami-shichouson/tsunami_shichouson.pdf に置く）と、実装担当が書くその転記 transcription.tsv（同じ directory、列は津波予報区名・都道府県名・市町村名、PDF の 1 項目 1 行、PDF のとおりの字）。build に PDF の解析を入れない。照合表 match.tsv（同じ directory、実装担当が書く）: （都道府県名、市町村名）を鍵に、7 桁のコード（sheet 24 の city）か「除外」と理由を 1 行ずつ持つ。完全一致した行も持つ。政令市は 1 区 1 行（区への展開を『市名で始まる区』の規則にしない）、北九州市は PDF が名指しした区だけ、2 つの予報区に分かれる市町村は両方の行。除外は理由つきの一覧（北方領土の 6 村: sheet 24 に 7 桁のコードが無い）。政令市・北九州市・北方領土の扱いは P4-GIS-I-TSUNAMI-CITY-DETAIL。出力: build-tsunami-region.mjs が転記・照合表・known-codes.v1.json から、7 桁 → 津波予報区のコード（66 のうち 1〜2）の表を reconstruction/assets/gis/tsunami-region.v1.json（CityTsunamiTable、行は city の昇順、tsunamiAreas はコードの昇順）に書き、manifest に AC04 と同じ欄を持つ。attribution の字は AC04 と同じ形で「出典：気象庁ホームページ（https://www.jma.go.jp/jma/kishou/know/jishin/joho/tsunami-yohoku.html）の「津波予報区に対応する市町村対応表」（令和８年３月26日時点）を加工して作成。加工：FlEq」（利用条件は公共データ利用規約 第1.0版、p4-gis-assets-sources.md:208）。受入: 転記の市町村名の項目が 675（PDF の 82 セルを読点で区切った数）。転記の全行が照合表の行か除外の一覧に当たり、一覧の外で照合できない行が 0。転記の津波予報区の名前は 66 と過不足なく一致。照合表の 7 桁は全部 city にある。市区町村→EEW の区域は発注 1 の city.forecastLocalE で、計画:113 の『市区町村→EEW の区域・津波予報区の表』はこの 2 つで揃う。無いと壊れる振る舞い: 地域設定（H50、spec:3094）が市区町村から津波予報区を引けない",
+        "requirement": "【発注 2、P4-GIS-D-TSUNAMI-REGION=A のときだけ。ほかの発注 2 の AC と依存の裁定を待たない】市区町村→津波予報区の表。入力: 気象庁の「津波予報区に対応する市町村対応表」の PDF（版と sha256 は p4-gis-assets-sources.md の §6.1、repo に置く）（統合担当が AC12 の P6 で reconstruction/assets/gis/source/tsunami-shichouson/tsunami_shichouson.pdf に置く）と、実装担当が書くその転記 transcription.tsv（同じ directory、列は津波予報区名・都道府県名・市町村名、PDF の 1 項目 1 行、PDF のとおりの字）。build に PDF の解析を入れない。照合表 match.tsv（同じ directory、実装担当が書く）: （都道府県名、市町村名）を鍵に、7 桁のコード（sheet 24 の city）か「除外」と理由を 1 行ずつ持つ。完全一致した行も持つ。政令市は 1 区 1 行（区への展開を『市名で始まる区』の規則にしない）、北九州市は PDF が名指しした区と、PDF が名指ししない八幡東区・八幡西区（福岡県日本海沿岸の行に足す。P4-ISLAND-TSUNAMI-001）、2 つの予報区に分かれる市町村は両方の行。市の中の島が別の 7 桁を持つ市（佐世保市宇久島・薩摩川内市甑島）は、市の行のほかに島の行も持つ（P4-ISLAND-TSUNAMI-001）。除外は理由つきの一覧（北方領土の 6 村: sheet 24 に 7 桁のコードが無い）。政令市・北九州市・北方領土の扱いは P4-GIS-I-TSUNAMI-CITY-DETAIL。出力: build-tsunami-region.mjs が転記・照合表・known-codes.v1.json から、7 桁 → 津波予報区のコード（66 のうち 1〜2）の表を reconstruction/assets/gis/tsunami-region.v1.json（CityTsunamiTable、行は city の昇順、tsunamiAreas はコードの昇順）に書き、manifest に AC04 と同じ欄を持つ。attribution の字は AC04 と同じ形で「出典：気象庁ホームページ（https://www.jma.go.jp/jma/kishou/know/jishin/joho/tsunami-yohoku.html）の「津波予報区に対応する市町村対応表」（令和８年３月26日時点）を加工して作成。加工：FlEq」（利用条件は公共データ利用規約 第1.0版、p4-gis-assets-sources.md:208）。受入: 転記の市町村名の項目が 675（PDF の 82 セルを読点で区切った数）。転記の全行が照合表の行か除外の一覧に当たり、一覧の外で照合できない行が 0。転記の津波予報区の名前は 66 と過不足なく一致。照合表の 7 桁は全部 city にある。市区町村→EEW の区域は発注 1 の city.forecastLocalE で、計画:113 の『市区町村→EEW の区域・津波予報区の表』はこの 2 つで揃う。無いと壊れる振る舞い: 地域設定（H50、spec:3094）が市区町村から津波予報区を引けない",
         "evidenceRefs": [
           "reconstruction/contracts/p4-gis-assets-sources.md",
           "reconstruction/contracts/p4-order-plan.md",

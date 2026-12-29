@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "1d307989560e298199af040831df538ec9d75e24",
-    "sha256": "f9cc12dcd76c41eb31ad34842cfadd05391af35e6051233c972ae0ee4e962b49",
+    "sha256": "666efb042119b67916dd6d11bff7098c09eb0b5bbb81e6c1d4fde29cb5bdfd4c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -45,7 +45,7 @@
         "status": "closed",
         "resolution": "作者承認（2026-10-10）: 残存リスク(1)〜(7)とQ-OPCAP-N-SHAPE(3)の現況の扱い（今の形: 情報subjectを自身の退去で捨てても現況の採用と通知は残す）。独立レビュー（Opus、条件付きGO・P2 2・P3 1）の指摘は起草に入れた: P2-1 training/testの取消先着の後の古い元報が現況に採用される代償を残存リスク(7)に、(3)の書き分け、P2-2 現況の採用と通知が残ることのassertをT01に、P3-1 通知の配列をoutOfScopeに。",
         "source": "作者承認2026-10-10・独立レビュー"
-      }
+      }, {"id": "Q-OPCAP-N-BASE", "status": "closed", "source": "記録の片づけ（統合担当、2026-12-29）。baseOid の割り当てと配送の commit は git で確かめた", "closed": "baseOid は 8c27be1e に割り当て済み（517658d6、2026-10-10）。実装は f219134a で配送し、どれも今の HEAD の祖先（git merge-base --is-ancestor で確かめた）。着手の前の点検の結果だけを書いた欄は、本契約の questionResolutions に見つからない（引いた語は PRECHECK）。着手の前の確かめなので、配送の済んだ今は止める物が無い", "remaining": "なし"}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -287,20 +287,6 @@
       "本契約ファイルの実装時の編集権はevidenceRefのanchorと自己digestの同期だけに限り、受入条件・裁定値を実装後に変えない。",
       "残存リスク（作者承認済み（2026-10-10））: (1) D-PAST-RETENTION=A: reducerを直に呼ぶとき（試験・監査）だけ、retainUntilを過ぎたnormalの記録が回収されていない満杯にtraining/testが来ると、その情報subjectを残さない。製品の経路はownerが受信の前に期限を回収する（owner-runtime.ts:436）ので差は出ない。(2) D-OPERATION=Aの代償: 情報系列がnormalで満杯のとき、training/testの情報subjectは記録されない（同じ入力の現況の採用と通知は今のまま）。(3) 自身の退去は情報subjectの記録もwatermarkも残さないので、現況に効かない同じtraining/testの報は届くたびにchanged/revisionOnly（duplicateにならない、K4と同じ）。現況に効く報は、2回目は現況のwatermarkでunchanged/duplicate。(4) normal同士の退去で取消の証拠が消えた後の古い報の復活はD-HORIZON=Aの保証外のまま。(5) 起草時の試作のゲートはNode v26.8.1で走らせた。対応のNode 20/22/24での実行はこの環境では未実施（blocked）。(6) 情報系列の満杯の実配信の頻度は未集計。(7) 情報系列がnormalで満杯のとき、training/testの取消・訂正が先着すると（現況が無ければ現況に当たらず、情報subjectも残らない）、それより古いtraining/testの元報が現況に採用され【訓練】の通知が出る。区分の中だけでnormalには及ばない。Q-C8-IMPL-AMEND(3)（取消が先着した古い元報で現況だけが戻らない）は、training/testでは情報系列が満杯の間は効かない。1d307989では起きず、本契約で新しく生まれる（Q-OPCAP-N-SHAPE(3)の選択の代償）。"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-OPCAP-N-BASE",
-        "owner": "integrator",
-        "blocks": [
-          "implementation"
-        ],
-        "resolveBy": "発注前点検でK4NのbaseOidを割り当てる。K4（配送1d307989）の後のbaseで、nankai-unit.tsと試験が他の契約と同時に編集されないことを確かめる。",
-        "requiredEvidence": [
-          "git rev-parse HEADとgit status --porcelain",
-          "check-contract FAIL 0",
-          "Q-OPCAP-N-RISKSの解決"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }
