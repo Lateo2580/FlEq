@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "16767927ede91263f1dd3eec5daa8c14bc14f120fb8cae2abed25576f54b3d08",
+    "sha256": "3ffce0c187ade64cbadd48737ff958528842d1e727134534b1c6e29f6a2cc4bd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -149,7 +149,7 @@
     "contractId": "P4-MAP-RETRY-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）が、地図の 3 つの file（陸・細分区域・代表点）を読めなかった時に、読めた分だけで地図を出し、読めない file を 30 秒ごとに取り直し、読めない間は上の中央に、読めない物に合わせた行を出す。main の今の形は、開いた時に 1 回取るだけで、1 つでも読めないと、人が読み直すまで、陸も緊急地震速報の予測震度の塗りも × 印も出ず、知らせる行も無い。発注は 2 回で、1 回目（3 つを 1 組で扱い、1 つでも読めなければ何も出さない形）はこの枝に実装済み。2 回目は、作者の答え（2026-12-29）に合わせて、読めた分を出す形に直す。main へは 2 回分をまとめて入れる。画面へ送る値・file の中身・配る経路・保存・通知・端末・今の画面（/）は変えない。",
-    "baseOid": "632e2af8e1ac60084d8a4cc3db4cf236b5548255",
+    "baseOid": "8ef714daebf2abbfaae3e950bba8059c87160eb9",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
