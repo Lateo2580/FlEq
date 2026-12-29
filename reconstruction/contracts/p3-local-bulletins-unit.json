@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8a04189ea6a6bb3f46847a802869a6fc58569234",
-    "sha256": "74c62c7b4005b8d28b0e1b50f06ab2999ed223cddd7f8f2241bf417b62e3c1f0",
+    "sha256": "c2532f289d35a614007fa2fefd7a3a60aee9366a8b81763544ac96a4e59f68e3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -22,7 +22,7 @@
         "recommended": "A",
         "provisional": "A",
         "ruling": "作者裁定A（2026-10-12朝、ご主人）、推奨どおり。採らなかったBは分岐の記録として残すだけで、実装はAの形（coverage表でignored、U-Mは受けない）だけを読む",
-        "reason": "dmdataの電文一覧（2026-10-11の生HTML）でVXWW50は「土砂災害警戒情報」「配信中」「2028年頃に終了予定」。旧築の調査で、raw-VXWW50 16件とraw-VPWW56 2件から実対応2組を確かめ、ReportDateTimeが一致し、VPWW56が7〜8秒先着だった（docs/specs/telegram-foundation.md:1947 «33424f60efcfd260»）。VPWW56はU-L（C10）がreadyで受ける。旧築も初めはVXWW50をignoreに入れていた（docs/specs/engine.md:365 «b43e1d30716b8d4b»）。Aの代償: VPWW56が欠けてVXWW50だけが届いたときに土砂の情報を表示しない。Bの代償: 同じ土砂の情報が旧形式でもう1件並ぶ（旧築のPhase 6Bの60秒後のfail-openと同じ見え方）。fixtureは0本で、Bを採るなら合成のfixtureが要る（Q-C13-PRECHECK）。実配信の採取（統合担当が2026-10-11に集計。~/dev/fleq-corpus-p0/20260923-capacity、採取日2025-08-10・09-05・2026-01-11・02-08・06-26・09-21、重複0、dmdataの非EEW電文）ではVXWW50 249通・VPWW56 425通で、両方の採取がある3日ではVXWW50の150/150に同じEditorialOffice＋ReportDateTimeのVPWW56があった。VXWW50だけの99通はVPWW56の採取の無い2025年分で、対があったかは判定できない"
+        "reason": "dmdataの電文一覧（2026-10-11の生HTML）でVXWW50は「土砂災害警戒情報」「配信中」「2028年頃に終了予定」。旧築の調査で、raw-VXWW50 16件とraw-VPWW56 2件から実対応2組を確かめ、ReportDateTimeが一致し、VPWW56が7〜8秒先着だった（docs/specs/telegram-foundation.md:1947 «33424f60efcfd260»）。VPWW56はU-L（C10）がreadyで受ける。旧築も初めはVXWW50をignoreに入れていた（f469a911 の docs/specs/engine.md:365 «b43e1d30716b8d4b»。いまの行からは除いた）。Aの代償: VPWW56が欠けてVXWW50だけが届いたときに土砂の情報を表示しない。Bの代償: 同じ土砂の情報が旧形式でもう1件並ぶ（旧築のPhase 6Bの60秒後のfail-openと同じ見え方）。fixtureは0本で、Bを採るなら合成のfixtureが要る（Q-C13-PRECHECK）。実配信の採取（統合担当が2026-10-11に集計。~/dev/fleq-corpus-p0/20260923-capacity、採取日2025-08-10・09-05・2026-01-11・02-08・06-26・09-21、重複0、dmdataの非EEW電文）ではVXWW50 249通・VPWW56 425通で、両方の採取がある3日ではVXWW50の150/150に同じEditorialOffice＋ReportDateTimeのVPWW56があった。VXWW50だけの99通はVPWW56の採取の無い2025年分で、対があったかは判定できない"
       },
       {
         "id": "P3-C13-TORNADO-EXPIRY",
