@@ -258,7 +258,7 @@ async function loadMap(): Promise<void> {
   mapLoading = controller; mapAskedAt = performance.now();
   const load = async <K extends keyof MapFiles>(key: K, name: string, read: (value: unknown) => MapFiles[K]): Promise<void> => {
     if (mapFiles[key] != null) return;
-    const response = await fetch(`/display/map/${name}.v1.json`, { signal: controller.signal }), shape = response.ok ? read(await response.json()) : null;
+    const response = await fetch(`/display/map/${name}.v1.json`, { signal: controller.signal }), shape = response.ok ? read(await response.json()) : (await response.body?.cancel(), null); // 失敗の本文が終わらないと、要求が次の組まで残る（P4-MRT-AC02 (2)）
     if (shape == null) throw new Error(`${name}: ${response.status}`);
     mapFiles[key] = shape;
     if (mapShown) showMap();

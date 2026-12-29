@@ -437,7 +437,7 @@ async function run() {
     && same([mendedDraws[0].painted, mendedDraws[0].labels, mendedDraws[0].crosses, mendedDraws[0].names, mendedDraws[0].title, mendedDraws[0].rows], [35, ["3"], 1, ["日向灘"], "予測震度", []]) && asked === 4,
     JSON.stringify({ mendedDraws, same: mendedPicture === freshPicture, asked }));
 
-  // 地図の file の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何の file の何回目の要求かから、返すまでの ms（Infinity は返さない、null は 404）か、それを後で決める Promise を返す
+  // 地図の file の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何の file の何回目の要求かから、返すまでの ms（Infinity は返さない、null は 503 の見出しだけを返して本文を終えない）か、それを後で決める Promise を返す
   // seen は、地図の file の要求の数・残っている数・同時に残った最多・返し終える前に切れた数・頼まれた file・組の最初の要求を受けた直前に残っていた数。読めない file は毎回の組で頼まれるので、初めて見る回数の要求が組の最初になる
   const relay = async (wait) => {
     const product = await serve(SHAPES), seen = { requests: 0, open: 0, most: 0, cut: 0, names: [], left: [] }, times = {};
@@ -461,7 +461,7 @@ async function run() {
       seen.most = Math.max(seen.most, ++seen.open);
       outgoing.on("close", () => { seen.open--; if (!outgoing.writableFinished) seen.cut++; });
       const ms = await wait(name, time);
-      if (ms == null) { outgoing.writeHead(404); outgoing.end(); return; }
+      if (ms == null) { outgoing.writeHead(503); outgoing.write("x"); return; }
       if (ms === Infinity) return;
       setTimeout(() => { outgoing.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); outgoing.end(readFileSync(join(SHAPES, name))); }, ms);
     });
@@ -487,7 +487,7 @@ async function run() {
     && stays(slowDraws, (draw) => draw.land) && stays(slowDraws, (draw) => draw.painted === 35) && slow.seen.requests === 4 && slow.seen.names.at(-1) === "forecastLocalE.anchors" && slow.seen.cut === 1 && same(slow.seen.left, [0, 0]),
     JSON.stringify({ slowDraws, slowRequests, seen: slow.seen }));
 
-  // (c) 1 組目は陸だけ読め、代表点は 404、区域の形は応答しない。2 組目は残りの 2 つとも応答しない。3 組目で読める
+  // (c) 1 組目は陸だけ読め、代表点は 503 の本文が終わらず、区域の形は応答しない。2 組目は残りの 2 つとも応答しない。3 組目で読める
   const stuck = await relay((name, time) => (isPref(name) || time > 1 ? 0 : time === 0 && isAnchors(name) ? null : Infinity));
   await chrome.open(stuck.url);
   await until(rowsAre(COLOR_ROW, LABEL_ROW));
@@ -499,9 +499,9 @@ async function run() {
   await evaluate("window.__skew = 90000; true");
   await sleep(3000);
   const stuckDraws = await draws();
-  check("P4-MRT-T03 (c) 404 が在っても 5 秒までは陸も行も無い。止まった組を 30 秒で切ってから次の組を始め、3 組目で塗りと数字が出る。陸は消えず、要求は 7 本（3・2・2）、同時に 3 本まで、読めた後は増えない",
+  check("P4-MRT-T03 (c) 503 が在っても 5 秒までは陸も行も無い。止まった組を 30 秒で切ってから次の組を始め、3 組目で塗りと数字が出る。陸は消えず、要求は 7 本（3・2・2）、同時に 3 本まで、読めた後は増えない",
     cutAtFive(stuckDraws) && second === 5 && stays(stuckDraws, (draw) => draw.land) && seen37(stuckDraws.at(-1), { land: true, painted: 35, labels: 2, rows: [] })
-    && same([stuck.seen.requests, stuck.seen.open, stuck.seen.cut, stuck.seen.left], [7, 0, 3, [0, 0, 0]]) && stuck.seen.most <= 3 && stuck.seen.names.slice(3).every((name) => name !== "pref.overview"),
+    && same([stuck.seen.requests, stuck.seen.open, stuck.seen.cut, stuck.seen.left], [7, 0, 4, [0, 0, 0]]) && stuck.seen.most <= 3 && stuck.seen.names.slice(3).every((name) => name !== "pref.overview"),
     JSON.stringify({ stuckDraws, second, seen: stuck.seen }));
 
   // (d) 陸だけ・区域の形だけ・3 つともが壊れた server。塗りの色は、全部読めたページで選んだ同じ点の画素で見る（塗りが切り抜かれて見えなくなる形は、要素の数では見つからない）
@@ -556,6 +556,14 @@ async function run() {
   check("P4-MRT-T03 (d) 区域の形だけが壊れている: 陸・× 印・名札・「予測震度」と行が出て、塗りと数字は 0。571 の点は陸の色", seen37(noAreas.draw, { land: true, painted: 0, labels: 0, rows: [COLOR_ROW] }) && is(noAreas.color, [44, 49, 61]), JSON.stringify([noAreas.draw, noAreas.color]));
   const noFiles = await openBroken(broken, ALL_ROW), noFilesMap = await evaluate(`[document.getElementById("map").children.length, document.getElementById("map-marks").children.length]`);
   check("P4-MRT-T03 (d) 3 つとも壊れている: 行が 1 つで、地図は海の色だけ", same(noFiles.draw.rows, [ALL_ROW]) && same(noFilesMap, [0, 0]) && is(noFiles.color, [12, 16, 40]), JSON.stringify([noFiles.draw, noFilesMap, noFiles.color]));
+  // 3 つとも読めない間に取り消された速報は、復旧しても出ない
+  noFiles.other.publishWire(eewSnapshot(2, { ...report, epi: null, cancel: { at: "2024-04-17T23:17:00+09:00", text: null, form: "one" } }, []), true);
+  await until(last("draw.sequence === 2"));
+  cpSync(SHAPES, broken, { recursive: true });
+  await evaluate("window.__skew = 30000; true");
+  await until(last("draw.land && draw.rows.length === 0"));
+  const revived = (await draws()).at(-1);
+  check("P4-MRT-T03 (d) 3 つとも読めない間に取り消された後、直すと、陸だけが出て行が消え、塗り・数字・× 印・名札・「予測震度」は無い", same([revived.land, revived.painted, revived.labels, revived.crosses, revived.names, revived.title, revived.rows], [true, 0, [], 0, [], null, []]), JSON.stringify(revived));
   const noLand = await openBroken(landBroken, LAND_ROW);
   check("P4-MRT-T03 (d) 陸の形だけが壊れている（愛媛県が無い）: 陸が無く、ほかは全部出る。571 の点は 4 の塗りの色", seen37(noLand.draw, { land: false, painted: 35, labels: 2, rows: [LAND_ROW] }) && is(noLand.color, [244, 227, 134]), JSON.stringify([noLand.draw, noLand.color]));
   noLand.other.publishWire(eewSnapshot(2, report, sevenPaints), true);
