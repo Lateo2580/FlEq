@@ -865,9 +865,9 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
   });
 });
 
-// P4-MRT-T01 契約境界（P4-MRT-AC04）: 地図を読めない事を知らせる、上の中央の一番下の 1 行
-describe("P4-MRT-T01 the line for an unreadable map", () => {
-  it("読めない間だけ 1 行が一番下に足され、ほかの行と frame の値は、まだの時と同じ", () => {
+// P4-MRT-T01 契約境界（P4-MRT-AC04）: 地図の file を読めない事を知らせる、上の中央の一番下の行
+describe("P4-MRT-T01 the lines for unreadable map files", () => {
+  it("読めない file に合わせた行が一番下に足され、ほかの行と frame の値は、まだの時と同じ", () => {
     const AT = Date.parse("2099-01-01T03:12:05+09:00"), SILENT = "画面の更新が止まっています";
     const wire = (values: object): Partial<ShellClientState> => ({ snapshot: { ...snapshot, ...values } as DisplayWireSnapshot });
     const notice = { kind: "eewWarning", operation: "normal", text: "緊急地震速報が警報に変わりました", source: { reportTime: AT } };
@@ -881,13 +881,21 @@ describe("P4-MRT-T01 the line for an unreadable map", () => {
       ["作れなかったカード・灰色の行・赤い 1 行 2 つ", wire({ recovery: { eewUnverified: { fromWallMs: AT, toWallMs: AT } }, notices: [notice, notice] }),
         ["表示できない情報があります（試験）", "緊急地震速報 03:12–03:12 は未確認", "status-alert", "status-alert"], {}, true],
     ];
+    const areas = { type: "FeatureCollection", features: [] }, anchors = { schemaVersion: 1, layer: "forecastLocalE", anchors: [] };
+    const read: ShellMapShapes = { scale: 100, areas, anchors, pref: areas };
+    const COLOR = "予測震度の色を表示できません", LAND = "地図の陸を表示できません", LABEL = "予測震度の数字を表示できません";
+    const unread: readonly (readonly [Partial<ShellMapShapes>, ...string[]])[] = [
+      [{}], [{ areas: null }, COLOR], [{ pref: null }, LAND], [{ anchors: null }, LABEL],
+      [{ areas: null, pref: null }, COLOR, LAND], [{ areas: null, anchors: null }, COLOR, LABEL], [{ pref: null, anchors: null }, LAND, LABEL],
+      [{ areas: null, pref: null, anchors: null }, "地図を表示できません"],
+    ];
     for (const [name, state, others, extra, broken] of table) {
       use(...(broken === true ? [from(() => { throw new Error("fault"); }, 1)] : []));
       const draw = (map: ShellFrameInput["map"]) => screenFrame(input({ ...live, ...state }, { nowMs: AT + 1_000, ...extra, map }));
       const waiting = draw(null);
       expect([name, waiting.status.map((row) => textOf(row) ?? row.token)]).toEqual([name, others]);
-      expect([name, draw({} as ShellMapShapes)]).toEqual([name, waiting]); // 読めた時（値に緊急地震速報は無い）
-      expect([name, draw(false)]).toEqual([name, { ...waiting, status: [...waiting.status, { id: null, height: 48, token: "status-strong", texts: [{ kind: "text", text: "地図を表示できません", token: null }], continuation: [] }] }]);
+      for (const [missing, ...lines] of unread) // 値に緊急地震速報は無いので、替わるのは行だけ
+        expect([name, lines, draw({ ...read, ...missing })]).toEqual([name, lines, { ...waiting, status: [...waiting.status, ...lines.map((text) => ({ id: null, height: 48, token: "status-strong", texts: [{ kind: "text", text, token: null }], continuation: [] }))] }]);
     }
   });
 });

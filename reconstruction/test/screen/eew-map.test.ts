@@ -108,7 +108,20 @@ describe("P4-EMAP-T02 unreadable epicenters and missing or broken values", () =>
     expect(shown.map).toHaveLength(35);
     // (a) 形が無い
     expect(noShapes).toEqual({ ...shown, ...NOTHING });
-    expect(draw(snapshot, { map: false })).toEqual({ ...noShapes, status: [expect.objectContaining({ token: "status-strong" })] }); // P4-MRT-T01: 読めない時。足されるのは知らせる行だけ
+    // P4-MRT-T01 契約境界（P4-MRT-AC07 (2)(4)）: 読めない file の分だけが出ず、カードと時計は、まだの時と同じ
+    const COLOR = "予測震度の色を表示できません", unlabelled = shown.map.map((item) => ({ ...item, label: null }));
+    expect([shown.map.filter((item) => item.label != null).length, marksOf(shown), shown.mapTitle]).toEqual([2, [[33.2, 132.4, "epicenter", "豊後水道", false]], "予測震度"]);
+    for (const [missing, line, seen] of [
+      [{ pref: null }, "地図の陸を表示できません", {}], [{ areas: null }, COLOR, { map: [] }], [{ anchors: null }, "予測震度の数字を表示できません", { map: unlabelled }],
+      [{ pref: null, areas: null, anchors: null }, "地図を表示できません", NOTHING],
+    ] as const) {
+      const frame = draw(snapshot, { map: { ...SHAPES, ...missing } });
+      expect([line, frame.status.map(textOf)]).toEqual([line, [line]]);
+      expect([line, frame]).toEqual([line, { ...shown, ...seen, status: frame.status }]);
+    }
+    // 仮定震源要素の報は × 印を出さないので、区域の形が読めないと地図に何も出ない（P4-MRT-AC05 (15)）
+    const plum = draw(await play([NOTO_PLUM]), { map: { ...SHAPES, areas: null } });
+    expect([plum.status.map(textOf), plum]).toEqual([[COLOR], expect.objectContaining({ ...NOTHING, diagnostics: [] })]);
     // (b) 1 通も届いていない・版が合わない
     for (const frame of [draw(null), draw(snapshot, {}, true)]) expect(frame).toMatchObject({ ...NOTHING, diagnostics: [] });
     // (c) 無い・空

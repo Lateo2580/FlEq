@@ -84,7 +84,7 @@ export type ShellDrawCard = Readonly<{
   id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; openable: boolean; under: readonly string[]; rows: readonly ShellRow[]; token: string | null;
   mark: ShellDrawMark | null; column: ShellColumn;
 }>;
-export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null | false }>; // silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、形の file がまだ読めていなければ null、読めなければ false（P4-EMAP-AC05 (1)、P4-MRT-AC04 (6)）
+export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null }>; // silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は上の中央の状態の行で、上からの順（P4-SN-AC02・AC03）。token は面と字の色の鍵、height は行の高さ、texts は折った行ごとに 1 つ（P4-SN-AC04）。分野の行の texts は、状態の字 1 つと、名前の段ごとの字を持つ束 1 つ（P4-DR-AC02・AC03）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
   shell: ShellState;
@@ -102,4 +102,4 @@ export type ShellFrame = Readonly<{
     | Readonly<{ reason: "cardThrew"; entry: number; index: number | null; error: unknown }> | Readonly<{ reason: "cardInvalid"; entry: number; index: number | null; field: string }> | Readonly<{ reason: "mapThrew"; error: unknown }>)[]; // mapThrew は緊急地震速報の地図の値を作れなかったとき（P4-EMAP-AC04 (3)(5)）
 }>;
 // 地図の値を作るのに要る形の組。areas は細分区域、anchors はその代表点、pref は陸の形。scale は main.ts が陸を描く表示スケールと同じ値（P4-EMAP-AC05 (1)(3)）
-export type ShellMapShapes = Readonly<{ scale: MapDisplayScale; areas: AreaShapeLayer; anchors: AreaAnchorTable; pref: AreaShapeLayer }>;
+export type ShellMapShapes = Readonly<{ scale: MapDisplayScale; areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null; pref: AreaShapeLayer | null }>; // 読めない file の所だけ null（P4-MRT-AC04 (6)）

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "8a8ead0ef781300a0a5d6373f4d4316921b47bfeb40b9f01950b8c909028e76d",
+    "sha256": "f3dbf1227fabac8ad6eb72f787c6c8181a95a1a52f9675287a4ece89eabedcee",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -378,7 +378,7 @@
         "target": "製品の /display が起動の時に取る形の file",
         "limit": "3 file・811,722 byte（pref.overview 337,632、forecastLocalE.overview 456,506、forecastLocalE.anchors 17,584。manifest.json の outputs の bytes）",
         "unit": "byte",
-        "scope": "起動の 1 回。snapshot を受けるたびに取り直さない",
+        "scope": "起動の 1 回と、読めない file だけを 30 秒ごと（P4-MRT-RES-01）。snapshot を受けるたびに取り直さない",
         "source": "AC03 (5)"
       },
       {
@@ -436,7 +436,7 @@
       },
       {
         "id": "P4-MAP-AC03",
-        "requirement": "地図の層（DS-MAP-22、表 §3 の 3・7）: (1) 地図は画面全体の層で、カードと時計の下に描く。地図の上を押したときの S0 の動き（開いたカードを閉じるなど）は、地図の層が無いときと同じ (2) 海は ground-sea、陸は land、県境と海岸は line で、太さは表 §3 の 3 (3) frame の map と marks が空で mapTitle が null のときは、海・陸・県境・海岸の線だけが出る（緊急地震速報が無い時の /display はこの形。frame につないだのは P4-EEW-MAP-001） (4) frame の map の塗りはその層の区域の形を陸の上に塗り、予測の塗りの間は塗った細分区域の境も引く。marks は塗りの上、mapTitle は上の中央で、状態の札が出ている間はその下 (5) 製品の画面が取る形の file は P4-MAP-RES-01 の 3 つだけで、起動の時に 1 回。取れなかったとき（404・通信の失敗）と、読んだ中身が G0 の形（AreaShapeLayer・AreaAnchorTable）でないときも、カード・時計・状態の札は今のとおり出て、地図は海の色のまま (6) frame が替わっても形の要素を作り直さない（P4-MAP-RES-02）",
+        "requirement": "地図の層（DS-MAP-22、表 §3 の 3・7）: (1) 地図は画面全体の層で、カードと時計の下に描く。地図の上を押したときの S0 の動き（開いたカードを閉じるなど）は、地図の層が無いときと同じ (2) 海は ground-sea、陸は land、県境と海岸は line で、太さは表 §3 の 3 (3) frame の map と marks が空で mapTitle が null のときは、海・陸・県境・海岸の線だけが出る（緊急地震速報が無い時の /display はこの形。frame につないだのは P4-EEW-MAP-001） (4) frame の map の塗りはその層の区域の形を陸の上に塗り、予測の塗りの間は塗った細分区域の境も引く。marks は塗りの上、mapTitle は上の中央で、状態の札が出ている間はその下 (5) 製品の画面が取る形の file は P4-MAP-RES-01 の 3 つだけで、起動の時に取る。取れなかったとき（404・通信の失敗）と、読んだ中身が G0 の形（AreaShapeLayer・AreaAnchorTable）でないか、P4-MRT-AC01 (1) の座標の範囲・県の番号に合わないときも、カード・時計・状態の札は今のとおり出る。地図は、読めた file の分だけを出し、読めない file は 30 秒ごとに取り直して、上の中央に行を出す（P4-MAP-RETRY-001） (6) frame が替わっても形の要素を作り直さない（P4-MAP-RES-02）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:527 «2c20d961ceccf4ae»",
           "docs/specs/reconstruction-display-design.md:978 «30b1db080fb1e64f»",

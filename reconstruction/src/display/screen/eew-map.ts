@@ -1,6 +1,7 @@
 // P4-EEW-MAP-001 届いた値（DisplayWireSnapshot）と形の組から、緊急地震速報の地図の塗り・× 印・名札・札「予測震度」を作る純粋な関数。
 // 投影・色・字と名札の置き方は地図の部品（map.ts）が持つ。ここは値を部品の入力に替えるだけ。
 import type { ShellMapShapes } from "../../../contracts/p4-display-shell.types";
+import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types";
 import type { DisplayWireSnapshot, EewCard } from "../../../contracts/p4-display-wire.types";
 import type { MapForecastLayer, MapForecastReport } from "../../../contracts/p4-map.types";
 import { forecastLayer, overviewView } from "./map.js";
@@ -20,6 +21,9 @@ function epicenter(epi: EewCard["epi"]): MapForecastReport["epi"] {
 // 型の絞り込みにしない（並びの要素の型を any に替えないため）
 const isList = (value: unknown): boolean => Array.isArray(value);
 
+// 読めない file の代わりの空の形。その file で出す物だけが 0 件になる（P4-MRT-AC07 (1)）
+const NO_SHAPES: AreaShapeLayer = { type: "FeatureCollection", features: [] }, NO_ANCHORS: AreaAnchorTable = { schemaVersion: 1, layer: "", anchors: [] };
+
 function eewMap(snapshot: DisplayWireSnapshot, { scale, areas, anchors, pref }: ShellMapShapes): MapForecastLayer {
   const wire = snapshot.current.eew.wire, cards = wire?.cards, composites = wire?.composites;
   if (cards == null || composites == null) return { map: [], marks: [], title: null };
@@ -34,7 +38,7 @@ function eewMap(snapshot: DisplayWireSnapshot, { scale, areas, anchors, pref }: 
       id: `${card.operation}/${card.eventId}`, letter: card.letter, detectOnly: card.detectOnly, assumed: card.assumed, training: card.operation === "training",
       epi: epicenter(card.epi), name: card.hypo?.text || null })), // 空の震源名で空の名札を出さない
     columnEdges: { left: column, right: LAYOUT.screen.w - column },
-  }, overviewView(scale), areas, anchors, pref);
+  }, overviewView(scale), areas ?? NO_SHAPES, anchors ?? NO_ANCHORS, pref ?? NO_SHAPES);
 }
 
 export { eewMap };

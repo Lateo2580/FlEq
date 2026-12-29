@@ -6,7 +6,7 @@ import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame } from "./frame.js";
 import { reduceShell } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
-import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
+import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { overviewView, project, readAnchors, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
@@ -232,16 +232,16 @@ function nextPaint(task: () => void): void {
   const drop = track(() => cancelAnimationFrame(id));
 }
 
-// ---- 地図の層（P4-MAP-001）。形の要素は形の file を読んだ時に 1 回だけ作り、frame が替わっても塗りの token と印だけを替える（P4-MAP-RES-02） ----
+// ---- 地図の層（P4-MAP-001）。形の要素は区切りの時と、その後に形の file を読めた時だけ作り（P4-MRT-AC07 (6)）、frame が替わっても塗りの token と印だけを替える（P4-MAP-RES-02） ----
 const SVG_NS = "http://www.w3.org/2000/svg";
 const mapEl = requireElement("map");
 const mapMarksEl = requireElement("map-marks");
 // 表示スケール（DS-SCALE-05）。値を届ける契約が決まるまでは 100（P4-MAP-AC02 (5)、Q-MAP-SCALE-SOURCE）
 let mapScale: MapDisplayScale = 100;
 let mapView: MapView | null = null, mapOrder = "";
-type MapLayers = { pref: AreaShapeLayer; areas: AreaShapeLayer; anchors: AreaAnchorTable; land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
+type MapFiles = { pref: AreaShapeLayer | null; areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null }; type MapLayers = { land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
   outside: SVGGElement; inside: SVGGElement; labels: SVGGElement; links: SVGGElement; region: Map<string, { group: SVGGElement; path: SVGPathElement }> };
-let mapLayers: MapLayers | null = null, mapLoading: AbortController | null = null, mapAskedAt = 0, mapFailed = false; // 動いている組・組を始めた時刻（単調な時計）・読めない印（P4-MRT-AC01）
+let mapLayers: MapLayers | null = null, mapLoading: AbortController | null = null, mapAskedAt = 0, mapShown = false; const mapFiles: MapFiles = { pref: null, areas: null, anchors: null }; // 動いている組・組を始めた時刻（単調な時計）・区切った印（P4-MRT-AC01 (3)）・読めた file（読めたらページを閉じるまで持つ）
 let mapTitleEl: HTMLElement | null = null;
 const svg = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Readonly<Record<string, string | number>> = {}): SVGElementTagNameMap[K] => {
   const node = document.createElementNS(SVG_NS, name);
@@ -251,28 +251,28 @@ const svg = <K extends keyof SVGElementTagNameMap>(name: K, attributes: Readonly
 // 色は COLORS にある token だけ（表に無い token は塗らない）
 const mapColor = (token: string): string | null => (Object.hasOwn(COLORS, token) ? `var(--c-${token})` : null);
 
-// 形の file を 3 つ 1 組で取る（P4-MAP-RES-01）。1 つでも読めなければ組ごと読めず、地図は海の色のまま置く（P4-MAP-AC03 (5)）。次の組は watchMap が始める
+// 読めていない形の file を 1 組で取る（P4-MAP-RES-01、P4-MRT-AC02 (1)）。区切りの前に読めた物は、持つだけで出さない。次の組は watchMap が始める
 async function loadMap(): Promise<void> {
   const controller = new AbortController();
   const drop = track(() => controller.abort());
   mapLoading = controller; mapAskedAt = performance.now();
-  const load = async <T>(name: string, read: (value: unknown) => T | null): Promise<T> => {
+  const load = async <K extends keyof MapFiles>(key: K, name: string, read: (value: unknown) => MapFiles[K]): Promise<void> => {
+    if (mapFiles[key] != null) return;
     const response = await fetch(`/display/map/${name}.v1.json`, { signal: controller.signal }), shape = response.ok ? read(await response.json()) : null;
     if (shape == null) throw new Error(`${name}: ${response.status}`);
-    return shape;
+    mapFiles[key] = shape;
+    if (mapShown) showMap();
   };
-  const files = [load("pref.overview", readShapes), load("forecastLocalE.overview", readShapes), load("forecastLocalE.anchors", readAnchors)] as const;
-  try {
-    buildMap(...await Promise.all(files));
-    requestFrame();
-  } catch (error) { if (!controller.signal.aborted) failMap(error); } // 30 秒の打ち切りは watchMap が先に知らせ、ページを離れた後は描かない
-  await Promise.allSettled(files); // 1 つが読めなくても、残りの結果が出そろうまでが 1 組（P4-MRT-AC02 (2)）
+  const results = await Promise.allSettled([load("pref", "pref.overview", readPref), load("areas", "forecastLocalE.overview", readShapes), load("anchors", "forecastLocalE.anchors", readAnchors)]); // 1 つが読めなくても、残りの結果が出そろうまでが 1 組（P4-MRT-AC02 (2)）
+  const failed = results.flatMap((result) => (result.status === "rejected" ? [String(result.reason)] : []));
+  if (!mapShown && !controller.signal.aborted) showMap(failed); // ページを離れた後は描かない
   drop();
   mapLoading = null;
 }
 
 // 層の順: 陸 → 塗り（段 9 でない区域）→ 県境と海岸 → 震度 7 の外側の枠 → 段 9 の塗り（外側の枠の内の半分と、段 9 どうしの境の枠を隠す）→ 段 9 の境の線と内側の枠 → 区域の字 → × 印。震度 7 の枠は県境の線に覆わせない（表 §3 の 4）。段 9 でない区域は陸の形で切り抜き、区域の境の線を海の上に出さない（P4-COLOR-AC03 (e)）
-function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnchorTable): void {
+// 読めた file だけで作る。後から読めた時も全部を作り直すので、読めた順で中身が変わらない（P4-MRT-AC03 (2)）
+function buildMap(): void {
   const n = LAYOUT.map.hatch;
   const pattern = svg("pattern", { id: "map-hatch", patternUnits: "userSpaceOnUse", width: n.line + n.gap, height: n.line + n.gap, patternTransform: "rotate(45)" });
   pattern.append(svg("rect", { id: "map-hatch-ground", width: n.line + n.gap, height: n.line + n.gap }), svg("rect", { id: "map-hatch-line", width: n.line, height: n.line + n.gap }));
@@ -282,12 +282,12 @@ function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnch
   const defs = svg("defs");
   defs.append(pattern, clip);
   const fill = svg("use", { id: "map-land", href: "#map-land-shape" });
-  const regions = svg("g", { id: "map-regions", "clip-path": "url(#map-land-clip)" }), outside = svg("g"), top = svg("g", { id: "map-regions-7" }), inside = svg("g");
+  const regions = svg("g", { id: "map-regions", ...landClip() }), outside = svg("g"), top = svg("g", { id: "map-regions-7" }), inside = svg("g");
   // 県境は 2px の線を陸の形で切り抜き、海岸は内側の半分（1px）だけが残る（表 §3 の 3）
   const lines = svg("use", { id: "map-lines", href: "#map-land-shape", "clip-path": "url(#map-land-clip)" });
   const labels = svg("g"), links = svg("g");
   const region = new Map<string, { group: SVGGElement; path: SVGPathElement }>();
-  for (const code of new Set(areas.features.map((feature) => feature.properties.code))) {
+  for (const code of new Set(mapFiles.areas?.features.map((feature) => feature.properties.code))) {
     const group = svg("g", { display: "none" }), path = svg("path", { id: `map-area-${code}` });
     group.append(path);
     regions.append(group);
@@ -296,14 +296,14 @@ function buildMap(pref: AreaShapeLayer, areas: AreaShapeLayer, anchors: AreaAnch
   defs.append(land);
   mapEl.setAttribute("viewBox", `0 0 ${LAYOUT.screen.w} ${LAYOUT.screen.h}`);
   mapEl.replaceChildren(defs, fill, regions, lines, outside, top, inside, labels, links);
-  mapLayers = { pref, areas, anchors, land, regions, top, outside, inside, labels, links, region };
+  mapLayers = { land, regions, top, outside, inside, labels, links, region };
   mapView = null; mapOrder = "";
 }
 
 // view が替わった時だけ、同じ要素の d を書き直す
 function shapeMap(layers: MapLayers, view: MapView): void {
-  layers.land.setAttribute("d", shapePaths(layers.pref, view).map((item) => item.d).join(""));
-  for (const { code, d } of shapePaths(layers.areas, view)) layers.region.get(code)?.path.setAttribute("d", d);
+  if (mapFiles.pref != null) layers.land.setAttribute("d", shapePaths(mapFiles.pref, view).map((item) => item.d).join(""));
+  if (mapFiles.areas != null) for (const { code, d } of shapePaths(mapFiles.areas, view)) layers.region.get(code)?.path.setAttribute("d", d);
   mapView = view;
 }
 
@@ -339,7 +339,7 @@ function drawMap(next: ShellFrame): void {
   const ranks = Object.keys(REGION_LINE), order = [...painted.values()].sort((a, b) => ranks.indexOf(a.token) - ranks.indexOf(b.token)), key = order.map((item) => `${item.code}:${item.int7Edge ?? ""}`).join();
   if (key !== mapOrder) { mapOrder = key; for (const item of order) { const group = layers.region.get(item.code)?.group; if (group != null) (item.int7Edge != null ? layers.top : layers.regions).append(group); } }
   layers.outside.replaceChildren(...outside);
-  if (owns.length > 0) { const ashore = svg("g", { "clip-path": "url(#map-land-clip)" }); ashore.append(...owns); inside.unshift(ashore); } layers.inside.replaceChildren(...inside); // 陸で切るまとまりは全部の区域で 1 つ。区域ごとに作ると、描く時間が震度 7 の区域の数だけ延びる（P4-EMAP-D-CLIP）
+  if (owns.length > 0) { const ashore = svg("g", landClip()); ashore.append(...owns); inside.unshift(ashore); } layers.inside.replaceChildren(...inside); // 陸で切るまとまりは全部の区域で 1 つ。区域ごとに作ると、描く時間が震度 7 の区域の数だけ延びる（P4-EMAP-D-CLIP）
   layers.labels.replaceChildren(...labels);
   drawMarks(layers, next.marks, view);
 }
@@ -526,23 +526,31 @@ function drawMore(more: ShellFrame["more"]): void {
   screenEl.append(moreEl);
 }
 
-// 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）。まだなら null、読めないなら false（P4-MRT-AC04 (6)）
-function mapShapes(): ShellMapShapes | null | false {
-  return mapLayers == null ? (mapFailed ? false : null) : { scale: mapScale, areas: mapLayers.areas, anchors: mapLayers.anchors, pref: mapLayers.pref };
+// 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）。区切りの前なら null（P4-MRT-AC01 (4)）
+function mapShapes(): ShellMapShapes | null {
+  return mapShown ? { scale: mapScale, ...mapFiles } : null;
 }
 
-// 地図を読めない事を、ページを開いてから 1 回だけ記録して行を出す。印は読めるまで下ろさない（取り直しの最中も行を消さない。P4-MRT-AC04 (2)）
-function failMap(reason: unknown): void {
-  if (mapFailed) return;
-  mapFailed = true;
-  console.warn("mapShapesUnavailable", reason);
+// 陸で切り抜く属性。陸の形が無い間に付けると、塗りが全部切り落とされる（P4-MRT-D-CLIP）
+function landClip(): Readonly<Record<string, string>> {
+  return mapFiles.pref == null ? {} : { "clip-path": "url(#map-land-clip)" };
+}
+
+const unreadMap = (): string[] => Object.entries(mapFiles).flatMap(([key, shape]) => (shape == null ? [key] : []));
+
+// 区切りの時と、その後に file が読めた時に、読めた分の要素を作って描き直す（P4-MRT-AC01 (3)・AC03 (1)）。記録するのは、区切りで読めていない file が在る時の 1 回だけ
+function showMap(reason?: unknown): void {
+  const unread = unreadMap();
+  if (!mapShown && unread.length > 0) console.warn("mapShapesUnavailable", unread, reason);
+  mapShown = true;
+  if (unread.length < 3) buildMap();
   requestFrame();
 }
 
 // 毎秒の確かめで、動いている組の遅れと打ち切り、次の組の始めを見る（P4-MRT-AC02）
 function watchMap(now: number): void {
-  const next = checkMap(now - mapAskedAt, mapLayers != null ? "ready" : mapLoading != null ? "loading" : "failed");
-  if (next.failed) failMap("slow");
+  const next = checkMap(now - mapAskedAt, unreadMap().length === 0 ? "ready" : mapLoading != null ? "loading" : "failed");
+  if (next.failed && !mapShown) showMap("slow");
   if (next.abort) mapLoading?.abort();
   if (next.ask) void loadMap();
 }
