@@ -164,6 +164,7 @@ describe("P4-DW-T08 acceptance: the new path", () => {
   it("serves /events byte for byte as the projector's output, and the new SSE path with one serialization per publish", async () => {
     vi.useFakeTimers({ toFake: ["setInterval", "clearInterval"] });
     const server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null } });
+    let left: number;
     try {
       const [events, wireA, wireB] = await Promise.all([open(server.port, "/events"), open(server.port, "/api/display/wire/events"), open(server.port, "/api/display/wire/events")]);
       const t = await boot(server);
@@ -190,8 +191,9 @@ describe("P4-DW-T08 acceptance: the new path", () => {
       expect(beat).toMatchObject({ worker: { state: "healthy" }, latestVersion: { sequence: lastWritten.sequence } });
       for (const stream of [events, wireA, wireB]) stream.response.destroy();
     } finally {
-      vi.useRealTimers();
-      await server.close();
+      // 実時計に戻すと偽の timer は数えられなくなるので、戻す前に閉じて数える。
+      try { await server.close(); left = vi.getTimerCount(); } finally { vi.useRealTimers(); }
     }
+    expect(left).toBe(0);
   });
 });
