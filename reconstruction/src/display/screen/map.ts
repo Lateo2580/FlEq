@@ -39,12 +39,12 @@ function overviewView(scale: MapDisplayScale): MapView {
   return { scale: s, tx: x0 + (x1 - x0 - w * s) / 2 - s * bx0, ty: y0 + (y1 - y0 - h * s) / 2 - s * by0 };
 }
 
-// ---- 形の file の読み戻し（P4-MAP-AC03 (5)）。G0 の形でなければ null。確かめた値を項目ごとに組み立てて返す ----
+// ---- 形の file の読み戻し（P4-MAP-AC03 (5)）。G0 の形でないか、日本の範囲の外の座標（P4-MRT-AC01 (1)）が在れば null。確かめた値を項目ごとに組み立てて返す ----
 type Point = readonly [number, number];
 type Polygon = readonly (readonly Point[])[];
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value != null && !Array.isArray(value);
 const point = (value: unknown): Point | null =>
-  Array.isArray(value) && value.length === 2 && typeof value[0] === "number" && typeof value[1] === "number" && Number.isFinite(value[0]) && Number.isFinite(value[1]) ? [value[0], value[1]] : null;
+  Array.isArray(value) && value.length === 2 && typeof value[0] === "number" && typeof value[1] === "number" && value[0] >= 120 && value[0] <= 155 && value[1] >= 20 && value[1] <= 46 ? [value[0], value[1]] : null;
 function ring(value: unknown): Point[] | null {
   if (!Array.isArray(value) || value.length < 3) return null;
   const out: Point[] = [];
@@ -264,6 +264,13 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
   return { map, marks, title: map.length > 0 || shown.some((report) => !report.training) ? "予測震度" : null };
 }
 
+// ---- 陸の file の読み戻し ----
+// 陸の file だけは、都道府県の番号 01〜47 が全部在る事も確かめる（P4-MRT-AC01 (1)）。無いと、県の欠けた陸が後から読めた時に、もう出ている塗りを切り落とす
+function readPref(value: unknown): AreaShapeLayer | null {
+  const shape = readShapes(value), codes = new Set(shape?.features.map((feature) => feature.properties.code));
+  return Array.from({ length: 47 }, (_, i) => String(i + 1).padStart(2, "0")).every((code) => codes.has(code)) ? shape : null;
+}
+
 // ---- 全部の表示種別×段の表（表 §2 の 86 行、P4-MAP-AC10）。T09 が表の行と照らす ----
 const MAP_KINDS: readonly MapKindRow[] = [
   { no: 1, kind: "緊急地震速報の予測震度", level: "1", target: "forecastLocalE", token: "int-1", status: "paint", order: 1, question: null },
@@ -354,4 +361,4 @@ const MAP_KINDS: readonly MapKindRow[] = [
   { no: 86, kind: "緊急地震速報の予測の長周期地震動階級", level: "表外（−2）", target: "-", token: null, status: "noPaint", order: null, question: null },
 ];
 
-export { MAP_KINDS, forecastLayer, overviewView, project, readAnchors, readShapes, shapePaths };
+export { MAP_KINDS, forecastLayer, overviewView, project, readAnchors, readPref, readShapes, shapePaths };

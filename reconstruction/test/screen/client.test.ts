@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import type { WireDetailRequest } from "../../contracts/p4-display-wire.types";
 import type { ShellClientState, ShellDetail } from "../../contracts/p4-display-shell.types";
-import { acceptSnapshot, checkLink, detailAnswered, detailRequested, heartbeatCounts } from "../../src/display/screen/client";
+import { acceptSnapshot, checkLink, checkMap, detailAnswered, detailRequested, heartbeatCounts } from "../../src/display/screen/client";
 
 const UNITS = { eew: "U-E", tsunami: "U-T", earthquake: "U-Q", weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N",
   volcano: "U-V", landslide: "U-L", flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y" };
@@ -112,5 +112,18 @@ describe("P4-SR-T01 silence and relink", () => {
     const beat = (latestVersion: unknown) => JSON.stringify({ worker: { state: "healthy" }, latestVersion, emittedAt: 1 });
     expect(heartbeatCounts(beat({ streamId: "a", sequence: 1, semanticRevision: "s" }))).toBe(true);
     for (const data of [beat(null), "{}", "null", "{not json", undefined]) expect(heartbeatCounts(data)).toBe(false);
+  });
+});
+
+// P4-MRT-T02 契約境界（P4-MRT-AC01・AC02）: 地図の file の組の 5 秒と 30 秒の境
+describe("P4-MRT-T02 slow, aborted and next map requests", () => {
+  const NOTHING = { failed: false, abort: false, ask: false };
+  it.each([
+    ["loading", 4_999, NOTHING], ["loading", 5_000, { ...NOTHING, failed: true }], ["loading", 29_999, { ...NOTHING, failed: true }],
+    ["loading", 30_000, { failed: true, abort: true, ask: false }], // 次の組は、この組が終わってから
+    ["failed", 29_999, NOTHING], ["failed", 30_000, { ...NOTHING, ask: true }],
+    ["ready", 0, NOTHING], ["ready", 5_000, NOTHING], ["ready", 30_000, NOTHING], ["ready", 86_400_000, NOTHING],
+  ] as const)("%s の組を始めてから %i ms", (state, sinceAsked, want) => {
+    expect(checkMap(sinceAsked, state)).toEqual(want);
   });
 });
