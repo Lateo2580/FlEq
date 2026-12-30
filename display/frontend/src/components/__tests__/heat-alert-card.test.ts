@@ -40,6 +40,7 @@ describe("HeatAlertCard", () => {
   });
 
   it("最長ケース (特別警戒 + 復元チップ + 日付) でも見出しは 1 行を保つ構造 (title/date nowrap・日付短縮)", () => {
+    vi.useFakeTimers({ now: new Date("2026-07-21T00:00:00Z") }); // 本物の時計だと、対象日の前日と当日に「あす」「きょう」になって落ちる
     const { container } = render(HeatAlertCard, { item: heatItem({
       restored: true, severity: "critical",
       data: { targetDate: "2026-12-31", areas: [{ areaName: "Tokyo", isSpecial: true }] },

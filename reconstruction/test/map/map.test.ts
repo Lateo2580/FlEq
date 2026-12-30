@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DisplayPaint } from "../../contracts/p4-display-wire.types";
 import type { MapDisplayScale, MapForecastInput, MapForecastReport, MapView } from "../../contracts/p4-map.types";
-import { MAP_KINDS, forecastLayer, overviewView, project, readAnchors, readShapes } from "../../src/display/screen/map";
+import { MAP_KINDS, forecastLayer, overviewView, project, readAnchors, readPref, readShapes } from "../../src/display/screen/map";
 
 const GIS = join(__dirname, "../../assets/gis");
 const json = (name: string): unknown => JSON.parse(readFileSync(join(GIS, name), "utf8"));
@@ -267,6 +267,33 @@ describe("P4-MAP-AC03 (5) 形の file の読み戻しの境界", () => {
     expect(readAnchors(table([141.5, 43.5, "x"]))).toBeNull();
     expect(readAnchors(table([141.5, 43.5], [141, 43, 142, "x"]))).toBeNull();
     expect(readAnchors({ schemaVersion: 1, layer: "forecastLocalE", anchors: [] })).toBeNull();
+  });
+});
+
+// P4-MRT-T04 契約境界（P4-MRT-AC01 (1)）: 県の番号と座標の範囲
+describe("P4-MRT-T04 file ごとの中身の決まり", () => {
+  it("本物の file を 1 か所だけ替えて読む", () => {
+    type File = { features: { properties: { code: string }; geometry: { type: string; coordinates: unknown[] } }[]; anchors: { anchor: number[] }[] };
+    // 最初の地物の最初の頂点（外側の輪の始まり）を替える
+    const vertex = (lon: number, lat: number) => ({ features: [{ geometry }] }: File): void => { const rings = geometry.type === "Polygon" ? geometry.coordinates : geometry.coordinates[0]; if (Array.isArray(rings)) rings[0][0] = [lon, lat]; };
+    const PREF = ["pref.overview", readPref] as const, AREAS = ["forecastLocalE.overview", readShapes] as const, ANCHORS = ["forecastLocalE.anchors", readAnchors] as const;
+    const table: readonly (readonly [name: string, file: typeof PREF | typeof AREAS | typeof ANCHORS, change: (file: File) => void, read: boolean])[] = [
+      ["陸のまま", PREF, () => {}, true],
+      ["陸から 1 県を抜く", PREF, (file) => { file.features.splice(37, 1); }, false],
+      ["陸の 1 県を別の県の複製に替える", PREF, (file) => { file.features[37] = file.features[36]; }, false],
+      ["陸の頂点が北緯 -90 度", PREF, vertex(135, -90), false],
+      ["区域の頂点が範囲の外", AREAS, vertex(0, 0), false],
+      ["代表点が北緯 -90 度", ANCHORS, (file) => { file.anchors[0].anchor = [135, -90]; }, false],
+      ["端 120・20", AREAS, vertex(120, 20), true], ["端 155・46", AREAS, vertex(155, 46), true],
+      ["東経 119.999", AREAS, vertex(119.999, 30), false], ["東経 155.001", AREAS, vertex(155.001, 30), false],
+      ["北緯 19.999", AREAS, vertex(135, 19.999), false], ["北緯 46.001", AREAS, vertex(135, 46.001), false],
+      ["区域を 1 つ抜く", AREAS, (file) => { file.features.splice(0, 1); }, true],
+    ];
+    for (const [name, [file, read], change, want] of table) {
+      const value = JSON.parse(readFileSync(join(GIS, `shapes/${file}.v1.json`), "utf8"));
+      change(value);
+      expect([name, read(value) != null]).toEqual([name, want]);
+    }
   });
 });
 

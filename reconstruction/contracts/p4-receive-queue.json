@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "780c93512febeaf09d111dba3717abcc0ba34d2ca6f433d11b9c83d26fc054bb",
+    "sha256": "68df87a97e61bdd858e857642e7f5a3345c5aa97596ef946adb5e979c555099e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -119,7 +119,7 @@
         "reason": "発注 1 は取り直しの契約を待たない。AC03 だけを先に入れると、129 通目で接続を切る今の動きが残る。知らせ（AC09）を後にすると、切断の帯と通知だけが先に無くなる。並行の処理に触れるので、2 つの発注とも品質のレビューは Codex"
       }
     ],
-    "questionResolutions": [],
+    "questionResolutions": [{"id": "Q-RQ-PMB", "status": "closed", "source": "本契約の decisionBranches の P4-RQ-D-WITHOUT-05（記録の片づけ、2026-12-30）", "closed": "統合担当の決め（2026-12-27）で発注 2 をやめたので、確かめる相手の試験（AC07 の P3-PMB-T01 の書き直し）を作らない。記録は取っていない", "remaining": "なし", "blocks": ["AC07 の P3-PMB-T01"], "resolveBy": "要らない（発注 2 はやめた、統合担当の決め、2026-12-27）", "requiredEvidence": ["2 本目の接続を張る形で、道具の終了 code 0 と 4 つの値が 2 回とも同じに出た記録と、かかった秒数", "写しで、後始末の組から SIGTERM を外した時と、signal を送る 1 行だけを外した時の、どちらでも試験が落ちた記録"]}],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
       "rule": "運用区分の扱いを変えない"
@@ -496,19 +496,6 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験は、直す前の木で狙った理由で落ちるのを確かめて報告する。今の試験の期待が変わる所が出たら、変えずに止めて報告する"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-RQ-PMB",
-        "owner": "implementer",
-        "blocks": [
-          "AC07 の P3-PMB-T01"
-        ],
-        "resolveBy": "要らない（発注 2 はやめた、統合担当の決め、2026-12-27）",
-        "requiredEvidence": [
-          "2 本目の接続を張る形で、道具の終了 code 0 と 4 つの値が 2 回とも同じに出た記録と、かかった秒数",
-          "写しで、後始末の組から SIGTERM を外した時と、signal を送る 1 行だけを外した時の、どちらでも試験が落ちた記録"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

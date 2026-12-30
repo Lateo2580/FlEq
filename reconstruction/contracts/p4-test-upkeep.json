@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "45bc0d7648ddf6564bf1741c7acf284f5a750e72",
-    "sha256": "266d5f7e68be82677e1f6dd43960e715c3ec08e7199236e6930a2db709c766d3",
+    "sha256": "072ba4bd060c1bb564c4c8485c54d6f6e1959e96e6b1409979aed22e8393c371",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -136,7 +136,7 @@
         "status": "closed",
         "source": "2026-12-24 の起草",
         "closed": "今の試験の期待や入力が、設計のとおりに変わる物: (発注 2) P3-CLI-T04 (d)・T07・T11 (e)・T21 の入力と保存の中身（AC04）、P4-PWT-T05 の時計の値の書き方、AC02 で外す比べ、real-backend の R32（it を measure() の中へ） (発注 3) P3-RW2-T08（95 秒の待ちを、P3-RW2-T06 の中で合図が届く事に）、P3-C2-T03（14.9 秒以上かかる事を、渡した期限の値に）、run.test.ts の P2-2、P3-RRC-T01 と recovery-host の時計の進め方、P3-TO-T07 の追いつきの見方、P3-DC-T01・T04 の結果に出る入力の番号（始めの状態を差し込み、流す報が減るため。番号のほかの期待は変えない）と、T01・T04・T09 の始めの状態、P2-A8-T06 の回数 100（減らす時だけ） (発注 4) AC08 で外す・まとめる試験。このほかの期待が変わる時は、変えずに止めて報告する"
-      }
+      }, {"id": "Q-TUK-ORDER1-RUN", "status": "closed", "source": "git（発注 1〜3 の merge 02f9d3f5 は main の ed9b3510 の祖先）、ed9b3510 の .github/workflows/test.yml、作業ノートのやりたいことリストの「見直しの直しを実装して main へ入れる」の行（記録の片づけ、2026-12-30）", "closed": "替えた木は 2026-12-25 に main ed9b3510 へ入り、CI は success（作業ノートの字）。その CI は新築の試験の全部を、通常の順（reconstruction-1・2）と入れ替えた順（reconstruction-shuffle-1・2）で、Node 22 と 24 で 1 回ずつ流す", "remaining": "配送の前に流した記録と、CI の run の ID は見ていない", "blocks": ["P4-TUK-AC01"], "resolveBy": "発注 1 の配送の前", "requiredEvidence": ["替えた木で新築の全部を通常の順と入れ替えた順で 1 回ずつ流した結果。写しで見たのは型検査だけ"]}, {"id": "Q-TUK-MUTATE", "status": "closed", "source": "本契約の decisionBranches の P4-TUK-D-ORDER4（記録の片づけ、2026-12-30）", "closed": "作者の答え「やめる」（2026-12-27）で発注 4 をやめたので、壊して確かめる相手（AC08）が無い。確かめは流していない", "remaining": "なし", "blocks": ["P4-TUK-AC08"], "resolveBy": "要らない（発注 4 はやめた、作者 2026-12-27）", "requiredEvidence": ["1 件ごとの、壊した所・残す試験の名前・落ちたか。台風の runtime の試験は、壊す道具が時間を理由に外しているので、この時だけ戻す"]}
     ],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
@@ -470,29 +470,6 @@
       "AC03 は、書き込みを 1 つ終わらせずに止めた使い捨ての試験で失敗の文を 1 回出し、その字を報告に貼る（この試験は残さない）",
       "発注 3 は、変えた試験ごとの前と後の秒を、同じ機械で並べて書く"
     ],
-    "unresolvedQuestions": [
-      {
-        "id": "Q-TUK-ORDER1-RUN",
-        "owner": "integrator",
-        "blocks": [
-          "P4-TUK-AC01"
-        ],
-        "resolveBy": "発注 1 の配送の前",
-        "requiredEvidence": [
-          "替えた木で新築の全部を通常の順と入れ替えた順で 1 回ずつ流した結果。写しで見たのは型検査だけ"
-        ]
-      },
-      {
-        "id": "Q-TUK-MUTATE",
-        "owner": "integrator",
-        "blocks": [
-          "P4-TUK-AC08"
-        ],
-        "resolveBy": "要らない（発注 4 はやめた、作者 2026-12-27）",
-        "requiredEvidence": [
-          "1 件ごとの、壊した所・残す試験の名前・落ちたか。台風の runtime の試験は、壊す道具が時間を理由に外しているので、この時だけ戻す"
-        ]
-      }
-    ]
+    "unresolvedQuestions": []
   }
 }

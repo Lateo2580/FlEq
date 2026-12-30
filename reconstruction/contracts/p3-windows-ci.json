@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "55e915879c1f96d65d66b9322fb76a5523f5249b",
-    "sha256": "e7223440de8ce2f37844481b1f11fd238f7fd86ba293f5129c4e1910679526c1",
+    "sha256": "485fd078096f10402df7092d911ff4416e3fa364c71b2194e60c00ac20830526",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -129,7 +129,7 @@
         "status": "closed",
         "source": "P3-NOTIFY-WINDOWS-001 の発注前点検で、win32 の desktop の backend を足した後に adapter.test.ts の :22 の it（T02 regression: kill and exit alone…）の win32 の skip を外せるか（spawn の mock で kill が呼ばれるか）を確かめ、外すなら NW の allowedPaths に :22 の it の行を足す",
         "closed": "P3-NOTIFY-WINDOWS-001 の発注前点検（Q-NW-PRECHECK）で :22 の it の win32 の skip を外すと決め、NW の allowedPaths に :22 の行を足した（P3-NW-T05）",
-        "remaining": "なし（windows-latest の run で :22 が skip でなく通ることは NW の Q-NW-WINDOWS-CI で確かめる）"
+        "remaining": "なし（windows-latest の run で :22 が skip でなく通ることは NW の Q-NW-WINDOWS-CI で確かめた）"
       }
     ],
     "operationContract": {

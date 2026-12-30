@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "c0ce42c4458b75830a5ff2c62cd380607994795da6983f7e31dfb0c232f3f4a2",
+    "sha256": "77ea1a95b80e55dd02b474f2f667a324a322dc55ba1f77cfcb50c44e0d5f3b6d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -238,7 +238,7 @@
           "reconstruction/contracts/p4-persona-walk-tools.json:317 «c313f376f5164a59»",
           "reconstruction/contracts/p4-display-shell-002-tables.md:312 «6108cda032b25025»",
           "reconstruction/contracts/p4-display-shell.types.ts:74 «4a7dcc1507ea4f93»",
-          "reconstruction/contracts/p4-display-shell.types.ts:87 «1478a3e04fd96c0e»",
+          "reconstruction/contracts/p4-display-shell.types.ts:87 «7b8408ab8a2dc8a5»",
           "reconstruction/test/disaster/runner.ts:392 «1df95ae4ab29d48f»",
           "reconstruction/src/runtime/composition-root.ts:144 «85f8cd15e6437efe»",
           "reconstruction/src/runtime/composition-root.ts:1002 «3e693945e544456c»",

@@ -510,6 +510,30 @@ describe("P3-WEATHER-NOTICE-001 U-W notices", () => {
 });
 
 // contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)・AC07 (5)）。気象の取消は共通の admitCancels を通らないので、別に見る。
+// 台帳 238（合成。実配信に 1 桁の番号は無い）: 福井市の番号だけを「1」に替えた報。
+const oneDigit = (xml: string) => xml.replaceAll("<Code>1820100</Code>", "<Code>1</Code>");
+const saved = (state: WeatherCurrentUnitState) => JSON.parse(JSON.stringify(weatherCurrentUnitCodec.encode(state)));
+
+it("P4-WAD-T01 contractBoundary / P4-WAD-AC01: a waiting notice for a one-digit area is saved and read back, and other prefecture values are refused", () => {
+  const { state } = receive(empty(), decode(L5, "VPWW55", oneDigit));
+  const persisted = saved(state), read = weatherCurrentUnitCodec.decode(persisted);
+  expect(state.intents.map((item) => item.channel)).toEqual(["desktop", "sound"]);
+  expect(state.intents.some((item) => Array.isArray(item.payload.targets) && item.payload.targets.some((target) => Array.isArray(target) && target[0] === "1"))).toBe(true);
+  expect(read.kind === "restored" ? read.state.intents : read.kind).toEqual(state.intents);
+  for (const prefecture of ["", "180", "x"]) {
+    const broken = JSON.parse(JSON.stringify(persisted).replaceAll('["1",', `["${prefecture}",`));
+    expect(broken).not.toEqual(persisted);
+    expect(weatherCurrentUnitCodec.decode(broken).kind).toBe("invalid");
+  }
+});
+
+it("P4-WAD-T01 contractBoundary / P4-WAD-AC02: a waiting notice for a one-digit area leaves when every area drops, and stays while that area holds", () => {
+  const up = receive(empty(), decode(L5, "VPWW55", oneDigit)).state;
+  const drop = (keep: boolean) => (xml: string) => retime("2026-08-30T12:10:00+09:00")(oneDigit(xml.replace(/<Item>[\s\S]*?<\/Item>/g, (item) =>
+    keep && areaOf(item) === "1820100" ? item : item.replace(/<Code>[34]3<\/Code>/g, "<Code>03</Code>"))));
+  expect([false, true].map((keep) => receive(up, decode(L5, "VPWW55", drop(keep), `drop-${keep}`)).state.intents.length)).toEqual([0, 2]);
+});
+
 it("P4-NMK-T05 contractBoundary / P4-NMK-AC07 (5): a recovered cancel joins the waiting notices only when it pushes none of them out", () => {
   const told = receive(delivered(receive(empty(), decode(L5, "VPWW55")).state), decode(L5, "VPWW55", tochigi, "tochigi")).state;
   const adopt = (copies: number) => {

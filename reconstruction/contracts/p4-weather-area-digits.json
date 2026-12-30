@@ -1,0 +1,182 @@
+{
+  "meta": {
+    "draftedFromOid": "f469a911dd14c3597cfdc0891653c3cd4e192c0c",
+    "sha256": "3b7c9dfaacaf29fa740d579899f5572cff19590a3888be411733830ecedaeb8b",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-WAD-D-SIDE",
+        "kind": "作者",
+        "A": "待っている通知の読み戻しを、受理に合わせる。通知の一覧の府県の欄は、1 桁も通す",
+        "B": "受理を読み戻しに合わせる。1 桁の区域の番号が在る報を断る",
+        "C": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "ruling": "「4は直すようにしてください」（作者、2026-12-30 09:18 の前。選択肢の字は「直す」「今のまま」。A の形は統合担当の決め）",
+        "status": "確定（作者の答え、2026-12-30）",
+        "reason": "A で画面と端末から消える物は無い。保存の成否と、待っている通知を外す時の照合の決まりは、番号が 7 桁の区域と同じになり、今は先に鳴っていた音が鳴らない事がある（AC03 (4)）。B は、番号が 1 桁の区域が 1 つ在るだけで、報の全部が断られる（番号を「1x」に替えた福井の報で、残る報 0・区域 0 を見た）。その官署の特別警報が、画面にも端末にも通知にも音にも出なくなる。全国の報なら 47 都道府県の分が出なくなる。C は、AC01・AC02 の場面が残る"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-WAD-FACTS",
+        "status": "closed",
+        "source": "2026-12-30 起草（f469a911 の木を読み、受信・保存・読み戻しの関数を手元の script で動かした。電文は福井の見本の福井市の番号を「1」に替えた合成）",
+        "closed": "(1) 動かして見た: 福井市の番号が「1」でレベル 5 が載る報は受理され、通知と音が待ちに入る。待ちに在る間、気象の保存は失敗する。同じ間に受けた別の官署の報も保存されない。通知と音を出し終えるか、180 秒の期限が過ぎると、保存できる (2) 動かして見た: 番号「1」がレベル 3 だけなら、保存は今も通る。番号が 2 桁（「18」）なら、レベル 5 でも通る (3) 動かして見た: 読み戻しの桁だけを A に替えると、(1) の保存が通り、読み戻せる (4) 読みだけ: 保存に失敗しても、前の保存は消えず、時間を置いてやり直す。保存の失敗が分かると、通知と音は保存を待たずに出る（P3-NL-AC07 (3)） (5) 数えた: 気象の警報の報（VPWS50・VPWW53〜61・VPNO50）の区域の番号は、test/fixtures と reconstruction の 23 通（合成の見本を含む）で 23,774 件、手元の実配信の控え（xml のまま置いてある物）の 11,945 通で 4,700,051 件、全部が 6 字か 7 字で、1 桁は 0 件。数字でない物は「26xxxx」の 3 件だけ（京都の見本と、それから作った 2 つの見出しに在る高潮予報区間。受理が番号を確かめる欄の外）。気象庁のコード表から作った area-codes.v1.json の気象の区域 2,386 件も、6 桁か 7 桁だけ。控えの圧縮された file（気象は 10 個）の中の xml は、全部この中に在る。FlEq が使わない json の形の 9,216 個も、番号の欄に 1 字の物は 0 件 (6) 気象の警報のほかの 11 分野で、区域・地点・火山・台風・地震の番号の欄を、受理と読み戻しの両側で読んだ範囲では、受理が通す番号を読み戻しが断る所は見つからない（reconstruction/src の domains・units・checkpoint で、桁を数える正規表現と、valid〜Code・asciiCode の呼び出しを探した。動かしていない）"
+      },
+      {
+        "id": "Q-WAD-IMPL",
+        "status": "closed",
+        "source": "作者の答え 2026-12-30（P4-WAD-D-SIDE の ruling）",
+        "closed": "直す。見せた事（統合担当の字）: 直すと、保存が止まらない。保存に時間がかかって受信から 60 秒を過ぎると、音は鳴らない（ふつうの番号と同じ動き）。今のままだと、長くて 180 秒、気象の保存が失敗し、その間に停電すると前の画面に戻る。実配信の約 470 万件に 1 桁は 0 件"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-WEATHER-AREA-DIGITS-001",
+    "mode": "implementation",
+    "objective": "番号が 1 桁の区域にレベル 4 か 5 の気象の警報が載る報を受けても、気象の保存が止まらないようにする（構造的欠陥台帳の 238）。今は、その通知と音が待ちに在る間、気象の保存が全部失敗する。実際に届いた 1 桁の番号は見つかっていない。受理する報、画面、端末、通知の字、音の種類、保存の版は変えない。保存の成否と、待っている通知を外す時の照合の決まりは、番号が 7 桁の区域と同じになる（AC02、AC03 (4)）。",
+    "baseOid": "6bd957a7166f4d48ea84da064b6fbd9ca71abb4f",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-weather-area-digits.json",
+      "reconstruction/contracts/p3-weather-notice.json",
+      "reconstruction/contracts/p3-weather-notice.types.ts",
+      "reconstruction/contracts/p4-notice-queue.json",
+      "reconstruction/src/units/weather-current/weather-current-notice.ts",
+      "reconstruction/src/units/weather-current/weather-current-unit.ts",
+      "reconstruction/src/units/weather-current/weather-current-public.ts",
+      "reconstruction/src/domains/weather-current/weather-current.ts",
+      "reconstruction/test/weather-notice/weather-notice.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/units/weather-current/weather-current-notice.ts（readTargets の府県の欄の桁と、その上の注だけ。行の数を変えない）",
+      "reconstruction/test/weather-notice/weather-notice.test.ts（P4-WAD-T01 の it 2 つ）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: p3-weather-notice.json の P3-WN-AC07 (3) の「府県は 2 桁の数字」と、p3-weather-notice.types.ts の WeatherCurrentNoticeTarget の注の改訂、p4-order-plan.md の行、check-contract が FAIL にした引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "M06"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-WEATHER-NOTICE-001",
+      "P4-NOTICE-QUEUE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p3-weather-notice.types.ts#WeatherCurrentNoticeTarget"
+    ],
+    "publicFunctions": [
+      "変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__18_00_01_260830_VPWW55_fukui_L5"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [
+      "U-W。schemaVersion は変えない。今までに書けた保存は、全部そのまま読める"
+    ],
+    "persistedFields": [
+      "今ある待ちの一覧（intents）の targets だけ。欄は増えない。府県の欄に 1 桁の値も入る"
+    ],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "受理の決まり（区域の番号は 1 桁以上の数字。空と数字でない番号の報は、今と同じく断る）",
+      "気象の合わせの単位（区域の番号の先頭 2 桁。1 桁ならその 1 桁）と、番号が 1 桁の区域の都道府県の名前",
+      "番号の桁の上限",
+      "気象の警報のほかの 11 分野",
+      "保存に失敗した時の、やり直しと知らせ方"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-WAD-AC01",
+        "requirement": "不変条件: 受理した気象の報から作った待ちの通知は、必ず保存でき、読み戻すと同じ値になる。場面（合成）: 10:50 に宇都宮の報を受けて保存した。11:00:00 に、福井市の番号だけが「1」の福井の大雨特別警報が届き、11:00:05 に京都の報が届いた。通知の道具の返事が遅く、福井の通知がまだ待ちに在る 11:00:10 に、停電で FlEq が止まった。今: 福井の報も京都の報も保存されていない。起動すると 10:50 の状態に戻り、福井は 25 区域の全部、京都も全部が無い。取り直しが済むまで出ず、dmdata に繋がらなければ、次の報が届くまで出ない。後: 番号の桁のために保存が失敗する事が無くなり、停電の前に保存が済んでいれば、福井も京都も保存から戻る。(1) 境界: 通知の一覧の府県の欄は、1 桁と 2 桁の数字が読める。空、3 桁以上、数字でない値は、今と同じく読めない保存とする (2) 府県のほかの欄の決まり（層・区域の番号・現象・段・重なり）は変えない (3) 番号が全部 6 桁か 7 桁の報では、保存の中身が今と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/src/units/weather-current/weather-current-unit.ts",
+          "reconstruction/src/domains/weather-current/weather-current.ts",
+          "reconstruction/contracts/p3-weather-notice.json"
+        ]
+      },
+      {
+        "id": "P4-WAD-AC02",
+        "requirement": "待っている通知を外す決まり（P3-WN-AC06 (2)、P4-NQ-AC08 (2)）は、番号が 1 桁の区域を知らせた通知にも同じに当たる。場面（合成）: 11:00 に、福井市の番号が「1」の大雨特別警報の通知と音が待ちに入り、まだ出ていない間に、全部の区域がレベル 3 に下がった報を採る。今: 通知と音は外れず、もう下がった特別警報を知らせる。番号が 7 桁なら外れる。後: 外れて、出ない。知らせた区域のどれか 1 つでも、その段以上で続いていれば外さない。1 桁の福井市だけがレベル 5 のまま続く時も、通知と音は待ちに残る",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p3-weather-notice.json",
+          "reconstruction/contracts/p4-notice-queue.json"
+        ]
+      },
+      {
+        "id": "P4-WAD-AC03",
+        "requirement": "残る差の全部。(1) 番号が 1 桁の区域は、都道府県を決められない。その区域が、最も重い種類で上がった区域に入ると、福井県のほかの市が一緒に上がっていても、題の府県の名が今の 7 桁の時と違う。番号が「1」なら「大雨特別警報（福井県）」でなく「大雨特別警報」、「9」なら「大雨特別警報（福井県ほか）」になる。本文は、番号が「1」の時「福井市、福井県 大野市、勝山市」の形で、市の名前は全部出る。どちらも今のまま（動かして見た） (2) 番号が 1 桁の区域の通知が待ちに在る保存を残して、FlEq をこの契約より前の版に戻すと、前の版はその保存を読めない。もう片方の古い保存に戻るか、空から始め、抜けた分は取り直しが済むまで出ない (3) 保存の前に止まった分は、今と同じく失われ、取り直しで拾う (4) 保存の失敗は、ほかの原因（空き容量など）では今と同じに起こりうる。保存の成否と、待っている通知を外す時の照合の決まりは、番号が 7 桁の区域と同じになる。府県単位の終了の報（VPNO50 の番号「180000」）は、番号が 1 桁の区域には及ばず、その区域の警報の通知と音が残る（前からある差で、変えない）。今だけ鳴っていた分は、保存がすぐ失敗し、保存を待たずに先に鳴っていた分で、後は鳴らない事がある。例（合成）: レベル 4 の音の番が受信の 55 秒後に来て、保存に 6 秒かかる → 音の期限（受信から 60 秒）を過ぎて鳴らない。画面と端末から消える物は無い (5) 府県の欄と区域の番号の先頭が食い違う保存は、今の 2 桁の番号と同じく断らない。受理した報からは作られず、file の破損は SHA の照合で断るので、FlEq のプログラムの誤りだけが作りうる。その時は、続いている警報の通知が外れうる",
+        "evidenceRefs": [
+          "reconstruction/src/units/weather-current/weather-current-notice.ts",
+          "reconstruction/contracts/p4-area-name.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-WAD-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-WAD-AC01",
+          "P4-WAD-AC02"
+        ],
+        "behavior": "契約境界（台帳 238。合成だけで、実際に起きた記録は無い）。weather-notice.test.ts に it 2 つ（(a)(c) と (b)。1 つにすると、直す前に (a) で止まり、(b) の落ち方を見られない）。福井の L5 の見本の福井市の番号を「1」に替えた報を受ける。(a) 待ちの通知と音が在るまま保存でき、JSON にして読み戻すと、待ちの通知が同じ値（直す前は保存が失敗して落ちる） (b) その状態に、全部の区域をレベル 3 に替えた 10 分後の報を採ると、待ちが 0 件（直す前は 2 件残る）。番号「1」の区域だけレベル 5 のままの報なら、2 件残る (c) 保存の府県の欄を空・3 桁・「x」に書き換えると、読み戻しが invalid。実装の時に、直しだけを戻した写しで (a) と (b) が落ちるのを見て、成果物に書く"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/weather-notice/weather-notice.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/weather-notice/weather-notice.test.ts",
+        "stage": "implementation",
+        "purpose": "実装担当が手元で 1 回。名指しの 1 file"
+      },
+      {
+        "command": "AGENTS.md の reconstruction ゲートの全部と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction/",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。保存に触るので shuffle も。画面のコードと画面へ送る値は変えないので、smoke は要らない"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、実行した命令と結果、未実行の検証と理由、残存リスク",
+      "最小実装・最小テスト: 製品は 2 行の書き換え（桁の確かめ 1 行と注 1 行。行の数は増えない）、試験は it 2 つで 25 行くらい。関数・型・設定・移行を足さない"
+    ],
+    "unresolvedQuestions": []
+  }
+}

@@ -102,12 +102,17 @@ describe("P3-REPLAY-WATCH-002", () => {
   // P3-RW2-T01 acceptance (AC02・AC03・AC04)
   it("injects VXSE53 through the product path with the time moved to now", async () => {
     const c = await common();
+    await sleep(1100); // 子はほかの試験と共用する。先の注入と同じ秒だと同じ報になり、今回の分を見分けられない
     const before = Math.floor(Date.now() / 1000) * 1000;
     const r = await injectWhenConnected(c);
     const after = Math.floor(Date.now() / 1000) * 1000;
     expect(r).toEqual({ status: 200, json: { sent: true, headType: "VXSE53" } });
-    expect(await until(async () => (await updatedAts(c)).some((at) => at >= before && at <= after))).toBe(true);
-    const saved = () => filesUnder(join(c.directory, "fleq-next", "state")).some((f) => !f.endsWith(".tmp") && readFileSync(f, "utf8").includes('"origin":"replay"'));
+    const injectedNow = (at: number) => at >= before && at <= after;
+    expect(await until(async () => (await updatedAts(c)).some(injectedNow))).toBe(true);
+    // 先の試験の注入も origin: replay で保存に残るので、今回の報の時刻を持つ出どころだけを数える。
+    const source = /"origin":"replay"[^{}]*"subject":"[^"]*\/20091001134500","reportDateTimeRaw":"([^"]+)"/g;
+    const saved = () => filesUnder(join(c.directory, "fleq-next", "state")).some((f) => !f.endsWith(".tmp")
+      && [...readFileSync(f, "utf8").matchAll(source)].some((m) => injectedNow(Date.parse(m[1]))));
     expect(await until(saved)).toBe(true); // 保存は非同期（checkpoint）。書きかけの .tmp は、読む前に本番の名前へ替わって無くなる
     expect(await until(() => c.stdout().includes("ミュート中です（mute off まで）。"))).toBe(true); // spec:650 の外部配送の無効化の明示
   }, 60_000);
