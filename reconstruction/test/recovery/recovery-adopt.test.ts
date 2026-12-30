@@ -742,6 +742,56 @@ describe("P4-RCF-T02 acceptance: when a recovery confirms (P4-RCF-AC01 K1・K5, 
   });
 });
 
+// 見直し P5-発見1・P5-発見2（受入条件 P3-REC-AC02 (7)）: 鮮度の疑いで起きる取り直しも、残っている穴と、待っている疑いの、古い方から辿る。
+describe("P3-REC-AC02 (7) acceptance: a cut and a freshness suspicion together", () => {
+  const A = "20991231000451", B = "20991231000452", FIRST = "20991231000453";
+  const missed = (id: string, eventId: string, atMs: number) => ({ head: head(id, eventId, atMs), body: xml(report(eventId, atMs, [{ code: "311", name: "a", kind: "51" }])) });
+  async function world(...later: readonly ReturnType<typeof missed>[]) {
+    const t = await setup(), first = missed("first", FIRST, T0 - MINUTE);
+    t.h.root.watchFreshness(["telegram.earthquake"]);
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.bodies.set("first", first.body);
+    await t.startup([first.head]);
+    // 本物の一覧と同じく、新しい順に、止める id の手前か下限までを返す。
+    const newest = () => [first, ...later].map((item) => item.head).filter((item) => item.receivedAtMs <= t.now.wallTimeMs).sort((left, right) => right.receivedAtMs - left.receivedAtMs);
+    t.listed = (plan) => plan.map(({ unit, fetchFromMs, stopAtId }) => {
+      const heads = newest(), end = heads.findIndex((item) => item.id === stopAtId || item.receivedAtMs < fetchFromMs);
+      return { unit, kind: "listed", heads: end < 0 ? heads : heads.slice(0, end) };
+    });
+    // 10 分ごとの突き合わせの一覧。前の位置より後の報だけを返す。
+    t.h.root.startFreshness(async (_classification, before) => {
+      const heads = newest(), position = { token: "p", latestRawReceivedAtMs: heads[0].receivedAtMs };
+      return before == null ? { kind: "seeded", position } : { kind: "ok", heads: heads.filter((item) => item.receivedAtMs > before.latestRawReceivedAtMs!), position };
+    });
+    return { t, step: async (ms: number) => { t.advance(ms); t.h.root.tick(t.now); await t.drive(); },
+      reconnect: () => { t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now }); t.h.root.recordConnected(t.now.wallTimeMs); },
+      shown: () => [t.h.unit("U-T").forecasts.map((item) => item.eventId).sort(), t.whole("U-T")] };
+  }
+
+  it("a warning missed in a cut whose recovery failed is shown by a later recovery that a suspicion starts", async () => {
+    const a = missed("a", A, T0 + 6 * MINUTE), b = missed("b", B, T0 + 30 * MINUTE), { t, step, reconnect, shown } = await world(a, b);
+    reconnect();
+    await step(8 * MINUTE);
+    expect([t.fetched, shown()]).toEqual([["first", "a"], [[FIRST], "disconnected"]]); // a の本文が取れない
+    for (const { head: { id }, body } of [a, b]) t.bodies.set(id, body);
+    for (const ms of [1_000, 23 * MINUTE, 2 * MINUTE, MINUTE]) await step(ms); // 突き合わせが b を見つけ、2 分後に疑い、取り直す
+    expect(shown()).toEqual([[A, B, FIRST], null]);
+  });
+
+  it("a report suspected before a cut is still shown by the recovery after the reconnection", async () => {
+    const a = missed("a", A, T0 + MINUTE), b = missed("b", B, T0 + 12 * MINUTE), { t, step, reconnect, shown } = await world(a, b);
+    for (const { head: { id }, body } of [a, b]) t.bodies.set(id, body);
+    for (const ms of [1_000, 10 * MINUTE, 2 * MINUTE]) await step(ms); // 突き合わせが a を見つけ、2 分後に疑う
+    // b は届く（境界が a より 10 分の余白を越えて後ろへ進む。host と同じく境界にも入れる）。
+    const text = report(B, T0 + 12 * MINUTE, [{ code: "311", name: "a", kind: "51" }]), sequence = t.sequence + 1;
+    t.h.root.checkpoint.boundaries.queued({ ...envelope(t.h.root.state.runId, "VTSE41", `input-${sequence}`, Buffer.from(text), t.now, sequence).payload.item, dmdataId: "b" }, "verified");
+    await t.live(text);
+    reconnect();
+    for (const ms of [MINUTE, MINUTE]) await step(ms);
+    expect(shown()).toEqual([[A, B, FIRST], null]);
+  });
+});
+
 describe("P3-REC-T18 acceptance: the U-E confirmation (AC09 (4), P3-REC-D-EEW-CONFIRM=B)", () => {
   it("10 minutes after the start frame U-E normal and training are confirmed once; a cut within the 10 minutes gives none", async () => {
     const t = await setup();
@@ -2680,6 +2730,7 @@ describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirme
     const t = await world();
     await t.live(refused(1, T0));
     expect(await reconnected(t)).toEqual(["U-N", "U-V"]);
+    expect(t.h.unit("U-T").intents.filter((intent) => intent.id.startsWith("U-T:normal/unreadable:recovery:"))).toEqual([]); // 見直し P5-発見6: 前からある読めない報のカードを、読めない報の無い取り直しがもう一度知らせない
     // 後の報を正しく採っても外れず、日数も変わらない。取り直しの結果を採る時が、失敗から 7 日の 1 ms 前。
     await t.live(tsunami(2, T0 + MINUTE));
     expect(t.h.unit("U-T").forecasts.map((item) => item.eventId)).toEqual([E(2)]);

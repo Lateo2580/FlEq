@@ -53,6 +53,15 @@ describe("P3-REC-T05 acceptance (ledger): the freshness ledger (AC13 (3), RET-02
     expect(ledger.expire(6_000 + 2 * MINUTE)).toEqual([]);
   });
 
+  // 見直し P5-38（契約境界 P3-REC-RET-02）: 一致で外した id の分が件数に残ると、4,096 件の後の不達を 1 件も疑えない。
+  it("RET-02: 4,096 ids that all matched free their places, so a later missing id is still suspected", () => {
+    const ledger = new FreshnessLedger(), received = Array.from({ length: 4_096 }, (_, index) => `r${index}`);
+    for (const id of received) ledger.received("U-Q", EQ, id, 1);
+    expect(ledger.compare(EQ, received.map((id) => head(id)), 1, 1_000, 1_000)).toEqual({ unmatched: [] });
+    expect(ledger.compare(EQ, [head("missing")], 1, 2_000, 2_000)).toEqual({ unmatched: [] });
+    expect(ledger.expire(2_000 + 2 * MINUTE).map((item) => item.scope.unit)).toEqual(["U-Q"]);
+  });
+
   // 実不具合（発注 2 のレビュー ヘルツ P2）: 超過の印が最初の時刻のままだと、40 分後に捨てた X の保護が成功の照合で外れ、次の一覧で X が疑われた。
   it("RET-02: the overflow mark follows the last dropped id, so X dropped 40 min later stays protected after a success without X", () => {
     const ledger = new FreshnessLedger();
@@ -168,6 +177,21 @@ describe("P3-REC-T05 acceptance (publisher): the H41 cycle on the existing tick 
     expect(published.at(-1)!.current.earthquake.items[0].unconfirmed).toEqual({ freshnessSuspect: 1 });
     expect(root.state.confirmation.units["U-Q"].normal.whole).toBe("freshnessSuspect");
     expect(h.unit("U-Q")).toBe(unit);
+  });
+
+  // 見直し P5-発見4（受入条件 P3-REC-AC13 (7)）: 1 回の失敗では、位置を保って次の周期も比べる。
+  it("one failed list keeps the position; the next cycle compares from it and suspects the report missed meanwhile", async () => {
+    const { root, now, tick } = await publisher();
+    const calls: (PoolPosition | null)[] = [], kept = { token: "p1", latestRawReceivedAtMs: 10 };
+    const answers: PollResult[] = [{ kind: "seeded", position: kept }, { kind: "unmatched", reason: "fetchFailed" },
+      { kind: "ok", heads: [{ ...head("missing"), receivedAtMs: 15 }], position: { token: "p2", latestRawReceivedAtMs: 20 } }];
+    root.watchFreshness([EQ]);
+    root.startFreshness(async (_classification, position) => { calls.push(position); return answers.shift()!; });
+    root.recordConnected(now.wallTimeMs);
+    await tick();
+    for (const minutes of [10, 10, 2]) await tick(minutes * MINUTE);
+    await root.diagnostics.flush(); // 失敗の WARN の書き込みを、後片づけの前に終える
+    expect([calls, root.state.confirmation.units["U-Q"].normal.whole]).toEqual([[null, kept, kept], "freshnessSuspect"]);
   });
 
   // 指摘（発注 2 のレビュー Opus P3）: 帳簿は辿りの完了の前から live の id を集める（AC13 (8)・RET-02）。
