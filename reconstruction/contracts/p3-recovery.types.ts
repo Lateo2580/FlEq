@@ -84,7 +84,7 @@ export type EewWindowCard = Readonly<{ fromWallMs: number; toWallMs: number }>;
 // 【発注 3】本文の 1 回の取得（GET data.api.dmdata.jp/v1/{id}、P3-REC-AC01）。bytes は受けたままで text に復号しない。
 export type BodyResult =
   | Readonly<{ kind: "ok"; bytes: Uint8Array; contentType: string }>
-  | Readonly<{ kind: "failed" | "unavailable" }>
+  | Readonly<{ kind: "failed" }>
   | Readonly<{ kind: "lost" }>
   | Readonly<{ kind: "authRejected" }>
   | Readonly<{ kind: "throttled"; retryAfterMs: number | null }>;

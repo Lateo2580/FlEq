@@ -285,7 +285,7 @@ class BodyRequestLane {
         : answer.status === 401 || answer.status === 403 ? { kind: "authRejected" }
           : answer.status === 429 ? { kind: "throttled", retryAfterMs: answer.retryAfter }
             // 旧築 rest-client.ts と同じく XML を名乗る応答だけを本文にする（P3-REC-AC01）。
-            : answer.status >= 500 && answer.status < 600 || answer.status === 408 ? { kind: "unavailable" } : answer.status < 200 || answer.status >= 300 || !/^(application|text)\/xml\b/i.test(answer.contentType?.trim() ?? "") ? { kind: "failed" }
+            : answer.status < 200 || answer.status >= 300 || !/^(application|text)\/xml\b/i.test(answer.contentType?.trim() ?? "") ? { kind: "failed" }
               : { kind: "ok", bytes: answer.bytes, contentType: answer.contentType! };
       const after = result.kind === "throttled" ? result.retryAfterMs ?? this.backoffMs : 0;
       this.backoffMs = result.kind === "throttled" && result.retryAfterMs == null ? Math.min(this.backoffMs * 2, BACKOFF_CAP_MS) : BACKOFF_MS;

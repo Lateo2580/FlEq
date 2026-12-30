@@ -473,17 +473,7 @@ describe("P3-REC-T12 contractBoundary: the body boundary (AC01, AC05)", () => {
     expect(https.requests).toHaveLength(1);
   });
 
-  it("P4-BR-T05 contractBoundary / P4-BR-AC01 (1): one request each; only 500 to 599 and 408 are the failures that are recovered once more", async () => {
-    const kinds: Record<number, string> = {};
-    for (const status of [408, 500, 503, 599, 404, 600]) {
-      https.handle = () => ({ status });
-      kinds[status] = (await fetchBody(new BodyRequestLane(), API_KEY, listHead("abc"), new AbortController().signal, now)).kind;
-    }
-    expect(kinds).toEqual({ 408: "unavailable", 500: "unavailable", 503: "unavailable", 599: "unavailable", 404: "failed", 600: "failed" });
-    expect(https.requests).toHaveLength(6);
-  });
-
-  it("P4-BR-T07 contractBoundary / P4-BR-AC02 (8): 429s without Retry-After do not add up over requests: after three of them, one more 429 is still recovered in time", async () => {
+  it("P4-BR-T05 contractBoundary / P4-BR-AC02 (7): 429s without Retry-After do not add up over requests: after three of them, one more 429 is still recovered in time", async () => {
     vi.useFakeTimers({ now: NOW });
     const signal = new AbortController().signal, lists = new ListRequestLane(), bodies = new BodyRequestLane();
     const rows: readonly (readonly [string, () => Promise<{ kind: string }>, string, readonly number[]])[] = [
@@ -500,7 +490,7 @@ describe("P3-REC-T12 contractBoundary: the body boundary (AC01, AC05)", () => {
       for (let turn = 0; turn < 2; turn += 1) { await vi.advanceTimersByTimeAsync(8_000); await ask(); }
       await vi.advanceTimersByTimeAsync(120_000);
       throttled = 1;
-      expect([lane, await ask()]).toEqual([lane, done]);
+      expect([lane, await ask(), Math.round(gaps().at(-1)!)]).toEqual([lane, done, 8_000]);
     }
   });
 
