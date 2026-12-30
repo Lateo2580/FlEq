@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f469a911dd14c3597cfdc0891653c3cd4e192c0c",
-    "sha256": "63a77e203f2dab7322b699fe42d61e95421a7252d479f1429e5ca9471484f442",
+    "sha256": "3b7c9dfaacaf29fa740d579899f5572cff19590a3888be411733830ecedaeb8b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -41,7 +41,7 @@
     "contractId": "P4-WEATHER-AREA-DIGITS-001",
     "mode": "implementation",
     "objective": "番号が 1 桁の区域にレベル 4 か 5 の気象の警報が載る報を受けても、気象の保存が止まらないようにする（構造的欠陥台帳の 238）。今は、その通知と音が待ちに在る間、気象の保存が全部失敗する。実際に届いた 1 桁の番号は見つかっていない。受理する報、画面、端末、通知の字、音の種類、保存の版は変えない。保存の成否と、待っている通知を外す時の照合の決まりは、番号が 7 桁の区域と同じになる（AC02、AC03 (4)）。",
-    "baseOid": "unassigned",
+    "baseOid": "6bd957a7166f4d48ea84da064b6fbd9ca71abb4f",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

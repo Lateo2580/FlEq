@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8c16d9d85c1c9b104817bd90182a9142f0028b98",
-    "sha256": "281c89f7a2c18e073a318812e9c3c0e500b41cc53bb37b0c044f6631a1de8f94",
+    "sha256": "f3c76cc41025df876be91add5c7d5592124068f2875666fac1ebb6417724887c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -655,7 +655,7 @@
       },
       {
         "id": "P3-WN-AC07",
-        "requirement": "保存の版（P3-WN-D-SCHEMA=A）。(1) schemaVersion を p2-weather-current-unit-v8 にする〔今は v9、P4-WEATHER-HISTORY-001〕（weather-current-unit.ts:42、p2-weather-current-unit.types.ts の 3 か所、owner-runtime.ts:80 の初期 state）。保存の欄は v7 に notices を足したもの (2) v7 の保存は invalid として読まず、新築の保存は初期化する（discardable の一覧に足さない、P3-MIG-AC01・AC02） (3) codec の encode・decode は pending の上限（128 件・131,072 byte）と印を確かめ、intent()（weather-current-unit.ts:190〜:201）で payload を項目ごとに確かめる: domain は weather、level は info・warning・critical・cancel、title・body は空でない文字列、reportDateTime・recovered は notice-mark.ts の recoveredPayload で対（契約適合 r0 の P2-7）、targets は transition が cancelled でない intent だけが持ち、各項目を確かめて組み立てる（府県は 2 桁の数字、層は 0〜4、区域の Code は数字（2 つ以上は空白 1 つで区切る、P4-NQ-AC08）、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上） (4) 新しい形の保存→復元の試験を残す（印・started の pending の復元を含む、P3-NL-AC15 の (4)） (5) 起草で確かめた: codec の系列の確かめ（orphanMarks、weather-current-unit.ts:233〜:237）は unconfirmed だけを見て、intents の側には系列の確かめが無い（intent()〔:190〜:201〕は source.subject と subject の一致だけ）。系列の無い引上げの pending は今の codec のまま encode・restore できる。notices の確かめ（P3-WN-AC05 の (6)）を intents に広げない",
+        "requirement": "保存の版（P3-WN-D-SCHEMA=A）。(1) schemaVersion を p2-weather-current-unit-v8 にする〔今は v9、P4-WEATHER-HISTORY-001〕（weather-current-unit.ts:42、p2-weather-current-unit.types.ts の 3 か所、owner-runtime.ts:80 の初期 state）。保存の欄は v7 に notices を足したもの (2) v7 の保存は invalid として読まず、新築の保存は初期化する（discardable の一覧に足さない、P3-MIG-AC01・AC02） (3) codec の encode・decode は pending の上限（128 件・131,072 byte）と印を確かめ、intent()（weather-current-unit.ts:190〜:201）で payload を項目ごとに確かめる: domain は weather、level は info・warning・critical・cancel、title・body は空でない文字列、reportDateTime・recovered は notice-mark.ts の recoveredPayload で対（契約適合 r0 の P2-7）、targets は transition が cancelled でない intent だけが持ち、各項目を確かめて組み立てる（府県は 1〜2 桁の数字（P4-WAD-AC01）、層は 0〜4、区域の Code は数字（2 つ以上は空白 1 つで区切る、P4-NQ-AC08）、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上） (4) 新しい形の保存→復元の試験を残す（印・started の pending の復元を含む、P3-NL-AC15 の (4)） (5) 起草で確かめた: codec の系列の確かめ（orphanMarks、weather-current-unit.ts:233〜:237）は unconfirmed だけを見て、intents の側には系列の確かめが無い（intent()〔:190〜:201〕は source.subject と subject の一致だけ）。系列の無い引上げの pending は今の codec のまま encode・restore できる。notices の確かめ（P3-WN-AC05 の (6)）を intents に広げない",
         "evidenceRefs": [
           "reconstruction/src/units/weather-current/weather-current-unit.ts",
           "reconstruction/src/runtime/owner-runtime.ts",
