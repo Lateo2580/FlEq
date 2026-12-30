@@ -87,7 +87,7 @@ const snapshot = (sequence, texts, slots = 0, streamId = "smoke") => ({ schemaVe
 const plain = (tag = "") => Array.from({ length: 30 }, (_, i) => `行${tag} ${i + 1}`);
 const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
 const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER,
-  wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules } });
+  wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
 
 // ---- Chrome（CDP）。途中で throw しても必ず kill し、exit を待ってから一時 dir を消す ----
 const profile = join(work, "profile");

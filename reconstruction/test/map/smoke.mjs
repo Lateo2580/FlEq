@@ -1,7 +1,7 @@
-// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09）。node reconstruction/test/map/smoke.mjs
+// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09。終わりに P4-EMAP-T03・P4-MRT-T03）。node reconstruction/test/map/smoke.mjs
 // 統合担当が開発機で走らせる（子の sandbox は listen できない）。先に tsc の 4 本（reconstruction/dist と dist/screen を作る）が要る。
 // dist/screen の module を一時の dir へ写し、試験用のカードの登録（cards.js）と、frame・表示スケール・描き直しの入口を読む 3 か所だけを差し替える（製品の module は変えない）。
-import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { createServer, request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { inflateSync } from "node:zlib";
@@ -35,7 +35,7 @@ const patch = (pattern, replacement) => {
 // frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（部品だけを見る場面。最後の P4-EMAP-T03 は差し替えずに、届いた値から描く）
 patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
-patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();");
+patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame; window.__mapAskedAt = () => mapAskedAt;\nboot();"); patch(/drawMap\(next\);/, (call) => `${call} window.__drew?.(client.snapshot?.sequence ?? null);`); patch(/armClock\(at\);\s*checkNow\(\);/, (call) => `${call} window.__checked?.();`); // P4-MRT-T03: 描いた 1 回ごと・約 1 秒ごとの確かめの記録
 writeFileSync(join(modules, "main.js"), main);
 
 // 形の file の中身を G0 の形でない JSON に替えた dir
@@ -308,7 +308,7 @@ async function run() {
   check("T07 表示スケールを 100% から 90% に替えると 161 の「5弱」が出る", at100.length === 0 && JSON.stringify(at90) === JSON.stringify(["5弱"]), JSON.stringify([at100, at90]));
 
   // ---- 形の file が無い server と、G0 の形でない server ----
-  for (const [name, directory] of [["mapDirectory なし", null], ["G0 の形でない JSON", broken], ["代表点の file だけ G0 の形でない", anchorsBroken]]) {
+  for (const [name, directory] of [["mapDirectory なし", null], ["G0 の形でない JSON", broken]]) {
     const other = await serve(directory);
     servers.push(other);
     await chrome.open(`http://127.0.0.1:${other.port}/display`);
@@ -383,6 +383,213 @@ async function run() {
   const cancelledMap = await evaluate(readMap);
   const kept = await evaluate(`["map-land-shape", "map-area-622"].every((id) => document.getElementById(id)?.__smoke === true)`);
   check("P4-EMAP-T03 取消の値で、塗り・× 印・名札・「予測震度」が全部消え、陸と区域の形の要素は同じ物のまま", kept && JSON.stringify(cancelledMap) === JSON.stringify({ painted: 0, crosses: [], names: [], title: null }), JSON.stringify({ kept, cancelledMap }));
+
+  // ---- P4-MRT-T03（P4-MRT-AC01〜AC04・AC07）: 地図の file の取り直し。frame は差し替えない。30 秒は、画面の単調な時計を進めて待たずに見る（P4-SR-T03 と同じ形） ----
+  // Date.now は止め、分の替わり目の描き直しを入れない（描き直しを頼み忘れても地図が出てしまうため）。秒の境目に止め、時計の tick は 1.02 秒ごとのまま
+  // __draws は描いた 1 回ごとの記録、__drawn は最後に描いた時の地図の字（切り抜きの定義を含む）、__checks は約 1 秒ごとの確かめの時刻
+  const COLOR_ROW = "予測震度の色を表示できません", LAND_ROW = "地図の陸を表示できません", LABEL_ROW = "予測震度の数字を表示できません", ALL_ROW = "地図を表示できません";
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
+    const monotonic = performance.now, wall = Math.floor(Date.now() / 1000) * 1000;
+    window.__skew = 0; performance.now = () => monotonic.call(performance) + window.__skew; Date.now = () => wall;
+    window.__picture = () => document.getElementById("map").innerHTML + document.getElementById("map-marks").innerHTML;
+    window.__checks = []; window.__checked = () => { window.__checks.push(performance.now()); const once = window.__once; window.__once = null; once?.(); };
+    window.__draws = []; window.__drew = (sequence) => {
+      window.__draws.push({ at: performance.now(), sequence, land: (document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 0,
+        rows: [...document.querySelectorAll("#status > .row")].map((row) => row.textContent).filter((text) => ${JSON.stringify([COLOR_ROW, LAND_ROW, LABEL_ROW, ALL_ROW])}.includes(text)),
+        painted: document.querySelectorAll("#map-regions > g[display=inline], #map-regions-7 > g[display=inline]").length, labels: [...document.querySelectorAll(".map-label")].map((text) => text.textContent),
+        crosses: document.querySelectorAll("#map g[transform^='translate']").length, names: [...document.querySelectorAll(".map-name")].map((name) => name.textContent), title: document.getElementById("map-title")?.textContent ?? null });
+      window.__drawn = window.__picture();
+    };
+  })();` });
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const draws = () => evaluate("window.__draws");
+  const last = (test) => `((draw) => draw != null && (${test}))(window.__draws.at(-1))`;
+  const rowsAre = (...rows) => last(`JSON.stringify(draw.rows) === ${JSON.stringify(JSON.stringify(rows))}`);
+  const WHOLE = last("draw.land && draw.painted > 0 && draw.labels.length > 0 && draw.rows.length === 0"); // 3 つとも読めた地図
+  const mapRequests = () => evaluate(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length`);
+  // 1 度出た物が、その後のどの描画でも消えない
+  const stays = (list, test) => { const from = list.findIndex(test); return from >= 0 && list.slice(from).every(test); };
+  const seen37 = (draw, want) => same([draw?.land, draw?.painted, draw?.labels.length, draw?.crosses, draw?.names, draw?.title, draw?.rows], [want.land, want.painted, want.labels, 1, ["豊後水道"], "予測震度", want.rows]);
+
+  // (a) 代表点の file だけが壊れている間に続報が来て、file を直すと、次の報を待たずに続報の値で数字が出る
+  const mending = join(work, "mending");
+  cpSync(anchorsBroken, mending, { recursive: true });
+  const mended = await serve(mending);
+  servers.push(mended);
+  mended.publishWire({ ...eewSnapshot(1, report, paints), smokeRight: 1 }, true);
+  await chrome.open(`http://127.0.0.1:${mended.port}/display`);
+  await until(`${rowsAre(LABEL_ROW)} && document.querySelectorAll(".card").length === 1`);
+  const unread = (await draws()).at(-1), unreadCards = await evaluate(`document.querySelectorAll(".card").length`);
+  check("P4-MRT-T03 (a) 代表点の file だけが壊れている: 行が 1 つ、陸・35 区域の塗り・× 印・名札・「予測震度」・カードは在り、数字は 0", seen37(unread, { land: true, painted: 35, labels: 0, rows: [LABEL_ROW] }) && unreadCards === 1, JSON.stringify({ unread, unreadCards }));
+  const moved = { ...report, hypo: { text: "日向灘", cut: false }, epi: { text: "+32.1+132.1-30000/", cut: false } }, raised = paints.map(([code, level]) => [code, code === "741" ? 3 : level + 1]); // 741 だけは 1 字の段。2 字の段は 100% でどの区域にも載らず、字の描き忘れを見つけられない
+  mended.publishWire({ ...eewSnapshot(2, moved, raised), smokeRight: 1 }, true);
+  await until("window.__draws.at(-1)?.sequence === 2");
+  const drawnBefore = (await draws()).length;
+  cpSync(join(SHAPES, "forecastLocalE.anchors.v1.json"), join(mending, "forecastLocalE.anchors.v1.json"));
+  await evaluate("window.__skew = 30000; true");
+  await until(WHOLE);
+  const allDraws = await draws(), mendedDraws = allDraws.slice(drawnBefore), mendedPicture = await evaluate("window.__drawn"), asked = await mapRequests();
+  await chrome.open(`http://127.0.0.1:${mended.port}/display`);
+  await until(WHOLE);
+  const freshPicture = await evaluate("window.__drawn");
+  check("P4-MRT-T03 (a) 直した後、新しい snapshot が無くても、1 回の描画で数字が出て行が消え、続報の値で初めから読めたページと同じになる。陸はずっと在り、要求は 4",
+    mendedDraws.length === 1 && mendedDraws[0].sequence === 2 && mendedPicture === freshPicture && stays(allDraws, (draw) => draw.land)
+    && same([mendedDraws[0].painted, mendedDraws[0].labels, mendedDraws[0].crosses, mendedDraws[0].names, mendedDraws[0].title, mendedDraws[0].rows], [35, ["3"], 1, ["日向灘"], "予測震度", []]) && asked === 4,
+    JSON.stringify({ mendedDraws, same: mendedPicture === freshPicture, asked }));
+
+  // 地図の file の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何の file の何回目の要求かから、返すまでの ms（Infinity は返さない、null は 503 の見出しだけを返して本文を終えない）か、それを後で決める Promise を返す
+  // seen は、地図の file の要求の数・残っている数・同時に残った最多・返し終える前に切れた数・頼まれた file・組の最初の要求を受けた直前に残っていた数。読めない file は毎回の組で頼まれるので、初めて見る回数の要求が組の最初になる
+  const relay = async (wait) => {
+    const product = await serve(SHAPES), seen = { requests: 0, open: 0, most: 0, cut: 0, names: [], left: [] }, times = {};
+    product.publishWire(eewSnapshot(1, report, paints), true);
+    const front = createServer(async (incoming, outgoing) => {
+      const name = /^\/display\/map\/([\w.]+)$/.exec(incoming.url)?.[1];
+      if (name == null) {
+        const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: incoming.headers }, (answer) => {
+          answer.on("error", () => outgoing.destroy());
+          outgoing.writeHead(answer.statusCode, answer.headers); outgoing.flushHeaders(); answer.pipe(outgoing);
+        });
+        upstream.on("error", () => outgoing.destroy());
+        outgoing.on("close", () => upstream.destroy());
+        upstream.end();
+        return;
+      }
+      const time = times[name] ?? 0;
+      times[name] = time + 1;
+      if (time === seen.left.length) seen.left.push(seen.open);
+      seen.requests++; seen.names.push(name.split(".v1")[0]);
+      seen.most = Math.max(seen.most, ++seen.open);
+      outgoing.on("close", () => { seen.open--; if (!outgoing.writableFinished) seen.cut++; });
+      const ms = await wait(name, time);
+      if (ms == null) { outgoing.writeHead(503); outgoing.write("x"); return; }
+      if (ms === Infinity) return;
+      setTimeout(() => { outgoing.writeHead(200, { "content-type": "application/json; charset=utf-8", "cache-control": "no-store" }); outgoing.end(readFileSync(join(SHAPES, name))); }, ms);
+    });
+    await new Promise((done) => front.listen(0, "127.0.0.1", done));
+    servers.push({ close: () => { front.closeAllConnections(); front.close(); return product.close(); } });
+    return { url: `http://127.0.0.1:${front.address().port}/display`, seen };
+  };
+  const isPref = (name) => name.startsWith("pref."), isAnchors = (name) => name.includes(".anchors.");
+  // 最初に何かが出た描画: 5 秒の後で、陸・× 印・名札・「予測震度」と、色・数字の 2 行が 1 回で出る。その前の描画には、陸も行も無い
+  const firstShown = (list) => list.find((draw) => draw.land || draw.rows.length > 0 || draw.crosses > 0);
+  const cutAtFive = (list) => { const first = firstShown(list); return first != null && first.at >= 5000 && first.at < 8000 && seen37(first, { land: true, painted: 0, labels: 0, rows: [COLOR_ROW, LABEL_ROW] }); };
+
+  // (b) 陸はすぐ、区域の形は 8 秒後に読め、代表点は応答しない: 5 秒で区切り、8 秒で塗りが足され、30 秒で代表点だけを頼み直す
+  const slow = await relay((name, time) => (isPref(name) || time > 0 ? 0 : isAnchors(name) ? Infinity : 8000));
+  await chrome.open(slow.url);
+  await until(rowsAre(LABEL_ROW), 20000);
+  const slowMiddle = (await draws()).at(-1), slowRequests = slow.seen.requests;
+  await evaluate("window.__skew = 30000; true");
+  await until(WHOLE);
+  const slowDraws = await draws();
+  check("P4-MRT-T03 (b) 5 秒の後の 1 回の描画で陸・× 印と 2 行が出て、8 秒の応答で 2 回目の要求が無いまま塗りが出て色の行だけが消え、30 秒の後に代表点だけを頼んで数字が出る。要求は 4",
+    cutAtFive(slowDraws) && slowRequests === 3 && seen37(slowMiddle, { land: true, painted: 35, labels: 0, rows: [LABEL_ROW] }) && seen37(slowDraws.at(-1), { land: true, painted: 35, labels: 2, rows: [] })
+    && stays(slowDraws, (draw) => draw.land) && stays(slowDraws, (draw) => draw.painted === 35) && slow.seen.requests === 4 && slow.seen.names.at(-1) === "forecastLocalE.anchors" && slow.seen.cut === 1 && same(slow.seen.left, [0, 0]),
+    JSON.stringify({ slowDraws, slowRequests, seen: slow.seen }));
+
+  // (c) 1 組目は陸だけ読め、代表点は 503 の本文が終わらず、区域の形は応答しない。2 組目は残りの 2 つとも応答しない。3 組目で読める
+  const stuck = await relay((name, time) => (isPref(name) || time > 1 ? 0 : time === 0 && isAnchors(name) ? null : Infinity));
+  await chrome.open(stuck.url);
+  await until(rowsAre(COLOR_ROW, LABEL_ROW));
+  const cutEarly = stuck.seen.cut; // 組を打ち切る前に、503 の本文だけが切れている
+  await evaluate("window.__skew = 30000; true");
+  for (let i = 0; i < 160 && stuck.seen.requests < 5; i++) await sleep(50);
+  const second = stuck.seen.requests;
+  await evaluate("window.__skew = 60000; true");
+  await until(WHOLE);
+  await evaluate("window.__skew = 90000; true");
+  await sleep(3000);
+  const stuckDraws = await draws();
+  check("P4-MRT-T03 (c) 503 が在っても 5 秒までは陸も行も無い。止まった組を 30 秒で切ってから次の組を始め、3 組目で塗りと数字が出る。陸は消えず、要求は 7 本（3・2・2）、同時に 3 本まで、読めた後は増えない",
+    cutAtFive(stuckDraws) && cutEarly === 1 && second === 5 && stays(stuckDraws, (draw) => draw.land) && seen37(stuckDraws.at(-1), { land: true, painted: 35, labels: 2, rows: [] })
+    && same([stuck.seen.requests, stuck.seen.open, stuck.seen.cut, stuck.seen.left], [7, 0, 4, [0, 0, 0]]) && stuck.seen.most <= 3 && stuck.seen.names.slice(3).every((name) => name !== "pref.overview"),
+    JSON.stringify({ stuckDraws, cutEarly, second, seen: stuck.seen }));
+
+  // (d) 陸だけ・区域の形だけ・3 つともが壊れた server。塗りの色は、全部読めたページで選んだ同じ点の画素で見る（塗りが切り抜かれて見えなくなる形は、要素の数では見つからない）
+  const sevenPaints = paints.map(([code, level]) => [code, code === "571" ? 9 : level]); // 震度 7 の予測が在る見本は無いので、571 の段だけを替えた合成
+  const whole = await serve(SHAPES);
+  servers.push(whole);
+  whole.publishWire(eewSnapshot(1, report, paints), true);
+  await chrome.open(`http://127.0.0.1:${whole.port}/display`);
+  await until(WHOLE);
+  // 571 と陸の中で、県の線と区域の線から 2px 以上、× 印・名札・区域の字から離れた点
+  const inside571 = await evaluate(`(() => {
+    const area = document.getElementById("map-area-571"), land = document.getElementById("map-land-shape"), box = area.getBBox();
+    const boxes = [...document.querySelectorAll(".map-label, #map g[transform^='translate'], .map-name, #map-title, #status")].map((node) => node.getBoundingClientRect());
+    const steady = (x, y) => [-2, 0, 2].every((dx) => [-2, 0, 2].every((dy) => { const p = new DOMPoint(x + dx, y + dy); return area.isPointInFill(p) && land.isPointInFill(p) && !land.isPointInStroke(p); }));
+    for (let x = box.x; x < box.x + box.width; x += 0.5) for (let y = box.y; y < box.y + box.height; y += 0.5)
+      if (steady(x, y) && boxes.every((r) => x < r.left - 4 || x > r.right + 4 || y < r.top - 4 || y > r.bottom + 4)) return { x, y };
+    return null; })()`);
+  // 震度 7 では 571 に字「7」が載るので、字は隠したまま撮る（__picture には入らない）
+  const at571 = async () => {
+    if (inside571 == null) return [];
+    await evaluate(`document.getElementById("smoke-571") ?? document.head.append(Object.assign(document.createElement("style"), { id: "smoke-571", textContent: ".map-label { visibility: hidden; }" })); true`);
+    await nextPaint();
+    return pixel(inside571.x, inside571.y);
+  };
+  const is = (rgb, want) => rgb.length === 3 && near(rgb, want);
+  const wholeColor = await at571();
+  whole.publishWire(eewSnapshot(2, report, sevenPaints), true);
+  await until(last("draw.sequence === 2"));
+  const edge571 = await edgePixels("571", null, "out"), wholeSeven = await at571();
+  await chrome.open(`http://127.0.0.1:${whole.port}/display`);
+  await until(`${WHOLE} && ${last("draw.sequence === 2")}`);
+  const sevenPicture = await evaluate("window.__drawn");
+  check("P4-MRT-T03 (d) 比べる元: 全部読めたページの 571 の点は、4 の塗り・震度 7 の塗り・境から内へ 0.25px が震度 7 の線。比べる字に陸の切り抜きの定義と参照が在る",
+    is(wholeColor, [244, 227, 134]) && is(wholeSeven, [192, 28, 146]) && edge571.colors != null && near(edge571.colors[0], [205, 94, 176]) && sevenPicture.includes('id="map-land-clip"') && sevenPicture.split('clip-path="url(#map-land-clip)"').length === 4,
+    JSON.stringify({ inside571, wholeColor, wholeSeven, edge571 }));
+
+  // 地物の数は 47 のまま、愛媛県だけが無い陸
+  const landBroken = join(work, "land-broken"), areasBroken = join(work, "areas-broken");
+  for (const [directory, file] of [[landBroken, "pref.overview"], [areasBroken, "forecastLocalE.overview"]]) { cpSync(anchorsBroken, directory, { recursive: true }); cpSync(join(SHAPES, "forecastLocalE.anchors.v1.json"), join(directory, "forecastLocalE.anchors.v1.json")); cpSync(join(broken, `${file}.v1.json`), join(directory, `${file}.v1.json`)); }
+  const noEhime = JSON.parse(readFileSync(join(SHAPES, "pref.overview.v1.json"), "utf8"));
+  noEhime.features = noEhime.features.map((feature) => (feature.properties.code === "38" ? noEhime.features.find((other) => other.properties.code === "37") : feature));
+  writeFileSync(join(landBroken, "pref.overview.v1.json"), JSON.stringify(noEhime));
+  const openBroken = async (directory, row) => {
+    const other = await serve(directory);
+    servers.push(other);
+    other.publishWire(eewSnapshot(1, report, paints), true);
+    await chrome.open(`http://127.0.0.1:${other.port}/display`);
+    await until(`${rowsAre(row)} && ${last("draw.sequence === 1")}`);
+    return { other, draw: (await draws()).at(-1), color: await at571() };
+  };
+  const noAreas = await openBroken(areasBroken, COLOR_ROW);
+  check("P4-MRT-T03 (d) 区域の形だけが壊れている: 陸・× 印・名札・「予測震度」と行が出て、塗りと数字は 0。571 の点は陸の色", seen37(noAreas.draw, { land: true, painted: 0, labels: 0, rows: [COLOR_ROW] }) && is(noAreas.color, [44, 49, 61]), JSON.stringify([noAreas.draw, noAreas.color]));
+  const noFiles = await openBroken(broken, ALL_ROW), noFilesMap = await evaluate(`[document.getElementById("map").children.length, document.getElementById("map-marks").children.length]`);
+  check("P4-MRT-T03 (d) 3 つとも壊れている: 行が 1 つで、地図は海の色だけ", same(noFiles.draw.rows, [ALL_ROW]) && same(noFilesMap, [0, 0]) && is(noFiles.color, [12, 16, 40]), JSON.stringify([noFiles.draw, noFilesMap, noFiles.color]));
+  // 3 つとも読めない間に取り消された速報は、復旧しても出ない
+  noFiles.other.publishWire(eewSnapshot(2, { ...report, epi: null, cancel: { at: "2024-04-17T23:17:00+09:00", text: null, form: "one" } }, []), true);
+  await until(last("draw.sequence === 2"));
+  cpSync(SHAPES, broken, { recursive: true });
+  await evaluate("window.__skew = 30000; true");
+  await until(last("draw.land && draw.rows.length === 0"));
+  const revived = (await draws()).at(-1);
+  check("P4-MRT-T03 (d) 3 つとも読めない間に取り消された後、直すと、陸だけが出て行が消え、塗り・数字・× 印・名札・「予測震度」は無い", same([revived.land, revived.painted, revived.labels, revived.crosses, revived.names, revived.title, revived.rows], [true, 0, [], 0, [], null, []]), JSON.stringify(revived));
+  const noLand = await openBroken(landBroken, LAND_ROW);
+  check("P4-MRT-T03 (d) 陸の形だけが壊れている（愛媛県が無い）: 陸が無く、ほかは全部出る。571 の点は 4 の塗りの色", seen37(noLand.draw, { land: false, painted: 35, labels: 2, rows: [LAND_ROW] }) && is(noLand.color, [244, 227, 134]), JSON.stringify([noLand.draw, noLand.color]));
+  noLand.other.publishWire(eewSnapshot(2, report, sevenPaints), true);
+  await until(last("draw.sequence === 2"));
+  const bareSeven = await at571(), bareEdge = edge571.points == null ? [] : await pixel(edge571.points.inner.x, edge571.points.inner.y);
+  cpSync(join(SHAPES, "pref.overview.v1.json"), join(landBroken, "pref.overview.v1.json"));
+  await evaluate("window.__skew = 30000; true");
+  await until(WHOLE);
+  const landPicture = await evaluate("window.__drawn"), landRows = (await draws()).at(-1)?.rows;
+  check("P4-MRT-T03 (d) 陸が無い間も 571 の震度 7 の塗りと境の線が同じ点に出て、陸を直すと行が消え、切り抜きを含めて初めから読めたページと同じになる",
+    is(bareSeven, [192, 28, 146]) && is(bareEdge, [205, 94, 176]) && same(landRows, []) && landPicture === sevenPicture, JSON.stringify({ bareSeven, bareEdge, landRows, same: landPicture === sevenPicture }));
+
+  // (e) 組の始めから 30 秒を過ぎ、次の確かめが来る前に届いた代表点は、読めた物として使う
+  let release = null;
+  const late = await relay((name) => (isAnchors(name) ? new Promise((done) => { release = () => done(0); }) : 0));
+  await chrome.open(late.url);
+  await until(rowsAre(LABEL_ROW));
+  const jumped = await evaluate(`new Promise((done) => { window.__once = () => { window.__skew += window.__mapAskedAt() + 30200 - performance.now(); done({ at: performance.now(), since: performance.now() - window.__mapAskedAt(), checks: window.__checks.length }); }; })`);
+  release();
+  await until(WHOLE);
+  const lateDraw = (await draws()).at(-1), nextCheck = (await evaluate("window.__checks"))[jumped.checks] ?? Infinity;
+  await sleep(3000);
+  const lateChecks = await evaluate("window.__checks.length");
+  check("P4-MRT-T03 (e) 30,200ms に届いた代表点の数字が、次の確かめより先に出て行が消え、その後の確かめでも要求は 3 のまま", Math.abs(jumped.since - 30200) < 5 && seen37(lateDraw, { land: true, painted: 35, labels: 2, rows: [] }) && lateDraw.at < nextCheck
+    && lateChecks >= jumped.checks + 2 && late.seen.requests === 3 && late.seen.cut === 0, JSON.stringify({ jumped, lateDraw, nextCheck, lateChecks, seen: late.seen }));
 }
 
 try {
