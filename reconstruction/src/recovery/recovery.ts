@@ -18,7 +18,7 @@ const BUNDLE_TYPES = 5; // P3-REC-D-LIST-QUERY: type はカンマで 5 つまで
 const PAGE_LIMIT = 300; // P3-REC-RES-02（試行の回数で数える。再試行も dmdata の枠を使うので）
 const POLL_PAGE_LIMIT = 30, FULL_PAGE = 100; // P3-REC-RES-07（同じく試行の回数で数える）、limit=100 の満杯
 const GAP_MS = 500; // P3-REC-RES-05: 前の要求の終わりから
-const RETRY_LIMIT = 3, RETRY_BUDGET_MS = 30_000, BACKOFF_MS = 1_000; // P3-REC-AC03 (3)(4)、spec:2218
+const RETRY_LIMIT = 3, RETRY_BUDGET_MS = 30_000, BACKOFF_MS = 1_000, BACKOFF_CAP_MS = 8_000; // P3-REC-AC03 (3)(4)、spec:2218。上限は 1 つの要求が自分の再試行で届く値（無いと、要求と回をまたいで積もり、次の回の 1 回の 429 で 30 秒の期限を越える、P4-BODY-RETRY-001）
 const WINDOW_MS = 7 * 24 * 60 * 60 * 1000; // P3-REC-D-DIGEST-WINDOW=A
 const DMDATA_MARGIN_MS = 60_000, RECEIVED_MARGIN_MS = 10 * 60_000; // P3-REC-AC02 (2) の余白（置き値）
 const DIGEST_HEADS = 500, DIGEST_BYTES = 16_384, STRING_BYTES = 256; // P3-REC-RES-04・RES-06、P2-A8-RES-05
@@ -255,7 +255,7 @@ class ListRequestLane {
       if (signal.aborted) return { kind: "failed" };
       const page = await listTelegramPage(apiKey, query, signal);
       const after = page.kind === "throttled" ? page.retryAfterMs ?? this.backoffMs : page.kind === "ok" ? page.nextPoolingInterval ?? 0 : 0;
-      this.backoffMs = page.kind === "throttled" && page.retryAfterMs == null ? this.backoffMs * 2 : BACKOFF_MS;
+      this.backoffMs = page.kind === "throttled" && page.retryAfterMs == null ? Math.min(this.backoffMs * 2, BACKOFF_CAP_MS) : BACKOFF_MS;
       this.notBeforeMonotonicMs = Math.max(this.notBeforeMonotonicMs, now() + Math.max(GAP_MS, after));
       return page;
     });
@@ -285,10 +285,10 @@ class BodyRequestLane {
         : answer.status === 401 || answer.status === 403 ? { kind: "authRejected" }
           : answer.status === 429 ? { kind: "throttled", retryAfterMs: answer.retryAfter }
             // 旧築 rest-client.ts と同じく XML を名乗る応答だけを本文にする（P3-REC-AC01）。
-            : answer.status < 200 || answer.status >= 300 || !/^(application|text)\/xml\b/i.test(answer.contentType?.trim() ?? "") ? { kind: "failed" }
+            : answer.status >= 500 && answer.status < 600 || answer.status === 408 ? { kind: "unavailable" } : answer.status < 200 || answer.status >= 300 || !/^(application|text)\/xml\b/i.test(answer.contentType?.trim() ?? "") ? { kind: "failed" }
               : { kind: "ok", bytes: answer.bytes, contentType: answer.contentType! };
       const after = result.kind === "throttled" ? result.retryAfterMs ?? this.backoffMs : 0;
-      this.backoffMs = result.kind === "throttled" && result.retryAfterMs == null ? this.backoffMs * 2 : BACKOFF_MS;
+      this.backoffMs = result.kind === "throttled" && result.retryAfterMs == null ? Math.min(this.backoffMs * 2, BACKOFF_CAP_MS) : BACKOFF_MS;
       this.notBeforeMonotonicMs = Math.max(this.notBeforeMonotonicMs, now() + Math.max(BODY_GAP_MS, after));
       return result;
     });

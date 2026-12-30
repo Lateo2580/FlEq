@@ -2781,3 +2781,93 @@ describe("P4-FAILED-REPORT-HOLE-001: a unit whose report failed stays unconfirme
     }
   });
 });
+
+// P4-BODY-RETRY-001: 本文の 5xx・408 で落ちた分野を、60 秒後の普通の回で 1 回だけ取り直す。
+describe("P4-BODY-RETRY-001: a unit whose body was unavailable is recovered once more", () => {
+  const unavailable: BodyResult = { kind: "unavailable" };
+  const row = (unit: RuntimeUnitId, headType: string, id: string, eventId: string): ListHead => ({ ...head(id, eventId, T0 - MINUTE), unit, headType });
+  const HEADS: Partial<Record<RuntimeUnitId, ListHead>> = { "U-T": row("U-T", "VTSE41", "t1", "20991231000901"), "U-V": row("U-V", "VFVO50", "v1", "306"),
+    "U-Q": row("U-Q", "VXSE53", "q1", "20991231000902"), "U-N": row("U-N", "VYSE50", "n1", "20200512163200") };
+  const BODIES: Readonly<Record<string, BodyResult>> = { t1: xml(report("20991231000901", T0 - MINUTE, [{ code: "311", name: "a", kind: "51" }])), v1: xml(volcanoFollow(ASAMA, volcanoRetime(jst(T0 - MINUTE))(ASAMA))),
+    q1: xml(vxse53({ eventId: "20991231000902", at: iso(T0 - MINUTE) })), n1: xml(nankaiAt(T0 - MINUTE, "74_01_04_200512_VYSE50")) };
+  // 空の起動の回の後に切れて戻り、60 秒後の回が units の報を 1 通ずつ取る。first は id ごとの、始めからの応答（使い切ったら取れる）。
+  async function world(units: readonly RuntimeUnitId[], first: Readonly<Record<string, readonly BodyResult[]>>) {
+    const t = await setup(undefined, undefined, true, ["telegram.earthquake", "telegram.volcano"]), left = new Map(Object.entries(first).map(([id, items]) => [id, [...items]]));
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.h.root.attachRecovery(t.io, Object.fromEntries(units.map((unit) => [unit, walkStart(null, "empty", t.now.wallTimeMs)])),
+      Promise.resolve(units.map((unit) => ({ unit, kind: "listed" as const, heads: [] }))));
+    await t.drive();
+    t.listed = (plan) => plan.map(({ unit }) => ({ unit, kind: "listed", heads: HEADS[unit] == null ? [] : [HEADS[unit]] }));
+    for (const [id, body] of Object.entries(BODIES)) t.bodies.set(id, async () => left.get(id)?.shift() ?? body);
+    const step = async (ms: number) => { t.advance(ms); t.h.root.tick(t.now); await t.drive(); };
+    const planned = () => t.walks.map((plan) => plan.map(({ unit }) => unit).join(" "));
+    t.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: t.sequence, clock: t.now });
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    await step(MINUTE);
+    return { t, step, planned };
+  }
+  const always = Array.from({ length: 9 }, () => unavailable);
+
+  it("P4-BR-T01 acceptance / AC01・AC02 (1): the later units keep their order; the tsunami is taken by the ordinary run 60 s after the run", async () => {
+    const { t, step, planned } = await world(["U-T", "U-V", "U-Q"], { t1: [unavailable] });
+    expect([t.fetched, t.progress("U-V")?.state, t.progress("U-Q")?.state, t.progress()?.state]).toEqual([["t1", "v1", "q1"], "recovered", "recovered", "running"]);
+    await step(MINUTE - 1);
+    expect(planned()).toEqual(["U-T U-V U-Q"]);
+    await step(1);
+    expect([planned(), t.fetched]).toEqual([["U-T U-V U-Q", "U-T"], ["t1", "v1", "q1", "t1"]]);
+    expect([t.progress()?.state, t.whole("U-T"), h27Recovered(t, "U-T")]).toEqual(["recovered", null, [["desktop", "warning"], ["sound", "warning"]]]);
+    expect(await t.warnings()).toEqual([["recoveryFetchFailed", "U-T"]]);
+  });
+
+  it("P4-BR-T02 contractBoundary / AC02 (2): bodies that stay unavailable add one run, and one more after the next trigger", async () => {
+    const { t, step, planned } = await world(["U-T"], { t1: always });
+    await step(MINUTE);
+    await step(60 * MINUTE);
+    expect([planned().length, t.progress(), await t.warnings()]).toEqual([2, { unit: "U-T", state: "unsatisfied", reason: "fetchFailed" }, [["recoveryFetchFailed", "U-T"], ["recoveryFetchFailed", "U-T"]]]);
+    t.h.root.recoveryRefused("VTSE41");
+    for (const ms of [0, MINUTE, 60 * MINUTE]) await step(ms);
+    expect(planned()).toHaveLength(4);
+    // 待つ間にほかのきっかけが重なると、その回は予約の回に数えない。
+    t.h.root.recoveryRefused("VTSE41");
+    await step(0);
+    t.h.root.recoveryRefused("VTSE41");
+    for (const ms of [MINUTE, MINUTE, 60 * MINUTE]) await step(ms);
+    expect(planned()).toHaveLength(7);
+  });
+
+  it("P4-BR-T03 contractBoundary / AC02 (4): no wait after a run of the added units only; 60 s after a run another trigger joined", async () => {
+    const alone = await world(["U-T", "U-Q"], { t1: [unavailable] });
+    await alone.step(MINUTE);
+    alone.t.h.root.recoveryRefused("VXSE53");
+    await alone.step(0);
+    expect(alone.planned()).toEqual(["U-T U-Q", "U-T", "U-Q"]);
+    const joined = await world(["U-T", "U-Q"], { t1: [unavailable] });
+    joined.t.h.root.recoveryRefused("VXSE53");
+    await joined.step(MINUTE);
+    joined.t.h.root.recoveryRefused("VXSE53");
+    await joined.step(MINUTE - 1);
+    expect(joined.planned()).toEqual(["U-T U-Q", "U-T U-Q"]);
+    await joined.step(1);
+    expect(joined.planned()).toEqual(["U-T U-Q", "U-T U-Q", "U-Q"]);
+  });
+
+  it("P4-BR-T04 contractBoundary / AC01 (1)(2): no run is added for the other failures or for U-N", async () => {
+    const rows: readonly (readonly [RuntimeUnitId, string, BodyResult])[] = [["U-T", "t1", { kind: "failed" }], ["U-T", "t1", { kind: "lost" }], ["U-T", "t1", { kind: "throttled", retryAfterMs: null }],
+      ["U-T", "t1", { kind: "authRejected" }], ["U-N", "n1", unavailable]];
+    for (const [unit, id, result] of rows) {
+      const { t, step, planned } = await world([unit], { [id]: [result] });
+      await step(60 * MINUTE);
+      expect([unit, result.kind, planned().length, t.progress(unit)?.state]).toEqual([unit, result.kind, 1, "unsatisfied"]);
+    }
+  });
+
+  it("P4-BR-T06 contractBoundary / AC01 (3): the added run walks from where the failed run did, also when only a suspicion had started it", async () => {
+    const { t, step } = await world(["U-T"], {});
+    t.bodies.set("t1", async () => unavailable);
+    const fetchFromMs = T0 - 3 * 24 * 60 * MINUTE;
+    t.h.root["requestRecovery"](["U-T"], { fetchFromMs, digestAfterMs: fetchFromMs, stopAtId: null, beforeWindow: false });
+    await step(MINUTE);
+    await step(MINUTE);
+    expect(t.walks.slice(1).map(([plan]) => plan.fetchFromMs)).toEqual([fetchFromMs, fetchFromMs]);
+  });
+});
