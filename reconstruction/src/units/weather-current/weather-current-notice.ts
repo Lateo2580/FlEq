@@ -448,14 +448,14 @@ function readNotices(value: unknown): readonly WeatherCurrentNotice[] | null {
   return notices;
 }
 
-// targets: 府県は 2 桁の数字、層は 0〜4、区域の Code は数字（2 つ以上は空白 1 つで区切る、P4-NQ-AC08）、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上。
+// targets: 府県は 1〜2 桁の数字（区域の番号が 1 桁ならその 1 桁、P4-WAD-AC01）、層は 0〜4、区域の Code は数字（2 つ以上は空白 1 つで区切る、P4-NQ-AC08）、現象は 1 桁の数字、段は 4 か 5、重なり無し、1 件以上。
 function readTargets(value: unknown): readonly WeatherCurrentNoticeTarget[] | null {
   if (!Array.isArray(value) || value.length === 0) return null;
   const targets: WeatherCurrentNoticeTarget[] = [], seen = new Set<string>();
   for (const item of value) {
     if (!Array.isArray(item) || item.length !== 5) return null;
     const [prefecture, layer, areaCodes, phenomenon, level] = item;
-    if (typeof prefecture !== "string" || !/^\d{2}$/.test(prefecture) || typeof layer !== "number" || !Number.isInteger(layer) || layer < 0
+    if (typeof prefecture !== "string" || !/^\d{1,2}$/.test(prefecture) || typeof layer !== "number" || !Number.isInteger(layer) || layer < 0
       || layer >= WARNING_TYPES.length || typeof areaCodes !== "string" || !/^\d+(?: \d+)*$/.test(areaCodes) || typeof phenomenon !== "string"
       || !/^\d$/.test(phenomenon) || level !== 4 && level !== 5) return null;
     for (const areaCode of areaCodes.split(" ")) {
