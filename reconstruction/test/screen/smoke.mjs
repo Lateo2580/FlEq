@@ -1376,14 +1376,14 @@ async function run() {
   // (e) その場で描く（P4-SC3-AC06 (3)）。同じ evaluate の中（次のコマの前）で読む。予約済みの描画は取り消し、キーで選んでいた枠は残らない
   await show(() => newer(4)); if ((await boxOf(".is-resume")) != null) await press(".is-resume"); for (let i = 0; i < 5 && !(await heads()).includes(" 3/5 "); i++) await press(LEFT);
   await show(() => newer(5)); const HEAD = `[...document.querySelector(".fx-quake-head").querySelectorAll("span")].filter((node) => node.childElementCount === 0).map((node) => node.textContent).join(" ")`;
-  const spot = { before: await heads() };
-  spot.now = await evaluate(`(() => { const button = document.querySelector(${JSON.stringify(ARRIVED)}).parentElement; button.focus({ focusVisible: true }); const chosen = button.matches(":focus-visible"), renders = window.__renders; window.__requestFrame();
+  const spot = { before: await heads(), chosen: await choose("press-next-left") };
+  spot.now = await evaluate(`(() => { const button = document.querySelector(${JSON.stringify(ARRIVED)}).parentElement, renders = window.__renders; window.__requestFrame();
     button.dispatchEvent(new PointerEvent("pointerdown", { bubbles: true, button: 0, pointerType: "mouse" }));
-    return [${HEAD}, document.querySelectorAll(".is-lit").length, window.__renders - renders, window.__count().frames, chosen, document.querySelector("button:focus-visible")?.id ?? null]; })()`);
-  check("P4-SC3-T05 (e) 「新着あり」を押した同じ処理の中で、もう 1/5 が描かれて明るい。描くのは 1 回だけで、キーの枠は残らない", spot.before === "地震 24時間 3/5 新着あり" && JSON.stringify(spot.now) === JSON.stringify(["地震 24時間 1/5 停止中", 1, 1, 0, true, null]), JSON.stringify(spot));
+    return [${HEAD}, document.querySelectorAll(".is-lit").length, window.__renders - renders, window.__count().frames, document.querySelector("button:focus-visible")?.id ?? null]; })()`);
+  check("P4-SC3-T05 (e) 「新着あり」を押した同じ処理の中で、もう 1/5 が描かれて明るい。描くのは 1 回だけで、キーの枠は残らない", spot.before === "地震 24時間 3/5 新着あり" && spot.chosen === "press-next-left" && JSON.stringify(spot.now) === JSON.stringify(["地震 24時間 1/5 停止中", 1, 1, 0, null]), JSON.stringify(spot));
   // (f) 受けてまだ描いていない値が在る時に自動へ戻る。painted の印は、次のコマの処理ではまだ付かず、その次で付く
   await settle(); await press(LEFT); await press(LEFT); const auto2 = { before: await heads(), turns: await turns(600), still: await heads(), held: await hold() }; sequence += 1; auto2.received = await deliver(newer(6));
-  auto2.now = await evaluate(`(() => { window.__held = []; window.__paging = true; window.__lastTimeout.run(); window.__paging = false; const marks = () => performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length, next = () => { for (const fn of window.__held.splice(0)) fn(performance.now()); return marks(); };
+  auto2.now = await evaluate(`(() => { window.__paging = true; window.__lastTimeout.run(); window.__paging = false; const marks = () => performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length, next = () => { for (const fn of window.__held.splice(0)) fn(performance.now()); return marks(); };
     return [${HEAD}, document.querySelectorAll(".is-lit").length, marks(), next(), next()]; })()`);
   auto2.released = await release(); await settle();
   check("P4-SC3-T05 (f) 描いていない値が在る時の自動の戻りは、同じ処理の中でその値の新着のページを描く", auto2.before === "地震 24時間 3/5 停止中" && auto2.still === auto2.before && auto2.held && auto2.received && auto2.released && JSON.stringify(auto2.now) === JSON.stringify(["地震 24時間 1/5 58 件", 1, 0, 0, 1]), JSON.stringify(auto2));
