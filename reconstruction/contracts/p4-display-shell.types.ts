@@ -1,5 +1,5 @@
 import type { DisplayWireSnapshot, EewCardLetter, WireDetailRequest, WireDetailResponse } from "./p4-display-wire.types";
-import type { ShellAreaLayer, ShellPart } from "./p4-shell-types.types"; import type { AreaAnchorTable, AreaShapeLayer } from "./p4-gis-assets.types"; import type { MapDisplayScale } from "./p4-map.types";
+import type { ShellAreaLayer, ShellPart } from "./p4-shell-types.types"; import type { AreaAnchorTable, AreaShapeLayer } from "./p4-gis-assets.types"; import type { MapDisplayScale } from "./p4-map.types"; import type { TsunamiStation } from "./p3-tsunami-unit.types";
 
 // P4-DISPLAY-SHELL-001（S0）: 新しい画面（reconstruction/src/display/screen/）の骨組みの公開の型。
 // 座標と大きさは、カードと時計と件数の箱が、表示スケールで縮める前の px（描く時に k 倍。P4-DISPLAY-SCALE-001）、地図と上の中央の行の左の端が 1920×1080 の画面の px（DS-SCREEN-01。ほかの大きさの画面は全体ごと縮める）。中身を DOM で測らない（D-AC06）。
@@ -28,8 +28,8 @@ export type ShellCard = Readonly<{
   report: ShellEewReport | null; cancelHeight: number | null;
   forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null; coveredName?: string; staysRaised?: boolean;
 }>;
-// カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
-export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number) => readonly (() => ShellCard)[];
+// カードの契約が cards.ts に 1 行で登録する関数（計画:227）。stations は画面が取った観測点の表で、津波のカードだけが読む（省ける。P4-TSUNAMI-STATIONS-001）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
+export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number, stations?: ShellStations) => readonly (() => ShellCard)[];
 // 登録の 1 行。max はその関数が返すカードの最大の枚数（列のカードの数の上限 K は max の和、P4-DS-D-CARD-BOUND）。title は作れなかった時の 1 行に出す、利用者に見せる情報の名前。名前が違う情報は登録を分ける（P4-SCF-D-TITLE）。
 export type ShellCardEntry = Readonly<{ source: ShellCardSource; max: number; title: string }>;
 
@@ -84,7 +84,7 @@ export type ShellDrawCard = Readonly<{
   id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; openable: boolean; under: readonly string[]; rows: readonly ShellRow[]; token: string | null;
   mark: ShellDrawMark | null; column: ShellColumn; nameBox?: Readonly<{ texts: readonly ShellText[]; rect: ShellRect }> | null; staysRaised?: boolean;
 }>;
-export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; stopped: Readonly<Record<ShellColumn, boolean>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null; tsunamiLines: boolean | null }>; // stopped は手で止めた列の印（P4-SC2-AC01）。tsunamiLines は津波予報区の線の file が読めたか。区切りの前は null（P4-TSL-AC04 (5)(6)）。silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
+export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; stopped: Readonly<Record<ShellColumn, boolean>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null; tsunamiLines: boolean | null; stations?: ShellStations }>; // stations は観測点の表（省けば一覧の無いカード。P4-TSS-AC04 (3)）。stopped は手で止めた列の印（P4-SC2-AC01）。tsunamiLines は津波予報区の線の file が読めたか。区切りの前は null（P4-TSL-AC04 (5)(6)）。silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は上の中央の状態の行で、上からの順（P4-SN-AC02・AC03）。token は面と字の色の鍵、height は行の高さ、texts は折った行ごとに 1 つ（P4-SN-AC04）。津波の線を引けない時の行は、作れなかったカードの行のすぐ下（P4-TSL-AC04）。分野の行の texts は、状態の字 1 つと、名前の段ごとの字を持つ束 1 つ（P4-DR-AC02・AC03）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
   shell: ShellState; scale: MapDisplayScale; statusLeft: number | null; // scale はこの frame を組んだ表示スケール（描く側と、押した点を読む側はこの値だけを使う、P4-DSC-AC02 (4)）。statusLeft は上の中央の行を左へ寄せる時の左の端（画面の px）で、中央に置く時は null（P4-DSC-AC03 (10)）。clock・cards・cover・more・resumeLeft・opened と status の行の高さは縮める前の px、map・marks は画面の px
@@ -105,3 +105,6 @@ export type ShellFrame = Readonly<{
 }>;
 // 地図の値を作るのに要る形の組。areas は細分区域、anchors はその代表点、pref は陸の形（P4-EMAP-AC05 (1)(3)）。表示スケールは ShellFrame の scale だけが持つ
 export type ShellMapShapes = Readonly<{ areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null; pref: AreaShapeLayer | null }>; // 読めない file の所だけ null（P4-MRT-AC04 (6)）
+// 観測の見出しの id ごとの、画面が取った観測点の表（P4-TSS-AC03 (1)）。見出しが「まだ無い」の間は項が無い。ready は 1 つの版の全部のページで、omitted は応答の上限で届かなかった地点の数。failed は「取れない」
+export type ShellStationTable = Readonly<{ kind: "ready"; rev: string; stations: readonly TsunamiStation[]; omitted: number }> | Readonly<{ kind: "failed" }>;
+export type ShellStations = ReadonlyMap<string, ShellStationTable>;
