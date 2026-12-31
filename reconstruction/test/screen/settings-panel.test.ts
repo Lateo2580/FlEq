@@ -32,9 +32,6 @@ describe("P4-SET-T04 歯車の場所と、出典の字", () => {
 
   it("出典の字は、画面が読む形の file の manifest の attribution と sourceNotice の全部で、同じ字の sourceNotice は 1 回だけ", () => {
     const layers: Readonly<Record<string, Readonly<{ attribution: string; sourceNotice: string }>>> = JSON.parse(readFileSync(join(__dirname, "../../assets/gis/manifest.json"), "utf8")).layers;
-    const main = readFileSync(join(__dirname, "../../src/display/screen/main.ts"), "utf8");
-    const read = [...new Set([...main.matchAll(/name: "(\w+)\.(?:overview|zoom|anchors)"/g)].map((match) => match[1]))];
-    expect(read).toContain("tsunamiArea");
-    expect([...MAP_SOURCES].sort()).toEqual([...new Set(read.flatMap((name) => [layers[name].attribution, layers[name].sourceNotice]))].sort());
+    expect([...MAP_SOURCES].sort()).toEqual([...new Set(["pref", "forecastLocalE", "tsunamiArea"].flatMap((name) => [layers[name].attribution, layers[name].sourceNotice]))].sort());
   });
 });

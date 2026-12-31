@@ -522,7 +522,7 @@ function connect(): void {
     if (next === client) return;
     if (next.unsupported && !client.unsupported) reloadOnce();
     const accepted = next.snapshot != null && next.snapshot !== client.snapshot ? `${next.snapshot.streamId}:${next.snapshot.sequence}` : null;
-    const last = client; client = next; followSettings(last); followReports(last);
+    const last = client; client = next; followSettings(last); try { followReports(last); } catch { /* 津波の観測の見出しが壊れていても、同じ値の緊急地震速報と取消を描く（P4-SET-AC04 (3)） */ }
     if (accepted != null) { noteArrivals(); forgetReload(); performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
     // 描画の止まる間（隠れた tab）も印を溜めない
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
@@ -750,9 +750,9 @@ async function loadStations(ask: StationAsk): Promise<void> {
 
 // 値を受けた時。last は受ける前の状態
 function followReports(last: ShellClientState): void {
-  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
-  stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), stations.tables));
-  runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
+  const { tables } = stations, reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
+  runStations(followStations(stations, client.snapshot?.streamId ?? "", reports)); // 先に通す。後だと、壊れた見出しの次に届いた値でも、一覧が前のまま残る
+  stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), tables));
 }
 
 // ---- 新着（P4-SCENE-003）----
@@ -814,19 +814,30 @@ function drawGear(gear: ShellFrame["gear"], k: number): void {
 function closePanel(): void {
   panelEl?.remove();
   panel = panelEl = note = null;
+  reachRight();
+}
+
+// 枠の裏になる右の列のページの操作を、枠が開いている間だけキーで選べなくする
+function reachRight(): void {
+  for (const id of ["press-next-right", "press-resume-right"]) {
+    const node = document.getElementById(id), want = panel == null ? 0 : -1;
+    if (node != null && node.tabIndex !== want) node.tabIndex = want;
+  }
 }
 
 function drawPanel(): void {
+  if (embedded || !canSet(client)) closePanel(); // 受けた時の処理が途中で止まっても、緊急地震速報のカードの上に枠を描かない
+  reachRight();
   if (panel == null) return;
   const { snapshot } = client, key = JSON.stringify([panel, saving, note, ...SETTINGS.map((item) => item.now(snapshot))]);
   if (panelEl == null) { panelEl = Object.assign(document.createElement("div"), { id: "settings" }); screenEl.append(panelEl); }
   else if (key === panelKey) return;
   panelKey = key;
   if (panel === "source") {
-    panelEl.replaceChildren(settingBox("fx-set-head", "地図の出典", settingButton("back", () => { panel = "top"; }, "戻る")), ...MAP_SOURCES.map((text) => settingBox("fx-set-source", text)));
+    panelEl.replaceChildren(settingBox("fx-set-head", settingBox("fx-set-name", "地図の出典"), settingButton("back", () => { panel = "top"; }, "戻る")), ...MAP_SOURCES.map((text) => settingBox("fx-set-source", text)));
     return;
   }
-  panelEl.replaceChildren(settingBox("fx-set-head", "設定", settingButton("close", closePanel, "閉じる")), ...SETTINGS.map((item) => {
+  panelEl.replaceChildren(settingBox("fx-set-head", settingBox("fx-set-name", "設定"), settingButton("close", closePanel, "閉じる")), ...SETTINGS.map((item) => {
     const now = item.now(snapshot), choices = item.choices.map(([value, text]) => {
       const node = settingButton(`${item.key}-${value}`, () => { if (saving == null) void saveSetting(item.key, value); }, text);
       node.setAttribute("aria-pressed", String(value === now));
@@ -865,7 +876,8 @@ async function saveSetting(key: string, value: number | boolean): Promise<void> 
   drop();
   if (controller.signal.aborted) return; // ページを離れた後は描かない
   saving = null;
-  if (panel != null && word != null) note = { key, word };
+  if (panel == null) return; // 枠を閉じている間に終わった要求の字は、後で開いても出さない
+  if (word != null) note = { key, word };
   requestFrame();
 }
 

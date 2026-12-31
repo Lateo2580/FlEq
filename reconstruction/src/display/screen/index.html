@@ -278,7 +278,7 @@
   /* 設定を開く歯車と、設定の枠（P4-SET-AC04・AC05）。枠は表示スケールで縮めず、カードと時計より手前 */
   .fx-set { padding: var(--settings-gap) var(--space-s4); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--card-radius); font-weight: 400; }
   .fx-set:hover, .fx-set[aria-pressed="true"] { border-color: var(--c-ink); }
-  .fx-set:focus-visible { outline: var(--card-border) solid var(--c-ink); outline-offset: var(--card-border); }
+  .fx-set:focus-visible, .fx-set[aria-pressed="true"]:not([aria-disabled="true"]):hover { outline: var(--card-border) solid var(--c-ink); outline-offset: var(--card-border); }
   .fx-set[aria-pressed="true"] { background: var(--c-ink); color: var(--c-ink-dark); }
   .fx-set[aria-disabled="true"] { cursor: default; }
   .fx-set[aria-disabled="true"]:not([aria-pressed="true"]) { border-color: var(--c-ink-muted); }
@@ -286,7 +286,8 @@
   .fx-gear svg { width: var(--gear-icon); height: var(--gear-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
   #settings { position: absolute; z-index: 4; box-sizing: border-box; left: var(--settings-x); top: var(--settings-y); width: var(--settings-w); padding: var(--settings-pad-top) var(--settings-pad-x) var(--settings-pad-bottom);
     background: var(--c-surface); border: var(--settings-line) solid var(--c-open-edge); border-radius: var(--card-radius); }
-  .fx-set-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--settings-head); font-weight: 700; }
+  .fx-set-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--settings-head); }
+  .fx-set-name { font-size: var(--settings-name); font-weight: 700; }
   .fx-set-item { margin-top: var(--space-s3); padding-top: var(--space-s3); border-top: var(--card-divider) solid var(--c-divider); }
   .fx-set-item.is-one { display: flex; align-items: center; justify-content: space-between; }
   .fx-set-title { font-weight: 700; }

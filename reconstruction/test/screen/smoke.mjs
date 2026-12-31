@@ -1390,13 +1390,13 @@ async function run() {
   }
   // P4-SET-T05（P4-SET-AC04・AC05）: 設定の歯車と枠。右の列は警報のカード。desk は FlEq の保存の列の代わりで、届いた順に 1 件ずつ保存し、保存できたら公開する
   {
-  const now = { displayScale: 100, tsunamiBlink: true, cards: [] }, sent = [], saved = [], scaleAt = (value) => `#set-displayScale-${value}`, GEAR = "#set-gear", PANEL = "#settings";
+  const now = { displayScale: 100, tsunamiBlink: true, cards: [] }, sent = [], asked = [], saved = [], scaleAt = (value) => `#set-displayScale-${value}`, GEAR = "#set-gear", PANEL = "#settings";
   const wire = (version = "p4-display-wire-v3") => { const base = sea([], [], now.cards)(), full = (items) => ({ delivery: "full", wire: { items } }); sequence += 1;
     return { ...base, schemaVersion: version, sequence, host: { ...HOST, scale: now.displayScale, ...(now.tsunamiBlink ? {} : { tsunamiBlink: false }) }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(warnItems) }, landslide: { ...base.current.landslide, ...full([]) } } }; };
   const put = (values = {}) => { Object.assign(now, values); server.publishWire(wire(), true); return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
   // answer は次に届く 1 件の答え方。hush が真の間は、保存しても公開しない（公開が遅れる場面）
   let line = Promise.resolve(), answer = async () => "saved", hush = false;
-  desk.save = (key, value) => { sent.push(value); const mine = answer; return line = line.then(async () => { const result = await mine(); if (result === "saved") { saved.push(value); if (!hush) void put({ [key]: value }); } return result; }); };
+  desk.save = (key, value) => { sent.push(value); asked.push([key, value]); const mine = answer; return line = line.then(async () => { const result = await mine(); if (result === "saved") { saved.push(value); if (!hush) void put({ [key]: value }); } return result; }); };
   const gate = () => { let open; const shut = new Promise((done) => { open = done; }); answer = () => shut; return open; };
   const tapOn = async (selector, button) => { const box = await boxOf(selector); if (box != null) await tap(box.x, box.y, button); };
   // 枠の [今の値の印, 項目ごとの字, 選択肢を押せるか]。枠が無ければ null
@@ -1406,7 +1406,7 @@ async function run() {
   const SAVING = "保存しています", REFUSED = "保存できませんでした", UNKNOWN = "保存できたか確かめられません", want = (scale, word = "", free = true) => [`${scale}% 点滅させる`, [word, ""], free];
   const place = async (selector) => { const box = await boxOf(selector); return box == null ? null : [box.l, box.t, box.r - box.l]; };
   const near = (got, wanted) => got != null && got.every((value, i) => Math.abs(value - wanted[i]) < 0.06);
-  const begin = async () => { await line; answer = async () => "saved"; hush = false; await put({ displayScale: 100, tsunamiBlink: true, cards: [] }); if (await look() != null) await tapOn("#set-close"); await tapOn(GEAR); sent.length = saved.length = 0; };
+  const begin = async () => { await line; answer = async () => "saved"; hush = false; await put({ displayScale: 100, tsunamiBlink: true, cards: [] }); if (await look() != null) await tapOn("#set-close"); await tapOn(GEAR); sent.length = asked.length = saved.length = 0; };
   // 枠の中の、右か左へはみ出した字と、枠の下端
   const spill = () => probe(`(() => { const root = document.querySelector("${PANEL}"), box = root.getBoundingClientRect(), wrong = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
     for (let node = walk.nextNode(); node != null; node = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(node); if ([...range.getClientRects()].some((r) => r.right > box.right - 4 || r.left < box.left + 4)) wrong.push(node.data.slice(0, 20)); }
@@ -1416,12 +1416,12 @@ async function run() {
   const open = { gear: await place(GEAR), closed: await look() }; await tapOn(GEAR, "right"); open.right = await look(); await tapOn(GEAR); open.at = await place(PANEL); open.look = await look();
   await evaluate(`window.__press = null; true`); const pages = await lastMark(); await tapOn(".fx-set-title"); open.behind = [await evaluate(`window.__press`), await lastMark() === pages];
   await tapOn(scaleAt(80), "right"); open.sent = sent.length; await tap(960, 1000); open.outside = await look(); await tapOn(GEAR); open.again = await look();
-  check("P4-SET-T05 (a) 歯車を押すと枠が (1456, 40) に出て、もう一度押すと閉じる。右ボタンでは開かず、送らない。枠の上の押下は後ろへ届かず、枠の外を押しても閉じない", near(open.gear, [1635.1, 1.25, 37.5]) && open.closed == null && open.right == null && near(open.at, [1456, 40, 432])
+  check("P4-SET-T05 (a) 歯車を押すと枠が (1460, 40) に出て、もう一度押すと閉じる。右ボタンでは開かず、送らない。枠の上の押下は後ろへ届かず、枠の外を押しても閉じない", near(open.gear, [1635.1, 1.25, 37.5]) && open.closed == null && open.right == null && near(open.at, [1460, 40, 428])
     && same(open.look, want(100)) && same(open.behind, [null, true]) && open.sent === 0 && same(open.outside, want(100)) && open.again == null, JSON.stringify(open));
 
   await begin(); const small = { open: gate() }; await tapOn(scaleAt(80)); small.saving = await look(); await tapOn(scaleAt(70)); small.sent = [...sent]; small.open("saved"); small.done = await looks(want(80)); await settle();
   Object.assign(small, { clock: await place("#clock"), panel: await place(PANEL), gear: await place(GEAR) });
-  check("P4-SET-T05 (b) 80% を押すと、印は 100% のまま「保存しています」が出て、終わるまで次を送れない。80% が届くと時計が縮み、枠は動かない", same(small.saving, want(100, SAVING, false)) && same(small.sent, [80]) && small.done && near(small.clock, [32, 984, 432]) && near(small.panel, [1456, 40, 432]) && near(small.gear, [1692.08, 1, 30]), JSON.stringify(small));
+  check("P4-SET-T05 (b) 80% を押すと、印は 100% のまま「保存しています」が出て、終わるまで次を送れない。80% が届くと時計が縮み、枠は動かない", same(small.saving, want(100, SAVING, false)) && same(small.sent, [80]) && small.done && near(small.clock, [32, 984, 432]) && near(small.panel, [1460, 40, 428]) && near(small.gear, [1692.08, 1, 30]), JSON.stringify(small));
 
   // 場面イ: 6 秒かかる保存
   await begin(); answer = () => sleep(6000).then(() => "saved"); await tapOn(scaleAt(80)); answer = async () => "saved";
@@ -1448,6 +1448,9 @@ async function run() {
   check("P4-SET-T05 (f) 返事の無かった 1 件目の失敗が、2 件目を送った後に届いても字にならない。「保存できたか確かめられません」は、津波の線の値が届いても残り、大きさの新しい値が届くと消える", lost.word && same(lost.kept, want(100, SAVING, false)) && lost.done && same(lost.saved, [90]) && lost.again
     && same(lost.other, ["90% 点いたまま", [UNKNOWN, ""], true]) && same(lost.cleared, ["50% 点いたまま", ["", ""], true]) && same(lost.end, lost.cleared), JSON.stringify(lost));
 
+  await begin(); const drawnBlink = (text) => looks([`100% ${text}`, ["", ""], true]); const line2 = [await (async () => { await tapOn("#set-tsunamiBlink-false"); return drawnBlink("点いたまま"); })(), await (async () => { await tapOn("#set-tsunamiBlink-true"); return drawnBlink("点滅させる"); })()];
+  check("P4-SET-T05 (m) 津波の線の「点いたまま」「点滅させる」を押すと、その真偽値が送られ、印が移る", same([line2, asked], [[true, true], [["tsunamiBlink", false], ["tsunamiBlink", true]]]), JSON.stringify([line2, asked]));
+
   // 緊急地震速報のカードを受けてから描くまで
   await begin(); const alarm = { box: await boxOf(scaleAt(80)), held: await hold() }; now.cards = eews(1); alarm.got = await deliver(wire()); await tap(alarm.box.x, alarm.box.y); await sleep(200); alarm.sent = sent.length; alarm.released = await release(); await settle();
   Object.assign(alarm, { panel: await look(), gear: await boxOf(GEAR), seen: await probe(`(() => { const card = document.querySelector(".fx-eew"), r = card.getBoundingClientRect(); return [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [1672, 300], [r.right - 5, r.bottom - 5]].every(([x, y]) => card.contains(document.elementFromPoint(x, y))); })()`) });
@@ -1455,6 +1458,22 @@ async function run() {
   check("P4-SET-T05 (g) 緊急地震速報のカードを受けて、描く前に 80% を押しても送らない。描くと枠と歯車が無く、カードの全部が見える。0 件に戻ると歯車だけが出る", alarm.held && alarm.got && alarm.sent === 0 && alarm.released && alarm.panel == null && alarm.gear == null && alarm.seen && same(alarm.after, [true, null]), JSON.stringify(alarm));
   await begin(); const flash = { held: await hold() }; now.cards = eews(1); flash.one = await deliver(wire()); now.cards = []; flash.none = await deliver(wire()); flash.released = await release(); await settle(); flash.after = [await boxOf(GEAR) != null, await look()];
   check("P4-SET-T05 (g) 描く前に 1 件と 0 件が続けて届いても、枠は閉じている", flash.held && flash.one && flash.none && flash.released && same(flash.after, [true, null]), JSON.stringify(flash));
+
+  // 受けた時の処理が途中で止まる値。gear は、値を受ける前の歯車の場所
+  const quaked = () => evaluate(`[document.querySelectorAll(".fx-eew").length, document.querySelector("${PANEL}") == null, document.querySelector("${GEAR}") == null]`);
+  await begin(); await tapOn("#set-close"); const gearBox = await boxOf(GEAR); now.cards = eews(1);
+  const broken = wire(), sick = { ...seen(top()), ref: { id: "a".repeat(64), rev: { toString: null } } }; broken.current.tsunami = { ...broken.current.tsunami, wire: { ...broken.current.tsunami.wire, forecasts: [NIGHT], observations: [sick] } };
+  const halt = { got: await deliver(broken) }; await settle(); halt.drawn = await quaked(); await tap(gearBox.x, gearBox.y); halt.pressed = await quaked();
+  check("P4-SET-T05 (n) 津波の観測の見出しが壊れた値でも、一緒に届いた緊急地震速報のカードを描き、歯車の場所を押しても枠が開かない", halt.got && same(halt.drawn, [1, true, true]) && same(halt.pressed, [1, true, true]), JSON.stringify(halt));
+  await begin(); await tapOn("#set-close"); now.cards = eews(1); await evaluate(`(() => { const mark = performance.mark; performance.mark = () => { performance.mark = mark; throw new Error("smoke receive"); }; return true; })()`);
+  const cutOff = { got: await deliver(wire()) }; await tap(gearBox.x, gearBox.y); cutOff.pressed = await quaked();
+  check("P4-SET-T05 (n) 受けた時の処理が途中で止まり、残った歯車を押しても、緊急地震速報のカードの上に枠を描かない", cutOff.got && same(cutOff.pressed, [1, true, true]), JSON.stringify(cutOff));
+
+  // 枠の裏になる右の列の番号
+  const reach = () => evaluate(`document.getElementById("press-next-right")?.tabIndex ?? null`);
+  await begin(); const behind = { open: await reach(), chosen: await choose("press-next-right") }; await tapOn("#set-close"); behind.closed = await reach(); await tapOn(GEAR); behind.again = await reach();
+  behind.held = await hold(); now.cards = eews(1); behind.got = await deliver(wire()); behind.eew = await reach(); await release(); await settle();
+  check("P4-SET-T05 (o) 枠が開いている間は右の列の番号を Tab で選べず、枠を閉じると、描き直しを待たずに閉じた時も選べる", behind.open === -1 && behind.chosen !== "press-next-right" && behind.closed === 0 && behind.again === -1 && behind.held && behind.got && behind.eew === 0, JSON.stringify(behind));
 
   // キー
   await begin(); await tapOn("#set-close"); await choose("set-gear"); await key("Enter", 13, "\r"); const keyed = { open: await look(), chosen: await choose("set-displayScale-80") }; await key("Enter", 13, "\r"); keyed.done = await looks(want(80)); await settle(); keyed.stays = await chosen();
@@ -1468,8 +1487,8 @@ async function run() {
 
   await begin(); await turns(300); await tapOn("#set-source"); const idle = { source: await spill() }; await turns(600); idle.still = await boxOf(PANEL) != null; await turns(1); idle.closed = await look();
   check("P4-SET-T05 (k) 枠の中を押してから、数え始めの 1 回と 599 回は開いたままで、600 回目に閉じる", idle.still && idle.closed == null, JSON.stringify([idle.still, idle.closed]));
-  await begin(); const longest = { open: gate() }; await tapOn(scaleAt(80)); longest.saving = await spill(); await looks(want(100, UNKNOWN), 5900); longest.unknown = await spill(); longest.open("failed"); await tapOn("#set-close");
-  const inside = "P4-SET-T05 (l) 枠のどの字も左右の枠へ掛からず、枠の下端が 1080 を越えない。出典は 4 つ", fits = [idle.source, longest.saving, longest.unknown].every((page) => page.wrong.length === 0 && page.bottom <= 1080) && idle.source.sources === 4;
+  await begin(); const longest = { open: gate() }; await tapOn(scaleAt(80)); longest.words = [await looks(want(100, SAVING, false))]; longest.saving = await spill(); longest.words.push(await looks(want(100, UNKNOWN), 5900)); longest.unknown = await spill(); longest.open("failed"); answer = async () => "failed"; await tapOn(scaleAt(90)); longest.words.push(await looks(want(100, REFUSED))); longest.refused = await spill(); await tapOn("#set-close");
+  const inside = "P4-SET-T05 (l) 枠のどの字も左右の枠へ掛からず、枠の下端が 1080 を越えない。出典は 4 つ", fits = same(longest.words, [true, true, true]) && [idle.source, longest.saving, longest.unknown, longest.refused].every((page) => page.wrong.length === 0 && page.bottom <= 1080) && idle.source.sources === 4;
   if (FONT_DIR == null) results.push({ id: inside, status: "Record", detail: "代わりの書体なので確かめにならない" }); else check(inside, fits, JSON.stringify([idle.source, longest]));
   await put({ displayScale: 100, tsunamiBlink: true, cards: [] });
   }
