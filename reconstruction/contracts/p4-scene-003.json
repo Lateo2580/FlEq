@@ -1,0 +1,416 @@
+{
+  "meta": {
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "0ad64bc28738f9c6c18fe8ecb929e88eb5404d254ff4b686f53e804eb6052e37",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SC3-D-JUMP",
+        "kind": "作者",
+        "question": "新しい報が今より後のページに入ったとき、表示をそのページへすぐ切り替えますか？（ページの問い 3）",
+        "ruling": "「すぐに切り替え、切り替え後数秒は更新部分にハイライトをつけるようにしましょう」（その他の欄）",
+        "status": "確定（作者、2026-12-19 22:45）",
+        "reason": "DS-PAGE-26。AC02・AC03"
+      },
+      {
+        "id": "P4-SC3-D-LIT",
+        "kind": "作者",
+        "question": "新しい報でページを切り替えた後、更新した所をどの形で目立たせますか？",
+        "ruling": "「背景を明るくする」",
+        "status": "確定（作者、2026-12-20 14:50）",
+        "reason": "DS-PAGE-27。AC03"
+      },
+      {
+        "id": "P4-SC3-D-ADDED",
+        "kind": "作者",
+        "question": "前からある府県に市町村や警報の種類が足された時も、そのページへ切り替えて目立たせますか？／すでに表示されている府県に警報が足された時、背景を明るくするのは足された行だけですか、その府県の全部ですか？",
+        "ruling": "「切り替えて目立たせる」「足された行だけ」",
+        "status": "確定（作者、2026-12-20 14:50・14:59）",
+        "reason": "DS-PAGE-28・29。AC03 (3)"
+      },
+      {
+        "id": "P4-SC3-D-STOPPED",
+        "kind": "作者",
+        "question": "操作して止めた列に新しい警報が届いた時、画面はどう動きますか？／押して止めた列に危険警報（レベル 4）が届いた時も、ページは切り替えないままにしますか？",
+        "ruling": "「「新着」の字を出し、それは文字色と背景色を反転させてください」「切り替えない（警報の時と同じ）」",
+        "status": "確定（作者、2026-12-20 15:09・17:16）",
+        "reason": "DS-PAGE-32・34・41。AC04"
+      },
+      {
+        "id": "P4-SC3-D-WORD",
+        "kind": "作者",
+        "question": "左の列を止めている間に新しい地震が届いた時、止めたページの行を 1 行ずつ下へずらしますか？／「新着」の表示の高さを 48px から 37.5px に低くしてよいですか？",
+        "ruling": "「ずらすようにしてください。　…単純に「新着あり」としましょう。…」「低くしてよい（37.5px）」",
+        "status": "確定（作者、2026-12-20 17:38・17:16）",
+        "reason": "DS-PAGE-36〜38。AC04"
+      },
+      {
+        "id": "P4-SC3-D-PRESS-ORDER",
+        "kind": "作者",
+        "question": "「新着あり」を押した時は、どちらの順でページを切り替えますか？",
+        "ruling": "「番号の小さい方から順」",
+        "status": "確定（作者、2026-12-21 20:29）",
+        "reason": "DS-PAGE-42。AC05"
+      },
+      {
+        "id": "P4-SC3-D-COVERED",
+        "kind": "作者",
+        "question": "緊急地震速報の大きいカードが消えた時、覆われていた間に届いた警報のページへ切り替えて、その警報の行の背景を明るくしますか？",
+        "ruling": "「出して明るくする」",
+        "status": "確定（作者、2026-12-20 17:16）",
+        "reason": "DS-PAGE-33。AC06"
+      },
+      {
+        "id": "P4-SC3-D-RESUME",
+        "kind": "作者",
+        "question": "「新着あり」が出ている時に「再開」を押した直後、どのページを出しますか？／「再開」で新着のページ（12/12）へ移った 12 秒後、どのページを出しますか？",
+        "ruling": "「新着のページへ移る」「新着のページから番号順（1/12）」",
+        "status": "確定（作者、2026-12-27）",
+        "reason": "DS-PAGE-51・53。AC05"
+      },
+      {
+        "id": "P4-SC3-D-TWO",
+        "kind": "統合担当",
+        "ruling": "判定（P4-NEW-ARRIVAL-001）と画面（この契約）の 2 本に分け、1 つの発注・1 つの配送で入れる。最初の配送で働くのは、左の列の「地震 24時間」だけ。右の列は、同じ仕組みに、警報のカードの配送が行の結び付けを足す",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "判定には、設定の枠を閉じる事と、格納中のお知らせという別の使い手が在る。右の列には、2 ページ以上になるカードがまだ無い。左の列だけで、P4-SCENE-002 の「2 本を離して使う画面に出さない」条件が外れ、Pi と fleq-live の画面の版を上げられる"
+      },
+      {
+        "id": "P4-SC3-D-BACK",
+        "kind": "統合担当",
+        "ruling": "止めていない列で切り替えた後は、12 秒の後に、途中で替わったページへ戻り、そのページを 12 秒出してから番号の順に進む。続けて届いた時も、戻る先は最初に途中で替わったページ",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-PAGE-26 の選択肢の字（途中で替わったページがもう一度出る）と、巡回を巻き戻さない決まり（IR11=A、DS-PAGE-53 の「変えない」の行）。実配信の 6 日の届いた時刻と 9 ページの粗い計算で、同じページが出ない時間の最長は 162 秒（新着の無い時は 96 秒）。新着のページから番号の順に進む形は 331 秒"
+      },
+      {
+        "id": "P4-SC3-D-LATEST",
+        "kind": "統合担当",
+        "ruling": "続けて届いた時は、いま届いた報の行のあるページへ移る。1 つの値の新しい行が 2 つ以上のページに在る時は、番号の小さいページ。今出ているページに在る時は動かず、12 秒を数え直す",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-PAGE-30・49"
+      },
+      {
+        "id": "P4-SC3-D-SEEN",
+        "kind": "統合担当",
+        "ruling": "新しい行は、暗くないカードの上に 1 度描かれたら、出た物とする。明るくするのは、最初に出た時の 1 回だけ",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-PAGE-30（順番が来て同じページがもう一度出た時は目立たせない）・DS-PAGE-49（先に届いた報は次の順番まで待つ）"
+      },
+      {
+        "id": "P4-SC3-D-BADGE-AUTO",
+        "kind": "統合担当",
+        "ruling": "「新着あり」は、まだ出ていない新しい行がほかのページに在る間、止めていない列にも出す",
+        "status": "仮（統合担当の決め、2026-12-31。作者の答えではない。配送の後、製品の画面で見せる）",
+        "reason": "DS-PAGE-54 の (1)（「再開」の後、2 つ目が出るまで残す）を、1 つの値が 2 つ以上のページに入った時と、覆いが取れた時にも延ばす。最初の配送の左の列では、「再開」の後のほかはほとんど起きない（新しい地震は 1 ページ目に入る）"
+      },
+      {
+        "id": "P4-SC3-D-RAISED",
+        "kind": "統合担当",
+        "ruling": "覆われて暗いカードを押して手前へ上げた時も、覆いが取れた時と同じに扱う",
+        "status": "仮（統合担当の決め、2026-12-31。作者の答えではない。配送の後、製品の画面で見せる）",
+        "reason": "DS-OPEN-163 の (2)。上げた人は、隠れていた列を読もうとしている。切り替えないと、上げた列に新しい警報が見えない事がある"
+      },
+      {
+        "id": "P4-SC3-D-STOPPED-COVER",
+        "kind": "統合担当",
+        "ruling": "止めた列は、覆いが取れてもページを替えず、「新着あり」を出す",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-OPEN-163 の (5)。DS-PAGE-34 の答え（止めた列は切り替えない）を先にする"
+      },
+      {
+        "id": "P4-SC3-D-TRAINING",
+        "kind": "統合担当",
+        "ruling": "訓練・試験の行と、送らないページの行（地震の 6 ページ目から）は、切り替え・明るくする・「新着あり」のどれも起こさない",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-OPEN-164 の (7)。訓練の報で、続いている本物の警報のページを替えない。送らないページへは移れない"
+      },
+      {
+        "id": "P4-SC3-D-EEW-OUT",
+        "kind": "統合担当",
+        "ruling": "緊急地震速報のカードの中のページには当てない",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-PAGE-30。DS-OPEN-158 の (4)"
+      },
+      {
+        "id": "P4-SC3-D-TICKS",
+        "kind": "統合担当",
+        "ruling": "明るくするのは、1 秒ごとの処理の 6 回分（6〜7 秒）。色は今ある surface-edge の値",
+        "status": "仮（統合担当の決め、2026-12-31。作者の答えではない。配送の後、製品の画面で見せる）",
+        "reason": "DS-PAGE-27 の図の値（6 秒、#3b4152）。Pi の画面で決め直す"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の行は、切り替え・明るくする・「新着あり」を起こさない（AC01 (1)）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SCENE-003",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）の列で、新しく出た物をすぐ見えるようにする。P4-SCENE-002 までは、2 ページ以上ある列に新しい地震や警報が届いても、順番が来るまで出ず、押して止めた列では何の知らせも出ない。直した後は、止めていない列は、届いた物のあるページへすぐ替わり、その行の背景が数秒明るくなる。止めた列はページを替えず、「新着あり」を出し、押すとそのページへ移る。「新しく出た」の判定は P4-NEW-ARRIVAL-001 が返し、この契約は同じ発注・同じ配送で入れる。最初の配送で働くのは左の列の「地震 24時間」だけで、右の列は警報のカードの配送から働く。S1 の発注 1 を 3 つに割った 3 本目。残る差は AC08 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-scene.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell-004.json",
+      "reconstruction/contracts/p4-shell-types.json",
+      "reconstruction/contracts/p4-screen-reconnect.json",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/contracts/p4-eew-cancel-card.json",
+      "reconstruction/contracts/p4-tsunami-line.json",
+      "reconstruction/src/display/screen/pages.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/test/screen/pages.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/paginate.test.ts",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/shell-types.test.ts",
+      "reconstruction/test/screen/card-fault.test.ts",
+      "reconstruction/test/screen/eew-map.test.ts",
+      "reconstruction/test/screen/tsunami-line.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/contracts/p4-new-arrival.json",
+      "reconstruction/contracts/p4-scene-003.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/pages.ts（届いた物・覆い・押下で、番号と、まだ出ていない物と、明るい物を替える）",
+      "reconstruction/src/display/screen/main.ts（採った値ごとに判定を通して列へ渡す所、「新着あり」の押下、描いた物を出た物にする所）",
+      "reconstruction/src/display/screen/frame.ts（行がどのページに在るかを返す、「新着あり」の字、明るい行の印）",
+      "reconstruction/src/display/screen/quake-cards.ts（地震の行に、判定の組との結び付けを付けるだけ）",
+      "reconstruction/src/display/screen/layout.ts（行の結び付けを、割りの使い回しの比べに入れない所だけ。割りは変えない）",
+      "reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（「新着あり」と、明るい行の大きさ・CSS だけ）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellRow に省ける結び付けの欄、ShellFrameInput に届いてまだ出ていない組と明るい組、ShellDrawMark に「新着あり」の字、ShellFrame に組の在るページ。その注の字だけ）",
+      "reconstruction/test/screen/pages.test.ts・reconstruction/test/screen/frame.test.ts（T01〜T03 を足す。今ある期待は変えない）",
+      "reconstruction/test/screen/ の、画面の入力か ShellFrame を組む試験と screen-fixture.ts（足した必須の欄を足すだけ。file の一覧は割り当ての前に数える）",
+      "reconstruction/test/screen/smoke.mjs（T04。main.js の差し替えの字だけは製品の形に合わせる）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC09 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-SCENE-001",
+      "P4-NEW-ARRIVAL-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-SHELL-TYPES-001",
+      "P4-QUAKE-CARD-001",
+      "P4-EEW-CANCEL-CARD-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellRow",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellDrawMark",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame"
+    ],
+    "publicFunctions": [
+      "pages.ts の今ある純粋な関数に、届いた物・描いた画面・押下から、次の番号・まだ出ていない物・明るい物を返す分を足す。時刻を受けない。無いと、切り替えの順を main.ts の外で試験できない。画面の外へ公開する物は置かない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SC3-RES-01",
+        "target": "覚える組の数",
+        "limit": 1466,
+        "unit": "組（列ごと）",
+        "scope": "届いてまだ出ていない組と、明るい組。今の値に無くなった組と、送るページに無い組は、その時に外すので、今の値の組の数を越えない。数は見本の全国の報と福井の報の組。履歴は持たない",
+        "source": "AC01 (4)"
+      },
+      {
+        "id": "P4-SC3-RES-02",
+        "target": "新着のための手間",
+        "limit": 2,
+        "unit": "割りの回数（1 回の受信と描画で）",
+        "scope": "届いた組をページに結び付けるために、列の割りを 1 回余分に使ってよい。行と組の突き合わせは、出ている行の数と、届いた組の数の和に比例する。行の数×組の数の走査をしない。新しい物が 0 件の受信では、余分の手間は 0",
+        "source": "AC07"
+      },
+      {
+        "id": "P4-SC3-RES-03",
+        "target": "背景を明るくする長さ",
+        "limit": 6,
+        "unit": "回（1 秒ごとの処理）",
+        "scope": "最初に出た描画の後の処理から数える。6〜7 秒。ページが替われば、そこで終わる",
+        "source": "AC03 (2)、DS-PAGE-27"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "まだ出ていない組・明るい組・戻る先のページ（ページを開いている間だけ。読み直すと無くなる）"
+    ],
+    "outOfScope": [
+      "「新しく出た」の判定・控え・種別の表: P4-NEW-ARRIVAL-001",
+      "右の列の警報の行と判定の組の結び付け（足された行・新しい府県の見出し・続きのページ・市町村が別の行へ移った時）: P4-WARNING-CARD-001 のカードの配送が、AC03 (3) のとおりに足す。川・火山・津波のカードの行も、それぞれのカードの契約",
+      "列を格納している間（お知らせの行を押した時にその報のページを出す事〔DS-LAYER-86、見直しの P2-19〕、格納中の「新着あり」）: 格納の契約",
+      "津波のカードの中のページと、設定した地域のカードの更新: それぞれの契約",
+      "緊急地震速報のカードの中のページ（P4-SC3-D-EEW-OUT）、開いた地震のカードの中のページ",
+      "地図の塗りや camera を新着に合わせる事、受信演出: S1 の発注 2",
+      "明るくした背景の色の決め直しと、夜の減光を掛けた時の値: Pi の画面で見る回"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SC3-AC01",
+        "requirement": "何を新着にするか。(1) P4-NEW-ARRIVAL-001 が返した通常の報の 1 件のうち、その列の送るページに行が在る物。訓練・試験と、送らないページの行は新着にしない (2) 新着は、暗くないカードの上に行が 1 度描かれたら「出た」物になり、もう新着ではない (3) 1 ページの列では、切り替えも「新着あり」も無く、行が明るくなるだけ (4) 出る前に、その行が値から無くなった時（解除・期限・24 時間）、送るページの外へずれた時、段が下がって判定の段に届かなくなった時は、新着から外す。取消された地震は、行が残っても外す (5) 描く前に 2 つ以上の値が届いた時は、全部の値の新着を合わせる。替わる先は、最後に新着を持って来た値で決める (6) 続報・時刻だけの更新・再接続・起動の直後で新着が起きないのは、判定の約束（P4-NA-AC03）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-new-arrival.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC02",
+        "requirement": "止めていない、暗くない列に届いた時。(1) 届いた値を描く、その同じ描画で、新着の行のあるページに替わる。前のページの新しい並びが間に見えない (2) 1 つの値の新着が 2 つ以上のページに在る時は、番号の小さいページ。1 つの行が 2 ページに分かれている時は、足された物の在るページ (3) もう今のページに在る時は、替わらず、12 秒を数え直す (4) 替わったページは 12〜13 秒出る。その後は、途中で替わったページへ戻って 12 秒出し、番号の順に進む。替わっている間にまた届いたら、そのページへ替わって数え直し、戻る先は最初のまま。戻る先は番号で覚え、ページの数を越えたら最後のページ。戻る先と同じページに居る時は、次へ進む (5) 片方の列の新着は、ほかの列と、緊急地震速報のカードの中のページを動かさない (6) 場面（左の列。電文は実配信、ほかの地震は数えない）: 2024-01-01 20:31:20 に 3/5 → 20:31:29 に新しい地震が届く → 同じ描画で 1/5、先頭の行が明るい → 20:31:41 に 3/5 → 20:31:53 に 4/5 (7) 場面（右の列。警報のカードの配送から。作者に見せた作り物）: 14:00:00 に 2/12 → 14:00:03 に静岡県の警報が 12 ページ目に入る → すぐ 12/12 → 14:00:15 に 2/12 → 14:00:27 に 3/12",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/src/display/screen/pages.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC03",
+        "requirement": "明るくする。(1) 新着の行が最初に出た描画から、その行の背景を明るくする。点滅はしない。範囲は、行の左右 14px・上下 5px 外まで（カードの面の中に収める）。色は今ある surface-edge の値。行の高さ・場所・割り・ページの数は変わらない (2) 6〜7 秒で消える（P4-SC3-RES-03）。その前にページが替われば、そこで終わる。後で同じページが出ても、もう明るくしない。明るい間に、別の新着が同じページに入ったら、新しい行だけがそこから 6〜7 秒 (3) 明るくする範囲の決まり（どのカードも守る）: 新しい行はその行の全部。前から在る行に市町村が足された時は、折り返した字の行も含む、その組の行の全部。市町村が別の種別の組へ移った時は、移った先だけ。そのカードに無かった府県が足された時は、府県の見出しも。続きのページの「（続き）」の見出しは明るくしない (4) 「地震 24時間」では、新しい地震か、最大震度が上がった地震の 1 件分。日付の区切りと小見出しは明るくしない (5) 止めた列でも、「新着あり」や「3/12」を押して新着の行が最初に出た時は、同じに明るい (6) ブラウザの「動きを減らす」の指定で変わらない（動きが無いため）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/tokens.ts"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC04",
+        "requirement": "「新着あり」。(1) 列に、新着の行が在り、今出ているページにそれが無い間だけ出す。止めた列では、新しい物が届いてもページを替えず、これだけを出す。危険警報でも同じ字・同じ色 (2) 形: 白い背景（ink）に暗い字（ink-dark）、30px・太字、高さ 37.5px。出ても、ページの表示の行と見出しの高さ・割り・ページの数は変わらない (3) 右の列は、「再開」と「3/12」の間。左の列は、見出しの件数の場所（右端）。止めた左の列では「停止中」の代わりに出る。列の上の「地震の送りを再開」は残る (4) 新着が全部出るか、全部外れた時に消える。左の列は「停止中」か件数に戻る (5) 暗いカードには出さない。暗くない時に出し直す (6) 場面（左の列）: 14:00:05 に 3/5 で止める → 14:03:00 に新しい地震が届き、1/5 の先頭に入る → 3/5 のまま、行が 1 つずつ下へずれ、「停止中」の所が「新着あり」になる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/frame.ts"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC05",
+        "requirement": "押した時と、自動へ戻る時。(1) 「新着あり」を押すと、新着の行のある、番号のいちばん小さいページへ移り、その行が明るくなる。止まっている事は変わらず、10 分を数え直す。ほかのページにまだ在れば「新着あり」は残り、もう 1 度押すと次のページ。届いてから押すまでに割りが動いても、押した時に行の在るページへ移る (2) 「3/12」を押して送り、新着の行の在るページに着いた時も、その行は出た物になる (3) 「再開」か「地震の送りを再開」を押した時と、10 分で自動に戻った時は、新着が在れば、番号のいちばん小さい新着のページへ移り、12〜13 秒の後は、そこから番号の順に進む（最後の次は 1 ページ目。止めていたページへは戻らない）。ほかの新着は順番で出て、出るまで「新着あり」が残る。新着が無ければ、P4-SCENE-002 のまま (4) 止めていない列に「新着あり」が出ている時に押すと、(1) と同じに移るが、列は止まらず、(3) と同じに進む (5) 押せる所は「新着あり」の見た目のとおり。マウスが乗るとカーソルが指の形になるだけで、枠は変わらない。Tab・Enter・Space で押せる。暗いカードとカードを開いている間は押せない（P4-SCENE-002 の AC05 と同じ） (6) 場面（右の列。作者に見せた作り物）: 3/12 で止めている → 14:03:00 に滋賀県（12 ページ目）、14:04:10 に富山県（9 ページ目） → 14:04:20 に押すと 9/12 → 14:04:40 に押すと 12/12 で「新着あり」が消え、「停止中」は残る (7) 場面: 3/12 で止めている → 14:03:00 に滋賀県が 12 ページ目 → 14:05:05 に「再開」→ 12/12 → 14:05:17 に 1/12 → 14:05:29 に 2/12",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/pages.ts"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC06",
+        "requirement": "緊急地震速報のカードに覆われている間。(1) 新着の行のカードが暗い間は、ページを新着へ替えず、時間の送りは続き、新着は出た物にならない（覆われたまま順番でそのページが来ても同じ） (2) そのカードが暗くなくなった描画で、止めていない列は、番号のいちばん小さい新着のページへ替わり、行が明るくなる。その後は AC02 (4) と同じに戻る。押して手前へ上げた時も同じ (3) 止めた列は、替えずに「新着あり」を出す (4) 覆いが取れる前に、行が無くなれば何も起きない (5) 場面（右の列。作者に見せた作り物）: 14:03:00 に滋賀県の警報が 12 ページ目に入る。緊急地震速報の大きいカードが覆っている → 14:05:10 にカードが消える → 12/12、滋賀県の行が 6〜7 秒明るい → 14:05:22 に、替わる前のページ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/layout.ts"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC07",
+        "requirement": "変えない物と費用。(1) 画面へ送る値・版・保存・通知・音・端末・古い画面（/）を変えない (2) 新着の無い受信では、ページの番号・秒・止まっている事・描く内容が P4-SCENE-002 までと同じ (3) カードの割り・行の高さ・形の選びは、新着の有無で変わらない (4) timer・購読を足さない。明るさを消す描き直しは、1 回の新着に 1 回 (5) 手間は P4-SC3-RES-02。大きさを読む API を使わない (6) 判定か、行との結び付けが例外になった時は、新着が無い物として描き、カード・取消・時計は出続ける",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-screen-card-fault.json"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC08",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。止めていない列: (1) 読んでいたページが、途中で替わる。理由の字は出ない。戻るまで 12〜13 秒、続けて届く間はもっと延びる (2) 続けて届く日は、ほかのページが出るまでが延びる。気象の実配信の 6 日の届いた時刻と、9 ページに均等に割った粗い計算で、同じページが出ない時間の最長は 162 秒（新着の無い時は 96 秒）、21 ページでは 324 秒（同じく 240 秒）。土砂災害の報が全国の報より先に届く分は入れていない。上の限りは無い: 12 秒より短い間隔で届き続ける間は、ほかのページは出ない (3) 先に届いた物は、次の物が別のページに届くと、すぐ替わる。明るいのは出ていた間だけで、後で順番に出た時は明るくない。1 秒ほどで替わると、読めない (4) 1 つの値が 2 つ以上のページに入った時は、番号の小さいページだけがすぐ出る。ほかは順番まで待つ（「新着あり」は出る） (5) 前から在る行に市町村が足された時は、行の全部が明るくなり、どれが足されたかは分からない (6) 1 ページ目に居る時に新しい地震が届くと、ページは替わらず、下の行が次のページへ移る。止めた列: (7) 【身を守る情報】「新着あり」だけで、何が届いたか・どのページか・段は分からない。危険警報でも同じ。押すか「再開」するか 10 分たつまで、届いた物は出ない（特別警報は、小さいカードが全部のページに出る） (8) 左の列は、「新着あり」の間、止まっている事も件数も見出しから読めない。列の上の「地震の送りを再開」で分かる (9) 番号の小さい方から出るので、先に届いた物が後になる事がある (10) 10 分で自動に戻る時は、誰も押していないのに、ページが新着のページへ替わる。覆われている間: (11) 暗い列に新しい物が届いた事は、覆いが取れるまで分からない（地図・上の中央の行にも出ない。止めた列も同じ） (12) カードを押して手前へ上げた時に、ページが替わる事がある。知らせない物: (13) 訓練・試験、地震の 6 ページ目からの行、段の下がった物、解除、取消、震源や M だけの更新、画面と FlEq が一緒に起動した直後の物（P4-NEW-ARRIVAL-001 の AC07） (14) 最初の配送では、右の列には何も起きない（警報のカードがまだ無い） (15) 背面のタブに居る間に描かれた物は出た物になり、前に出した時には明るくない (16) 夜の減光や暗い部屋では、明るくした背景と面の差が小さい（計算で 1.18〜1.09 倍。実機では見ていない）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC3-AC09",
+        "requirement": "隣の契約と文書の字（統合担当だけ、配送の commit）。P4-SCENE-001 の「番号を替えるのは 1 秒ごとの処理だけ」と範囲の外の「新しい報のページへの切り替え」、P4-SCENE-002 の「3 本目」と残る差 (1)(2)・D-DELIVERY（条件が外れた事）・AC03 (1)(2)、P4-QUAKE-CARD-001 の範囲の外の「新着あり」、P0 spec の §8.5.5 の 5 と D-AC08・D-AC10（受信で替わった時の待ち。上の限りは無い）、表示設計 spec の DS-PAGE-26〜30・32〜34・36〜38・40〜43・49・51〜54 と DS-OPEN-158・160・161・163・164、計画の S1 の行と「2 本を離して使わせない」行、fleq-live の版を上げる手順に、本契約の決めと番号を足す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-scene.json",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SC3-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC3-AC01",
+          "P4-SC3-AC02",
+          "P4-SC3-AC03"
+        ],
+        "behavior": "受入条件。pages.test.ts。左の列 5 ページの手製の画面で: 3/5 の 9 秒目に 1 ページ目の新着 → 1/5 → 12 回の後 3/5 → 12 回の後 4/5。戻る前に別のページへもう 1 件 → 戻る先は 3/5 のまま。今のページの新着で秒だけ戻る。1 つの値で 2 つのページ → 小さい番号、残りは順番で出て明るい。6 回で明るさが終わり、2 度目は明るくない。出る前に行が無くなる・送るページの外へ出る・ページが 1 つになる"
+      },
+      {
+        "testId": "P4-SC3-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC3-AC04",
+          "P4-SC3-AC05",
+          "P4-SC3-AC06"
+        ],
+        "behavior": "受入条件。pages.test.ts。止めた列 3/12 に 12 ページ目と 9 ページ目 → 番号のまま、押すと 9・もう 1 度で 12、止まったまま。「再開」と 600 回の後 → 新着のページ → 1/12。覆われている間は順番で来ても出た物にならず、覆いが取れて替わる。止めた列は覆いが取れても替わらない"
+      },
+      {
+        "testId": "P4-SC3-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SC3-AC01",
+          "P4-SC3-AC04",
+          "P4-SC3-AC07"
+        ],
+        "behavior": "契約境界。frame.test.ts。製品の地震のカードの値で: 新しい行の在るページが返る、訓練の行と 6 ページ目からの行は返らない、「新着あり」の在る・無しと明るい・明るくないで、割り・高さ・ページの数が同じ、左は「停止中」の所の字だけが替わる、暗いカードには出ない。結び付けが例外の時にカードが残る"
+      },
+      {
+        "testId": "P4-SC3-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC3-AC02",
+          "P4-SC3-AC03",
+          "P4-SC3-AC04",
+          "P4-SC3-AC05"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs。地震 5 ページの値で 3/5 の時に 1 本新しい値を送る → 描かれた最初の画面が 1/5 で、先頭の行だけ背景が surface-edge の値、範囲がカードの面からはみ出ない。止めて送ると「新着あり」が見出しの右端に出て、字と「3/5」が重ならず、高さが変わらない。押すと 1/5。同じ中身の続報と、streamId の替わった同じ値では何も起きない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す（画面と地図の smoke を含む）。実装の担い手は、arrivals.test.ts・pages.test.ts・frame.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "Phase 0: P4-NEW-ARRIVAL-001 と一緒に読み、行と組の結び付けの欄の形、届いた描画で前のページを見せない作り、差し替えに頼る smoke の字を、file:line で申告する。足す状態は「まだ出ていない組・明るい組と残り・戻る先」の 3 つだけにする",
+      "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 戻る先を続けて届いた時に書き替える形で T01、暗いカードでも出た物にする形で T02、止めた列でも切り替える形で T02、明るい印を割りの比べに入れる形で T03",
+      "割り当ての前に統合担当が確かめる: (1) P4-SCENE-002 が main に在り、その pages.ts の形で、この契約の依存に足す（まだ main に無いので、依存の欄に書けない） (2) 字の間 −0.04em（P4-LETTER-SPACING-001）と表示スケールが先に入っていれば、「新着あり」の幅と縮め方をその値で読む。字の間 0 では、右の列の行の余りは 2.8px（「停止中」「再開」「新着あり」「22/22」） (3) 入力の必須の欄が増える試験の file の一覧",
+      "配送: P4-SCENE-002 と一緒か、その後。main に入った後に、Pi と fleq-live の新しい画面の版を上げてよい（P4-SC2-D-DELIVERY の条件が外れる）。警報のカード（P4-WARNING-CARD-001）は、この契約の後に入れ、気象と土砂災害の判定の行と、行の結び付けを一緒に足す。「仮」の決めは、版を上げた画面で作者に見せる"
+    ],
+    "unresolvedQuestions": []
+  }
+}
