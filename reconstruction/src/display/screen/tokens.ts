@@ -31,12 +31,12 @@ const LAYOUT = {
     line: 4, padX: 22, row: 10,
     // 大カード（DS-CSS-08、EewCard の preview）: 行の間 space-3、見出し 42px、第N報 34px（serial）、震源 36px、M と深さ 32px（sub）、地域と場所 40px の行、札と地域の間 20px（preview:7）
     big: { top: 22, bottom: 24, gap: 12, head: 52.5, serial: 42.5, text: 37.5, place: 50, hypo: 45, sub: 40, maxGap: 20 },
-    // 小さいカード（DS-CSS-09）: 地域と最大予測震度のみの報の場所の文は 34px の行（region、DS-EEWS-06・07）
-    small: { top: 16, bottom: 16, gap: 10, twoGap: 8, head: 48, text: 37.5, region: 42.5 },
+    // 小さいカード（DS-CSS-09）: 地域と最大予測震度のみの報の場所の文は 34px の行（region、DS-EEWS-06・07）。list は、2 件の形で発表時刻を上の行へ移した時の、一覧の下の空き（外枠の下端から。P4-ETL-D-BOTTOM）
+    small: { top: 16, bottom: 16, list: 14, gap: 10, twoGap: 8, head: 48, text: 37.5, region: 42.5 },
     // 区域の行（DS-EEWS-10・DS-EEW-26）: 字の 1 行、2 件のカードの行の間（大カードは big.gap）、到達予想時刻の列の幅（いちばん広い「00:00:00」の 145.77px が入る。字の間を替えたら量り直す、P4-EEWC-AC06）
     area: { text: 37.5, gap: 8, time: 146 },
-    // 発表時刻（DS-CSS-09: 右 22px・下 10px に 24px）。大きい形の取消のカードの 2 つの時刻は大カードの字 30px の行（big。DS に見本が無く、図の高さ 310px と合う読み、DS-EEWS-23）
-    at: { line: 30, bottom: 10, big: 37.5 },
+    // 発表時刻（DS-CSS-09: 右 22px・下 10px に 24px）。大きい形の取消のカードの 2 つの時刻は大カードの字 30px の行（big。DS に見本が無く、図の高さ 310px と合う読み、DS-EEWS-23）。w は、M と深さの行の右に置く時の欄の幅（24px の「00:00:00 発表」が入る。P4-ETL-AC01）
+    at: { line: 30, bottom: 10, big: 37.5, w: 170 },
     // 区切り線（bundle.css の .fx-rule）: 線と線の下の内側（大カード space-3、小さいカード space-2）。取消のカードの震源と元の報の時刻の間は .fx-quake-body の space-1
     rule: { line: 2, big: 12, small: 8 }, stack: 4,
     font: { head: 42, smallHead: 30, body: 30, region: 40, smallRegion: 34, hypo: 36, sub: 32, time: 24, train: 30 },
@@ -46,7 +46,7 @@ const LAYOUT = {
       large: { w: 220, h: 140, text: 100, top: 84, over: 40, edge: 10 }, mid: { w: 96, h: 72, text: 48, top: 40, over: 22, edge: 6 },
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
-    letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
+    letter: { w: 60, h: 48, gap: 12, shape: { a: "inset(2px 8px round 3px)", b: "circle(23px at 30px 24px)", c: 'path("M26.69 3.76A4 4 0 0 1 33.31 3.76L58.31 40.76A4 4 0 0 1 55 47H5A4 4 0 0 1 1.69 40.76Z")', d: "polygon(30px 0, 59px 24px, 30px 48px, 1px 24px)", e: "polygon(30px 1px, 54px 18.5px, 45px 46px, 15px 46px, 6px 18.5px)", f: 'path("M5 1H55A4 4 0 0 1 58.31 7.24L33.31 44.24A4 4 0 0 1 26.69 44.24L1.69 7.24A4 4 0 0 1 5 1Z")' }, pad: { c: 10, e: 2, f: 10 } }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // letter の shape は A〜F の図形（DS の見本の 60×48 の座標。c と f は三角を線 8 で丸めた外形）、pad は字を見本の高さへ寄せる内側（c・e は上、f は下）。unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
   }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101 }, // 地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {

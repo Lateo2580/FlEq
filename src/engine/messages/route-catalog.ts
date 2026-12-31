@@ -91,14 +91,14 @@ export const TYPHOON_ANALYSIS_HEAD_TYPES: readonly string[] = Array.from({ lengt
 export const TYPHOON_PROBABILITY_HEAD_TYPES: readonly string[] = Array.from({ length: 6 }, (_, i) => `VPTA${50 + i}`);
 
 /**
- * 配信終了予定 + 既存表示と内容重複のため、受信しても無視する head.type。
- * classification を問わず最優先で ignore に倒す (`classification: null`)。
+ * 既存表示と内容が重複するため、受信しても無視する head.type (配信終了予定の旧電文と、旧電文と並んで届く間の新電文)。classification を問わず最優先で ignore に倒す。
  */
 export const IGNORED_HEAD_TYPES = [
   "VPWW53", "VPWW54",            // 旧 気象警報・注意報 (VPWW55-61/VPWS50 と重複)
   "VPZJ50", "VPCJ50", "VPFJ50",  // 旧 気象情報 (VPZJ51/VPCJ51/VPFJ51 と重複)
   "VMCJ50", "VMCJ51", "VMCJ52",  // 潮位情報
   "VPTI50", "VPTI51", "VPTI52",  // 全般台風情報 (配信終了。観測情報は VPZJ51 へ移り、台風は VPTW60-65/VPTA50-55 で表示)
+  "VTSE42", "VTSE53",            // 新しい津波電文 (2027-03 ごろ開始)。VTSE41/51/52 の配信が終わる前に外す。残すと津波警報が何も出ない
 ] as const;
 
 /** Phase 6B legacy counterpart の source type。classification とは独立に専用 route へ送る。 */

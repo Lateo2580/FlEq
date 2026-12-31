@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "e57073fd99c7b1103c0a79adbbb6ae4ffb27b605c90cf0edda578261b6a0c788",
+    "sha256": "7b750b7149af66815739c1f2bfeb0cb8d9363bfd5e9b2eac580b46770c1daeb7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -249,7 +249,7 @@
           "reconstruction/test/display-wire/display-capacity-sse.test.ts:88 «dff3e360f8e59a27»",
           "reconstruction/test/disaster/runner.ts:401 «530cfdfd8636cbff»",
           "reconstruction/test/disaster/runner.ts:456 «0e2d24a71469892c»",
-          "reconstruction/src/display/screen/main.ts:157 «590e548c379ec224»",
+          "reconstruction/src/display/screen/main.ts:158 «590e548c379ec224»",
           "reconstruction/src/display/screen/layout.ts:89 «762f1f9b494d54c5»",
           "reconstruction/src/display/screen/index.html:22 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:25 «54a7602dc93dcf36»",

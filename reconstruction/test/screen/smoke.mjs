@@ -503,6 +503,40 @@ async function run() {
     const rowsIn = painted ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
     check(`P4-EEW2 大カードの区域 ${order.join("・")} の順・412 だけ Condition で、行がカードの中に入り一覧が 1 行以上出る`, painted && rowsIn >= 1 && await probe(fits), JSON.stringify({ rowsIn }));
   }
+  // DS-ALL-18・DS-EQ-01〜03・DS-MAP-17: 6 件の札が、カードでも地図の名札でも、描かれた画素で決まりの図形と字になっている（全部が四角で配送された実不具合）。
+  // 点は 60×48 の札の中の座標で、字に当たらず、境から 1px 以上離れた所。1 はその図形の面、0 は面の外。図形は左右対称なので、右半分は鏡の点を同じ値と比べる。
+  // [3, 44] と [3, 4] は三角と逆三角の丸めた角だけが届く所、[0, 46] と [0, 1] は角を丸めないと塗られる所。6 件目は訓練の報で、札は変わらない
+  const EQ_POINTS = [[10, 4], [30, 4], [3, 4], [3, 44], [10, 44], [16, 44], [4, 24], [10, 26], [0, 1], [0, 46]];
+  // 図形の名、面の点、面の色、字の画の上の点、DS の見本の字の y（baseline）
+  const EQ_SHAPES = { A: ["四角", "1100110100", [255, 255, 255], [30, 27], 35], B: ["丸", "0100000100", [46, 196, 182], [23, 24], 35], C: ["三角", "0101110000", [255, 154, 213], [22, 29], 40],
+    D: ["ひし形", "0100001100", [164, 224, 87], [22, 24], 35], E: ["五角形", "0100010100", [166, 152, 255], [24, 26], 36], F: ["逆三角", "1110000000", [192, 138, 90], [25, 20], 30] };
+  const EQ_EPI = ["+33.2+132.4", "+37.5+137.3", "+30.5+136.5", "+41.0+137.0", "+35.0+143.0", "+31.0+126.0"];
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, EQ_EPI.map((epi, i) => eewCard(i, { epi: { text: `${epi}-10000/`, cut: false }, hypo: { text: `震源${i + 1}`, cut: false }, operation: i === 5 ? "training" : "normal" })), 0), true);
+  const eqPainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1 && document.querySelectorAll(".map-name.eq").length === 6`);
+  await evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))");
+  const eqPicture = (await send("Page.captureScreenshot", { format: "png" })).data;
+  for (const [where, parent] of [["カード", ".fx-eewc"], ["地図の名札", ".map-name"]]) {
+    // 字の上端と下端は、字の中ほどの行から上下へ、暗い画素のある行が続く所まで。期待は、同じ書体で見本の y に描いた字を同じ数え方で読む
+    const read = await probe(`(async () => { const image = new Image(); image.src = "data:image/png;base64,${eqPicture}"; await image.decode();
+      const context = (width, height) => Object.assign(document.createElement("canvas"), { width, height }).getContext("2d", { willReadFrequently: true });
+      const ctx = context(image.width, image.height), shapes = ${JSON.stringify(EQ_SHAPES)}; ctx.drawImage(image, 0, 0);
+      const ink = (c, left, top, [, , face, , y]) => { const dark = (row) => { const { data } = c.getImageData(left + 20, top + row, 20, 1), sum = (face[0] + face[1] + face[2]) / 2;
+          for (let i = 0; i < data.length; i += 4) if (data[i] + data[i + 1] + data[i + 2] < sum) return true; return false; };
+        let first = y - 11, last = y - 11; if (!dark(first)) return null; while (first > 0 && dark(first - 1)) first--; while (last < 47 && dark(last + 1)) last++; return [first, last]; };
+      return [...document.querySelectorAll("${parent} .fx-eq")].map((chip) => { const box = chip.getBoundingClientRect(), letter = chip.textContent, shape = shapes[letter], sample = context(60, 48);
+        const at = ([x, y]) => [...ctx.getImageData(Math.floor(box.left + x), Math.floor(box.top + y), 1, 1).data];
+        sample.fillStyle = "rgb(" + shape[2] + ")"; sample.fillRect(0, 0, 60, 48); sample.fillStyle = "#000"; sample.font = "700 30px 'BIZ UDPGothic'"; sample.textAlign = "center"; sample.fillText(letter, 30, shape[4]);
+        return { letter, left: ${JSON.stringify(EQ_POINTS)}.map(at), right: ${JSON.stringify(EQ_POINTS)}.map(([x, y]) => at([59 - x, y])), stroke: at(shape[3]),
+          ink: ink(ctx, Math.round(box.left), Math.round(box.top), shape), want: ink(sample, 0, 0, shape) }; }); })()`);
+    const close = (color, want) => want.every((value, i) => Math.abs(value - color[i]) <= 8), seen = (read ?? []).map((chip) => { const face = EQ_SHAPES[chip.letter][2];
+      const bits = (colors) => colors.map((color) => (close(color, face) ? 1 : 0)).join(""); return { ...chip, left: bits(chip.left), right: bits(chip.right) }; });
+    const six = eqPainted && seen.map((chip) => chip.letter).sort().join("") === "ABCDEF";
+    check(`DS-EQ-02 ${where}の札 A〜F が、四角・丸・三角・ひし形・五角形・逆三角で描かれる`, six && seen.every((chip) => chip.left === EQ_SHAPES[chip.letter][1] && chip.right === chip.left), JSON.stringify(seen.map((chip) => [chip.letter, chip.left, chip.right])));
+    const shifts = seen.map(({ ink, want }) => (ink?.[1] ?? NaN) - (want?.[1] ?? NaN)); // 6 枚が揃って 1px 上でも、1 枚だけ 2px 動いた物は落とす
+    check(`DS-EQ-01・03 ${where}の札の字が、面の前に黒で、見本の高さ（±1px）に描かれる`, six && seen.every(({ stroke, ink, want }) => close(stroke, [0, 0, 0]) && ink != null && want != null && ink.every((row, i) => Math.abs(row - want[i]) <= 1))
+      && Math.max(...shifts) - Math.min(...shifts) <= 1, JSON.stringify(seen.map((chip) => [chip.letter, chip.stroke, chip.ink, chip.want])));
+  }
   // P4-SCN-T03（P4-SCN-AC01・AC03）: 大カードの中のページが 12 回の時計の処理ごとに 1 つ進む。12 回は 1 回の呼びの中で続けて流す（実の timer を間に入れない）。
   // その間は描かれないので、回ごとに描き直しの予約（rAF）の数を読む。最初の 13 回は、数え始めの 1 回と 1 ページ目の 12 回。最後の 12 回は途中で時計を 1 時間戻す（時分が替わるので予約は見ない）
   sequence += 1;
@@ -558,8 +592,8 @@ async function run() {
       && JSON.stringify(raise.shown) === JSON.stringify([["6弱", "2"], ["5弱", "2"], ["6弱", "2"], ["6弱", "1"]]), JSON.stringify(raise));
 
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
-  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 448±1px なら Pass。
-  // 448 は置き場のモデルの数（2 件の形のカードの高さ 492 − 発表時刻の行の高さ 44、eew-cards.test.ts の AT_TOP と同じ）で、画面の実測から作らない（P4-R1-TESTS-001）。行の中の字の上下（実測 455px）は縛らない
+  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端がカードの上端から 478px 以下（計測の許し 0.5px）で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 243±1px なら Pass。
+  // 243 は行の高さの和（上の内側 16＋見出し 48＋間 8＋最大予測震度の行 80＋間 8＋震源 2 行 75＋間 8、P4-ETL-AC03 (5)）、478 はカードの高さ 492 − 14 で、画面の実測から作らない（P4-R1-TESTS-001）。行の中の字の上下は縛らない
   for (const [kindName, hypo] of [["漢字 64 字", "震".repeat(64)], ["英大文字 192 字", "W".repeat(192)]]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: hypo, cut: true }, top: [area("412", 4), area("622", 4)] }), eewCard(1)], 0), true);
@@ -571,10 +605,22 @@ async function run() {
         atTop: at == null ? null : Math.round((at.getBoundingClientRect().top - c.top) * 10) / 10, atBottom: at == null ? null : Math.round((at.getBoundingClientRect().bottom - c.top) * 10) / 10,
         rowTop: atRow == null ? null : atRow.getBoundingClientRect().top - c.top,
         height: Math.round(c.height * 10) / 10, cut: card.textContent.includes("…") }; })()`) : null;
-    check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、発表時刻の字より上に出る`,
-      painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= value.atTop + 0.5
-        && value.rowTop != null && Math.abs(value.rowTop - 448) <= 1, JSON.stringify({ painted, value }));
+    check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、478px までに出る`,
+      painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= 478.5
+        && value.rowTop != null && Math.abs(value.rowTop - 243) <= 1, JSON.stringify({ painted, value }));
   }
+
+  // P4-ETL-T02 (b): いちばん広い発表時刻が 170px の欄に入り、M と深さの字と 10px 以上離れて同じ行に並ぶ（本物の書体で見る）
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [eewCard(0, { mag: { v: "7.4", desc: null, cut: false }, depth: { v: "-110000", desc: null, cut: false }, reportTime: "2099-01-01T00:00:00+09:00", top: [area("412", 4)] }), eewCard(1)], 0), true);
+  const besidePainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const beside = !besidePainted ? null : await probe(`(() => { const time = [...document.querySelectorAll(".fx-eewc-time")].find((t) => t.textContent === "00:00:00 発表"), row = time?.closest(".row"), box = row?.getBoundingClientRect();
+    const rect = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+    if (time == null || row.children.length !== 2) return null; const t = rect(time), md = rect(row.children[0]);
+    return { text: row.children[0].textContent, width: t.width, gap: t.left - md.right, end: box.right - parseFloat(getComputedStyle(row).paddingRight) - t.right, inside: [t, md].every((r) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5) }; })()`);
+  const besideId = "P4-ETL-T02 発表時刻が M と深さの字の右に、170px の欄の中で並ぶ";
+  if (FONT_DIR == null) results.push({ id: besideId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(beside)}` });
+  else check(besideId, beside != null && beside.text === "M7.4 深さ 110km" && beside.width <= 170 && beside.gap >= 10 && Math.abs(beside.end) <= 0.5 && beside.inside, JSON.stringify(beside));
 
   // P4-EEWL-T02: 計算で決めた行が、そのまま画面の行になる。期待の行は字で書く（計算や描いた結果から取らない）。
   // 行ごとに字の矩形の上端が 1 つで、前の行より下にあり、欄（box）の内側の右端と行の箱の下端を越えない
@@ -1071,6 +1117,50 @@ async function run() {
     srNone.ticks = await sees(`document.getElementById("clock-sec").textContent !== ${JSON.stringify(srNone.sec)}`, 3000);
   });
   check("P4-SR-T04 (d) sessionStorage が例外を投げる時は読み直さず、札が出て時計が進む", srNone.reloads === 0 && srNone.card && srNone.refused && srNone.ticks, JSON.stringify(srNone));
+
+  // P4-HH-T03（P4-HH-AC02）: 別の port のページへの / と /display の埋め込み。見ている物は、2 つの HTML の返事の 200 と、送った値が枠の中に描かれた字
+  // （/ は heartbeat の worker の停止で出る帯、/display は上と同じ試験用のカードの行）。出ない時は、HTML が 200 で返っても画面が SSE を求めない
+  await server.close();
+  ship("p4-display-wire-v3");
+  server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: { ...WORKER, state: "stopped" },
+    browserAssets: { htmlPath: join(repo, "reconstruction/src/display/chrome-eew/index.html"), moduleDirectory: join(repo, "reconstruction/dist/chrome-eew/src/display/chrome-eew") },
+    wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
+  const asked = [], inner = `http://127.0.0.1:${server.port}`;
+  server.server.on("request", (request, response) => { asked.push(request.url); response.on("finish", () => { asked.push(`${response.statusCode} ${request.url}`); }); });
+  server.publishWire(snapshot(1, ["埋め込みの値"], 0, "smoke-hh"), true);
+  // 枠の中で式を評価する。127.0.0.1 のページの枠は同じ target の中、localhost のページの枠は別の target に在る
+  const inFrame = async (path, expression) => {
+    const child = (await send("Page.getFrameTree")).frameTree.childFrames?.find(({ frame }) => frame.url === inner + path);
+    if (child != null) {
+      const { executionContextId } = await send("Page.createIsolatedWorld", { frameId: child.frame.id });
+      return (await send("Runtime.evaluate", { expression, returnByValue: true, contextId: executionContextId })).result.value;
+    }
+    const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((item) => item.type === "iframe" && item.url === inner + path);
+    if (target == null) return null;
+    const side = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((done) => side.once("open", done));
+    const answer = new Promise((done) => side.once("message", (raw) => done(JSON.parse(raw.toString()))));
+    side.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+    const value = (await answer).result?.result?.value ?? null;
+    side.close();
+    return value;
+  };
+  const drawn = async () => [await inFrame("/", `document.getElementById("banner")?.textContent ?? null`), await inFrame("/display", `document.querySelector(".card .row:nth-child(2) span")?.textContent ?? null`)];
+  const WANT = JSON.stringify(["更新未確認の最終情報", "埋め込みの値"]);
+  // 2 つの枠を同じ場所に重ねる（別の origin の枠は、見える範囲の外に在ると Chrome が描画を止める）
+  const outer = createServer((_, response) => { response.writeHead(200, { "content-type": "text/html" }); response.end(["/", "/display"].map((path) => `<iframe style="position:absolute;inset:0;width:1920px;height:1080px" src="${inner}${path}"></iframe>`).join("")); });
+  await new Promise((done) => outer.listen(0, "127.0.0.1", done));
+  const framed = {};
+  for (const name of ["127.0.0.1", "localhost", "other.localhost"]) {
+    asked.length = 0;
+    await send("Page.navigate", { url: `http://${name}:${outer.address().port}/` });
+    const seen = { loaded: await sees(`location.hostname === ${JSON.stringify(name)} && document.readyState === "complete"`), drawn: null };
+    for (const end = Date.now() + (name === "other.localhost" ? 2000 : 8000); Date.now() < end && JSON.stringify(seen.drawn) !== WANT;) { await sleep(100); server.heartbeat(); seen.drawn = await drawn().catch(() => null); }
+    framed[name] = { ...seen, html: ["200 /", "200 /display"].every((item) => asked.includes(item)), sse: ["/events", "/api/display/wire/events"].filter((path) => asked.includes(path)) };
+  }
+  outer.closeAllConnections(); outer.close();
+  check("P4-HH-T03 画面は 127.0.0.1 と localhost のページの中には出て、別の名前のページの中には出ない", Object.values(framed).every((item) => item.loaded && item.html)
+    && ["127.0.0.1", "localhost"].every((name) => JSON.stringify(framed[name].drawn) === WANT) && framed["other.localhost"].sse.length === 0 && JSON.stringify(framed["other.localhost"].drawn) === "[null,null]", JSON.stringify(framed));
 }
 
 try {

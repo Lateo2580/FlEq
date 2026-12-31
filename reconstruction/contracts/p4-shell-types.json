@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d89a98fcf536aedb4b41231c2374498105bc4ab",
-    "sha256": "6bee49d7eaa22d1414174b6e7b782a6c2aaf8036ed9bd7dcb051645c3490ba64",
+    "sha256": "500b84f30b5b106fe6a11c48865cb55ffccad1d80aff7d79e2fa4389c7f4c662",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -292,7 +292,7 @@
       "wire の sys から層への対応と塗りの値。Code の出どころから層を決め、その層の表で照らす責任は M0 と各カードの変換の境界が持つ（areaName は自動に別の層で引き直さない。明示して別の表で補うかは読むカードの契約）",
       "区域名の出し方（表に無いコードの見せ方、VPWS50 の 15 コードを floodCity で補うか、C0）と深さ・M の字（C0・E0）",
       "Pi の Chromium での area-names.js の読み込みの時間（PI 発注 1。区域名を使うカードを組み込んだ最初の表示で測る）",
-      "図形の札（DS-EQ-01・DS-CSS-11 の三角の角を線 8 で丸める形）が span と class の CSS で描けるか（E0 発注 1b。SVG が要るなら部品の種類がもう 1 つ要り、その契約で S0 の型を改める）",
+      "図形の札（DS-EQ-01・DS-CSS-11 の三角の角を線 8 で丸める形）が span と class の CSS で描けるか（済み 2026-12-31、枝 fix/eq-shapes: CSS の clip-path で描けたので、SVG と部品の型の変更は要らない）",
       "カードの中のページの表示の形（mark か行の中か）と押す相手、続報で 1 ページ目へ戻すか（S1 発注 1・E0 発注 1b・C0）",
       "http-sse.ts・host.ts・wire・unit の変更と、G0 の資材と道具（build-known-codes.mjs・build-area-codes.mjs・build-shapes.mjs・build-tsunami-region.mjs）の変更",
       "layout.ts（割り・層・押下）と client.ts と cards.ts と index.html と tokens.ts の変更。形を選ぶカードの広げ（S0 の AC05 (7)(h)、要る契約）",
