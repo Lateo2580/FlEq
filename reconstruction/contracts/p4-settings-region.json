@@ -1,0 +1,378 @@
+{
+  "meta": {
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "db73ff51e2806590a6882ad9892766d3dee266016ae77fa6f94b0481bc31d008",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SET-D-IN-DISPLAY",
+        "kind": "作者",
+        "ruling": "「これは案ですが、ディスプレイ機能の表示の中に設定画面を設けるのも良さそうです。」",
+        "status": "確定（作者、2026-12-31 夜）",
+        "reason": "案として出た後、同じ夜に下の 3 つの答えが付いた"
+      },
+      {
+        "id": "P4-SET-D-RIGHT",
+        "kind": "作者",
+        "ruling": "「画面の右側に出す」",
+        "status": "確定（作者、2026-12-31 23:15）",
+        "reason": "問い 1。ほかの選択肢は「画面全体を切り替える」。選択肢の字は統合担当の字。ページ https://claude.ai/artifact/3Dvwu9eCHeBQRnX4btWumi"
+      },
+      {
+        "id": "P4-SET-D-AUTO-CLOSE",
+        "kind": "作者",
+        "ruling": "「自動で閉じる」",
+        "status": "確定（作者、2026-12-31 23:15）",
+        "reason": "問い 2（画面の右側に設定を開いている時に緊急地震速報が届いた時）。ほかの選択肢は「開いたままにする」"
+      },
+      {
+        "id": "P4-SET-D-GEAR",
+        "kind": "作者",
+        "ruling": "「時計の枠とは分離して配置してください。」、置き場は「右の列の上に置く」",
+        "status": "確定（作者、2026-12-31 23:15 と 23:20）",
+        "reason": "問い 3 と、その後の 1 問（ページ https://claude.ai/artifact/33X8kriTEpNtGMH9Uy8nG6）。見せた字: 「右列を格納」ボタンのすぐ左で同じ高さ、緊急地震速報のカードが出ている間は出さない"
+      },
+      {
+        "id": "P4-SET-D-LOCAL",
+        "kind": "作者",
+        "ruling": "B: 表示の server は Pi の中（127.0.0.1）だけに開き、合言葉は作らない。書き込みも 127.0.0.1 からだけ",
+        "status": "確定（作者の裁定の記録、2026-11-19 20:4x。原文の「」は残っていない）",
+        "reason": "計画 §5.1 の P4-PLAN-D-REMOTE。別の端末から開く形は切替の後の項"
+      },
+      {
+        "id": "P4-SET-D-ATTRIBUTION",
+        "kind": "作者",
+        "ruling": "地図の出典と加工の記載を、設定画面に置く。主画面には出さない",
+        "status": "確定（作者、2026-11-21。中身は選択肢の字で統合担当の字）",
+        "reason": "P4-GIS-D-ATTRIBUTION=A（作者「地図についてはすべて推奨でお願いします。」、2026-11-21 17:51）"
+      },
+      {
+        "id": "P4-SET-D-SPLIT",
+        "kind": "統合担当",
+        "A": "1 つの契約を 3 つに割る。発注 1 は FlEq の側の書き込み、発注 2 は歯車と設定の枠、発注 3 は地域。1 と 2 は一緒に main へ入れる。3 は、設定した地域を画面に出す契約の後",
+        "B": "発注ごとに契約を分ける",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "どの発注も同じ項目の表と同じ返事を使うので、契約を分けると字が 2 か所になる。3 を分けるのは、今の画面に地域を使う物が無く、選んでも画面が何も変わらないため"
+      },
+      {
+        "id": "P4-SET-D-AFTER-SCALE",
+        "kind": "統合担当",
+        "A": "発注 1・2 は、表示スケール（P4-DISPLAY-SCALE-001）の 2 つの発注が main に入った後",
+        "B": "表示スケールを待たず、津波の線と出典だけで先に入れる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "B でも動くが、選べる物が津波の線の 1 つだけになり、作者に見せた枠と違う。A なら、書く側の表と枠を 1 回で作れる"
+      },
+      {
+        "id": "P4-SET-D-BEFORE-STOW",
+        "kind": "統合担当",
+        "A": "歯車を、列の格納のボタンより先に入れる。ボタンが入る場所は空けておく",
+        "B": "列の格納の契約の後に入れる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "歯車の場所は格納のボタンが在っても無くても同じ。先に置いても、後の契約が歯車を動かさずに済む"
+      },
+      {
+        "id": "P4-SET-D-SAVE-FIRST",
+        "kind": "統合担当",
+        "A": "保存できた後に、動いている FlEq と画面の値を替える。保存できなければ何も替えない",
+        "B": "REPL と同じに、先に替えて、保存できなければ知らせる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "B だと、保存できなかった値が、起動し直した日に黙って戻る。画面の利用者は端末の 1 行を見ない"
+      },
+      {
+        "id": "P4-SET-D-WEATHER-CLOSE",
+        "kind": "統合担当",
+        "A": "この契約で、新しく出たかの判定を作る",
+        "B": "右の列に気象の警報のカードを出す契約が、同じ配送でこの決まりを入れる。それまでは閉じない",
+        "ruling": "B",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "作者に見せた字（統合担当の決め）は「特別警報とレベル 5 が新しく出た時も閉じる」。今の main の右の列には気象の警報のカードが無く、設定が隠す物が無い。「新しく出た」の判定を持つ契約もまだ無く、直前の値と比べるだけでは、FlEq の起動し直しの後に、続いている警報で閉じる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。設定を閉じる・歯車を出さないの判定は、通常・訓練・試験のどの緊急地震速報のカードでも同じ。電文の受信・判定・通知・音は変わらない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SETTINGS-REGION-001",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）の中で、設定を変えられるようにする。今は fleq config set で変え、FlEq を起動し直すまで画面が替わらない。直した後は、右の列の上の歯車を押すと画面の右側に設定の枠が出て、カードと時計の大きさ・津波の線の点滅を押すと、起動し直さずに画面が替わり、設定の file にも残る。地図の出典もここで読める。自宅の地域は、設定した地域を画面に出す契約の後の発注で足す。開けるのは、FlEq を動かしている機械のブラウザだけ。発注は 3 回（1 書き込みの経路、2 歯車と枠、3 地域）。残る差は AC07 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-settings-region.json",
+      "reconstruction/contracts/p3-cli-repl.json",
+      "reconstruction/contracts/p4-region-read.json",
+      "reconstruction/contracts/p4-tsunami-line.json",
+      "reconstruction/contracts/p4-gis-assets.json",
+      "reconstruction/contracts/p4-status-notices.json",
+      "reconstruction/contracts/p4-order-plan.md",
+      "P4-DISPLAY-SCALE-001 と P4-SCENE-002 の契約（この起草の時は main に無い。割り当ての時の main で読む）",
+      "reconstruction/src/cli",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/screen",
+      "reconstruction/assets/gis/manifest.json",
+      "reconstruction/test/cli",
+      "reconstruction/test/host/host.test.ts",
+      "reconstruction/test/screen"
+    ],
+    "allowedPaths": [
+      "【発注 1】reconstruction/src/http-sse/http-sse.ts（書き込みの経路 1 本と、その受け付けの確かめだけ。今ある経路の答えは変えない）",
+      "【発注 1】reconstruction/src/host/host.ts（画面へ渡す設定の値を、動いている間に替えられるようにする所と、書き込みの口を表示の server へ渡す所だけ）",
+      "【発注 1】reconstruction/src/runtime/composition-root.ts（host の値が替わった後に、画面へ送る値を 1 回作り直す口だけ）",
+      "【発注 1】reconstruction/src/cli/cli.ts・reconstruction/src/cli/settings.ts（config set と画面が同じ確かめを使う形、file の読みから書きまでを process の中で 1 つずつにする所、画面から変えてよい項目の表だけ。設定の欄は足さない）",
+      "【発注 1】reconstruction/test/http-sse/settings-write.test.ts（新しい file。T01）、reconstruction/test/cli/settings-write.test.ts（新しい file。T02）、reconstruction/test/host/host.test.ts（末尾に T03 を足すだけ）",
+      "【発注 2】reconstruction/src/display/screen/settings-panel.ts（新しい file。枠に出す字と、出典の字）",
+      "【発注 2】reconstruction/src/display/screen/main.ts・reconstruction/src/display/screen/frame.ts・reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（歯車と枠を描く・押す・閉じる所だけ）",
+      "【発注 2】reconstruction/contracts/p4-display-shell.types.ts（ShellFrame に、歯車の場所の欄 1 つだけ。出さない時は null）",
+      "【発注 2】reconstruction/test/screen/settings-panel.test.ts（新しい file。T04）、reconstruction/test/screen/screen-fixture.ts（ShellFrame を組む所に欄を足すだけ）、reconstruction/test/screen/smoke.mjs（T05 の場面を足すだけ）",
+      "【発注 3】発注 1・2 の file の地域の分と、reconstruction/src/cli/region.ts（選択肢の一覧を今の表から作る所だけ）、T06 の試験の file",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC08 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D05",
+      "D10"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P4-REPL-SAVE-OVERLAY-001",
+      "P4-REGION-READ-001",
+      "P4-TSUNAMI-LINE-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-STATUS-NOTICES-001",
+      "P4-GIS-ASSETS-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-EEW-CANCEL-CARD-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame",
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayHostView"
+    ],
+    "publicFunctions": [
+      "設定を書き込む経路 POST /api/display/settings を 1 本（AC01）。無いと、画面から値を渡す手段が無い",
+      "設定の値を 1 つ確かめる関数は、config set と画面で 1 つ（AC02 (2)）。無いと、画面で保存できた値で FlEq が起動しない食い違いが起きる",
+      "画面へ送る値を作り直す口を 1 つ（AC03 (1)）。無いと、次の電文か接続の変化が来るまで画面が替わらない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [
+      {
+        "id": "P4-SET-DLV-01",
+        "target": "押してから画面が替わるまで",
+        "limit": 2000,
+        "unit": "ms",
+        "scope": "設定の file の書き込みが 500ms 以内に終わる機械で、FlEq の起動が済んでいる時。書き込みが遅い時は、その分だけ延びる",
+        "source": "通常の公開の保留は最長 1,000ms（P4-DC-DLV-01）。残りは往復と描画の置き値で、まだ測っていない"
+      }
+    ],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SET-RES-01",
+        "target": "書き込み 1 回の本文",
+        "limit": 1024,
+        "unit": "byte",
+        "scope": "越えた分は読まずに断る。項目 1 つと値 1 つで、いちばん長い地域の値でも足りる",
+        "source": "統合担当の置き値"
+      },
+      {
+        "id": "P4-SET-RES-02",
+        "target": "同時に受け付ける書き込み",
+        "limit": 1,
+        "unit": "件（FlEq 1 つにつき）",
+        "scope": "前の書き込みの途中に来た要求は、待たせずに断る。断られた要求の値は保存されない。画面は返事が来るまで次を送らないので、当たるのは画面を 2 つ開いて同時に押した時",
+        "source": "統合担当の置き値"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [
+      "設定の file（config.json）の tsunamiBlink と displayScale。発注 3 で region。欄の名前と形は今のまま"
+    ],
+    "nonPersistedFields": [
+      "設定の枠を開いているか、奥のページ、選びかけの地域、10 分の数え"
+    ],
+    "outOfScope": [
+      "別の端末のブラウザから開く事と、合言葉（切替の後）",
+      "画面を起こす設定。起こす仕組みも設定の欄もまだ無い。見せた図の「緊急地震速報（警報）や津波警報などで、消えた画面を点ける」の行は、仕組みを作る契約が枠に足す",
+      "減光の希望。値がまだ決まっていない（DS-OPEN-02）",
+      "regionScope、「設定した地域は対象外」の字としきい値、下げた緊急地震速報のカードを設定した地域で戻す事（DS-LAYER-50）。計画の R0 の行に残し、設定した地域を画面に出す契約と一緒に決める",
+      "端末の側の設定（sound・notify・mute・summaryInterval・promptClock・waitTipIntervalMin・eewLog・eewLogFields）を画面から変える事。作者の 2026-11-07 の裁定（設定画面は両方を触れる）の残り。REPL が持っている値との合わせ方を、その契約で決める",
+      "特別警報とレベル 5 が新しく出た時に閉じる事（P4-SET-D-WEATHER-CLOSE）。右の列に気象の警報のカードを出す契約が、同じ配送で入れる",
+      "列を格納するボタンと、格納している間の歯車の場所",
+      "今ある GET の経路に、Host の確かめを足す事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SET-AC01",
+        "requirement": "【発注 1】書き込みの経路。(1) POST /api/display/settings が、JSON の本文 {\"key\": 項目の名前, \"value\": 値} を 1 つ受ける。欄の過不足と、項目 2 つ以上は断る (2) 受けるのは、次の全部が揃った要求だけ。イ 要求の Host の名前が 127.0.0.1 か localhost。ロ Origin が在り、「http://」にその Host を続けた字と同じ。ハ 本文の種類が application/json。ニ 本文が P4-SET-RES-01 以内。1 つでも外れたら、設定の file を読みも書きもしない (3) 場面: Pi のブラウザで別のサイトを開いていて、そのページが http://127.0.0.1:7789/api/display/settings へ送る → Origin が違うので断られ、設定は変わらない。別のサイトの名前が後から 127.0.0.1 を指すように替わっても、Host の名前が違うので断られる (4) 別の origin を許す返事の header を、どの答えにも付けない (5) 答えは JSON で、保存できた時は 200。断る時は、理由の種類を 1 つだけ返す: 項目か値が使えない 400、送り元が違う 403、本文が長い 413、本文の種類が違う 415、前の書き込みの途中 429、保存できない 500、FlEq の起動か停止の途中 503。答えと診断に、設定の file の中身・ほかの項目の値・file の path を入れない (6) 測定用の IPv4 で開いた server と、書き込みの口を渡さない起動では、この経路は無い（今と同じ 405） (7) ほかの経路の GET 以外は、今と同じ 405",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      },
+      {
+        "id": "P4-SET-AC02",
+        "requirement": "【発注 1】変えてよい項目と保存。(1) 変えてよい項目は、tsunamiBlink と displayScale の 2 つ（発注 3 で region を足す）。ほかの名前は、設定に在る物も無い物も、同じ 400 で断り、在るかどうかを区別できる字を返さない。apiKey・appName・classifications・testMode・display・displayPort・displayHost・displayToken は、値も有無も画面へ出さない (2) 使える値は、fleq config set で保存できる値と同じ。型は JSON の型で見る（真偽は true・false、数は数。字の \"80\" は断る） (3) 保存は、その時の file を読み直し、押した項目だけを替える。別の端末の config set や REPL が先に書いた、ほかの項目を消さない。file が無ければ、押した項目だけで作る (4) 1 つの FlEq の中では、画面からの保存と REPL の保存が重ならない。場面: REPL で sound off を打った直後に、画面で津波の線を「点いたまま」にする → file には両方が残る (5) file が読めない・使えない値が在る・書けない時は、file を変えずに 500。今の値のまま動き続ける (6) 書き込みの途中で電源が落ちても、file は前の中身か新しい中身のどちらか（今の config set と同じ） (7) REPL が起動の間持ち続ける値は、変えてよい項目に入っていないので、REPL の次の保存で画面の変更が戻る事は無い。REPL が持つ項目を後で足す契約は、この条を守る形を先に決める",
+        "evidenceRefs": [
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/src/cli/repl.ts",
+          "reconstruction/contracts/p3-cli-repl.json"
+        ]
+      },
+      {
+        "id": "P4-SET-AC03",
+        "requirement": "【発注 1】起動し直さずに替わる事。(1) 保存できたら、動いている FlEq が画面へ送る値の host を新しい値にし、開いている全部の画面へ P4-SET-DLV-01 の内に届ける。電文が 1 通も来なくても届く (2) 保存できなかった時は、送る値も変えない (3) 送る値の形は変えない。tsunamiBlink は false の時だけ在り、displayScale は P4-DISPLAY-SCALE-001 のまま。同じ値を押した時は、保存はするが、新しい公開は起きない (4) 画面を閉じて開き直した時、ページを読み直した時、REPL で display off → on をした時も、替えた後の値 (5) 別の端末の fleq config set と、file を手で直した値は、今と同じに、FlEq を起動し直すまで効かない (6) 受信・判定・通知・音・端末の表示は変わらない。書き込みを待つ間も、電文の受信と画面への公開は止まらない",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p4-tsunami-line.json"
+        ]
+      },
+      {
+        "id": "P4-SET-AC04",
+        "requirement": "【発注 2】歯車と、開く・閉じる。(1) 歯車は、右の列の上の余白に置く、押せる四角の箱 1 つ。表示スケール 100% で、左端 1635.1・上端 1.25・37.5 四方（1920×1080 の画面の px）。ほかの表示スケールでは、画面の右上の隅を基点に、列と同じ割合で縮む。右の列にカードが在っても無くても同じ場所。その右の、列を格納するボタンの場所（幅 195.4、間 12）は空けておく (2) 歯車を押すと設定の枠が開き、開いている間にもう一度押すと閉じる。時計の枠を押しても開かない (3) 緊急地震速報のカード（取消・訓練・試験を含む）が 1 枚でも画面に在る間は、歯車を描かず、設定を開けない。開いている時に 1 枚目が出たら、そのカードを描く同じ描画で枠を消す。カードが無くなると歯車だけが戻り、枠は開かない (4) 津波の情報では閉じない。右側の枠は、地図の津波の線と左の列を隠さないため (5) 枠の「閉じる」を押した時、枠の中の操作が 10 分無い時（ページを止める操作と同じ、1 秒の処理の 600 回）、ページを読み直した時も閉じる。枠の外を押しても閉じない (6) 1 回の押下は 1 つの事だけをする。枠と歯車の上を押しても、後ろのカードは上がらず、開かず、ページも進まない。枠の外の押下は今のまま (7) 歯車と枠の中の押せる物は、Tab で移り、Enter と Space で押せる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-eew-cancel-card.json"
+        ]
+      },
+      {
+        "id": "P4-SET-AC05",
+        "requirement": "【発注 2】設定の枠。(1) 場所は、1920×1080 の画面で左端 1456・上端 40・幅 432。表示スケールで大きさも場所も変わらない（大きさを押した時に、押す物が動かない）。カードと時計より手前、上の中央の行とは重ならない。枠は 4px の緑（open-edge、#309564。押して開いた地震のカードと同じ、DS-LAYER-46。今の tokens.ts には無いので足す）。字は 30px、出典だけ 24px (2) 上から、見出し「設定」と「閉じる」、「カードと時計の大きさ」100%・90%・80%・70%・60%・50%、「津波の線」点滅させる・点いたまま、「地図の出典」と「見る」。作れない項目の行は出さない (3) 今の値に印を付ける。今の値は、画面が最後に受けた値で決める。押しただけで、まだ受けていない値を、今の値に見せない (4) 選択肢を押すと 1 回だけ送り、返事が来るまで、ほかの選択肢を押せない。今の値と同じ物は送らない (5) 保存できなかった時は、押した項目の下に「保存できませんでした。前の設定のままです」。5 秒の内に返事が無い時と、FlEq に届かない時は「FlEq から返事がありません。もう一度押してください」。次に押した時か、枠を閉じた時に消える。字は仮（main へ入れる前に作者に見せる） (6)「見る」を押すと、枠の中が出典のページに替わり、「戻る」で戻る。出典の字は、画面が形を読む地図の file の、manifest の attribution と sourceNotice の全部。承認番号も略さない (7) 枠の高さは、中身がどのページでも画面の下端（1080）を越えない。地震の行・時計の秒・ページ送り・津波の点滅は、開いている間も今のまま動く",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/assets/gis/manifest.json",
+          "reconstruction/contracts/p4-gis-assets.json",
+          "reconstruction/src/display/screen/tokens.ts"
+        ]
+      },
+      {
+        "id": "P4-SET-AC06",
+        "requirement": "【発注 3】地域。(1) 枠に「設定した地域」の行と「変える」を足す。値は、未設定・市区町村の名前・「選び直してください」（番号が表に無い、または気象の区域が決まらない）の 3 つを分ける (2)「変える」のページで、都道府県 → 市区町村 → 気象の区域の順に選ぶ。都道府県の一覧の先頭は「設定しない」。気象の区域は、候補が 2 つ以上の市区町村の時だけ出す。選択肢は、config set region が受ける表と同じ物から作り、1,894 の市区町村の全部が選べる (3) 選んだだけでは送らない。「この地域にする」を押した時に、1 回だけ保存する。必要な所まで選ぶまで押せない (4) 保存できたら「宮崎県宮崎市を保存しました」、気象の区域が在れば「北海道釧路市（気象の区域は釧路市阿寒）を保存しました」、「設定しない」なら「設定なしで保存しました」 (5) 保存の前に閉じた時（緊急地震速報で閉じた時を含む）は、選びかけを捨て、前の地域のまま。開き直すと、今の値から始まる (6) 保存できたら、起動し直さずに host の home が替わる。「設定しない」では欄が無くなる。画面の側は、地域を使う物の全部が、同じ描画で新しい地域に替わる (7) file に残る字は、config set region が受ける形。端末の config show で読める",
+        "evidenceRefs": [
+          "reconstruction/src/cli/region.ts",
+          "reconstruction/contracts/p4-region-read.json",
+          "reconstruction/contracts/p4-gis-city-map-tables.md"
+        ]
+      },
+      {
+        "id": "P4-SET-AC07",
+        "requirement": "残る差の全部（見えなくなる・遅れる・違って見える物）。(1) 設定を開いている間、右の列のカードの、枠の後ろの所が見えない。今の main では右の列に出るのは緊急地震速報のカードだけで、出ると枠が閉じる。気象の警報のカードが入った後は、新しい特別警報とレベル 5 で閉じる決まりが入るが、それより軽い警報は、閉じるまで読めない (2) 緊急地震速報で閉じた時は、理由の字を出さない。地域を選んでいる途中だった時は、選び直しになる（発注 3） (3) 緊急地震速報のカードが在る間（取消のカードの 10 分を含む）は、歯車が消え、画面からは設定を変えられない (4) 50% では歯車が 18.75px 四方になり、マウスで押しにくい。表示スケールは fleq config set でも戻せる (5) 押してから画面が替わるまで、最長で 2 秒ほど、前の値に印が残る (6) 大きさを替えると、見ていた行が別のページへ移る事がある（P4-DISPLAY-SCALE-001 の残る差と同じ） (7) 津波の線を「点いたまま」にすると、津波注意報の線と震度 7 の枠が見分けにくい。枠の中では、それを知らせない（config keys の説明には在る） (8) 画面を 2 つ開いて同時に押すと、片方は「保存できませんでした」になる。続けて押した時は、後から押した方が残る (9) 別の端末の fleq config set と同じ瞬間に保存すると、片方の変更が消える事がある（今の config set 同士と同じ）。config set で変えただけの値は、設定の枠に出ない (10) 同じ機械で動く、ブラウザでない program は、Host と Origin を自分で書けるので、この経路で 2 つの項目を変えられる。鍵と接続の項目には届かない (11) SSH の転送などで、手元の 127.0.0.1 を Pi の port へつないだ人は、別の端末から設定を変えられる (12) 保存の途中で FlEq を止めると、最後の 1 つが残らない事がある。画面には「返事がありません」が出る (13) 前の版の画面を開いたままのページには歯車が無い。読み直すと出る (14) 発注 3 までは、枠に地域の行が無く、地域は fleq config set region で変える。見せた図の、画面を点ける設定の行も無い",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-tsunami-line.json"
+        ]
+      },
+      {
+        "id": "P4-SET-AC08",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) p4-order-plan.md の R0 の行（発注の割り方、http-sse.ts の行の番号、起こす報の範囲は 2026-11-15 に裁定済み） (2) 「起動し直すまで替わらない」と書く所のうち、画面から変えた時に当たらなくなる物: P4-TSUNAMI-LINE-001 の P4-TSL-AC11 (3)、P4-DISPLAY-SCALE-001 の AC02 (2)・AC05（値が替わるのは起動し直しの時だけ、の字）・残る差の (1)、発注 3 で P4-REGION-READ-001 の AC03 (2)・AC04 (3)・AC05 (2) (3) spec と http-sse.ts の注の、表示の server が読むだけと読める所（配送の前に「GET」で検索して、当たった所だけ） (4) 表示設計 spec に、歯車と設定の枠の決まり（作者の答え 4 つと、統合担当の決め）。DS にも写す (5) tsunamiBlink と displayScale の config set の後の 1 行は、そのまま正しい（端末から変えた時は起動し直しが要る）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-tsunami-line.json",
+          "reconstruction/contracts/p4-region-read.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SET-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SET-AC01"
+        ],
+        "behavior": "契約境界。発注 1。本物の表示の server へ送る。Origin が無い・別の origin・同じ機械の別の port、Host が別の名前、本文の種類が違う・1,025 byte・欄の過不足で、どれも書き込みの口が 1 度も呼ばれず、AC01 (5) の種類で返る。揃った要求は 1 回だけ呼ぶ。1 つ目の途中の 2 つ目は 429。口の無い server の POST は 405"
+      },
+      {
+        "testId": "P4-SET-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SET-AC02"
+        ],
+        "behavior": "受入条件。発注 1。一時 directory の設定の file で流す。変えてよい 2 つの項目が保存され、ほかの項目が残る。apiKey・sound・知らない名前は同じ答えで、file が変わらない。字の \"80\" と 85 は断る。REPL の保存と画面の保存を同時に始めても両方が残る。使えない値の在る file と、書けない file では、file も渡した値も変わらない"
+      },
+      {
+        "testId": "P4-SET-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SET-AC03"
+        ],
+        "behavior": "受入条件。発注 1。host.test.ts の末尾。電文を 1 通も流さずに、書き込みの後の画面へ送る値の host が替わる。保存の失敗では替わらない。display を閉じて開き直した後の最初の値も、替えた後の値"
+      },
+      {
+        "testId": "P4-SET-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-SET-AC04",
+          "P4-SET-AC05"
+        ],
+        "behavior": "契約境界。発注 2。歯車の場所を 100・80・50% で照らし、緊急地震速報のカードが 1 枚・取消だけ・0 枚で、在る・無いが決まる。出典の字が、画面が読む形の file の manifest の字と一致する"
+      },
+      {
+        "testId": "P4-SET-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SET-AC04",
+          "P4-SET-AC05"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。歯車を押すと枠が (1456, 40) に出る。80% を押すと送信が 1 回で、値が届くまで印は動かず、届くと時計が縮み、枠は動かない。保存の失敗の字が出る。枠の上を押しても後ろのカードが上がらない。緊急地震速報 1 件の値を届けると、同じ描画で枠と歯車が消え、カードの全部が見える。0 件に戻すと歯車だけが出る。開いたまま 10 分で閉じる。出典のページの下端が 1080 を越えない"
+      },
+      {
+        "testId": "P4-SET-T06",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SET-AC06"
+        ],
+        "behavior": "受入条件。発注 3。選択肢が市区町村の全部を含み、送る値が config set region の確かめを全部通る。「設定しない」で欄が無くなる。気象の区域を選ぶまで押せない。選びかけで閉じた後は、前の値のまま"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と、地図の smoke を含む）、root の npm run build・npm test、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す（smoke は流さない）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "順は、P4-DISPLAY-SCALE-001 の発注 2 と P4-SCENE-002（main.ts の押下の見分けと smoke.mjs が同じ）→ 発注 1 → 発注 2 → 配送。発注 1 だけを main へ push しない（使う画面が無い書き込みの口だけが開く）。発注 3 は、設定した地域を画面に出す契約が main に入った後",
+      "設定に触る試験は XDG_CONFIG_HOME を一時 directory にして流す。本物の設定の file に書かない",
+      "最小の実装にする。項目の表は 1 つ。汎用の設定の枠組み・認証・項目を読む経路を足さない（今の値は snapshot に在る）。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ",
+      "足した試験が狙った理由で落ちるのを、欠陥を 1 つずつ入れて確かめ、報告する: Origin を見ない形で T01、画面の保存を REPL の保存の列の外に出す形で T02、保存の前に値を替える形で T03、緊急地震速報で枠を閉じない形で T05。今ある試験の期待が変わるなら、変えずに止めて報告する",
+      "Phase 0（発注 2）: 実装の前に、表示設計 spec の歯車と枠の決まり、使う token、倣うカードと押せる物の file:line を申告する。見本は prep-0101/setp の図（repo の外。統合担当が渡す）",
+      "http-sse.ts・host.ts・composition-root.ts・cli.ts・settings.ts・画面の file は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
+      "統合担当の確かめ: 100% と 80% で、枠を開いた所・出典のページ・保存の失敗の字・緊急地震速報 1 件で閉じた所を撮り、作者に見せる。AC05 (5) の 2 つの字も一緒に見せる。P4-SET-DLV-01 は Pi で 1 回測る",
+      "割り当ての時に統合担当が確かめる: 起草案の分岐 0 件、dependsOnContractIds に P4-DISPLAY-SCALE-001 と P4-SCENE-002 を足す（この起草の時の main に file が無い）、displayScale の欄の名前と確かめの場所が配送された物と合う事"
+    ],
+    "unresolvedQuestions": []
+  }
+}
