@@ -39,8 +39,8 @@ function folded(value: string, first: number, rest: number): string[] {
 }
 // 名前は多くて max 行。越える時だけ最後の行の終わりを「…」で切る（AC07 (6)）
 function clipped(name: string, width: number, max: number): string[] {
-  const chars = [...name].slice(0, 100); // 100 字は 2 行に入らない。先に切らないと、長い名前で字の数の 2 乗の計算になる
-  let rows = lines(chars.join(""), SIZE, width, 700);
+  const chars = [...name].slice(0, 100); // 先に切らないと、長い名前で字の数の 2 乗の計算になる。切った印を付けるのは、続きの空白を除くと 2 行に入る名前のため
+  let rows = lines(chars.length < [...name].length ? `${chars.join("")}…` : name, SIZE, width, 700);
   for (let k = chars.length - 1; rows.length > max && k > 0; k--) rows = lines(`${chars.slice(0, k).join("")}…`, SIZE, width, 700);
   return rows;
 }

@@ -359,7 +359,7 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
     expect(listed(noto, new Map([["o", ready(stations, 2)]]), at("20:31")).pages[0].slice(0, 3)).toEqual([HEAD, "ほか 2 地点は表示できません", "輪島港　1.2m以上"]);
     // (f) 数の前後の空白・見出しの箱と同じ順（数にならない高さは、高さの無い地点より前）・改行の無い長い名前（全部の字から 1 字ずつ削ると約 29 秒で、この試験の時間の上限 5 秒を越える）
     const bare = (name: string, height: TsunamiHeight): TsunamiStation => ({ ...sent({ name, first: null }), maxHeight: { dateTimeRaw: null, condition: null, height } });
-    const rows = listed(noto, new Map([["o", ready([sent({ name: "甲", cond: "観測中", first: null }), bare("乙", { value: { kind: "unknown", raw: "NaN" }, condition: null, description: null }), bare("丙", { value: { kind: "range", bound: "lower", value: 1.2, raw: "1.2\n" }, condition: "1.2m以上", description: null }), sent({ name: "丁".repeat(16_384), h: "３ｍ", first: null })])]]), at("20:31")).pages.flat().filter((words) => words !== HEAD);
-    expect(rows.map((words) => words.replace(/丁+/, "丁"))).toEqual(["丁", "丁…", "3m", "最大 16:40", "丙　1.2m以上", "乙", "甲　観測中"]);
+    const rows = listed(noto, new Map([["o", ready([sent({ name: "甲", cond: "観測中", first: null }), bare("乙", { value: { kind: "unknown", raw: "NaN" }, condition: null, description: null }), bare("丙", { value: { kind: "range", bound: "lower", value: 1.2, raw: "1.2\n" }, condition: "1.2m以上", description: null }), sent({ name: "丁".repeat(16_384), h: "３ｍ", first: null }), sent({ name: `港${" ".repeat(99)}東`, h: "２ｍ", first: null })])]]), at("20:31")).pages.flat().filter((words) => words !== HEAD);
+    expect(rows.map((words) => words.replace(/丁+/, "丁"))).toEqual(["丁", "丁…", "3m", "最大 16:40", "港 …　2m", "最大 16:40", "丙　1.2m以上", "乙", "甲　観測中"]);
   }, 5_000);
 });

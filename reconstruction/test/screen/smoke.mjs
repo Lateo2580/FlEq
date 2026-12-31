@@ -1303,10 +1303,10 @@ async function run() {
   twice.push(await release()); await settle(); twice.push(await pageOf()); await turns(1); twice.push(await pageOf());
   check("P4-TSS-T04 描く前に値を 2 つ受けても、次の 1 秒の処理で 1 ページ目へ戻る", same(twice, ["16/24", true, true, true, true, "11/11", "1/11"]), JSON.stringify(twice));
 
-  // 5 秒: 下の限りだけを、画面の時計で見る
+  // 5 秒: 下の限りは画面の時計で、上の限りは製品が渡す値で見る
   from = await count(); await evaluate(SHUT_ASKS);
   const late = [await show(sea([NIGHT], [report(2, 6, 26)])), await until(`window.__asks.at(-1).dropped`, 60_000), await pagesAre(12)], [{ ms: held }] = await asks(from); await drop();
-  check("P4-TSS-T04 答えの来ない要求は 5 秒で切れて、1 行が出る", same(late, [true, true, true]) && held >= 4_900, JSON.stringify([late, held]));
+  check("P4-TSS-T04 答えの来ない要求は 5 秒で切れて、1 行が出る", same(late, [true, true, true]) && held >= 4_900 && (await evaluate(`window.__limit`)) === 5_000, JSON.stringify([late, held]));
 
   // (b) 覆いと、描くまでの押下
   const layerOfF = () => evaluate(`[...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("F"))?.closest("#cards-top, #cards-middle")?.id ?? null`);
@@ -1526,7 +1526,7 @@ async function run() {
 
 // P4-TSS-T04: 文書の始めに入れる fetch の包み。津波の観測点の表の要求を、画面が出した時・終えた時・打ち切った時に記録する。__shut が在る間に出た要求は、開くまで送らない（配る側は 2 秒で 504 を返すので、答えを止めるのは画面の側）。__still が在る間は単調な時計が止まる
 const watchAsks = () => {
-  const send = window.fetch; window.__asks = []; window.__most = 0;
+  const send = window.fetch, timeout = AbortSignal.timeout; window.__asks = []; window.__most = 0; AbortSignal.timeout = (ms) => { window.__limit = ms; return timeout.call(AbortSignal, ms); };
   window.fetch = (url, options) => {
     if (!String(url).startsWith("/api/display/wire/detail")) return send.call(window, url, options);
     const query = new URL(url, location.href).searchParams, at = performance.now(), ask = { id: query.get("id"), revision: query.get("revision"), page: Number(query.get("page")), streamId: query.get("streamId"), live: true, dropped: false, ms: null };

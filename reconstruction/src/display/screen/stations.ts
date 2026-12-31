@@ -96,7 +96,7 @@ function readPage(body: unknown, { id, revision, page }: StationAsk, entry: Entr
     if (answer.kind !== "ok" || answer.part !== "stations" || answer.id !== id || answer.revision !== revision || answer.page !== page) return null;
     const items = list(answer.items).map(record), omitted = list(answer.omitted).map(record), from = entry.got.length + entry.omitted, all = from + items.length + omitted.length;
     for (let at = from, i = 0, k = 0; at < all; at++) if (items[i]?.index === at) i++; else if (omitted[k]?.index === at) k++; else return null;
-    if (all !== Math.min(from + PAGE, entry.stations) || (all === entry.stations) === (page + 1 < amount(answer.pageCount))) return null;
+    if (all !== Math.min(from + PAGE, entry.stations) || amount(answer.pageCount) !== Math.ceil(entry.stations / PAGE)) return null;
     return { stations: items.map(({ item }) => station(item)), omitted: omitted.length };
   } catch { return null; }
 }

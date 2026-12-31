@@ -126,13 +126,17 @@ describe("P4-TSS-T02 観測点の表の要求と状態は、見出し・応答�
     const seats = (...indexes: readonly number[]) => indexes.map((index) => ({ index, item: station(String(index)) })), lost = (...indexes: readonly number[]) => indexes.map((index) => ({ index, reason: "pageBudget" }));
     const rows: readonly (readonly [string, object, string])[] = [
       ["空のページ", { items: [] }, "取れない"], ["空のページで、続きが在る", { items: [], pageCount: 1000 }, "取れない"], ["全部届いたのに、続きが在る", { items: seats(0, 1, 2), pageCount: 1000 }, "取れない"],
-      ["途中なのに、続きが無い", { items: seats(0, 1) }, "取れない"], ["見出しより多い", { items: seats(0, 1, 2, 3) }, "取れない"], ["1 地点ずつ届く", { items: seats(0), pageCount: 3 }, "取れない"], ["重複", { items: seats(0, 1, 1) }, "取れない"], ["欠番", { items: seats(0, 2, 3) }, "取れない"],
+      ["全部届いたのに、ページの数が 0", { items: seats(0, 1, 2), pageCount: 0 }, "取れない"], ["途中なのに、続きが無い", { items: seats(0, 1) }, "取れない"], ["見出しより多い", { items: seats(0, 1, 2, 3) }, "取れない"], ["1 地点ずつ届く", { items: seats(0), pageCount: 3 }, "取れない"], ["重複", { items: seats(0, 1, 1) }, "取れない"], ["欠番", { items: seats(0, 2, 3) }, "取れない"],
       ["落ちた地点と重なる", { items: seats(0, 1), omitted: lost(1) }, "取れない"], ["落ちた地点に番号が無い", { items: seats(0, 1), omitted: [{}] }, "取れない"], ["間の 1 地点が落ちた", { items: seats(0, 2), omitted: lost(1) }, "そろった 1 2"]];
     for (const [name, change, want] of rows) {
       const one = line();
       one.follow([report("A", "1", 3)]); one.reply({ ...answer(one.ask, 3), ...change });
       expect([name, one.shown(), one.asked]).toEqual([name, want, ["A1/0"]]);
     }
+    // ページの数が、見出しの数と合わない
+    const three = line();
+    three.follow([report("A", "1", 150)]); three.reply({ ...answer(three.ask, 150), pageCount: 3 });
+    expect([three.shown(), three.asked]).toEqual(["取れない", ["A1/0"]]);
     // 2 ページ目が、1 ページ目の続きから始まらない
     const again = line();
     again.follow([report("A", "1", 150)]); again.reply(answer(again.ask, 150)); again.reply({ ...answer(again.ask, 150), items: seats(...Array.from({ length: 50 }, (_, i) => i)) });
