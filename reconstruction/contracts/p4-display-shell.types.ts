@@ -21,12 +21,12 @@ export type ShellCardForm = Readonly<{ head: readonly ShellRow[]; body: readonly
 // slot は最上層の緊急地震速報の場所の列と段の番号（右の列の段 0〜2 が 0〜2、左の列の段 0〜2 が 3〜5。P4-EEW2-AC04 (1)）で、null なら中間の層で列に入る。report が在って slot が null の物は、列へ下ろした取消のカード（P4-EEW-CANCEL-CARD-001）。
 // report は緊急地震速報のカードの報の区分（ほかのカードは null、P4-EEW2-AC07 (1)）、cancelHeight は取消のカードの中身の高さ（px。取消でないカードとほかのカードは null、AC04 (1)）。
 // mayHide は、どの形も入らないときに出さなくてよいカード（今日の地震だけ、DS-QROW-18）。
-// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、列の外に描くとき（緊急地震速報の場所・開いたカード）に番号のページを forms[0]・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。
+// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、列の外に描くとき（緊急地震速報の場所・開いたカード）に番号のページを forms[0]・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。coveredName は、覆われて暗い間に縦書きの箱に出す名前（省ける。空でない字。省けば箱を出さない。左の列の slot の無いカードだけに効く。P4-COVERED-NAME-001）。
 export type ShellEewReport = "forecast" | "warning" | "cancel";
 export type ShellCard = Readonly<{
   id: string; column: ShellColumn; place: number; take: number; slot: number | null; mayHide: boolean; token: string | null; inner: readonly [readonly ShellRow[], ...(readonly ShellRow[])[]] | null;
   report: ShellEewReport | null; cancelHeight: number | null;
-  forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null;
+  forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null; coveredName?: string;
 }>;
 // カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
 export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number) => readonly (() => ShellCard)[];
@@ -78,11 +78,11 @@ export type ShellMapPaint = Readonly<{ layer: ShellAreaLayer; code: string; toke
 export type ShellMapMark = Readonly<{ id: string; lat: number; lon: number; token: string; kind: "eewEpicenter"; letter: EewCardLetter | null; label: Readonly<{ text: string; x: number; y: number; training: boolean }> | null }>; // P4-MAP-AC07: token は × 印の芯、label は名札（x・y は画面の px で名札の箱の中心、training は札「訓練」）
 // 描く 1 枚。frame の cards は最上層（前から奥、開いたカードは先頭）、続けて中間の層（奥から手前）の順。openable は押して開けるカード。
 // under は下がった緊急地震速報のカードだけが持つ、そのカードを下げた上がったカードの id（ほかは空）。column は placement の列（P4-DS2-D-COLUMN-OF）。
-// mark はそのカードに描くページの表示（text は「2/4」の字、at は見出しの行か、カードの下端の最後の行か。DS-PAGE-11、DS-QROW-21）。stopped は右の列を止めている間の「停止中」、resume は「再開」で、出さない間は null（P4-SC2-AC03 (1)。左の列は見出しの件数の字を替えるので、いつも null）。
+// mark はそのカードに描くページの表示（text は「2/4」の字、at は見出しの行か、カードの下端の最後の行か。DS-PAGE-11、DS-QROW-21）。stopped は右の列を止めている間の「停止中」、resume は「再開」で、出さない間は null（P4-SC2-AC03 (1)。左の列は見出しの件数の字を替えるので、いつも null）。 nameBox は覆われて暗いカードの縦書きの名前の箱で、無ければ null。rect は縮める前の px、texts は名前を縦の並びで区切った字（つなぐと coveredName。横に並べる 2 桁の数字だけが token を持つ。P4-COVERED-NAME-001）。
 export type ShellDrawMark = Readonly<{ text: string; page: number; pages: number; at: "head" | "last"; stopped: string | null; resume: string | null }>;
 export type ShellDrawCard = Readonly<{
   id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; openable: boolean; under: readonly string[]; rows: readonly ShellRow[]; token: string | null;
-  mark: ShellDrawMark | null; column: ShellColumn;
+  mark: ShellDrawMark | null; column: ShellColumn; nameBox?: Readonly<{ texts: readonly ShellText[]; rect: ShellRect }> | null;
 }>;
 export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; stopped: Readonly<Record<ShellColumn, boolean>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null; tsunamiLines: boolean | null }>; // stopped は手で止めた列の印（P4-SC2-AC01）。tsunamiLines は津波予報区の線の file が読めたか。区切りの前は null（P4-TSL-AC04 (5)(6)）。silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は上の中央の状態の行で、上からの順（P4-SN-AC02・AC03）。token は面と字の色の鍵、height は行の高さ、texts は折った行ごとに 1 つ（P4-SN-AC04）。津波の線を引けない時の行は、作れなかったカードの行のすぐ下（P4-TSL-AC04）。分野の行の texts は、状態の字 1 つと、名前の段ごとの字を持つ束 1 つ（P4-DR-AC02・AC03）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。

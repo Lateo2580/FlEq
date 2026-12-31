@@ -896,6 +896,43 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
   });
 });
 
+// P4-CVN-T01 受入条件（P4-CVN-AC01・AC02・AC04 (3)）: 覆われて暗い左の列のカードの、縦書きの名前の箱の有無・字・場所
+describe("P4-CVN-T01 the name boxes of the dark cards in the left column", () => {
+  it("覆われて暗く、名前を渡した左の列のカードにだけ、決まった場所の箱が出る", () => {
+    const named = (id: string, place: number, height: number, coveredName?: string): ShellCard => card(id, "left", { place, take: place, forms: [form(height, [])], coveredName });
+    const eews = (...slots: readonly number[]) => slots.map((slot) => ({ ...eewCard(`e${slot}`, slot), coveredName: "緊急地震速報" })), cancelled = (slot: number) => eewCard(`e${slot}`, slot, "cancel", SHORT_CANCEL);
+    const quake = named("quake", 2, 300, "地震 24時間"), home = (height: number) => named("home", 0, height, "設定した地域"), tsunami = (height: number) => named("tsunami", 1, height, "津波注意報");
+    const FIVE = [0, 1, 2, 3, 4], three = [home(202.5), tsunami(169), quake], moved = [home(258.5), tsunami(169), quake];
+    const right = card("W", "right", { forms: [form(543, [])], coveredName: "警報" }), Q = (y: number) => ["quake", "地震 24時間", 596, y, 64, 180.8];
+    const T = (y: number) => ["tsunami", "津波注意報", 596, y, 64, 172], H = (y: number) => ["home", "設定した地域", 596, y, 64, 200.8];
+    const table: readonly (readonly [name: string, list: readonly ShellCard[], want: readonly unknown[], raised?: readonly string[], failed?: string])[] = [
+      ["(a) 緊急地震速報 3 件", [...eews(0, 1, 2), quake], []],
+      ["(a) 4 件", [...eews(0, 1, 2, 3), quake], [Q(56)]],
+      ["(a) 右 2 件・左 1 件", [...eews(0, 1, 3), quake], [Q(56)]],
+      ["(a) 左に取消の 1 件だけ", [cancelled(3), quake], [Q(56)]],
+      ["(a) 中の段だけ", [...eews(0, 1, 2, 4), named("quake", 2, 600, "地震 24時間")], [Q(395)]],
+      ["(a) 押して上げた時", [...eews(0, 1, 2, 3), quake], [], ["quake"]],
+      ["(b) 名前を渡さないカードと、名前を渡す右の列のカード・緊急地震速報のカード", [...eews(0, 1, 2, 3), named("quake", 2, 300), right], []],
+      ["(b) 下がって暗い緊急地震速報のカード", [...eews(0, 1, 2, 3), quake, right], [], ["quake"]],
+      ["(c) 5 件に 3 枚", [...eews(...FIVE), ...three], [H(56), T(275.5), Q(463.5)]],
+      ["(c) 津波のカードを上げて左の 2 件が下がる", [...eews(...FIVE), ...three], [H(56), Q(461.5)], ["tsunami"]],
+      ["(c) 6 件で 643・136・90", [...eews(...FIVE, 5), home(643), tsunami(136), named("quake", 2, 90, "地震 24時間")], [H(56), T(716), Q(904)]],
+      ["(c) D が在る間", [...eews(0, 1, 2, 3), home(258.5), tsunami(169)], [H(56), T(331.5)]],
+      ["(c) D が取消で低くなる", [...eews(0, 1, 2), cancelled(3), home(258.5), tsunami(169)], [H(56)]],
+      ["(c) 5 件で 258.5・169・地震", [...eews(...FIVE), ...moved], [H(56), T(331.5), Q(519.5)]],
+      ["(c) 5 件で D が取消で低くなる", [...eews(0, 1, 2, 4), cancelled(3), ...moved], [H(56), T(395), Q(583)]],
+      ["(c) 2 件の形で左の下の段だけ", [...eews(0, 4), named("quake", 2, 900, "地震 24時間")], [Q(564)]],
+      ["(d) 名前が空の字", [...eews(0, 1, 2, 3), named("quake", 2, 300, "")], [], [], ".coveredName"],
+    ];
+    for (const [name, list, want, raised = [], failed] of table) {
+      use(cards(list));
+      const frame = screenFrame(input(live, { shell: { ...IDLE, raised } }));
+      const boxes = frame.cards.flatMap(({ id, nameBox }) => (nameBox == null ? [] : [[id, nameBox.texts.map((text) => text.text).join(""), ...[nameBox.rect.x, nameBox.rect.y, nameBox.rect.w, nameBox.rect.h].map((value) => Math.round(value * 1000) / 1000)]]));
+      expect([name, boxes, frame.diagnostics.map((item) => (item.reason === "cardInvalid" ? item.field : item.reason))]).toEqual([name, want, failed == null ? [] : [failed]]);
+    }
+  });
+});
+
 // P4-MRT-T01 契約境界（P4-MRT-AC04）: 地図の file を読めない事を知らせる、上の中央の一番下の行
 describe("P4-MRT-T01 the lines for unreadable map files", () => {
   it("読めない file に合わせた行が一番下に足され、ほかの行と frame の値は、まだの時と同じ", () => {

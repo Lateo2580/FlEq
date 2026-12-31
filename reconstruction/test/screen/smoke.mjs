@@ -43,7 +43,7 @@ const t04 = ({ groups, collide }) => [
 const slots = (snapshot) => Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
   forms: [{ head: [head("緊急 " + i)], body: [], maxPages: null, minBodyRows: 0 }] }));
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [{ ...head("ほかのカード"), height: snapshot.smokeQuake.beside }], body: [], maxPages: null, minBodyRows: 0 }] })]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない） */ const source = (snapshot) => snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, coveredName: snapshot.smokeQuake.name, forms: [{ head: [{ ...head("ほかのカード"), height: snapshot.smokeQuake.beside }], body: [], maxPages: null, minBodyRows: 0 }] })]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない）と、その箱の覆われた時の名前（省ける、P4-CVN-T02） */ const source = (snapshot) => snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
   { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
   ...slots(snapshot),
@@ -1003,6 +1003,41 @@ async function run() {
   const next = (text) => { const [page, all] = text.split(" ")[2].split("/").map(Number); return `地震 24時間 ${(page % all) + 1}/${all} 停止中`; };
   check("P4-SC2-T04 (c) 暗いカードの番号を押すとカードが手前へ上がるだけで、もう 1 度押すと次のページで止まる", dim.before[1] === "cards-middle" && dim.before[2] === 0 && JSON.stringify(dim.raised) === JSON.stringify([dim.before[0], "cards-top"])
     && JSON.stringify(dim.pressed) === JSON.stringify([next(dim.before[0]), "cards-top"]), JSON.stringify(dim));
+  // P4-CVN-T02（P4-CVN-AC01〜AC03）: 緊急地震速報 4 件で暗い左の列の、縦書きの名前の箱。箱は押下の相手にしないので、手前に見えるかは、読む間だけ相手にして見る
+  const named = (beside, name, slots = 4, scale = 100) => () => { const base = quakeSnapshot(beside); return { ...base, host: { ...HOST, scale }, smokeSlots: slots, smokeQuake: { ...base.smokeQuake, name } }; };
+  const nameRead = () => probe(`[...document.querySelectorAll(".fx-namebox")].map((node) => { const r = node.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(node); const ink = range.getBoundingClientRect(), digits = node.querySelector(".fx-namebox-digits")?.getBoundingClientRect();
+    node.style.pointerEvents = "auto"; const front = [r.top + 20, r.bottom - 5].every((y) => node.contains(document.elementFromPoint(r.left + r.width / 2, y))); node.style.pointerEvents = "";
+    let dark = false; for (let at = node; at != null; at = at.parentElement) dark ||= getComputedStyle(at).filter !== "none";
+    const near = (value) => Math.round(value * 10) / 10;
+    return { text: node.textContent, box: [r.left, r.top, r.width, r.height].map(near), pad: [ink.top - r.top, r.bottom - ink.bottom].map(near), inside: ink.left >= r.left && ink.right <= r.right, digits: digits == null ? null : [digits.width, digits.height].map(near), front, dark }; })`);
+  // 字は、枠と内側の 14px を空けて、宣言した高さにちょうど入る（本物の書体の時だけ見る）
+  const fitted = (item, k = 1) => FONT_DIR == null || (item.inside && item.pad.every((value) => Math.abs(value - 14 * k) <= 0.6));
+  const besideAt = parentOf("ほかのカード"), firstEew = parentOf("緊急 3"), QUAKE_BOX = [596, 56, 64, 180.8];
+  await show(named(0, undefined, 0)); // 上の場面で上げたカードを戻す
+  const none = await nameRead(); await show(named(0));
+  const box1 = await nameRead(); await show(named(0));
+  const box2 = await nameRead(); await show(named(0, undefined, 4, 80));
+  const box80 = await nameRead(), quake80 = await boxOf(".fx-quakes"); await show(named(0));
+  check("P4-CVN-T02 4 件で「地震 24時間」の箱が 1 つ出て、同じ中身の続報の後も在り、字が縦に並んで収まり、「24」は 1 字分の高さに横に並ぶ", none.length === 0 && box1.length === 1 && box1[0].text === "地震 24時間" && same80(box1[0].box, QUAKE_BOX) && same80(box1, box2) && fitted(box1[0])
+    && box1[0].digits != null && box1[0].digits[1] > 25 && box1[0].digits[1] < 31, JSON.stringify([none, box1, box2]));
+  check("P4-CVN-T02 箱に暗さが掛からない", box1.length === 1 && !box1[0].dark, JSON.stringify(box1));
+  check("P4-CVN-T02 80% で、箱の場所と字がカードと一緒に縮む", box80.length === 1 && same80(box80[0].box, [476.8, 44.8, 51.2, 144.6]) && fitted(box80[0], 0.8) && Math.abs(quake80.l - 108.8) < 0.1 && Math.abs(quake80.t - 32) < 0.1, JSON.stringify([box80, quake80]));
+  const pressed = [];
+  await tap(628, 146); pressed.push((await nameRead()).length, await evaluate(quakeAt), await evaluate(firstEew));
+  await tap(60, 100); pressed.push((await nameRead()).length, await evaluate(quakeAt), await evaluate(firstEew));
+  check("P4-CVN-T02 箱の上を押すとカードが手前へ出て箱が消え、下がった緊急地震速報のカードを押すと箱が戻る", JSON.stringify(pressed) === JSON.stringify([0, "cards-top", "cards-middle", 1, "cards-middle", "cards-top"]), JSON.stringify(pressed));
+  // 低い「津波注意報」（40〜160）の箱は 56〜228 で、下の端が「地震 24時間」のカード（177 から）の上に在る。下の箱は 16 空けて 244 から
+  await show(named(120, "津波注意報"));
+  const low = await nameRead();
+  check("P4-CVN-T02 低いカードの箱の下の端が、下の暗いカードより手前に見える", same80(low.map((item) => [item.text, item.box[1], item.front]), [["津波注意報", 56, true], ["地震 24時間", 244, true]]) && low.every((item) => fitted(item)), JSON.stringify(low));
+  await tap(628, 215);
+  const lower = [await evaluate(quakeAt), await evaluate(besideAt)];
+  await tap(60, 100);
+  check("P4-CVN-T02 箱がカードの外へ出た所を押すと、下のカードが手前へ出る", JSON.stringify(lower) === JSON.stringify(["cards-top", "cards-middle"]), JSON.stringify(lower));
+  const words = [];
+  for (const [beside, name] of [[120, "大津波警報"], [120, "設定した地域"], [0, undefined]]) { await show(named(beside, name)); words.push(await nameRead()); }
+  check("P4-CVN-T02 同じカードの名前が替わると新しい字の箱だけになり、字は宣言した高さに収まり、カードが無くなると箱も無くなる", same80(words.map((list) => list.map((item) => [item.text, item.box[3]])), [[["大津波警報", 172], ["地震 24時間", 180.8]], [["設定した地域", 200.8], ["地震 24時間", 180.8]], [["地震 24時間", 180.8]]])
+    && words.flat().every((item) => fitted(item)), JSON.stringify(words));
   // (d) 大きいカードの点
   const bigCard = (eventId, serial) => () => eewSnapshot(sequence, [eewCard(0, { eventId, serial, rows: Array.from({ length: 24 }, (_, i) => area(String(600 + i), 4)) })], 0);
   await show(bigCard("20990101000097", 3));

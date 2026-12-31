@@ -21,7 +21,7 @@
      暗くするのは明るさを下げる形で、不透明度では透かさない（DS-OPEN-62） */
   .card { position: absolute; box-sizing: border-box; overflow: hidden; background: var(--c-surface); border-radius: var(--card-radius);
     outline: var(--card-border) solid var(--c-surface-edge); outline-offset: calc(-1 * var(--card-border)); }
-  .card.dim { filter: brightness(var(--dim)); }
+  .card.dim { filter: brightness(var(--dim)); } /* 縦書きの名前の箱（P4-CVN-AC02、DS-CSS-22）: カードの子にすると暗さが掛かるので隣に置く。2 桁の数字は 1 字分に横に並べる */ .fx-namebox { position: absolute; box-sizing: border-box; padding: var(--space-s3) 0; background: var(--c-surface); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--name-box-radius); font-weight: 700; writing-mode: vertical-rl; line-height: calc(var(--name-box-w) - 2 * var(--card-border)); white-space: pre; } .fx-namebox-digits { text-combine-upright: all; }
   .row { display: flex; align-items: baseline; box-sizing: border-box; overflow: hidden; padding: 0 var(--space-s5); }
   .r-head { justify-content: space-between; gap: var(--space-s4); }
   .r-divider { border-top: var(--card-divider) solid var(--c-divider); padding-top: var(--space-s3); }

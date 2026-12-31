@@ -137,7 +137,7 @@ const quakeCards: ShellCardSource = (snapshot, nowMs) => {
       ({ head, body: quakeRows(rows, today, (quake) => content(quake, clear)), maxPages: null, minBodyRows, keepPages: KEEP_PAGES });
     // 見出しだけの形は、「0 件」だけのカードになる時は使わない（AC01 (6)）
     const forms = [paged(normalContent, 2), paged(compactContent, 1), ...(count === 0 ? [] : [{ head, body: [], maxPages: 1, minBodyRows: 0 }])];
-    return { id: "quake", column: "left", place: 2, take: 2, slot: null, mayHide: true, token: "quake-card", inner: null, report: null, cancelHeight: null, forms, opened: null };
+    return { id: "quake", column: "left", place: 2, take: 2, slot: null, mayHide: true, token: "quake-card", inner: null, report: null, cancelHeight: null, forms, opened: null, coveredName: "地震 24時間" };
   }];
 };
 

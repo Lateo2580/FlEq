@@ -38,6 +38,7 @@ describe("P4-QCD-T01 the card from sample telegrams", () => {
     expect(body(detail)).toEqual([[159.5, "6弱", "駿河湾", "M6.6 深さ 20km", "05:07", "津波情報あり"]]);
     expect([flash, detail].map((card) => card.forms[0].body[0].id)).toEqual(["quake:normal:20090811050711", "quake:normal:20090811050711"]);
     const [far] = await play(["32-35_01_03_100514_VXSE53", "2009-11-09T20:15:05+09:00"]);
+    expect(flash.coveredName).toBe("地震 24時間"); // P4-CVN-T01（P4-CVN-AC01 (3)）
     expect(body(far)).toEqual([[145, "遠地", "南太平洋", "M7.1 深さ 570km", "19:45"]]);
     // M の説明の字と深さは 376px の 1 行に入らないので、間で折る
     const [source] = await play(["33_12_01_240613_VXSE52", "2012-02-14T21:42:05+09:00"]);
