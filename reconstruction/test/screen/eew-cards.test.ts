@@ -638,6 +638,13 @@ describe("P4-EHR-T01 the row of the home area in the EEW cards", () => {
     expect([read(tall)[1], height(page(tall))]).toEqual([[37.5, 60], 1000]);
   });
 
+  it("続報の一覧から設定した地域が外れたら欄が消え、時刻が替われば欄の時刻も替わる", async () => {
+    const next = (areas: readonly (readonly [string, string, string])[], time: string) => synth(1, { serial: 2, areas, body: put("632", `<ArrivalTime>2099-01-01T09:00:${time}+09:00</ArrivalTime>`) });
+    const homes = async (second: Input) => read((await show([[over, two], [second]], { home: "632" }))[0])[0];
+    expect(await homes(next([["622", "6-", "6-"]], "00"))).toEqual([]);
+    expect(await homes(next([["622", "6-", "6-"], ["632", "4", "4"]], "07"))).toEqual([[LABEL], ["4", NAME("632"), "09:00:07"]]);
+  });
+
   it("設定が無い・一覧に無い・取消のカードには欄が無く、行は設定が無い時と同じ。計算が止まって 1 枚へ減ったカードには、欄の字と時刻が残る", async () => {
     for (const publishes of [[[REAL]], [[REAL, two]], [[REAL, two, three]]]) expect(await show(publishes, { home: "100" })).toEqual(await show(publishes, {}));
     const cancelled = [[over, two], [synth(1, { serial: 2, cancel: true })]];
