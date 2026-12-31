@@ -592,8 +592,8 @@ async function run() {
       && JSON.stringify(raise.shown) === JSON.stringify([["6弱", "2"], ["5弱", "2"], ["6弱", "2"], ["6弱", "1"]]), JSON.stringify(raise));
 
   // e0-fit-r5 の P2-1: 2 件の形で長い震源名（漢字 64 字・英大文字 192 字）、区域 412・622 を同じ予測震度 4、相手はふつうの 1 件。
-  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端が発表時刻の字の上端より上で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 448±1px なら Pass。
-  // 448 は置き場のモデルの数（2 件の形のカードの高さ 492 − 発表時刻の行の高さ 44、eew-cards.test.ts の AT_TOP と同じ）で、画面の実測から作らない（P4-R1-TESTS-001）。行の中の字の上下（実測 455px）は縛らない
+  // 2 件の形も一覧を 1 行は残す（作者の答え 2026-12-16 12:1x「2 件の形も 1 行は残す」）。震源の字が「…」で切れ、一覧の行が 1 行以上、最後の行の下端がカードの上端から 478px 以下（計測の許し 0.5px）で、発表時刻の字がカードの中で、発表時刻の字を包む行（.row）の上端がカードの上端から 243±1px なら Pass。
+  // 243 は行の高さの和（上の内側 16＋見出し 48＋間 8＋最大予測震度の行 80＋間 8＋震源 2 行 75＋間 8、P4-ETL-AC03 (5)）、478 はカードの高さ 492 − 14 で、画面の実測から作らない（P4-R1-TESTS-001）。行の中の字の上下は縛らない
   for (const [kindName, hypo] of [["漢字 64 字", "震".repeat(64)], ["英大文字 192 字", "W".repeat(192)]]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, [eewCard(0, { hypo: { text: hypo, cut: true }, top: [area("412", 4), area("622", 4)] }), eewCard(1)], 0), true);
@@ -605,10 +605,22 @@ async function run() {
         atTop: at == null ? null : Math.round((at.getBoundingClientRect().top - c.top) * 10) / 10, atBottom: at == null ? null : Math.round((at.getBoundingClientRect().bottom - c.top) * 10) / 10,
         rowTop: atRow == null ? null : atRow.getBoundingClientRect().top - c.top,
         height: Math.round(c.height * 10) / 10, cut: card.textContent.includes("…") }; })()`) : null;
-    check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、発表時刻の字より上に出る`,
-      painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= value.atTop + 0.5
-        && value.rowTop != null && Math.abs(value.rowTop - 448) <= 1, JSON.stringify({ painted, value }));
+    check(`P4-EEW2 2 件の形の長い震源名 ${kindName}・区域 412・622 で震源が「…」で切れ、一覧が 1 行以上、478px までに出る`,
+      painted && value != null && value.cut && value.rows >= 1 && value.atTop != null && value.atTop >= -0.5 && value.atBottom <= value.height + 0.5 && value.bottom <= 478.5
+        && value.rowTop != null && Math.abs(value.rowTop - 243) <= 1, JSON.stringify({ painted, value }));
   }
+
+  // P4-ETL-T02 (b): いちばん広い発表時刻が 170px の欄に入り、M と深さの字と 10px 以上離れて同じ行に並ぶ（本物の書体で見る）
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [eewCard(0, { mag: { v: "7.4", desc: null, cut: false }, depth: { v: "-110000", desc: null, cut: false }, reportTime: "2099-01-01T00:00:00+09:00", top: [area("412", 4)] }), eewCard(1)], 0), true);
+  const besidePainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const beside = !besidePainted ? null : await probe(`(() => { const time = [...document.querySelectorAll(".fx-eewc-time")].find((t) => t.textContent === "00:00:00 発表"), row = time?.closest(".row"), box = row?.getBoundingClientRect();
+    const rect = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+    if (time == null || row.children.length !== 2) return null; const t = rect(time), md = rect(row.children[0]);
+    return { text: row.children[0].textContent, width: t.width, gap: t.left - md.right, end: box.right - parseFloat(getComputedStyle(row).paddingRight) - t.right, inside: [t, md].every((r) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5) }; })()`);
+  const besideId = "P4-ETL-T02 発表時刻が M と深さの字の右に、170px の欄の中で並ぶ";
+  if (FONT_DIR == null) results.push({ id: besideId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(beside)}` });
+  else check(besideId, beside != null && beside.text === "M7.4 深さ 110km" && beside.width <= 170 && beside.gap >= 10 && Math.abs(beside.end) <= 0.5 && beside.inside, JSON.stringify(beside));
 
   // P4-EEWL-T02: 計算で決めた行が、そのまま画面の行になる。期待の行は字で書く（計算や描いた結果から取らない）。
   // 行ごとに字の矩形の上端が 1 つで、前の行より下にあり、欄（box）の内側の右端と行の箱の下端を越えない

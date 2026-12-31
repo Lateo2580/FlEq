@@ -159,8 +159,8 @@ function unknownMark(card: EewCard, big: boolean): [string, string] | null {
   return count < 10 ? [`区域不明 ${count}`, "eew-unknown"] : [`区域不明${count}`, "eew-unknown-tight"];
 }
 
-// 生きているカード（大・2 件・3 件以上）。発表時刻の行をカードの下端に置き、一覧との間を詰め物で埋める。
-// 大カードは入らない区域の行を次のページへ（DS-EEW-13）、2 件のカードは入るだけ（最後の行の下端が発表時刻の行の上端より上か同じ、DS-EEWS-10）
+// 生きているカード（大・2 件・3 件以上）。小さいカードの発表時刻は右下の行。2 件の形で一覧のある報は、字が 1 行に並べば M と深さの行（無ければ震源の行）の右に置き、一覧を下の空きの上まで使う（P4-ETL-AC01）。
+// 大カードは入らない区域の行を次のページへ（DS-EEW-13）、2 件のカードは入るだけ（DS-EEWS-10・48）
 function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][] {
   const big = shape === 1;
   const size = big ? E.big : E.small;
@@ -194,6 +194,8 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   const hypoWords = big ? words(hypoText(card), E.font.hypo, INNER, 700, (count) => E.big.hypo * count) : words(hypoText(card), E.font.body, INNER, 700, (count) => size.text * count);
   const mdWords = md == null ? null : big ? words(md, E.font.sub, INNER, 400, (count) => E.big.sub * count) : words(md, E.font.body, INNER, 700, (count) => size.text * count);
   const listed = !card.detectOnly && shape !== 3;
+  const issued = clock(card.reportTime), issuedText = issued === "" ? [] : [text(`${issued} 発表`, "eew-time")], beside = mdWords ?? hypoWords;
+  let moved = false; // 発表時刻を beside の行の右へ移したか。見出しの行の数を先に決めてから決める（P4-ETL-D-LONG-TEXT）
   const buildHead = (): ShellRow[] => {
     const head: ShellRow[] = [pad(size.top), ...headRows(card, size.head, big), pad(gap)];
     if (big && maxWords != null) {
@@ -209,33 +211,34 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
     }
     if (placeWords != null) head.push(row(placeWords.height(placeWords.count), "eew-line", [text(shown(placeWords), "eew-place")]));
     if (big) head.push(pad(gap), rule(true), row(hypoWords.height(hypoWords.count), "eew-line", [text(shown(hypoWords), "eew-hypo-big")]));
-    else head.push(pad(gap), row(hypoWords.height(hypoWords.count), "eew-line", [text(shown(hypoWords), "eew-bold")]));
-    if (mdWords != null) head.push(...(big ? [] : [pad(gap)]), row(mdWords.height(mdWords.count), "eew-line", [text(shown(mdWords), big ? "eew-sub-big" : "eew-bold")]));
+    else head.push(pad(gap), row(hypoWords.height(hypoWords.count), "eew-line", [text(shown(hypoWords), "eew-bold"), ...(moved && beside === hypoWords ? issuedText : [])]));
+    if (mdWords != null) head.push(...(big ? [] : [pad(gap)]), row(mdWords.height(mdWords.count), "eew-line", [text(shown(mdWords), big ? "eew-sub-big" : "eew-bold"), ...(moved ? issuedText : [])]));
     // 一覧は大カードと 2 件のカードだけ（DS-EEWS-06・10）。最大予測震度のみの報は出さない（DS-EEW-11）。区域が無ければ見出しを空ける（DS-EEW-23）
     if (listed) head.push(pad(gap), rule(big), row(size.text, "eew-listhead", rows.length === 0 ? [] : [text(card.assumed ? "予測震度" : "予測震度と到達予想時刻", "eew-label")]));
     return head;
   };
-  const footHeight = big ? E.big.text + E.big.bottom : E.at.line + E.at.bottom + E.line;
+  let footHeight = big ? E.big.text + E.big.bottom : E.at.line + E.at.bottom + E.line;
   // 行の id は区域コード（同じ報の同じコードは wire が 1 行にまとめている）
   // 一覧の札は大カードが is-small（72×44）、2 件のカードが is-xs（64×40、EewCardSmall の preview:99）
   const area = (item: EewAreaRow, room: number | null) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs", room);
   // 一覧の 1 行（Condition は 1 行）の分を残して見出しの字の行を減らす（大カードは作者の裁定 2026-12-16 問い 2 A、2 件の形は 12:1x「2 件の形も 1 行は残す」）。残さないと一覧が出ない。
   // 大カードのページ割りは 1 ページに 1 行は置くので全部の行の最小の高さの最大（ヘルツの 5 巡目の P1）、2 件の形は先頭から入るだけ載せるので先頭の行の分
   const reserve = listed ? Math.max(0, ...(big ? rows : rows.slice(0, 1)).map((item) => area(item, null).height)) : 0;
-  const head = fitted(buildHead, [maxWords, placeWords, hypoWords, mdWords], height - footHeight - reserve);
+  let head = fitted(buildHead, [maxWords, placeWords, hypoWords, mdWords], height - footHeight - reserve);
+  moved = shape === 2 && listed && lines(beside.text, beside.size, INNER - E.at.w - E.row, beside.weight).length === 1;
+  if (moved) { head = buildHead(); footHeight = E.small.list; }
   const room = height - sum(head) - footHeight;
   const areas = listed ? rows.map((item) => area(item, room)) : [];
   const bodies = big ? pages(areas, room) : [fill(areas, room)];
   return bodies.map((body, index) => {
-    const time = big ? "eew-time-big" : "eew-time";
-    const mark: ShellPart[] = bodies.length < 2 ? [] : [text(`${index + 1}/${bodies.length}`, time),
+    const mark: ShellPart[] = bodies.length < 2 ? [] : [text(`${index + 1}/${bodies.length}`, "eew-time-big"),
       ...(bodies.length <= 16 ? [group("eew-dots", bodies.map((_, k): [string, string] => ["", k === index ? "eew-dot-on" : "eew-dot"]))] : [])];
     // 大カードの下の行はページの表示だけ（発表時刻は第N報の行）
-    return [...head, ...body, pad(room - sum(body)), row(footHeight, "eew-foot", big ? mark : [text(`${clock(card.reportTime)} 発表`, time), ...mark])];
+    return [...head, ...body, pad(room - sum(body)), row(footHeight, "eew-foot", big ? mark : moved ? [] : issuedText)];
   });
 }
 
-// 入るだけ載せる（最後の行の下端が上限より上か同じ、DS-EEWS-10）
+// 入るだけ載せる（最後の行の下端が上限より上か同じ、DS-EEWS-10・48）
 function fill(rows: readonly ShellRow[], room: number): ShellRow[] {
   const kept: ShellRow[] = [];
   let used = 0;
