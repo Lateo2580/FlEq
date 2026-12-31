@@ -1,0 +1,295 @@
+{
+  "meta": {
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "ff652f9bf88f0f7631f0632f969fe7f53a267738e9694a41f9ee1fc877071100",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-CVN-D-BOX",
+        "kind": "作者",
+        "ruling": "「覆われたカードを暗くしつつ、縦書きで名前を出すようにしてください。」",
+        "status": "確定（作者、2026-11-27 18:21）",
+        "reason": "DS-LAYER-32。箱は暗くしない（DS-LAYER-33）"
+      },
+      {
+        "id": "P4-CVN-D-FORM",
+        "kind": "作者",
+        "ruling": "「箱の幅をもう少し狭めて最上層のカードと離すように」「幅はuで、箱の上端についてもスペースを設けてください。」「16pxでOKです！」",
+        "status": "確定（作者、2026-11-27 18:29〜18:36）",
+        "reason": "DS-LAYER-34。幅 64・間 16・縦書き 30px 太字。角と字の色（DS-LAYER-35）と、同じ列の箱の間 16（DS-LAYER-39）は、統合担当の決めを作者が 2026-12-02 19:18 に受けた「問2は推奨でお願いします。」"
+      },
+      {
+        "id": "P4-CVN-D-LONG",
+        "kind": "作者",
+        "ruling": "「どちらも推奨でOK」",
+        "status": "確定（作者、2026-11-27 18:48）",
+        "reason": "DS-LAYER-37。覆われた範囲より長い箱は、下へ伸ばしたまま。カードの行の右端に掛かってよい"
+      },
+      {
+        "id": "P4-CVN-D-QUAKE",
+        "kind": "作者",
+        "ruling": "「ア「地震 24時間」」",
+        "status": "確定（作者、2026-12-14 19:36）",
+        "reason": "DS-LAYER-58。「24」は 2 字を横に並べて立てた形（選択肢の字）"
+      },
+      {
+        "id": "P4-CVN-D-RAISED",
+        "kind": "作者",
+        "ruling": "「APはその形で合っています。」",
+        "status": "確定（作者、2026-11-28 09:56）",
+        "reason": "DS-LAYER-40。押して上がったカードには箱を出さない"
+      },
+      {
+        "id": "P4-CVN-D-TSUNAMI",
+        "kind": "作者",
+        "question": "緊急地震速報のカードに覆われた津波のカードの、縦書きの名前の字を、どちらにしますか？",
+        "ruling": "「見出しの区分の名前を書く」",
+        "status": "確定（作者、2026-12-31 夜）",
+        "reason": "津波のカードの箱の字。この契約は字を作らない。津波のカードの契約（P4-TSUNAMI-CARD-001、まだ main に無い）が、見出しの区分の名前を渡す"
+      },
+      {
+        "id": "P4-CVN-D-SCOPE",
+        "kind": "統合担当",
+        "ruling": "左の列だけを作る。右の列の箱（場所・同じ字の箱を 1 つにまとめる決まり〔DS-LAYER-38〕）は、右の列に名前を渡すカードができる契約で足す",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "今の製品で右の列に在るのは、取消の緊急地震速報のカードだけで、名前の決まりが無い。字の渡し方は列によらず同じにするので、警報のカードも同じ欄に区分の見出しの字を渡せる"
+      },
+      {
+        "id": "P4-CVN-D-OPTIONAL",
+        "kind": "統合担当",
+        "ruling": "箱の字は、カードの省ける欄で渡す。渡さないカードには箱が出ない",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "必須にすると、箱を持たない緊急地震速報のカードと、今ある試験のカードの全部を触る"
+      },
+      {
+        "id": "P4-CVN-D-PRESS",
+        "kind": "統合担当",
+        "ruling": "箱の上の押下は、箱の付いたカードへの押下と同じ。カードの下端より下へ伸びた所も同じ",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "DS-LAYER-44 は「ずれたカードとその箱」を押せる物に数える。今の押下はカードの矩形だけを見るので、低いカードの箱の下の端が、押しても何も起きない所になる"
+      },
+      {
+        "id": "P4-CVN-D-ORDER",
+        "kind": "統合担当",
+        "ruling": "P4-SCENE-002 が main に入った後に作る。P4-LETTER-SPACING-001 とは、どちらが先でもよい。後から main に入る方が、箱の高さの計算に字の間を足す",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "P4-SCENE-002 は、描く 1 枚の型・カードを描く値を返す所・カードの要素を作る所の同じ行を触る。P4-LETTER-SPACING-001 と P4-EEW-CONDITION-WIDE-001（手元の枝 fit/cdwide）が触る行とは重ならない（tokens.ts・index.html・smoke.mjs は、同じ file の別の行）"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。箱は、カードが渡した字を出すだけで、通常・訓練・試験を見ない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-COVERED-NAME-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報のカードに覆われて暗くなった左の列のカードに、縦書きの名前の箱を出す。今は、緊急地震速報が 4 件以上の時、左の列のカードは右へ 96px ずれて暗くなり、見えるのは行の右端の字だけで、何のカードかが分からない。直した後は、暗くない「地震 24時間」の箱が、ずれて見えている所に出る。箱を押すと、そのカードが手前へ出る。今の製品で当たるのは「地震 24時間」のカード 1 枚。津波のカードと設定した地域のカードは、後の契約が名前の字を渡すだけで同じ箱が付く。右の列は範囲の外。残る差は AC05 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-covered-name.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell-003.json",
+      "reconstruction/contracts/p4-screen-card-fault.json",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/contracts/p4-quake-card-tables.md",
+      "reconstruction/contracts/p4-domain-status.json",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/layers.test.ts",
+      "reconstruction/test/screen/quake-cards.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "割り当ての時に main に在る物（今の木に無い）: P4-SCENE-002 の契約"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellCard に、覆われた時の名前の省ける欄。ShellDrawCard に、箱の字と矩形の欄〔無ければ null〕。その注の字だけ）",
+      "reconstruction/src/display/screen/layout.ts（押した相手を選ぶ所に、箱の矩形を足すだけ。層・ずれ・割りは変えない）",
+      "reconstruction/src/display/screen/frame.ts（名前の欄の形の確かめと、箱の字と矩形を返す所だけ）",
+      "reconstruction/src/display/screen/main.ts（箱の要素を置く・外す所だけ）",
+      "reconstruction/src/display/screen/quake-cards.ts（名前の字を 1 つ渡すだけ）",
+      "reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（箱の大きさ・間・見た目だけ）",
+      "reconstruction/test/screen/frame.test.ts（T01 を足すだけ）・reconstruction/test/screen/layers.test.ts（T02 を足すだけ）・reconstruction/test/screen/quake-cards.test.ts（T01 の、渡す字の 1 行を足すだけ）",
+      "reconstruction/test/screen/screen-fixture.ts（frameOf が組むカードに、箱の欄 null を足すだけ）",
+      "reconstruction/test/screen/smoke.mjs（T03 の場面を足す事と、試験用のカードの登録が、地震のカードと緊急地震速報の場所のカードを一緒に出せるようにする所だけ。今ある期待は変えない）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC06 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-DISPLAY-SHELL-003",
+      "P4-SCREEN-CARD-FAULT-001",
+      "P4-QUAKE-CARD-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellDrawCard"
+    ],
+    "publicFunctions": [
+      "足さない。公開している関数の引数と返す型の名前は変わらない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-CVN-RES-01",
+        "target": "箱の数",
+        "limit": 3,
+        "unit": "個（左の列の 1 ページ）",
+        "scope": "左の列のカードの種類（設定した地域・津波・地震 24時間）の数。今の製品は 1。越えても切らず、カード 1 枚に 1 つ出す",
+        "source": "AC01 (1)、DS-LAYER-36"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "箱の字と矩形（描くたびに作る。前の値を覚えない）"
+    ],
+    "outOfScope": [
+      "右の列の箱の場所と、同じ字の箱を 1 つにまとめる決まり（DS-LAYER-38）: 右の列の警報のカードの契約か、その後。名前の決まり（「警報」「危険警報」「特別警報」）は DS-LAYER-36",
+      "津波のカード・設定した地域のカードの名前の字: それぞれのカードの契約",
+      "押して開いたカードに覆われた時の、ずれた緊急地震速報のカードと箱の重なり（DS-OPEN-134）: 開いたカードの契約。今の製品に開くカードは無い",
+      "押せる物にマウスが乗った時の見た目（DS-LAYER-44・45）",
+      "下がった緊急地震速報のカードと、列へ下りた取消のカードの名前（DS-OPEN-69 で、何も足さない形に決まっている物を含む）",
+      "字の間を詰める事: P4-LETTER-SPACING-001。表示スケールの値を届ける事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-CVN-AC01",
+        "requirement": "箱が出る時と、字。(1) 左の列のカードが、緊急地震速報のカード（下がった物も）か、押して開いたカードに一部でも覆われて暗い間、そのカードが覆われた時の名前を渡していれば、縦書きの箱を 1 つ出す。暗くなった描画と同じ 1 回で出て、暗くなくなった描画で消える (2) 出さない時: カードが暗くない、押して上がっている、名前を渡していない、カードが作れなかった、緊急地震速報のカード（下がって暗い物も）。右の列のカードは P4-CVN-D-SCOPE (3) 字は、カードが渡した字のまま。「地震 24時間」のカードは「地震 24時間」を渡す（見出しの件数・ページの字・「停止中」は入れない）。訓練・試験の地震だけの時も同じ (4) 字が替わるのは、カードが別の字を渡した時だけ。受信・ページの替わり・止めた事では替わらず、消えて出直しもしない (5) 場面（緊急地震速報は作り物、地震は実配信）: 2024-01-01 16:30:00、左の列に「地震 24時間」だけが在る。緊急地震速報が 3 件 → 左の列は明るく、箱は無い。4 件になる → カードが右へ 96px ずれて暗くなり、同じ描画で「地震 24時間」の箱が出る → 箱かカードを押す → カードが手前へ出て、箱が消える → 3 件に減る → 箱は無い",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/quake-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-CVN-AC02",
+        "requirement": "箱の場所と形（1920×1080 の画面の px）。(1) 横は x 596〜660（幅 64）。覆う緊急地震速報のカードの右端と、ずれたカードの右端から、どちらも 16 (2) 上端は、カードの上端と、そのカードを覆う物のうちいちばん上の物の上端の、低い方から 16 下。例: カードの上端が 40 で、上の段（40〜362）が覆えば 56。中の段（379〜701）だけが覆えば 395 (3) 高さは、字の高さの和に、上下の内側 12 ずつと枠 2 ずつを足した数。字の高さは、1 字 30、半角の空白 10、続く 2 桁の数字は 2 字を横に並べて 1 字分の 30。字の間 0 の時の値: 「地震 24時間」188、「大津波警報」178、「津波警報」「区分不明」148、「津波注意報」178、「設定した地域」208。高さは宣言し、DOM で測らない (4) 覆われた範囲やカードより長い時も、縮めず、折らず、下へ伸ばす (5) 同じ列に箱が 2 つ以上ある時は、上のカードの箱から順に置き、前の箱の下端から 16 空かなければ、下の箱だけを下げる。箱どうしは重ならない (6) 見た目: 面 surface、枠 2px ink-muted、角は 3px、字は縦書き 30px・太字・ink。暗くしない（カードの暗さ 0.45 が掛からない）。左の列のどのカードよりも手前、最上層のカード・上の中央の行・時計よりも奥 (7) px と色は tokens.ts にだけ書く。緊急地震速報のカード・列のカードの場所、暗さ、ずれる量、ページの割りは変わらない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/index.html"
+        ]
+      },
+      {
+        "id": "P4-CVN-AC03",
+        "requirement": "押した時。(1) 箱の上の押下は、その箱のカードの上の押下と同じ答えになる（P4-CVN-D-PRESS）。箱がカードの下端より下へ伸びた所と、箱がほかの暗いカードに重なった所でも、箱のカードが答える (2) 最上層のカードが重なっている所は、今のとおり最上層のカードの押下 (3) 箱の外の押下は変わらない。箱に、キーで選ぶ所・乗った時の見た目は足さない。例: 地震が 1 件だけの低いカード（下端が、箱の下端 244 より上）が上の段に覆われている → 箱の下の端の、カードの外の所を押す → カードが手前へ出る",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-display-shell-002.json"
+        ]
+      },
+      {
+        "id": "P4-CVN-AC04",
+        "requirement": "変えない物と費用。(1) 画面へ送る値・保存・通知・端末・古い画面（/）を変えない (2) 名前を渡すカードが無い時の画面は、1 か所も変わらない (3) 名前の欄の型が違うか空の字のカードは、今ある形の確かめのとおり、作れなかったカードにする（P4-SCF-AC03） (4) 手間は、今のページの左の列のカードと最上層のカードの数で決まる。timer と受信の処理を足さない (5) 後の契約が箱を付ける時に触るのは、自分のカードの名前の欄だけ（津波のカードは「大津波警報」などの見出しの区分の名前、設定した地域のカードは「設定した地域」）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-screen-card-fault.json",
+          "reconstruction/contracts/p4-display-shell.types.ts"
+        ]
+      },
+      {
+        "id": "P4-CVN-AC05",
+        "requirement": "残る差（見えなくなる物・違って見える物の全部）。箱が隠す物: (1) 暗い「地震 24時間」のカードの右端の、幅 64・高さ 188 の中の字。上の段に覆われた時は、見出しの件数（送りを止めている間は「停止中」）と、先頭の 1〜2 件の時刻や震源名の終わり。中の段だけに覆われた時は、その横の行の右端。箱の無い今は、幅 96 の所に暗く見えている字の終わりだけなので、件数や時刻の全体が読めなくなるわけではない。押して上げれば全部読める (2) 低いカードや短く覆われたカードでは、箱がカードの下へ出て、下の地図か、下のカードの右端を隠す。地震が 1 件だけの日の「地震 24時間」（高さ 197.5、津波や長周期の表示なし）は、箱がカードの下へ 6.5px 出る（計算だけ） (3) 箱が 2 つ続いて下の箱が下がると、下の箱は、自分のカードの覆われた範囲の上端からずれる。今の製品では起きない（名前を渡すカードが 1 枚）。箱が隠される時: (4) 上の中央の行が長いと（幅 600 より広い時）、箱の右の側に重なり、行が手前になる。例: 津波の線を引けない時の行（720 まで）と、名前の多い「情報が未確認」の行。起きるのは、箱が上の段に出ている時 (5) 箱からは、何のカードかだけが分かる。件数・時刻・新しい行が入った事は出ない (6) 右の列の暗いカード（列へ下りた取消のカード）と、下がって暗い緊急地震速報のカードには、箱が出ない (7) 押せる事を示す見た目（乗った時に枠が明るくなる。DS-LAYER-44・45）は、箱にもカードにもまだ無い (8) 字の間を −0.04em 詰めた後は、箱の高さが 5〜8px 低くなる（計算だけ） (9) 表示スケール 80% の時は、カードの層と一緒に縮む形で、倍率を届ける契約が決める。Pi の画面では見ていない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-domain-status.json"
+        ]
+      },
+      {
+        "id": "P4-CVN-AC06",
+        "requirement": "隣の契約と文書の字（統合担当だけ、配送の commit）: P4-QUAKE-CARD-001 の範囲の外の「暗いカードの縦書きの名前の箱: C0 の 2 本目」と AC09 (9)、P4-DISPLAY-SHELL-002・003 の範囲の外の「名前の箱」と「持ち手は未定」、P4-EEW-CANCEL-CARD-001 の範囲の外、P4-SCENE-002 の残る差（「停止中」の字が隠れる所）、計画の C0 の行、表示設計 spec の DS-LAYER-32〜37・39・40・58 と DS-OPEN-67 に、本契約の番号を足す。P4-LETTER-SPACING-001 が後から入る時は、その契約の「幅を見積もる所」に、箱の高さの計算を足す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-display-shell-003.json",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-CVN-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CVN-AC01",
+          "P4-CVN-AC02"
+        ],
+        "behavior": "受入条件。frame.test.ts の表の it 1 つ（手製の列のカードと緊急地震速報の場所のカード）と、quake-cards.test.ts の 1 行。(a) 左の列が 1 枚（上端 40）: 緊急地震速報 3 件 → 箱が無い。4 件 → (596, 56, 64, 188) に「地震 24時間」。中の段だけに在る時 → 上端 395。押して上げた時 → 無い (b) 名前を渡さないカード → 無い (c) 名前を渡すカード 3 枚（「設定した地域」202.5、「津波注意報」136、「地震 24時間」）が全部覆われる → 箱が上から順で、間がどれも 16 以上、重ならない (d) 名前が空の字 → そのカードが作れなかったカードになる。quake-cards.test.ts: 製品のカードが渡す字が「地震 24時間」"
+      },
+      {
+        "testId": "P4-CVN-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-CVN-AC03"
+        ],
+        "behavior": "契約境界。layers.test.ts に it 1 つ。低いカードの箱の、カードの下端より下の点を押す → そのカードが上がる。上の箱が下のカードに重なった点 → 上の箱のカードが上がる。箱の横の、カードも箱も無い点 → 何も変わらない"
+      },
+      {
+        "testId": "P4-CVN-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-CVN-AC01",
+          "P4-CVN-AC02",
+          "P4-CVN-AC03"
+        ],
+        "behavior": "受入条件（実際のブラウザ、本物の書体。統合担当が流す）。smoke.mjs の場面 1 つ。製品の「地震 24時間」のカードと緊急地震速報の場所のカード 4 枚。箱が在り、字が縦に並んで箱の中に収まり、「24」が 1 字分の高さに横に並び、箱に暗さが掛からず、カードより手前に見える。「大津波警報」「津波注意報」「設定した地域」の字も、宣言した高さに収まる。箱を押すと、箱が消えてカードが手前へ出る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、frame.test.ts・layers.test.ts・quake-cards.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "Phase 0: 実装の前に、読んだ決まり（表示設計 spec の DS-LAYER-32〜40・58、DS-CSS-22）と、使う token を file:line で申告する",
+      "最小の実装にする。箱のための新しい file・設定・汎用の部品を足さない。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ",
+      "注意: 暗さはカードの要素に掛かるので、カードの中に置いた箱は暗くなる。中間の層の切り抜きの内側（最上層のカードの下）には、箱は無い",
+      "足した試験が狙った理由で落ちるのを、欠陥を 1 つ入れて確かめ、報告する。少なくとも: 箱が暗くなる形（T03）、上げた後も箱が残る形（T01）、押した相手をカードの矩形だけで選ぶ形（T02）。allowedPaths に書いた物のほかに期待の変わる試験が出たら、変えずに止めて報告する",
+      "割り当ての時に統合担当が確かめる: (イ) P4-SCENE-002 が土台に在る事と、dependsOnContractIds に足す事 (ロ) P4-LETTER-SPACING-001 が土台に在れば、AC02 (3) の高さの数と T01 の期待を、字の間を足した値に替える事 (ハ) frame.ts・main.ts・layout.ts を持つほかの契約と同時に進めない事",
+      "入れる順: P4-SCENE-002 → この契約 → P4-TSUNAMI-CARD-001。津波のカードの契約が先に入ると、AC10 (22) の差が、この契約が入るまで残る",
+      "統合担当の確かめ: 配送の前に、製品の画面を 4 件・5 件・6 件の緊急地震速報で撮り、作者に見せる（箱の形は決まっているので、問いにはしない）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
