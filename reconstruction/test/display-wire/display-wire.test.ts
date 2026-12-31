@@ -1878,15 +1878,12 @@ describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a report that forecasts the home 
     ["a new warning and a new home report wait behind five warnings and a home forecast", [...five, home(6, 6)], [[warn(7, 10), home(8, 11)], [home(8, 10), warn(7, 11)]], "123456", "78"],
     ["a warning that falls to a home forecast stays while a warning waits", [...five, warn(6, 6), warn(7, 7)], [[home(6, 10, 2)]], "123456", "7"],
     ["the waiting forecast 7 gets the home area", [...forecasts, fc(7, 7)], [[home(7, 10, 2)]], "234567", "1"],
-    ["the waiting forecast 7 gets the home area in its final", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "234567", "1"],
-    ["the forecast final 1 taken off its card gets the home area in a newer final", [...forecasts, fcFinal(1, 7), fc(7, 8)], [[homeFinal(1, 10, 3)]], "134567", "2"],
-    ["the seventh is a home final", forecasts, [[homeFinal(7, 10, 1)]], "234567", "1"],
-    ["two new home finals in one publish: only the later one is shown", forecasts, [[homeFinal(7, 10, 1), homeFinal(8, 11, 1)]], "234568", "1"],
-    ["two waiting forecasts turned home finals do not take each other's slot", [...forecasts, fc(7, 7), fc(8, 8)], [[homeFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), homeFinal(7, 11)]], "345678", "12"],
-    ["a warning final taken off its card stays off as a home forecast final", [warn(1, 0), ...forecasts.slice(1), warnFinal(1, 7), fc(7, 8)], [[homeFinal(1, 10, 3)]], "234567", ""],
+    ["the waiting forecast 7 gets the home area in its final, and keeps waiting", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "123456", "7"],
+    ["the seventh is a home final, and waits", forecasts, [[homeFinal(7, 10, 1)]], "123456", "7"],
+    ["a forecast taken off its card comes in as a home final with the first warning of the shown 5: the warning final 5 stays", [warn(1, 1), warn(2, 2), warn(3, 3), warn(4, 4), fc(5, 5), fc(6, 6), fcFinal(6, 7), fc(7, 8)], [[warnFinal(5, 10), homeFinal(6, 11, 3)], [homeFinal(6, 10, 3), warnFinal(5, 11)]], "123457", ""],
     ["the waiting home forecast 7 turns warning final as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10), warnFinal(7, 11)], [warnFinal(7, 10), cancelled(1, 11)]], "234567", ""],
-    ["one free slot goes to the home forecast 9 before the earlier home final 8 and the later warning 0", [...queue(500), warn(10, 505)], [[expiring(601)]], "234569", "078"],
-    ["two free slots go to the home forecast 9 and the home final 8 before the earlier forecast 7", queue(0), [[expiring(601)]], "345689", "7"],
+    ["one free slot goes to the home forecast 9 before the earlier forecast 7 and home final 8, and the later warning 0", [...queue(500), warn(10, 505)], [[expiring(601)]], "234569", "078"],
+    ["two free slots go to the home forecast 9 and the earlier forecast 7, before the home final 8", queue(0), [[expiring(601)]], "345679", "8"],
   ])("%s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
 
   it("reads no waiting entry when an update changes neither the kind nor the home area", async () => {
