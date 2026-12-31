@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "45eea26b58cdece09e277cd5798b318b3d123787bd91ab9453e407e04fd02512",
+    "sha256": "ac57c5a6fe9f90ebb3acad50333dd3f206acb1ae34410713c910ec961b1005aa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -291,7 +291,7 @@
       },
       {
         "id": "P4-SET-AC03",
-        "requirement": "【発注 1】起動し直さずに替わる事。(1) 保存できたら、動いている FlEq が画面へ送る値の host を、保存した順に新しい値にし、待たせずに公開する（P4-SET-DLV-01）。電文が 1 通も来ず、ほかの値が何も変わらなくても届く。tsunamiBlink だけ、displayScale だけが替わった時も、元へ戻した時も届く (2) 保存できなかった時は、送る値も変えない (3) 送る値の形は変えない。tsunamiBlink は false の時だけ在り、displayScale は P4-DISPLAY-SCALE-001 のまま。今の値と同じ値を受けた時も、保存して公開し、200 を返す。同じかどうかは、受け付け・保存・公開のどこでも比べない。場面: 100% の時に 80%、保存の途中に 100% → 80% と 100% が順に保存・公開され、file も画面も 100% で終わる。手間は、押した 1 回ごとに値の直列化 1 回で、電文の受信ごとの手間は増えない (4) 画面を閉じて開き直した時、ページを読み直した時、REPL で display off → on をした時も、替えた後の値 (5) 別の端末の fleq config set と、file を手で直した値は、今と同じに、FlEq を起動し直すまで効かない (6) 200 は、送る値を替えた後に返す。返事と新しい値の届く順は決めない (7) 受信・判定・通知・音・端末の表示は変わらない。書き込みを待つ間も、電文の受信と画面への公開は止まらない",
+        "requirement": "【発注 1】起動し直さずに替わる事。(1) 保存できたら、動いている FlEq が画面へ送る値の host を、保存した順に新しい値にし、待たせずに公開する（P4-SET-DLV-01）。電文が 1 通も来ず、ほかの値が何も変わらなくても届く。tsunamiBlink だけ、displayScale だけが替わった時も、元へ戻した時も届く (2) 保存できなかった時は、送る値も変えない (3) 送る値の形は変えない。tsunamiBlink は false の時だけ在り、displayScale は P4-DISPLAY-SCALE-001 のまま。今の値と同じ値を受けた時も、保存して公開し、200 を返す。同じかどうかは、受け付け・保存・公開のどこでも比べない。場面: 100% の時に 80%、保存の途中に 100% → 80% と 100% が順に保存・公開され、file も画面も 100% で終わる。手間は、押した 1 回ごとに値の直列化 1 回で、電文の受信ごとの手間は増えない (4) 画面を閉じて開き直した時、ページを読み直した時、REPL で display off → on をした時も、替えた後の値 (5) 別の端末の fleq config set と、file を手で直した値は、今と同じに、FlEq を起動し直すまで効かない (6) 200 は、送る値を替えた後に返す。FlEq が止まる途中に保存が終わった時は、送る値を替えるだけで、公開はしない。設定の file には書けているので、接続が残っていれば 200 を返す。返事と新しい値の届く順は決めない (7) 受信・判定・通知・音・端末の表示は変わらない。書き込みを待つ間も、電文の受信と画面への公開は止まらない",
         "evidenceRefs": [
           "reconstruction/src/host/host.ts",
           "reconstruction/src/runtime/composition-root.ts",
