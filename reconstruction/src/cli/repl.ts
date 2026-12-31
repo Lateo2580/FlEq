@@ -4,7 +4,7 @@ import type { ClockReading } from "../../contracts/p2-shared-runtime.types";
 import type { EewLogField, FleqSettings, HostCommandPort, HostStatus, LegacyNotifyCategory, MuteRule, NotifyCategory, PersistedMute, ReplCommand, ReplParse, TerminalReplCommand } from "../../contracts/p3-cli-repl.types"; import type { TerminalControl } from "../../contracts/p3-terminal-output.types";
 import { dmdataNowMs, muteActive, notifyEnabled } from "./notification-gate";
 import type { NotificationSettings } from "./notification-gate"; import type { TerminalValues } from "./repl-terminal"; import { FAULT_ADVICE, localClock, PLACE_NAMES } from "../terminal/format";
-import { createSettingsSaver, NOTIFY_CATEGORIES, NOTIFY_KEYS, rereadSettings, showLines } from "./settings"; import { CLOCK_LABELS, CLOCK_NEXT, eewFieldsLines, eewLogLines, fieldHead, fieldOn, onOff, parseTerminalArgs, SUMMARY_USAGE, TERMINAL_ENTRIES, terminalValueTexts, TIP_USAGE } from "./repl-terminal";
+import { createSettingsSaver, NOTIFY_CATEGORIES, NOTIFY_KEYS, rereadSettings, showLines } from "./settings"; import type { SaveQueue } from "./settings"; import { CLOCK_LABELS, CLOCK_NEXT, eewFieldsLines, eewLogLines, fieldHead, fieldOn, onOff, parseTerminalArgs, SUMMARY_USAGE, TERMINAL_ENTRIES, terminalValueTexts, TIP_USAGE } from "./repl-terminal";
 
 // P3-CLI-AC12・AC14・AC15・AC18: 標準入力の REPL。1 行は parseReplLine の 1 か所で ReplCommand に変え（B12）、行き先は CLI の通知の設定と
 // host の command port の 2 つだけ（P3-CLI-D-O2-COMMAND）。返事の文は今までの fleq の文を色なしで写す（P3-CLI-D-O2-TEXT）。
@@ -286,7 +286,7 @@ type ReplOptions = Readonly<{
   // 門と同じ object。REPL はここを書き換え、門は次の試行から読む（AC13 (4)）。
   settings: NotificationSettings;
   // 起動の前に読んだ設定ファイルの mute（終わりを過ぎていたら起動の後に欄を消す、AC15 (1)）。
-  savedMute: PersistedMute | undefined;
+  savedMute: PersistedMute | undefined; saves?: SaveQueue; // saves: 画面と共有する保存の列（P4-SET-AC02 (4)）。渡さなければ自分の列を作る
   // display on で開く port（引数＞設定＞7789、P3-CLI-D-O2-DISPLAY）。
   displayPort: number; control: TerminalControl; drained(): boolean; // 【発注 3】cli.ts が作った端末の出力の control と drained（AC22 (1)・AC23 (3)）
   clock: () => ClockReading; initial: TerminalValues; // 【発注 3】5 入口の初めの値（AC26 (1)）
@@ -303,7 +303,7 @@ function runRepl(options: ReplOptions): Readonly<{ close(): void; idle(): Promis
     options.terminal.line(line);
     // P4-OSS-AC10 (2): 停止中は毎秒の字が変わらず、ここで出さないと入力の行が無いままになる。打ちかけの字があれば今のまま（書き直すと、折れた行が失敗の 1 行を消す）。
     if (tty && running === 0 && readline.line === "") prompt();
-  }, () => closed);
+  }, () => closed, options.saves);
   let closed = false;
   let chain: Promise<void> = Promise.resolve();
   // AC15 (1): mute ごとに世代を進め、古い timer は今の mute を解かない。

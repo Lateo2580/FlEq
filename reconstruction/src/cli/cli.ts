@@ -13,8 +13,8 @@ import { resolveRepoPath } from "../notification-delivery/adapter";
 import { createNotificationGate, receiveDmdataTime } from "./notification-gate";
 import { checkRegion, homeNotice, homeOf } from "./region"; import { muteStartLine, notificationSettingsFrom, runRepl } from "./repl"; import { createTerminalOutput } from "../terminal/output";
 import {
-  appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, fieldOf, loadSettings, mask, parseClassifications,
-  Refusal, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
+  appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSaveQueue, displayScaleNotice, displayScaleOf, fieldOf, loadSettings, mask, parseClassifications,
+  Refusal, saveScreenSetting, SETTABLE_KEYS, settingProblem, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
 } from "./settings";
 import type { Context, Loaded } from "./settings";
 import { waitForSingleInstance } from "./single-instance";
@@ -122,10 +122,10 @@ function checkKey(key: string): void {
 }
 // key と値の検査は設定ファイルの読みより先（AC03 (5)）。外れたら何も書かない。
 function checkEntry(context: Context, key: string, value: unknown): void {
-  const problem = key === "appName" && typeof value === "string" ? appNameProblem(value, context) : null;
+  // 今までの fleq の設定との照合が要る appName のほかは、画面からの保存と同じ確かめ（P4-SET-AC02 (2)）。
+  const taken = key === "appName" && typeof value === "string" ? appNameProblem(value, context) : null;
+  const problem = taken ?? settingProblem(key, value);
   if (problem != null) throw new Refusal(`${key} に設定できない値です: ${problem}`);
-  const checked = checkSettings({ [key]: value });
-  if (!checked.ok) throw new Refusal(`${key} に設定できない値です: ${checked.reason}`);
 }
 function checkWhole(raw: unknown): FleqSettings {
   const checked = checkSettings(raw);
@@ -147,7 +147,7 @@ async function setConfig(context: Context, key: string, text: string): Promise<n
   checkEntry(context, key, value);
   const loaded = loadSettings(context);
   await commitSettings(loaded, checkWhole({ ...loaded.settings, [key]: value }));
-  out(`設定しました: ${key}`); if (region != null) out(region.line); if (key === "tsunamiBlink") out("動いている FlEq では、起動し直すと替わります");
+  out(`設定しました: ${key}`); if (region != null) out(region.line); if (key === "tsunamiBlink") out("動いている FlEq では、起動し直すと替わります"); if (key === "displayScale") out("動いている FlEq では、起動し直すとこの大きさに替わります。開いている画面の大きさが替わらない時は、ブラウザで読み直してください");
   return 0;
 }
 
@@ -313,7 +313,7 @@ function pick<T>(...candidates: readonly (readonly [string, T | undefined])[]): 
 async function startMonitor(options: RunOptions, context: Context): Promise<number> {
   await waitForSingleInstance(settingsPaths().directory); // P4-SI-D-PLACE: 設定を読む前に確かめる。後だと、待つ間に変わった設定を読み直す仕組みが要る
   const loaded = loadSettings(context);
-  const settings = loaded.settings, home = settings.region == null ? undefined : homeOf(settings.region), homeLine = homeNotice(home); // P4-RGN-AC03 (2): 番号へ直すのは起動の 1 回だけ
+  const settings = loaded.settings, home = settings.region == null ? undefined : homeOf(settings.region), homeLine = homeNotice(home), scale = displayScaleOf(settings.displayScale), scaleLine = displayScaleNotice(settings.displayScale); // P4-RGN-AC03 (2)・P4-DSC-AC02 (2): 番号へ直すのも表示スケールを読むのも起動の 1 回だけ
   const paths = settingsPaths();
   const apiKey = pick(["引数", options.apiKey], ["環境変数", process.env.DMDATA_API_KEY], ["設定ファイル", settings.apiKey]);
   if (apiKey.value == null) {
@@ -351,7 +351,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
   // host が自分で止まったまま正常に戻る（P3-CLI-D-SIGNAL）。無いと: 終了 code が要約の code にならず、待ちが終わらない。
   type Host = Awaited<ReturnType<typeof startP2Host>>;
   let host: Host | null = null;
-  let repl: ReturnType<typeof runRepl> | null = null; const terminal = createTerminalOutput({ clock, notification, summaryInterval: summaryInterval.value, tipInterval: settings.waitTipIntervalMin, debug: options.debug === true, eewLog: { directory: join(paths.directory, "eew-logs"), enabled: settings.eewLog === true, fields: settings.eewLogFields ?? {} }, updateCheck: { directory: paths.directory, env: process.env }, startup: { appName, version: packageVersion(), testMode: TEST_MODE_LABELS[resolved.testMode], classifications: process.env.FLEQ_WS_URL ? null : resolved.classifications, label: labelOf } }); // P3-TO-AC02: 起動の後の出力は端末の列を通す（終わりで close）。【発注 2】AC10 (4)・AC11 (2)・AC12 (2)・AC13・AC15・AC17 の値
+  let repl: ReturnType<typeof runRepl> | null = null; const saves = createSaveQueue(); /* 画面と REPL の保存の 1 本の列（P4-SET-D-ONE-QUEUE） */ const terminal = createTerminalOutput({ clock, notification, summaryInterval: summaryInterval.value, tipInterval: settings.waitTipIntervalMin, debug: options.debug === true, eewLog: { directory: join(paths.directory, "eew-logs"), enabled: settings.eewLog === true, fields: settings.eewLogFields ?? {} }, updateCheck: { directory: paths.directory, env: process.env }, startup: { appName, version: packageVersion(), testMode: TEST_MODE_LABELS[resolved.testMode], classifications: process.env.FLEQ_WS_URL ? null : resolved.classifications, label: labelOf } }); // P3-TO-AC02: 起動の後の出力は端末の列を通す（終わりで close）。【発注 2】AC10 (4)・AC11 (2)・AC12 (2)・AC13・AC15・AC17 の値
   let stopping: ReturnType<Host["stop"]> | null = null;
   let wake: () => void = () => {};
   const asked = new Promise<void>((resolve) => { wake = resolve; });
@@ -380,7 +380,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
       }
       host = await startP2Host({
         ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications, stopRequest: stopRequest.signal }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
-        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }), ...(settings.tsunamiBlink === false ? { tsunamiBlink: false as const } : {}),
+        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }), ...(settings.tsunamiBlink === false ? { tsunamiBlink: false as const } : {}), ...(scale == null ? {} : { scale }), saveSetting: (key, value) => saveScreenSetting(saves, key, value),
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink, onDmdataTime: (asked, received, serverMs) => receiveDmdataTime(notification, asked, received, serverMs),
       });
@@ -394,12 +394,12 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
     }
     if (requested) stopping ??= host.stop();
     else {
-      terminal.attach(host); if (homeLine != null) terminal.line(homeLine); if (resolved.display) terminal.line(`情報ディスプレイ: http://127.0.0.1:${host.displayPort}/`);
+      terminal.attach(host); if (homeLine != null) terminal.line(homeLine); if (scaleLine != null) terminal.line(scaleLine); if (resolved.display) terminal.line(`情報ディスプレイ: http://127.0.0.1:${host.displayPort}/`);
       // P3-RW2-AUTHOR-POLISH: FLEQ_WS_URL が空でなく host が起きたなら replayWsFor が返した場合だけ（断れば Refusal で起動しない）。使っていない区分を出して dmdata と誤解させない。通常の起動の区分の行は、端末の出力が最初の接続の確立で出す（P3-TL7-AC04 (3)(5)）。
       if (process.env.FLEQ_WS_URL) terminal.line("偽の dmdata（npm run watch）から受信を始めました。help でコマンドの一覧、終了は quit か Ctrl+C");
       const muted = muteStartLine(notification, clock);
       if (muted != null) terminal.line(muted);
-      repl = runRepl({ host, fakeDmdata: Boolean(process.env.FLEQ_WS_URL), settings: notification, savedMute: settings.mute, displayPort: resolved.port, clock, onClose: onSignal, terminal, control: terminal.control, drained: terminal.drained, initial: { summaryMinutes: summaryInterval.value ?? 0, tipMinutes: settings.waitTipIntervalMin ?? 30, clock: settings.promptClock ?? "elapsed", eewLog: settings.eewLog === true, eewLogFields: settings.eewLogFields ?? {} } }); // 【発注 3】AC26 (1)(2): 初めの値は端末の出力に渡した起動の値と同じ（tips は旧築の既定 30 分、時計は elapsed）
+      repl = runRepl({ host, fakeDmdata: Boolean(process.env.FLEQ_WS_URL), settings: notification, savedMute: settings.mute, saves, displayPort: resolved.port, clock, onClose: onSignal, terminal, control: terminal.control, drained: terminal.drained, initial: { summaryMinutes: summaryInterval.value ?? 0, tipMinutes: settings.waitTipIntervalMin ?? 30, clock: settings.promptClock ?? "elapsed", eewLog: settings.eewLog === true, eewLogFields: settings.eewLogFields ?? {} } }); // 【発注 3】AC26 (1)(2): 初めの値は端末の出力に渡した起動の値と同じ（tips は旧築の既定 30 分、時計は elapsed）
     }
     await asked;
     stopping ??= host.stop();

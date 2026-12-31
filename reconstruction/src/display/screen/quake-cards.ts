@@ -4,11 +4,11 @@ import type { DisplayWireSnapshot, EarthquakeRowWire, TsunamiForecastRow } from 
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
-import { chip, lines } from "./eew-cards.js";
+import { chip, fits, lines } from "./eew-cards.js";
 import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
-const { quakeCard: Q, space, card: C, eewCard: { chip: BOX } } = LAYOUT;
+const { letterSpacing, quakeCard: Q, space, card: C, eewCard: { chip: BOX } } = LAYOUT;
 const KEEP_PAGES = 5; // P4-QCD-RES-01（作者の答え「案 B5 先頭 5 ページだけ」）
 const UNKNOWN_TIME = "時刻不明";
 // 右の束に使える幅: カードの幅から、左右の内側と枠、震度の箱、箱との間を除く（ふつうの形で 376、DS-QROW-17）
@@ -19,10 +19,10 @@ const group = (token: string, ...texts: readonly ShellText[]): ShellGroup => ({ 
 const row = (id: string | null, height: number, token: string, texts: readonly ShellPart[], continuation: readonly ShellRow[] = []): ShellRow => ({ id, height, token, texts, continuation });
 
 // 語の並びを、語の間だけで折る（AC07 (3)）。lines に全部を渡すと、名前の中の「・」や「深さ」の後ろでも折れる
-function packed(words: readonly string[], width: number): string[] {
+function packed(words: readonly string[], width: number, joint = " "): string[] {
   const rows: string[] = [];
   for (const word of words) {
-    const joined = `${rows[rows.length - 1]} ${word}`;
+    const joined = `${rows[rows.length - 1]}${joint}${word}`;
     if (rows.length > 0 && lines(joined, C.text, width, 400).length === 1) rows[rows.length - 1] = joined; else rows.push(word);
   }
   return rows;
@@ -94,13 +94,13 @@ function normalContent(quake: EarthquakeRowWire, clear: boolean): Content {
     parts: [box(quake, "mid"), group(drop ? "quake-body-drop" : "quake-body", text(name.join("\n"), "quake-name"), ...(sub.rows.length === 0 ? [] : [text(sub.rows.join("\n"), "quake-sub")]), text(time, "quake-time"), ...shown)] };
 }
 // 字の幅の見積もりでは圧縮の形に入らず、本物の書体では入る震央地名の幅（30px・太字、2026-12-28 に実 Chrome で量った 287.70・281.11 の切り上げ）。
-// eew-cards.ts の FIXED に足すと、緊急地震速報のカードの折り方も変わる（AC08 (2)）
+// eew-cards.ts の FIXED に足すと、緊急地震速報のカードの折り方も変わる（AC08 (2)）。字の間 0 の値で、時刻の幅 Q.time と同じく、比べる所で字の間を字の数だけ足す（P4-LS-D-CALC）
 const NAME_WIDTHS: ReadonlyMap<string, number> = new Map([["カムチャツカ半島付近", 288], ["ニュージーランド付近", 282]]);
 // 圧縮の形（AC05 (1)(ロ)）。震源の名前と時刻の 1 行と、在れば表示
 function compactContent(quake: EarthquakeRowWire, clear: boolean): Content {
   const time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
-  const full = nameOf(quake) ?? "震源は調査中です", room = inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time);
-  const name = (NAME_WIDTHS.get(full) ?? Infinity) <= room ? [full] : lines(full, Q.cname, room, 700);
+  const full = nameOf(quake) ?? "震源は調査中です", room = inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time) - time.length * letterSpacing * C.text;
+  const name = fits((NAME_WIDTHS.get(full) ?? Infinity) + [...full].length * letterSpacing * Q.cname, room) ? [full] : lines(full, Q.cname, room, 700);
   return { height: (shown.length === 0 ? BOX.xs.h : Q.line) + (name.length - 1) * Q.line + badgesHeight(shown.length),
     parts: [box(quake, "xs"), group("quake-body", text(name.join("\n"), "quake-cname"), text(time, "quake-time"), ...shown)] };
 }
@@ -137,8 +137,8 @@ const quakeCards: ShellCardSource = (snapshot, nowMs) => {
       ({ head, body: quakeRows(rows, today, (quake) => content(quake, clear)), maxPages: null, minBodyRows, keepPages: KEEP_PAGES });
     // 見出しだけの形は、「0 件」だけのカードになる時は使わない（AC01 (6)）
     const forms = [paged(normalContent, 2), paged(compactContent, 1), ...(count === 0 ? [] : [{ head, body: [], maxPages: 1, minBodyRows: 0 }])];
-    return { id: "quake", column: "left", place: 2, take: 2, slot: null, mayHide: true, token: "quake-card", inner: null, report: null, cancelHeight: null, forms, opened: null };
+    return { id: "quake", column: "left", place: 2, take: 2, slot: null, mayHide: true, token: "quake-card", inner: null, report: null, cancelHeight: null, forms, opened: null, coveredName: "地震 24時間", staysRaised: true };
   }];
 };
 
-export { quakeCards };
+export { packed, quakeCards };

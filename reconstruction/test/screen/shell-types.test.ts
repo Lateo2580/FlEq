@@ -22,7 +22,7 @@ const live: ShellClientState = acceptSnapshot({ snapshot: null, unsupported: fal
 const assets = (name: string): Readonly<Record<string, unknown>> => JSON.parse(readFileSync(join(__dirname, "../../assets/gis", name), "utf8"));
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const input = (extra: Partial<ShellFrameInput> = {}): ShellFrameInput =>
-  ({ state: live, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines: null, ...extra });
+  ({ state: live, nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines: null, ...extra });
 // source が呼ばれるたびに今の list を返す（snapshot ごとに替わるカードを表す）
 let list: readonly ShellCard[] = [];
 registry.list = [{ source: () => list.map((item) => () => item), max: 8, title: "試験" }];
@@ -138,6 +138,13 @@ describe("P4-ST-T02 screenFrame の行の id・束・token・inner", () => {
     expect(find(lowered, "E")).toMatchObject({ layer: "middle", under: ["R"] });
     expect(find(lowered, "E")?.rows.map((r) => textOf(r))).toEqual(["p1"]);
     expect(lowered.innerPageCount.E).toBe(2);
+  });
+
+  // P4-TCD-T04 契約境界（P4-TCD-AC07 (2)(4)）
+  it("(キ) 列に入る、押して開かないカードの inner は、列のどのページでも同じ矩形で、番号のページの行だけを描く", () => {
+    list = [card("tsunami", "left", { place: 1, inner: pages("t", 3), forms: [{ head: [row(400)], body: [], maxPages: null, minBodyRows: 0 }] }), card("quake", "left", { place: 2, forms: [form(100, rows(9))] })];
+    const seen = [0, 1, 2].map((left) => { const frame = screenFrame(input({ page: { left, right: 0 }, innerPage: { tsunami: 1 } })); return [frame.pageCount.left, frame.innerPageCount, find(frame, "tsunami")?.rect, find(frame, "tsunami")?.rows.map((r) => textOf(r)), find(frame, "quake")?.rows.length]; });
+    expect(seen).toEqual([0, 1, 2].map(() => [3, { tsunami: 3 }, rect(40, 40, 540, 400), ["t2"], 4]));
   });
 });
 

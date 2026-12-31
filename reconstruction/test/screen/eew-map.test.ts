@@ -29,10 +29,10 @@ async function play(...publishes: readonly (readonly Input[])[]): Promise<Displa
 
 const required = <T>(value: T | null): T => { if (value == null) throw new Error("G0 の形でない"); return value; };
 const shapeFile = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, "../../assets/gis/shapes", `${name}.v1.json`), "utf8"));
-const SHAPES: ShellMapShapes = { scale: 100, areas: required(readShapes(shapeFile("forecastLocalE.overview"))), anchors: required(readAnchors(shapeFile("forecastLocalE.anchors"))), pref: required(readShapes(shapeFile("pref.overview"))) };
+const SHAPES: ShellMapShapes = { areas: required(readShapes(shapeFile("forecastLocalE.overview"))), anchors: required(readAnchors(shapeFile("forecastLocalE.anchors"))), pref: required(readShapes(shapeFile("pref.overview"))) };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const draw = (snapshot: DisplayWireSnapshot | null, extra: Partial<ShellFrameInput> = {}, unsupported = false): ShellFrame => screenFrame({ state: { snapshot, unsupported, changed: [], detail: null },
-  nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: SHAPES, tsunamiLines: null, ...extra });
+  nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: SHAPES, tsunamiLines: null, ...extra });
 
 // 期待の塗りは電文から作る: 区域の番号と、震度の上の値の色
 const TOKENS: Readonly<Record<string, string>> = { "1": "int-1", "2": "int-2", "3": "int-3", "4": "int-4", "5-": "int-5m", "5+": "int-5p", "6-": "int-6m", "6+": "int-6p", "7": "int-7" };
@@ -145,5 +145,32 @@ describe("P4-EMAP-T02 unreadable epicenters and missing or broken values", () =>
     const { map, marks, mapTitle } = shown;
     for (const extra of [{ shell: { ...IDLE, open: true } }, { shell: { ...IDLE, raised: ["x"], rightRaised: true } }, { page: { left: 1, right: 1 } }, { silent: true }])
       expect(draw(snapshot, extra)).toMatchObject({ map, marks, mapTitle });
+  });
+});
+
+// P4-WCD-T08 受入条件（P4-WCD-AC08 (2)、DS-MAP-90）
+describe("P4-WCD-T08 the epicenter label beside the shifted warning cards", () => {
+  it("収める右の限りは、左へずれた右のカードの左端。ずれたカードが無い時は列の端", async () => {
+    const NAME = "根室半島南東沖", snapshot = await play([synth(1, { areas: [["622", "4", "4"]], hypocenter: NAME })]), { current } = snapshot, [eew] = current.eew.wire.cards;
+    const nemuro = { ...eew, epi: { text: "+43.0+146.0-30000/", cut: false } };
+    // 暴風警報の府県が prefs 個。値は確かめ済みの項目の、カードが読む欄だけ
+    const value = (scale: number, prefs: number, cards: readonly unknown[] = [nemuro]) => ({ ...snapshot, host: { ...snapshot.host, scale }, current: { ...current, eew: { ...current.eew, wire: { ...current.eew.wire, cards } },
+      weatherCurrent: { ...current.weatherCurrent, delivery: "full", wire: { items: Array.from({ length: prefs }, (_, i) => String(i + 1).padStart(2, "0")).map((pref) => ({ k: "weatherCurrent.area", op: "normal", time: "2099-01-01T00:00:00+09:00",
+        facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: [[`${pref}99900`, null, "05"]] }, { role: "phenomena", rows: [["05", "暴風警報"]] }] })) } } } }) as unknown as DisplayWireSnapshot;
+    const shifted = (frame: ShellFrame): number[] => frame.cards.filter((card) => card.column === "right" && card.shifted).map((card) => card.rect.x);
+    const labelX = (frame: ShellFrame): number => required(frame.marks[0].label).x;
+    // 名札の幅の半分。30px の字 7 つ（字の間 -1.2px）と、左右の内側 6px・枠 2px
+    const half = (7 * 28.8 + 2 * 6 + 2 * 2) / 2;
+    for (const [scale, column, card] of [[100, 1340, 1244], [80, 1456, 1379.2]] as const) {
+      const plain = draw(value(scale, 0)), beside = draw(value(scale, 1));
+      expect([shifted(plain), shifted(beside).map((x) => x * scale / 100)]).toEqual([[], [card]]);
+      expect(labelX(plain) + half).toBeCloseTo(column - 16, 6);
+      expect(labelX(beside) + half).toBeCloseTo(card - 16, 6);
+      expect(beside.marks[0]).toMatchObject({ lat: 43, lon: 146, label: { text: NAME } });
+    }
+    // 2 件のうち作れたのが下半分のカードだけの時（合成）、上に在る短い警報のカードはずれない。府県が増えて下半分に掛かると、ずれる
+    const [short, long] = [1, 8].map((prefs) => draw(value(100, prefs, [{ ...nemuro, slot: null }, { ...eew, eventId: "20990101000002", letter: "B", epi: null, slot: { column: "right", row: 1 } }])));
+    expect([short.cards.filter((card) => card.column === "right").length, shifted(short), shifted(long)]).toEqual([2, [], [1244]]);
+    expect(labelX(short) - labelX(long)).toBeCloseTo(96, 6);
   });
 });

@@ -6,19 +6,22 @@
 <style>
   /* px と色は tokens.ts の値を main.ts が起動の時に CSS の変数へ入れる。ここに数と色の字を直に書かない（P4-DS-AC01 (5)）。 */
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-ground-sea); }
-  /* 画面の根（DS-CSS-01）: 字 ink、tabular-nums、keep-all、行の高さ 1.25 */
+  /* 画面の根（DS-CSS-01）: 字 ink、tabular-nums、keep-all、行の高さ 1.25。字の間（DS-TYPE-17）は全部の要素に掛ける。根だけだと、根の字の大きさで決まった px が子へ渡る（P4-LS-AC02） */
   #screen { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); transform-origin: 0 0;
     color: var(--c-ink); font-family: "BIZ UDPGothic", sans-serif; font-size: var(--card-text); line-height: 1.25; word-break: keep-all;
-    font-variant-numeric: tabular-nums; }
+    font-variant-numeric: tabular-nums; user-select: none; } #screen, #screen * { letter-spacing: calc(var(--letter-spacing) * 1em); }
   /* 層ごとの container。中間の層は cover の切り抜き（clip-path）を main.ts が当てる */
-  #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); }
+  #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: calc(var(--screen-w) / var(--k)); height: calc(var(--screen-h) / var(--k)); }
+  /* 層の container は画面全体を覆うので、押下を下の層の操作へ通す */
+  #cards-middle, #cards-top { pointer-events: none; }
+  .card { pointer-events: auto; }
   #cards-middle { z-index: 1; }
-  #cards-top { z-index: 2; }
+  #cards-top { z-index: 2; } /* 表示スケール（P4-DSC-AC03 (1)）: --k は main.ts が描くたびに frame の値から入れる。場所（left・top）は main.ts が縮めた後の値で置く。地図の層は縮めない */ #cards-middle, #cards-top, #clock, .fx-clock-more, #screen > .is-resume { transform: scale(var(--k)); transform-origin: 0 0; }
   /* カードの枠（DS-CSS-02）: 面は不透明。線は中身を縮めないよう内側の outline で引く（行の高さの和＝カードの高さ）。
      暗くするのは明るさを下げる形で、不透明度では透かさない（DS-OPEN-62） */
   .card { position: absolute; box-sizing: border-box; overflow: hidden; background: var(--c-surface); border-radius: var(--card-radius);
     outline: var(--card-border) solid var(--c-surface-edge); outline-offset: calc(-1 * var(--card-border)); }
-  .card.dim { filter: brightness(var(--dim)); }
+  .card.dim { filter: brightness(var(--dim)); } /* 縦書きの名前の箱（P4-CVN-AC02、DS-CSS-22）: カードの子にすると暗さが掛かるので隣に置く。2 桁の数字は 1 字分に横に並べる。Chrome は横に並べた字に字の間を掛けないので、後ろの余白で足す */ .fx-namebox { position: absolute; box-sizing: border-box; padding: var(--space-s3) 0; background: var(--c-surface); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--name-box-radius); font-weight: 700; writing-mode: vertical-rl; line-height: calc(var(--name-box-w) - 2 * var(--card-border)); white-space: pre; } .fx-namebox-digits { text-combine-upright: all; margin-inline-end: calc(var(--letter-spacing) * 1em); }
   .row { display: flex; align-items: baseline; box-sizing: border-box; overflow: hidden; padding: 0 var(--space-s5); }
   .r-head { justify-content: space-between; gap: var(--space-s4); }
   .r-divider { border-top: var(--card-divider) solid var(--c-divider); padding-top: var(--space-s3); }
@@ -27,11 +30,29 @@
   .t-head { font-size: var(--card-head-text); font-weight: 700; }
   .t-sub { font-size: var(--card-text); color: var(--c-ink-muted); }
   .mark { position: absolute; display: flex; align-items: center; color: var(--c-ink-muted); }
-  .mark.last { left: 0; right: var(--space-s5); bottom: 0; height: var(--page-mark-row); justify-content: flex-end; }
+  .mark.last { left: var(--space-s5); right: var(--space-s5); bottom: 0; height: var(--page-mark-row); justify-content: flex-end; }
   .mark.head { position: static; margin-right: auto; }
   .dot { margin-left: var(--dots-gap); box-sizing: border-box; border-radius: 50%; width: var(--dots-off); height: var(--dots-off);
     border: var(--dots-line) solid var(--c-ink-muted); }
   .dot.on { width: var(--dots-on); height: var(--dots-on); background: var(--c-ink); border-color: var(--c-ink); }
+  /* ページの操作（P4-SC2-AC03・AC05）。押せる所は字より広く、字の場所は動かさない */
+  .fx-press { flex: none; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
+  .fx-press:focus-visible { outline: none; }
+  .fx-press:focus-visible > span { outline: var(--card-border) solid var(--c-ink); outline-offset: var(--card-border); }
+  .mark.last .is-next { align-self: flex-end; height: calc(var(--page-mark-row) + var(--page-mark-gap)); margin: 0 calc(-1 * var(--space-s5)) 0 calc(var(--dots-gap) / -2);
+    padding: var(--page-mark-gap) var(--space-s5) 0 calc(var(--dots-gap) / 2); }
+  /* 上下は行の外まで広げ、行の切り抜きと、手前に描かれる次の行が、見出しの行の上端から 70px に切る */
+  .mark.head .is-next { margin: calc(-1 * var(--quake-card-head)) calc(-1 * var(--space-s2)); padding: var(--quake-card-head) var(--space-s2); }
+  .is-resume { height: var(--page-mark-row); padding: 0 calc(var(--space-s5) - var(--card-border)); background: var(--c-surface); color: var(--c-ink); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--card-radius); line-height: 1; }
+  .is-resume:hover { border-color: var(--c-ink); }
+  .mark.last .is-resume { margin-left: var(--space-s3); }
+  /* 番号だけを右端に残す。暗い間は「再開」が無いので、「停止中」が当たる */
+  .mark.last > :nth-last-child(2) { margin-right: auto; }
+  #screen > .is-resume { position: absolute; z-index: 3; }
+  /* 点の間を両側の点に分け、束の外側へ半分ずつはみ出させて、点の場所を保つ */
+  .fx-eew-dots:has(> .is-dot) { align-self: stretch; align-items: stretch; margin: 0 calc(var(--dots-gap) / -2) 0 calc(var(--dots-gap) / 2); }
+  .is-dot { display: flex; align-items: center; padding: 0 calc(var(--dots-gap) / 2); }
+  .is-dot > .dot { margin-left: 0; }
   /* 時計（DS-CSS-12）: 年月日 30px・400、時分 56px・700、字の下の線で揃え、上の内側 6px */
   #clock { position: absolute; box-sizing: border-box; display: flex; justify-content: center; align-items: baseline; gap: var(--clock-text-gap);
     padding-top: var(--clock-text-pad-top); white-space: nowrap; z-index: 3; background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge);
@@ -42,11 +63,11 @@
   #clock-time { font-size: var(--clock-text-time); font-weight: 700; line-height: 1; }
   /* 秒（DS-CLOCK、spec:826）: 時分の後ろに space-2 空けて 28px。太さ・色・行の高さは #clock-time から受け、字の下端は baseline で時分とそろう */
   .fx-clock-sec { font-size: var(--clock-text-sec); margin-left: var(--space-s2); }
-  /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ幅 1ch の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。コロンと「/」は箱の外 */
-  .fx-d { display: inline-block; width: 1ch; text-align: center; }
+  /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ同じ幅の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。1ch は字の間を含まないので足す（P4-LS-D-CLOCK-BOX）。コロンと「/」は箱の外 */
+  .fx-d { display: inline-block; width: calc(1ch + var(--letter-spacing) * 1em); text-align: center; }
   /* 状態の行の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。面を持つのは行ごとの箱で、幅は字の長さ（P4-SN-AC04）。字は根の大きさ */
-  #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;
-    display: flex; flex-direction: column; align-items: center; gap: var(--status-gap); white-space: nowrap; }
+  #status { position: absolute; left: var(--status-center-x); top: calc(var(--status-top) * var(--k)); transform: translateX(-50%) scale(var(--k)); transform-origin: 50% 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; gap: var(--status-gap); white-space: nowrap; } /* 津波の線が在る間は左へ寄せる（P4-DSC-AC03 (10)）。left は main.ts が入れる */ #status.is-left { transform: scale(var(--k)); transform-origin: 0 0; align-items: flex-start; }
   /* 折った字は texts の 1 つずつが 1 行になる */
   #status .row { flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--space-s3); border-radius: var(--card-radius); }
   #status .is-strong { background: var(--c-ink); color: var(--c-ink-dark); font-weight: 700; }
@@ -84,7 +105,6 @@
   .map-name.eq { border-width: var(--map-name-eq-border); padding: var(--map-name-eq-top) var(--map-name-eq-right) var(--map-name-eq-bottom) var(--map-name-eq-left); gap: var(--map-name-eq-gap); align-items: center; }
   .map-name.training { border-color: var(--c-ink-muted); }
   .map-name.training:not(.eq) { padding: 0 var(--map-name-training-right) 0 0; }
-  .map-eq { display: flex; align-items: center; justify-content: center; width: var(--map-name-eq-chip); height: var(--map-name-eq-chip-h); color: var(--c-ink-dark); }
   .map-training { display: flex; align-items: center; justify-content: center; width: var(--map-name-training-chip); background: var(--c-ink-muted); color: var(--c-ink-dark); }
   .map-name.training:not(.eq) .map-training { margin-right: var(--map-name-training-gap); }
   .map-name.eq .map-training { align-self: stretch; margin: calc(-1 * var(--map-name-eq-top)) 0 calc(-1 * var(--map-name-eq-bottom)) 0; }
@@ -114,17 +134,22 @@
   .fx-eew-text { font-size: var(--eew-card-font-body); }
   .fx-eew .fx-eew-arearow, .fx-eewc .fx-eew-arearow { padding-top: var(--eew-card-area-gap); }
   .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; white-space: pre; }
-  .fx-eew-cd { font-size: var(--eew-card-font-body); white-space: pre; }
-  .fx-eew-arearow .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
-  .fx-eew-listhead { align-items: flex-end; }
+  .fx-eew-cd { font-size: var(--eew-card-font-body); white-space: pre; } .fx-eew-home > .fx-eewc-time, .fx-eew-home > .fx-eew-cd { margin-left: auto; } .fx-eew .fx-eew-home.is-main { gap: var(--eew-card-home-gap); } .fx-eew .fx-eew-home .fx-eew-name { font-size: var(--eew-card-font-small-region); } /* 「設定した地域」の欄（P4-EHR-AC02）: 時刻と Condition は右端 */
+  .fx-eew-arearow .fx-eewc-time, .fx-eew-home .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
+  .fx-eew-listhead { align-items: flex-end; } .fx-eew-line .fx-eewc-time { flex: none; width: var(--eew-card-at-w); margin-left: auto; text-align: right; }
   .fx-rule { border-top: var(--card-divider) solid var(--c-divider); }
   .fx-eewc-at, .fx-eew-foot { justify-content: flex-end; }
   .fx-eew-foot { align-items: flex-start; }
   .fx-eew-dots { display: flex; align-items: center; }
-  .fx-eq { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--eew-card-letter-w); height: var(--eew-card-letter-h);
-    border-radius: var(--card-radius); color: var(--c-ink-dark); font-size: var(--eew-card-font-body); font-weight: 700; }
-  .fx-eq.eq-a { background: var(--c-eq-a); } .fx-eq.eq-b { background: var(--c-eq-b); } .fx-eq.eq-c { background: var(--c-eq-c); }
-  .fx-eq.eq-d { background: var(--c-eq-d); } .fx-eq.eq-e { background: var(--c-eq-e); } .fx-eq.eq-f { background: var(--c-eq-f); }
+  /* 地震の札（DS-ALL-18・DS-EQ-01〜03・DS-CSS-11）。カードと地図の名札で同じ class を使う。
+     形は tokens.ts の値で、字の後ろの面だけを切る（札ごと切ると、はみ出した字が黙って欠ける） */
+  .fx-eq { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--eew-card-letter-w); height: var(--eew-card-letter-h);
+    position: relative; isolation: isolate; color: var(--c-ink-dark); font-size: var(--eew-card-font-body); font-weight: 700; }
+  .fx-eq::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+  .fx-eq.eq-a::before { background: var(--c-eq-a); clip-path: var(--eew-card-letter-shape-a); } .fx-eq.eq-b::before { background: var(--c-eq-b); clip-path: var(--eew-card-letter-shape-b); }
+  .fx-eq.eq-c::before { background: var(--c-eq-c); clip-path: var(--eew-card-letter-shape-c); } .fx-eq.eq-d::before { background: var(--c-eq-d); clip-path: var(--eew-card-letter-shape-d); }
+  .fx-eq.eq-e::before { background: var(--c-eq-e); clip-path: var(--eew-card-letter-shape-e); } .fx-eq.eq-f::before { background: var(--c-eq-f); clip-path: var(--eew-card-letter-shape-f); }
+  .fx-eq.eq-c { padding-top: var(--eew-card-letter-pad-c); } .fx-eq.eq-e { padding-top: var(--eew-card-letter-pad-e); } .fx-eq.eq-f { padding-bottom: var(--eew-card-letter-pad-f); }
   /* 震度の札（DS-CSS-03・04、DS-INT-04・06・07・09、DS-EEW-19・20）。2 段の字は「以上」の札 */
   .fx-int { display: inline-flex; flex: none; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;
     border-radius: var(--card-radius); color: var(--c-ink-dark); font-weight: 700; line-height: 1; }
@@ -212,6 +237,44 @@
   .fx-quake-badge.is-pending:not(.is-train) { color: var(--c-ink); }
   .fx-quake-badge.lg1 { background: var(--c-int-3); } .fx-quake-badge.lg2 { background: var(--c-int-5m); } .fx-quake-badge.lg3 { background: var(--c-int-6m); } .fx-quake-badge.lg4 { background: var(--c-int-6p); }
   .fx-quake-badge.lg1, .fx-quake-badge.lg4 { color: var(--c-ink); border: var(--eew-card-chip-border) solid var(--c-line); }
+  /* 津波のカード（P4-TSUNAMI-CARD-001、表 p4-tsunami-card-tables.md §2）。行の高さと間は地震 24時間のカードと同じ値を読む。区分の色は --tone の 1 つ */
+  .is-tsunami-major { --tone: var(--c-tsunami-major); } .is-tsunami-warning { --tone: var(--c-tsunami-warning); } .is-tsunami-advisory { --tone: var(--c-tsunami-advisory); } .is-ink-muted { --tone: var(--c-ink-muted); } .is-ink { --tone: var(--c-ink); }
+  .fx-tsunami-card { outline-width: var(--tsunami-card-frame); outline-offset: calc(-1 * var(--tsunami-card-frame)); outline-color: var(--tone); }
+  .fx-tsunami-card .row { align-items: flex-start; gap: var(--tsunami-card-gap); line-height: var(--quake-card-line); white-space: pre; }
+  .fx-tsunami-card .fx-tsunami-head { align-items: center; justify-content: space-between; padding-top: var(--tsunami-card-frame); border-bottom: var(--space-s3) solid transparent; background: var(--tone) padding-box; color: var(--c-ink-dark); }
+  .fx-tsunami-title { display: flex; align-items: center; font-size: var(--card-head-text); font-weight: 700; }
+  .fx-tsunami-train { margin-right: var(--tsunami-card-train); padding: 0 var(--tsunami-card-gap); border-radius: var(--card-radius); background: var(--c-ink-dark); color: var(--c-ink); }
+  .fx-tsunami-page { margin-left: var(--tsunami-card-wide); }
+  .fx-tsunami-card .fx-tsunami-fixed { align-items: center; padding-bottom: 0; }
+  .fx-tsunami-num { color: var(--tone); font-weight: 700; line-height: 1; } .fx-tsunami-num.is-xl { font-size: var(--tsunami-card-num-xl); } .fx-tsunami-num.is-l { font-size: var(--tsunami-card-num-l); } .fx-tsunami-num.is-m { font-size: var(--tsunami-card-num-m); } .fx-tsunami-num.is-s { font-size: var(--tsunami-card-num-s); }
+  .fx-tsunami-strong, .fx-tsunami-name, .fx-tsunami-at, .fx-tsunami-beside { font-weight: 700; }
+  .fx-tsunami-split { align-self: stretch; border-left: var(--tsunami-card-edge) solid var(--c-ink-muted); }
+  .fx-tsunami-card .fx-tsunami-rule { margin: 0 var(--space-s5); border-bottom: var(--card-divider) solid var(--c-divider); }
+  .fx-tsunami-sub { justify-content: space-between; color: var(--tone); }
+  /* 名前と到達は 1 行ずつ積み、同じ行に並ぶ到達は 1 行分だけ上へ戻す。列に分けると、長い到達が 1 つ在るだけで、ほかの行の名前の幅が狭まる */
+  .fx-tsunami-box, .fx-tsunami-box-open { display: flex; flex-direction: column; flex: none; align-self: stretch; align-items: center; justify-content: center; box-sizing: border-box; width: var(--tsunami-card-box); border-radius: var(--card-radius); font-weight: 700; line-height: 1; }
+  .fx-tsunami-box { background: var(--tone); color: var(--c-ink-dark); } .fx-tsunami-box-open { border: var(--tsunami-card-edge) solid var(--c-ink); }
+  .fx-tsunami-bar { flex: none; align-self: stretch; width: var(--tsunami-card-bar); border-radius: var(--card-radius); background: var(--tone); }
+  .fx-tsunami-box-l { font-size: var(--tsunami-card-box-text); } .fx-tsunami-open-m { font-size: var(--tsunami-card-num-m); }
+  .fx-tsunami-areas { flex: 1; min-width: 0; } .fx-tsunami-areas > *, .fx-tsunami-names > * { display: block; height: var(--quake-card-line); }
+  .fx-tsunami-areas > * + *, .fx-tsunami-names > * + * { margin-top: var(--quake-card-stack); } .fx-tsunami-at, .fx-tsunami-beside { text-align: right; } .fx-tsunami-areas > .fx-tsunami-beside { margin-top: calc(-1 * var(--quake-card-line)); }
+  .fx-tsunami-card .fx-tsunami-foot { position: absolute; right: 0; bottom: calc(var(--space-s4) + var(--tsunami-card-frame)); }
+  .fx-tsunami-low .row { align-items: center; justify-content: space-between; padding: 0 calc(var(--space-s5) + var(--card-border)); font-weight: 700; }
+  /* 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）。行の中は折らない。見出しの行の下の内側はカードの下端に出すので、本文の行をその分だけ上へずらす */
+  .fx-warns .row { padding: 0 calc(var(--space-s5) + var(--card-border)); }
+  .fx-warns .fx-warn-head { padding-top: calc(var(--quake-card-pad-y) + var(--card-border)); }
+  .fx-warn-title { display: flex; align-items: center; gap: var(--warning-card-level-gap); font-size: var(--card-head-text); font-weight: 700; }
+  .fx-warn-level { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--warning-card-level-w); height: var(--warning-card-level-h); border: var(--warning-card-edge) solid var(--c-line); border-radius: var(--warning-card-radius);
+    background: var(--c-lv4); font-size: var(--card-text); }
+  .fx-warns .fx-warn-row { display: block; position: relative; top: calc(-1 * (var(--quake-card-pad-y) + var(--card-border))); line-height: var(--quake-card-line); white-space: pre; }
+  .fx-warn-pref { display: block; margin-top: var(--space-s2); padding-top: var(--space-s2); border-top: var(--card-divider) solid var(--c-divider); font-size: var(--warning-card-pref-text); font-weight: 700; line-height: var(--warning-card-pref-line); }
+  .fx-warn-line { display: block; height: var(--quake-card-line); }
+  .fx-warn-line.is-first { margin-top: var(--space-s2); }
+  .fx-warn-tag { display: inline-block; margin-right: var(--warning-card-gap); padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-weight: 700; vertical-align: top; }
+  .fx-warn-tag.lv3 { background: var(--c-lv3); }
+  .fx-warn-tag.lv4 { background: var(--c-lv4); color: var(--c-ink); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-line); }
+  .fx-warn-tag.lv5 { background: var(--c-lv5); color: var(--c-lv2); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-lv2); }
+  .fx-warn-tag.is-train { background: none; color: var(--c-ink-muted); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-ink-muted); }
 </style>
 </head>
 <body>

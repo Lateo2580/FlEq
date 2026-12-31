@@ -18,7 +18,7 @@ const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCar
 const AT = Date.parse("2024-01-01T16:30:00+09:00");
 type Draw = Readonly<{ state?: Partial<ShellClientState>; input?: Partial<ShellFrameInput> }>;
 const draw = (snapshot: DisplayWireSnapshot | null, tsunamiLines: boolean | null, { state, input }: Draw = {}): ShellFrame =>
-  screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null, ...state }, nowMs: AT, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines, ...input });
+  screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null, ...state }, nowMs: AT, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines, ...input });
 
 type Class = TsunamiForecastWire["rows"][number]["k"];
 type Areas = readonly (readonly [code: string, cls: Class])[];
@@ -26,7 +26,7 @@ const withTsunami = (snapshot: DisplayWireSnapshot, values: object): DisplayWire
   ({ ...snapshot, current: { ...snapshot.current, tsunami: { ...snapshot.current.tsunami, ...values } } });
 const withAreas = (snapshot: DisplayWireSnapshot, forecast: Areas, forecasts: readonly Partial<TsunamiForecastWire>[] = []): DisplayWireSnapshot => {
   const made: Pick<TsunamiWire, "composites"> & { forecasts: readonly Partial<TsunamiForecastWire>[] } = { composites: [{ forecast, observed: [] }],
-    forecasts: forecasts.map((item) => ({ operation: "normal", unkeyed: [], omittedUnkeyed: 0, unknownAreas: 0, ...item })) };
+    forecasts: forecasts.map((item) => ({ eventId: "20240101161010", operation: "normal", reportTime: "2024-01-01T16:22:00+09:00", rows: [], unread: false, marks: [], unkeyed: [], omittedUnkeyed: 0, unknownAreas: 0, ...item })) };
   return withTsunami(snapshot, { wire: { ...snapshot.current.tsunami.wire, ...made } });
 };
 const linesOf = (frame: ShellFrame): string[] => frame.map.filter((item) => item.layer === "tsunamiArea").map((item) => `${item.code} ${item.token}`).sort();
@@ -113,13 +113,17 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
       ["1 区域の津波の線を表示できません", some({ unkeyed: [area("", "warning")] })],
       [ALL, some({ unkeyed: [TOYAMA] }, [])],
       ["北海道太平洋沿岸東部 ほか 12 区域の／津波の線を表示できません", some({ unkeyed: [area("北海道太平洋沿岸東部", "advisory")], unknownAreas: 12 }), 88],
+      // 字の間 0 の幅は 744px、−0.04em で 712.8px（P4-LS-AC13）
+      ["石川県能登 ほか 2 区域の津波の線を表示できません", some({ unkeyed: [area("石川県能登", "advisory")], unknownAreas: 2 })],
       // 省いた区域は、届いた名前が全部、線の出る区分の時だけ数える（P4-TSL-AC04 (3)）
       ["富山県 ほか 3 区域の津波の線を表示できません", some({ unkeyed: [TOYAMA], omittedUnkeyed: 3 })],
       ["富山県の津波の線を表示できません", some({ unkeyed: [TOYAMA, area("福井県", "forecast")], omittedUnkeyed: 3 })],
     ];
     for (const [text, snapshot, height = 48] of appears) for (const read of [true, null]) {
       const frame = draw(snapshot, read);
-      expect([words(frame), frame.status.map((item) => [item.height, item.token])]).toEqual([[text], [[height, "status-strong"]]]);
+      // 線の file が読めた後は、行を左へ寄せ、560px を越える行を折る（P4-DSC-AC03 (10)(11)）
+      const want = read === true && /^(富山県|石川県能登) ほか /.test(text) ? [text.replace("区域の", "区域の／"), 88] : [text, height];
+      expect([words(frame), frame.status.map((item) => [item.height, item.token])]).toEqual([[want[0]], [[want[1], "status-strong"]]]);
     }
     for (const snapshot of [withAreas(empty, [["102", "advisory"]]), ...appears.map(([, item]) => item)]) expect(words(draw(snapshot, false))).toEqual([ALL]);
     // 並び: 作れなかったカードの行のすぐ下、灰色の行と赤い 1 行の上。地図の行は一番下
@@ -127,7 +131,7 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
     const notice = { kind: "eewWarning", operation: "normal", text: "緊急地震速報が警報に変わりました", source: { reportTime: AT } };
     const crowded = Object.assign(some({ unkeyed: [TOYAMA] }), { recovery: { eewUnverified: { fromWallMs: AT, toWallMs: AT } }, notices: [notice] });
     for (const [read, text] of [[true, "富山県の津波の線を表示できません"], [false, ALL]] as const)
-      expect(draw(crowded, read, { input: { map: { scale: 100, areas: null, anchors: null, pref: null } } }).status.map((item) => textOf(item) ?? item.token)).toEqual(["表示できない情報があります（試験）", text, "緊急地震速報 16:30–16:30 は未確認", "status-alert", "地図を表示できません"]);
+      expect(draw(crowded, read, { input: { map: { areas: null, anchors: null, pref: null } } }).status.map((item) => textOf(item) ?? item.token)).toEqual(["表示できない情報があります（試験）", text, "緊急地震速報 16:30–16:30 は未確認", "status-alert", "地図を表示できません"]);
     registry.list = registry.product;
 
     // (c) 行が出ない組
@@ -144,8 +148,10 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
       expect([linesOf(draw(null, read)), words(draw(null, read))]).toEqual([[], []]);
       expect([linesOf(draw(shown, read, { state: { unsupported: true } })), words(draw(shown, read, { state: { unsupported: true } }))]).toEqual([[], ["受け取った情報を表示できません"]]);
       const calm = draw(withAreas(settled, []), read);
+      registry.list = registry.product.filter((entry) => entry.title !== "津波"); // 津波のカードは、この 3 つの値を作れず、作れない事の行を出す（P4-TCD-AC06 (2)）
       for (const snapshot of [{ ...shown, current: { ...shown.current, tsunami: undefined } } as unknown as DisplayWireSnapshot, withTsunami(shown, { wire: undefined }),
         withTsunami(shown, { wire: { ...shown.current.tsunami.wire, composites: undefined } })]) expect(draw(snapshot, read)).toEqual(calm);
+      registry.list = registry.product;
       // 行の材料が欠けていても、線は届いた区分のとおりに替わり、区域を言わない行が 1 つ出る
       for (const forecasts of [[{ operation: "normal" }], [{ operation: "normal", unkeyed: [{ k: "warning" }], omittedUnkeyed: 0, unknownAreas: 0 }], [{ operation: "normal", unkeyed: [], unknownAreas: 0 }]]) for (const areas of [noto, []]) {
         const whole = withAreas(settled, areas), cut = withTsunami(whole, { wire: { ...whole.current.tsunami.wire, forecasts } });

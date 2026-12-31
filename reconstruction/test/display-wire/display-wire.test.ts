@@ -14,7 +14,7 @@ import type {
   EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
-import { currentSubject, reduceEewUnit } from "../../src/units/eew/eew-unit";
+import { currentSubject, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root"; import { confirmOutput, initialConfirmation } from "../../src/runtime/shared-runtime";
@@ -54,7 +54,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const mini: readonly EewMini[] = Array.from({ length: subareas }, () => ["622", null] as const);
     const eewBytes = Math.max(...[1, 2, WIRE_COUNTS.eewCards].map((count): number => {
       const cards = Array.from({ length: count }, () => count === 1 ? { ...header, letter: "A" as const, rows: Array.from({ length: subareas }, () => row) }
-        : count === 2 ? { ...header, letter: "A" as const, mini, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini });
+        : count === 2 ? { ...header, letter: "A" as const, mini, home: row, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini, home: row });
       const eew: EewWire = { cards, composites: [paint("622", subareas)], omitted: MS };
       return Buffer.byteLength(JSON.stringify(eew));
     }));
@@ -127,7 +127,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
       semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
       channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: Object.fromEntries(Object.entries(removalNames).map(([unit, name]) => [unit, { items: Array.from({ length: 4 }, () => ({ ...removal, name })), omitted: MS }])),
-      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] }, tsunamiBlink: false } };
+      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] }, tsunamiBlink: false, scale: 100 } };
     const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
     const { removals: _removals, losses: _losses, host: _host, ...rest } = shell;
     const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) };
@@ -140,6 +140,20 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
 
 // 受入条件 P4-DW-AC02（区域の規則）。
 describe("P4-DW-T03 acceptance: the area rule", () => {
+  // P4-EEWC-T03 実不具合の再発防止（P4-EEWC-AC07 (3)）
+  it("keeps the readable arrival time when a repeated area has an unreadable one, in either order", async () => {
+    const GOOD = "2099-01-01T09:00:20+09:00", LATER = "2099-01-01T09:00:30+09:00";
+    const kept = async (...times: readonly string[]) => {
+      const rest = [...times], body = (xml: string) => xml.replaceAll("</ForecastInt></Area>", () => `</ForecastInt><ArrivalTime>${rest.shift()}</ArrivalTime></Area>`);
+      const eew = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: times.map(() => ["622", "4", "4"]), body }));
+      const card = projected(await wire({ eew: eew.state }, eew.displayChanges, null)).snapshot.current.eew.wire.cards[0];
+      return "rows" in card ? card.rows.map((row) => row.at) : null;
+    };
+    for (const bad of ["2099-13-31T09:00:10+09:00", "2099-02-30T09:00:10+09:00", "不明"])
+      expect([bad, await kept(bad, GOOD), await kept(GOOD, bad)]).toEqual([bad, [GOOD], [GOOD]]);
+    expect([await kept(LATER, GOOD), await kept(GOOD, LATER)]).toEqual([[GOOD], [GOOD]]);
+  });
+
   it("paints known codes once at the heaviest level, counts duplicates and unknown codes, for EEW, tsunami and earthquake", async () => {
     const eew = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: [["622", "5-", "5-", "11"], ["632", "4", "4"], ["622", "6-", "6-"], ["998", "7", "7"]] }));
     // U-T の parser は同じコードの重なりを断るので、津波の dupAreas は受理の経路では 0。
@@ -1616,6 +1630,34 @@ it("P4-RGN-T03 contractBoundary / AC04: home goes out as given, is absent when n
   }
 });
 
+// P4-EHR-T01 受入条件（P4-EHR-AC03）: 2 枚以上の時だけ、設定した地域の行が欄 home で届く。期待は 77_01_26 の電文の値。
+it("P4-EHR-T01 acceptance / AC03: a card among two or more carries the home area row, whatever its rank, and nothing else changes", async () => {
+  const { input } = await baseInput(), host: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] };
+  const cards = (count: number, code: string | null, cancel = false) => {
+    const home: DisplayHostView["home"] = code == null ? undefined : code === "notFound" ? code : { pref: "46", city: "4621500", weather: null, eew: code, tsunami: [] };
+    let eew = emptyEew(), state: DisplayWireState | null = null;
+    const others = Array.from({ length: count - 1 }, (_, index) => eewXml({ eventId: eewId(index + 1), at: AT, areas: [["622", "3", "3"]] }));
+    for (const xmls of [[], [fixture("77_01_26_240613_VXSE45"), ...others], ...(cancel ? [[eewXml({ eventId: "20240417231454", at: AT, serial: 99, cancel: true })]] : [])]) {
+      const displayChanges: RuntimeDisplayChange[] = [];
+      for (const [index, xml] of xmls.entries()) { const step = eewStep(eew, xml, index === 0 ? "VXSE45" : "VXSE43"); eew = step.state; displayChanges.push(...step.displayChanges); }
+      state = projectDisplayWire({ projection: { ...input, displayChanges }, views: { ...input, eew: toEewView(eew) }, confirmation: input.confirmation, notices: [], removalLoss: quietLosses, host: { ...host, ...(home == null ? {} : { home }) } }, state).state;
+    }
+    return state!.snapshot!.current.eew.wire.cards;
+  };
+  const json = (value: unknown) => JSON.stringify(value, (key, item: unknown) => (key === "ref" ? undefined : item)); // ref は電文を読んだ回数で替わる
+  for (const [code, f, at] of [["770", 4, "2024-04-17T23:15:45+09:00"], ["731", 3, "2024-04-17T23:15:44+09:00"]] as const) for (const count of [2, 3]) {
+    const [card, ...rest] = cards(count, code), [single] = cards(1, null);
+    if (!("mini" in card) || !("rows" in single)) throw new Error("mini");
+    const { home, ...others } = card;
+    expect(home).toMatchObject({ c: code, f, t: 4, cd: null, ks: 0, at });
+    expect(single.rows.find((row) => row.c === code)).toEqual(home);
+    expect(card.top?.some((row) => row.c === code) ?? false).toBe(false);
+    expect(json([others, ...rest])).toBe(json(cards(count, null)));
+  }
+  // 1 枚の形・表に無い設定・一覧に無い番号・取消のカードは、設定が無い時と同じ字
+  for (const [count, code, cancel] of [[1, "770", false], [2, "notFound", false], [2, "100", false], [2, "770", true]] as const) expect(json(cards(count, code, cancel))).toBe(json(cards(count, null, cancel)));
+});
+
 // 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001）。1 つの射影の state に 1 通ずつ届けて、公開された津波の値を返す。
 function tsunamiFeed() {
   let unit = emptyTsunami(), state: DisplayWireState | null = null;
@@ -1803,4 +1845,15 @@ describe("P4-TSO-T03 contractBoundary: when a heading leaves, which ones are kep
     expect(few.hashed).toBe(1);
     expect((await costs(100)).read).toBe(few.read);
   });
+});
+
+// P4-SET-T03 acceptance (P4-SET-AC03 (1)(3)): 比べを飛ばすのは、設定を保存した後の作り直しだけ。
+it("P4-SET-T03: publishes an unchanged value at once only when the projection is forced", async () => {
+  const { input, old } = await baseInput(), step = (previous: DisplayWireState | null, extra: { forced?: boolean; host?: DisplayHostView } = {}) =>
+    projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, ...extra }, previous);
+  const host: DisplayHostView = { failure: null, lostFrameAt: null, faults: [], scale: 80 };
+  const first = projected(await wire({}, input.displayChanges, null));
+  expect([step(first.state).kind, step(first.state, { host }).kind]).toEqual(["unchanged", "unchanged"]);
+  const saved = projected(step(first.state, { host, forced: true })), again = projected(step(saved.state, { host, forced: true }));
+  expect([saved, again].map(({ snapshot, urgent }) => [snapshot.sequence - first.snapshot.sequence, snapshot.host.scale, urgent])).toEqual([[1, 80, true], [2, 80, true]]);
 });

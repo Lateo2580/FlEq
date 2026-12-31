@@ -1,8 +1,8 @@
 import type { DisplayWireSnapshot, EewCardLetter, WireDetailRequest, WireDetailResponse } from "./p4-display-wire.types";
-import type { ShellAreaLayer, ShellPart } from "./p4-shell-types.types"; import type { AreaAnchorTable, AreaShapeLayer } from "./p4-gis-assets.types"; import type { MapDisplayScale } from "./p4-map.types";
+import type { ShellAreaLayer, ShellPart } from "./p4-shell-types.types"; import type { AreaAnchorTable, AreaShapeLayer } from "./p4-gis-assets.types"; import type { MapDisplayScale } from "./p4-map.types"; import type { TsunamiStation } from "./p3-tsunami-unit.types";
 
 // P4-DISPLAY-SHELL-001（S0）: 新しい画面（reconstruction/src/display/screen/）の骨組みの公開の型。
-// 座標と大きさは 1920×1080 の画面の px（DS-SCREEN-01。ほかの大きさの画面は全体ごと縮める）。中身を DOM で測らない（D-AC06）。
+// 座標と大きさは、カードと時計と件数の箱が、表示スケールで縮める前の px（描く時に k 倍。P4-DISPLAY-SCALE-001）、地図と上の中央の行の左の端が 1920×1080 の画面の px（DS-SCREEN-01。ほかの大きさの画面は全体ごと縮める）。中身を DOM で測らない（D-AC06）。
 // 値の出どころと決まりは表 p4-display-shell-tables.md。
 
 export type ShellRect = Readonly<{ x: number; y: number; w: number; h: number }>;
@@ -15,27 +15,27 @@ export type ShellText = Readonly<{ kind: "text"; text: string; token: string | n
 export type ShellRow = Readonly<{ id: string | null; height: number; token: string | null; texts: readonly ShellPart[]; continuation: readonly ShellRow[] }>;
 
 // カードの形 1 つ。形は順に試し、条件に合う最初の形を使う（今日の地震の形の順 DS-QROW-18 を受ける）。
-// maxPages はページの数の上限（null は上限なし）。minBodyRows は最後を除く全部のページに入る本文の行の数の下限で、本文のある形は 1 以上（AC05 (7)(i)）。形を選ぶカードは左の列の 1 枚だけ（AC05 (7)(h)）。firstPage は、列の 1 ページ目にだけ head の下に足す行（省ける。本文の無い形だけ。P4-EEW-CANCEL-CARD-001 の AC03）。keepPages は、本文を出す先頭からのページの数（1 以上の整数。省けば全部。越えた行はどのページにも出さない。左の列の、形を選ぶカードだけ。P4-QUAKE-CARD-001 の AC06）。
+// maxPages はページの数の上限（null は上限なし）。minBodyRows は最後を除く全部のページに入る本文の行の数の下限で、本文のある形は 1 以上（AC05 (7)(i)）。形を選ぶカードは左の列の 1 枚と、右の列の、本文が無く take が最後の 1 枚だけ（AC05 (7)(h)、P4-WCD-AC04 (6)）。firstPage は、列の 1 ページ目にだけ head の下に足す行（省ける。本文の無い形だけ。P4-EEW-CANCEL-CARD-001 の AC03）。keepPages は、本文を出す先頭からのページの数（1 以上の整数。省けば全部。越えた行はどのページにも出さない。左の列の、形を選ぶカードだけ。P4-QUAKE-CARD-001 の AC06）。
 export type ShellCardForm = Readonly<{ head: readonly ShellRow[]; body: readonly ShellRow[]; maxPages: number | null; minBodyRows: number; firstPage?: readonly ShellRow[]; keepPages?: number }>;
 // 登録したカードが返す 1 枚。place は列の上下の順（DS-LAYOUT-25）、take は高さを先に取る順（DS-PAGE-07）。
 // slot は最上層の緊急地震速報の場所の列と段の番号（右の列の段 0〜2 が 0〜2、左の列の段 0〜2 が 3〜5。P4-EEW2-AC04 (1)）で、null なら中間の層で列に入る。report が在って slot が null の物は、列へ下ろした取消のカード（P4-EEW-CANCEL-CARD-001）。
 // report は緊急地震速報のカードの報の区分（ほかのカードは null、P4-EEW2-AC07 (1)）、cancelHeight は取消のカードの中身の高さ（px。取消でないカードとほかのカードは null、AC04 (1)）。
 // mayHide は、どの形も入らないときに出さなくてよいカード（今日の地震だけ、DS-QROW-18）。
-// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、列の外に描くとき（緊急地震速報の場所・開いたカード）に番号のページを forms[0]・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。
+// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、緊急地震速報の場所と、開いたカードと、列の中の押して開けないカード（P4-TSUNAMI-CARD-001）を描くときに、番号のページを forms・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。coveredName は、覆われて暗い間に縦書きの箱に出す名前（省ける。空でない字。省けば箱を出さない。左の列の slot の無いカードだけに効く。P4-COVERED-NAME-001）。staysRaised は、手前へ上げた後にもう 1 回押しても下げない印（省ける。省けば緊急地震速報のカードが手前へ戻る。P4-RAISE-AGAIN-001）。
 export type ShellEewReport = "forecast" | "warning" | "cancel";
 export type ShellCard = Readonly<{
   id: string; column: ShellColumn; place: number; take: number; slot: number | null; mayHide: boolean; token: string | null; inner: readonly [readonly ShellRow[], ...(readonly ShellRow[])[]] | null;
   report: ShellEewReport | null; cancelHeight: number | null;
-  forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null;
+  forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null; coveredName?: string; staysRaised?: boolean;
 }>;
-// カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
-export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number) => readonly (() => ShellCard)[];
+// カードの契約が cards.ts に 1 行で登録する関数（計画:227）。stations は画面が取った観測点の表で、津波のカードだけが読む（省ける。P4-TSUNAMI-STATIONS-001）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
+export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number, stations?: ShellStations) => readonly (() => ShellCard)[];
 // 登録の 1 行。max はその関数が返すカードの最大の枚数（列のカードの数の上限 K は max の和、P4-DS-D-CARD-BOUND）。title は作れなかった時の 1 行に出す、利用者に見せる情報の名前。名前が違う情報は登録を分ける（P4-SCF-D-TITLE）。
 export type ShellCardEntry = Readonly<{ source: ShellCardSource; max: number; title: string }>;
 
-// 列の割りの結果。mark はページの表示（2 ページ以上の列だけ。dots は 7 ページまで、DS-PAGE-11・14）。右の列は cardId のカードの最後の行として、カードの下端に置く（表 §4.4 の c）。
+// 列の割りの結果。mark はページの表示（2 ページ以上の列だけ）。右の列は cardId のカードの最後の行として、カードの下端に置く（表 §4.4 の c）。
 export type ShellCardSlice = Readonly<{ id: string; rect: ShellRect; form: number; rows: readonly ShellRow[] }>;
-export type ShellPageMark = Readonly<{ cardId: string; page: number; pages: number; dots: boolean }>;
+export type ShellPageMark = Readonly<{ cardId: string; page: number; pages: number }>;
 export type ShellColumnPage = Readonly<{ cards: readonly ShellCardSlice[]; mark: ShellPageMark | null }>;
 export type ShellColumnPages = Readonly<{ pages: readonly ShellColumnPage[] }>;
 
@@ -56,7 +56,7 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 export type ShellBase = Readonly<{ id: string; report: ShellEewReport }>;
 export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
   base: readonly ShellBase[] }>;
-// reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
+// reduceShell の事象。press はその時の frame と押した点（その frame の表示スケールで縮める前の座標。相手は点に描かれた一番手前の面）。
 // sync は snapshot を採るたびに当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001）と、開けるカードがあるか、slot の無い右の列のカードがあるか（取消のカードを下ろしている間は偽、P4-CCD-D-RAISED。P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
 // frame はこの state で組んだ frame（受けた時の receiveShell だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
@@ -78,22 +78,24 @@ export type ShellMapPaint = Readonly<{ layer: ShellAreaLayer; code: string; toke
 export type ShellMapMark = Readonly<{ id: string; lat: number; lon: number; token: string; kind: "eewEpicenter"; letter: EewCardLetter | null; label: Readonly<{ text: string; x: number; y: number; training: boolean }> | null }>; // P4-MAP-AC07: token は × 印の芯、label は名札（x・y は画面の px で名札の箱の中心、training は札「訓練」）
 // 描く 1 枚。frame の cards は最上層（前から奥、開いたカードは先頭）、続けて中間の層（奥から手前）の順。openable は押して開けるカード。
 // under は下がった緊急地震速報のカードだけが持つ、そのカードを下げた上がったカードの id（ほかは空）。column は placement の列（P4-DS2-D-COLUMN-OF）。
-// mark はそのカードに描くページの表示（text は「2/4」の字、dots は点を描くか、at は見出しの行か、カードの下端の最後の行か。DS-PAGE-11・14、DS-QROW-21）。
-export type ShellDrawMark = Readonly<{ text: string; page: number; pages: number; dots: boolean; at: "head" | "last" }>;
+// mark はそのカードに描くページの表示（text は「2/4」の字、at は見出しの行か、カードの下端の最後の行か。DS-PAGE-11、DS-QROW-21）。stopped は右の列を止めている間の「停止中」、resume は「再開」で、出さない間は null（P4-SC2-AC03 (1)。左の列は見出しの件数の字を替えるので、いつも null）。 nameBox は覆われて暗いカードの縦書きの名前の箱で、無ければ null。rect は縮める前の px、texts は名前を縦の並びで区切った字（つなぐと coveredName。横に並べる 2 桁の数字だけが token を持つ。P4-COVERED-NAME-001）。staysRaised はカードが渡した印。
+export type ShellDrawMark = Readonly<{ text: string; page: number; pages: number; at: "head" | "last"; stopped: string | null; resume: string | null }>;
 export type ShellDrawCard = Readonly<{
   id: string; layer: "top" | "middle"; rect: ShellRect; dimmed: boolean; shifted: boolean; openable: boolean; under: readonly string[]; rows: readonly ShellRow[]; token: string | null;
-  mark: ShellDrawMark | null; column: ShellColumn;
+  mark: ShellDrawMark | null; column: ShellColumn; nameBox?: Readonly<{ texts: readonly ShellText[]; rect: ShellRect }> | null; staysRaised?: boolean;
 }>;
-export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null; tsunamiLines: boolean | null }>; // tsunamiLines は津波予報区の線の file が読めたか。区切りの前は null（P4-TSL-AC04 (5)(6)）。silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
+export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; stopped: Readonly<Record<ShellColumn, boolean>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null; tsunamiLines: boolean | null; stations?: ShellStations }>; // stations は観測点の表（省けば一覧の無いカード。P4-TSS-AC04 (3)）。stopped は手で止めた列の印（P4-SC2-AC01）。tsunamiLines は津波予報区の線の file が読めたか。区切りの前は null（P4-TSL-AC04 (5)(6)）。silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は上の中央の状態の行で、上からの順（P4-SN-AC02・AC03）。token は面と字の色の鍵、height は行の高さ、texts は折った行ごとに 1 つ（P4-SN-AC04）。津波の線を引けない時の行は、作れなかったカードの行のすぐ下（P4-TSL-AC04）。分野の行の texts は、状態の字 1 つと、名前の段ごとの字を持つ束 1 つ（P4-DR-AC02・AC03）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
-  shell: ShellState;
+  shell: ShellState; scale: MapDisplayScale; statusLeft: number | null; // scale はこの frame を組んだ表示スケール（描く側と、押した点を読む側はこの値だけを使う、P4-DSC-AC02 (4)）。statusLeft は上の中央の行を左へ寄せる時の左の端（画面の px）で、中央に置く時は null（P4-DSC-AC03 (10)）。clock・cards・cover・more・resumeLeft・opened と status の行の高さは縮める前の px、map・marks は画面の px
   clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly ShellRow[];
   // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001。作れなかったカードは入らない、P4-SCF-AC02）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // map は予測震度の塗りと、津波の線（layer が tsunamiArea。線の file が読めた間だけ、P4-TSL-AC01）。P4-MAP-AC07: 札「予測震度」（無ければ null）
   // 件数の箱（「緊急地震速報 ほか N 件」、DS-LAYOUT-31）。カードが 6 枚（作れなかったカードを含む）で 1 枚以上が出て、omitted が 1 以上の間だけ、ほかは null。N は omitted に作れなかった枚数を足した数（P4-EEW2-AC08 (2)、P4-SCF-AC02 (3)）
   more: Readonly<{ text: string; rect: ShellRect }> | null;
+  // 「地震の送りを再開」のボタン。左の列を止めている間だけ（P4-SC2-AC03 (3)）。x・y は左端と上端で、幅は字に従う
+  resumeLeft: Readonly<{ text: string; x: number; y: number }> | null;
   // 開けるカードを開いた時の矩形（無ければ null）。開く押下で、開いたカードに覆われて新しく下がるカードだけの基準を採る（P4-EEW2-AC07 (2)）
   opened: ShellRect | null;
   // cardSourceOverMax は source が max を越えて返したとき（越えるのは source の実装の誤り。前から max 枚を使う、P4-DS-D-CARD-BOUND）。
@@ -101,5 +103,8 @@ export type ShellFrame = Readonly<{
   diagnostics: readonly (Readonly<{ reason: "cardSourceOverMax"; entry: number; returned: number; max: number }>
     | Readonly<{ reason: "cardThrew"; entry: number; index: number | null; error: unknown }> | Readonly<{ reason: "cardInvalid"; entry: number; index: number | null; field: string }> | Readonly<{ reason: "mapThrew"; error: unknown }>)[]; // mapThrew は緊急地震速報の地図の値を作れなかったとき（P4-EMAP-AC04 (3)(5)）
 }>;
-// 地図の値を作るのに要る形の組。areas は細分区域、anchors はその代表点、pref は陸の形。scale は main.ts が陸を描く表示スケールと同じ値（P4-EMAP-AC05 (1)(3)）
-export type ShellMapShapes = Readonly<{ scale: MapDisplayScale; areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null; pref: AreaShapeLayer | null }>; // 読めない file の所だけ null（P4-MRT-AC04 (6)）
+// 地図の値を作るのに要る形の組。areas は細分区域、anchors はその代表点、pref は陸の形（P4-EMAP-AC05 (1)(3)）。表示スケールは ShellFrame の scale だけが持つ
+export type ShellMapShapes = Readonly<{ areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null; pref: AreaShapeLayer | null }>; // 読めない file の所だけ null（P4-MRT-AC04 (6)）
+// 観測の見出しの id ごとの、画面が取った観測点の表（P4-TSS-AC03 (1)）。見出しが「まだ無い」の間は項が無い。ready は 1 つの版の全部のページで、omitted は応答の上限で届かなかった地点の数。failed は「取れない」
+export type ShellStationTable = Readonly<{ kind: "ready"; rev: string; stations: readonly TsunamiStation[]; omitted: number }> | Readonly<{ kind: "failed" }>;
+export type ShellStations = ReadonlyMap<string, ShellStationTable>;

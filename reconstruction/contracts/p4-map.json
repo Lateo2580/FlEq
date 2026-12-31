@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "e319c338397ce872fd3baf8174ab6bd360e6de3df5c0c975c950043e35be3813",
+    "sha256": "24bd2473ecd774ff83a733304ed51a4a595fa07c9e8ad668b005cfe3b71af9aa",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -538,7 +538,7 @@
           "docs/specs/reconstruction-display-design.md:1013 «f1df9b9af40260e7»",
           "docs/specs/reconstruction-p0-contracts.md:1433 «20e7d905eebe0933»",
           "docs/specs/reconstruction-p0-contracts.md:1854 «c29e05aaab3440aa»",
-          "reconstruction/contracts/p4-order-plan.md:121 «997f6e8bcba5ee6d»",
+          "reconstruction/contracts/p4-order-plan.md:121 «96c40feedb09ad0a»",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       }

@@ -46,7 +46,7 @@ function onLand(view: MapView, box: { x0: number; y0: number; x1: number; y1: nu
   }
   return false;
 }
-// 名札の箱（label の x・y は箱の中心）。大きさは表 §3 の 6 の式で、1 件 136×41.5（「豊後水道」）を照らす
+// 名札の箱（label の x・y は箱の中心）。大きさは表 §3 の 6 の式に字の間を足した値で、1 件 131.2×41.5（「豊後水道」、P4-LS-AC05）を照らす
 const nameBox = (label: { x: number; y: number }, w: number, h: number) => ({ x0: label.x - w / 2, y0: label.y - h / 2, x1: label.x + w / 2, y1: label.y + h / 2 });
 
 describe("P4-MAP-T02 投影と全体図（AC02）", () => {
@@ -150,7 +150,7 @@ describe("P4-MAP-T03 予測震度の塗りと区域の字（AC04）", () => {
     for (const level of [4, 5]) for (const scale of SCALES) {
       const view = overviewView(scale);
       const out = layer(input(codes.map((code) => [code, level]), [], 0, scale), scale);
-      const width = level === 4 ? 18.23 : 42.23;
+      const width = level === 4 ? 17.27 : 40.31;
       const boxes = out.map.flatMap((item) => {
         if (item.label == null) return [];
         const all = shape.features.filter((feature) => feature.properties.code === item.code).flatMap((feature) => points(feature.geometry.coordinates))
@@ -165,6 +165,8 @@ describe("P4-MAP-T03 予測震度の塗りと区域の字（AC04）", () => {
         expect(a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1, `${scale} ${i} ${j}`).toBe(false);
       }
     }
+    // 字の間を足した幅でだけ載る 3 つ（1 字・「1」・2 字、P4-LS-T04）
+    expect(layer(input([["127", 4], ["381", 1], ["571", 5]], [], 0, 70), 70).map.map((item) => item.label?.text ?? null)).toEqual(["4", "1", "5弱"]);
   });
 });
 
@@ -205,20 +207,20 @@ describe("P4-MAP-T04 × 印と名札（AC05）", () => {
     for (const scale of [100, 80, 70, 60, 50] as const) {
       const out = layer(input([], [report("e", "A", { epi: { lat: 44, lon: 150.5 } })], 1, scale), scale);
       const label = out.marks[0].label;
-      expect(label != null && label.x + 136 / 2 <= columns(scale).right - 16 + 1e-9, `${scale}`).toBe(true);
+      expect(label != null && label.x + 131.2 / 2 <= columns(scale).right - 16 + 1e-9, `${scale}`).toBe(true);
     }
     // 50% の択捉島南東沖: 名札は北方領土（pref の 01 にだけある島）にも掛からない
     const kuril = layer(input([], [report("k", "A", { epi: { lat: 45.4, lon: 149.8 }, name: "択捉島南東沖" })], 1, 50), 50).marks[0].label;
-    expect(kuril != null && !onLand(overviewView(50), nameBox(kuril, 30 * 6 + 12 + 4, 41.5))).toBe(true);
+    expect(kuril != null && !onLand(overviewView(50), nameBox(kuril, 28.8 * 6 + 12 + 4, 41.5))).toBe(true);
     for (const [scale, right] of [[70, 1498], [60, 1556], [50, 1614]] as const) {
       expect(toScreen(overviewView(scale), 154, 44)[0]).toBeCloseTo(1626.96, 2);
       const label = layer(input([], [report("e", "A", { epi: { lat: 44, lon: 154 } })], 1, scale), scale).marks[0].label;
-      expect((label?.x ?? 0) + 136 / 2).toBeCloseTo(right, 9);
+      expect((label?.x ?? 0) + 131.2 / 2).toBeCloseTo(right, 9);
     }
   });
 
   it("海の上で重なる名札は直前の下端＋8px、陸と区域の字に掛からない", () => {
-    const view = overviewView(100), w = 3 + 2 + 60 + 8 + 120 + 8 + 3, h = 3 + 2 + 48 + 2 + 3;
+    const view = overviewView(100), w = 3 + 2 + 60 + 8 + 115.2 + 8 + 3, h = 3 + 2 + 48 + 2 + 3;
     const sea = { lat: 30.5, lon: 137.5 };
     const chain = layer(input([], ["A", "B", "C"].map((letter) => report(letter, letter as Report["letter"], { epi: sea })), 3)).marks.map((mark) => mark.label);
     expect(chain.every((label) => label != null && !onLand(view, nameBox(label, w, h)))).toBe(true);
@@ -233,7 +235,7 @@ describe("P4-MAP-T04 × 印と名札（AC05）", () => {
     expect(onLand(view, nameBox(second, w, h))).toBe(false);
     expect(second.y - h / 2).toBeGreaterThanOrEqual(first.y + h / 2 + 8 - 1e-9);
     for (const item of coast.map) if (item.label != null) {
-      const text = nameBox(item.label, 18.23, 24);
+      const text = nameBox(item.label, 17.27, 24);
       for (const label of [first, second]) {
         const box = nameBox(label, w, h);
         expect(box.x0 < text.x1 && text.x0 < box.x1 && box.y0 < text.y1 && text.y0 < box.y1).toBe(false);

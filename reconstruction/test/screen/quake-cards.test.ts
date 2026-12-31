@@ -38,6 +38,7 @@ describe("P4-QCD-T01 the card from sample telegrams", () => {
     expect(body(detail)).toEqual([[159.5, "6弱", "駿河湾", "M6.6 深さ 20km", "05:07", "津波情報あり"]]);
     expect([flash, detail].map((card) => card.forms[0].body[0].id)).toEqual(["quake:normal:20090811050711", "quake:normal:20090811050711"]);
     const [far] = await play(["32-35_01_03_100514_VXSE53", "2009-11-09T20:15:05+09:00"]);
+    expect([flash.coveredName, flash.staysRaised]).toEqual(["地震 24時間", true]); // P4-CVN-T01（P4-CVN-AC01 (3)）・P4-RAG-T01（P4-RAG-AC02 (1)）
     expect(body(far)).toEqual([[145, "遠地", "南太平洋", "M7.1 深さ 570km", "19:45"]]);
     // M の説明の字と深さは 376px の 1 行に入らないので、間で折る
     const [source] = await play(["33_12_01_240613_VXSE52", "2012-02-14T21:42:05+09:00"]);
@@ -142,15 +143,15 @@ describe("P4-QCD-T02 the rows of the card", () => {
       quake("2024-01-01T17:00:00+09:00", { depth: { v: "-700000", desc: null, cut: false }, depthBound: "lower" }), quake("2024-01-01T16:00:00+09:00", { mag: null, depth: { v: "+0", desc: null, cut: false } }),
       quake("2024-01-01T15:00:00+09:00", { operation: "training", maxLg: 4, tsunamiCodes: ["0211"] })]);
     expect(body(card)).toEqual([[215.5, "5強", "石川県能登地方", "M5.7 深さ 10km", "22:00", INFO, "長周期 階級1"],
-      [332.5, "3", "震源は調査中です", "石川県能登 石川県加賀\n富山県西部 富山県東部\n新潟県中越 新潟県上越\n東京都２３区\n東京都多摩東部\nほか 1 地域", "21:00"], [107.5, "まだ", "石川県能登地方", "M5.7 深さ 10km", "20:00"], [107.5, "不明", "石川県能登地方", "M5.7", "19:00"], [145, "5強", "石川県能登地方", "M5.7 深さ 10km", "時刻不明"],
+      [295, "3", "震源は調査中です", "石川県能登 石川県加賀\n富山県西部 富山県東部\n新潟県中越 新潟県上越\n東京都２３区\n東京都多摩東部 ほか 1 地域", "21:00"], [107.5, "まだ", "石川県能登地方", "M5.7 深さ 10km", "20:00"], [107.5, "不明", "石川県能登地方", "M5.7", "19:00"], [145, "5強", "石川県能登地方", "M5.7 深さ 10km", "時刻不明"],
       [145, "5強", "石川県能登地方", "M5.7 深さ 700km 以上", "17:00"], [107.5, "5強", "石川県能登地方", "ごく浅い", "16:00"], [259, "訓練", "5強", "石川県能登地方", "M5.7 深さ 10km", "15:00", INFO, "長周期 階級4"]]);
     expect(tokensOf(card.forms[0].body[7])).toEqual(["quake-subhead", "quake-gap", "chip-mid-train", null, "quake-body", "quake-name", "quake-sub", "quake-time", "quake-badge-train", "quake-badge-train"]);
     expect(card.forms.map((form) => form.body.length)).toEqual([8, 8, 0]);
-    // 空の字の震源の名前と、圧縮の形の長い名前（時刻不明の行だけ折る）
+    // 空の字の震源の名前と、圧縮の形の長い名前。コード表の名前は、時刻不明の行でも 1 行に入る（字の間を名前か時刻のどちらかに足さないと折れる、P4-LS-T06）。表に無い長い名前は折る
     const names = show([quake("2024-01-01T14:00:00+09:00", { hypo: text(""), strongest: ["390"] }), quake("2024-01-01T13:00:00+09:00", { hypo: text("カムチャツカ半島付近") }), quake("2024-01-01T12:00:00+09:00", { hypo: text("ニュージーランド付近") }),
-      quake(null, { reportTime: "2024-01-01T11:00:00+09:00", hypo: text("ニュージーランド付近") })]);
+      quake(null, { reportTime: "2024-01-01T11:00:00+09:00", hypo: text("カムチャツカ半島付近") }), quake("2024-01-01T10:00:00+09:00", { hypo: text("山梨県東部・富士五湖東方沖") })]);
     expect([body(names)[0], ...body(names, 1)]).toEqual([[197, "5強", "震源は調査中です", "石川県能登", "14:00", PENDING], [115.5, "5強", "震源は調査中です", "14:00", PENDING],
-      [66, "5強", "カムチャツカ半島付近", "13:00"], [66, "5強", "ニュージーランド付近", "12:00"], [103.5, "5強", "ニュージーランド付\n近", "時刻不明"]]);
+      [66, "5強", "カムチャツカ半島付近", "13:00"], [66, "5強", "ニュージーランド付近", "12:00"], [66, "5強", "カムチャツカ半島付近", "時刻不明"], [103.5, "5強", "山梨県東部・\n富士五湖東方沖", "10:00"]]);
     const drills = show([quake("2024-01-01T15:00:00+09:00", { operation: "training" })], {}, 0);
     expect([wordsOf(drills.forms[0].head[0]), drills.forms.map((form) => form.body.length)]).toEqual([["地震 24時間", "0 件"], [1, 1]]);
   });

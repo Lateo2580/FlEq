@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import type { EewLogField, FleqSettings, LegacyNotifyCategory, MuteRule, PersistedMute } from "../../contracts/p3-cli-repl.types";
-import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types";
+import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types"; import type { MapDisplayScale } from "../../contracts/p4-map.types"; import type { DisplayHostView } from "../../contracts/p4-display-wire.types";
 
 // P3-CLI-AC03・AC04・AC17: 新築の設定ファイルの場所・読み戻し・書き込み・今までの fleq の設定の移行・REPL の保存の列。
 // 読み戻しは欄ごとに確かめて組み立てる。無いと: 壊れた値が黙って既定に戻り、受信区分が 5 区分へ広がる（P3-CLI-D-INVALID）。
@@ -25,7 +25,7 @@ const EEW_LOG_FIELDS: readonly EewLogField[] = [
   "hypocenter", "originTime", "coordinates", "magnitude", "forecastIntensity", "maxLgInt", "forecastAreas",
   "lgIntensity", "isPlum", "hasArrived", "diff", "maxIntChangeReason",
 ];
-const MUTE_LEVELS: readonly MuteRule["level"][] = ["normal", "warning", "critical"];
+const MUTE_LEVELS: readonly MuteRule["level"][] = ["normal", "warning", "critical"]; const DISPLAY_SCALES: readonly MapDisplayScale[] = [100, 90, 80, 70, 60, 50];
 // 18 分野×3 段（同じ組の重複なし、P3-CLI-RES-04）。
 const MUTE_RULE_LIMIT = 54;
 const APP_NAME_MAX_BYTES = 24;
@@ -153,7 +153,7 @@ const FIELDS: Readonly<Record<keyof FleqSettings, Field>> = {
   display: { kind: "bool", description: "情報ディスプレイ (ブラウザ表示サーバ) の有効/無効 (true/false)", reason: BOOL,
     check: (v, o) => typeof v === "boolean" && put(o, "display", v) },
   displayPort: { kind: "number", description: "情報ディスプレイのポート (1〜65535、既定 7789)", reason: "1〜65535 の 10 進の整数",
-    check: (v, o) => isInt(v, 1, 65535) && put(o, "displayPort", v) }, tsunamiBlink: { kind: "bool", description: "情報ディスプレイの地図で、津波の線を点滅させるか (true/false、既定 true)。false なら点いたままにします。津波注意報の線と予測震度 7 の枠は同じ黄なので、点いたままでは見分けにくくなります", reason: BOOL, check: (v, o) => typeof v === "boolean" && put(o, "tsunamiBlink", v) }, // P4-TSL-AC11
+    check: (v, o) => isInt(v, 1, 65535) && put(o, "displayPort", v) }, tsunamiBlink: { kind: "bool", description: "情報ディスプレイの地図で、津波の線を点滅させるか (true/false、既定 true)。false なら点いたままにします。津波注意報の線と予測震度 7 の枠は同じ黄なので、点いたままでは見分けにくくなります", reason: BOOL, check: (v, o) => typeof v === "boolean" && put(o, "tsunamiBlink", v) }, displayScale: { kind: "number", description: `情報ディスプレイのカード・時計・お知らせの行の大きさ (%)。${DISPLAY_SCALES.join(", ")} のどれか、既定 100。小さくすると、空いた所に中身を多く出します。地図の大きさは列の幅に合わせて変わります`, reason: `${DISPLAY_SCALES.join(", ")} のどれか（% は付けない）`, check: (v, o) => put(o, "displayScale", v) }, // P4-TSL-AC11。displayScale は P4-DSC-D-FILE: ここで断ると、手で書いた誤りで起動も直しもできない。6 つの値かは displayScaleOf で見る
   displayHost: { kind: "string", description: "情報ディスプレイのバインド先 (今は 127.0.0.1 だけ)", reason: "127.0.0.1 だけ",
     check: (v, o) => v === "127.0.0.1" && put(o, "displayHost", v) },
   displayToken: { kind: "string", description: "情報ディスプレイのアクセストークン（今は 127.0.0.1 からだけ開くので使われません）", reason: "空でない文字列",
@@ -169,7 +169,7 @@ const FIELDS: Readonly<Record<keyof FleqSettings, Field>> = {
     check: (v, o) => typeof v === "boolean" && put(o, "sound", v) },
   eewLog: { kind: "bool", description: "EEWログ記録の有効/無効 (true/false)", reason: BOOL,
     check: (v, o) => typeof v === "boolean" && put(o, "eewLog", v) },
-  region: { kind: "string", description: "自宅の市区町村。番号か、府県名と市区町村名（例: 0920100、栃木県宇都宮市）。府県名だけを入れると一覧が出ます。画面の表示にはまだ効きません",
+  region: { kind: "string", description: "自宅の市区町村。番号か、府県名と市区町村名（例: 0920100、栃木県宇都宮市）。府県名だけを入れると一覧が出ます",
     reason: "空でない文字列",
     check: (v, o) => typeof v === "string" && v.trim() !== "" && put(o, "region", v.trim()) },
   regionScope: { kind: "string",
@@ -352,7 +352,7 @@ function showLines(settings: FleqSettings): string[] {
     if (found == null) continue;
     const [, value] = found;
     const shown = (key === "apiKey" || key === "displayToken") && typeof value === "string" ? mask(value)
-      : key === "mute" && settings.mute != null ? muteText(settings.mute)
+      : key === "mute" && settings.mute != null ? muteText(settings.mute) : key === "displayScale" && displayScaleOf(value) == null ? "（表示スケールに使えない値）"
       : Array.isArray(value) ? value.join(", ") : typeof value === "object" ? JSON.stringify(value) : String(value);
     lines.push(`${key} = ${shown}`, `# ${fieldOf(key)?.description ?? ""}`);
   }
@@ -379,35 +379,80 @@ function overlaid(base: FleqSettings, overlay: ReplOverlay): FleqSettings {
   return next;
 }
 
-/** 保存は 1 本の列で直列にし、走っている間の要求は「もう 1 回要る」の印に寄せる。終わった後に最新のメモリの値で 1 回だけ書く。
+/** 保存は 1 本の列で直列にし、走っている間の要求は、列で待つ 1 件に寄せる。順番が来た時に最新のメモリの値で 1 回だけ書く。列は画面の保存と共有する（P4-SET-AC02 (4)）。
  * reply は REPL の返事と同じ端末の列（P3-CLI-AC26 (5)。直に標準出力へ書くと、詰まった端末で main の write が止まる）。
  * REPL が閉じた後に分かった失敗は返事に出さず、idle が終了の診断の 1 行として返す（P3-RC-D-PLACE=A。閉じた REPL は出力しない）。 */
-function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) => void, closed: () => boolean): Readonly<{ request(): void; idle(): Promise<string | null> }> {
-  let running: Promise<void> | null = null;
-  let again = false;
+function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) => void, closed: () => boolean, queue: SaveQueue = createSaveQueue()): Readonly<{ request(): void; idle(): Promise<string | null> }> {
+  // 列で待つ 1 件が在るか。始まる時に下ろすので、走っている間の変更は、先に並んだ画面の要求より後の 1 件になる。
+  let queued = false;
   let afterClose: string | null = null;
   const report = (open: string, shut: string) => { if (closed()) afterClose = shut; else reply(open); };
   // 読み直して重ねるのは、別の端末の config set の欄を REPL の古い中身で消さないため。読めない・書けないときもメモリの値は戻さない。
   const once = async () => {
     afterClose = null; // P3-RC-AC03 (2): 最後の 1 回の結果だけを持つ（閉じた後の 1 回目が失敗しても、2 回目が成功すれば出さない）
-    const { file } = settingsPaths();
+    const { file } = settingsPaths(), live = overlay(), taken = { ...live, notify: { ...live.notify }, eewLogFields: { ...live.eewLogFields } }; // 値は読み直しを待つ前に取る。後で取ると、画面の要求より後の変更が追い越す（P4-SET-AC02 (4)）
     const read = await rereadSettings();
     if (read.kind === "unreadable") { report(`  設定ファイル ${file} を読めないので、この変更は保存しません（今の実行には効いています）`, `設定ファイル ${file} を読めないので、最後の変更を保存できませんでした`); return; }
-    const live = overlay(), taken = { ...live };
     const failed = await writeSettings(overlaid(read.settings ?? {}, taken));
     if (failed != null) report(`  設定ファイル ${file} を書けません（${failed}）。この変更は今の実行にだけ効いています`, `設定ファイル ${file} に最後の変更を保存できませんでした（${failed}）`);
     // P4-RSO-AC04 (2): 書けた欄を後の保存で書き直すと、別の端末の後の変更が消える。値を取った後に打ち直した欄は残す。
     else for (const key of ["waitTipIntervalMin", "promptClock", "eewLog"] as const) if (live[key] === taken[key]) delete live[key];
   };
   const request = () => {
-    if (running != null) { again = true; return; }
-    running = (async () => {
-      try { do { again = false; await once(); } while (again); } finally { running = null; }
-    })();
+    if (queued) return;
+    queued = true;
+    // 失敗は once が返事か終了の診断に出すので、ここでは待たない。
+    void queue.add(() => { queued = false; return once(); });
   };
-  return { request, idle: async () => { while (running != null) await running; return afterClose; } };
+  return { request, idle: async () => { await queue.idle(); return afterClose; } };
 }
 
-export { appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSettingsSaver, EEW_LOG_FIELDS, fieldOf, loadSettings, mask,
+// ── 表示スケール（P4-DISPLAY-SCALE-001） ──
+
+/** 6 つの値ならその値、ほかは null。 */
+const displayScaleOf = (value: unknown): MapDisplayScale | null => DISPLAY_SCALES.find((item) => item === value) ?? null;
+/** 起動の時に端末へ出す 1 行（P4-DSC-AC01 (5)）。file に書いた null は「設定が無い」ではなく使えない値なので、undefined とだけ比べる。 */
+const displayScaleNotice = (value: unknown): string | null => value === undefined || displayScaleOf(value) != null ? null
+  : `表示スケール（displayScale）は、${DISPLAY_SCALES.join(", ")} のどれでもないので、100% にします。fleq config set displayScale で設定し直してください`;
+
+export { appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSettingsSaver, displayScaleNotice, displayScaleOf, EEW_LOG_FIELDS, fieldOf, loadSettings, mask,
   NOTIFY_CATEGORIES, NOTIFY_KEYS, parseClassifications, Refusal, rereadSettings, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText };
 export type { Context, Loaded, ReplOverlay };
+
+// ── 保存の列と、画面からの保存（P4-SETTINGS-REGION-001 発注 1） ──
+
+/** 1 つの起動に 1 本の、保存の順番。前の 1 件が終わってから次を始める。idle は、待つ間に並んだ分も待つ。 */
+type SaveQueue = Readonly<{ add<T>(task: () => Promise<T>): Promise<T>; idle(): Promise<void> }>;
+function createSaveQueue(): SaveQueue {
+  let tail: Promise<unknown> = Promise.resolve();
+  return {
+    add: (task) => { const run = tail.then(task); tail = run.catch(() => { /* 失敗は add の呼び手が受ける */ }); return run; },
+    idle: async () => { for (let seen: Promise<unknown> | null = null; seen !== tail;) { seen = tail; await seen; } },
+  };
+}
+
+/** config set と画面が同じに通す、値 1 つの確かめ（P4-SET-AC02 (2)）。使えない理由か null。 */
+function settingProblem(key: string, value: unknown): string | null {
+  const checked = checkSettings({ [key]: value });
+  return !checked.ok ? checked.reason : key === "displayScale" && displayScaleOf(value) == null ? FIELDS.displayScale.reason : null;
+}
+
+// 画面から変えてよい項目の全部と、その値を画面へ送る形（P4-SET-AC02 (1)）。REPL が持ち続ける項目を足すと、REPL の次の保存が画面の変更を戻す（同 (7)）。
+type ScreenView = Pick<DisplayHostView, "tsunamiBlink" | "scale">;
+const SCREEN_SETTINGS: ReadonlyMap<string, (value: unknown) => ScreenView> = new Map<string, (value: unknown) => ScreenView>([
+  ["tsunamiBlink", (value) => ({ tsunamiBlink: value === false ? false : undefined })],
+  ["displayScale", (value) => ({ scale: displayScaleOf(value) ?? undefined })],
+]);
+/** 画面で押した 1 項目だけを、書く直前に読み直した file に重ねて保存する。列に並ぶのは呼ばれた時。 */
+async function saveScreenSetting(queue: SaveQueue, key: string, value: unknown): Promise<"invalid" | "failed" | Readonly<{ view: ScreenView }>> {
+  const view = SCREEN_SETTINGS.get(key);
+  if (view == null || settingProblem(key, value) != null) return "invalid";
+  const saved = await queue.add(async () => {
+    const read = await rereadSettings();
+    return read.kind === "read" && await writeSettings({ ...read.settings, [key]: value }) == null;
+  });
+  return saved ? { view: view(value) } : "failed";
+}
+
+export { createSaveQueue, saveScreenSetting, settingProblem };
+export type { SaveQueue };

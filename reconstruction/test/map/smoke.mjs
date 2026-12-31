@@ -12,6 +12,8 @@ import { measure, servePage } from "./measure.mjs";
 
 const repo = join(import.meta.dirname, "../../..");
 const SHAPES = join(repo, "reconstruction/assets/gis/shapes");
+// 本物の書体（BIZ UDPGothic の BIZUDPGothic-Regular.ttf・Bold.ttf）の dir。書体の file は repo に入れない（screen/smoke.mjs と同じ）
+const FONT_DIR = process.env.FLEQ_SMOKE_FONT_DIR ?? null;
 const work = mkdtempSync(join(tmpdir(), "fleq-m0-smoke-"));
 const results = [];
 const check = (id, ok, detail) => { results.push({ id, status: ok ? "Pass" : "Fail", detail }); };
@@ -34,7 +36,7 @@ const patch = (pattern, replacement) => {
 };
 // frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（部品だけを見る場面。最後の P4-EMAP-T03 は差し替えずに、届いた値から描く）
 patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
-patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
+patch(/const view = overviewView\(next\.scale\);/, "const view = overviewView(window.__mapScale ?? next.scale);");
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame; window.__mapAskedAt = () => landSet.askedAt;\nboot();"); patch(/drawMap\(next\);/, (call) => `${call} window.__drew?.(client.snapshot?.sequence ?? null);`); patch(/armClock\(at\);\s*checkNow\(\);/, (call) => `${call} window.__checked?.();`); // P4-MRT-T03: 描いた 1 回ごと・約 1 秒ごとの確かめの記録
 patch(/const id = setTimeout\(\(\) => blink\(!lit\)/, `(window.__arms ??= []).push(performance.now()); const id = setTimeout(() => blink(window.__hold == null ? !lit : window.__hold === "lit")`); // P4-TSL-T04: 津波の線の点滅を、点灯（lit）か消灯（off）に止める。null なら製品のまま。__arms は timer を掛けた時刻
 writeFileSync(join(modules, "main.js"), main);
@@ -188,6 +190,14 @@ async function run() {
   await chrome.open(`http://127.0.0.1:${server.port}/display`);
   check("T07 形の要素ができる", await until(`(document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 1000`, 15000), "#map-land-shape");
   await until(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length >= 4`);
+  // P4-LS-T05: 本物の書体を、字を描く前に入れる。代わりの書体では字の幅の確かめにならないので、入っていなければ Fail（無い書体の名前で量った幅と比べる）
+  const b64 = (name) => readFileSync(join(FONT_DIR, `BIZUDPGothic-${name}.ttf`)).toString("base64");
+  const faces = FONT_DIR == null ? "" : `for (const [weight, data] of [["400", "${b64("Regular")}"], ["700", "${b64("Bold")}"]]) {
+    const face = new FontFace("BIZ UDPGothic", Uint8Array.from(atob(data), (x) => x.charCodeAt(0)), { weight }); await face.load(); document.fonts.add(face); }`;
+  check("書体 BIZ UDPGothic が page に入った", await evaluate(`(async () => { ${faces}
+    const ctx = document.createElement("canvas").getContext("2d"), width = (font) => { ctx.font = font; return ctx.measureText("緊急地震速報（警報）を取り消します。").width; };
+    const [regular, bold, other] = ["100px 'BIZ UDPGothic'", "700 100px 'BIZ UDPGothic'", "100px 'NoSuchFont123'"].map(width);
+    return regular !== other && bold !== regular; })()`), FONT_DIR ?? "FLEQ_SMOKE_FONT_DIR が無い");
   const resources = await evaluate(`performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith("/display/map/")).sort()`);
   check("T07 取った形の file が 4 つ（P4-MAP-RES-01、P4-TSL-T04 (d)）", JSON.stringify(resources) === JSON.stringify(["/display/map/forecastLocalE.anchors.v1.json", "/display/map/forecastLocalE.overview.v1.json", "/display/map/pref.overview.v1.json", "/display/map/tsunamiArea.overview.v1.json"]), JSON.stringify(resources));
   const expected = await evaluate(`(async () => { const map = await import("/display/map.js"); const pref = map.readShapes(await (await fetch("/display/map/pref.overview.v1.json")).json()); return map.shapePaths(pref, map.overviewView(100)).map((item) => item.d).join(""); })()`);
@@ -227,6 +237,12 @@ async function run() {
     const text = item == null ? null : [...document.querySelectorAll(".map-label")].find((t) => Number(t.getAttribute("x")) === item.x && Number(t.getAttribute("y")) === item.y);
     return text == null ? null : [text.textContent, getComputedStyle(text).fill]; })()`);
   check("T07 区域の字の色は token のとおり（741 の「4」は ink-dark）", JSON.stringify(label741) === JSON.stringify(["4", "rgb(0, 0, 0)"]), JSON.stringify(label741));
+  // P4-LS-T05: 区域の字の字の間と描いた送り幅、名札の箱の幅が、計算の幅（17.27px・131.2px）と合う
+  const widths = await evaluate(`(() => { const item = window.__mapFrame.map.find((p) => p.code === "741")?.label;
+    const text = item == null ? null : [...document.querySelectorAll(".map-label")].find((t) => Number(t.getAttribute("x")) === item.x && Number(t.getAttribute("y")) === item.y);
+    return text == null ? null : { spacing: parseFloat(getComputedStyle(text).letterSpacing), advance: text.getComputedTextLength(), name: document.querySelector(".map-name").getBoundingClientRect().width }; })()`);
+  check("P4-LS-T05 区域の字の letter-spacing が −0.96px、741 の「4」の送り幅が 17.27px、名札の幅が 131.2px", widths != null
+    && Math.abs(widths.spacing + 0.96) < 0.005 && Math.abs(widths.advance - 17.27) <= 0.1 && Math.abs(widths.name - 131.2) <= 0.5, JSON.stringify(widths));
   // × 印の外形（表 §3 の 5・DS-CSS-14）: 線の端は丸く、太さは 24・18・10、ink の線の外接は箱 56px
   const cross = await evaluate(`(() => { const paths = [...document.querySelectorAll("#map g[transform^='translate'] path")];
     const ink = paths[0], box = ink?.getBBox(), width = Number(ink?.getAttribute("stroke-width"));
@@ -448,7 +464,7 @@ async function run() {
     const front = createServer(async (incoming, outgoing) => {
       const name = /^\/display\/map\/([\w.]+)$/.exec(incoming.url)?.[1];
       if (name == null || !names.test(name)) {
-        const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: incoming.headers }, (answer) => {
+        const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: { ...incoming.headers, host: `127.0.0.1:${product.port}` } }, (answer) => {
           answer.on("error", () => outgoing.destroy());
           outgoing.writeHead(answer.statusCode, answer.headers); outgoing.flushHeaders(); answer.pipe(outgoing);
         });
@@ -938,6 +954,53 @@ async function run() {
     const stroke = await evaluate(`document.querySelector('#map-tsunami-sea > use[href="#map-tsunami-360"]')?.style.stroke ?? null`);
     check(`P4-TSL-T04 (m) 消えている間に${name}: その描画で全部が点き、次に消えるのは 3 秒の後`, first >= 0 && list[first].at - drawnAt <= 100 && next?.state === "000" && about(next.at - list[first].at, 3000) && stroke === "var(--c-tsunami-warning)", JSON.stringify({ drawnAt, list, stroke }));
   }
+
+  // ---- P4-DSC-T06 契約境界（P4-DSC-AC02・AC03）: 届いた表示スケールで、地図・上の中央の行・「予測震度」・津波の線が一緒に替わる。frame は差し替えない ----
+  const zoomed = await serve(SHAPES);
+  servers.push(zoomed);
+  let zoomTurn = 0;
+  const HOST = { failure: null, lostFrameAt: null, faults: [] };
+  const zoomTo = async (scale, base, extra = {}) => { zoomed.publishWire({ ...base(++zoomTurn), ...extra, host: { ...(extra.host ?? HOST), scale } }, true); return until(`window.__draws.at(-1)?.sequence === ${zoomTurn}`); };
+  const round1 = (values) => values.map((value) => Math.round(value * 10) / 10);
+  const labelled = (sequence) => eewSnapshot(sequence, report, [["161", 5]]);
+  zoomed.publishWire({ ...labelled(++zoomTurn), host: { ...HOST, scale: 100 } }, true);
+  await chrome.open(`http://127.0.0.1:${zoomed.port}/display`);
+  await until(`${landOut} && document.querySelector(".map-name") != null`, 15000);
+  const mapSpots = `({ labels: [...document.querySelectorAll(".map-label")].map((t) => [t.textContent, Number(t.getAttribute("x")), Number(t.getAttribute("y"))]),
+    cross: document.querySelector("#map g[transform^='translate']").getAttribute("transform").match(/-?[0-9.]+/g).map(Number), name: ["left", "top"].map((key) => parseFloat(document.querySelector(".map-name").style[key])) })`;
+  const spots100 = await evaluate(mapSpots); // 最終受信は画面の時計から取る。日付が替わる所で、行に月日が付かないように
+  const lostRow = { host: { ...HOST, failure: "network", lostFrameAt: await evaluate("Date.now()") }, connection: { state: "reconnecting" } };
+  await zoomTo(90, labelled);
+  const spots90 = await evaluate(mapSpots);
+  // 期待の値は、地図の部品（P4-MAP-T01〜T07 が見た物）に 90% の全体図と列の端を渡した物
+  const want90 = await evaluate(`(async () => { const map = await import("/display/map.js"), load = async (name) => (await fetch("/display/map/" + name + ".v1.json")).json(), view = map.overviewView(90), [x, y] = map.project(132.4, 33.2);
+    const out = map.forecastLayer({ paints: [["161", 5]], reports: [${JSON.stringify(bungo)}], cards: 1, columnEdges: { left: 522, right: 1398 } }, view, map.readShapes(await load("forecastLocalE.overview")), map.readAnchors(await load("forecastLocalE.anchors")), map.readShapes(await load("pref.overview")));
+    return { labels: out.map.flatMap((item) => (item.label == null ? [] : [[item.label.text, item.label.x, item.label.y]])), cross: [view.scale * x + view.tx, view.scale * y + view.ty], name: [out.marks[0].label.x, out.marks[0].label.y] }; })()`);
+  const flat = ({ labels, cross, name }) => [labels.map(([text]) => text), round1([...labels.flatMap(([, x, y]) => [x, y]), ...cross, ...name])];
+  check("P4-DSC-T06 100 → 90 で、161 の「5弱」が出て、字・× 印・名札が 90% の全体図の場所になる", spots100.labels.length === 0 && same(flat(spots90)[0], ["5弱"]) && same(flat(spots90), flat(want90)), JSON.stringify({ spots100, spots90, want90 }));
+
+  const rowBox = `(() => { const r = document.querySelector("#status .row").getBoundingClientRect(); return [r.left, r.top, r.height, r.left + r.width / 2]; })()`;
+  await zoomTo(80, (sequence) => withTsunami(snapshot(sequence, 0), noto), lostRow);
+  const besides = [await until(`${drawnLines} === 21`), round1(await evaluate(rowBox)).slice(0, 3)];
+  await zoomTo(80, labelled, lostRow);
+  const centred = [round1(await evaluate(rowBox)).slice(1), await evaluate(`document.getElementById("map-title").getBoundingClientRect().top`)];
+  check("P4-DSC-T06 80% の「切断中」の行は、津波の線が在る間は左の端 480、無くなると中央 960 に戻り、「予測震度」の上端は 86.4", same(besides, [true, [480, 32, 38.4]]) && same(centred[0], [32, 38.4, 960]) && Math.abs(centred[1] - 86.4) < 0.05, JSON.stringify({ besides, centred }));
+
+  // 線が消えている間（消灯に止める）に、予報区と区分は同じまま、表示スケールだけを替える
+  await zoomTo(100, (sequence) => withTsunami(snapshot(sequence, 0), noto));
+  await evaluate(`window.__hold = "off"; true`);
+  const dimmed = await until(stateIs("000"), 8000), armsFrom = await evaluate("window.__arms.length");
+  await until("performance.now() - window.__arms.at(-1) > 100 && performance.now() - window.__arms.at(-1) < 300");
+  const shapesNow = `({ line: document.getElementById("map-tsunami-360").getAttribute("d"), cut: document.querySelector("#map-tsunami-cut-360 path").getAttribute("d") })`;
+  const shapesAt = (scale) => evaluate(`(async () => { const map = await import("/display/map.js"), file = map.readLines(await (await fetch("/display/map/tsunamiArea.overview.v1.json")).json()), view = map.overviewView(${scale});
+    return { line: map.linePaths(file, view).get("360"), cut: map.shapePaths(file.sea, view).find((item) => item.code === "360").d }; })()`);
+  const line100 = await evaluate(shapesNow);
+  await zoomTo(80, (sequence) => withTsunami(snapshot(sequence, 0), noto));
+  const line80 = await evaluate(shapesNow);
+  await sleep(1200);
+  const armGaps = await evaluate(`window.__arms.slice(${armsFrom - 1}).map((at, i, list) => (i === 0 ? 500 : at - list[i - 1]))`);
+  check("P4-DSC-T06 消えている間に 100 → 80 と替えると、線と切り抜きの形が 80% の全体図の座標に替わり、消えたままで、点け直す時刻は替わらない",
+    dimmed && same(line100, await shapesAt(100)) && same(line80, await shapesAt(80)) && line80.line !== line100.line && await evaluate(stateIs("000")) && armGaps.length > 2 && armGaps.every((gap) => gap >= 490), JSON.stringify({ dimmed, armGaps, lengths: [line100.line.length, line80.line.length] }));
 }
 
 try {

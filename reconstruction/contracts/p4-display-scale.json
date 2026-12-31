@@ -1,0 +1,530 @@
+{
+  "meta": {
+    "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
+    "sha256": "6c50008cc6509bb2bdf0b4c5b9ff5fd9977ff636cd3f0c0c8f47409af883d4de",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-DSC-D-SIX",
+        "kind": "作者",
+        "ruling": "「表示スケール下限は50%、既定は100%、6段階でお願いします。」",
+        "status": "確定（作者、2026-12-05 17:25。DS-SCALE-05）",
+        "reason": "6 つの値を 100・90・80・70・60・50 と読むのと、上限を 100 にするのは、統合担当の読みと決め（DS-SCALE-05 に書いてある物）"
+      },
+      {
+        "id": "P4-DSC-D-ONE-FIELD",
+        "kind": "作者",
+        "ruling": "「表示スケールだけにしてください。」",
+        "status": "確定（作者、2026-12-04 19:23。DS-SCALE-04）",
+        "reason": "画面のインチ数と見る距離の設定は作らない。同じ日の 19:22 に「距離は置かないようにしてください。」"
+      },
+      {
+        "id": "P4-DSC-D-FILL",
+        "kind": "作者",
+        "ruling": "「倍率についてはイでお願いします。」（2026-12-02 19:30）と「問3は伸ばすようにし、そのほかは推奨で進めてください。」（2026-12-04 18:55）",
+        "status": "確定（作者。DS-SCALE-02・DS-EEW-02・DS-EEWS-02・DS-CLOCK-08・DS-LAYER-49）",
+        "reason": "イは、空いた所に中身を多く入れる形。12-04 の答えで、1 件と 2 件の緊急地震速報のカードは画面の下端まで伸ばし、時計は、カードと重ならない表示スケールでは左下から動かさない。高さの式（列の下端は、縮める前の高さの H−137 と H−40、時計の上端は H−120）と、幅 1920÷倍率は、統合担当の読み"
+      },
+      {
+        "id": "P4-DSC-D-MORE",
+        "kind": "作者",
+        "ruling": "「すべて推奨で問題ありません。」",
+        "status": "確定（作者、2026-12-06 12:44 の問い 3。DS-LAYOUT-31）",
+        "reason": "選ばれた案の字（統合担当の字）は「時計のすぐ上を基本にし、入らない 90% だけ時計の右隣」"
+      },
+      {
+        "id": "P4-DSC-D-GO",
+        "kind": "作者",
+        "question": "2 本の後に、手元の commit まで（push しない）実装してよい物はどれですか？",
+        "ruling": "「表示スケール 50〜100%」",
+        "status": "確定（作者、2026-12-28 22:04 の前。作者が選んだ選択肢の字で、書いたのは統合担当）",
+        "reason": "手元の commit までの許し。main への push の許しではない"
+      },
+      {
+        "id": "P4-DSC-D-COMMAND",
+        "kind": "統合担当",
+        "ruling": "今は fleq config set で変える。設定画面は後の契約",
+        "status": "確定（統合担当、2026-12-28 の依頼文）",
+        "reason": "作者が 2026-12-28 の夜に選んだ選択肢の説明に、この形を書いて見せた（説明の字は統合担当の字）。作者の理想は「設定画面で画面サイズと表示倍率を指定できるようにするのが理想です。」（2026-12-04 18:4x）で、行き先は変えない"
+      },
+      {
+        "id": "P4-DSC-D-FILE",
+        "kind": "統合担当",
+        "A": "設定の名前は displayScale。6 つのほかの値は、config set でも、設定の file の読み戻しでも断り、FlEq は起動しない（displayPort と同じ）",
+        "B": "設定の名前は displayScale。6 つのほかの値を断るのは config set だけ。file に書いてある時は、100% で起動し、端末に 1 行出す（region と同じ分け方）",
+        "ruling": "B",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "警報を出す道具が、画面の大きさの値の誤りで起動しないのを避ける。region と同じ分け方（P4-RGN-D-CHECK-PLACE）。誤った値を黙って既定に替えない（P3-CLI-D-INVALID）事は、端末の 1 行で守る"
+      },
+      {
+        "id": "P4-DSC-D-START",
+        "kind": "統合担当",
+        "A": "FlEq の起動の時に 1 回だけ読む。開いたままの画面には、起動し直した後の最初の値で届く",
+        "B": "動いている FlEq が設定の file を見張り、すぐ効かせる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "region と同じ。B の仕組みは、設定画面の契約（P4-SETTINGS-REGION-001）が、ブラウザから変える経路と一緒に決める"
+      },
+      {
+        "id": "P4-DSC-D-PLACE",
+        "kind": "統合担当",
+        "A": "画面へ送る値の host に、省ける欄 scale を 1 つ足す。版は p4-display-wire-v3 のまま",
+        "B": "ブラウザごとに覚える",
+        "C": "版を上げ、前からの開いたページを 1 回だけ読み直させる",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "home と同じ経路が在る。表示の server は 127.0.0.1 だけなので、B でブラウザごとに分ける相手がいない。C は、欄を足しただけの今までの配送（P4-SN-D-VERSION・P4-RGN-D-VERSION・P4-TSL-AC11 (4)）と違う形になる。A の差は AC06 (2)"
+      },
+      {
+        "id": "P4-DSC-D-SPLIT-TWO",
+        "kind": "作者",
+        "question": "80% で、緊急地震速報 2 件が左右に分かれた時、カードの高さはどちらにしますか？",
+        "ruling": "「長い（右の列に 2 件並ぶ時と同じ高さ）」",
+        "status": "確定（作者、2026-12-31 23:25 の記録。作者が選んだ選択肢の字で、書いたのは統合担当）",
+        "reason": "ほかの選択肢は「短い（100% の時のカードを、そのまま縮めた高さ）」。90% と 70〜50% にも当てると見せた。2026-12-06 16:01 の「どちらも推奨でお願いします。」（案の字は「492px: 2 件の形と同じ高さ。」）は 100% の数で、100% では今も 492 のまま"
+      },
+      {
+        "id": "P4-DSC-D-TOP-CENTER",
+        "kind": "作者",
+        "question": "上の中央のお知らせの行（切断中・警報に変わった時など）を、カードと一緒に縮めますか？",
+        "ruling": "「カードと一緒に縮める」",
+        "status": "確定（作者、2026-12-31 23:25 の記録。作者が選んだ選択肢の字で、書いたのは統合担当。統合担当の推しは「縮めない」だった）",
+        "reason": "縮めるのは、白い行・灰色の行・赤い 1 行の全部と見せた。「予測震度」の字は縮めないと、同じページに書いて見せた。DS-SCALE-02 の「縮めるのはカードの層だけ」に、この行を足す。DS-OPEN-173 の (9) は閉じる"
+      },
+      {
+        "id": "P4-DSC-D-STATUS-LEFT",
+        "kind": "統合担当",
+        "A": "津波の線を引く間（条件は AC03 (10)）は、上の中央の行の全部を、左の列のすぐ右へ寄せる。100% でも寄せる",
+        "B": "津波の線を引けない時の行だけを、80% の時だけ左へずらす（P4-TSUNAMI-LINE-001 の申し送り (6)）",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者に見せたページの「聞かずに、こうします」に書いた。作者の答えではない）",
+        "reason": "B では、「切断中」などのほかの行が、北海道の線を隠し続ける。100% の製品の見え方が変わる事も、ページに書いて見せた。隠れる線の数は表 §5"
+      },
+      {
+        "id": "P4-DSC-D-STATUS-LEFT-FULL",
+        "kind": "統合担当",
+        "ruling": "100% で、左の列のカードが右へずれている間だけは、寄せずに中央のまま",
+        "status": "確定（統合担当の決め、2026-12-31。作者に見せたページの「聞かずに、こうします」に書いた。作者の答えではない）",
+        "reason": "100% では、ずれたカードの右に置くと、行の右の端が中央の時より右へ出て、隠れる線が増える（表 §5 の 525 と 616）"
+      },
+      {
+        "id": "P4-DSC-D-STATUS-FOLD",
+        "kind": "統合担当",
+        "ruling": "寄せている間、縮める前の幅が 560px（100%・90%）か 600px（80%）を越える行を、2 行に折る。70%・60%・50% は、津波の線を引けない時の行を折る今の 720px だけ",
+        "status": "確定（統合担当の決め、2026-12-31。作者に見せたページの「聞かずに、こうします」に書いた。作者の答えではない）",
+        "reason": "折らないと、赤い 1 行が 100% と 90% で線に掛かる。作者に見せた 80% の値は、字の間を詰める前の幅で 640px。詰めた後は赤い 1 行の計算の幅が約 624px になるので、見せた図と同じ行が折れるように 600px にした（「切断中」は約 568px で、80% では折れない）。DS-EEWS-52 の (5)「ほかの長い行は、カードに掛かっても折らない」は、寄せている間だけ改める"
+      },
+      {
+        "id": "P4-DSC-D-STATUS-OVERFLOW",
+        "kind": "統合担当",
+        "A": "折ると、一番下の行か、その下の「予測震度」が画面の下へ出るか、下の中央の時計・件数の箱に掛かる時は、折らずに中央に置く",
+        "B": "いつも折る",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではなく、ページにも見せていない）",
+        "reason": "赤い 1 行（警報に変わった事）や「予測震度」が読めなくなるほうが、線が隠れるより重い。A では、どの行の数でも、折った事が理由で行か「予測震度」が画面の外へ出る事が無い（表 §5 の下の数え）。箱と時計は 2027-01-01 に足した（発注 2 のレビューの指摘。100%・待ちの在る 7 件以上・赤い 1 行 8 個で、「予測震度」が箱の裏に隠れた）"
+      },
+      {
+        "id": "P4-DSC-D-AFTER-HOME-ROW",
+        "kind": "統合担当",
+        "ruling": "発注 2 は P4-EEW-TWO-LIST-001（発表時刻の移動、2 件の一覧の下端。DS-EEW-31・DS-EEWS-48）の後に入れる。行の数は、その後の下端で書く",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "発表時刻の移動と一覧の下端は一緒に変わる。逆の順で入った時は、一覧の行は発表時刻の上端までの今の決まりのままで、表 §3 の数は 100% から順に 3・4・5・7・10・14。P4-EEW-TWO-LIST-001 が直す"
+      },
+      {
+        "id": "P4-DSC-D-STATUS-TOP",
+        "kind": "統合担当",
+        "ruling": "縮める行の高さ・行の間・上の余白も同じ割合で縮める。「予測震度」の字は、大きさも、行が無い時の上端 40 も、一番下の行との間 16 も、縮めない",
+        "status": "確定（統合担当の決め、2026-12-31。作者に見せた図はこの形。上の余白の事は、字では見せていない）",
+        "reason": "行の間だけを残すと、カードの間の縮み方とそろわない。「予測震度」は地図の層の字（DS-MAP-32 と同じ扱い）"
+      },
+      {
+        "id": "P4-DSC-D-MORE-ROOM",
+        "kind": "統合担当",
+        "A": "件数の箱が左下の時計の上に出ている間は、左の列の使える高さを、箱の上までに縮める",
+        "B": "今の高さのまま、箱がカードの下端を隠す",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者に見せたページの「聞かずに、こうします」に書いた。作者の答えではない）",
+        "reason": "箱の場所（P4-DSC-D-MORE）は変えない。B は、押して手前へ上げても、いちばん下の地震の行が読めない。見えなくなる物は AC06 (15)"
+      },
+      {
+        "id": "P4-DSC-D-CLOCK",
+        "kind": "統合担当",
+        "A": "時計を下の中央へ動かすのは、どの表示スケールでも、緊急地震速報のカードが左下の時計と重なる時",
+        "B": "100% の時だけ動かす",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "6 件の時に重なるのは 100% だけなので、作者の答えと同じ動きになる。B だと、左の列に生きた 1 件のカードだけが残る場面（合成。AC03 (4)）で、下端まで伸びたカードの下に時計が隠れる"
+      },
+      {
+        "id": "P4-DSC-D-FIRST-DRAW",
+        "kind": "統合担当",
+        "A": "最初の値が届くまでは 100% で描く",
+        "B": "最初の値が届くまで時計を出さない",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "B は、FlEq が止まっている時にページを開くと、時計まで出なくなる。A の差は AC06 (3)"
+      },
+      {
+        "id": "P4-DSC-D-ONE-DELIVERY",
+        "kind": "統合担当",
+        "ruling": "発注は 2 回（届ける側・画面の側）、main への配送は 1 回",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "届ける側だけが入ると、config set は成功するのに、画面が何も変わらない"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-DSC-TOP-CENTER",
+        "status": "closed",
+        "source": "作業の記録（repo 外）の 2026-12-31 夜の問いと答えと、本契約の decisionBranches",
+        "closed": "作者の答え「カードと一緒に縮める」（2026-12-31）。P4-DSC-D-TOP-CENTER",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-DSC-SPLIT-TWO",
+        "status": "closed",
+        "source": "作業の記録（repo 外）の 2026-12-31 夜の問いと答えと、本契約の decisionBranches",
+        "closed": "作者の答え「長い（右の列に 2 件並ぶ時と同じ高さ）」（2026-12-31）。P4-DSC-D-SPLIT-TWO",
+        "remaining": "なし"
+      },
+      {
+        "id": "Q-DSC-MORE-OVER",
+        "status": "closed",
+        "source": "作業の記録（repo 外）の 2026-12-31 夜の問いと答えと、本契約の decisionBranches",
+        "closed": "問いから外した。箱の場所は 2026-12-06 の答えのままで、左の列の高さを縮める（P4-DSC-D-MORE-ROOM）",
+        "remaining": "なし"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。設定の数 1 つを画面へ送り、画面の大きさを替えるだけで、電文の受信・判定・通知・保存は変わらない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-DISPLAY-SCALE-001",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）のカード・時計・上の中央のお知らせの行の大きさを、設定で 100・90・80・70・60・50% の 6 つから選べるようにする。今は 100% に固定で、画面の近くで見る人には字が大きく、地図が狭い。直した後は、fleq config set displayScale 80 をして FlEq を起動し直すと、カード・時計・お知らせの行が 80% に縮み、縮んで空いた所に行が多く入り、地図の陸が大きくなる。設定画面は後の契約（P4-SETTINGS-REGION-001）で、それまでは設定コマンドで変える。津波の線が出ている間にお知らせの行を左へ寄せる事は、100% の画面も変える。発注は 2 回（届ける側・画面の側）、main への配送は 1 回。残る差は AC06 だけに書く。段ごとの数は reconstruction/contracts/p4-display-scale-tables.md。",
+    "baseOid": "e476f8f7c342814abed66ef81106df9373bb8e7d",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-display-scale.json",
+      "reconstruction/contracts/p4-display-scale-tables.md",
+      "reconstruction/contracts/p4-region-read.json",
+      "reconstruction/contracts/p4-map.json",
+      "reconstruction/contracts/p4-map-tables.md",
+      "reconstruction/contracts/p4-eew-map.json",
+      "reconstruction/contracts/p4-scene.json",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/contracts/p4-eew-cancel-card.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-status-notices.json",
+      "reconstruction/contracts/p4-domain-status.json",
+      "reconstruction/contracts/p4-tsunami-line.json",
+      "reconstruction/contracts/p4-map-retry.json",
+      "P4-LETTER-SPACING-001・P4-SCENE-002・P4-EEW-HOME-ROW-001 の契約（この直しの時は main に無い。割り当ての時の main で読む）",
+      "reconstruction/src/cli",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/screen",
+      "reconstruction/test/cli",
+      "reconstruction/test/host/host.test.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/screen",
+      "reconstruction/test/map"
+    ],
+    "allowedPaths": [
+      "【発注 1】reconstruction/src/cli/settings.ts（設定の欄 1 つと、その検査・説明・端末の 1 行の字）",
+      "【発注 1】reconstruction/src/cli/cli.ts（config set の検査と成功の後の 1 行、起動の時に host へ渡す所、端末の 1 行だけ）",
+      "【発注 1】reconstruction/contracts/p3-cli-repl.types.ts（FleqSettings の欄 1 つ）",
+      "【発注 1】reconstruction/contracts/p4-display-wire.types.ts（DisplayHostView の欄 scale だけ）",
+      "【発注 1】reconstruction/contracts/p4-display-wire-max.mjs（host の最大の形に scale を足すだけ）",
+      "【発注 1】reconstruction/src/view-projector/display-wire.ts（host の値を写す所だけ）",
+      "【発注 1】reconstruction/src/host/host.ts（起動の設定の型に欄を足し、host の値を渡す所で写すだけ）",
+      "【発注 1】reconstruction/test/cli/cli.test.ts（末尾に T01 を足す。今ある期待で変えるのは、P3-CLI-T01 の config keys の数 16 → 17 の 1 か所だけ）",
+      "【発注 1】reconstruction/test/host/host.test.ts（末尾に T02 を足すだけ）",
+      "【発注 1】reconstruction/test/display-wire/display-wire.test.ts（今ある P4-DW-T01 の、共通部の組の host に scale を足すだけ）",
+      "【発注 2】reconstruction/src/cli/settings.ts（config keys の displayScale の説明の字だけ）",
+      "【発注 2】reconstruction/src/display/screen/layout.ts・reconstruction/src/display/screen/frame.ts・reconstruction/src/display/screen/eew-cards.ts・reconstruction/src/display/screen/main.ts・reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（表示スケールで替わる大きさと場所、上の中央の行を寄せる所と折る所、件数の箱が在る間の左の列の高さだけ）",
+      "【発注 2】reconstruction/src/display/screen/map.ts・reconstruction/src/display/screen/eew-map.ts・reconstruction/src/display/screen/quake-cards.ts（tokens.ts の値の読み方が変わる時と、eew-map.ts が表示スケールを骨組みから受ける所だけ。出る値は変えない）",
+      "【発注 2】reconstruction/contracts/p4-display-shell.types.ts（ShellFrame の欄 2 つと、座標の注の字と、ShellMapShapes の欄 scale を外す事だけ）",
+      "【発注 2】reconstruction/contracts/p4-map.types.ts（MapDisplayScale の注の字だけ）",
+      "【発注 2】reconstruction/test/screen/scale.test.ts（新しい file。T03・T04・T07）",
+      "【発注 2】reconstruction/test/screen/eew-map.test.ts・reconstruction/test/screen/frame.test.ts（地図の形の組から scale を外す所だけ。期待は変えない）",
+      "【発注 2】reconstruction/test/screen/screen-fixture.ts（ShellFrame を組む所に欄を足すだけ）",
+      "【発注 2】reconstruction/test/screen/tsunami-line.test.ts（P4-TSL-T02 の、「富山県 ほか N 区域の津波の線を表示できません」の 3 行と、「石川県能登 ほか 2 区域の津波の線を表示できません」（幅 712.8）の 1 行だけ、期待を線の file の読めた時と読む前で分ける: 読めた時は「…の」の後ろで折って高さ 88、読む前は今のまま 1 行で 48。加えて、形の組から scale を外す所）",
+      "【発注 2】reconstruction/test/screen/smoke.mjs（T05 の場面と、押した点を写す差し替えの字だけ。今ある場面の期待は変えない）",
+      "【発注 2】reconstruction/test/map/smoke.mjs（末尾の T06 と、表示スケールの差し替えの字だけ。今ある場面の期待は変えない）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し、reconstruction/test/display-wire/wire-version.test.ts の指紋の値の取り直し（P4-WV-AC01 (4)）"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D03",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLI-REPL-001",
+      "P4-REGION-READ-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-STATUS-NOTICES-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-DISPLAY-SHELL-003",
+      "P4-DISPLAY-SHELL-004",
+      "P4-MAP-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-FRONT-001",
+      "P4-EEW-MAP-001",
+      "P4-SCENE-001",
+      "P4-EEW-CANCEL-CARD-001",
+      "P4-SCREEN-CARD-FAULT-001",
+      "P4-QUAKE-CARD-001",
+      "P4-TSUNAMI-LINE-001",
+      "P4-DOMAIN-STATUS-001",
+      "P4-MAP-RETRY-001",
+      "P4-LETTER-SPACING-001",
+      "P4-SCENE-002",
+      "P4-EEW-TWO-LIST-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayHostView",
+      "reconstruction/contracts/p3-cli-repl.types.ts#FleqSettings",
+      "reconstruction/contracts/p4-map.types.ts#MapDisplayScale",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellMapShapes"
+    ],
+    "publicFunctions": [
+      "DisplayHostView に、省ける欄 scale（MapDisplayScale）を 1 つ足す。無いと、設定が画面に届かない",
+      "FleqSettings に、省ける欄 displayScale を 1 つ足す。file に手で書いた値をそのまま持つので、6 つの値の型にしない（6 つの値かは、config set と起動の時に確かめる）",
+      "ShellFrame に、その frame を組んだ表示スケールの欄 scale と、上の中央の行の左の端の欄 statusLeft（中央に置く時は null）を足す。scale が無いと、描く側と、押した点を読む側が、frame と違う値を使える。statusLeft が無いと、描く側が、寄せるかをもう 1 回決める事になる。cards・clock・more・cover・opened の座標と、status の行の高さは、縮める前の px。statusLeft と、marks・map の座標は、1920×1080 の画面の px",
+      "ShellMapShapes から欄 scale を外す。残すと、届いた値が替わった受信で、地図だけが前の表示スケールで塗りを決める事がありうる"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-DSC-RES-01",
+        "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
+        "limit": 62093,
+        "unit": "byte（今の 62,081〔欄 tsunamiBlink を含む〕に、欄 scale の最大の 12 を足した数）",
+        "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,807）は変わらない。上限で落ちる物は無い（AC06 (16) を除く）。予約 65,536 の残りは 3,443",
+        "source": "p4-display-wire-max.mjs に欄を足して流した値（2026-12-31、main の ffc15b1d の上）。後の script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "欄 host.scale の値（起動の時に設定から作る。受信の状態の保存には入れない）"
+    ],
+    "outOfScope": [
+      "設定画面、ブラウザから変える経路、起動し直さずに効かせる事（P4-SETTINGS-REGION-001）。画面の側は AC05 のとおり、値が途中で替わっても描けるので、その契約は届ける所だけを足せばよい",
+      "画面のインチ数・見る距離の設定（作者が「表示スケールだけにしてください。」と答えた）、100% より大きい値と、6 つの間の値",
+      "ブラウザごと・画面ごとに違う大きさ（画面を見る端末は、FlEq の動く機械だけ。P4-DSC-D-PLACE）",
+      "地図の上の字（「予測震度」・区域の字・名札）と × 印・線の太さを縮める事",
+      "津波の線・線を引けない時の行を出す条件と字（P4-TSUNAMI-LINE-001 のまま）。その行を左へずらす仕事は、同じ契約の申し送り (6) から、この契約が受けた（AC03 (10)）",
+      "列の格納のボタン・格納している間の 1 行のお知らせ・押して開くカード・右の列の警報のカード・津波のカード・凡例・観測の分布の上の表示の、小さい表示スケールの見え方。それぞれを作る契約が、AC03 (1) の k 倍の中で確かめる。左の列を格納している間の、寄せた行の左の端と、左の端の 1 行のお知らせとの重なりは、格納の契約が決める",
+      "npm run watch と fleq replay で大きさを変える事",
+      "Pi の画面での読みやすさの確かめと、段の値の決め直し（P4-PI-TUNE-001）",
+      "緊急地震速報の 2 件のカードに、入らない区域が在る事を知らせる字（「ほか N 区域」など）と、区域の数で高さを替える事",
+      "緊急地震速報のカードの発表時刻の場所と 2 件の一覧の下端の決まり（P4-EEW-TWO-LIST-001）、設定した地域の欄の到達予想時刻（P4-EEW-HOME-ROW-001）。全体図を動かして、先島をカードの下から出す事（DS-MAP-79）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-DSC-AC01",
+        "requirement": "設定。(1) 名前は displayScale。受ける値は 100・90・80・70・60・50 の 6 つだけで、設定の file には数で保存する。設定が無い時は 100% で動く (2) fleq config set displayScale 80 は、code 0 で、「設定しました: displayScale」の次に 1 行「動いている FlEq では、起動し直すとこの大きさに替わります。開いている画面の大きさが替わらない時は、ブラウザで読み直してください」を出す。100 を入れた時も同じ (3) 6 つのほかの値（75、110、0、80%、0.8、空の字）は、何も書かず code 1 で「displayScale に設定できない値です: 100, 90, 80, 70, 60, 50 のどれか（% は付けない）」 (4) config keys の説明は「情報ディスプレイのカード・時計・お知らせの行の大きさ (%)。100, 90, 80, 70, 60, 50 のどれか、既定 100。小さくすると、空いた所に中身を多く出します。地図の大きさは列の幅に合わせて変わります」。config show・config unset は、ほかの数の設定と同じ (5) 設定の file に、6 つのほかのどんな JSON の値（85、字の \"80\"、null、入れ子の並び）が手で書いてある時も、起動・config show・config set・config unset・REPL の config と保存は、どれも断らない。設定の表示では、値の代わりに「（表示スケールに使えない値）」と出す。FlEq は 100% で起動し、端末に 1 行「表示スケール（displayScale）は、100, 90, 80, 70, 60, 50 のどれでもないので、100% にします。fleq config set displayScale で設定し直してください」を出す。この 2 つの字は仮（main へ入れる前に作者に見せる）。出すのは起動ごとに 1 回で、情報ディスプレイを開かない起動でも出す。設定の値そのものは、この行に入れない。場面: file に 85 と書いてある → FlEq は 100% で起動し、1 行が出る → fleq config set displayScale 80 が成功する → 起動し直すと 80% になり、1 行は出ない。直すまでは、ほかの設定を保存しても、書いた値は file に残る（設定の file の今の JSON の読み書きで往復できる値だけ。非常に深い入れ子は、保存が失敗しうる）。6 つの値の時と、設定が無い時は、何も出さない (6) 今までの fleq の設定からは引き継がない。fleq init では聞かない。起動の引数と環境変数は足さない (7) 受信・判定・通知・音・保存・端末の表示は、どの値でも変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/cli/settings.ts",
+          "reconstruction/src/cli/cli.ts",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-DSC-AC02",
+        "requirement": "画面への届け方。(1) 新しい経路の snapshot の欄 host に、省ける欄 scale（6 つの数のどれか）を足す。設定が無い起動と、AC01 (5) の誤った値の起動では、欄が無い。設定が 100 の時は 100 が載る (2) 値は起動の時に 1 回だけ読む。起動の最初の公開（保存を読み戻した時を含む）から載り、起動している間は変わらず、この欄を理由に公開しない (3) 画面は、採った snapshot の値で決める。欄が無い・host が無い・6 つのほかの値（75、字の \"80\"、null）は、どれも 100% と同じに描き、例外にしない。版の合わない値が届いた時と、受信が切れている間は、最後に採った snapshot の値のまま (4) 1 回の描画の中では、カード・時計・件数の箱・上の中央の行・地図が同じ表示スケールを使う。押した点は、その時に画面に描いてある表示スケールで読む。骨組みを組む時に決めた表示スケール（ShellFrame の scale）だけを使い、画面の側はほかに覚えず、地図の形の組にも持たせない (5) 場面: 09:00、設定 100% で /display を開いている → 09:05、別の端末で config set displayScale 80。画面は変わらない → 09:10、FlEq を起動し直す。止まっている間、画面は 100% のまま → 起動した FlEq の最初の値が届いた描画 1 回で、カード・時計・上の中央の行・地図が一緒に 80% になる。ページを読み直す操作は要らない (6) 今ある host の欄の値と公開のきっかけ、古い経路（/）の値、wire の版は変えない。共通部の最大は P4-DSC-RES-01",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/contracts/p4-region-read.json"
+        ]
+      },
+      {
+        "id": "P4-DSC-AC03",
+        "requirement": "大きさと場所。k は表示スケール÷100。(1) 縮むのは、左右の列のカード（覆われた時の縦書きの名前の箱、ページを止める操作と「再開」のボタンも）・緊急地震速報のカード・開いたカード・時計・件数の箱・上の中央の行（白い行・灰色の行・赤い 1 行の全部）で、字・線・余白・カードの間・覆われた時のずれ（96px）・カードの中の部品が、全部同じ k 倍になる。左の列は画面の左上、右の列は右上、時計は左下、上の中央の行は上の端を基点にする (2) 縮めないのは、地図の「予測震度」・区域の字・× 印・名札・線の太さ。地図の陸の大きさと位置は、今ある P4-MAP-AC02 の、その表示スケールの全体図になる (3) 列は、縮める前の高さ 1080÷k で組んでから縮める。段ごとの数は表 p4-display-scale-tables.md §1。1 件の緊急地震速報のカードと右の列は、画面の下端の余白まで使う。2 件は、同じ列に 2 枚並ぶ時も、左右に 1 枚ずつ分かれた時も、2 枚とも同じ高さ（表 §1 の「2 件のカード」。100% で 492、80% で 627）にする。1 枚が作れない時・列が読めない時も、残る 1 枚の高さと上端は、2 件とも作れた時のまま。どの形でも、カードの中の行の高さの和は、カードの高さと同じ。3 件以上は 322 のまま伸ばさない。伸ばすのは置き場の高さで、取消のカードの高さは、今と同じ中身の行の和（P4-EEW2-AC04 (1)） (4) 時計は左下に年月日つき。緊急地震速報のカードと重なる時だけ、下の中央に時刻だけ（表 §2）。6 件で重なるのは 100% だけ (5) 件数の箱は時計のすぐ上。そこが緊急地震速報のカードと重なる 90% だけ、時計の右隣で、上端を時計にそろえる（表 §2）。緊急地震速報が 6 件の時は、作れないカードが在っても、時計と箱は、その表示スケールで 6 件とも作れた時の場所に出す（P4-SCF-AC02 (3)） (6) 窓の大きさに合わせる今の縮め方（DS-SCREEN-01〜03）は、この後に全体へ掛かる。960×540 の窓で 80% なら、左下の時計の左上は (16, 492) (7) 100% と、値の無い時は、(10)・(11) のほかは、今の画面と 1px も変わらない。期待の変わる今ある試験は、allowedPaths に書いた物だけ (8) 前後の順（地図・列のカード・手前のカード・時計と上の中央の行）は変わらない。後ろの層のカードは、列の下端・右端まで切れずに出る (9) 上の中央の行の、ふだんの場所: 左右の中央は画面の中央。上の余白・行の高さ・行の間は k 倍（表 §5）。並びと、出る条件と、字は変えない。「予測震度」は、行が無ければ上端 40、在れば一番下の行の下端から 16 下 (10) 津波の線の file が読めていて、線を引く区分の予報区（P4-TSL-AC01 (2)）が届いている間（点滅で消えている 0.5 秒も含む）は、上の中央の行の全部を左へ寄せ、左の端をそろえる。左の端は、左の列の右の端と、右へずれた左の列のカードの右の端の、右のほうから 16 右（1920×1080 の画面の px。数は表 §5）。100% で、左の列のカードが右へずれている間だけは、(9) の中央のまま。「予測震度」は左右の中央のまま。押して開いたカードは、左の端の計算に入れない。線の file を読んでいる途中と、読めない間は寄せない (11) 寄せている間は、縮める前の幅が、100% と 90% で 560px、80% で 600px を越える行を、文の切れ目で 2 行に折る（高さは縮める前の 88）。切れ目は、切断の行が「最終受信」の前（「／」は出さない）、赤い 1 行（訓練・試験の灰色の行も同じ）が時刻の前（時刻の前の空白は出さない。時刻の無い行は折らない）、津波の線を引けない時の行が「…の」の後ろ、「表示できない情報があります（…）」が「（」の前。切れ目の無い行と、初めから 2 行の行は、越えても折らない。70%・60%・50% と、寄せていない間は、今の折り方のまま。幅は、P4-LS-AC13 の、津波の線を引けない時の行と同じ数え方（字の間は字の数だけ足す）で決め、訓練・試験の札の字と札の右の空きも入れる。DOM では測らない。折ると、一番下の行か「予測震度」の下端が、画面の下端（1080）か、下に在る時計・件数の箱の上端を越える時は、折らずに (9) の中央に置く（行は、左の端より右まで在る物の全部を、行の字の幅を見ずに数える。「予測震度」は、画面の左右の中央より右まで在る物を数える。当たるのは、100% の 6 件の時は、行にも「予測震度」にも、時計〔上端 960〕と箱〔863〕。90% は、行にだけ、箱〔972〕） (12) 件数の箱が時計のすぐ上に出ていて、時計が左下に在る間（80%〜50% の、緊急地震速報が 7 件以上の時）は、左の列のカードの下端を、箱の上端から 17（縮める前の px）上までにする。入らない行は次のページへ送る。覆われて右へずれたカードも、押して手前へ上げたカードも同じ。90%（箱は時計の右隣）と 100%（箱は下の中央）では、左の列の高さを変えない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/map.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/index.html",
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-scale-tables.md",
+          "reconstruction/contracts/p4-map-tables.md",
+          "reconstruction/contracts/p4-status-notices.json",
+          "reconstruction/contracts/p4-tsunami-line.json"
+        ]
+      },
+      {
+        "id": "P4-DSC-AC04",
+        "requirement": "中に入る量。(1) 列の幅と字の幅は一緒に縮むので、字を折る所と「…」にする所の幅は、どの表示スケールでも 100% と同じ。変わるのは、縦に入る行の数だけ (2) 縦に入る量が増えた分は、中身に使う。左右の列は 1 ページの行が増えてページの数が減り、大きい緊急地震速報のカードは一覧の 1 ページの行が増え、2 件のカードは、同じ列に並ぶ時も、左右に分かれた時も、一覧の行が増える（例は表 §3）。行の高さの制限で「…」に切っていた字は、入る分だけ長く出る (3) 割りと形の選びの決まり（S0 の AC05、P4-QCD-AC05・AC06、P4-CCD-AC03）は変えず、使える高さだけを替える。「地震 24時間」のカードが、先頭の 5 ページだけを送る事も変えない (4) 表示スケールだけが替わり、カードの中身が同じ時も、前の高さで割った結果を使わない (5) 画面へ届く 2 件の時の一覧（先頭 23 行）は、50% でも足りる（表 §3）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-eew-cancel-card.json",
+          "reconstruction/contracts/p4-display-scale-tables.md"
+        ]
+      },
+      {
+        "id": "P4-DSC-AC05",
+        "requirement": "開いたままの画面で値が替わった時（FlEq の起動し直しの時だけ起きる）。(1) 替わった事だけでは、開いたカードを閉じず、上げたカードを下ろさず、ページの番号を 1 ページ目へ戻さない。どれも、同じ受信で届いた中身だけで、続報と同じに決まる（P4-DISPLAY-SHELL-002・P4-EEW-FRONT-001・P4-SCENE-001 の AC02・AC03） (2) 暗くするか・ずらすかは、新しい場所の重なりで決め直す (3) ページの数が減って番号が越えたら、最後のページを出す（P4-SCN-AC02 (2)）。例: 100% で右の列の 6/12 を出している時に、80% で 9 ページになると 6/9、4 ページになると 4/4 (4) 値が届いてから描くまでの間に押した事は、今の受信と同じに効かない。描いた後は、見えているカードの場所を押すと、そのカードに当たる。例: 80% で、右の列のカードの左上 (1456, 32) を押すと、そのカードを押した事になる (5) 件数の箱が出た時と消えた時（AC03 (12)）の割り直しだけでは、開いたカードを閉じず、上げたカードを下ろさず、番号を保ち、越えたら最後のページにする。同じ受信で、緊急地震速報のカードが新しく出た時・入れ替わった時は、開いたカードと上げたカードは今の決まりのまま（P4-EEW-FRONT-001。DS-LAYER-21）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/pages.ts",
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-eew-front.json"
+        ]
+      },
+      {
+        "id": "P4-DSC-AC06",
+        "requirement": "残る差の全部（見えなくなる・遅れる・違って見える物）。(1) 設定を変えても、FlEq を起動し直すまで画面は変わらない。起動し直す間は、受信が止まる (2) この配送より前に開いて、読み直していないページは、設定を変えても 100% のまま。手がかりは、config set の後の 1 行だけ (3) ページを開いてから最初の値が届くまでは 100% で描くので、時計が 1 回動く（80% で、画面の左上 (40, 960) から (32, 984) へ）。陸の大きさも 1 回替わる。FlEq が保存を読み戻している間に開くと、その間は 100% のまま (4) 小さくすると字も小さくなる。30px の字は、80% で 24px、50% で 15px。緊急地震速報のカードの 24px の時刻は、50% で 12px。「切断中」や赤い 1 行の 30px の字も同じに縮むので、50% では離れた所から気付きにくく、古い画面を今の情報と思う事がある。2px の線は、50% で 1px。小さすぎて読めないかを、FlEq は知らせない (5) 地図の字（「予測震度」・区域の字・名札）は縮まないので、小さい表示スケールほど、カードと上の中央の行の字より大きく見える（50% で 2 倍） (6) 値が替わった時、見ていた行が別のページへ移る事がある。続けて 2 回出る行と、1 周より長く出ない行も、P4-SCN-AC06 と同じに起きる (7) 「地震 24時間」は、画面へ届く先頭 55 行までしか出せない。60%・50% では、津波の表示の無い行だけの日に、5 ページに 55 行を越える空きができ、56 行目からの地震は、空きが在っても出ない（計算、表 §3） (8) 緊急地震速報が 3 件以上の時、いちばん下の小さいカードの下が空く（80% で 216px）。何も足さず、後ろの列のカードか地図が見える（DS-SCALE-01・DS-LAYER-49）。そこに在る列のカードは、覆われないので、ずれず、暗くもならない。同じ列に、ずれて暗いカードと、そのままのカードが並ぶ。100% の右の列では起きない (9) 70%・60%・50% では、地図の陸はどれも同じ大きさ（画面の高さで決まる）で、50% にしても 70% より大きくならない (10) displayScale を設定した後に、この配送より前の版の FlEq へ戻すと、知らない設定項目として起動しない。前の版では config unset でも消せず、設定の file を手で直す事になる。先に config unset displayScale をしてから戻せば起きない。前の版が動いたままで、新しい版の config set で設定した時は、前の版の REPL で変えた設定（sound など）が保存されず、再起動で戻る（端末に「この変更は保存しません」と出る。設定の欄を足した配送は、どれも同じ） (11) 設定の file に手で 85 と書くと、100% で表示する。知らせるのは端末の 1 行だけで、端末を見ない人には、画面からは分からない (12) npm run watch と fleq replay は、自分の一時の設定で動くので、いつも 100% (13) 緊急地震速報の 2 件のカードに入らない区域の、名前と到達予想時刻は読めない。続きが在る事も、字では出ないので、対象外と読まれる事がある（80% で、7 区域の報の 6 区域まで。100% は 3 区域まで。表 §3。設定した地域の欄が在るカードでは、もっと少ない〔P4-EEW-HOME-ROW-001〕）。左右に分かれた時は、80%〜50% で、後ろの「地震 24時間」の見える所が、100% の時の高さのまま縮めた形より少ない（80% で 108px）。区域が 1 つの報では、カードの下が空く (14) 左の列だけに、取消から生きた報に戻ったカードが 1 枚か 2 枚残る時は、どの表示スケールでも、時計が下の中央の時刻だけになり、年月日が見えない（合成だけ。100% では今もそう） (15) 速報が 7 件以上の間、80%〜50% では「地震 24時間」の 1 ページの行が減る。同じ高さの行だけなら多くて 1 行。津波と長周期の表示の付いた高い行が混ざると、2 行減るページが在る（80% で、9 番目だけが高い 215.5px の日の 2 ページ目は、10 行から 8 行）。5 ページまでしか送らないので、箱が出ている間だけ、いちばん古い地震が出ない日がある（能登 2024-01-02 10:05 の値で、80% は 47 件から 43 件、70% は 54 件から 49 件。60% と 50% は、送る 55 件が全部入るので減らない）。箱が出る時と消える時に、見ていた行が隣のページへ移る事がある。90% では、箱が、時計の右隣の地図を 315.4×72px 隠す (16) 全体が 1 MiB の境目にある時は、最大 12 byte だけ早く、気象などの 9 分野のどれかが要約に変わる（合成だけ） (17) 古い画面（/）の大きさは変わらない (18) 津波の線が出た時と消えた時に、上の中央の行の場所が、中央と左の間で替わる。折り方も替わる事がある (19) 寄せた後も、津波の線が行に隠れる事がある。隠れた沿岸は、津波警報も注意報も出ていないと読まれる。100% では、行が 4 つ重なると、赤い 1 行の右の端が北海道日本海沿岸南部の線の端に掛かる（表 §5）。100% で、左の列のカードが右へずれている間は、中央のままなので、今の画面と同じだけ隠れる。90% から下は、行が 4 つの場面では 0。切れ目が無くて折れない長い行（10 分野の「再取得失敗」など。幅 612px）は、100% で 3 段目、90% で 7 段目（ずれたカードが在る時は 2 段目）、80% で 9 段目から掛かる事がある（全部の予報区に線が在るとした計算） (20) 津波の線が無い間は中央なので、赤い 1 行が北海道の北の陸と予測震度の色を隠す（80% で宗谷地方の北側と利尻島・礼文島。60% と 50% では、1 段目の行は陸に掛からない） (21) 寄せた行は、左の列のカードのすぐ右の地図に重なる。行は今と同じに地図より手前なので、その下の海と線は見えない (22) 緊急地震速報のカードが左の列にも在り、「地震 24時間」が右へずれている間、宮古島・八重山地方の津波の線と、石垣島・西表島・与那国島の全部と宮古島の一部の予測震度の色が、そのカードの下に入る（全体図を動かさないのは作者の答え、DS-MAP-79）。カードが列の下端まで伸びた時、線は 100% で 95%（今の画面も同じ）、90% で 71%、80% で 2%、70% から下は 0。区域は 100% と 90% だけ。カードが短い日は減る（掛かり始めるカードの下端は、100% で 830、90% で 877、80% で 924）。隠れた沿岸は、津波警報も注意報も出ていないと読まれる (23) 正しい形の線の file から、線を引く予報区だけが欠けている時は、線が 1 本も無くても、お知らせの行が左へ寄って折れる（合成だけ。欠けた事を知らせる行が無いのは P4-TSL-AC08 (18) と同じ） (24) 折ると画面の下へ出るほど行が多い時は、折らずに中央に置くので、津波の線が今と同じだけ隠れる（合成で、計算だけ。切断 1 行と、折る赤い行 n 行の時、「予測震度」が出ている時に折って入るのは 100% で 8 行、90% で 9 行、80% で 11 行まで。出ていない時は 1 行ずつ多い。同時に起きた記録は無い）。時計か件数の箱が下の中央に在る時は、入る行の数がこれより少ない（100% で箱が在る時、赤い行だけなら 7 行まで）。行の字の幅は見ないので、短い行が時計の左で終わっていて重ならない時も、中央へ戻る事がある（合成だけ。80% で、速報が左の列に 1 件、赤い行 11 個、地図の陸が読めない時）。中央へ戻しても入らないほど行が多い時は、今と同じに、箱に隠れるか、「予測震度」と下の行が画面の外へ出る (25) 津波の線を引けない時の行に、番号の無い長い予報区の名前（全角 30 字。合成だけで、気象庁の予報区の名前には無い）が入ると、折った後も 80% で右の端が 1213 になり、P4-TSUNAMI-LINE-001 の申し送り (6) の数（上の 2 段は 1178、3 段目は 1145）を越える。その間は、行の下の津波の線が隠れる事がある (26) 地図が大きくなる分、南の震源の名前の表示が画面の下へ出る。例（作り物の報。2027-01-01 に撮って測った）: 台湾付近が震源の緊急地震速報 1 件で、名前の表示の上端が 80% で 1063、70% から下は 1077（画面は 1080）なので、名前が読めない。震源の名前はカードに出る。× 印は、80% で 6 件と待ちの在る時、左下が時計に隠れる。90% の「ほか N 件」の箱も、同じ名前の表示を隠す。表示を下げる時の下の限りは DS-OPEN-125（未決）で、作者に図で見せて決める",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-status-notices.json",
+          "reconstruction/src/cli/settings.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-DSC-AC07",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P4-MAP-001 の Q-MAP-SCALE-SOURCE（閉じる）と outOfScope の行と表 p4-map-tables.md の 3 行、P4-EEW-MAP-001 の outOfScope・P4-EMAP-AC05 (1)（組の中身から表示スケールを外す）・(3)（「同じ欄の表示スケール」を「ShellFrame の scale」へ）・(4)・AC07 (2) (2) P4-STATUS-NOTICES-001 の P4-SN-RES-01（62,093）と outOfScope、P4-DOMAIN-STATUS-001 の outOfScope（「表示スケール 80% の時の大きさ」を「P4-DISPLAY-SCALE-001 の AC03 (1)」へ） (3) P4-EEW-DISPLAY-002 の、時計の条件の「表示スケール 100% の間」と、outOfScope・一覧の行の数の「100% だけ」 (4) P4-DISPLAY-SHELL-001 の AC04 (1)・AC05 (1) の数に「100% の時」、AC04 (5) にカードの縮み、P4-SCREEN-CARD-FAULT-001 の AC02 (3) の頭に「場所は 100% の値」、P4-DISPLAY-SHELL-003・004 の outOfScope の「受ける契約は未定」、P4-DISPLAY-SHELL-002 の分岐の理由の「右の列のカードが場所と重ならない場面は作れない」に「100% の時」 (5) P4-QUAKE-CARD-001 と P4-WARNING-CARD-001 の outOfScope の、80% の時の高さの行。表示設計 spec の DS-LAYOUT-34・40 の下段の数に「100% の時」、DS-EEWS-48 の「16px 上」を 14px 上に (6) P3-CLI-REPL-001 の、設定の欄の数、config set の名前の一覧、読み戻しの値の範囲（displayScale はどんな値でも通す） (7) 表示設計 spec の DS-SCALE-02 の「縮めるのはカードの層だけ」（上の中央の行を足す）、DS-EEWS-02・DS-OPEN-84・DS-OPEN-159 の (5)（分かれた 2 件は、どの表示スケールでも同じ列に並ぶ時と同じ高さ）、DS-LAYOUT-31（箱が出ている間の左の列の高さ）、DS-EEWS-26・29・46・52 の (5)・DS-MAP-128（上の中央の行の大きさ・寄せる事・折る事）、DS-MAP-79 の「100%・5 件以上・津波あり・設定した地域のカードが短い日の組みだけで、80% では隠れない」（隠れる段と件数は P4-DSC-AC06 (22)）、DS-SCALE-01・05 の「値の保存先と受ける契約は決めていない」と設定の置き場、DS-OPEN-173 の (9)（閉じる）。作者の答え 2 つと、統合担当の決め（P4-DSC-D-STATUS-LEFT・-FOLD・-OVERFLOW・-MORE-ROOM）は、新しい節に置く (8) p4-order-plan.md に、この契約の行。前と後の字は、起草の記録（作業の記録〔repo 外〕）に並べた (9) P4-TSUNAMI-LINE-001 の、AC04 (1) の「左右の中央は画面の中央」と折る幅、AC08 (13)、P4-TSL-D-ROW-FOLD の「左右へはずらさない」、outOfScope と申し送り (6) の「倍率を届ける契約」（P4-DISPLAY-SCALE-001 が受けた、と書く） (10) P4-STATUS-NOTICES-001 の AC04・P4-DOMAIN-STATUS-001 の AC03・P4-MAP-RETRY-001 の AC03 の、行の高さと間の数に「100% の時」、場所に「津波の線が出ている間は P4-DSC-AC03 (10)」 P4-MAP-RETRY-001 の publicFunctions の「表示スケールと 3 つの形の組」は「3 つの形の組」へ（表示スケールは ShellFrame の scale だけが持つ） (11) P4-EEW-DISPLAY-002 の件数の箱の条文に「箱が時計の上に在る間の左の列は P4-DSC-AC03 (12)」 (12) P4-COVERED-NAME-001・P4-SCENE-002・P4-SETTINGS-REGION-001 の、この契約へ送った行（倍率・発注 2 の後）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-map.json",
+          "reconstruction/contracts/p4-eew-map.json",
+          "reconstruction/contracts/p4-status-notices.json",
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell-002.json",
+          "reconstruction/contracts/p4-display-shell-003.json",
+          "reconstruction/contracts/p4-display-shell-004.json",
+          "reconstruction/contracts/p4-screen-card-fault.json",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p3-cli-repl.json",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-DSC-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DSC-AC01",
+          "P4-DSC-AC02"
+        ],
+        "behavior": "受入条件。cli.test.ts の末尾。(a) config set displayScale 80 の出る字の全部と、file に数の 80 (b) 75・110・80% は、断る字が出て file が変わらない (c) file に 80 がある起動は host に 80 を渡し、無い起動は何も渡さない (d) file に 85・字の \"80\"・null・[{\"toString\":0}] がある時の 4 つとも、起動は host に何も渡さず、config show は「（表示スケールに使えない値）」を出す。端末の 1 行は、AC01 (5) の全文と一致する事で見る。ほかの key の config set の後も書いた値が残り、config set displayScale 80 で直せる"
+      },
+      {
+        "testId": "P4-DSC-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-DSC-AC02"
+        ],
+        "behavior": "契約境界。host.test.ts の末尾。本物の host に 80 を渡して起動し、画面へ送る最初の値の host.scale が 80。渡さない起動では欄が無い事は、host.test.ts に今ある P4-SN-T04 (a) の期待（host の欄の全部を照らす）が見る"
+      },
+      {
+        "testId": "P4-DSC-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DSC-AC02",
+          "P4-DSC-AC03",
+          "P4-DSC-AC04"
+        ],
+        "behavior": "受入条件。scale.test.ts の表の it 1 つ。host.scale が 6 つの値の snapshot を screenFrame に渡し、緊急地震速報 1 件・2 件・分かれた 2 件・6 件（待ちが 1 件と 10 件。90% は、左の列の一番下の 1 枚を作れない時も）・2 件のうち上の段の 1 枚の列が読めず、下の段の 1 枚が残る時（右の列の上端と高さが、100% で 548 と 492、80% で 683 と 627）の、カード・時計・件数の箱の矩形を、表 §1・§2 の数（試験に数を直に書く）と照らす。左の列に生きた 1 件だけの時は、6 つとも時計が下の中央。host が無い値・75・字の \"80\"・null は、100% の frame と同じ。37_01_02 を 2 件の形にして、80% の一覧の行が 100% より多い。区域が 7 つで、字の折れない行だけの、M と深さが在り、設定した地域の欄が無い報（作り物）では、100% で 3 行、80% でちょうど 6 行。最後の行の下端が、カードの内側の下端（外枠の下端から 14 上〔P4-ETL-D-BOTTOM〕）を越えない。分かれた 2 件の高さは、同じ列に並ぶ 2 件と同じ（80% で 627）"
+      },
+      {
+        "testId": "P4-DSC-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DSC-AC04",
+          "P4-DSC-AC05"
+        ],
+        "behavior": "受入条件。scale.test.ts。右の列に、100% で 3 ページ、80% で 2 ページになる高さのカード 1 枚を置く。(a) 中身が同じまま 100 → 80 → 100 と替えて、ページの数が 3 → 2 → 3 (b) 100% で 3 ページ目を出している時に 80% になると、2 ページ目が出る (c) 開いたカード・上げたカード・右の列の上げた状態が、表示スケールだけが替わった受信の後も残る (d) 6 件と待ち 1 件で、行の多い「地震 24時間」を左の列に置く。同じ高さの行だけなら、80% の 1 ページの行が 1 つ減る。9 番目だけに津波と長周期の表示が両方付く時は、1・2 ページ目が 9・10 行から 8・8 行になる。どのページでも、カードの下端が件数の箱の上端より 17（縮める前の px）以上 上。90% と 100% では、待ちが無い時と同じ割り。待ちが 0 に戻ると元の割りに戻り、番号は保たれる (e) 上げたカードが在る時、出ている 6 件が同じまま待ちだけが 0 → 1 になると、上げたまま。同じ受信で 6 件の 1 つが新しい速報に入れ替わると、箱の在り無しにかかわらず、待ちが無い時の入れ替わりと同じ結果（下りる）"
+      },
+      {
+        "testId": "P4-DSC-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DSC-AC03",
+          "P4-DSC-AC05"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。host.scale を 80 にした snapshot を届け、読み直さずに、getBoundingClientRect で、時計が (32, 984) から 432×64、1 件の緊急地震速報のカードが (1456, 32) から 432×1016、ずれた右の列のカードの下の方の点 (1400, 1040) で、今ある T10-c1 と同じ elementsFromPoint と closest で、そのカードが見つかる事（縮める前の高さで 1080 を越える所でも、後ろの層が切れずに出る）、「画面の更新が止まっています」の行の高さが 38.4、上端が 32 で、左右の中央が 960。今ある描画の保留を使い、表示スケールだけを 90 に替えた snapshot を届けて、描く前にその点を押しても、描いた後にそのカードは後ろの層のまま。80 に戻して描いた後に押すと、手前の層へ移る。90 で 6 件と待ち 1 件の時、件数の箱が (537.3, 972) から。80 に戻して窓を 960×540 にすると、時計の左上が (16, 492) で、そのまま窓の (700, 520) を押すと、同じカードが手前と後ろで入れ替わる（窓の縮めと表示スケールの両方で割る）。窓を 1920×1080 へ戻し、緊急地震速報 0 件の、欄の無い snapshot で、時計が (40, 960) へ戻る"
+      },
+      {
+        "testId": "P4-DSC-T06",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-DSC-AC02",
+          "P4-DSC-AC03"
+        ],
+        "behavior": "契約境界（実際のブラウザ。統合担当が流す）。地図の smoke.mjs の末尾の、frame を差し替えずに届いた値から描く場面（P4-EMAP-T03）に続けて、区域 161 が 5弱 の同じ報を、host.scale だけ 100 → 90 と替えて送る。「5弱」の字が 100% で出ず 90% で出て、字と × 印と名札の位置が、90% の全体図の中の値になる。続けて、津波の線の在る値と「切断中」の行を 80% で送ると、行の左の端が 480・上端が 32・高さが 38.4。線の無い値にすると、左右の中央が 960 に戻り、緊急地震速報の在る値では「予測震度」の上端が 86.4。線が消えている間に、予報区と区分が同じまま 100 → 80 と替えると、線と切り抜きの形の座標が 80% の全体図の値に替わり、点け直す時刻は替わらない"
+      },
+      {
+        "testId": "P4-DSC-T07",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-DSC-AC03"
+        ],
+        "behavior": "受入条件。scale.test.ts の表の it 1 つ。screenFrame の返す、行の左の端（statusLeft）・行の高さ・折った字を見る。(a) 津波の線が在る時の左の端が、6 つの表示スケールで表 §5 の数。左の列のカードが右へずれている時は、90%〜50% が表 §5 の数で、100% は null 押して開いたカードだけが左の列の外まで広がっている時は、寄せる場所が変わらない (b) 線の区分が「若干の海面変動」だけの時、線の file を読む前、読めない時、津波が無い時は、どれも null で、折り方も今のまま (c) 線が在る時、赤い 1 行と「切断中」の行が、100% と 90% で 2 行。80% は赤い 1 行だけが 2 行。70% はどちらも 1 行。訓練の行は、100%・90%・80% で「訓練」の札と字が 1 行目、時刻が空白なしで 2 行目。「表示できない情報があります（…）」は、幅が越える題の時に「（」の前で折れ、初めから 2 行の行と切れ目の無い行は形が変わらない (d) 100% で「予測震度」が出ている時、切断 1 行と赤い 1 行 8 個は折れて左、9 個は折れずに中央（「予測震度」の下端は 1009.5）。「予測震度」が出ていない時は、9 個が折れて左、10 個が折れずに中央。100% で件数の箱（上端 863）が在る時は、赤い 1 行 7 個は折れて左（「予測震度」の下端 809.5）、8 個は折れずに中央（849.5）。90% で箱（上端 972）が在る時は、赤い 1 行 10 個は折れて左、11 個は折れずに中央"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と、地図の smoke を含む）、root の npm run build・npm test、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、発注 1 で cli.test.ts・host.test.ts・display-wire.test.ts、発注 2 で scale.test.ts・layers.test.ts・frame.test.ts・paginate.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "順は、発注 1（届ける側。済み、commit fcddc464）→ 発注 2（画面の側）。発注 1 だけを main へ push しない（P4-DSC-D-ONE-DELIVERY）。発注 2 は、P4-LETTER-SPACING-001（幅の数え方）・P4-SCENE-002（左右の列の操作）・緊急地震速報の札の図形の直し・P4-EEW-TWO-LIST-001（2 件の一覧の下端）が、土台の枝に入った後。P4-COVERED-NAME-001 と P4-SETTINGS-REGION-001 は、この契約の後。P4-COVERED-NAME-001 が先に入った時は、縦書きの名前の箱も AC03 (1) の k 倍に入れ、T05 に箱の矩形を 1 つ足す",
+      "発注 2 は、この直しのレビュー（契約適合と、決まりの番号を通しで照らすレビュー）が閉じるまで始めない",
+      "baseOid は、発注 2 の割り当ての時に統合担当が入れ直す。発注 1 の baseOid は 08fc258934033a9b440f8696573ab1362f23f364 だった",
+      "Phase 0（発注 2）: 実装の前に、読んだ決まり（表示設計 spec の DS-SCALE-01〜05・DS-CLOCK-08・DS-LAYOUT-31・DS-EEW-02・DS-EEWS-02・DS-EEWS-43・45・48・52・DS-EEW-31・DS-MAP-79・128・DS-LAYER-21、P4-TSL-AC04、表 §1〜§5）と、100% に固定の数を読んでいる所の全部を file:line で申告する。後から入ったカードの file も含める",
+      "layout.ts・frame.ts の今ある関数の、今ある呼び出しは変えない（layers・paginate・frame などの試験が直に呼んでいる）。表示スケールの引数は省けて、省くと 100% と同じにする。ShellFrame の欄 scale と statusLeft は必須で、字で組んでいるのは screen-fixture.ts だけ（2026-12-28 に数えた。後から入った試験は、始める前に数え直す）",
+      "最小の実装にする。表示スケールを snapshot から読む所は 1 つにし、確かめの後の値だけを使う。新しい設定・拡張点・汎用の部品を足さない。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ",
+      "足した試験が狙った理由で落ちるのを、欠陥を 1 つずつ入れて確かめ、報告する: 割りの使い回しの比べに表示スケールを入れない形で T04 (a) が落ちる、後ろの層の切り抜きの外枠を 1920×1080 のままにする形と、押した点を窓の縮めだけで割る形で T05 が落ちる。津波の線の有無を見ずにいつも寄せる形と、100% でカードがずれていても寄せる形で T07 が落ちる、件数の箱が在っても左の列の高さを変えない形で T04 (d) が、箱が在れば入れ替わりでも下ろさない形で T04 (e) が、同じ区分の時に線の座標を書き直さない形で T06 が落ちる。allowedPaths に書いた所のほかに、今ある試験の期待が変わるなら、変えずに止めて報告する",
+      "host.ts・cli.ts・settings.ts・display-wire.ts・p4-display-wire.types.ts・画面の file は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
+      "統合担当の確かめ: 6 つの表示スケールで、表 §4 の場面を撮り、字の欠け・重なり・切れを見る。津波の線の場面では、行が隠す線の点を数え、表 §5 と照らす。作者には 80% と 100% を並べて見せる",
+      "統合担当の確かめ（AC03 (7)）: 発注 2 の前と後で、同じ時刻・同じ値の画面を、欄の無い時と 100 の時で撮り、津波の線の無い場面で、画素の差が 0 である事を見る。線の在る場面では、違うのが、上の中央の行の前と後の場所と、「予測震度」の前と後の場所だけである事を見る（行が折れると「予測震度」が下がる）。試験の file には足さない",
+      "配送の案内に 1 行: 前の版の FlEq を止めてから、displayScale を設定する",
+      "割り当ての時に統合担当が確かめる: dependsOnContractIds に P4-LETTER-SPACING-001・P4-SCENE-002・P4-EEW-TWO-LIST-001 を足す（済み）、起草案の分岐 0 件、P4-DSC-RES-01 の数、表 §5 の行の幅と折る行が、字の間を詰めた後も同じか。main へ入れる前に: AC01 (5) の 2 つの字と、直した画面と、90% で「地震 24時間」が右へずれて先島の津波の線と予測震度の色が隠れる図（AC06 (22)。前に見せた時は「100% だけ」と書いた）を作者に見せる"
+    ],
+    "unresolvedQuestions": []
+  }
+}

@@ -15,7 +15,7 @@ import type {
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
 import { knownStage } from "../domains/seismic/seismic";
-import { KIND_CLASS } from "../domains/tsunami/tsunami";
+import { KIND_CLASS } from "../domains/tsunami/tsunami"; import { formatJst } from "../display/screen/time";
 import { WIRE_LIMITS, cutText, vocabItem } from "./display-vocab";
 import { attempt, briefingTally, eewTally, emptyItems, floodTally, landslideTally, localBulletinsTally, nankaiTally, projectDomain, seismicTally, stoppedItems, timeseriesTally, tsunamiTally,
   typhoonTally, volcanoTally, weatherTally } from "./view-projector"; import type { ViewFailed } from "./view-projector";
@@ -194,9 +194,9 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
     const row: EewAreaRow = { c: area.code, f: level(area.intensity.from), t: level(area.intensity.to), cd: conditionText(area.intensity.condition),
       ks: arrival(report?.kindCodeRaw ?? null), at: bounded(report?.arrivalTimeRaw, WIRE_LIMITS.time),
       lg: { f: lgLevel(report?.lgInt?.from ?? null), t: lgLevel(report?.lgInt?.to ?? null) } };
-    const found = byCode.get(area.code);
+    const found = byCode.get(area.code), arrivalMs = (at: string | null): number => (formatJst(at) === "時刻不明" ? Infinity : Date.parse(at ?? "")); // 画面が読めない時刻は、無い時刻と同じ（P4-EEWC-AC07 (3)）
     const heavier = found == null || (paint ?? -3) > (found.paint ?? -3)
-      || paint === found.paint && row.at != null && (found.row.at == null || Date.parse(row.at) < Date.parse(found.row.at));
+      || paint === found.paint && arrivalMs(row.at) < arrivalMs(found.row.at);
     if (heavier) byCode.set(area.code, { row, mini: miniLevel(area.intensity.from, area.intensity.to), paint, order: found?.order ?? index });
   });
   const kept = [...byCode.values()].sort((left, right) => left.order - right.order);
@@ -493,14 +493,14 @@ function cardSlot(projection: EewProjection, key: string): EewCardHeader["slot"]
   const right = projection.right.indexOf(key), row = right >= 0 ? right : projection.left.indexOf(key);
   return { column: right >= 0 ? "right" : "left", row: row === 0 ? 0 : row === 1 ? 1 : 2 };
 }
-function eewWire(projection: EewProjection): EewWire {
+function eewWire(projection: EewProjection, home: DisplayHostView["home"]): EewWire { // home は起動の時に決まり、動いている間は替わらないので、built は作り直さない
   if (projection.built != null) return projection.built;
   const count = projection.shown.length;
   const cards = projection.shown.flatMap((key): EewCard[] => {
     const entry = cardEntry(projection, key), letter = projection.letters.get(key);
     if (entry == null || letter == null) return [];
-    const header = { ...entry.header, letter, slot: cardSlot(projection, key), cancel: entry.header.cancel == null ? null : { ...entry.header.cancel, form: projection.forms.get(key) ?? "small" } };
-    return [count === 1 ? { ...header, rows: entry.rows } : count === 2 ? { ...header, mini: entry.mini, top: entry.top } : { ...header, mini: entry.mini }];
+    const header = { ...entry.header, letter, slot: cardSlot(projection, key), cancel: entry.header.cancel == null ? null : { ...entry.header.cancel, form: projection.forms.get(key) ?? "small" } }; const row = typeof home === "object" ? entry.rows.find((item) => item.c === home.eew) : undefined, own = row == null ? {} : { home: row }; // P4-EHR-AC03。取消の報は区域を持たないので当たらない
+    return [count === 1 ? { ...header, rows: entry.rows } : count === 2 ? { ...header, mini: entry.mini, top: entry.top, ...own } : { ...header, mini: entry.mini, ...own }];
   });
   // 閉じた鍵は件数に入れない（表 §4.3）。待ちと 7 件目で外した鍵は current が残るので数える。
   projection.built = { cards, composites: [projection.paints], omitted: projection.events.size - projection.closed.size - cards.length };
@@ -892,7 +892,7 @@ type DisplayWireInput = Readonly<{
   // 包みの items の確認の状態（P4-DV-AC11。旧の射影の state は読まない）。
   confirmation: RuntimeConfirmation;
   // 画面のお知らせは旧の射影の state から写す（本契約の範囲外、表 §12.5）。
-  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; // removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
+  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; forced?: boolean; // forced: 設定を保存した後の作り直し。sameHost は設定の項目を見ないので、比べずに待たせず公開する（P4-SET-AC03 (1)）。removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
 }>;
 // seen は公開した snapshot を作った欄（参照の比べにだけ使い、snapshot には載せない）。
 // 共通部と読めない報のカードも worker を越えて来るので、参照ではなく欄で比べる（どちらも件数の上限が決まっている）。
@@ -965,9 +965,14 @@ function itemRuns(previous: Partial<Domains> | null, views: DisplayWireViews, by
 }
 type Items = readonly [DisplaySummaryItem, DisplaySummaryItem, DisplaySummaryItem];
 const sameItems = (left: Items, right: Items): boolean => left === right || JSON.stringify(left) === JSON.stringify(right);
+// P4-NTM-AC01: weatherCurrent の包みだけが持つ欄。full・要約・止めた時の包みの全部に同じ物を載せる。
+type OwnFields = Readonly<{ nationalReportMs?: Current["weatherCurrent"]["nationalReportMs"] }>;
+type VocabDomain<Unit extends VocabUnit> = DisplayVocabDomain<Unit> & OwnFields;
+const ownFields = ({ nationalReportMs }: Readonly<{ unit: VocabUnit }> & OwnFields): OwnFields => nationalReportMs == null ? {} : { nationalReportMs };
+const hasNational = (domain: VocabDomain<"U-W">): domain is Current["weatherCurrent"] => domain.nationalReportMs != null;
 // 9 分野の full の包みの byte（語彙の形、表 §4.2）。項目は足し引きした和を使い、包みの残り（items 3 行・分野の値・空の配列）だけを直列化する。
-function fullBytes(unit: VocabUnit, contentRevision: string, items: Items, projection: VocabProjection): number {
-  return utf8({ unit, contentRevision, items, delivery: "full", wire: { items: [], facts: projection.facts }, cards: [] })
+function fullBytes(unit: VocabUnit, contentRevision: string, items: Items, projection: VocabProjection, own: OwnFields): number {
+  return utf8({ unit, contentRevision, items, delivery: "full", wire: { items: [], facts: projection.facts }, cards: [], ...own })
     + projection.itemBytes + commas(projection.sorted.length) + projection.cardsBytes - 2;
 }
 // 共通部と分野の包みの比べ（全体を直列化しない、P4-DW-AC05）。比べないのは sequence と generatedAt。
@@ -991,28 +996,28 @@ function sameSnapshot(left: DisplayWireSnapshot, right: Omit<DisplayWireSnapshot
     && VOCAB_KEYS.every((key) => left.current[key] === right.current[key])
     && left.notices.length === right.notices.length && left.notices.every((notice, index) => notice === right.notices[index]) && left.removals === right.removals && left.losses === right.losses && sameHost(left.host, right.host); // 一覧と H39 の欄は参照（P4-RL-AC08 (5)）
 }
-const sameUnit = <Unit extends VocabUnit>(domain: DisplayVocabDomain<VocabUnit>, unit: Unit): domain is DisplayVocabDomain<Unit> => domain.unit === unit;
+const sameUnit = <Unit extends VocabUnit>(domain: VocabDomain<VocabUnit>, unit: Unit): domain is VocabDomain<Unit> => domain.unit === unit;
 // 9 分野の 1 つの、この公開の材料。止めた分野（stop がある）は、止めた時に作った包みを送る。
-type VocabPart = Readonly<{ stop: VocabStop | null; contentRevision: string; items: Items; projection: VocabProjection; bytes: number }>;
-const summaryDomain = <Unit extends VocabUnit>(unit: Unit, contentRevision: string, items: Items, originalBytes: number): DisplayVocabDomain<Unit> =>
-  ({ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes: DOMAIN_BUDGET });
-// 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。
-function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summary: boolean, previous: DisplayVocabDomain<VocabUnit> | undefined): DisplayVocabDomain<Unit> {
+type VocabPart = Readonly<{ stop: VocabStop | null; contentRevision: string; items: Items; projection: VocabProjection; bytes: number; own: OwnFields }>;
+const summaryDomain = <Unit extends VocabUnit>(unit: Unit, contentRevision: string, items: Items, originalBytes: number, own: OwnFields): VocabDomain<Unit> =>
+  ({ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes: DOMAIN_BUDGET, ...own });
+// 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。own は比べない: 替われば contentRevision も替わる（P4-NTM-AC02 (1)）。
+function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summary: boolean, previous: VocabDomain<VocabUnit> | undefined): VocabDomain<Unit> {
   if (part.stop != null) {
     const kept = summary ? part.stop.summary : part.stop.full;
     if (!sameUnit(kept, unit)) throw new Error(`${unit} was stopped with another unit's domain`);
     return kept;
   }
-  const { contentRevision, items, projection, bytes } = part;
+  const { contentRevision, items, projection, bytes, own } = part;
   if (summary) {
     if (previous != null && sameUnit(previous, unit) && previous.delivery === "summary" && previous.contentRevision === contentRevision && previous.originalBytes === bytes
       && sameItems(previous.items, items)) return previous;
-    return summaryDomain(unit, contentRevision, items, bytes);
+    return summaryDomain(unit, contentRevision, items, bytes, own);
   }
   const wire = projection.wire ??= { items: projection.sorted, facts: projection.facts };
   if (previous != null && sameUnit(previous, unit) && previous.delivery === "full" && previous.wire === wire && previous.cards === projection.cards
     && previous.contentRevision === contentRevision && sameItems(previous.items, items)) return previous;
-  return { unit, contentRevision, items, delivery: "full", wire, cards: projection.cards };
+  return { unit, contentRevision, items, delivery: "full", wire, cards: projection.cards, ...own };
 }
 
 // ---- 表示を止めた分野（P4-RF-AC06） ----
@@ -1023,12 +1028,13 @@ type ProtectedStep<Key extends "eew" | "tsunami" | "earthquake", Projection, Sto
 // 分野ごとの、止めた後に送る包み。最後に送った包み（まだ送っていなければ 0 件）から 1 度だけ作り、起動し直すまで替えない（緊急地震速報だけは終わった物を外す）。
 type WireStops = Readonly<{ eew: EewStop | null; tsunami: Current["tsunami"] | null; earthquake: Current["earthquake"] | null; vocab: Readonly<Partial<Record<VocabKey, VocabStop>>> }>;
 // 要約で送っていた時に止まった分野は、full にも要約を持つ（同 (4)）。
-type VocabStop = Readonly<{ full: DisplayVocabDomain<VocabUnit>; summary: DisplayVocabDomain<VocabUnit> }>;
+type VocabStop = Readonly<{ full: VocabDomain<VocabUnit>; summary: VocabDomain<VocabUnit> }>;
 const EMPTY_REVISION = "0"; // まだ 1 度も送っていない分野の内容版（unit の初めの値と同じ字）
-function stopVocab(unit: VocabUnit, sent: DisplayVocabDomain<VocabUnit> | undefined): VocabStop {
-  const full: DisplayVocabDomain<VocabUnit> = sent == null ? { unit, contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems(unit)), delivery: "full", wire: { items: [], facts: [] }, cards: [] }
+function stopVocab(unit: VocabUnit, sent: VocabDomain<VocabUnit> | undefined): VocabStop {
+  const full: VocabDomain<VocabUnit> = sent == null ? { unit, contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems(unit)), delivery: "full", wire: { items: [], facts: [] }, cards: [],
+    ...unit === "U-W" ? { nationalReportMs: { normal: null, training: null, test: null } } : {} }
     : { ...sent, items: stoppedItems(sent.items) };
-  return { full, summary: full.delivery === "summary" ? full : summaryDomain(unit, full.contentRevision, full.items, bytesOf(full)) };
+  return { full, summary: full.delivery === "summary" ? full : summaryDomain(unit, full.contentRevision, full.items, bytesOf(full), ownFields(full)) };
 }
 const stopTsunami = (sent: Current["tsunami"] | undefined): Current["tsunami"] => sent != null ? { ...sent, items: stoppedItems(sent.items) }
   : { unit: "U-T", contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems("U-T")), cards: [], wire: { forecasts: [], omittedEvents: 0, observations: [], omittedObservations: 0,
@@ -1113,7 +1119,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   if (eewStop != null) endStoppedEew(eewStop, byUnit.get("U-E") ?? NO_CHANGES);
   const eew = eewStop != null ? eewStep(eewStop) : attempt(failed, "U-E", (): ProtectedStep<"eew", EewProjection, EewStop> => {
     const projection = projectEew(base?.eew ?? null, eewChanges, source.displayChanges, counts.eew), domain = runs.eew();
-    return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection),
+    return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection, input.host?.home),
       cards: cardsOf(views.eew.unreadableCards, published?.current.eew.cards) } };
   }, () => eewStep(stopEew(base?.eew ?? null, published?.current.eew, byUnit.get("U-E") ?? NO_CHANGES)));
   const tsunamiStep = (stop: Current["tsunami"]): ProtectedStep<"tsunami", TsunamiProjection> => ({ stop, projection: null, current: stop }), tsunamiStop = base?.stops.tsunami;
@@ -1134,14 +1140,14 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     const unit = VOCAB_UNIT[key], stop = base?.stops.vocab[key];
     const stopped = (stop: VocabStop): VocabPart => {
       vocabStops[key] = stop;
-      return { stop, contentRevision: stop.full.contentRevision, items: stop.full.items, projection: freshVocab(), bytes: bytesOf(stop.full) };
+      return { stop, contentRevision: stop.full.contentRevision, items: stop.full.items, projection: freshVocab(), bytes: bytesOf(stop.full), own: ownFields(stop.full) };
     };
     if (stop != null) return stopped(stop);
     return attempt(failed, unit, (): VocabPart => {
       const projection = projectVocab(unit, base?.vocab?.[key] ?? null, views[key], byUnit.get(unit) ?? NO_CHANGES, vocabCounts[key]), domain = runs[key]();
-      const { contentRevision } = views[key], { items } = domain.full, bytes = fullBytes(unit, contentRevision, items, projection);
+      const { contentRevision } = views[key], { items } = domain.full, own = ownFields(views[key]), bytes = fullBytes(unit, contentRevision, items, projection, own);
       domains[key] = domain;
-      return { stop: null, contentRevision, items, projection, bytes };
+      return { stop: null, contentRevision, items, projection, bytes, own };
     }, () => stopped(stopVocab(unit, published?.current[key])));
   };
   const parts = byKey(partOf);
@@ -1165,12 +1171,14 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   });
   const build = (summarize: ReadonlySet<VocabKey>): DisplayWireSnapshot["current"] => {
     const domainOf = <Unit extends VocabUnit>(unit: Unit, key: VocabKey) => vocabDomain(unit, parts[key], summarize.has(key), published?.current[key]);
-    return { ...protectedCurrent, weatherCurrent: domainOf("U-W", "weatherCurrent"), weatherTimeseries: domainOf("U-F", "weatherTimeseries"), nankai: domainOf("U-N", "nankai"),
+    const weatherCurrent = domainOf("U-W", "weatherCurrent");
+    if (!hasNational(weatherCurrent)) throw new Error("U-W domain without nationalReportMs");
+    return { ...protectedCurrent, weatherCurrent, weatherTimeseries: domainOf("U-F", "weatherTimeseries"), nankai: domainOf("U-N", "nankai"),
       volcano: domainOf("U-V", "volcano"), landslide: domainOf("U-L", "landslide"), flood: domainOf("U-R", "flood"), briefing: domainOf("U-B", "briefing"),
       localBulletins: domainOf("U-M", "localBulletins"), typhoon: domainOf("U-Y", "typhoon") };
   };
   // 全体が 1,048,576 を超えたときだけ、包みが 65,536 を超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、
-  // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882 で
+  // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882〔気象だけ 3,984〕で
   // 代用すると止まる位置が後ろにずれる）。次の公開は同じ式を最初から当て、履歴を持たない。保護 3 分野は要約にしない（H37）。
   // それでも越えるときだけ、2 巡目で 65,536 以下の分野を同じ順に要約にする（P4-TSW-AC01 (3)）。要約で byte が増える分野は full のまま残す（同 (4)）。
   let shell = shellOf(build(new Set()));
@@ -1194,9 +1202,9 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     ({ streamId: source.streamId, snapshot, seen, eew: eew.projection, tsunami: tsunami.projection, earthquake: earthquake.projection, domains,
       vocab: byKey((key) => parts[key].projection), removals, losses, hidden: hidden ?? base?.hidden ?? NO_HIDDEN,
       stops: { eew: eew.stop, tsunami: tsunami.stop, earthquake: earthquake.stop, vocab: vocabStops } });
-  if (published != null && sameSnapshot(published, shell)) return { kind: "unchanged", state: state(published, last ?? null), counts, vocabCounts };
+  if (input.forced !== true && published != null && sameSnapshot(published, shell)) return { kind: "unchanged", state: state(published, last ?? null), counts, vocabCounts };
   const snapshot: DisplayWireSnapshot = { ...shell, sequence: (published?.sequence ?? 0) + 1, generatedAt: source.generatedAt };
-  return { kind: "projected", state: state(snapshot, { persistence: persistenceKey }), snapshot, counts, vocabCounts, urgent: attempt(failed, "urgent", () => urgentOf(byUnit), () => true) };
+  return { kind: "projected", state: state(snapshot, { persistence: persistenceKey }), snapshot, counts, vocabCounts, urgent: input.forced === true || attempt(failed, "urgent", () => urgentOf(byUnit), () => true) };
 }
 
 // 待つ・待たないの判定（P4-DC-AC03、表 §4.2）。mergedByUnit の後の差分のどれか 1 つが待たない行に当たれば待たない（取消・解除が通常の更新と
@@ -1323,7 +1331,7 @@ function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<Runtim
 
 // 欄ごとに写すので、host が渡す object に時刻などが付いていても画面へは出ない（P4-SN-AC01 (1)）。home だけは、cli/region.ts が番号だけで組んだ値をそのまま渡す（P4-RGN-AC04 (2)）。
 function hostWire(host: DisplayHostView | undefined): DisplayHostView {
-  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }), ...(host?.tsunamiBlink == null ? {} : { tsunamiBlink: host.tsunamiBlink }) };
+  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }), ...(host?.tsunamiBlink == null ? {} : { tsunamiBlink: host.tsunamiBlink }), ...(host?.scale == null ? {} : { scale: host.scale }) };
 }
 // failure は繋ぎ直しの試みのたびに変わりうるので、画面が理由を読む状態（1 度も繋がっていない・キーを断られた）が前か後にある時だけ公開のきっかけにする（P4-SN-AC01 (2)）。
 const readsFailure = (host: DisplayHostView): boolean => host.lostFrameAt == null || host.failure === "authRejected";
