@@ -260,6 +260,21 @@
   .fx-tsunami-areas > * + *, .fx-tsunami-names > * + * { margin-top: var(--quake-card-stack); } .fx-tsunami-at, .fx-tsunami-beside { text-align: right; } .fx-tsunami-areas > .fx-tsunami-beside { margin-top: calc(-1 * var(--quake-card-line)); }
   .fx-tsunami-card .fx-tsunami-foot { position: absolute; right: 0; bottom: calc(var(--space-s4) + var(--tsunami-card-frame)); }
   .fx-tsunami-low .row { align-items: center; justify-content: space-between; padding: 0 calc(var(--space-s5) + var(--card-border)); font-weight: 700; }
+  /* 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）。行の中は折らない。見出しの行の下の内側はカードの下端に出すので、本文の行をその分だけ上へずらす */
+  .fx-warns .row { padding: 0 calc(var(--space-s5) + var(--card-border)); }
+  .fx-warns .fx-warn-head { padding-top: calc(var(--quake-card-pad-y) + var(--card-border)); }
+  .fx-warn-title { display: flex; align-items: center; gap: var(--warning-card-level-gap); font-size: var(--card-head-text); font-weight: 700; }
+  .fx-warn-level { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--warning-card-level-w); height: var(--warning-card-level-h); border: var(--warning-card-edge) solid var(--c-line); border-radius: var(--card-radius);
+    background: var(--c-lv4); font-size: var(--card-text); }
+  .fx-warns .fx-warn-row { display: block; position: relative; top: calc(-1 * (var(--quake-card-pad-y) + var(--card-border))); line-height: var(--quake-card-line); white-space: pre; }
+  .fx-warn-pref { display: block; margin-top: var(--space-s2); padding-top: var(--space-s2); border-top: var(--card-divider) solid var(--c-divider); font-size: var(--warning-card-pref-text); font-weight: 700; line-height: var(--warning-card-pref-line); }
+  .fx-warn-line { display: block; height: var(--quake-card-line); }
+  .fx-warn-line.is-first { margin-top: var(--space-s2); }
+  .fx-warn-tag { display: inline-block; margin-right: var(--warning-card-gap); padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-weight: 700; vertical-align: top; }
+  .fx-warn-tag.lv3 { background: var(--c-lv3); }
+  .fx-warn-tag.lv4 { background: var(--c-lv4); color: var(--c-ink); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-line); }
+  .fx-warn-tag.lv5 { background: var(--c-lv5); color: var(--c-lv2); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-lv2); }
+  .fx-warn-tag.is-train { background: none; color: var(--c-ink-muted); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-ink-muted); }
 </style>
 </head>
 <body>
