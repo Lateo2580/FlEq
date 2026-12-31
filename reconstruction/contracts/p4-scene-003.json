@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "95d87e6d39272835533d0b52ec88be06756cecaa802b8d1b88aa84680e59b85d",
+    "sha256": "47f041238ed23cfe6994ba4f8a255893b0aa4c85d2d363658cde1f5ebf7022d5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -156,7 +156,7 @@
     "contractId": "P4-SCENE-003",
     "mode": "implementation",
     "objective": "新しい画面（/display）の左の列の「地震 24時間」で、新しい地震をすぐ見えるようにする。P4-SCENE-002 までは、2 ページ以上ある列に新しい地震が届いても、順番が来るまで出ず、押して止めた列では何の知らせも出ない。直した後は、止めていない列は、新しい地震のあるページへすぐ替わり、その行の背景が数秒明るくなる。止めた列はページを替えず、「新着あり」を出し、押すとそのページへ移る。右の列（警報など）は、そのカードの契約が、自分の判定を足して同じ動きに載せる。S1 の発注 1 を 3 つに割った 3 本目で、前の草案 P4-NEW-ARRIVAL-001 をこの 1 本にまとめた。残る差は AC09 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "25d8bdbfe7b3648add04edc5bca784794be4d2c7",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
