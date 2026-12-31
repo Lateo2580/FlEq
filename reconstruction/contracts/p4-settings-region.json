@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "2565b6200f6a24d8ff72f8104dc7e346488ab197f855d2e9d7d01d437b4fa907",
+    "sha256": "45eea26b58cdece09e277cd5798b318b3d123787bd91ab9453e407e04fd02512",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -139,7 +139,7 @@
     "contractId": "P4-SETTINGS-REGION-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の中で、設定を変えられるようにする。今は fleq config set で変え、FlEq を起動し直すまで画面が替わらない。直した後は、右の列の上の歯車を押すと画面の右側に設定の枠が出て、カードと時計の大きさ・津波の線の点滅を押すと、起動し直さずに画面が替わり、設定の file にも残る。地図の出典もここで読める。自宅の地域を選ぶ所は、別の契約で足す。開けるのは、FlEq を動かしている機械のブラウザだけ。発注は 2 回（1 書き込みの経路、2 歯車と枠）。残る差は AC06 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "f3b669abe2b14385d4079459296eaf17502a15cf",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -199,7 +199,9 @@
       "P4-DISPLAY-CAPACITY-001",
       "P4-EEW-FRONT-001",
       "P4-DISPLAY-SHELL-002",
-      "P4-EEW-CANCEL-CARD-001"
+      "P4-EEW-CANCEL-CARD-001",
+      "P4-DISPLAY-SCALE-001",
+      "P4-SCENE-002"
     ],
     "publicTypes": [
       "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame",
@@ -398,7 +400,7 @@
       "Phase 0（発注 2）: 実装の前に、表示設計 spec の歯車と枠の決まり、使う token、倣うカードと押せる物の file:line を申告する。見本は prep-0101/setp の図（repo の外。統合担当が渡す）",
       "http-sse.ts・host.ts・composition-root.ts・cli.ts・settings.ts・画面の file は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
       "統合担当の確かめ: 100% と 80% で、枠を開いた所・出典のページ・保存の失敗の字・緊急地震速報 1 件で閉じた所を撮り、作者に見せる。AC05 (4)・(5) の 3 つの字も一緒に見せる。P4-SET-DLV-01 は Pi で 1 回測る。AC06 (14) の、見せた図と違う所も一緒に伝える",
-      "割り当ての時に統合担当が確かめる: 起草案の分岐 0 件、dependsOnContractIds に P4-DISPLAY-SCALE-001 と P4-SCENE-002 を足す（この起草の時の main に file が無い）、displayScale の欄の名前と確かめの場所が配送された物と合う事"
+      "割り当ての時の確かめは済み（起草案の分岐 0 件、依存の 2 本を足した。displayScale の値の確かめは settings.ts の displayScaleOf）"
     ],
     "unresolvedQuestions": []
   }
