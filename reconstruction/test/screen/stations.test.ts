@@ -89,6 +89,10 @@ describe("P4-TSS-T02 観測点の表の要求と状態は、見出し・応答�
     stream.follow([report("A", "1"), report("B", "1", 250)]); stream.reply(); stream.reply(answer(stream.ask, 250));
     stream.follow([report("A", "1"), report("B", "1", 250)], "t");
     expect([stream.asked, stream.ask.streamId, stream.shown("A"), stream.shown("B")]).toEqual([["A1/0", "B1/0", "B1/1", "B1/0"], "t", "そろった 1 1", "まだ無い"]);
+    // 失敗の後の 30 秒を待つ間に streamId が替わると、待たずに取り直す
+    const early = line();
+    early.follow([report("A", "1")]); early.reply(null); early.follow([report("A", "1")], "t");
+    expect([early.asked, early.shown()]).toEqual([["A1/0", "A1/0"], "取れない"]);
 
     // (g) A と B の版が交互に替わり続けても、2 ページの C がそろう。失敗して 30 秒を待つ見出しは、後ろの見出しを止めない
     const queue = line(), revs = { A: 1, B: 1 };

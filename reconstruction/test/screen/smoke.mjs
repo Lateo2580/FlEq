@@ -43,7 +43,8 @@ const t04 = ({ groups, collide }) => [
 const slots = (snapshot) => Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
   forms: [{ head: [head("緊急 " + i)], body: [], maxPages: null, minBodyRows: 0 }] }));
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, coveredName: snapshot.smokeQuake.name, forms: [{ head: [{ ...head("ほかのカード"), height: snapshot.smokeQuake.beside }], body: [], maxPages: null, minBodyRows: 0 }] })]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない）と、その箱の覆われた時の名前（省ける、P4-CVN-T02） */ /* P4-TCD-T05: 製品の津波・地震・緊急地震速報のカード */ const source = (snapshot, nowMs) => snapshot.smokeTsunami === true ? [...tsunamiCards(snapshot, nowMs), ...quakeCards(snapshot, nowMs), ...eewCards(snapshot, nowMs)] : snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+const besideCard = (height, coveredName) => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, coveredName, forms: [{ head: [{ ...head("ほかのカード"), height }], body: [], maxPages: null, minBodyRows: 0 }] });
+const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => besideCard(snapshot.smokeQuake.beside, snapshot.smokeQuake.name)]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない）と、その箱の覆われた時の名前（省ける、P4-CVN-T02） */ /* P4-TCD-T05: 製品の津波・地震・緊急地震速報のカード */ const source = (snapshot, nowMs, stations) => snapshot.smokeTsunami === true ? [...(snapshot.smokeAbove == null ? [] : [() => besideCard(snapshot.smokeAbove)]), ...tsunamiCards(snapshot, nowMs, stations), ...quakeCards(snapshot, nowMs), ...eewCards(snapshot, nowMs)] : snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
   { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
   ...slots(snapshot),
@@ -87,7 +88,16 @@ const snapshot = (sequence, texts, slots = 0, streamId = "smoke") => ({ schemaVe
   current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: `r${sequence}`, ...(key === "eew" ? { wire: { cards: [], composites: [], omitted: 0 } } : {}) }])), notices: [], smokeTexts: texts, smokeSlots: slots });
 const plain = (tag = "") => Array.from({ length: 30 }, (_, i) => `行${tag} ${i + 1}`);
 const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
-const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER,
+// P4-TSS-T04: 津波の観測点の表の答え。既定は 0 地点（一覧の無いカードのまま）。届いた要求の順、同時に待った数の最大、答える前に切れたかを数える
+const noRows = ({ id, revision, page }) => ({ kind: "ok", part: "stations", id, revision, page, pageCount: 1, itemCount: 0, items: [], omitted: [] });
+let detailAnswer = noRows, detailMost = 0, closing = null;
+const detailLog = [], detailLive = new Set();
+const detail = ({ detail: ask }) => {
+  const item = { ...ask, answered: false, dropped: false };
+  detailLog.push(item); detailLive.add(item); detailMost = Math.max(detailMost, detailLive.size);
+  return { response: Promise.resolve(detailAnswer(ask)).then((body) => { item.answered = true; detailLive.delete(item); return body; }), done: () => { detailLive.delete(item); item.dropped = !item.answered; } };
+};
+const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER, detail,
   wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
 
 // ---- Chrome（CDP）。途中で throw しても必ず kill し、exit を待ってから一時 dir を消す ----
@@ -1095,7 +1105,7 @@ async function run() {
   {
   const cut = (text) => ({ text, cut: false }), metres = (desc) => ({ v: desc.replace(/[^0-9.]/g, "") || "NaN", desc, cut: false }), REACHED = "第１波の到達を確認";
   const areaRow = (c, k, h, cond = null, raw = null) => ({ c, k, first: { raw, cond: cond == null ? null : cut(cond) }, h: metres(h) });
-  const common = { eventId: "A", operation: "normal", reportTime: "2024-01-01T20:30:00+09:00", unread: false, marks: [], unknownAreas: 0, ref: { id: "t", rev: "r" } };
+  const common = { eventId: "A", operation: "normal", reportTime: "2024-01-01T20:30:00+09:00", unread: false, marks: [], unknownAreas: 0, ref: { id: "a".repeat(64), rev: "b".repeat(64) } };
   const forecast = (rows, extra = {}) => ({ ...common, serial: 0, comment: null, omittedUnkeyed: 0, dupAreas: 0, rows, unkeyed: [], ...extra });
   const top = (extra = {}) => ({ name: cut("輪島港"), h: metres("1.2m以上"), hCond: null, cond: null, at: "2024-01-01T16:21:00+09:00", ...extra }), seen = (value) => ({ ...common, family: "VTSE51", stations: 1, top: value, estimations: [] });
   const NIGHT = forecast([...["240", "340", "341", "350", "360", "361", "370", "520"].map((c) => areaRow(c, "warning", "3m", REACHED)), ...["102", "110", "111", "200", "230", "500", "540", "550", "551", "700", "711", "720", "731"].map((c) => areaRow(c, "advisory", "1m", REACHED)), ...["101", "120", "201", "202", "730"].map((c) => areaRow(c, "forecast", "0.2m未満"))]);
@@ -1205,6 +1215,77 @@ async function run() {
   if (FONT_DIR != null) check("P4-TCD-AC07 (7) 予報区の名前の全部と決めた組で、製品のカードの行の字が、本物の書体で置き場に入る", widths != null && widths.codes >= 66 && widths.measured > 300 && widths.over.length === 0 && widths.small.length === 0
     && same(widths.asked, { beside: [["3m|石川県能登|津波到達中と推測", 274], ["3m|大分県瀬戸内海沿岸|2日 06:30", 315.5]], fixed: ["予想|10m超|北海道太平洋沿岸東部", "ほか 28|観測|8.5m以上|輪島港"],
       heads: ["津波注意報|07:30 発表|24/24", "大津波警報|情報が未確認|24/33", "大津波警報|再取得失敗|24/33", "大津波警報|20:44 発表", "訓練|大津波警報|07:13|訓練"], sea: ["推定　8.5m以上|28日 20:44", "岩手沖90kmA　0.5m　重要　上昇中", "最大 28日 20:44"] }), "上の行の値");
+
+  // P4-TSS-T04（P4-TSS-AC02・AC03）: 観測点の表を、製品の配る側の詳細の経路から取る。main.ts の要求・打ち切り・描き直しは、ここだけが見る
+  {
+  const hex = (n) => n.toString(16).padStart(64, "0"), report = (id, rev, stations, value = top(), family = "VTSE51") => ({ ...seen(value), family, stations, ref: { id: hex(id), rev: hex(rev) } });
+  // 能登 20:30 の 26 地点の名前と高さの字（表 §1）。時刻は作り物
+  const NOTO = [...["小樽市忍路 微弱", "岩内港 0.2m", "奥尻島松江 微弱", "奥尻島奥尻港 0.5m", "瀬棚港 0.6m", "江差 0.3m", "深浦 0.3m", "酒田 0.8m", "飛島 0.4m", "新潟 0.3m", "柏崎市鯨波 0.4m", "佐渡市鷲崎 0.3m", "富山 0.8m", "七尾港 観測中", "輪島港 1.2m以上", "金沢 0.9m",
+    "敦賀港 0.4m", "舞鶴 0.3m", "豊岡市津居山 0.4m", "隠岐西郷 0.3m", "利尻島沓形港 0.2m", "秋田 0.2m", "岩美町田後 0.2m", "境港市境 0.2m", "対馬比田勝 0.1m", "浜田 0.2m"]].map((words) => words.split(" "));
+  const station = ([name, height], i) => ({ code: String(i), name, areaCode: null, areaName: null, sensor: null, firstHeight: { arrivalTimeRaw: "2024-01-01T16:20:00+09:00", initial: "押し", condition: null },
+    maxHeight: { dateTimeRaw: "2024-01-01T16:40:00+09:00", condition: /m/.test(height) ? null : height, height: /m/.test(height) ? { value: { kind: "number", value: parseFloat(height), raw: String(parseFloat(height)) }, condition: null, description: height } : null } });
+  const pageOk = (list) => ({ id, revision, page }) => ({ kind: "ok", part: "stations", id, revision, page, pageCount: Math.max(1, Math.ceil(list.length / 100)), itemCount: list.length, items: list.slice(page * 100, page * 100 + 100).map((item, i) => ({ index: page * 100 + i, item })), omitted: [] });
+  const noto = pageOk(NOTO.map(station)), refuse = (reason) => () => ({ kind: "error", reason, revision: null });
+  // 答えを、開けるまで止める
+  const gate = (answer) => { let open; const opened = new Promise((done) => { open = done; }); return { open, answer: (ask) => opened.then(() => answer(ask)) }; };
+  const asked = (from) => detailLog.slice(from).map(({ id, revision, page, dropped }) => [Number(`0x${id}`), Number(`0x${revision}`), page, dropped]);
+  const arrives = async (test) => { for (const end = Date.now() + 8000; Date.now() < end; await sleep(10)) if (test()) return true; return false; };
+  const pageIs = (text) => until(`document.querySelector(".fx-tsunami-page")?.textContent === ${JSON.stringify(text)}`), pagesAre = (count) => until(`document.querySelector(".fx-tsunami-page")?.textContent.endsWith("/${count}") === true`), faultWords = "観測点の一覧を表示できません";
+  const later = async (ms) => { server.heartbeat(); await evaluate(`(window.__skew += ${ms}, true)`); await turns(1); }, noDetailFault = () => evaluate(`!document.body.textContent.includes("詳細を表示できません")`), wave = {};
+  await fire(JST(2024, 1, 1, 20, 31, 0, 500)); await settle(); await show(sea([])); await turns(1);
+
+  // (a) 一覧がそろうとページが増える。見出しを採ってから増えたページが描かれるまでの長さも 1 回量る
+  let from = detailLog.length; detailAnswer = noto;
+  await evaluate(`(() => { new MutationObserver((_, watch) => { if (document.querySelector(".fx-tsunami-page")?.textContent === "1/24") { window.__listed = performance.now(); watch.disconnect(); } }).observe(document.body, { subtree: true, childList: true, characterData: true }); return true; })()`);
+  wave.first = [await show(sea([NIGHT], [report(1, 1, 26)])), await pageIs("1/24"), asked(from)];
+  results.push({ id: "P4-TSS-AC05 (1) 見出しを採ってから、一覧の在るページが描かれるまで（26 地点、手元の smoke、ms）", status: "Record", detail: String(await evaluate(`window.__listed - performance.getEntriesByName("fleq:s0:received:smoke:${sequence}", "mark")[0].startTime`)) });
+  // 観測点のページの時に次の版。遅い答えの間は一覧が無く、次の処理で 1 ページ目へ戻り、届くとその場で描き直す
+  await turns(15 * 12 + 1); const slow = gate(noto); from = detailLog.length; detailAnswer = slow.answer;
+  wave.next = [await pageOf(), await show(sea([NIGHT], [report(1, 2, 26)])), await pageOf()]; await turns(1); wave.next.push(await pageOf()); slow.open(); wave.next.push(await pageIs("1/24"), asked(from));
+  // 版の替わりと同時の 503。30 秒の前は要求せず、後の 1 秒の処理で取り直す
+  from = detailLog.length; detailAnswer = refuse("unavailable");
+  wave.fault = [await show(sea([NIGHT], [report(1, 3, 26)])), await pageIs("1/12"), await noDetailFault()]; await turns(11 * 12); wave.fault.push(await pageOf(), (await words()).includes(faultWords));
+  detailAnswer = noto; await later(29_000); await sleep(200); wave.fault.push(asked(from).length); await later(1_500); wave.fault.push(await pageIs("12/24"), (await words()).includes(faultWords), asked(from), await noDetailFault());
+  check("P4-TSS-T04 (a) 一覧がそろうとページが増え、次の版で 1 ページ目へ戻り、503 で 1 行に替わり、30 秒の後の取り直しで一覧が出る", same(wave, {
+    first: [true, true, [[1, 1, 0, false]]], next: ["16/24", true, "11/11", "1/11", true, [[1, 2, 0, false]]], fault: [true, true, true, "12/12", true, 1, true, false, [[1, 3, 0, false], [1, 3, 0, false]], true] }), JSON.stringify(wave));
+
+  // 要求の順と打ち切り: 250 地点は 3 回、見出し 2 つは 1 つずつ、途中の版の替わりは前の要求をその場で切る、409 の後の版の替わりはすぐ
+  const many = pageOk(Array.from({ length: 250 }, (_, i) => station([`観測点${i}`, "0.5m"], i))), order = {};
+  from = detailLog.length; detailAnswer = (ask) => (ask.id === hex(2) ? many : noto)(ask);
+  order.pages = [await show(sea([NIGHT], [report(2, 1, 250), report(3, 1, 26, top(), "VTSE52")])), await arrives(() => asked(from).length === 4), asked(from), detailMost];
+  const stuck = gate(many); from = detailLog.length; detailAnswer = stuck.answer;
+  order.cut = [await show(sea([NIGHT], [report(2, 2, 250)])), await arrives(() => asked(from).length === 1)]; detailAnswer = refuse("versionChanged");
+  order.cut.push(await show(sea([NIGHT], [report(2, 3, 250)])), await arrives(() => asked(from).length === 2 && detailLog[from].dropped), asked(from), await pagesAre(12)); stuck.open();
+  detailAnswer = noto; order.after409 = [await show(sea([NIGHT], [report(2, 4, 26)])), await pagesAre(24), asked(from).length];
+  check("P4-TSS-T04 複数ページと 2 つの見出しは 1 要求ずつ、版の替わりで前の要求が切れ、409 の後は次の版ですぐ取る", same(order, {
+    pages: [true, true, [[2, 1, 0, false], [3, 1, 0, false], [2, 1, 1, false], [2, 1, 2, false]], 1], cut: [true, true, true, true, [[2, 2, 0, true], [2, 3, 0, false]], true], after409: [true, true, 3] }), JSON.stringify(order));
+
+  // 5 秒: 配る側は 2 秒で 504 を返すので、製品の処理に渡さずに、答えない接続を作る
+  const [handler] = server.server.listeners("request"), silentAsk = { at: null, closed: null };
+  server.server.removeListener("request", handler);
+  const mute = (request, response) => { if (!request.url.startsWith("/api/display/wire/detail")) return handler(request, response); silentAsk.at ??= Date.now(); response.once("close", () => { silentAsk.closed ??= Date.now(); }); };
+  server.server.on("request", mute);
+  const late = [await show(sea([NIGHT], [report(2, 5, 26)])), await arrives(() => silentAsk.closed != null), await pagesAre(12)], held = silentAsk.closed - silentAsk.at;
+  server.server.removeListener("request", mute); server.server.on("request", handler);
+  check("P4-TSS-T04 答えの来ない要求は 5 秒で切れて、1 行が出る", same(late, [true, true, true]) && held >= 4_500 && held < 7_000, JSON.stringify([late, held]));
+
+  // (b) 覆いと、描くまでの押下
+  const layerOfF = () => evaluate(`[...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("F"))?.closest("#cards-top, #cards-middle")?.id ?? null`);
+  const quiet = pageOk(["七尾港", "輪島港", "富山", "金沢"].map((name, i) => station([name, "観測中"], i))), one = [forecast([areaRow("360", "warning", "3m", "津波到達中と推測")])];
+  const six = (warning) => Array.from({ length: 6 }, (_, i) => eewCard(i, { warning: warning && i === 5 })), under = (rev, warning) => () => ({ ...sea(one, [report(4, rev, 4, null)], six(warning))(), smokeAbove: 376 });
+  const over = []; const note = async () => { await settle(); over.push([await heightOf(), await layerOf(), await layerOfF()]); };
+  const pressCard = async () => { const box = await boxOf(CARD); await tap(box.r - 12, box.t + 60); };
+  detailAnswer = quiet; await show(under(1, false)); await until(`document.querySelector(".fx-tsunami-page") != null`); await note(); const place = await boxOf(CARD);
+  await pressCard(); await note();
+  const shut = gate(quiet); detailAnswer = shut.answer; await show(under(2, false)); await note(); await show(under(2, true)); await note();
+  const spot = [place.r - 12, place.t + 60], blocked = [await hold()]; shut.open(); blocked.push(await until(`window.__held.length > 0`));
+  for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, ...spot); blocked.push(await release()); await note(); await pressCard(); await note();
+  results.push({ id: "P4-TSS-T04 (b) 津波のカードの場所", status: "Record", detail: JSON.stringify(place) });
+  check("P4-TSS-T04 (b) 一覧が消えて縮んだ間に警報へ上がった F は、一覧がそろって伸びても前に残り、描くまでの押下は効かず、描いた後の押下は効く", same(over, [[365, "cards-middle", "cards-top"], [365, "cards-top", "cards-middle"], [274, "cards-top", "cards-top"], [274, "cards-top", "cards-top"], [365, "cards-middle", "cards-top"], [365, "cards-top", "cards-middle"]])
+    && place.t === 433 && same(blocked, [true, true, true]), JSON.stringify({ over, blocked }));
+  closing = sea([NIGHT], [report(5, 1, 26), report(6, 1, 26, top(), "VTSE52")])();
+  detailAnswer = noRows;
+  }
   await show(sea([])); // 次の場面は、緊急地震速報の無い時の時計の場所を、待たずに読む
   }
   await fire(null);
@@ -1296,12 +1377,18 @@ async function run() {
   check("P4-SR-T03 (c) 503 の後、15 秒で張り直して次の 1 通が出る。札は 1 度も出ない", srC.closed && srC.painted && srC.after === srC.before + 1 && srC.statuses.every((status) => status.length === 0), JSON.stringify(srC));
 
   // P4-DS4-T03 (v): pagehide の teardown で timer が 0。tick が発火した自分の登録を外してから張り直すので、生きていない id を外す呼びが無い
+  // P4-TSS-T04 (c): 津波の見出し 2 つの、1 つ目の表を取っている最中に閉じる
+  const closed = { from: detailLog.length }; detailAnswer = () => new Promise(() => {});
+  server.publishWire({ ...closing, sequence: 13, streamId: "smoke-t05" }, true);
+  for (const end = Date.now() + 5000; detailLog.length === closed.from && Date.now() < end;) await sleep(20);
   await evaluate(`window.__staleClears = 0; window.dispatchEvent(new Event("pagehide")); true`);
   const torn = await evaluate(`({ timers: window.__count().timers, stale: window.__staleClears })`);
   check("P4-DS4-T03 (v) pagehide の後の timer が 0、発火済みの登録が残らない", torn.timers === 0 && torn.stale === 0, JSON.stringify(torn));
   const gone = { before: await skip(60_000) };
   await sleep(1500);
   Object.assign(gone, { after: await evaluate(`document.dispatchEvent(new Event("visibilitychange")); window.__opened`), count: await evaluate(`window.__count()`) });
+  Object.assign(closed, { asked: detailLog.length - closed.from, dropped: detailLog.at(-1)?.dropped, live: detailLive.size });
+  check("P4-TSS-T04 (c) 閉じた時に取っていた要求は切れて、待っていた見出しの要求も出ない", closed.asked === 1 && closed.dropped === true && closed.live === 0, JSON.stringify(closed));
   check("P4-SR-T03 (e) pagehide の後は張り直さず、接続と timer が 0", gone.after === gone.before && gone.count.sources === 0 && gone.count.timers === 0, JSON.stringify(gone));
 
   // P4-SR-T04（P4-SR-AC04）: 値の形の版が違う時の読み直し。書体は入れ直さないので、字の幅の場面はこの後ろに置かない。
