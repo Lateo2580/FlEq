@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "7854437d791b0b11873987245bb61ae5abadcdd580730f5ed028c7887a39bc15",
+    "sha256": "cb67326a1b02ab2c104528ef33379cfce0e63e01ee7747be22b6c9992f90630a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -207,7 +207,7 @@
     "contractId": "P4-SCENE-002",
     "mode": "implementation",
     "objective": "新しい画面（/display）で、ページを押して送れるようにする。P4-SCENE-001 の後は、どのページも時間でしか替わらず、読んでいる途中でも 12 秒で替わる。直した後は、右の列・左の列の「3/12」を押すと次のページへ進んで止まり、「再開」を押すか、操作の無いまま 10 分たつと、自動に戻る。緊急地震速報の大きいカードは、点を押すとそのページへ移り、自動の送りは続く。S1 の発注 1 を 3 つに割った 2 本目。P4-QUAKE-CARD-001（地震 24時間のカード）の後に入れるので、配送した時から、地震が 2 ページ以上ある日の左の列と、大きいカードの点で使える。右の列は、気象の警報のカードが入った時から。残る差は AC07 だけに書く。止めた列へ届いた新しい警報を知らせる「新着あり」は 3 本目で、2 本を離して使う画面に出さない（P4-SC2-D-DELIVERY）。",
-    "baseOid": "unassigned",
+    "baseOid": "215767cf429f47008cfbee75307b1f05a1cf143c",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
