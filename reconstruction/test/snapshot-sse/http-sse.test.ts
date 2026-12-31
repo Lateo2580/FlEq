@@ -2,14 +2,14 @@ import { mkdirSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { get, request } from "node:http";
 import type { IncomingMessage } from "node:http";
 import { Agent } from "node:http";
-import { tmpdir } from "node:os";
+import { connect } from "node:net"; import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
 import { afterEach, beforeAll, describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type { DisplaySnapshot, DisplayWorkerView } from "../../contracts/p2-snapshot-sse.types";
 import type { WeatherTimeseriesSubject } from "../../contracts/p2-weather-timeseries-unit.types";
-import { startDisplayServer } from "../../src/http-sse/http-sse";
+import { acceptedHosts, startDisplayServer } from "../../src/http-sse/http-sse";
 import { toWeatherTimeseriesView } from "../../src/units/weather-timeseries/weather-timeseries-unit";
 import { projectSnapshot } from "../../src/view-projector/view-projector";
 import { allSubjects, atTime, decode, eewReport, projected, projectionInput, received, startup, step } from "./projection-fixture";
@@ -322,4 +322,84 @@ it("P4-SH-T02 regression / P4-SH-AC02: listen に失敗したら、繰り返し�
   await expect(startDisplayServer({ host: "127.0.0.1", port: held.port, worker: healthy })).rejects.toMatchObject({ code: "EADDRINUSE" });
   const left = made.mock.results.filter(({ value }) => !cleared.mock.calls.some(([timer]) => timer === value));
   expect(left).toHaveLength(0);
+});
+
+describe("P4-HTTP-HOST-001 contractBoundary", () => {
+  // Host の行を自分で書いて送る（http.request は Host が 2 つの要求と HTTP/1.0 を送れない）。SSE が開いた時は閉じるのを待たずに返す
+  const exchange = (port: number, path: string, hostLines: readonly string[], method = "GET", http = "1.1") => new Promise<{ status: number; head: string; body: string }>((resolve, reject) => {
+    let text = "";
+    const socket = connect(port, "127.0.0.1", () => socket.write([`${method} ${path} HTTP/${http}`, ...hostLines.map((host) => `Host: ${host}`), "Connection: close", "", ""].join("\r\n")));
+    socket.setEncoding("utf8");
+    socket.on("data", (chunk: string) => { text += chunk; if (text.includes("text/event-stream")) socket.destroy(); });
+    socket.on("error", reject);
+    socket.on("close", () => { const at = text.indexOf("\r\n\r\n"); resolve({ status: Number(text.split(" ")[1]), head: text.slice(0, at), body: text.slice(at + 4).replace(/^[0-9a-f]+\r\n|\r\n0\r\n\r\n$/g, "") }); /* chunk の区切りを外す */ });
+  });
+  const MAP_FILE = "/display/map/pref.overview.v1.json";
+  async function full(host: Parameters<typeof startDisplayServer>[0]["host"] = "127.0.0.1") {
+    const root = mkdtempSync(join(tmpdir(), "fleq-hh-"));
+    onTestFinished(() => rmSync(root, { recursive: true, force: true }));
+    writeFileSync(join(root, "index.html"), "<!doctype html>");
+    writeFileSync(join(root, "app.js"), "1;");
+    writeFileSync(join(root, "pref.overview.v1.json"), "{}");
+    const assets = { htmlPath: join(root, "index.html"), moduleDirectory: root }, detail = vi.fn<NonNullable<Parameters<typeof startDisplayServer>[0]["detail"]>>(() => ({ response: Promise.resolve({ kind: "error", reason: "unavailable", revision: null }), done: () => {} }));
+    const server = await startDisplayServer({ host, port: 0, worker: healthy, detail, browserAssets: assets, wireAssets: { ...assets, mapDirectory: root } });
+    servers.push(server);
+    return { server, detail };
+  }
+
+  it("P4-HH-T01: 自分の宛先でない Host は、どの経路でも同じ 403 で、SSE の本数にも詳細の受け付けにも入らない", async () => {
+    const { server, detail } = await full(), port = server.port;
+    for (const host of ["127.0.0.1", "localhost", "LOCALHOST", "[::1]"]) {
+      expect((await exchange(port, "/healthz", [`${host}:${port}`])).status, host).toBe(200);
+      expect((await exchange(port, "/healthz", [`${host}:${port}`], "POST")).status, host).toBe(405);
+    }
+    const good = `127.0.0.1:${port}`, refused = { status: 403, body: JSON.stringify({ reason: "hostRejected" }) };
+    // 詳細の経路の全部に、受付まで届く正しいクエリを付ける（欠けた要求は受付の前に 400 で終わり、順の入れ替わりを見つけられない）
+    const query = "?streamId=s&part=index&revision=1&page=0", details = [`/api/display/domains/U-F/detail${query}`, `/api/display/domains/U-W/detail${query}`,
+      ...[["U-V", "VFVO51"], ["U-N", "VYSE50"], ["U-M", "VXSE56"]].map(([unit, family]) => `/api/display/domains/${unit}/detail?${new URLSearchParams({ streamId: "s", part: "text", id: `normal/${family}/x`, revision: JSON.stringify(["input", "", ""]) })}`), "/api/display/wire/detail?streamId=s&unit=U-Q&part=rows&revision=1&page=0"];
+    const paths = ["/events", "/api/display/wire/events", "/snapshot", "/healthz", "/", "/display", "/chrome-eew/app.js", "/display/app.js", MAP_FILE,
+      ...details, "/no-such-path"];
+    for (const path of paths) expect(await exchange(port, path, [`rebound.example:${port}`]), path).toMatchObject(refused);
+    expect(detail).not.toHaveBeenCalled();
+    for (const [index, path] of details.entries()) expect([(await exchange(port, path, [good])).status, detail.mock.calls.length], path).toEqual([503, index + 1]);
+    for (const hosts of [["rebound.example"], [`127.0.0.1:${port + 1}`], ["127.0.0.1"], ["localhost"], [`127.0.0.1.:${port}`], [`localhost.:${port}`], [`user@${good}`], [`127.0.0.1.rebound.example:${port}`],
+      [`${good}.rebound.example`], [`${good},${good}`], [`${good}/`], [""], [good, "rebound.example"], ["rebound.example", good], [good, good]])
+      for (const path of ["/events", "/api/display/wire/events", "/healthz"]) expect(await exchange(port, path, hosts), `${path} ${hosts.join(" + ")}`).toMatchObject(refused);
+    expect(await exchange(port, "/healthz", [], "GET", "1.0")).toMatchObject(refused);
+    expect(await exchange(port, "/healthz", ["rebound.example"], "POST")).toMatchObject(refused);
+    expect(await exchange(port, "/healthz", ["rebound.example"], "HEAD")).toMatchObject({ status: 403, body: "" });
+    // 同じ接続の 2 つ目の要求も、その要求の Host で判定する
+    const agent = new Agent({ keepAlive: true, maxSockets: 1 }), reused: unknown[] = [];
+    onTestFinished(() => agent.destroy());
+    for (const host of [good, `rebound.example:${port}`]) reused.push(await new Promise((resolve, reject) => {
+      const sent = get({ host: "127.0.0.1", port, path: "/healthz", agent, headers: { host } }, (response) => { response.resume(); response.on("end", () => resolve([sent.reusedSocket, response.statusCode])); }).on("error", reject);
+    }));
+    expect(reused).toEqual([[false, 200], [true, 403]]);
+    // 断った SSE は残らない: 8 本の上限の後でも、正しい 1 本が 1 本目として開く
+    for (const path of ["/events", "/api/display/wire/events"]) {
+      await Promise.all(Array.from({ length: 8 }, () => exchange(port, path, ["rebound.example"])));
+      expect([server.clientCount(), server.wireClientCount()]).toEqual([0, 0]);
+      const opened = await new Promise<IncomingMessage>((resolve, reject) => { get({ host: "127.0.0.1", port, path, agent: false }, resolve).on("error", reject); });
+      expect([opened.statusCode, server.clientCount() + server.wireClientCount()]).toEqual([200, 1]);
+      opened.on("error", () => {}); opened.destroy();
+      await until(() => server.clientCount() + server.wireClientCount() === 0);
+    }
+    expect(detail).toHaveBeenCalledTimes(details.length);
+  });
+
+  it("P4-HH-T01: 測定用の IPv4 の起動はその IPv4 だけを受け、80 番の時だけ「:80」の無い形も受ける", async () => {
+    const { server } = await full({ measurementAddress: "127.0.0.1" }), port = server.port;
+    expect((await exchange(port, "/healthz", [`127.0.0.1:${port}`])).status).toBe(200);
+    for (const host of ["localhost", "[::1]"]) expect((await exchange(port, "/healthz", [`${host}:${port}`])).status, host).toBe(403);
+    expect(acceptedHosts("127.0.0.1", 80)).toEqual(["127.0.0.1", "127.0.0.1:80", "localhost", "localhost:80", "[::1]", "[::1]:80"]);
+    expect(acceptedHosts({ measurementAddress: "100.64.0.1" }, 80)).toEqual(["100.64.0.1", "100.64.0.1:80"]);
+  });
+
+  it("P4-HH-T02: 埋め込みの header は画面の HTML 2 つだけに付く", async () => {
+    const { server } = await full(), host = [`127.0.0.1:${server.port}`];
+    const headers = async (path: string) => (await exchange(server.port, path, host)).head.split("\r\n").slice(1).filter((line) => !/^(Date|Connection|Transfer-Encoding|Content-Length):/i.test(line)).sort();
+    for (const path of ["/", "/display"]) expect(await headers(path), path).toEqual(["cache-control: no-store",
+      "content-security-policy: frame-ancestors http://127.0.0.1:* http://localhost:*", "content-type: text/html; charset=utf-8"]);
+    for (const path of [MAP_FILE, "/healthz"]) expect(await headers(path), path).toEqual(["cache-control: no-store", "content-type: application/json; charset=utf-8"]);
+  });
 });

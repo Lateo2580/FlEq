@@ -1117,6 +1117,50 @@ async function run() {
     srNone.ticks = await sees(`document.getElementById("clock-sec").textContent !== ${JSON.stringify(srNone.sec)}`, 3000);
   });
   check("P4-SR-T04 (d) sessionStorage が例外を投げる時は読み直さず、札が出て時計が進む", srNone.reloads === 0 && srNone.card && srNone.refused && srNone.ticks, JSON.stringify(srNone));
+
+  // P4-HH-T03（P4-HH-AC02）: 別の port のページへの / と /display の埋め込み。見ている物は、2 つの HTML の返事の 200 と、送った値が枠の中に描かれた字
+  // （/ は heartbeat の worker の停止で出る帯、/display は上と同じ試験用のカードの行）。出ない時は、HTML が 200 で返っても画面が SSE を求めない
+  await server.close();
+  ship("p4-display-wire-v3");
+  server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: { ...WORKER, state: "stopped" },
+    browserAssets: { htmlPath: join(repo, "reconstruction/src/display/chrome-eew/index.html"), moduleDirectory: join(repo, "reconstruction/dist/chrome-eew/src/display/chrome-eew") },
+    wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
+  const asked = [], inner = `http://127.0.0.1:${server.port}`;
+  server.server.on("request", (request, response) => { asked.push(request.url); response.on("finish", () => { asked.push(`${response.statusCode} ${request.url}`); }); });
+  server.publishWire(snapshot(1, ["埋め込みの値"], 0, "smoke-hh"), true);
+  // 枠の中で式を評価する。127.0.0.1 のページの枠は同じ target の中、localhost のページの枠は別の target に在る
+  const inFrame = async (path, expression) => {
+    const child = (await send("Page.getFrameTree")).frameTree.childFrames?.find(({ frame }) => frame.url === inner + path);
+    if (child != null) {
+      const { executionContextId } = await send("Page.createIsolatedWorld", { frameId: child.frame.id });
+      return (await send("Runtime.evaluate", { expression, returnByValue: true, contextId: executionContextId })).result.value;
+    }
+    const target = (await (await fetch(`http://127.0.0.1:${port}/json`)).json()).find((item) => item.type === "iframe" && item.url === inner + path);
+    if (target == null) return null;
+    const side = new WebSocket(target.webSocketDebuggerUrl);
+    await new Promise((done) => side.once("open", done));
+    const answer = new Promise((done) => side.once("message", (raw) => done(JSON.parse(raw.toString()))));
+    side.send(JSON.stringify({ id: 1, method: "Runtime.evaluate", params: { expression, returnByValue: true } }));
+    const value = (await answer).result?.result?.value ?? null;
+    side.close();
+    return value;
+  };
+  const drawn = async () => [await inFrame("/", `document.getElementById("banner")?.textContent ?? null`), await inFrame("/display", `document.querySelector(".card .row:nth-child(2) span")?.textContent ?? null`)];
+  const WANT = JSON.stringify(["更新未確認の最終情報", "埋め込みの値"]);
+  // 2 つの枠を同じ場所に重ねる（別の origin の枠は、見える範囲の外に在ると Chrome が描画を止める）
+  const outer = createServer((_, response) => { response.writeHead(200, { "content-type": "text/html" }); response.end(["/", "/display"].map((path) => `<iframe style="position:absolute;inset:0;width:1920px;height:1080px" src="${inner}${path}"></iframe>`).join("")); });
+  await new Promise((done) => outer.listen(0, "127.0.0.1", done));
+  const framed = {};
+  for (const name of ["127.0.0.1", "localhost", "other.localhost"]) {
+    asked.length = 0;
+    await send("Page.navigate", { url: `http://${name}:${outer.address().port}/` });
+    const seen = { loaded: await sees(`location.hostname === ${JSON.stringify(name)} && document.readyState === "complete"`), drawn: null };
+    for (const end = Date.now() + (name === "other.localhost" ? 2000 : 8000); Date.now() < end && JSON.stringify(seen.drawn) !== WANT;) { await sleep(100); server.heartbeat(); seen.drawn = await drawn().catch(() => null); }
+    framed[name] = { ...seen, html: ["200 /", "200 /display"].every((item) => asked.includes(item)), sse: ["/events", "/api/display/wire/events"].filter((path) => asked.includes(path)) };
+  }
+  outer.closeAllConnections(); outer.close();
+  check("P4-HH-T03 画面は 127.0.0.1 と localhost のページの中には出て、別の名前のページの中には出ない", Object.values(framed).every((item) => item.loaded && item.html)
+    && ["127.0.0.1", "localhost"].every((name) => JSON.stringify(framed[name].drawn) === WANT) && framed["other.localhost"].sse.length === 0 && JSON.stringify(framed["other.localhost"].drawn) === "[null,null]", JSON.stringify(framed));
 }
 
 try {
