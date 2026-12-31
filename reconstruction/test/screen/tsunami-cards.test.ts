@@ -323,6 +323,11 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
     expect(night.pages.flat().filter((words) => words !== HEAD)).toEqual([...ORDER.flatMap((words) => [words, TIMES[words.split("　")[0]] ?? "第1波 16:20 押し　最大 16:40"]), "小樽市忍路　微弱　第1波 16:20 押し", "奥尻島松江　微弱　第1波 16:20 押し", "七尾港　観測中　第1波 16:37 押し"]);
     // 1 地点の行はページをまたがない
     for (const page of night.pages) expect(page[1]).toMatch(/[\d.]+m|微弱|観測中/);
+    // ほかの分野の受信（津波の値と表は同じで、値だけが新しい）では、観測点の行を組み直さない
+    let reads = 0;
+    const watched: ShellStations = new Map([["o", ready([new Proxy(stations[0], { get: (target, key) => { reads++; return Reflect.get(target, key); } })])]]), drawAt = (time: string) => tsunamiCards({ ...noto }, at(time), watched)[0]();
+    const first = [drawAt("20:31"), reads] as const;
+    expect([first[1] > 0, drawAt("20:32"), reads]).toEqual([true, ...first]);
     // (b) 日が替わった後。2 行に入らない名前は 3 行
     const later = listed(noto, table, at("02T00:01")).pages.flat();
     const after = (words: string, count: number) => later.slice(later.indexOf(words), later.indexOf(words) + count);

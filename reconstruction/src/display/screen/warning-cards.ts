@@ -143,7 +143,13 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
   return make;
 }
 
-const warningCards: ShellCardSource = (snapshot) => cardsOf(snapshot, warningsOf(snapshot));
+// 同じ値は、受けた時も描く時も同じカードを返す（津波のカードと同じ）。カードは届いた値だけで決まり、時計を読まない。作れないカードは覚えず、毎回例外にする
+const keep = (make: () => ShellCard): (() => ShellCard) => { let card: ShellCard | null = null; return () => (card ??= make()); };
+let made: Readonly<{ snapshot: DisplayWireSnapshot; cards: ReturnType<typeof cardsOf> }> | null = null;
+const warningCards: ShellCardSource = (snapshot) => {
+  if (made?.snapshot !== snapshot) made = { snapshot, cards: cardsOf(snapshot, warningsOf(snapshot)).map(keep) };
+  return made.cards;
+};
 
 // 右の列に描く中身の組（P4-WCD-AC11 (1)）。名前の無い市町村と、市町村の分からない種別は、カードの「区域不明」と同じく府県までで数える
 function* shownIn({ areas, summaries }: Warnings): Generator<string> {

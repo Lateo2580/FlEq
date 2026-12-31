@@ -2,7 +2,7 @@
 // 高さは表 p4-tsunami-card-tables.md §2 の式で宣言し、DOM で測らない。折る所もここで決める
 import type { DisplayCutText, DisplayValueText, DisplayWireSnapshot, TsunamiForecastWire, TsunamiObservationWire, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
 import type { TsunamiHeight, TsunamiStation } from "../../../contracts/p3-tsunami-unit.types";
-import type { ShellCard, ShellCardSource, ShellRow, ShellStations, ShellText } from "../../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardSource, ShellRow, ShellStations, ShellStationTable, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { fits, lines } from "./eew-cards.js";
@@ -313,6 +313,7 @@ const observationSections = (context: Context, reports: readonly TsunamiObservat
 // カードが使う観測の見出しを、一覧の並び（主の報の津波の海岸 → 沖合 → ほかの津波の海岸 → 沖合）で。版を読めない報は、描く所と取りに行く所の両方で同じに外す。固定の段と海岸の箱は別に読むので、観測の字は消えない
 const usedReports = (snapshot: DisplayWireSnapshot, picked: Picked) => [true, false].flatMap((own) => { const reports = observationsOf(snapshot, picked, own);
   return (["VTSE51", "VTSE52"] as const).flatMap((family) => reports.filter((report) => report.family === family && typeof report.ref?.id === "string" && typeof report.ref.rev === "string").map((report) => ({ report, other: !own }))); });
+type ReadyTable = Extract<ShellStationTable, { kind: "ready" }>;
 const whole = (value: string | null): DisplayCutText | null => (value == null ? null : { text: value, cut: false });
 // 高さの字は見出しと同じ heightOf で読む。比べる数だけは、見出しの top の選び方（display-wire.ts の heightValue と openEnded）に合わせて、電文の数で見る（P4-TSO-AC02 (3)）
 function stationHeight(height: TsunamiHeight | null): Readonly<{ height: Height | null; value: number; open: boolean }> | null {
@@ -336,16 +337,23 @@ function stationRows({ name, firstHeight, maxHeight }: TsunamiStation, height: H
   return [...[...lead.slice(0, -1), head].map(strong), ...rest.filter((value) => value !== "").flatMap((value) => (inRow(value) ? [value] : lines(value, SIZE, INNER, 400))).map((value) => text(value, null))].map((item): Line => [item]);
 }
 const note = (value: string): Block => ({ over: [], side: null, items: [[[text(value, null)]]] });
+// 観測点の行は、表と日付だけで決まる。値を受けるたびに全部の地点を並べて折らないように、表ごとに、いまの日付の 1 組だけを持つ（表が使われなくなれば一緒に消える）
+const madeRows = new WeakMap<ReadyTable, Readonly<{ today: string | null; blocks: readonly Block[] }>>();
+function stationBlocks(table: ReadyTable, today: string | null): readonly Block[] {
+  const held = madeRows.get(table);
+  if (held?.today === today) return held.blocks;
+  const items = table.stations.map((station) => ({ station, read: stationHeight(station.maxHeight.height) }));
+  const high = items.flatMap(({ station, read }) => (read == null ? [] : [{ station, ...read }])).sort((a, b) => (a.value === b.value ? Number(b.open) - Number(a.open) : b.value - a.value)), low = items.filter(({ read }) => read == null);
+  const blocks = [...(table.omitted > 0 ? [note(`ほか ${table.omitted} 地点は表示できません`)] : []), ...[...high, ...low.map(({ station }) => ({ station, height: null }))].map(({ station, height }): Block => ({ over: [], side: null, items: [stationRows(station, height, today)] }))];
+  madeRows.set(table, { today, blocks });
+  return blocks;
+}
 function stationSection(context: Context, report: TsunamiObservationWire, other: boolean, tables: ShellStations): Section[] {
   const table = tables.get(report.ref.id), section = (blocks: readonly Block[]): Section[] => (blocks.length === 0 ? [] : [{ head: observationHead(context, report, other), blocks }]);
   if (table == null || (table.kind === "ready" && table.rev !== report.ref.rev)) return []; // 前の版の一覧は出さない（P4-TSS-D-SAME-VERSION）
   // 1 つの報の一覧を作れなくても、津波のカードのほかのページは出す（AC03 (3)）
   try {
-    if (table.kind === "ready") {
-      const items = table.stations.map((station) => ({ station, read: stationHeight(station.maxHeight.height) }));
-      const high = items.flatMap(({ station, read }) => (read == null ? [] : [{ station, ...read }])).sort((a, b) => (a.value === b.value ? Number(b.open) - Number(a.open) : b.value - a.value)), low = items.filter(({ read }) => read == null);
-      return section([...(table.omitted > 0 ? [note(`ほか ${table.omitted} 地点は表示できません`)] : []), ...[...high, ...low.map(({ station }) => ({ station, height: null }))].map(({ station, height }): Block => ({ over: [], side: null, items: [stationRows(station, height, context.today)] }))]);
-    }
+    if (table.kind === "ready") return section(stationBlocks(table, context.today));
   } catch { /* 下の 1 行へ */ }
   return section([note("観測点の一覧を表示できません")]);
 }
