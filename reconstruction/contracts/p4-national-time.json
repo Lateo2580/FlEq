@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "8bbeccfeabdd03d272a242b59f43401ea4662a17b77c5e2d44ef0ea56adce225",
+    "sha256": "5e0f52c357d27af24d2e525b37c34d2528d817ba2f83f879a2723991ca80fd20",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -44,7 +44,7 @@
     "contractId": "P4-NATIONAL-TIME-001",
     "mode": "implementation",
     "objective": "気象の全国の報（VPWS50）の発表の時刻を、運用区分ごとに、画面へ送る値に 1 つ足す。今は、画面へ届くのは府県ごとの最新の報の時刻だけで、大雨などの府県の報が来ると、全国の報の時刻が分からなくなる。読む画面は、後で入る右の列の警報のカード（P4-WARNING-CARD-001）で、この契約だけでは、画面に出る物は変わらない（例外は AC04 (5) の場面だけ）。ほかの契約を待たずに実装できる。残る差は AC04 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "8a8de3817005deb3e680162858b8e79b0d221c4c",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
