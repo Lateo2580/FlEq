@@ -26,7 +26,7 @@ export type ShellEewReport = "forecast" | "warning" | "cancel";
 export type ShellCard = Readonly<{
   id: string; column: ShellColumn; place: number; take: number; slot: number | null; mayHide: boolean; token: string | null; inner: readonly [readonly ShellRow[], ...(readonly ShellRow[])[]] | null;
   report: ShellEewReport | null; cancelHeight: number | null;
-  forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null; coveredName?: string; staysRaised?: boolean;
+  forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null; coveredName?: string; staysRaised?: boolean; homeLevel?: number; // 緊急地震速報のカードの「設定した地域」の欄の札の段（0〜9、「以上」は下の段）。段が無い時（地域の設定が無い・欄が無い・札が「−」か「不明」・取消）は付けない（P4-EHR-AC05、P4-EHR-D-LEVEL）
 }>;
 // カードの契約が cards.ts に 1 行で登録する関数（計画:227）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
 export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number) => readonly (() => ShellCard)[];
@@ -53,15 +53,15 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 // 下がった緊急地震速報のカードは状態に持たず導く（左の列の場所は上がったカードに重なるもの、右の列の場所は右の列が上がっていれば全部、P4-DS2-D-FALL-ON-PAGE）。
 // report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。base は押下で下げた緊急地震速報のカードの下げた時の報か、受信で新しく下がったカードの前に出す判定に使う値（受ける前の報、sync の before。取消なら予報、P4-EFR-AC01 (1)）。覆う物は持たず、受けた時に組んだ frame の under から読む。
 // 基準は sync で運ばず、ここだけが持つ（P4-EEW2-D-BASE-IN-SHELL）。
-export type ShellBase = Readonly<{ id: string; report: ShellEewReport }>;
+export type ShellBase = Readonly<{ id: string; report: ShellEewReport; homeLevel?: number }>; // homeLevel は report と同じ報の、設定した地域の段。段なしなら付けない（P4-EHR-AC05 (2)(5)）
 export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
-  base: readonly ShellBase[] }>;
+  base: readonly ShellBase[]; homeLevels?: readonly (number | null)[] }>; // homeLevels は eew と同じ順の、設定した地域の段（段なしは null）。どのカードにも段が無い時は付けない
 // reduceShell の事象。press はその時の frame と押した点（その frame の表示スケールで縮める前の座標。相手は点に描かれた一番手前の面）。
 // sync は snapshot を採るたびに当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001）と、開けるカードがあるか、slot の無い右の列のカードがあるか（取消のカードを下ろしている間は偽、P4-CCD-D-RAISED。P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
 // frame はこの state で組んだ frame（受けた時の receiveShell だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
 export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }>
-  | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; left: readonly string[]; openable: boolean; rightCards: boolean; frame: ShellFrame | null; before?: readonly (ShellEewReport | null)[] }>; // before は受ける前の ShellState の report（frame と一緒に receiveShell だけが渡す）
+  | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; left: readonly string[]; openable: boolean; rightCards: boolean; frame: ShellFrame | null; before?: readonly (ShellEewReport | null)[]; homeLevels?: readonly (number | null)[]; homeLevelsBefore?: readonly (number | null)[] }>; // before と homeLevelsBefore は受ける前の ShellState の report と homeLevels（frame と一緒に receiveShell だけが渡す）。homeLevels は report と同じ順の、設定した地域の段
 
 export type ShellDomainKey = keyof DisplayWireSnapshot["current"];
 // 開いている詳細 1 件（D02）。refetch は対象分野の内容版か stream が変わったか、対象分野の unit が新しい snapshot に無いか、応答が 409 versionChanged だった。

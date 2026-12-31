@@ -273,6 +273,8 @@ function build(column: ShellColumn, solved: Solved, box: ShellRect, multi: boole
 
 const sameIds = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id) => b.includes(id));
 const reportOf = (state: ShellState, id: string): ShellState["report"][number] => state.report[state.eew.indexOf(id)] ?? null;
+// 報の区分と同じ所で採る、設定した地域の段。段なしなら欄を付けない（P4-EHR-AC05）
+const levelAt = (levels: ShellState["homeLevels"], i: number): Pick<ShellBase, "homeLevel"> => { const homeLevel = levels?.[i]; return homeLevel == null ? {} : { homeLevel }; };
 
 // 緊急地震速報のカードを今覆っている物: 右の列の上げた状態、開いたカード、左の列の上げたカードの id（下がっていなければ空）
 type ShellCover = "right" | "open" | readonly string[];
@@ -299,9 +301,10 @@ const eewOfFrame = (state: ShellState, cards: readonly ShellDrawCard[]) => cards
 
 function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   if (event.kind === "sync") {
-    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew, report: event.report, base: [] };
+    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew, report: event.report, base: [], ...(event.homeLevels == null ? {} : { homeLevels: event.homeLevels }) };
     const report = state.eew.map((id) => event.report[event.eew.indexOf(id)] ?? null);
-    const reportChanged = report.some((value, i) => value !== (state.report[i] ?? null));
+    const { homeLevels: held, ...rest } = state, levels = event.homeLevels == null ? undefined : state.eew.map((id) => event.homeLevels?.[event.eew.indexOf(id)] ?? null);
+    const reportChanged = report.some((value, i) => value !== (state.report[i] ?? null)) || state.eew.some((_, i) => (levels?.[i] ?? null) !== (held?.[i] ?? null));
     // 右の列のカードが 0 枚になれば右の列を戻す（P4-DS2-D-EMPTY-SYNC=A）
     let open = state.open && event.openable, rightRaised = event.rightCards && state.rightRaised;
     // 消えたカードの id は raised から外す（S4 の「状態から消すのは S1・E0」。今のページに無いだけの id は残す、P4-DS2-D-LEFT-PAGE=A）
@@ -319,15 +322,15 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     const hasBase = new Set(frame == null ? [] : state.base.map((item) => item.id));
     const taken = frame == null ? [] : state.eew.flatMap((id, i): ShellBase[] => {
       const was = before[i] ?? null;
-      return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was }];
+      return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was, ...levelAt(event.homeLevelsBefore, i) }];
     });
     const all = taken.length === 0 ? state.base : [...state.base, ...taken];
-    // 基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
+    // 右の列は、設定した地域の段が基準より上がるか、新しく出た時も戻す（P4-EHR-AC05。押して下げた取消のカードは除く）。基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
     const fired = new Set<string>();
     if (frame != null) for (const item of all) {
       const i = at.get(item.id) ?? -1;
-      if (item.report !== "forecast" || report[i] !== "warning") continue;
-      const cover = covers[i] ?? [];
+      const cover = covers[i] ?? [], level = levels?.[i], rose = cover === "right" && item.report !== "cancel" && level != null && level > (item.homeLevel ?? -1);
+      if (!rose && (item.report !== "forecast" || report[i] !== "warning")) continue;
       // 今覆う物が無ければ下ろす物も無いので、基準は残す（また覆われた時に戻す、S31）
       if (!isCovered(cover)) continue;
       fired.add(item.id);
@@ -340,9 +343,9 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     const dropped = new Set([...fired, ...taken.filter((item) => !stillCovered(covers[at.get(item.id) ?? -1] ?? [])).map((item) => item.id)]);
     const raised = lowered.size === 0 ? state.raised : state.raised.filter((id) => !lowered.has(id));
     const base = frame == null ? state.base : liveBase(dropped.size === 0 ? all : all.filter((item) => !dropped.has(item.id)), frame.cards, open, rightRaised, raised);
-    // 組・右の列のカードの有無・報の区分のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
+    // 組・右の列のカードの有無・報の区分・設定した地域の段のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
     if (!reportChanged && event.rightCards === state.rightCards && open === state.open && rightRaised === state.rightRaised && raised === state.raised && base === state.base) return state;
-    return { ...state, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base };
+    return { ...rest, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base, ...(levels == null ? {} : { homeLevels: levels }) };
   }
   // 描いた frame を組んだ時の状態と違えば効かない（R2、表 §5.2 の 1 行目）
   if (event.frame.shell !== state) return state;
@@ -364,7 +367,7 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   const eew = eewOfFrame(state, cards);
   // 押下で新しく下がるカード（押す前に最上層）は、その時の報で基準を上書きする。下がり続けているカードの基準は替えない（P4-EEW2-AC07 (2)(7)）。報の区分が分からないカードは採らない
   const fresh = (items: readonly (typeof eew)[number][], base: readonly ShellBase[] = state.base): ShellBase[] => {
-    const taken = items.flatMap((item): ShellBase[] => { const report = reportOf(state, item.id); return item.fallen || report == null ? [] : [{ id: item.id, report }]; });
+    const taken = items.flatMap((item): ShellBase[] => { const report = reportOf(state, item.id); return item.fallen || report == null ? [] : [{ id: item.id, report, ...levelAt(state.homeLevels, state.eew.indexOf(item.id)) }]; });
     return [...base.filter((entry) => !taken.some((item) => item.id === entry.id)), ...taken];
   };
   if (target.dimmed && target.column === "right") {

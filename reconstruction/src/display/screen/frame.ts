@@ -47,7 +47,7 @@ const isCard = fields<ShellCard>({
   slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
   inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
   forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) })),
-  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")), staysRaised: oneOf(undefined, true, false),
+  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")), staysRaised: oneOf(undefined, true, false), homeLevel: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 9)),
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
 const cardFault = (card: ShellCard, ids: ReadonlySet<string>): string | null =>
@@ -89,7 +89,7 @@ const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
 function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, { kind: "sync" }> {
   const { cards } = collect(state, nowMs);
   const lowered = loweredCards(cards), eew = [...lowered, ...slotCards(cards)];
-  return { kind: "sync", eew: eew.map((card) => card.id), report: eew.map((card) => card.report),
+  return { kind: "sync", eew: eew.map((card) => card.id), report: eew.map((card) => card.report), ...(eew.some((card) => card.homeLevel != null) ? { homeLevels: eew.map((card) => card.homeLevel ?? null) } : {}),
     left: cards.filter((card) => card.slot == null && card.column === "left").map((card) => card.id), openable: cards.some((card) => card.opened != null),
     rightCards: lowered.length === 0 && cards.some((card) => card.slot == null && card.column === "right"), frame: null };
 }
@@ -102,7 +102,7 @@ function receiveShell(input: ShellFrameInput): ShellState {
   const sync = shellSync(input.state, input.nowMs);
   const shell = reduceShell(input.shell, sync);
   const covering = shell.base.length > 0 || shell.open || shell.rightRaised || shell.raised.length > 0;
-  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, frame: screenFrame({ ...input, shell }) });
+  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, homeLevelsBefore: input.shell.homeLevels, frame: screenFrame({ ...input, shell }) });
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央。そこが緊急地震速報の 6 枚の場所と重なる時（90%）は、時計の右隣で上端をそろえる（P4-DSC-AC03 (5)）
