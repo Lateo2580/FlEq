@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0fe27d312214f51eacc1b282e1dfe71253861a02",
-    "sha256": "ce1a4a78db94a9874ed2511b2463f8515a8fc8a71b721e5079172eda3eac629c",
+    "sha256": "700666d2488eccec655647622f356de5abbea0584443ab333302ebb80a4ecabb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -171,7 +171,7 @@
     "contractId": "P4-EEW-HOME-ROW-001",
     "mode": "implementation",
     "objective": "設定した地域に緊急地震速報の予測が出た時、その予測震度と到達予想時刻を、どのカードからもすぐ読めるようにする（身を守る情報）。今の画面は、設定した地域の番号を受け取っているが、緊急地震速報のカードでは使っていない。1 件の時は強い順のページを待たないと家の時刻が読めず（44 区域の報で最長 120 秒の 1 周）、2 件の時は、上位に入らなければ最後まで出ない。発注は 2 つに割る。発注 1: 画面へ送る値と、カードの「設定した地域」の欄（AC01〜AC03。端末の「画面の表示にはまだ効きません」もここで外す）。発注 2: 7 件目の入れ替えと待ちの順、下げたカードを戻す条件（AC04・AC05。状態機械なので、品質のレビューはヘルツ）。P4-EEW-TWO-LIST-001 の後に入れる",
-    "baseOid": "unassigned",
+    "baseOid": "4f4213655974951a6e845401a9ca9821268e939b",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
