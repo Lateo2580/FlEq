@@ -502,6 +502,25 @@ async function run() {
     const rowsIn = painted ? await evaluate(`(() => { const c = document.querySelector(".fx-eew").getBoundingClientRect(); return [...document.querySelectorAll(".fx-eew .fx-eew-arearow")].filter((r) => r.getBoundingClientRect().bottom <= c.bottom + 0.5).length; })()`) : null;
     check(`P4-EEW2 大カードの区域 ${order.join("・")} の順・412 だけ Condition で、行がカードの中に入り一覧が 1 行以上出る`, painted && rowsIn >= 1 && await probe(fits), JSON.stringify({ rowsIn }));
   }
+  // DS-ALL-18・DS-EQ-02・DS-MAP-17: 6 件の札が、カードでも地図の名札でも、描かれた画素で決まりの図形になっている（全部が四角で配送された実不具合）。
+  // 点は 60×48 の札の中の座標で、字に当たらない所。1 はその図形の面、0 は面の外。[3, 44] と [3, 4] は、三角と逆三角の丸めた角だけが届く所。6 件目は訓練の報で、札は変わらない
+  const EQ_POINTS = [[10, 4], [30, 3], [3, 4], [3, 44], [10, 44], [17, 45], [4, 24], [10, 26]];
+  const EQ_SHAPES = { A: ["四角", "11001101", [255, 255, 255]], B: ["丸", "01000001", [46, 196, 182]], C: ["三角", "01011100", [255, 154, 213]],
+    D: ["ひし形", "01000011", [164, 224, 87]], E: ["五角形", "01000101", [166, 152, 255]], F: ["逆三角", "11100000", [192, 138, 90]] };
+  const EQ_EPI = ["+33.2+132.4", "+37.5+137.3", "+30.5+136.5", "+41.0+137.0", "+35.0+143.0", "+31.0+126.0"];
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, EQ_EPI.map((epi, i) => eewCard(i, { epi: { text: `${epi}-10000/`, cut: false }, hypo: { text: `震源${i + 1}`, cut: false }, operation: i === 5 ? "training" : "normal" })), 0), true);
+  const eqPainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1 && document.querySelectorAll(".map-name.eq").length === 6`);
+  await evaluate("new Promise((done) => requestAnimationFrame(() => requestAnimationFrame(() => done(true))))");
+  const eqPicture = (await send("Page.captureScreenshot", { format: "png" })).data;
+  for (const [where, parent] of [["カード", ".fx-eewc"], ["地図の名札", ".map-name"]]) {
+    const read = await probe(`(async () => { const image = new Image(); image.src = "data:image/png;base64,${eqPicture}"; await image.decode();
+      const canvas = Object.assign(document.createElement("canvas"), { width: image.width, height: image.height }), ctx = canvas.getContext("2d"); ctx.drawImage(image, 0, 0);
+      return [...document.querySelectorAll("${parent} .fx-eq")].map((chip) => { const box = chip.getBoundingClientRect();
+        return [chip.textContent, ${JSON.stringify(EQ_POINTS)}.map(([x, y]) => [...ctx.getImageData(Math.floor(box.left + x), Math.floor(box.top + y), 1, 1).data])]; }); })()`);
+    const drawn = Object.fromEntries((read ?? []).map(([letter, colors]) => [letter, colors.map((color) => (EQ_SHAPES[letter]?.[2].every((value, i) => Math.abs(value - color[i]) <= 8) ? 1 : 0)).join("")]));
+    check(`DS-EQ-02 ${where}の札 A〜F が、四角・丸・三角・ひし形・五角形・逆三角で描かれる`, eqPainted && read?.length === 6 && Object.entries(EQ_SHAPES).every(([letter, [, shape]]) => drawn[letter] === shape), JSON.stringify(drawn));
+  }
   // P4-SCN-T03（P4-SCN-AC01・AC03）: 大カードの中のページが 12 回の時計の処理ごとに 1 つ進む。12 回は 1 回の呼びの中で続けて流す（実の timer を間に入れない）。
   // その間は描かれないので、回ごとに描き直しの予約（rAF）の数を読む。最初の 13 回は、数え始めの 1 回と 1 ページ目の 12 回。最後の 12 回は途中で時計を 1 時間戻す（時分が替わるので予約は見ない）
   sequence += 1;

@@ -45,6 +45,7 @@ function cssVariables(): void {
     if (typeof value === "number") put(`--${prefix}`, prefix === "dim" ? String(value) : `${value}px`);
     else if (typeof value === "object" && value !== null && !Array.isArray(value))
       for (const [key, inner] of Object.entries(value)) walk(prefix === "" ? kebab(key) : `${prefix}-${kebab(key)}`, inner);
+    else if (typeof value === "string") put(`--${prefix}`, value);
   };
   walk("", LAYOUT);
   for (const [name, color] of Object.entries(COLORS)) put(`--c-${name}`, color);
@@ -368,11 +369,9 @@ function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView)
     name.style.left = px(mark.label.x);
     name.style.top = px(mark.label.y);
     if (mark.letter != null) {
-      const color = mapColor(`eq-${mark.letter.toLowerCase()}`) ?? "";
-      if (!mark.label.training) name.style.borderColor = color;
-      const chip = Object.assign(document.createElement("span"), { className: "map-eq", textContent: mark.letter });
-      chip.style.background = color;
-      name.append(chip);
+      const token = `eq-${mark.letter.toLowerCase()}`;
+      if (!mark.label.training) name.style.borderColor = mapColor(token) ?? "";
+      name.append(textNode({ kind: "text", text: mark.letter, token })); // カードの札と同じ class（DS-MAP-17）
     }
     if (mark.label.training) name.append(Object.assign(document.createElement("span"), { className: "map-training", textContent: "訓練" }));
     name.append(Object.assign(document.createElement("span"), { textContent: mark.label.text }));

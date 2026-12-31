@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "1e7da10e6e0048d4bc5d74dde10dae1aa91b3ea642c780c47ecc7c7ce5185042",
+    "sha256": "042ba861b65a0d4fb1f9d4aaa1400b5954286ef619efe77db7f92800bccbc41a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -252,9 +252,9 @@
         "requirement": "ほかの契約の JSON が «» で引く行（表 §6）: 実装の後も、tokens.ts:83・main.ts:53・:139・:444・index.html:19・:22 の 6 行の中身と行の番号は基点のまま。tokens.ts は 83 行より前で、main.ts は 444 行より前で、index.html は 22 行より前で行の数を変えない（行を足すなら同じ数を除く）。md の表だけが引く行は固定しない（表 §6）。無いと: P4-EEW-DISPLAY-002・P4-PERSONA-WALK-TOOLS-003 の «» が外れて check-contract が落ちる",
         "evidenceRefs": [
           "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
-          "reconstruction/src/display/screen/main.ts:56 «1708cb05cc38a26b»",
-          "reconstruction/src/display/screen/main.ts:145 «590e548c379ec224»",
-          "reconstruction/src/display/screen/main.ts:452 «e813fd663dd5ca30»",
+          "reconstruction/src/display/screen/main.ts:57 «1708cb05cc38a26b»",
+          "reconstruction/src/display/screen/main.ts:146 «590e548c379ec224»",
+          "reconstruction/src/display/screen/main.ts:451 «e813fd663dd5ca30»",
           "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»"
         ]
