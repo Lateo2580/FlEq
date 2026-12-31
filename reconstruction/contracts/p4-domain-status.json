@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "8ac235a395ab0fc01a37879c5b899f33f4b4e9c1",
-    "sha256": "b9826af4a3859ef92e31624cb57d744b073cbb116480fe7bb4cfca75f2e34e73",
+    "sha256": "a1b6ca2edf1aa48b28a5103274945bdba5a857d801a2ae16a1b35d98e4977b21",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -193,7 +193,7 @@
         "target": "分野の行",
         "limit": 3,
         "unit": "行（名前は、3 行を合わせて 11 個まで。1 つの分野は 1 つの行にだけ入る）",
-        "scope": "1 行の高さは 48〜168px。落とす名前は無い。3 行の高さと、それぞれの後ろの間 16 の和は最大 312px で、上のほかの行（詳細・赤い 1 行・地図の行を除く）と、同時に出うる組で重ねた作り物でも、下端は 888px（時計の上端は 960px）",
+        "scope": "1 行の高さは 48〜168px。落とす名前は無い。3 行の高さと、それぞれの後ろの間 16 の和は最大 312px で、上のほかの行（詳細・赤い 1 行・津波の線の行・地図の行を除く）と、同時に出うる組で重ねた作り物でも、下端は 888px（時計の上端は 960px）",
         "source": "AC02・AC03 の値からの手元の計算（起草。11 分野の全部の組み合わせで数えた）"
       }
     ],
