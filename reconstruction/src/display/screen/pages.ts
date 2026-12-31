@@ -43,12 +43,12 @@ function columnTurn(last: ColumnTurn | null, count: number, cut: number | null =
 // innerPageCount には開いたカードも入るが、時間でも点でも送らない（P4-SCN-AC03 (4)）ので、緊急地震速報のカードだけから探す
 const pagedEew = (frame: ShellFrame): string | undefined => frame.eew.find((card) => (frame.innerPageCount[card] ?? 0) > 1);
 
-// 受けた値で観測の見出しの組が替わり、その時に観測点のページが出ていたか（P4-TSS-AC03 (4)）。from は観測点のページの始まりの番号を返し、組が替わった時だけ呼ぶ
+// 描いた画面の津波のカードが、観測点のページだったか。from は、その画面の観測点のページの始まりの番号
+const onStations = ({ tsunami }: PageState, drawn: ShellFrame, from: number | null): boolean => tsunami != null && from != null && Math.min(tsunami.page, (drawn.innerPageCount[tsunami.id] ?? 0) - 1) >= from;
+// 観測点のページを描いてある時に受けた値で、観測の見出しの組が替わったか（P4-TSS-AC03 (4)）。shown は最後に描いた時の onStations。受けた値からページの境を作ると、描く前に続けて届いた値で境がずれる
 type StationKey = Pick<StationReport, "id" | "rev">;
 const stationKeys = (reports: readonly StationKey[]): string => reports.map(({ id, rev }) => `${id} ${rev}`).sort().join();
-function stationsMoved({ tsunami }: PageState, before: readonly StationKey[], after: readonly StationKey[], from: () => number | null): boolean {
-  return stationKeys(before) !== stationKeys(after) && (tsunami?.page ?? 0) >= (from() ?? Infinity);
-}
+const stationsMoved = (shown: boolean, before: readonly StationKey[], after: readonly StationKey[]): boolean => shown && stationKeys(before) !== stationKeys(after);
 
 // 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved が真の値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
 function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, back = false): PageState {
@@ -125,5 +125,5 @@ const unseen = (last: PageState, frame: ShellFrame): boolean => last.news?.wait.
 const jumps = (press: PagePress): boolean => (press.kind === "resume" || press.kind === "arrived") && press.column === "left";
 const returned = (before: PageState, after: PageState): boolean => before.left?.stopped != null && after.left?.stopped === null;
 
-export { arrivePages, jumps, nextPages, pressPages, returned, settlePages, stationsMoved, unseen };
+export { arrivePages, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen };
 export type { PagePress, PageState };
