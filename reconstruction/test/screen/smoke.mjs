@@ -618,7 +618,9 @@ async function run() {
     const rect = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
     if (time == null || row.children.length !== 2) return null; const t = rect(time), md = rect(row.children[0]);
     return { text: row.children[0].textContent, width: t.width, gap: t.left - md.right, end: box.right - parseFloat(getComputedStyle(row).paddingRight) - t.right, inside: [t, md].every((r) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5) }; })()`);
-  check("P4-ETL-T02 発表時刻が M と深さの字の右に、170px の欄の中で並ぶ", beside != null && beside.text === "M7.4 深さ 110km" && beside.width <= 170 && beside.gap >= 10 && Math.abs(beside.end) <= 0.5 && beside.inside, JSON.stringify(beside));
+  const besideId = "P4-ETL-T02 発表時刻が M と深さの字の右に、170px の欄の中で並ぶ";
+  if (FONT_DIR == null) results.push({ id: besideId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(beside)}` });
+  else check(besideId, beside != null && beside.text === "M7.4 深さ 110km" && beside.width <= 170 && beside.gap >= 10 && Math.abs(beside.end) <= 0.5 && beside.inside, JSON.stringify(beside));
 
   // P4-EEWL-T02: 計算で決めた行が、そのまま画面の行になる。期待の行は字で書く（計算や描いた結果から取らない）。
   // 行ごとに字の矩形の上端が 1 つで、前の行より下にあり、欄（box）の内側の右端と行の箱の下端を越えない

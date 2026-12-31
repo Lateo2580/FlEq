@@ -541,12 +541,13 @@ describe("P4-ETL-T01 the two-card form puts the report time beside M and depth a
   });
 
   it("(d) 左右に分かれた 2 枚に、報ごとに同じ決まりが当たる。続報で M が決まると、発表時刻は震源の行の右から M と深さの行の右へ動く", async () => {
-    const input = synth(1, { areas: four(4) }), left = { slot: { column: "left", row: 0 }, letter: "D", operation: "training" } as const;
-    const [assumed, a] = await pair(input, { ...left, assumed: true });
-    const [followed, again] = await pair(input, left);
+    const input = synth(1, { areas: four(4) }), left = { slot: { column: "left", row: 0 }, letter: "D", operation: "training" } as const, right = { slot: { column: "right", row: 0 }, letter: "A" } as const;
+    const [assumed, a] = await pair(input, { ...left, assumed: true }, right);
+    const [followed, again] = await pair(input, left, right);
     expect(read(assumed)).toEqual([4, 445, [["震源は調査中です", TIME]], [160], 492]);
     expect(read(followed)).toEqual([3, 442.5, [[MD, TIME]], [205.5], 492]);
     expect([assumed, followed].map((card) => areaRows(card).map((row) => areaOf(row)[2]))).toEqual([codes(4).map(NAME), codes(3).map(NAME)]);
+    expect([[assumed, a], [followed, again]].map((cards) => cards.map((card) => [card.column, card.slot]))).toEqual([[["left", 3], ["right", 0]], [["left", 3], ["right", 0]]]);
     expect([read(a)[4], again]).toEqual([492, a]);
   });
 
