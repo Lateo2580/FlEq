@@ -105,7 +105,6 @@
   .map-name.eq { border-width: var(--map-name-eq-border); padding: var(--map-name-eq-top) var(--map-name-eq-right) var(--map-name-eq-bottom) var(--map-name-eq-left); gap: var(--map-name-eq-gap); align-items: center; }
   .map-name.training { border-color: var(--c-ink-muted); }
   .map-name.training:not(.eq) { padding: 0 var(--map-name-training-right) 0 0; }
-  .map-eq { display: flex; align-items: center; justify-content: center; width: var(--map-name-eq-chip); height: var(--map-name-eq-chip-h); color: var(--c-ink-dark); }
   .map-training { display: flex; align-items: center; justify-content: center; width: var(--map-name-training-chip); background: var(--c-ink-muted); color: var(--c-ink-dark); }
   .map-name.training:not(.eq) .map-training { margin-right: var(--map-name-training-gap); }
   .map-name.eq .map-training { align-self: stretch; margin: calc(-1 * var(--map-name-eq-top)) 0 calc(-1 * var(--map-name-eq-bottom)) 0; }
@@ -142,10 +141,15 @@
   .fx-eewc-at, .fx-eew-foot { justify-content: flex-end; }
   .fx-eew-foot { align-items: flex-start; }
   .fx-eew-dots { display: flex; align-items: center; }
-  .fx-eq { display: inline-flex; flex: none; align-items: center; justify-content: center; width: var(--eew-card-letter-w); height: var(--eew-card-letter-h);
-    border-radius: var(--card-radius); color: var(--c-ink-dark); font-size: var(--eew-card-font-body); font-weight: 700; }
-  .fx-eq.eq-a { background: var(--c-eq-a); } .fx-eq.eq-b { background: var(--c-eq-b); } .fx-eq.eq-c { background: var(--c-eq-c); }
-  .fx-eq.eq-d { background: var(--c-eq-d); } .fx-eq.eq-e { background: var(--c-eq-e); } .fx-eq.eq-f { background: var(--c-eq-f); }
+  /* 地震の札（DS-ALL-18・DS-EQ-01〜03・DS-CSS-11）。カードと地図の名札で同じ class を使う。
+     形は tokens.ts の値で、字の後ろの面だけを切る（札ごと切ると、はみ出した字が黙って欠ける） */
+  .fx-eq { display: inline-flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--eew-card-letter-w); height: var(--eew-card-letter-h);
+    position: relative; isolation: isolate; color: var(--c-ink-dark); font-size: var(--eew-card-font-body); font-weight: 700; }
+  .fx-eq::before { content: ""; position: absolute; inset: 0; z-index: -1; }
+  .fx-eq.eq-a::before { background: var(--c-eq-a); clip-path: var(--eew-card-letter-shape-a); } .fx-eq.eq-b::before { background: var(--c-eq-b); clip-path: var(--eew-card-letter-shape-b); }
+  .fx-eq.eq-c::before { background: var(--c-eq-c); clip-path: var(--eew-card-letter-shape-c); } .fx-eq.eq-d::before { background: var(--c-eq-d); clip-path: var(--eew-card-letter-shape-d); }
+  .fx-eq.eq-e::before { background: var(--c-eq-e); clip-path: var(--eew-card-letter-shape-e); } .fx-eq.eq-f::before { background: var(--c-eq-f); clip-path: var(--eew-card-letter-shape-f); }
+  .fx-eq.eq-c { padding-top: var(--eew-card-letter-pad-c); } .fx-eq.eq-e { padding-top: var(--eew-card-letter-pad-e); } .fx-eq.eq-f { padding-bottom: var(--eew-card-letter-pad-f); }
   /* 震度の札（DS-CSS-03・04、DS-INT-04・06・07・09、DS-EEW-19・20）。2 段の字は「以上」の札 */
   .fx-int { display: inline-flex; flex: none; flex-direction: column; align-items: center; justify-content: center; box-sizing: border-box;
     border-radius: var(--card-radius); color: var(--c-ink-dark); font-weight: 700; line-height: 1; }

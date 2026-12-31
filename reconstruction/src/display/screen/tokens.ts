@@ -46,7 +46,7 @@ const LAYOUT = {
       large: { w: 220, h: 140, text: 100, top: 84, over: 40, edge: 10 }, mid: { w: 96, h: 72, text: 48, top: 40, over: 22, edge: 6 },
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
-    letter: { w: 60, h: 48, gap: 12 }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
+    letter: { w: 60, h: 48, gap: 12, shape: { a: "inset(2px 8px round 3px)", b: "circle(23px at 30px 24px)", c: 'path("M26.69 3.76A4 4 0 0 1 33.31 3.76L58.31 40.76A4 4 0 0 1 55 47H5A4 4 0 0 1 1.69 40.76Z")', d: "polygon(30px 0, 59px 24px, 30px 48px, 1px 24px)", e: "polygon(30px 1px, 54px 18.5px, 45px 46px, 15px 46px, 6px 18.5px)", f: 'path("M5 1H55A4 4 0 0 1 58.31 7.24L33.31 44.24A4 4 0 0 1 26.69 44.24L1.69 7.24A4 4 0 0 1 5 1Z")' }, pad: { c: 10, e: 2, f: 10 } }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // letter の shape は A〜F の図形（DS の見本の 60×48 の座標。c と f は三角を線 8 で丸めた外形）、pad は字を見本の高さへ寄せる内側（c・e は上、f は下）。unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
   }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101 }, // 地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
