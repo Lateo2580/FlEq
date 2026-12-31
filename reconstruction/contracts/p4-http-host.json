@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "5c13b6e825d896808bce75d23d49670bc448b608d998cb6f6f37c145f9f0564c",
+    "sha256": "27493c005420c04aec62026908f726cb898ca60cfe5d401ed56d8ddcc37b3e61",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -43,7 +43,7 @@
     "contractId": "P4-HTTP-HOST-001",
     "mode": "implementation",
     "objective": "表示の server が、自分の宛先でない Host の要求を断るようにする。今は 127.0.0.1 だけで待ち受けるが、Host を見ていない。同じ機械のブラウザで開いた別のサイトの名前が、後から 127.0.0.1 を指すように替わると、そのサイトのページが、画面へ送る値（設定した地域の番号を含む）を読める。直した後は、127.0.0.1・localhost・[::1] の名前と、待ち受けている port で来た要求だけに答える。一緒に、別のサイトのページが、この画面を中に埋め込んで押させる事も断る。設定を画面から変える契約（P4-SETTINGS-REGION-001）の前に入れる。発注は 1 回。残る差は AC04 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "f357e8a823e84e6d8f3c795ce1adc6018af6dd66",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
