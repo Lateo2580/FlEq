@@ -159,8 +159,6 @@ function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
   try {
     const before = last.snapshot, after = next.snapshot;
     if (before == null || after == null) return true;
-    // 送信の上限で要約に替わる時は、内容版が同じまま delivery だけが替わる
-    if (!(["weatherCurrent", "landslide"] as const).some((key) => next.changed.includes(key) || before.current[key].delivery !== after.current[key].delivery)) return false;
     const held = new Set(shownIn(warningsOf(before)));
     for (const item of shownIn(warningsOf(after))) if (!held.has(item)) return true;
     return false;
