@@ -1,0 +1,326 @@
+{
+  "meta": {
+    "draftedFromOid": "b72a0d48655879ab733ab09160b9c4b85c107e93",
+    "sha256": "008351de984f5a0821eb6cd070faf9fe0f7726877c977ee984374534d470992e",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TSS-D-ALL",
+        "kind": "作者",
+        "question": "問い 5: 観測点が多い日",
+        "ruling": "「全部を出す」（2026-12-28）",
+        "status": "確定（作者）",
+        "reason": "AC01。ほかの選択肢は「高い順に 10 地点まで」"
+      },
+      {
+        "id": "P4-TSS-D-DETAIL",
+        "kind": "作者",
+        "question": "常に送らない津波の行を、どう読ませるか（P4-DW-D-TSUNAMI-DETAIL=A）。対象: コードの無い予報区の 9 行目から、観測の表、件数を越えた津波の予報区の行",
+        "ruling": "「群2も推奨でお願いします。」（2026-11-21）",
+        "status": "確定（作者）",
+        "reason": "選んだ案の字（統合担当の字）は「裏で取る（カードのページ送りがそのページに来たら、ブラウザが取りに行く。操作なしで読める）」。この契約が当てるのは観測の表。残り 2 つは P4-TSUNAMI-CARD-001 の P4-TCD-D-DETAIL-REST。ページが来るのを待たずに取るのは、早く読める側の違い"
+      },
+      {
+        "id": "P4-TSS-D-SAME-VERSION",
+        "kind": "統合担当",
+        "ruling": "一覧は、届いている見出しと同じ版の表がそろっている時だけ出す。旧い版の一覧は残さない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "残すと、訂正の時に 3m と 0.3m が同じ発表時刻で並ぶ、古い高さが今の値に見える、失敗の後に戻すかが割れる（レビュー 2 巡の指摘）。引き換えは AC05 (1)(2)。作者に見せたページの「選択肢から外した形」にも書いてある"
+      },
+      {
+        "id": "P4-TSS-D-NO-MATCH",
+        "kind": "統合担当",
+        "ruling": "箱・沖合の 1 地点と一覧を照らし合わせない。どちらの観測点も、一覧にもう 1 度出る",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "見出しの値に観測点の番号が無く、名前・高さ・時刻で照らすと、別の観測点を取り違えうる。前の草案は、沖合だけ、1 地点の代わりに一覧を出していた。一覧を最後へ移した（P4-TSS-D-LAST）ので、続けて並ぶ事も無くなった"
+      },
+      {
+        "id": "P4-TSS-D-RETURN",
+        "kind": "作者",
+        "question": "観測点のページが出ている時に、新しい観測の電文が届いたら、どのページへ移りますか？（ほかの選択肢:「同じページへ戻る」「保留」）",
+        "ruling": "「1 ページ目へ戻る」（2027-01-01）",
+        "status": "確定（作者）",
+        "reason": "AC03 (4)。ページは https://claude.ai/artifact/K2B84rKsZQttq9F6gCkdYn の問い 2（身を守る情報）。見せた残る差（統合担当の字）:「16 ページ目の残りと、17 ページ目からの観測点。次に出るのは 3 分後です。新しい電文が続くと、後ろの観測点ほど出にくくなります。」。「1〜11 ページ目が出ている時に電文が届いた場合は、どちらの形でも番号は変わりません。」も見せた。前の草案の P4-TSS-D-WAIT（番号と残りの秒を止める）は取り消す"
+      },
+      {
+        "id": "P4-TSS-D-RETURN-WHEN",
+        "kind": "統合担当",
+        "ruling": "戻すかは、ページの数でなく、観測の見出しの版で決める。海岸・沖合のどの見出しが替わっても戻す。番号を替えるのは、次の 1 秒の処理",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "ページの数が減った事で決めると、次の 1 秒の処理より前に一覧がそろった時に戻らず、作者の答えのとおりにならない。見出しごとに分けると、沖合の一覧を見ている間に海岸の報が届いた時、番号はそのままで別の観測点が出る。番号を 1 秒の処理だけで替えるのは、区分が上がった時（P4-TCD-AC05 (3)）と同じ。引き換えは AC05 (3)"
+      },
+      {
+        "id": "P4-TSS-D-LAST",
+        "kind": "統合担当",
+        "ruling": "一覧は、海岸も沖合も、P4-TSUNAMI-CARD-001 のページの全部の後ろに、新しいページから足す",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "一覧が無くなっても、そろっても、前のページの番号と中身が動かない。観測点のページと区域のページの境も、これで 1 つに決まる。「1 ページ目へ戻る」の時に沖合の全部を最後のページに出す事は、作者に見せたページの「統合担当（リーベ）の決め」に書いてある。新しいページから始める事は書いていないが、能登の 46 通は、見せた図の割りでも全部そうなっていた"
+      },
+      {
+        "id": "P4-TSS-D-FAIL-STAYS",
+        "kind": "統合担当",
+        "ruling": "「取れない」に入るのは、表がそろう前にその版が終わった時（要求の失敗か、次の版の到着）。次に表がそろうまで続く。待つ秒の上限は置かない",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "作者に見せたページの「統合担当（リーベ）の決め」の字:「観測点の一覧を読めない時は、「観測点の一覧を表示できません」の 1 行を、一覧の代わりに出します。新しい電文が続いて一覧がそろわない間も同じです。問い 2 が「同じページへ戻る」になった時は、30 秒待ってから出します。」。30 秒は、番号を止める時間の上限だったので、止めなくなって要らない。版が替わるたびに「まだ無い」へ戻すと、電文が続く間、一覧が無い事を知らせる字が出たり消えたりする。409 は、ほかの失敗と分けない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分を混ぜない。取るのは、カードが使う運用区分の観測の見出しだけ"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TSUNAMI-STATIONS-001",
+    "mode": "implementation",
+    "objective": "津波のカード（P4-TSUNAMI-CARD-001）に、海岸と沖合の観測点の全部の一覧を足す。前の契約だけでは、いちばん高い 1 地点のほかの観測の値が、新しい画面のどこにも出ない（2024-01-01 20:30 なら 26 地点のうち 25）。観測点の全部は、いつも送る値に入っていないので、今ある詳細の経路で画面が取る。一覧は、届いている見出しと同じ版の表がそろっている時だけ出す。観測点のページが出ている時に新しい観測の電文が届いたら、1 ページ目へ戻る。画面へ送る値と詳細の経路は変えない。発注は 1 回。残る差は AC05 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-tsunami-card.json",
+      "reconstruction/contracts/p4-tsunami-card-tables.md",
+      "reconstruction/contracts/p4-tsunami-stations.json",
+      "reconstruction/contracts/p4-tsunami-stations-tables.md",
+      "reconstruction/contracts/p4-tsunami-observation.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire.json",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-screen-reconnect.json",
+      "reconstruction/contracts/p4-display-capacity.json",
+      "reconstruction/src/display/screen/client.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/time.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/display-wire/display-wire-detail.test.ts",
+      "割り当ての時に main に在る物（この木に無い）: P4-TSUNAMI-CARD-001 が作る tsunami-cards.ts と tsunami-cards.test.ts、P4-SCENE-001 の pages.ts と pages.test.ts（main に在る）"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/stations.ts（新しい file。観測点の表の状態の純粋な関数。DOM と通信を触らない）",
+      "reconstruction/src/display/screen/main.ts（表の要求を出す所・止める所、表を screenFrame と receiveShell に渡す所、状態が替わった時を受信と同じに扱う所、1 秒の処理に、観測点のページの始まりの番号と、観測の見出しの id・rev の組を渡す所だけ）",
+      "reconstruction/src/display/screen/tsunami-cards.ts・reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（観測点の一覧の分だけ。tsunami-cards.ts は今の木に無く、P4-TSUNAMI-CARD-001 が作る）",
+      "reconstruction/src/display/screen/frame.ts（取った表を、カードを作る関数に渡す所だけ）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellFrameInput に省ける欄 1 つ、ShellCardSource に省ける引数 1 つと、その型・注の字だけ）",
+      "reconstruction/test/screen/stations.test.ts（新しい file。T02）、reconstruction/test/screen/tsunami-cards.test.ts（今の木に無い。T01 を足すだけ）、reconstruction/test/screen/smoke.mjs（T04 の場面を足すだけ）",
+      "reconstruction/src/display/screen/pages.ts・reconstruction/test/screen/pages.test.ts（この木に無い。main には在る〔P4-SCENE-001〕。津波のカードの番号を 1 ページ目へ戻す所〔AC03 (4)〕と、T03 だけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC06 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D02",
+      "D03",
+      "D04",
+      "D11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-TSUNAMI-CARD-001",
+      "P4-TSUNAMI-OBSERVATION-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-EEW-FRONT-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCardSource",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput"
+    ],
+    "publicFunctions": [
+      "stations.ts の純粋な関数: 見出しの並び・応答・経った時間から、次に出す要求と、見出しごとの状態を返す。無いと、版の入れ替わりと取り直しを、DOM を読む main.ts の外で試験できない。表を外から替える公開物は置かない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__61_11_02_250206_VTSE52",
+      "test__fixtures__32-39_11_09_250206_VTSE41",
+      "test__fixtures__32-39_11_10_250206_VTSE51"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TSS-RES-01",
+        "target": "観測点の表の要求",
+        "limit": 31,
+        "unit": "要求（1 つの見出しの表を取る 1 巡）",
+        "scope": "1 ページ 100 地点で、保存の上限 3,072 地点の時の数。能登の 2 日は最多 31 地点で 1 回。取り直しはまた 1 巡で、見出しが画面の値に在り続ける間、同じ版では 30 秒に 1 巡まで（消えて戻れば、また 1 巡から）。同時に出すのは 1 つ、1 つの要求は 5 秒まで",
+        "source": "AC02"
+      },
+      {
+        "id": "P4-TSS-RES-02",
+        "target": "持つ表",
+        "limit": 6,
+        "unit": "見出し（海岸 3・沖合 3、P4-TSO-RES-02）",
+        "scope": "見出し 1 つに、そろった表 1 つか取りかけ 1 つ。越える見出しは届かない",
+        "source": "AC02 (6)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "観測点の表と、見出しごとの状態（ページを開いている間だけ。読み直すと取り直す）"
+    ],
+    "outOfScope": [
+      "津波のカードのほかの全部: P4-TSUNAMI-CARD-001",
+      "番号の無い予報区の 9 行目からと、4 件目からの津波の予報区の行（P4-TCD-D-DETAIL-REST）",
+      "観測点ごとの到達予想の時刻と満潮の時刻（分野が読んでいない。値を足す別の契約）",
+      "カードの上の「再取得中」などの印と、カードが無い時の 1 段: P4-TCD-AC01 (7)(10)"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TSS-AC01",
+        "requirement": "一覧の字と置き場。(1) 海岸も沖合も、表の観測点の全部を、一覧に 1 回ずつ出す。並びは高さの高い順で、比べ方は見出しのいちばん高い観測点の選び方（P4-TSO-AC02 (3)）と同じ。高さの無い観測点（「観測中」「微弱」「欠測」など）は、その後に電文の並びで続ける (2) 置き場: P4-TSUNAMI-CARD-001 のページは、数も中身も替えない。その全部（別の津波のページまで）の後ろに、一覧を新しいページから足す。並びは、主の報の津波の海岸 → 同じく沖合 → EventID の合わない見出し（P4-TCD-AC08 (4) の順）で、2 つ目からの一覧は、入れば同じページに続ける。1 ページ目の箱の観測点も、2 ページ目などの沖合の 1 地点も、一覧にもう 1 度出る (3) 1 地点の字: 高さが在れば「名前　高さ（重要・上昇中）」と「第1波 16:13 引き　最大 16:35」の 2 行。高さが無ければ「七尾港　観測中　第1波 16:37 押し」の 1 行で、入らなければ 2 行。高さの字は P4-TCD-AC03 (5) と同じ。第1波の時刻が無く電文に「第１波識別不能」と在れば「第1波 識別不能」、ほかの字が在ればその字、何も無ければ書かない (4) 1 つの観測点の行は、ページをまたがない。小見出しは、見出し（報）ごとに、P4-TCD-AC04 (2)・AC08 (3)(4) と同じ字（「海岸の観測」「別の津波の観測」など）と右の字（時刻か印）で置き、続きのページでも出し直す (5) 時刻の日付は P4-TCD-AC04 (5) と同じ。日が付いて 1 行に入らない時は、最大の時刻を高さの行へ移し、それも入らなければ 3 行 (6) 応答の大きさの上限で届かなかった観測点が在る時は、その一覧の最後に「ほか N 地点は表示できません」の 1 行を置く。場面（実配信 20:30、26 地点）: 表 §1 の並び。輪島港が先頭、七尾港が最後。場面（見本 61_11_02）: 2 ページ目に青森八戸沖 1.0m の 1 地点が出て、最後の方のページに、沖合の 4 地点が青森八戸沖 1.0m を先頭に全部出る",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-tsunami-observation.json",
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/contracts/p4-tsunami-stations-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TSS-AC02",
+        "requirement": "表を取る。(1) 取る相手は、津波のカードが出ている間（カードが無い時の 1 段〔P4-TCD-AC01 (10)〕の間は取らない）の、カードが使う観測の見出し（P4-TCD-AC08 (2)）で、同じ版の表がまだそろっていない物。版は、見出しの ref の id と rev の組。利用者の操作も、そのページが来るのも待たない (2) 要求は、今ある詳細の経路の part \"stations\"。津波の分野の値の unit と、その時の streamId で、1 ページ目から順に取る。画面全体で同時に 1 つの要求だけ。待っている見出しは 1 列に並べ、先頭から要求を 1 つずつ出す。続きのページが要る見出しと、新しく待ち始めた見出しは、列の末尾へ回る。待っている間に版が替わっても、列の中の順は変えない (3) 取りかけの間に見出しの版が替わったら、取りかけを捨てて、新しい版の 1 ページ目から取る (4) 失敗（通信の失敗・5 秒で読み終わらない・200 のほかの応答〔記録が次の版に替わった 409 も〕・表の形に合わない中身〔1 地点でも〕）の後は、版が替わればすぐ、替わらなければ前の要求を出してから 30 秒が過ぎた後の、順番が来た時に取り直す。streamId だけが替わった時は、そろった表を取り直さない (5) 開いている詳細（1 件）とは別に持つ。津波の表の失敗で「詳細を表示できません」は出ず、開いている詳細も替わらない (6) 持つのは、見出し 1 つに、そろった表 1 つか取りかけ 1 つ。見出しかカードが画面の値から消えたら、表も、失敗の記録も、待ちの順も捨てる。戻った時は、初めて届いた物としてすぐ取る。保存しない。画面を閉じる時は、要求を止める",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/src/runtime/owner-runtime.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-tsunami-card.json"
+        ]
+      },
+      {
+        "id": "P4-TSS-AC03",
+        "requirement": "一覧の状態。(1) 見出しごとに、次の 3 つのどれか。「そろった」: 今の版のページが全部届いた。一覧を出す。観測点が 0 の版は、要求なしで、空でそろった物に数える。「まだ無い」: 見出しが初めて届いた時と、「そろった」の後に版が替わった時に入る。一覧も、代わりの行も出さない。「取れない」: 「まだ無い」の間に、要求が失敗した時（AC02 (4)）か、表がそろう前に次の版が届いた時に入る。一覧の場所（AC01 (2)）に、小見出しと「観測点の一覧を表示できません」の 1 行を出し、次に表がそろうまで、版が替わっても、取り直しの間も続ける (2) 前の版の一覧は、どの状態でも出さない。固定の 2 段と海岸の箱は、いつも届いた見出しの値 (3) 状態が替わった時は、次の値を待たずに描き直す。値を受けた時と同じに扱う: 緊急地震速報のカードの覆いの判定を当て、描くまでの押下は効かない（P4-TCD-AC07 (3) の日付の時と同じ） (4) 1 ページ目へ戻る（P4-TSS-D-RETURN）。観測点のページは、一覧か「観測点の一覧を表示できません」の行が在るページ。1 つ前の 1 秒の処理の後に出ていたのが観測点のページで、その時と比べて、カードが使う観測の見出し（P4-TCD-AC08 (2)）の id と rev の組が替わっていれば、次の 1 秒の処理で 1 ページ目・秒 0 にし、その 12 回後の処理で 2 ページ目へ進める。海岸の報でも沖合の報でも、訂正でも、見出しが増えても消えても同じで、一覧がもうそろっていても戻る。ほかのページが出ていた時は、番号と残りの秒を保つ。一覧がそろった・取れなかった・取り直した事だけでは戻さず、番号も秒も止めない。ほかの決まりは P4-TCD-AC05 のまま。場面（電文は実配信、一覧を読む 1 秒は仮の値）: 21:02:35 に 16/24 → 21:02:36 に 26 地点の観測の報が届き、1/11 → 21:02:37 に一覧がそろい、1/24 → 21:02:48 に 2/24 → 21:05:36 に 16/24。同じ報が 5/24 の時に届けば、5/11 → 5/24 と、番号は替わらない。その表が 503 なら（作り物）、12 ページになり、12 ページ目が「観測点の一覧を表示できません」で、30 秒後からの取り直しでそろうと 24 ページに戻る。場面（作り物）: 沖合の一覧のページが出ている時に、海岸の観測の報が届く → 1 ページ目へ戻る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-eew-front.json",
+          "reconstruction/contracts/p4-tsunami-observation.json",
+          "reconstruction/contracts/p4-tsunami-stations-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TSS-AC04",
+        "requirement": "変えない物と費用。(1) 画面へ送る値・その型と版・保存の形・詳細の経路と 1 ページの地点の数を変えない。足さないと守れない条文が見つかったら、足さずに止めて報告する (2) P4-TSUNAMI-CARD-001 の見出し・固定の 2 段・予報のページ・沿岸の推定・高さの決まりを変えない。一覧のページも、P4-TCD-AC07 (3) の「中のページ」に数え、同じ上限の中で割る。上の中央の行に何も足さない (3) 表を渡す欄が無い入力では、P4-TSUNAMI-CARD-001 だけの時と同じカードになる (4) カードを作る手間は、そろった観測点の数で決まる。snapshot を直列化しない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/contracts/p4-display-wire.types.ts"
+        ]
+      },
+      {
+        "id": "P4-TSS-AC05",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部。P4-TSUNAMI-CARD-001 の AC10 に足す分）。(1) 観測の報が届くたびに、その報の表がそろうまで、観測点のページが無い。見えるのは箱と固定の 2 段と沖合の 1 地点だけで、無い事を知らせる字も出ない。長さは、同じ機械の中の要求が 100 地点ごとに 1 回（能登の最多 31 地点は 1 回）で、ふつうは 1 秒の内の見込み（測っていない）。失敗せずに遅い時は、1 つの要求ごとに 5 秒まで延びる（合成だけ）。取れなかった時と、表がそろう前に次の報が届いた時は、次にそろうまで「観測点の一覧を表示できません」が出る (2) 観測点のページが出ている時に観測の報が届くと、1 ページ目へ戻る。作者に見せた残る差（21:02:36 の場面）:「16 ページ目の残りと、17 ページ目からの観測点。次に出るのは 3 分後です。新しい電文が続くと、後ろの観測点ほど出にくくなります。」。作者に見せた計算（図の道具の割り、一覧を読む長さは仮の値）: 実配信の 01-01 16:12〜01-02 10:00 では、観測の報 46 通のうち 23 通がこれに当たり、どの観測点も出るが、同じ観測点が次に出るまで、最も長くて 12 分 31 秒。2 分ごとの報が 1 時間続くと（作り物）、26 地点のうち 8 が 1 度も出ない。毎秒の報が 1 時間続くと（作り物）、26 地点のどれも出ない。どの計算でも、区域は全部出る (3) 戻るのは次の 1 秒の処理なので、報が届いてからの 1 秒の内は、一覧がまだ無ければ最後のページ（11/11）が、もうそろっていれば前と同じ番号（16/24）の新しい値が、先に見える。作者に見せた図は 16/24 からすぐ 1/11 で、この間は描いていない (4) 取れない間は、箱と沖合の 1 地点のほかの観測点が、どこでも読めない。1 地点の形が合わないだけでも、その報の一覧の全部（20:30 なら 26 地点）が出ない (5) 応答の上限で落ちた観測点は、数だけが出る（合成だけ。能登の字の大きさなら 100 地点で上限の 6 割） (6) 全部を出すので 1 周が延びる: 能登で 9〜34 ページ、同じ区域が次に出るまで 2〜7 分。海岸の一覧が続く間（20:30 で 13 ページ・156 秒、01-02 00:15 は 23 ページ・276 秒）は、区域が 1 つも出ず、その前に若干の海面変動の区域が出る。沖合の一覧は、海岸の一覧も終わった後。保存の上限の 3,072 地点なら 1 周が約 5 時間（合成だけ） (7) 出ない物: 「微弱」の観測点の最大の時刻、観測の装置の種類、観測点が在る予報区、2 行に入らない名前の終わり (8) 「観測点の一覧を表示できません」「ほか N 地点は表示できません」は、作者に見せたが、答えはもらっていない仮の字（Q-TSS-WORDS） (9) 津波が 2 つ以上ある時、同じ観測点が 2 つの報に在れば、報ごとに出る（合成だけ） (10) いちばん高い観測点は、海岸も沖合も、前の方のページと一覧の先頭に、2 度出る。箱に第1波は無く、一覧で読む（海岸の 2 度と第1波は、作者に見せたページの「統合担当（リーベ）の決め」に書いてある。沖合の 2 度は書いていない） (11) 一覧のページの方が高い値では、一覧が無くなる・そろうたびに、津波のカードの高さが変わり、下の地震 24時間のカードも動く。能登では 46 通のうち 6 通（01-02 01:15〜07:31、図の道具の割り）で、398.5px と 402.5px の間の 4px。予報 1 区域で観測点が全部「観測中」なら、274px と 365px の間（合成だけ） (12) 海岸の一覧が取れない間に沖合の一覧のページが出ていて、取り直しで海岸がそろうと、番号はそのままで、別の観測点のページに替わる（合成だけ）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-tsunami-observation.json",
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/contracts/p4-tsunami-stations-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TSS-AC06",
+        "requirement": "隣の契約と文書の字（統合担当だけ）。P4-TSUNAMI-CARD-001 の P4-TCD-D-RESET・P4-TCD-RES-02・AC04 (1)(3)・AC05 (3)(4)・AC07 (3)・AC09 (1)(5)・AC10 (7)(8)(13)(17)、S0 の契約の詳細の持ち数とカードを作る関数の入力、画面の file の一覧、計画の T0 の行、表示設計 spec の DS-TSUNAMI-04・06・11 に、本契約の番号を足す。前と後の字は作業の記録（repo 外）に在る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TSS-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TSS-AC01",
+          "P4-TSS-AC03",
+          "P4-TSS-AC04"
+        ],
+        "behavior": "受入条件。tsunami-cards.test.ts の表の it 1 つ。(a) 能登 20:30 の 26 地点の手製の表 → 表 §1 の並びで 26 地点が 1 回ずつ、字が表のとおり。一覧のページは、表を渡さない時のページの全部の後ろに在り、前のページの中身は、ページの字のほかは表を渡さない時と同じ (b) 同じ表を、時計が 01-02 00:00 を過ぎた時に → 「最大 1日 16:35」 (c) 見本 61_11_02 と 32-39_11_10 の、製品の詳細の応答の表 → 海岸 5 地点、沖合 4 地点の順に、最後の方のページに全部出る。沖合の青森八戸沖は、前の方のページにも 1 度出る (d) 版の違う表 → 一覧が無く、表を渡さない時と同じカード (e) 取れない印 → 表を渡さない時のページの後ろに、新しいページで 1 行。届かなかった地点 2 → 「ほか 2 地点は表示できません」"
+      },
+      {
+        "testId": "P4-TSS-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSS-AC02",
+          "P4-TSS-AC03"
+        ],
+        "behavior": "契約境界。stations.test.ts に表の it 1 つ（純粋な状態の関数。応答と時刻を渡す）。(a) 250 地点は 3 ページ → 3 つの要求の後に 1 回だけ「そろった」 (b) 2 ページ目の前に版が替わる → 取りかけを捨てて新しい版の 1 ページ目から (c) そろった後に版が替わる → すぐ「まだ無い」。0 地点の版なら、要求 0 で空の「そろった」 (d) 503・409・5 秒・形の合わない 1 地点 → 「取れない」。30 秒後の取り直しの間も、版が替わっても「取れない」のまま、そろうと一覧。409 の後に版が替わるとすぐ要求 (e) 「まだ無い」の間に次の版が届く → 「取れない」。1 秒ごとに版が替わって 1 度もそろわない列でも、「まだ無い」へ戻らない (f) 同じ版で streamId だけが替わる → 要求 0 (g) 2 ページの C と 1 ページの A・B が待ち、A と B の版が交互に替わり続ける → C の 2 ページ目が、A・B の次の番より先に出て、C がそろう (h) 503 の後に見出しが消えて、同じ版で戻る → 失敗の行は無く、すぐ要求"
+      },
+      {
+        "testId": "P4-TSS-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TSS-AC03"
+        ],
+        "behavior": "契約境界。pages.test.ts に it 1 つ。11 ページと一覧 13 ページの 24 ページで、16 ページ目・残り 5 秒の時に見出しの版が替わる。(a) 一覧が無くなって 11 ページ → 次の処理で 1 ページ目・秒 0、11 回後も 1 ページ目、12 回後に 2 ページ目。途中で 24 ページに増えても同じ (b) 次の処理の前に一覧がそろい、24 ページのまま → 同じく 1 ページ目 (c) 沖合の一覧のページの時に、海岸の見出しだけが替わる → 1 ページ目 (d) 5 ページ目と、一覧の前の最後の 11 ページ目の時に替わる → 番号と残りの秒が続く (e) 版は替わらず、「取れない」の 12 ページ目の時に一覧がそろって 24 ページ → 12 ページ目のまま秒が続く"
+      },
+      {
+        "testId": "P4-TSS-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TSS-AC02",
+          "P4-TSS-AC03"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。(a) 能登の 20:30 の値と、26 地点の表を返す配る側 → 一覧がそろうとページの数が増え、観測点のページが出ている時に次の版を配ると 1 ページ目へ戻る。版の違う値を配るのと同時に応答を 503 にすると 1 行に替わり、応答を戻すと、次の取り直しで一覧が出る。どの時も「詳細を表示できません」は出ない (b) 覆い: 津波のカードの上に高さ 376px の代わりのカードを置き（津波の上端 433px）、津波警報 1 区域と、全部が「観測中」の海岸の観測点 4 地点（いちばん高い観測点の箱が出ない。作り物）の値にする。カードの高さは、今の余白の値の計算で、一覧の在る時は 365px、無い時と 1 行の時は 274px で、間の 285px を越えると、緊急地震速報 6 件の左の列の 3 段目（上端 718px）に重なる。津波のカードを上げて予報の速報を下げ、版の違う値で一覧が消えて重なりが解け、その速報が警報に変わり、表がそろって伸びる → 警報は前に残る。表がそろってから描くまでの、ふだんは効く押下が効かない (c) 画面を閉じた時に生きている要求が 0"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と、地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、stations.test.ts・tsunami-cards.test.ts・pages.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "最小の実装にする。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ",
+      "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 版の違う表を出す形で T01 (d)、版が替わった時に「取れない」を外す形で T02 (d)(e)、版が替わるたびに列の順を作り直す形で T02 (g)、ページの数が減った事だけで戻す形で T03 (b)、見出しごとに分けて戻す形で T03 (c)、どのページでも戻す形で T03 (d) が落ちる",
+      "統合担当の確かめ（Mac mini）: 能登の 2 日の電文を受信の順に製品へ流し、20:30 の 26 地点・01-02 00:15 の 29 地点の過不足を電文と照らす。見出しが届いてから一覧がそろうまでの長さを測り、AC05 (1) の見込みと合わなければ字を直す",
+      "割り当ての時に統合担当が確かめる: (イ) P4-TSUNAMI-CARD-001 が main に在る事と、P4-SCENE-001（main に在る。この木に無い）を dependsOnContractIds に足す事と、日付が替わった時を受信と同じに扱う所の形（同じ形を使う） (ロ) 省ける欄で足せば、screenFrame の入力を組む今ある試験を直さずに済む事 (ハ) smoke の配る側に、詳細の応答を足せる事 (ニ) Q-TCD-LOW-PAGE の答えが「ページごとに高さを替える」なら、AC04 (2)・AC05 (11) と T04 (b) の高さを改める事"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-TSS-WORDS",
+        "owner": "user",
+        "blocks": [
+          "配送。発注は止めない"
+        ],
+        "resolveBy": "配送の前",
+        "requiredEvidence": [
+          "仮の字 2 つでよいかの、作者の答え: 「観測点の一覧を表示できません」（FlEq の中の要求が失敗した間などの 1 行）、「ほか N 地点は表示できません」（合成。応答の大きさの上限で落ちた時の 1 行）。どちらも、2027-01-01 に答えをもらったページ（P4-TSS-D-RETURN）の「統合担当（リーベ）の決め」に、図と一緒に「答えをもらった物ではありません。違うと思ったら、その他の欄に書いてください。」と添えて見せた。作者の答えの記録に、この 2 つの字への言葉は無い",
+          "同じ回に一緒に見せる物（まだ見せていない）: 報が届いてから 1 ページ目へ戻るまでの 1 秒の内（AC05 (3)）と、沖合のいちばん高い観測点が 2 度出る事（AC05 (10)）"
+        ]
+      }
+    ]
+  }
+}
