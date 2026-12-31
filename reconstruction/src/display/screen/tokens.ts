@@ -47,7 +47,7 @@ const LAYOUT = {
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
     letter: { w: 60, h: 48, gap: 12, shape: { a: "inset(2px 8px round 3px)", b: "circle(23px at 30px 24px)", c: 'path("M26.69 3.76A4 4 0 0 1 33.31 3.76L58.31 40.76A4 4 0 0 1 55 47H5A4 4 0 0 1 1.69 40.76Z")', d: "polygon(30px 0, 59px 24px, 30px 48px, 1px 24px)", e: "polygon(30px 1px, 54px 18.5px, 45px 46px, 15px 46px, 6px 18.5px)", f: 'path("M5 1H55A4 4 0 0 1 58.31 7.24L33.31 44.24A4 4 0 0 1 26.69 44.24L1.69 7.24A4 4 0 0 1 5 1Z")' }, pad: { c: 10, e: 2, f: 10 } }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, // letter の shape は A〜F の図形（DS の見本の 60×48 の座標。c と f は三角を線 8 で丸めた外形）、pad は字を見本の高さへ寄せる内側（c・e は上、f は下）。unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
-  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101 }, // 地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）
+  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101 }, tsunamiCard: { frame: 4, band: 54, box: 96, bar: 24, edge: 3, gap: 8, wide: 16, train: 10, boxText: 36, num: { xl: 44, l: 38, m: 34, s: 30 }, day: 155, days: 177 }, // tsunamiCard は津波のカード（P4-TSUNAMI-CARD-001 の表 §2、仮の値）。縦の間と行の高さは space と quakeCard の値を使い、ここには持たない。frame は枠、band は見出しの帯、box・bar は高さの箱と太い線の幅、edge は観測の箱の枠、gap・wide・train は横の間、num は固定の 2 段の数字、day・days は 1 桁・2 桁の日が付いた時刻に空ける幅。quakeCard は地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
     // 県境 pref は陸の形で切り抜くので、海岸はその半分の 1px になる（§3 の 3）
@@ -105,6 +105,9 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   "quake-body": "fx-quake-body", "quake-body-drop": "fx-quake-body is-drop", "quake-name": "fx-quake-name", "quake-cname": "fx-quake-name is-small", "quake-sub": "fx-quake-sub", "quake-time": "fx-quake-time",
   "quake-badge": "fx-quake-badge", "quake-badge-pending": "fx-quake-badge is-pending", "quake-badge-plain": "fx-quake-badge is-plain", "quake-badge-train": "fx-quake-badge is-train", "quake-badge-pending-train": "fx-quake-badge is-pending is-train",
   ...Object.fromEntries([1, 2, 3, 4].map((level) => [`quake-badge-lg${level}`, `fx-quake-badge lg${level}`])),
+  // 津波のカード（P4-TSUNAMI-CARD-001）。色は区分の token の名を is- の後ろに付けた class が持つ。訓練・試験と若干の海面変動は ink-muted
+  ...Object.fromEntries(["tsunami-major", "tsunami-warning", "tsunami-advisory", "ink-muted", "ink"].flatMap((tone) => ["card", "head", "sub", "box", "bar", "num-xl", "num-l", "num-m", "num-s"].map((part) => [`tsunami-${part}-${tone}`, `fx-tsunami-${part.replace("-", " is-")} is-${tone}`]))),
+  ...Object.fromEntries(["title", "when", "page", "train", "fixed", "names", "split", "rule", "line", "strong", "group", "areas", "name", "beside", "at", "word", "box-l", "box-s", "box-open", "open-m", "open-s", "foot", "low"].map((part) => [`tsunami-${part}`, `fx-tsunami-${part}`])),
 };
 
 // 予測の地図の区域の境の線の色（P4-COLOR-D-EDGE-TABLE、表 p4-display-color-tables.md §2）。塗りの色から計算しない（相対輝度 0.24 の境で丸めにより向きが変わるため）。

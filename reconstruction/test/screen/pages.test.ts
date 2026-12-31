@@ -2,16 +2,17 @@ import { describe, expect, it } from "vitest";
 
 import type { RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
 import type { ShellColumn, ShellDrawCard, ShellFrame, ShellState } from "../../contracts/p4-display-shell.types";
-import type { DisplayLevel, DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObservationWire } from "../../contracts/p4-display-wire.types";
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { eewLevels } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
 import { nextPages, pressPages, type PagePress, type PageState } from "../../src/display/screen/pages";
+import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
 import { frameOf } from "./screen-fixture";
 
-const NONE: PageState = { left: null, right: null, eew: null };
+const NONE: PageState = { left: null, right: null, eew: null, tsunami: null };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 
 // 見本の報を順に受けた、報ごとの画面への値
@@ -30,9 +31,9 @@ async function receive(...files: readonly string[]): Promise<DisplayWireSnapshot
 }
 // 製品のカードで組んだ画面と、その画面を描いてある時の 1 秒ごとの処理
 const draw = (snapshot: DisplayWireSnapshot, pages: PageState): ShellFrame => screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0,
-  page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page }, shell: IDLE, silent: false, map: null, tsunamiLines: null });
+  page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: Object.fromEntries([pages.eew, pages.tsunami].flatMap((turn) => (turn == null ? [] : [[turn.id, turn.page]]))), shell: IDLE, silent: false, map: null, tsunamiLines: null });
 function ticks(snapshot: DisplayWireSnapshot, pages: PageState, count: number): PageState {
-  for (let i = 0; i < count; i++) pages = nextPages(pages, draw(snapshot, pages), eewLevels(snapshot));
+  for (let i = 0; i < count; i++) pages = nextPages(pages, draw(snapshot, pages), new Map([...eewLevels(snapshot), ...tsunamiLevels(snapshot)]));
   return pages;
 }
 
@@ -187,5 +188,33 @@ describe("P4-SC2-T02 大きいカードの点を押すと、そのページか�
     const raised = press(withMax(7), ticks(withMax(5), NONE, 1), 2);
     expect(raised.eew?.page).toBe(2);
     expect(ticks(withMax(7), raised, 1).eew?.page).toBe(0);
+  });
+});
+
+// P4-TCD-T04 契約境界（P4-TCD-AC05）
+describe("P4-TCD-T04 津波のカードは、区分が重くなった時と最初の海岸の観測でだけ 1 ページ目へ戻る", () => {
+  it("戻る 2 つの時・続く時・消えて戻った時", async () => {
+    const [empty] = await receive("77_01_04_240613_VXSE45");
+    type Sea = Readonly<{ k: TsunamiForecastRow["k"]; h?: string; count?: number; seen?: string }>;
+    const sea = ({ k, h = "３ｍ", count = 34, seen }: Sea): DisplayWireSnapshot => {
+      const { tsunami } = empty.current, common = { eventId: "A", operation: "normal", reportTime: "2024-01-01T16:22:00+09:00", unread: false, marks: [], unknownAreas: 0, ref: { id: "t", rev: "r" } } as const;
+      const observations: TsunamiObservationWire[] = seen == null ? [] : [{ ...common, family: "VTSE51", stations: 1, estimations: [], top: { name: { text: "輪島港", cut: false }, h: { v: seen, desc: null, cut: false }, hCond: null, cond: null, at: null } }];
+      const rows = Array.from({ length: count }, (): TsunamiForecastRow => ({ c: "340", k, first: { raw: "2024-01-01T16:40:00+09:00", cond: null }, h: { v: "3", desc: h, cut: false } }));
+      return { ...empty, current: { ...empty.current, tsunami: { ...tsunami, wire: { ...tsunami.wire, forecasts: [{ ...common, serial: 0, comment: null, omittedUnkeyed: 0, dupAreas: 0, rows, unkeyed: [] }], observations } } } };
+    };
+    const at = ({ tsunami }: PageState) => [tsunami?.page, tsunami?.seconds];
+    const advisory = sea({ k: "advisory" }), warning = sea({ k: "warning" });
+    // 数え始めの 1 回と 47 回で、4 ページ目の残り 1 秒
+    const back = (from: DisplayWireSnapshot, to: DisplayWireSnapshot) => { const fourth = ticks(from, NONE, 1 + 47), first = ticks(to, fourth, 1); return [fourth, first, ticks(to, first, 11), ticks(to, first, 12)].map(at); };
+    const returned = [[3, 11], [0, 0], [0, 11], [1, 0]], kept = [[3, 11], [4, 0], [4, 11], [5, 0]];
+    expect([back(advisory, warning), back(warning, sea({ k: "warning", seen: "0.5" }))]).toEqual([returned, returned]);
+    const continued: readonly (readonly [string, DisplayWireSnapshot, DisplayWireSnapshot])[] = [["警報 → 注意報", warning, advisory], ["最初の観測と同時に下がる", warning, sea({ k: "advisory", seen: "0.5" })], ["3m → 高い", warning, sea({ k: "warning", h: "高い" })],
+      ["区域が増えた", warning, sea({ k: "warning", count: 40 })], ["2 通目の観測", sea({ k: "warning", seen: "0.5" }), sea({ k: "warning", seen: "1.2" })]];
+    for (const [name, from, to] of continued) expect([name, back(from, to)]).toEqual([name, kept]);
+    // 列の番号が替わっても続く
+    const fourth = ticks(warning, NONE, 48);
+    expect(at(ticks(warning, { ...fourth, left: { page: 1, seconds: 3, stopped: 5 } }, 1))).toEqual([4, 0]);
+    // 無い事を 1 秒の処理が見ると忘れる
+    expect(at(ticks(warning, ticks(empty, fourth, 1), 1))).toEqual([0, 0]);
   });
 });

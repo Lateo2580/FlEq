@@ -9,7 +9,7 @@ type PageTurn = Readonly<{ page: number; seconds: number }>;
 // stopped は止めてからの 1 秒の処理の回数で、自動で送る間は null（P4-SC2-AC02 (2)）
 type ColumnTurn = PageTurn & Readonly<{ stopped: number | null }>;
 // null は 1 ページの相手で、番号を持たない（P4-SCN-AC02 (4)）。level は 1 つ前の処理が見た最大予測震度の段で、不明は -1
-type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: (PageTurn & Readonly<{ id: string; level: number }>) | null }>;
+type CardTurn = (PageTurn & Readonly<{ id: string; level: number }>) | null; type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: CardTurn; tsunami: CardTurn }>; // tsunami は左の列の津波のカードの中のページで、level はその順位（P4-TCD-AC05）
 // 押した操作（P4-SC2-AC01・AC02・AC04）。dot の page は点の番号
 type PagePress = Readonly<{ kind: "next" | "resume"; column: ShellColumn }> | Readonly<{ kind: "dot"; page: number }>;
 
@@ -35,12 +35,12 @@ const pagedEew = (frame: ShellFrame): string | undefined => frame.eew.find((card
 
 // 1 秒ごとの処理 1 回分の後の番号と秒。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
 function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>): PageState {
-  const id = pagedEew(frame);
-  const columns = { left: columnTurn(last.left, frame.pageCount.left), right: columnTurn(last.right, frame.pageCount.right) };
-  if (id == null) return { ...columns, eew: null };
-  const level = levels.get(id) ?? -1;
-  const next = turn(last.eew?.id === id && level <= last.eew.level ? last.eew : null, frame.innerPageCount[id] ?? 0);
-  return { ...columns, eew: next == null ? null : { ...next, id, level } };
+  const cardTurn = (id: string | undefined, kept: CardTurn): CardTurn => {
+    if (id == null) return null;
+    const level = levels.get(id) ?? -1, next = turn(kept?.id === id && level <= kept.level ? kept : null, frame.innerPageCount[id] ?? 0);
+    return next == null ? null : { ...next, id, level };
+  };
+  return { left: columnTurn(last.left, frame.pageCount.left), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), last.tsunami) };
 }
 
 // 押した後の番号と秒。番号は、時間で進んだ状態ではなく、描いてある画面から数える（P4-SC2-D-FROM-DRAWN）。
