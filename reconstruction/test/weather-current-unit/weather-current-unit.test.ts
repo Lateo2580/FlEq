@@ -1302,6 +1302,8 @@ describe("P4-RL-AC02 (2) contractBoundary: a U-W prefecture row is named from th
       ["AC01 (4) 訓練の全国の報と府県の報", [held, national(T("12:41"), [[PREF, "03", "180000"]], "気象庁本庁", "training"), fukui(T("12:42"), [[PREF, "10", "180000"]])], "12:30", "12:41", true],
       ["AC01 (5) 東京都だけの全国の報", [national(T("12:50"), [[PREF, "03", "130000"]]), fukui(T("12:51"), [[PREF, "10", "130000"]], "気象庁予報部")], "12:50", null, true],
       ["AC02 (1) 使われない全国の報が遅れて届く", [held, fukui(T("12:50"), [[PREF, "10", "180000"]]), national(T("12:40"), [[PREF, "03", "180000"]])], "12:40", null, true],
+      ["AC02 (1) 同じ列の訓練", [national(T("12:30"), [[PREF, "03", "180000"]], "気象庁本庁", "training"), fukui(T("12:50"), [[PREF, "10", "180000"]], undefined, "training"),
+        national(T("12:40"), [[PREF, "03", "180000"]], "気象庁本庁", "training")], null, "12:40", true],
       ["AC02 (2) 同じ報の再送", [held, held], "12:30", null, false],
       ["AC01 (3) 取消", [held, national(T("12:40"), [])], null, null, true],
       ["AC01 (3) 別の官署の取消", [held, national(T("12:40"), [], "大阪管区気象台")], "12:30", null, null],

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "5e0f52c357d27af24d2e525b37c34d2528d817ba2f83f879a2723991ca80fd20",
+    "sha256": "ac855269221f9ea3aa28721689f9ea0581edc01b3a1b4356262eff85d5e8f033",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -72,6 +72,7 @@
       "reconstruction/contracts/p2-snapshot-sse.types.ts（古い画面へ送る値の weatherCurrent の型から、この欄を除く）",
       "reconstruction/src/view-projector/view-projector.ts（古い画面へ送る値を作る前に、この欄を除く所だけ）",
       "reconstruction/src/view-projector/display-wire.ts（欄を載せる所と、大きさの数えに入れる所）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（要約の最大の和に、気象の分の 102 byte を足すだけ）",
       "reconstruction/test/weather-current-unit/weather-current-unit.test.ts（T01）",
       "reconstruction/test/display-wire/display-wire-root.test.ts（T02 と、分野の欄の名前の並びの期待。weatherCurrent だけ、欄 1 つが増える）",
       "reconstruction/test/display-wire/wire-version.test.ts（指紋の値の取り直しだけ）",
@@ -115,7 +116,7 @@
         "target": "足した欄の大きさ",
         "limit": 102,
         "unit": "byte",
-        "scope": "名前と 3 つの値の、JSON の最大（符号を入れて 17 字の整数が 3 つ。保存を読み戻した記録の時刻が取りうる、いちばん長い字）。受信した報だけなら多くて 96、ふだん（通常だけ）は 72 byte。気象の分野の、full と要約の両方の大きさに数える。気象の要約の包みの上界は 3,882 から 3,984 になる。9 分野を全部要約にした時の全体の上界は 623,769 から 623,871 で、1 MiB に入る。保護 3 分野・共通部の最大と NEW_PATH_FIXED_BOUND は変わらない",
+        "scope": "名前と 3 つの値の、JSON の最大（符号を入れて 17 字の整数が 3 つ。保存を読み戻した記録の時刻が取りうる、いちばん長い字）。受信した報だけなら多くて 96、ふだん（通常だけ）は 72 byte。気象の分野の、full と要約の両方の大きさに数える。気象の要約の包みの上界は 3,882 から 3,984 になる。9 分野を全部要約にした時の全体の上界は 623,769 から 623,871 で、1 MiB に入る。保護 3 分野・共通部の最大と NEW_PATH_FIXED_BOUND は変わらない。script（p4-display-wire-max.mjs）の全体の余りは 424,807 から 424,705 になる",
         "source": "AC02 (3)"
       }
     ],

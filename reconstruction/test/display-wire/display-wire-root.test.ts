@@ -234,15 +234,21 @@ describe("P4-NTM-T02 contract boundary: the national report time on the wire", (
     const areaKinds = Array.from({ length: 30_000 }, (_, index) => ["municipality", String(1_000_000 + index), ["03"]] as const);
     const displayChanges = input.displayChanges.map((change) => change.after == null || change.after.unit !== "U-W" || change.after.current == null ? change
       : { ...change, after: { ...change.after, areaKinds } });
-    const wireOf = (views: typeof input, text: string, failed?: () => void) => {
+    const project = (views: typeof input, text: string, previous: Parameters<typeof projectDisplayWire>[1], failed?: () => void) => {
       const result = projectDisplayWire({ projection: { ...input, displayChanges }, views, confirmation: input.confirmation, removalLoss: quietLosses,
-        notices: [{ id: "n", targetId: "n", unit: "U-W", kind: "unavailable", operation: "normal", text, source: null, expiresAt: 0 }] }, null, failed);
+        notices: [{ id: "n", targetId: "n", unit: "U-W", kind: "unavailable", operation: "normal", text, source: null, expiresAt: 0 }] }, previous, failed);
       if (result.kind !== "projected") throw new Error("expected projected");
-      return result.snapshot.current.weatherCurrent;
+      return result;
     };
+    const wireOf = (views: typeof input, text: string, failed?: () => void) => project(views, text, null, failed).snapshot.current.weatherCurrent;
     const full = wireOf(input, ""), summary = wireOf(input, "x".repeat(700_000));
     expect([full.delivery, full.nationalReportMs, summary.delivery, summary.nationalReportMs]).toEqual(["full", nationalReportMs, "summary", nationalReportMs]);
     expect(summary).toMatchObject({ originalBytes: Buffer.byteLength(JSON.stringify(full)) });
+    // 要約のまま時刻だけが替わった後に、計算が失敗した時: 替わった時刻が載り、止まった後も残る。
+    const later = { ...input, weatherCurrent: { ...input.weatherCurrent, contentRevision: input.weatherCurrent.contentRevision + 1, nationalReportMs: { ...none, normal: Date.parse(T("12:40")) } } };
+    const text = "x".repeat(700_000), moved = project(later, text, project(input, text, null).state);
+    const stopped = project({ ...later, weatherCurrent: { ...later.weatherCurrent, areas: [], contentRevision: later.weatherCurrent.contentRevision + 1 } }, text, moved.state, vi.fn());
+    for (const { snapshot } of [moved, stopped]) expect(snapshot.current.weatherCurrent).toMatchObject({ delivery: "summary", nationalReportMs: later.weatherCurrent.nationalReportMs });
     // 1 度も送らずに計算が失敗した分野（起動の差分が view を覆わない）: 新しい画面は 3 つとも null、古い画面には欄が無い。
     const broken = { ...input, weatherCurrent: { ...input.weatherCurrent, areas: [] } }, failed = vi.fn();
     expect(wireOf(broken, "", failed).nationalReportMs).toEqual(none);
