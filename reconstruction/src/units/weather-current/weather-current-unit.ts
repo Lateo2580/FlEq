@@ -505,6 +505,10 @@ function unavailableSubject(item: WeatherCurrentUnitState["unavailable"][number]
     facts: { reason: item.reason, affectedScope: item.affectedScope }, changedFields: [],
   };
 }
+function nationalReportMs({ national }: WeatherCurrentUnitState): WeatherCurrentUnitView["nationalReportMs"] {
+  const at = (item: WeatherCurrentSnapshot | undefined) => item == null ? null : Date.parse(item.source.reportDateTimeRaw);
+  return { normal: at(national.normal), training: at(national.training), test: at(national.test) };
+}
 // P3-UWC-AC05 (1): 現象の本文は載せない。subjects は府県の SubjectOutcome と unavailable の SubjectOutcome だけ。
 function toWeatherCurrentView(state: WeatherCurrentUnitState): WeatherCurrentUnitView {
   const currents = [...Object.values(state.national), ...state.partials]
@@ -516,7 +520,7 @@ function toWeatherCurrentView(state: WeatherCurrentUnitState): WeatherCurrentUni
     ...state.tombstones.map((item) => `${item.subject}:t:${item.source.reportDateTimeRaw}`),
     ...state.unavailable.map((item) => `${item.subject}:u:${item.reason}:${item.source.reportDateTimeRaw}`),
   ].sort().join("|"), contentRevision: String(state.contentRevision), subjects, areas,
-  freshnessSuspectCount: state.freshness.filter((item) => item.freshnessSuspect).length };
+  freshnessSuspectCount: state.freshness.filter((item) => item.freshnessSuspect).length, nationalReportMs: nationalReportMs(state) };
 }
 
 const weatherCurrentUnitCodec: WeatherCurrentUnitCodec = {
@@ -638,7 +642,10 @@ function reduceWeatherCurrentUnit(state: WeatherCurrentUnitState, input: Weather
       : displaySubjects(step.state, targets, [...currents.values()].flatMap((item) => item.after == null ? [] : [item.after]));
     displayChanges.push(...rowChanges(before, after, departed, removed, (key) => currents.get(key)?.cause));
   }
-  if (displayChanges.length !== 0 && !Number.isSafeInteger(state.contentRevision + 1))
+  // P4-NTM-AC02 (1): 全国の報の発表の時刻だけが替わった時も中身の版を進める。進めないと、替わった時刻が画面へ届かない。
+  const oldMs = nationalReportMs(state), newMs = nationalReportMs(step.state);
+  const contentChanged = displayChanges.length !== 0 || operations.some((value) => oldMs[value] !== newMs[value]);
+  if (contentChanged && !Number.isSafeInteger(state.contentRevision + 1))
     throw new RangeError("U-W content revision exhausted");
   // 印も入らない最終段の拒否は unit/operation の未確認へ寄せる（P3-CC-AC02）。
   const confirmationEvidence: WeatherCurrentUnitStep["confirmationEvidence"] = input.kind === "receive"
@@ -649,7 +656,7 @@ function reduceWeatherCurrentUnit(state: WeatherCurrentUnitState, input: Weather
         kind: "unit" }] }] : []) : [];
   // P3-WEATHER-NOTICE-001: 受理の step の通知（作り直した府県の前後の合わせを読む、P3-WN-AC02・AC03・AC06 (2)）。
   const noticed = input.kind === "receive" ? receiveNotices(state, step, input, rebuilt) : step;
-  return { ...noticed, state: displayChanges.length !== 0
+  return { ...noticed, state: contentChanged
     ? { ...noticed.state, contentRevision: state.contentRevision + 1 } : noticed.state,
     displayChanges, confirmationEvidence };
 }

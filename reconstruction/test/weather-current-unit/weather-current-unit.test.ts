@@ -1294,6 +1294,28 @@ describe("P4-RL-AC02 (2) contractBoundary: a U-W prefecture row is named from th
     expect([gone("evicted", "replaced", undefined), gone("evicted", undefined)]).toEqual(["mixed", "unknown"]);
   });
 
+  // 受入条件 P4-NTM-AC01・AC02: 全国の報の時刻は、持っている記録の時刻そのもの。時刻だけが替わっても中身の版が進む。advanced は最後の受信で版が進むか（null は見ない）。
+  it("P4-NTM-T01 acceptance / AC01,AC02: the view carries the report time of the national record each operation holds", () => {
+    const at = (hhmm: string | null) => hhmm == null ? null : Date.parse(T(hhmm));
+    const held = national(T("12:30"), [[PREF, "03", "180000"]]);
+    const cases: readonly (readonly [name: string, materials: readonly DecodedMaterial[], normal: string | null, training: string | null, advanced: boolean | null])[] = [
+      ["AC01 (4) 訓練の全国の報と府県の報", [held, national(T("12:41"), [[PREF, "03", "180000"]], "気象庁本庁", "training"), fukui(T("12:42"), [[PREF, "10", "180000"]])], "12:30", "12:41", true],
+      ["AC01 (5) 東京都だけの全国の報", [national(T("12:50"), [[PREF, "03", "130000"]]), fukui(T("12:51"), [[PREF, "10", "130000"]], "気象庁予報部")], "12:50", null, true],
+      ["AC02 (1) 使われない全国の報が遅れて届く", [held, fukui(T("12:50"), [[PREF, "10", "180000"]]), national(T("12:40"), [[PREF, "03", "180000"]])], "12:40", null, true],
+      ["AC02 (2) 同じ報の再送", [held, held], "12:30", null, false],
+      ["AC01 (3) 取消", [held, national(T("12:40"), [])], null, null, true],
+      ["AC01 (3) 別の官署の取消", [held, national(T("12:40"), [], "大阪管区気象台")], "12:30", null, null],
+    ];
+    for (const [name, materials, normal, training, advanced] of cases) {
+      const before = run(...materials.slice(0, -1)).state, last = receive(before, materials.at(-1)!);
+      expect(toWeatherCurrentView(last.state).nationalReportMs, name).toEqual({ normal: at(normal), training: at(training), test: null });
+      if (advanced != null) expect(last.state.contentRevision - before.contentRevision, name).toBe(advanced ? 1 : 0);
+      if (name.startsWith("AC02 (1)")) expect(last.displayChanges, name).toEqual([]);
+    }
+    const restored = reduceWeatherCurrentUnit(emptyState(), { kind: "restore", persisted: weatherCurrentUnitCodec.encode(run(held).state), clock: clock() });
+    expect(toWeatherCurrentView(restored.state).nationalReportMs).toEqual({ normal: at("12:30"), training: null, test: null });
+  });
+
   it("byte eviction and capacity unavailable remove the prefecture row as evicted", () => {
     const cells = (family: string, scope: "national" | "partial", office: string) => ({ [JSON.stringify([family, scope, office, PREF, "180000"])]: [{ status: "発表", code: "03", name: "警報03" }] });
     const envelopeSize = (value: WeatherCurrentUnitState) => serializedEnvelope({ schemaVersion: value.schemaVersion, unit: "U-W", generation: value.persistence.currentGeneration, capturedAt: NOW, payload: weatherCurrentUnitCodec.encode(value), sha256: "0".repeat(64) }).byteLength;

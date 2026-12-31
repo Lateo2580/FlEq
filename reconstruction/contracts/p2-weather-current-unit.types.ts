@@ -73,6 +73,7 @@ export type WeatherCurrentUnitView = SharedUnitView & Readonly<{
   // P3-UWC-AC05 (1): 府県×operation の公開形（全国報と partial を合わせた結果。現象の本文は詳細の口が読む）。
   areas: readonly WeatherCurrentPublicArea[];
   freshnessSuspectCount: number;
+  nationalReportMs: Readonly<Record<Operation, number | null>>; // P4-NTM-AC01: 持っている全国の報の発表の時刻。記録が無ければ null
 }>;
 
 export type WeatherCurrentInput =

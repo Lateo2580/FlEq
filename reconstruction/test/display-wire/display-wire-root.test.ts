@@ -17,18 +17,19 @@ import { decode, projectionInput, received, startup, step } from "../snapshot-ss
 import { renderWire } from "./wire-client"; import { quietLosses } from "./display-wire-fixture";
 
 // 旧の射影の戻り値を unchanged に固定する境界（P4-DW-T08）。各試験の前に戻す。
-const forced = vi.hoisted(() => ({ unchanged: false }));
+const forced = vi.hoisted(() => ({ unchanged: false, sizes: [] as (readonly [counted: number, serialized: number])[] })); // sizes は旧の射影が数えた byte と、直列化した byte（P4-NTM-T02）
 vi.mock("../../src/view-projector/view-projector", async (importOriginal) => {
   const actual = await importOriginal<typeof import("../../src/view-projector/view-projector")>();
   return { ...actual, projectSnapshot: (...args: Parameters<typeof actual.projectSnapshot>) => {
     const result = actual.projectSnapshot(...args);
+    if (result.kind === "projected") forced.sizes.push([result.utf8Bytes, Buffer.byteLength(JSON.stringify(result.snapshot))]);
     return forced.unchanged ? { kind: "unchanged" as const, state: result.state, diagnostics: result.diagnostics } : result;
   } };
 });
 
 const directories: string[] = [];
 const harnesses: Harness[] = [];
-beforeEach(() => { forced.unchanged = false; });
+beforeEach(() => { forced.unchanged = false; forced.sizes = []; });
 afterEach(async () => {
   forced.unchanged = false;
   await Promise.allSettled(harnesses.splice(0).map((h) => h.root.diagnostics.flush()));
@@ -39,10 +40,10 @@ const VXSE43 = readFileSync("test/fixtures/37_01_01_240613_VXSE43.xml", "utf8");
 const renamed = (serial: number, name: string) => VXSE43.replace("<Serial>1</Serial>", `<Serial>${serial}</Serial>`)
   .replace(/<Name>豊後水道<\/Name>/, `<Name>${name}</Name>`).replace("2024-04-17T14:14:59Z", `2024-04-17T14:15:0${serial}Z`);
 
-async function boot(server?: Awaited<ReturnType<typeof startDisplayServer>>) {
+async function boot(server?: Awaited<ReturnType<typeof startDisplayServer>>, startAt = "2024-04-17T23:15:00+09:00") {
   const path = mkdtempSync(join(tmpdir(), "fleq-dw-"));
   directories.push(path);
-  let at = { wallTimeMs: Date.parse("2024-04-17T23:15:00+09:00"), monotonicMs: 1 };
+  let at = { wallTimeMs: Date.parse(startAt), monotonicMs: 1 };
   const published: DisplaySnapshot[] = [], wires: DisplayWireSnapshot[] = [];
   const h = harnessedRoot({ appName: "fleq-p2", legacyAppName: "fleq", stateDirectory: join(path, "state"), legacyStateDirectory: join(path, "old"),
     diagnosticDirectory: join(path, "diagnostics") }, linkedUnitCodecs, { clock: () => at, notificationAdapter: manualAdapter().adapter,
@@ -51,7 +52,7 @@ async function boot(server?: Awaited<ReturnType<typeof startDisplayServer>>) {
   harnesses.push(h);
   await startHarness(h, "dw", at);
   let sequence = 0;
-  const send = (xml: string) => submit(h, envelope("dw", "VXSE43", `dw-${++sequence}`, Buffer.from(xml), at, sequence));
+  const send = (xml: string, headType = "VXSE43") => submit(h, envelope("dw", headType, `dw-${++sequence}`, Buffer.from(xml), at, sequence));
   return { h, published, wires, send, move: (ms: number) => { at = { wallTimeMs: at.wallTimeMs + ms, monotonicMs: at.monotonicMs + ms }; return at; } };
 }
 type Stream = { response: IncomingMessage; frames: string[] };
@@ -85,7 +86,7 @@ describe("P4-DW-T08 acceptance: the new path", () => {
       "localBulletins", "typhoon"]);
     for (const [key, domain] of Object.entries(first.current))
       expect(Object.keys(domain)).toEqual(["eew", "tsunami", "earthquake"].includes(key) ? ["unit", "contentRevision", "items", "wire", "cards"]
-        : ["unit", "contentRevision", "items", "delivery", "wire", "cards"]);
+        : ["unit", "contentRevision", "items", "delivery", "wire", "cards", ...key === "weatherCurrent" ? ["nationalReportMs"] : []]);
     expect(JSON.stringify(first.current)).not.toContain('"view"');
     expect(first.current.eew.wire.cards[0]).toMatchObject({ letter: "A", hypo: { text: "豊後水道" } });
     expect(renderWire(first)).toEqual({ kind: "rendered", sequence: first.sequence });
@@ -195,5 +196,58 @@ describe("P4-DW-T08 acceptance: the new path", () => {
       try { await server.close(); left = vi.getTimerCount(); } finally { vi.useRealTimers(); }
     }
     expect(left).toBe(0);
+  });
+});
+
+// 契約境界 P4-NTM-AC01・AC02・AC03: 製品の経路で、全国の報の時刻が新しい画面へだけ届く。
+describe("P4-NTM-T02 contract boundary: the national report time on the wire", () => {
+  // 福井の報の Head を借り、府県予報区の 180000 の 1 行だけを持つ合成の報。
+  const report = (at: string, code: string, office: string) => (xml: string) => xml
+    .replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(Date.parse(at)).toISOString()}`).replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${at}`)
+    .replace(/<EditorialOffice>[^<]*/, `<EditorialOffice>${office}`)
+    .replace(/<Body([^>]*)>[\s\S]*<\/Body>/, `<Body$1><Warning type="気象警報・注意報（府県予報区等）"><Item><Kind><Name>警報${code}</Name><Code>${code}</Code><Status>発表</Status></Kind>`
+      + "<Area><Name>福井県</Name><Code>180000</Code></Area></Item></Warning></Body>");
+  const FUKUI = "18_00_01_260830_VPWW55_fukui_L5", T = (hhmm: string) => `2026-08-30T${hhmm}:00+09:00`;
+  const none = { normal: null, training: null, test: null };
+
+  it("publishes a change of the time alone to the new path only, and both byte counts match the serialized values", async () => {
+    const t = await boot(undefined, T("13:00")), xml = readFileSync(`test/fixtures/${FUKUI}.xml`, "utf8");
+    const last = () => t.wires.at(-1)!.current.weatherCurrent;
+    expect(last().nationalReportMs).toEqual(none);
+    await t.send(report(T("12:30"), "03", "気象庁本庁")(xml), "VPWS50");
+    expect(last().nationalReportMs).toEqual({ ...none, normal: Date.parse(T("12:30")) });
+    await t.send(report(T("12:50"), "10", "福井地方気象台")(xml), "VPWW55");
+    const before = last();
+    await t.send(report(T("12:40"), "03", "気象庁本庁")(xml), "VPWS50");
+    expect(last()).toEqual({ ...before, contentRevision: String(Number(before.contentRevision) + 1), nationalReportMs: { ...none, normal: Date.parse(T("12:40")) } });
+    expect(t.published.at(-1)!.current.weatherCurrent.contentRevision).toBe(last().contentRevision);
+    expect(JSON.stringify(t.published)).not.toContain("nationalReportMs");
+    expect(forced.sizes.length).toBeGreaterThan(0);
+    for (const [counted, serialized] of forced.sizes) expect(counted).toBe(serialized);
+  });
+
+  it("carries the same field in the summary and in a stopped domain, and counts it in the domain's bytes", async () => {
+    const at = { wallTimeMs: Date.parse(T("13:00")), monotonicMs: 1 }, started = await startup(at);
+    const next = await step(started.state, received(started.state.runId, decode(FUKUI, "VPWS50", report(T("12:30"), "03", "気象庁本庁")), at));
+    const input = projectionInput(next, at.wallTimeMs), nationalReportMs = { ...none, normal: Date.parse(T("12:30")) };
+    // 区域の行を増やして気象の分野を 65,536 byte より大きくし、残りはお知らせの字で全体を 1 MiB より大きくする。
+    const areaKinds = Array.from({ length: 30_000 }, (_, index) => ["municipality", String(1_000_000 + index), ["03"]] as const);
+    const displayChanges = input.displayChanges.map((change) => change.after == null || change.after.unit !== "U-W" || change.after.current == null ? change
+      : { ...change, after: { ...change.after, areaKinds } });
+    const wireOf = (views: typeof input, text: string, failed?: () => void) => {
+      const result = projectDisplayWire({ projection: { ...input, displayChanges }, views, confirmation: input.confirmation, removalLoss: quietLosses,
+        notices: [{ id: "n", targetId: "n", unit: "U-W", kind: "unavailable", operation: "normal", text, source: null, expiresAt: 0 }] }, null, failed);
+      if (result.kind !== "projected") throw new Error("expected projected");
+      return result.snapshot.current.weatherCurrent;
+    };
+    const full = wireOf(input, ""), summary = wireOf(input, "x".repeat(700_000));
+    expect([full.delivery, full.nationalReportMs, summary.delivery, summary.nationalReportMs]).toEqual(["full", nationalReportMs, "summary", nationalReportMs]);
+    expect(summary).toMatchObject({ originalBytes: Buffer.byteLength(JSON.stringify(full)) });
+    // 1 度も送らずに計算が失敗した分野（起動の差分が view を覆わない）: 新しい画面は 3 つとも null、古い画面には欄が無い。
+    const broken = { ...input, weatherCurrent: { ...input.weatherCurrent, areas: [] } }, failed = vi.fn();
+    expect(wireOf(broken, "", failed).nationalReportMs).toEqual(none);
+    const old = projectSnapshot(broken, null, { failed, empty: () => projectionInput(started, at.wallTimeMs) });
+    expect(failed.mock.calls.map(([unit]) => unit)).toEqual(["U-W", "U-W"]);
+    expect(JSON.stringify(old.state.snapshot)).not.toContain("nationalReportMs");
   });
 });

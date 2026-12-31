@@ -113,7 +113,7 @@ export type DisplayWireSnapshot = Readonly<{
     eew: DisplayWireDomain<"U-E", EewWire>;
     tsunami: DisplayWireDomain<"U-T", TsunamiWire>;
     earthquake: DisplayWireDomain<"U-Q", EarthquakeWire>;
-    weatherCurrent: DisplayVocabDomain<"U-W">;
+    weatherCurrent: DisplayVocabDomain<"U-W"> & Readonly<{ nationalReportMs: Readonly<Record<Operation, number | null>> }>; // P4-NTM-AC01
     weatherTimeseries: DisplayVocabDomain<"U-F">;
     nankai: DisplayVocabDomain<"U-N">;
     volcano: DisplayVocabDomain<"U-V">;
