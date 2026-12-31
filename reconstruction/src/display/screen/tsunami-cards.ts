@@ -62,9 +62,9 @@ function heightOf(height: DisplayValueText | null, condition: DisplayCutText | n
     if (height.cut) return cutHeight(text);
     return { text, cut: false, value: text.includes("巨大") ? Infinity : text.includes("高い") ? Number.MAX_VALUE : digits == null ? 0 : Number(digits[0]) + (/超|以上/.test(text) ? 1e-6 : 0) };
   }
-  if (height.v.trim() === "" || !Number.isFinite(Number(height.v))) return null;
   // 切れて届いた数は、「3」と 31 個の 0 が 0m に見えるので、数として読まない
   if (height.cut) return cutHeight(height.v);
+  if (height.v.trim() === "" || !Number.isFinite(Number(height.v))) return null;
   const over = has("以上", condition);
   return { text: `${height.v}m${over ? "以上" : ""}`, cut: false, value: Number(height.v) + (over ? 1e-6 : 0) };
 }

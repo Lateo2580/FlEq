@@ -179,7 +179,7 @@ describe("P4-TCD-T03 the edges of the card", () => {
     expect(areasIn(heights.card).map(({ box, words }) => [box, words[0]])).toEqual([["巨大", "300"], ["高い", "250"], ["10m超", "240"], ["10m", "230"], ["4m", "220"], ["", "200"], ["", "201"], ["10m…", "202"], ["10m…", "210"]].map(([box, code]) => [box, areaName("tsunamiArea", code)]));
     expect([heights.fixed, JSON.stringify(heights.pages).match(/NaN|不明/)]).toEqual([[`予想|巨大|${names(["300"])[0]}`], null]);
     // 途中で切れて届いた高さは、どの場所でも、届いた字の先頭と「…」の 1 語で 1 行。「m」を付けず、ページもまたがない
-    for (const [sent, desc] of [["0".repeat(32), null], [`1.${"0".repeat(30)}`, null], [`3.${"0".repeat(94)}`, `3.${"0".repeat(94)}`]] as const) {
+    for (const [sent, desc] of [["0".repeat(32), null], [`1.${"0".repeat(30)}`, null], [`5.${"0".repeat(29)}e`, null], [`3.${"0".repeat(94)}`, `3.${"0".repeat(94)}`]] as const) {
       const torn = value(desc, sent, true), found = { ...WAJIMA, h: torn };
       const item = show({ forecasts: [forecast("16:35", [warn(torn, "200"), warn("１ｍ", "340")])], observations: [observation("16:35", found), observation("16:36", found, { family: "VTSE52", estimations: [estimate("360", torn)] })] });
       const words = (item.card.inner ?? []).flat().flatMap(textsOf).map(({ text }) => text).filter((word) => /\d{4}/.test(word)), whole = words.flatMap((word) => /[\d.]+…(?!\d)/.exec(word) ?? []);
