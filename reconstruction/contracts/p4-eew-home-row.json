@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0fe27d312214f51eacc1b282e1dfe71253861a02",
-    "sha256": "678d158db8aa0b32f6e645832e317e6ef1339534d4dfa9c00654673ef8b1d3bc",
+    "sha256": "b9f532bc038be6d7858746dfafebac75da05be9626fe115ac70bf2c5bcfc74ea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -239,7 +239,8 @@
       "P4-EEW-DISPLAY-002",
       "P4-EEW-RETURN-001",
       "P4-EEW-FRONT-001",
-      "P4-WIRE-VERSION-001"
+      "P4-WIRE-VERSION-001",
+      "P4-DISPLAY-SCALE-001"
     ],
     "publicTypes": [
       "reconstruction/contracts/p4-display-wire.types.ts#EewCard",
@@ -399,7 +400,7 @@
       }
     ],
     "artifactRequirements": [
-      "発注の前（統合担当）: P4-EEW-TWO-LIST-001 と P4-DISPLAY-SCALE-001 の実装が入った枝で baseOid を割り当て、その時に dependsOnContractIds へ P4-DISPLAY-SCALE-001 を足す（この木に契約の file が無く、今足すと check-contract.mjs が落ちる）",
+      "発注の前（統合担当）: P4-EEW-TWO-LIST-001 と P4-DISPLAY-SCALE-001 の実装が入った枝（この木の土台 2dcaf11b から）で baseOid を割り当てる",
       "最初の作業: 試験を先に足し、直す前の木で落ちるのを確かめて報告する。発注 1 では P4-EHR-RES-01 の数を、直した script で確かめる",
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク"
     ],
