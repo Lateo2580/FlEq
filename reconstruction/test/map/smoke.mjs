@@ -894,7 +894,8 @@ async function run() {
   const unmoved = await evaluate("[window.__blinks.length, window.__marks]");
   rising.publish(withTsunami(snapshot(3, 0), noto));
   steadied.push(await until(stateIs("000"), 4000));
-  check("P4-TSL-T06 設定で点滅を止めると、点いたままになり、戻すとまた点滅する", steadied.every(Boolean) && same(unmoved, still), JSON.stringify({ steadied, still, unmoved }));
+  const resumed = await evaluate("window.__arms.at(-1) - window.__arms.at(-2)"); // 戻った時は点灯から始まる: 消えた時の timer と、その 1 つ前の timer の間が 3 秒
+  check("P4-TSL-T06 設定で点滅を止めると、点いたままになり、戻すとまた点滅する", steadied.every(Boolean) && same(unmoved, still) && about(resumed, 3000), JSON.stringify({ steadied, still, unmoved, resumed }));
 
   // 消灯で止めて、消えている間に陸の file を読ませる
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__hold = "off";` });

@@ -147,7 +147,7 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
       for (const snapshot of [{ ...shown, current: { ...shown.current, tsunami: undefined } } as unknown as DisplayWireSnapshot, withTsunami(shown, { wire: undefined }),
         withTsunami(shown, { wire: { ...shown.current.tsunami.wire, composites: undefined } })]) expect(draw(snapshot, read)).toEqual(calm);
       // 行の材料が欠けていても、線は届いた区分のとおりに替わり、区域を言わない行が 1 つ出る
-      for (const forecasts of [[{ operation: "normal" }], [{ operation: "normal", unkeyed: [{ k: "warning" }], omittedUnkeyed: 0, unknownAreas: 0 }]]) for (const areas of [noto, []]) {
+      for (const forecasts of [[{ operation: "normal" }], [{ operation: "normal", unkeyed: [{ k: "warning" }], omittedUnkeyed: 0, unknownAreas: 0 }], [{ operation: "normal", unkeyed: [], unknownAreas: 0 }]]) for (const areas of [noto, []]) {
         const whole = withAreas(settled, areas), cut = withTsunami(whole, { wire: { ...whole.current.tsunami.wire, forecasts } });
         expect(words(draw(cut, read)).filter((text) => text.includes(ALL))).toEqual([ALL]);
         expect(draw(cut, read).cards).toEqual(draw(whole, read).cards);

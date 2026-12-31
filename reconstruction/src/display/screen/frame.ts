@@ -376,6 +376,7 @@ function lineRows(state: ShellClientState, read: boolean | null, lineCount: numb
   const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal");
   const named = reports.flatMap((report) => report.unkeyed).filter((area) => lineToken(area.k) != null).sort((a, b) => lineWeight(b.k) - lineWeight(a.k));
   const count = reports.reduce((sum, report) => sum + report.unknownAreas + (report.unkeyed.every((area) => lineToken(area.k) != null) ? report.omittedUnkeyed : 0), named.length);
+  if (!Number.isFinite(count)) throw new TypeError("津波の区域の件数が無い"); // 「NaN 区域」と出さない
   if (count === 0 && (read !== false || lineCount === 0)) return [];
   if (read === false || lineCount === 0) return [strong(LINES_FAILED)];
   const name = named.find((area) => area.name.text.trim() !== "")?.name.text; // 名前の無い区域も空の字で届く。数にだけ入れる
