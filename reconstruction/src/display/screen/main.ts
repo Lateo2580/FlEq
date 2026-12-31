@@ -4,7 +4,7 @@
 import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
-import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
+import { arrangeFrame, receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
 import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
@@ -763,13 +763,13 @@ function noteArrivals(): void {
   seen = found.seen; pages = arrivePages(pages, found);
 }
 
-// 仮に組んだ画面で、新着のページと明るい行を決め、替わった時だけ組み直す。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
+// 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
 function composeFrame(nowMs: number, first: boolean): ShellFrame {
-  const compose = (arrived: boolean): ShellFrame => screenFrame({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
-  const last = pages, waiting = frame != null && unseen(last, frame), next = compose(waiting);
-  pages = settlePages(last, frame, next, first);
-  const arrived = unseen(pages, next);
-  return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? next : compose(arrived);
+  const inputOf = (arrived: boolean) => ({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
+  const last = pages, waiting = frame != null && unseen(last, frame), input = inputOf(waiting), trial = arrangeFrame(input);
+  pages = settlePages(last, frame, trial, first);
+  const arrived = unseen(pages, trial);
+  return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
 }
 
 // その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す

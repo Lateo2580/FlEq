@@ -69,7 +69,7 @@ patch(/drawStatus\(next\.status\);/, (call) => `(window.__statuses ??= []).push(
 patch(/function render\(first = false\) \{/, "function render(first = false) { window.__renders = (window.__renders ?? 0) + 1;");
 const tally = (name) => (head) => `${head} window.__calls = window.__calls ?? {}; window.__calls.${name} = (window.__calls.${name} ?? 0) + 1;`;
 for (const name of ["clipMiddle", "drawCards", "drawStatus"]) patch(new RegExp(`function ${name}\\([^)]*\\) \\{`), tally(name));
-for (const [file, names] of [["frame.js", ["screenFrame", "shellSync"]], ["layout.js", ["reduceShell"]]]) {
+for (const [file, names] of [["frame.js", ["screenFrame", "shellSync"]], ["layout.js", ["reduceShell"]], ["eew-map.js", ["eewMap"]]]) {
   let source = readFileSync(join(modules, file), "utf8");
   for (const name of names) {
     const pattern = new RegExp(`function ${name}\\([^)]*\\) \\{`);
@@ -1363,21 +1363,24 @@ async function run() {
     const l = b.left + parseFloat(style.left), t = b.top + parseFloat(style.top), r = l + parseFloat(style.width), e = t + parseFloat(style.height), round = (n) => Math.round(n * 10) / 10;
     return { at, count: rows.filter((item) => item.classList.contains("is-lit")).length, color: style.backgroundColor, out: [chip.left - l, r - b.right, chip.top - t, e - b.bottom].map(round), inside: l > card.left + 2 && r < card.right - 2 && e < card.bottom - 2, day: day.textContent, clear: t >= dayBottom }; })()`);
   const LEFT = ".mark.head span", ARRIVED = ".fx-quake-arrived", heads = async () => (await probe(quakeRead))?.head.join(" "), press = async (selector) => { const box = await boxOf(selector); if (box != null) await tap(box.x, box.y); };
+  // 緊急地震速報の地図は、描く 1 回に 1 度だけ作り、受信の処理では作らない（P4-EMAP-AC06 (2)）。項目は、場面ごとの [描いた回数, 地図を作った回数]
+  const maps = {}; let mapsAt = await evaluate(`[window.__renders, window.__calls.eewMap ?? 0]`);
+  const counted = async (name) => { const at = await evaluate(`[window.__renders, window.__calls.eewMap ?? 0]`); if (name != null) maps[name] = at.map((value, i) => value - mapsAt[i]); mapsAt = at; };
   const drawnHeads = `(window.__heads ??= []).push(document.querySelector(".mark.head")?.textContent)`;
   await show(() => quakeSnapshot(0)); if ((await boxOf(".is-resume")) != null) await press(".is-resume");
   for (let i = 0; i < 5 && !(await heads()).includes(" 2/5 "); i++) await press(LEFT);
   await press(LEFT); await press(".is-resume");
   const auto = { before: await heads(), height: await evaluate(`document.querySelector(".fx-quakes").offsetHeight`) };
   await evaluate(`window.__heads = []; window.__watch = new MutationObserver(() => { ${drawnHeads}; }); window.__watch.observe(document.querySelector(".fx-quakes"), { childList: true }); true`);
-  await show(() => newer(1)); auto.drawn = await evaluate(`window.__watch.disconnect(), [...new Set(window.__heads)]`); auto.after = await heads(); auto.lit = await lit();
-  auto.turned = [await turns(6), (await lit())?.count ?? 0, await turns(1), await lit(), await turns(6), await heads()];
+  await counted(); await show(() => newer(1)); await counted("新着"); auto.drawn = await evaluate(`window.__watch.disconnect(), [...new Set(window.__heads)]`); auto.after = await heads(); auto.lit = await lit();
+  auto.turned = [await turns(6), (await lit())?.count ?? 0, await turns(1), await lit()]; await counted("明るさが終わる"); auto.turned.push(await turns(6), await heads());
   const box = { at: 0, count: 1, color: "rgb(59, 65, 82)", out: [14, 14, 5, 5], inside: true, day: "12月31日", clear: true };
   check("P4-SC3-T05 (a) 3/5 の時に新しい地震が届くと、描いた最初の画面が 1/5 で、その地震だけが左右 14px・上下 5px 外まで明るく、7 回目の処理で消えて、13 回目で 4/5", auto.before === "地震 24時間 3/5 58 件" && JSON.stringify(auto.drawn) === JSON.stringify(["1/5"]) && auto.after === "地震 24時間 1/5 58 件"
     && JSON.stringify(auto.lit) === JSON.stringify(box) && JSON.stringify(auto.turned) === JSON.stringify([0, 1, 1, null, 1, "地震 24時間 4/5 58 件"]), JSON.stringify(auto));
   for (let i = 0; i < 5 && !(await heads()).includes(" 3/5 "); i++) await press(LEFT);
   const stop = { before: await heads(), card: await boxOf(".fx-quakes"), at: [await boxOf(".fx-quake-head"), await boxOf(LEFT)] };
   await show(() => newer(2)); stop.after = await heads(); stop.lit = await lit(); stop.badge = await boxOf(ARRIVED); stop.number = await boxOf(LEFT); stop.same = JSON.stringify([await boxOf(".fx-quake-head"), stop.number]) === JSON.stringify(stop.at);
-  await press(ARRIVED); stop.pressed = await heads(); stop.shown = await lit();
+  await counted(); await press(ARRIVED); await counted("「新着あり」を押す"); stop.pressed = await heads(); stop.shown = await lit();
   check("P4-SC3-T05 (b) 止めた 3/5 に届くと、見出しの右端に「新着あり」（高さ 37.5）が出て、見出しの場所・高さと「3/5」は替わらない。押すと 1/5 で止まったまま、足された地震だけが明るい", stop.before === "地震 24時間 3/5 停止中" && stop.after === "地震 24時間 3/5 新着あり" && stop.lit == null && stop.same
     && stop.badge != null && Math.abs(stop.badge.b - stop.badge.t - 37.5) < 0.6 && Math.abs(stop.card.r - 26 - stop.badge.r) < 0.1 && stop.badge.l - stop.number.r >= 12 && stop.pressed === "地震 24時間 1/5 停止中" && JSON.stringify(stop.shown) === JSON.stringify(box), JSON.stringify(stop));
   await turns(7); await press(LEFT); await press(".is-resume");
@@ -1389,7 +1392,7 @@ async function run() {
   const layerNow = () => evaluate(`[document.querySelector(".fx-quakes").parentElement.id, document.querySelector(".fx-quakes").classList.contains("dim")]`), over = async () => [(await heads()).split(" ").slice(2).join(" "), ...await layerNow(), (await lit())?.count ?? 0];
   await show(covered(2)); const raise = { all: (await heads()).split(" ")[2].split("/")[1], seen: [] };
   await show(covered(3)); raise.seen.push(await over()); await press(LEFT); raise.seen.push(await over());
-  await press(LEFT); await press(LEFT); raise.seen.push(await over()); await show(covered(4)); raise.seen.push(await over()); await press(ARRIVED); raise.seen.push(await over());
+  await press(LEFT); await press(LEFT); raise.seen.push(await over()); await counted(); await show(covered(4)); await counted("手前へ上げた時の新着"); raise.seen.push(await over()); await press(ARRIVED); raise.seen.push(await over());
   check("P4-SC3-T05 (d) 暗い間の新着は明るくならず、カードを押して手前へ上げると 1 ページ目で明るい。上げたまま 3 ページ目で止め、次の新着の「新着あり」を押しても、列は手前のまま 1 ページ目が明るい", Number(raise.all) >= 3
     && JSON.stringify(raise.seen.slice(1)) === JSON.stringify([[`1/${raise.all} 58 件`, "cards-top", false, 1], [`3/${raise.all} 停止中`, "cards-top", false, 0], [`3/${raise.all} 新着あり`, "cards-top", false, 0], [`1/${raise.all} 停止中`, "cards-top", false, 1]])
     && raise.seen[0][1] === "cards-middle" && raise.seen[0][2] === true && raise.seen[0][3] === 0, JSON.stringify(raise));
@@ -1402,11 +1405,12 @@ async function run() {
     return [${HEAD}, document.querySelectorAll(".is-lit").length, window.__renders - renders, window.__count().frames, document.querySelector("button:focus-visible")?.id ?? null]; })()`);
   check("P4-SC3-T05 (e) 「新着あり」を押した同じ処理の中で、もう 1/5 が描かれて明るい。描くのは 1 回だけで、キーの枠は残らない", spot.before === "地震 24時間 3/5 新着あり" && spot.chosen === "press-next-left" && JSON.stringify(spot.now) === JSON.stringify(["地震 24時間 1/5 停止中", 1, 1, 0, null]), JSON.stringify(spot));
   // (f) 受けてまだ描いていない値が在る時に自動へ戻る。painted の印は、次のコマの処理ではまだ付かず、その次で付く
-  await settle(); await press(LEFT); await press(LEFT); const auto2 = { before: await heads(), turns: await turns(600), still: await heads(), held: await hold() }; sequence += 1; auto2.received = await deliver(newer(6));
+  await settle(); await press(LEFT); await press(LEFT); const auto2 = { before: await heads(), turns: await turns(600), still: await heads(), held: await hold() }; await counted(); sequence += 1; auto2.received = await deliver(newer(6));
   auto2.now = await evaluate(`(() => { window.__paging = true; window.__lastTimeout.run(); window.__paging = false; const marks = () => performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length, next = () => { for (const fn of window.__held.splice(0)) fn(performance.now()); return marks(); };
     return [${HEAD}, document.querySelectorAll(".is-lit").length, marks(), next(), next()]; })()`);
-  auto2.released = await release(); await settle();
+  auto2.released = await release(); await settle(); await counted("描く前の値が在る時の自動の戻り");
   check("P4-SC3-T05 (f) 描いていない値が在る時の自動の戻りは、同じ処理の中でその値の新着のページを描く", auto2.before === "地震 24時間 3/5 停止中" && auto2.still === auto2.before && auto2.held && auto2.received && auto2.released && JSON.stringify(auto2.now) === JSON.stringify(["地震 24時間 1/5 58 件", 1, 0, 0, 1]), JSON.stringify(auto2));
+  check("P4-EMAP-AC06 (2) 緊急地震速報の地図を作るのは、描く 1 回に 1 度だけ", Object.keys(maps).length === 5 && Object.values(maps).every(([renders, made]) => renders > 0 && made === renders), JSON.stringify(maps));
   }
   // P4-SET-T05（P4-SET-AC04・AC05）: 設定の歯車と枠。右の列は警報のカード。desk は FlEq の保存の列の代わりで、届いた順に 1 件ずつ保存し、保存できたら公開する
   {

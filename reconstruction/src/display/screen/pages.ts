@@ -1,6 +1,6 @@
 // P4-SCENE-001・002 列と、緊急地震速報の大きいカードの中のページを、時間と押下で替える純粋な関数。時刻は受けない（P4-SCN-D-TICK）。
 
-import type { ShellColumn, ShellFrame } from "../../../contracts/p4-display-shell.types"; import type { StationReport } from "./stations.js"; import type { Arrived } from "./arrivals.js";
+import type { ShellColumn, ShellFrame } from "../../../contracts/p4-display-shell.types"; import type { StationReport } from "./stations.js"; import type { Arrived } from "./arrivals.js"; import type { ShellArranged } from "./frame.js";
 
 const PAGE_SECONDS = 12; // 1 ページを出す秒（DS-PAGE-18・24）
 const STOP_TICKS = 600; // 止めた列を自動に戻すまでの、1 秒ごとの処理の回数。10 分は仮の値（P4-SC2-RES-01）
@@ -80,8 +80,8 @@ function pressPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<stri
 // ---- 左の列の新着（P4-SCENE-003）。どれも、行の id とページの突き合わせは frame の rowPages で、行の数に比例 ----
 
 // 新着の行が入る「地震 24時間」のカード。無ければ undefined
-const newsCard = (frame: ShellFrame): ShellFrame["cards"][number] | undefined => frame.cards.find((card) => card.column === "left" && card.rows.some((row) => row.id != null && Object.hasOwn(frame.rowPages, row.id)));
-const drawnPage = (last: PageState, frame: ShellFrame): number => Math.min(last.left?.page ?? 0, frame.pageCount.left - 1);
+const newsCard = (frame: ShellArranged): ShellFrame["cards"][number] | undefined => frame.cards.find((card) => card.column === "left" && card.rows.some((row) => row.id != null && Object.hasOwn(frame.rowPages, row.id)));
+const drawnPage = (last: PageState, frame: ShellArranged): number => Math.min(last.left?.page ?? 0, frame.pageCount.left - 1);
 
 function leftTurn(last: PageState, frame: ShellFrame): Pick<PageState, "left" | "news"> {
   const { news } = last, cut = news?.cut ?? null, left = columnTurn(last.left, frame.pageCount.left, cut == null || cut.passed ? null : cut.page);
@@ -100,7 +100,7 @@ function arrivePages(last: PageState, { fresh, gone }: Arrived): PageState {
 
 // 描く直前に、出すページと明るくする行を決める。next は last の番号で仮に組んだ画面、drawn は前に描いた画面。番号か明るい行が替わったら、呼ぶ側が組み直してから描くので、前のページは見えない（P4-SC3-AC03 (1)）。
 // first は「再開」「新着あり」を押した時と自動に戻った時の、その場の描画だけで真（P4-SC3-AC06）。状態に残すと、描く前に届いた値や覆いの解除まで、押した時の決まりで扱ってしまう
-function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellFrame, first: boolean): PageState {
+function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: boolean): PageState {
   const { news } = last;
   if (news == null) return last;
   const count = next.pageCount.left, dark = newsCard(next)?.dimmed !== false, before = drawn == null ? undefined : newsCard(drawn), from = before == null ? null : before.mark?.page ?? 0;
@@ -119,7 +119,7 @@ function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellFrame
 }
 
 // 出ているページのほかに、まだ出ていない新着の行が在るか（P4-SC3-AC05 (1)）
-const unseen = (last: PageState, frame: ShellFrame): boolean => last.news?.wait.some(({ id }) => (frame.rowPages[id] ?? drawnPage(last, frame)) !== drawnPage(last, frame)) ?? false;
+const unseen = (last: PageState, frame: ShellArranged): boolean => last.news?.wait.some(({ id }) => (frame.rowPages[id] ?? drawnPage(last, frame)) !== drawnPage(last, frame)) ?? false;
 
 // その場で描く時（P4-SC3-AC06 (3)）: 左の列の「再開」「新着あり」を押した時と、10 分で自動に戻った時
 const jumps = (press: PagePress): boolean => (press.kind === "resume" || press.kind === "arrived") && press.column === "left";
