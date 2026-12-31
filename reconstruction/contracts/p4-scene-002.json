@@ -1,7 +1,7 @@
 {
   "meta": {
-    "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "8358b9161310bc837c21ed516e2436754f0bee82ffecc107e428a0b8d42dabe6",
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "83b635a34214b24c8e1afd24d0ca56b8521e8292d4aaa7c71cd42435b8f97902",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -207,6 +207,7 @@
       "reconstruction/contracts/p4-screen-reconnect.json",
       "reconstruction/contracts/p4-quake-card.json",
       "reconstruction/contracts/p4-eew-cancel-card.json",
+      "reconstruction/contracts/p4-tsunami-line.json",
       "reconstruction/src/display/screen/pages.ts",
       "reconstruction/src/display/screen/quake-cards.ts",
       "reconstruction/src/display/screen/main.ts",
@@ -219,8 +220,14 @@
       "reconstruction/test/screen/frame.test.ts",
       "reconstruction/test/screen/paginate.test.ts",
       "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/shell-types.test.ts",
+      "reconstruction/test/screen/card-fault.test.ts",
+      "reconstruction/test/screen/eew-map.test.ts",
+      "reconstruction/test/screen/tsunami-line.test.ts",
       "reconstruction/test/screen/screen-fixture.ts",
       "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/map/smoke.mjs",
       "reconstruction/contracts/p4-scene-002.json"
     ],
     "allowedPaths": [
@@ -230,12 +237,12 @@
       "reconstruction/src/display/screen/layout.ts（ページの表示の点の欄を消す 1 行だけ）",
       "reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（ボタンの大きさと場所、「停止中」・ボタン・押せる所の CSS だけ。.dot の CSS と dots の値は、緊急地震速報の大きいカードの点が使うので残す）",
       "reconstruction/contracts/p4-display-shell.types.ts（ShellFrameInput に列ごとの止めた印の必須の欄、ShellDrawMark に「停止中」と「再開」の字の欄、ShellFrame に左のボタンの字と場所の欄（more と同じ形、無ければ null）、ShellPageMark と ShellDrawMark から点の欄を消す、その注の字だけ）",
-      "reconstruction/test/screen/pages.test.ts（T01・T02 を足す）",
-      "reconstruction/test/screen/frame.test.ts（T03 を足す。点の期待 2 つは、NO-DOTS に合わせて替える）",
+      "reconstruction/test/screen/pages.test.ts（T01・T02 を足す。今ある入力に止めた印の欄を足す。止めた事の覚え方で PageState の形が変わる分だけ、今ある書き方を合わせる。期待の値は変えない）",
+      "reconstruction/test/screen/frame.test.ts（T03 を足す。今ある入力に止めた印の欄を足す。点の期待 2 つは、NO-DOTS に合わせて替える）",
       "reconstruction/test/screen/paginate.test.ts（点の期待 2 つを消す事と、P4-QCD-T03 の入力に止めた印の欄を足す事だけ。この入力は型を言い換えて組むので、欄が無くても型検査は落ちない）",
-      "reconstruction/test/screen/eew-cards.test.ts・reconstruction/test/screen/shell-types.test.ts・reconstruction/test/screen/card-fault.test.ts・reconstruction/test/screen/eew-map.test.ts・reconstruction/test/screen/tsunami-line.test.ts（入力に止めた印の欄を足すだけ。tsunami-line.test.ts は P4-TSUNAMI-LINE-001 が作る file で、main に在る時だけ）",
+      "reconstruction/test/screen/eew-cards.test.ts・reconstruction/test/screen/shell-types.test.ts・reconstruction/test/screen/card-fault.test.ts・reconstruction/test/screen/eew-map.test.ts・reconstruction/test/screen/tsunami-line.test.ts（入力に止めた印の欄を足すだけ）",
       "reconstruction/test/screen/screen-fixture.ts（frameOf が組む ShellFrame に、左のボタンの欄 null を足すだけ）",
-      "reconstruction/test/screen/smoke.mjs（T04 の場面。T10-e2 の点の期待は、NO-DOTS に合わせて替える。main.js の差し替えの字〔押下・pages・turnPages の行〕と、ページの字を読む要素の選び方〔T10-e2・T10-b・P4-QCD-T04〕は、製品の形に合わせる。期待の値は変えない）",
+      "reconstruction/test/screen/smoke.mjs（T04 の場面。T10-e2 の点の期待は、NO-DOTS に合わせて替える。main.js の差し替えの字〔押下・pages・turnPages の行〕と、ページの字を読む要素の選び方〔T10-e2・T10-b・P4-QCD-T04・P4-SCN-T03〕は、製品の形に合わせる。期待の値は変えない）",
       "統合担当だけ（配送の commit。実装の担い手は触らない）: AC08 の字、check-contract が FAIL にした行の引用の付け直し"
     ],
     "allowedGitCommands": [
@@ -253,7 +260,8 @@
       "P4-SHELL-TYPES-001",
       "P4-EEW-DISPLAY-002",
       "P4-EEW-CANCEL-CARD-001",
-      "P4-QUAKE-CARD-001"
+      "P4-QUAKE-CARD-001",
+      "P4-TSUNAMI-LINE-001"
     ],
     "publicTypes": [
       "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput",
@@ -453,7 +461,7 @@
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 状態の番号の次へ進める形で T01 (e) が落ちる、受信か処理で 600 の数えが戻る形で T01 (a) が落ちる、1 ページになっても止めた事を覚える形で T01 (f) が落ちる、押した時に秒を 0 に戻すだけの形と、押した時に比べる段を取り直さない形で T02 が落ちる、止めた印で割りが変わる形で T03 が落ちる",
-      "割り当ての前に統合担当が確かめる: (1) P4-QUAKE-CARD-001 が main に在る事 (2) 点の期待の数（2026-12-29 に 9e7e32d3 で、paginate.test.ts 2・frame.test.ts 2・smoke.mjs 1）と、screenFrame を呼ぶ試験・ShellFrame を組む試験の file を、後から入った契約の分だけ数え直し、allowedPaths に漏れが無い事 (3) P4-DISPLAY-SCALE-001 の発注 2 が先に入った時は、本契約の px を縮める前の値と読み、左のボタンも左の列と同じ倍率で縮める（DS-LAYER-68・DS-PAGE-46 の 80% の値）。AC03・AC05 に 1 句足し、scale.test.ts を allowedPaths に足す"
+      "割り当ての前に統合担当が確かめる: (1) P4-QUAKE-CARD-001 が main に在る事（2026-12-31 に ffc15b1d で確かめた） (2) 点の期待の数（2026-12-31 に ffc15b1d で、paginate.test.ts 2・frame.test.ts 2・smoke.mjs 1）と、screenFrame を呼ぶ試験・ShellFrame を組む試験の file を、後から入った契約の分だけ数え直し、allowedPaths に漏れが無い事 (3) P4-DISPLAY-SCALE-001 の発注 2 が先に入った時は、本契約の px を縮める前の値と読み、左のボタンも左の列と同じ倍率で縮める（DS-LAYER-68・DS-PAGE-46 の 80% の値）。AC03・AC05 に 1 句足し、scale.test.ts を allowedPaths に足す"
     ],
     "unresolvedQuestions": []
   }
