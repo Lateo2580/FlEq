@@ -88,14 +88,14 @@ const snapshot = (sequence, texts, slots = 0, streamId = "smoke") => ({ schemaVe
   current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: `r${sequence}`, ...(key === "eew" ? { wire: { cards: [], composites: [], omitted: 0 } } : {}) }])), notices: [], smokeTexts: texts, smokeSlots: slots });
 const plain = (tag = "") => Array.from({ length: 30 }, (_, i) => `行${tag} ${i + 1}`);
 const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
-// P4-TSS-T04: 津波の観測点の表の答え。既定は 0 地点（一覧の無いカードのまま）。届いた要求の順、同時に待った数の最大、答える前に切れたかを数える
+// P4-TSS-T04: 津波の観測点の表の答え。既定は 0 地点（一覧の無いカードのまま）。届いた要求の順、同時に待った数の最大、答える前に画面が切ったか（配る側が自分で切る 2 秒より前か）を数える
 const noRows = ({ id, revision, page }) => ({ kind: "ok", part: "stations", id, revision, page, pageCount: 1, itemCount: 0, items: [], omitted: [] });
 let detailAnswer = noRows, detailMost = 0, closing = null;
 const detailLog = [], detailLive = new Set();
 const detail = ({ detail: ask }) => {
-  const item = { ...ask, answered: false, dropped: false };
+  const item = { ...ask, answered: false, dropped: false }, at = Date.now();
   detailLog.push(item); detailLive.add(item); detailMost = Math.max(detailMost, detailLive.size);
-  return { response: Promise.resolve(detailAnswer(ask)).then((body) => { item.answered = true; detailLive.delete(item); return body; }), done: () => { detailLive.delete(item); item.dropped = !item.answered; } };
+  return { response: Promise.resolve(detailAnswer(ask)).then((body) => { item.answered = true; detailLive.delete(item); return body; }), done: () => { detailLive.delete(item); item.dropped = !item.answered && Date.now() - at < 1_500; } };
 };
 const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER, detail,
   wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
@@ -1278,11 +1278,13 @@ async function run() {
   detailAnswer = quiet; await show(under(1, false)); await until(`document.querySelector(".fx-tsunami-page") != null`); await note(); const place = await boxOf(CARD);
   await pressCard(); await note();
   const shut = gate(quiet); detailAnswer = shut.answer; await show(under(2, false)); await note(); await show(under(2, true)); await note();
-  const spot = [place.r - 12, place.t + 60], blocked = [await hold()]; shut.open(); blocked.push(await until(`window.__held.length > 0`));
-  for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, ...spot); blocked.push(await release()); await note(); await pressCard(); await note();
+  // 押す所は、F に覆われた地震のカード（描いてある画面のままなら、押すと前へ出る）
+  const layerOfQuake = () => evaluate(`document.querySelector(".fx-quakes")?.parentElement.id ?? null`), low = await boxOf(".fx-quakes"), spot = [low.r - 12, low.t + 60], quakeAt = [await layerOfQuake()];
+  const blocked = [await hold()]; shut.open(); blocked.push(await until(`window.__held.length > 0`));
+  for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, ...spot); blocked.push(await release()); await note(); quakeAt.push(await layerOfQuake()); await pressCard(); await note();
   results.push({ id: "P4-TSS-T04 (b) 津波のカードの場所", status: "Record", detail: JSON.stringify(place) });
   check("P4-TSS-T04 (b) 一覧が消えて縮んだ間に警報へ上がった F は、一覧がそろって伸びても前に残り、描くまでの押下は効かず、描いた後の押下は効く", same(over, [[365, "cards-middle", "cards-top"], [365, "cards-top", "cards-middle"], [274, "cards-top", "cards-top"], [274, "cards-top", "cards-top"], [365, "cards-middle", "cards-top"], [365, "cards-top", "cards-middle"]])
-    && place.t === 433 && same(blocked, [true, true, true]), JSON.stringify({ over, blocked }));
+    && place.t === 433 && same(blocked, [true, true, true]) && same(quakeAt, ["cards-middle", "cards-middle"]), JSON.stringify({ over, blocked, quakeAt }));
   closing = sea([NIGHT], [report(5, 1, 26), report(6, 1, 26, top(), "VTSE52")])();
   detailAnswer = noRows;
   }
