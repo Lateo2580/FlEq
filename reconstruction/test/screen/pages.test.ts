@@ -30,7 +30,7 @@ async function receive(...files: readonly string[]): Promise<DisplayWireSnapshot
 }
 // 製品のカードで組んだ画面と、その画面を描いてある時の 1 秒ごとの処理
 const draw = (snapshot: DisplayWireSnapshot, pages: PageState): ShellFrame => screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0,
-  page: { left: 0, right: 0 }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page }, shell: IDLE, silent: false, map: null });
+  page: { left: 0, right: 0 }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page }, shell: IDLE, silent: false, map: null, tsunamiLines: null });
 function ticks(snapshot: DisplayWireSnapshot, pages: PageState, count: number): PageState {
   for (let i = 0; i < count; i++) pages = nextPages(pages, draw(snapshot, pages), eewLevels(snapshot));
   return pages;

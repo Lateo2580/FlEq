@@ -32,7 +32,7 @@ const shapeFile = (name: string): unknown => JSON.parse(readFileSync(join(__dirn
 const SHAPES: ShellMapShapes = { scale: 100, areas: required(readShapes(shapeFile("forecastLocalE.overview"))), anchors: required(readAnchors(shapeFile("forecastLocalE.anchors"))), pref: required(readShapes(shapeFile("pref.overview"))) };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const draw = (snapshot: DisplayWireSnapshot | null, extra: Partial<ShellFrameInput> = {}, unsupported = false): ShellFrame => screenFrame({ state: { snapshot, unsupported, changed: [], detail: null },
-  nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: SHAPES, ...extra });
+  nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: SHAPES, tsunamiLines: null, ...extra });
 
 // 期待の塗りは電文から作る: 区域の番号と、震度の上の値の色
 const TOKENS: Readonly<Record<string, string>> = { "1": "int-1", "2": "int-2", "3": "int-3", "4": "int-4", "5-": "int-5m", "5+": "int-5p", "6-": "int-6m", "6+": "int-6p", "7": "int-7" };

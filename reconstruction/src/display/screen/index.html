@@ -71,6 +71,10 @@
   #map-hatch-line { fill: var(--c-line-region); }
   .map-int7-line { fill: none; stroke: var(--c-ink-dark); }
   .map-int7-edge { fill: none; stroke: var(--c-int-7-edge); }
+  /* 津波の線（P4-TSL-AC02・AC10）。色と太さは use に置く。消えている間は、3 つのまとまりを #map の class 1 つで一緒に隠す */
+  .map-tsunami { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  #map-tsunami-dark { stroke: var(--c-ink-dark); }
+  #map.is-tsunami-off .map-tsunami { visibility: hidden; }
   .map-label { font-size: var(--map-glyph-size); font-weight: 700; text-anchor: middle; dominant-baseline: central; }
   .map-link { stroke: var(--c-line); stroke-width: var(--map-name-link); }
   /* 名札と札「予測震度」（§3 の 6・7）。箱の大きさは字で決まり、x・y は箱の中心 */

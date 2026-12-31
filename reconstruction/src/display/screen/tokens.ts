@@ -9,7 +9,7 @@ const LAYOUT = {
   left: { x: 40, w: 540, top: 40, usable: 903 },
   right: { x: 1340, w: 540, top: 40, h: 1000 },
   clock: { w: 540, h: 80, x: 40, y: 960, sixX: 824, sixW: 272 },
-  status: { centerX: 960, top: 40, gap: 16, one: 48, two: 88, alert: 80, line: 40, pad: 8, lead: 18, names: 420, char: 30, dot: 15 }, // gap・one・two・alert は状態の行の間、1 行の字と 2 行に折った字と赤い 1 行の高さ（P4-SN-AC04）。line から後ろは分野の行の、1 段の高さ、上下の内側の和、状態の字と名前の間、名前の 1 段の幅の上限、折る所を決める字と「・」の幅（P4-DR-AC02 (4)・AC03）。高さと幅は仮の値で、Pi の画面で決め直す
+  status: { centerX: 960, top: 40, gap: 16, one: 48, two: 88, alert: 80, line: 40, pad: 8, lead: 18, names: 420, char: 30, dot: 15, fold: 720 }, // fold は津波の線を引けない時の行を折る境の幅（P4-TSL-D-ROW-FOLD）。gap・one・two・alert は状態の行の間、1 行の字と 2 行に折った字と赤い 1 行の高さ（P4-SN-AC04）。line から後ろは分野の行の、1 段の高さ、上下の内側の和、状態の字と名前の間、名前の 1 段の幅の上限、折る所を決める字と「・」の幅（P4-DR-AC02 (4)・AC03）。高さと幅は仮の値で、Pi の画面で決め直す
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
   pageMarkGap: 8,
@@ -51,7 +51,7 @@ const LAYOUT = {
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
     // 県境 pref は陸の形で切り抜くので、海岸はその半分の 1px になる（§3 の 3）
-    pad: 20, pref: 2, region: 1,
+    pad: 20, pref: 2, region: 1, tsunami: { major: 8, warning: 4, advisory: 4, dark: 1, inland: 1, on: 3000, off: 500 }, // 津波の線の太さと暗い線の太さ、津波警報・津波注意報の線のうち陸の側に置く幅、点灯と消灯の ms（P4-TSL-AC02 (2)(3)・AC10 (1)。Pi の段 2 で決め直せる）
     // 震度 7 の枠（§3 の 4）。small は外接の短い辺がこれ未満の区域を外側にする境（P4-MAP-D-INT7-OUTSIDE）
     int7: { edge: 2, line: 1, small: 30 },
     hatch: { line: 2, gap: 6 },

@@ -1,6 +1,6 @@
-// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09。終わりに P4-EMAP-T03・P4-MRT-T03）。node reconstruction/test/map/smoke.mjs
+// P4-MAP-T07・T08 実 Chrome の smoke（P4-MAP-AC02〜AC06・AC08・AC09。終わりに P4-EMAP-T03・P4-MRT-T03・P4-TSL-T04）。node reconstruction/test/map/smoke.mjs
 // 統合担当が開発機で走らせる（子の sandbox は listen できない）。先に tsc の 4 本（reconstruction/dist と dist/screen を作る）が要る。
-// dist/screen の module を一時の dir へ写し、試験用のカードの登録（cards.js）と、frame・表示スケール・描き直しの入口を読む 3 か所だけを差し替える（製品の module は変えない）。
+// dist/screen の module を一時の dir へ写し、試験用のカードの登録（cards.js）と、frame・表示スケール・描き直しの入口を読む 3 か所と、点滅を止める 1 か所だけを差し替える（製品の module は変えない）。
 import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs"; import { createServer, request as httpRequest } from "node:http";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
@@ -35,7 +35,8 @@ const patch = (pattern, replacement) => {
 // frame の map・marks・mapTitle・status を window.__mapFrame で差し替える（部品だけを見る場面。最後の P4-EMAP-T03 は差し替えずに、届いた値から描く）
 patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
-patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame; window.__mapAskedAt = () => mapAskedAt;\nboot();"); patch(/drawMap\(next\);/, (call) => `${call} window.__drew?.(client.snapshot?.sequence ?? null);`); patch(/armClock\(at\);\s*checkNow\(\);/, (call) => `${call} window.__checked?.();`); // P4-MRT-T03: 描いた 1 回ごと・約 1 秒ごとの確かめの記録
+patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame; window.__mapAskedAt = () => landSet.askedAt;\nboot();"); patch(/drawMap\(next\);/, (call) => `${call} window.__drew?.(client.snapshot?.sequence ?? null);`); patch(/armClock\(at\);\s*checkNow\(\);/, (call) => `${call} window.__checked?.();`); // P4-MRT-T03: 描いた 1 回ごと・約 1 秒ごとの確かめの記録
+patch(/blink\(!lit\)/, `blink(window.__hold == null ? !lit : window.__hold === "lit")`); // P4-TSL-T04: 津波の線の点滅を、点灯（lit）か消灯（off）に止める。null なら製品のまま
 writeFileSync(join(modules, "main.js"), main);
 
 // 形の file の中身を G0 の形でない JSON に替えた dir
@@ -186,8 +187,9 @@ async function run() {
   servers.push(server);
   await chrome.open(`http://127.0.0.1:${server.port}/display`);
   check("T07 形の要素ができる", await until(`(document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 1000`, 15000), "#map-land-shape");
+  await until(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length >= 4`);
   const resources = await evaluate(`performance.getEntriesByType("resource").map((entry) => new URL(entry.name).pathname).filter((path) => path.startsWith("/display/map/")).sort()`);
-  check("T07 取った形の file が 3 つ（P4-MAP-RES-01）", JSON.stringify(resources) === JSON.stringify(["/display/map/forecastLocalE.anchors.v1.json", "/display/map/forecastLocalE.overview.v1.json", "/display/map/pref.overview.v1.json"]), JSON.stringify(resources));
+  check("T07 取った形の file が 4 つ（P4-MAP-RES-01、P4-TSL-T04 (d)）", JSON.stringify(resources) === JSON.stringify(["/display/map/forecastLocalE.anchors.v1.json", "/display/map/forecastLocalE.overview.v1.json", "/display/map/pref.overview.v1.json", "/display/map/tsunamiArea.overview.v1.json"]), JSON.stringify(resources));
   const expected = await evaluate(`(async () => { const map = await import("/display/map.js"); const pref = map.readShapes(await (await fetch("/display/map/pref.overview.v1.json")).json()); return map.shapePaths(pref, map.overviewView(100)).map((item) => item.d).join(""); })()`);
   const landD = () => evaluate(`document.getElementById("map-land-shape").getAttribute("d")`);
   server.publishWire(snapshot(1, 0), true);
@@ -387,7 +389,7 @@ async function run() {
   // ---- P4-MRT-T03（P4-MRT-AC01〜AC04・AC07）: 地図の file の取り直し。frame は差し替えない。30 秒は、画面の単調な時計を進めて待たずに見る（P4-SR-T03 と同じ形） ----
   // Date.now は止め、分の替わり目の描き直しを入れない（描き直しを頼み忘れても地図が出てしまうため）。秒の境目に止め、時計の tick は 1.02 秒ごとのまま
   // __draws は描いた 1 回ごとの記録、__drawn は最後に描いた時の地図の字（切り抜きの定義を含む）、__checks は約 1 秒ごとの確かめの時刻
-  const COLOR_ROW = "予測震度の色を表示できません", LAND_ROW = "地図の陸を表示できません", LABEL_ROW = "予測震度の数字を表示できません", ALL_ROW = "地図を表示できません";
+  const COLOR_ROW = "予測震度の色を表示できません", LAND_ROW = "地図の陸を表示できません", LABEL_ROW = "予測震度の数字を表示できません", ALL_ROW = "地図を表示できません", LINE_ROW = "津波の線を表示できません";
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
     const monotonic = performance.now, wall = Math.floor(Date.now() / 1000) * 1000;
     window.__skew = 0; performance.now = () => monotonic.call(performance) + window.__skew; Date.now = () => wall;
@@ -395,7 +397,7 @@ async function run() {
     window.__checks = []; window.__checked = () => { window.__checks.push(performance.now()); const once = window.__once; window.__once = null; once?.(); };
     window.__draws = []; window.__drew = (sequence) => {
       window.__draws.push({ at: performance.now(), sequence, land: (document.getElementById("map-land-shape")?.getAttribute("d") ?? "").length > 0,
-        rows: [...document.querySelectorAll("#status > .row")].map((row) => row.textContent).filter((text) => ${JSON.stringify([COLOR_ROW, LAND_ROW, LABEL_ROW, ALL_ROW])}.includes(text)),
+        rows: [...document.querySelectorAll("#status > .row")].map((row) => row.textContent).filter((text) => ${JSON.stringify([COLOR_ROW, LAND_ROW, LABEL_ROW, ALL_ROW, LINE_ROW])}.includes(text)),
         painted: document.querySelectorAll("#map-regions > g[display=inline], #map-regions-7 > g[display=inline]").length, labels: [...document.querySelectorAll(".map-label")].map((text) => text.textContent),
         crosses: document.querySelectorAll("#map g[transform^='translate']").length, names: [...document.querySelectorAll(".map-name")].map((name) => name.textContent), title: document.getElementById("map-title")?.textContent ?? null });
       window.__drawn = window.__picture();
@@ -406,7 +408,8 @@ async function run() {
   const last = (test) => `((draw) => draw != null && (${test}))(window.__draws.at(-1))`;
   const rowsAre = (...rows) => last(`JSON.stringify(draw.rows) === ${JSON.stringify(JSON.stringify(rows))}`);
   const WHOLE = last("draw.land && draw.painted > 0 && draw.labels.length > 0 && draw.rows.length === 0"); // 3 つとも読めた地図
-  const mapRequests = () => evaluate(`performance.getEntriesByType("resource").filter((entry) => new URL(entry.name).pathname.startsWith("/display/map/")).length`);
+  const LAND_FILE = /^(pref|forecastLocalE)\./; // 地図の 3 つの file。津波の線の file は別の組（P4-TSL-AC05）
+  const mapRequests = () => evaluate(`performance.getEntriesByType("resource").filter((entry) => ${LAND_FILE}.test(new URL(entry.name).pathname.replace("/display/map/", ""))).length`);
   // 1 度出た物が、その後のどの描画でも消えない
   const stays = (list, test) => { const from = list.findIndex(test); return from >= 0 && list.slice(from).every(test); };
   const seen37 = (draw, want) => same([draw?.land, draw?.painted, draw?.labels.length, draw?.crosses, draw?.names, draw?.title, draw?.rows], [want.land, want.painted, want.labels, 1, ["豊後水道"], "予測震度", want.rows]);
@@ -437,14 +440,14 @@ async function run() {
     && same([mendedDraws[0].painted, mendedDraws[0].labels, mendedDraws[0].crosses, mendedDraws[0].names, mendedDraws[0].title, mendedDraws[0].rows], [35, ["3"], 1, ["日向灘"], "予測震度", []]) && asked === 4,
     JSON.stringify({ mendedDraws, same: mendedPicture === freshPicture, asked }));
 
-  // 地図の file の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何の file の何回目の要求かから、返すまでの ms（Infinity は返さない、null は 503 の見出しだけを返して本文を終えない）か、それを後で決める Promise を返す
+  // names に合う形の file（既定は地図の 3 つ）の要求だけを自分で返し、ほかは製品の server へ流す中継。wait は、何の file の何回目の要求かから、返すまでの ms（Infinity は返さない、null は 503 の見出しだけを返して本文を終えない）か、それを後で決める Promise を返す
   // seen は、地図の file の要求の数・残っている数・同時に残った最多・返し終える前に切れた数・頼まれた file・組の最初の要求を受けた直前に残っていた数。読めない file は毎回の組で頼まれるので、初めて見る回数の要求が組の最初になる
-  const relay = async (wait) => {
+  const relay = async (wait, names = LAND_FILE) => {
     const product = await serve(SHAPES), seen = { requests: 0, open: 0, most: 0, cut: 0, names: [], left: [] }, times = {};
     product.publishWire(eewSnapshot(1, report, paints), true);
     const front = createServer(async (incoming, outgoing) => {
       const name = /^\/display\/map\/([\w.]+)$/.exec(incoming.url)?.[1];
-      if (name == null) {
+      if (name == null || !names.test(name)) {
         const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: incoming.headers }, (answer) => {
           answer.on("error", () => outgoing.destroy());
           outgoing.writeHead(answer.statusCode, answer.headers); outgoing.flushHeaders(); answer.pipe(outgoing);
@@ -467,7 +470,7 @@ async function run() {
     });
     await new Promise((done) => front.listen(0, "127.0.0.1", done));
     servers.push({ close: () => { front.closeAllConnections(); front.close(); return product.close(); } });
-    return { url: `http://127.0.0.1:${front.address().port}/display`, seen };
+    return { url: `http://127.0.0.1:${front.address().port}/display`, seen, publish: (value) => product.publishWire(value, true) };
   };
   const isPref = (name) => name.startsWith("pref."), isAnchors = (name) => name.includes(".anchors.");
   // 最初に何かが出た描画: 5 秒の後で、陸・× 印・名札・「予測震度」と、色・数字の 2 行が 1 回で出る。その前の描画には、陸も行も無い
@@ -590,6 +593,327 @@ async function run() {
   const lateChecks = await evaluate("window.__checks.length");
   check("P4-MRT-T03 (e) 30,200ms に届いた代表点の数字が、次の確かめより先に出て行が消え、その後の確かめでも要求は 3 のまま", Math.abs(jumped.since - 30200) < 5 && seen37(lateDraw, { land: true, painted: 35, labels: 2, rows: [] }) && lateDraw.at < nextCheck
     && lateChecks >= jumped.checks + 2 && late.seen.requests === 3 && late.seen.cut === 0, JSON.stringify({ jumped, lateDraw, nextCheck, lateChecks, seen: late.seen }));
+
+  // ---- P4-TSL-T04（P4-TSL-AC02・AC03・AC05・AC06・AC10）: 津波の線。30 秒は、上と同じく画面の単調な時計を進めて見る ----
+  // (a)〜(k) は点灯で止めて画素を読む。(f) の終わりの 2 つと (l)(m) は、下で止めるのをやめてから見る
+  const holding = (await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__hold = "lit";` })).identifier;
+  const areasOf = (table) => table.flatMap(([cls, codes]) => codes.split(" ").map((code) => [code, cls]));
+  // 能登（EventID 20240101161010）の 16:22・20:30・翌 01:15 の区分
+  const noto = areasOf([["majorWarning", "360"], ["warning", "240 340 341 350 361 370 520"], ["advisory", "102 110 111 200 230 500 540 550 551 700 711 720 731"], ["forecast", "101 120 201 202 730"]]);
+  const eased = noto.map(([code, cls]) => [code, code === "360" ? "warning" : cls]);
+  const calmed = noto.map(([code, cls]) => [code, cls === "forecast" ? cls : "advisory"]);
+  const withTsunami = (base, forecast) => ({ ...base, current: { ...base.current, tsunami: { ...base.current.tsunami, wire: { composites: [{ forecast, observed: [] }], forecasts: [] } } } });
+  const ANY = /./, isLine = (name) => name.startsWith("tsunamiArea."), drawnLines = `document.querySelectorAll("#map-tsunami-sea > use").length`, landOut = last("draw.land");
+  const lastRows = () => evaluate("window.__draws.at(-1)?.rows"), RGB = { major: [211, 99, 251], warning: [255, 117, 92], advisory: [249, 219, 56], dark: [0, 0, 0], sea: [12, 16, 40], land: [44, 49, 61], edge: [255, 216, 74], int7: [192, 28, 146], cross: [255, 23, 68] };
+  // 予報区の海岸の線から k px（正は海の側、負は陸の側、0 は線の上）の点を実の形から選ぶ。線分の中点から法線の向きへ k 進んだ点のうち、線からの距離が本当に k（±0.25）で、±0.2px の 4 点も同じ側にあり、
+  // ほかの全部の予報区の線（線が出ていなくても、海の側を切る）から 12px（k が 0 の時は 3px）離れ、陸の側の 2px から先では陸の形の線（県境と海岸）にも掛からない点を、全体から均等に limit 個まで
+  const coastPoints = (code, k, limit) => evaluate(`(() => {
+    const NS = "http://www.w3.org/2000/svg", k = ${k}, own = document.getElementById("map-tsunami-${code}"), d = own.getAttribute("d"), land = document.getElementById("map-land-shape"), made = [];
+    const probe = (value, width) => { const path = document.createElementNS(NS, "path"); path.setAttribute("d", value); path.setAttribute("fill", "none"); path.setAttribute("stroke", "black"); path.setAttribute("stroke-width", width); document.querySelector("#map defs").append(path); made.push(path); return path; };
+    const rest = [...document.querySelectorAll('path[id^="map-tsunami-"]')].filter((path) => path !== own).map((path) => path.getAttribute("d")).join("");
+    const others = probe(rest, k === 0 ? 6 : 24), border = probe(land.getAttribute("d"), 3), below = probe(d, 2 * Math.abs(k) - 0.5), above = probe(d, 2 * Math.abs(k) + 0.5);
+    const hit = (path, x, y) => path.isPointInStroke(new DOMPoint(x, y)), ashore = (x, y) => land.isPointInFill(new DOMPoint(x, y)), found = [];
+    const fits = (x, y) => hit(above, x, y) && !hit(below, x, y) && [[0.2, 0], [-0.2, 0], [0, 0.2], [0, -0.2]].every(([dx, dy]) => ashore(x + dx, y + dy) === k < 0) && !(k < -2 && hit(border, x, y));
+    for (const piece of d.split("M").filter(Boolean)) {
+      const line = piece.split("L").map((text) => text.split(" ").map(Number));
+      for (let i = 1; i < line.length; i++) {
+        const [px, py] = line[i - 1], [qx, qy] = line[i], length = Math.hypot(qx - px, qy - py);
+        if (length < 0.6) continue;
+        for (const side of k === 0 ? [0] : [1, -1]) {
+          const x = (px + qx) / 2 - (qy - py) / length * side * k, y = (py + qy) / 2 + (qx - px) / length * side * k;
+          if (!hit(others, x, y) && (k === 0 || fits(x, y))) found.push({ x, y });
+        }
+      }
+    }
+    for (const path of made) path.remove();
+    return Array.from({ length: Math.min(${limit}, found.length) }, (_, i) => found[Math.floor(i * found.length / Math.min(${limit}, found.length))]); })()`);
+  const colorsAt = async (code, k, limit) => { const out = []; for (const { x, y } of await coastPoints(code, k, limit)) out.push(await pixel(x, y)); return out; };
+  const all = (colors, name) => colors.length > 0 && colors.every((rgb) => near(rgb, RGB[name]));
+  const bands = async (code, wants) => {
+    const seen = [];
+    for (const [k, name] of wants) seen.push([k, name, await colorsAt(code, k, 5)]);
+    return { ok: seen.every(([, name, colors]) => all(colors, name)), seen };
+  };
+  const hideLabels = () => evaluate(`document.head.append(Object.assign(document.createElement("style"), { textContent: ".map-label { visibility: hidden; }" })); true`); // 区域の字は線より手前に出るので、画素を読む間は隠す
+
+  const coastal = await serve(SHAPES);
+  servers.push(coastal);
+  coastal.publishWire(withTsunami(snapshot(1, 0), noto), true);
+  await chrome.open(`http://127.0.0.1:${coastal.port}/display`);
+  await until(`${landOut} && ${drawnLines} === 21`, 15000);
+  const major = await bands("360", [[0.5, "major"], [2, "major"], [7, "major"], [9, "sea"], [-0.5, "dark"], [-3, "land"]]);
+  check("P4-TSL-T04 (a)(b) 大津波警報（360）: 海の側へ 8px が紫、陸の側は 1px の暗い線の先が陸で、紫は無い", major.ok, JSON.stringify(major));
+  for (const [code, name] of [["340", "warning"], ["200", "advisory"]]) {
+    const thin = await bands(code, [[0.5, name], [1.5, name], [2.5, name], [4.5, "sea"], [-0.5, name], [-1.5, "dark"], [-3, "land"]]);
+    check(`P4-TSL-T04 (a)(b) ${name}（${code}）: 海の側へ 3px と陸の側へ 1px が自分の色、その先の 1px が暗い線`, thin.ok, JSON.stringify(thin));
+  }
+  const strokes = await evaluate(`(() => { const uses = [...document.querySelectorAll(".map-tsunami > use")]; return { count: uses.length, colors: new Set([...document.querySelectorAll("#map-tsunami-sea > use")].map((use) => getComputedStyle(use).stroke)).size,
+    round: uses.every((use) => getComputedStyle(use).strokeLinecap === "round" && getComputedStyle(use).strokeLinejoin === "round"), all: document.querySelectorAll('[id^="map-tsunami-"], [id^="map-tsunami-cut-"] > path, .map-tsunami > use').length }; })()`);
+  // 21 予報区の、海の側・暗い線・（大津波警報を除く）海岸の 2px で 62。ほかに、66 予報区の線の path・切り抜き・切り抜きの path と、まとまり 3 つ
+  check("P4-TSL-T04 (a) 3 つの色の線があり、どの線も端と角が round、要素は P4-TSL-RES-02 の内", same(strokes, { count: 62, colors: 3, round: true, all: 263 }), JSON.stringify(strokes));
+
+  // 海岸の近くの画素をまとめて読む。a の海岸と b の海岸までの距離（px の中心から線分まで）が test を満たし、陸の外に在る px と、その色
+  const seaPixels = async (a, b, test) => {
+    const found = await evaluate(`(() => {
+      const land = document.getElementById("map-land-shape"), segments = (code) => document.getElementById("map-tsunami-" + code).getAttribute("d").split("M").filter(Boolean).flatMap((piece) => { const v = piece.split("L").map((text) => text.split(" ").map(Number)); return v.slice(1).map((q, i) => [v[i], q]); });
+      const far = (list, x, y) => Math.min(...list.map(([[px, py], [qx, qy]]) => { const dx = qx - px, dy = qy - py, t = Math.min(1, Math.max(0, ((x - px) * dx + (y - py) * dy) / (dx * dx + dy * dy || 1))); return Math.hypot(x - px - t * dx, y - py - t * dy); }));
+      const A = segments("${a}"), B = segments("${b}"), xs = B.flat().map(([x]) => x), ys = B.flat().map(([, y]) => y), out = [];
+      for (let x = Math.floor(Math.min(...xs)) - 8; x < Math.max(...xs) + 8; x++) for (let y = Math.floor(Math.min(...ys)) - 8; y < Math.max(...ys) + 8; y++) {
+        const cx = x + 0.5, cy = y + 0.5, b = far(B, cx, cy);
+        if (b > 8 || land.isPointInFill(new DOMPoint(cx, cy))) continue;
+        const a = far(A, cx, cy);
+        if (${test}) out.push([x, y]);
+      }
+      return out; })()`);
+    if (found.length === 0) return [];
+    const x0 = Math.min(...found.map(([x]) => x)), y0 = Math.min(...found.map(([, y]) => y)), width = Math.max(...found.map(([x]) => x)) - x0 + 1, height = Math.max(...found.map(([, y]) => y)) - y0 + 1;
+    const { data } = await send("Page.captureScreenshot", { format: "png", clip: { x: x0, y: y0, width, height, scale: 1 } });
+    // canvas で PNG を画素に戻す
+    const rgba = await evaluate(`(async () => { const image = await createImageBitmap(await (await fetch("data:image/png;base64,${data}")).blob()), canvas = new OffscreenCanvas(image.width, image.height), context = canvas.getContext("2d");
+      context.drawImage(image, 0, 0); return [image.width, [...context.getImageData(0, 0, image.width, image.height).data]]; })()`);
+    if (rgba[0] !== width) throw new Error(`撮った幅 ${rgba[0]} が ${width} でない`);
+    return found.map(([x, y]) => { const at = ((y - y0) * width + x - x0) * 4; return rgba[1].slice(at, at + 3); });
+  };
+  const count = (colors, name) => colors.filter((rgb) => near(rgb, RGB[name])).length;
+  // b の海岸から 8px 以内で、a の海岸までの方が 3px 以上短い海
+  const NEARER = "a + 3 <= b";
+  const toyama = await seaPixels("350", "360", NEARER);
+  check("P4-TSL-T04 (j) 能登 16:22: 富山県の海岸の方が近い海に、能登の紫が無い", toyama.length > 0 && count(toyama, "major") === 0, JSON.stringify({ pixels: toyama.length, major: count(toyama, "major") }));
+
+  // (c) 予測震度 7 の石川県能登（細分区域 390）を、津波予報区 360 に重ねる
+  await evaluate(`document.getElementById("map-tsunami-360").__smoke = true`);
+  await hideLabels();
+  const seabed = { ...report, epi: null }, shake = [["390", 9]];
+  coastal.publishWire(withTsunami(eewSnapshot(2, seabed, shake), noto), true);
+  await until("window.__draws.at(-1)?.sequence === 2");
+  const layered = { major: await colorsAt("360", 6, 8), edge: await colorsAt("360", 1, 8), int7: await colorsAt("360", -3, 8) };
+  check("P4-TSL-T04 (c) 大津波警報の海岸が震度 7: 線の紫・枠の黄・震度 7 の塗りが全部在る", Object.entries(layered).every(([name, colors]) => colors.some((rgb) => near(rgb, RGB[name]))), JSON.stringify(layered));
+  coastal.publishWire(withTsunami(eewSnapshot(3, seabed, shake), eased), true);
+  await until("window.__draws.at(-1)?.sequence === 3");
+  const strip = [...await colorsAt("360", 0.5, 8), ...await colorsAt("360", -0.5, 8)];
+  check("P4-TSL-T04 (c) 津波警報に替えると、360 の海岸の 2px は枠と塗りの手前で津波警報の色。形の要素は同じ物のまま", strip.length === 16 && all(strip, "warning") && await evaluate(`document.getElementById("map-tsunami-360").__smoke === true`), JSON.stringify(strip));
+  const coastline = JSON.parse(readFileSync(join(SHAPES, "tsunamiArea.overview.v1.json"), "utf8")).features.find((item) => item.properties.code === "360").geometry;
+  const shore = coastline.type === "LineString" ? coastline.coordinates : coastline.coordinates[0], [lon, lat] = shore[Math.floor(shore.length / 2)];
+  const spot = await evaluate(`(async () => { const map = await import("/display/map.js"), view = map.overviewView(100), [x, y] = map.project(${lon}, ${lat}); return { x: view.scale * x + view.tx, y: view.scale * y + view.ty }; })()`);
+  const under = await pixel(spot.x, spot.y);
+  coastal.publishWire(withTsunami(eewSnapshot(4, { ...report, epi: { text: `+${lat}+${lon}-10000/`, cut: false } }, []), eased), true); // 海岸の 2px が在る区分のまま見る
+  await until("window.__draws.at(-1)?.sequence === 4");
+  const over = await pixel(spot.x, spot.y);
+  check("P4-TSL-T04 (c) 海岸の上の × 印は線の手前", near(under, RGB.warning) && near(over, RGB.cross), JSON.stringify({ spot, under, over }));
+
+  // 同じページで、2 予報区（711・720）が線なしの区分になり、続けて全部解除になる
+  const shownUses = () => evaluate(`[...document.querySelectorAll(".map-tsunami > use")].map((use) => use.parentNode.id.slice("map-tsunami-".length) + use.getAttribute("href").slice("#map-tsunami-".length)).sort()`);
+  const beforeLift = await shownUses();
+  coastal.publishWire(withTsunami(snapshot(5, 0), eased.map(([code, cls]) => [code, code === "711" || code === "720" ? "forecast" : cls])), true);
+  await until("window.__draws.at(-1)?.sequence === 5");
+  const fewer = await shownUses();
+  coastal.publishWire(withTsunami(snapshot(6, 0), []), true);
+  await until("window.__draws.at(-1)?.sequence === 6");
+  const lifted = await shownUses();
+  check("P4-TSL-T04 線なしの区分になった予報区だけ、海の側・暗い線・海岸の 2px が全部無くなり、全部解除で 0 になる", beforeLift.length === 63 && ["sea", "dark", "coast"].every((part) => ["711", "720"].every((code) => beforeLift.includes(part + code)))
+    && same(fewer, beforeLift.filter((item) => !/(711|720)$/.test(item))) && lifted.length === 0, JSON.stringify({ before: beforeLift.length, fewer: fewer.length, lifted }));
+
+  // (e) 線が先に読めた時と、陸が先に読めた時で、最後の画面が同じ
+  const scene = withTsunami(eewSnapshot(1, report, paints), noto), pictures = [];
+  for (const first of [isLine, (name) => !isLine(name)]) {
+    const staged = await relay((name) => (first(name) ? 0 : 3000), ANY);
+    staged.publish(scene);
+    await chrome.open(staged.url);
+    const alone = await until(first === isLine ? `${drawnLines} === 21 && document.getElementById("map-land") == null` : `${landOut} && ${drawnLines} === 0`, 10000);
+    await until(`${landOut} && ${drawnLines} === 21`, 15000);
+    pictures.push({ alone, lines: await evaluate(drawnLines), picture: await evaluate("window.__picture()") });
+  }
+  check("P4-TSL-T04 (e) 線と陸のどちらが先に読めても、最後に両方があり、同じ画面になる", pictures.every(({ alone, lines }) => alone && lines === 21) && pictures[0].picture === pictures[1].picture, JSON.stringify(pictures.map(({ alone, lines, picture }) => ({ alone, lines, length: picture.length }))));
+
+  // (f) 線の file だけが読めない（503）。直すと、新しい snapshot が無くても 30 秒の後に線が出る。津波の値が無ければ取り直さない
+  let down = true, asks = 0;
+  const lineless = await relay((name) => { if (!isLine(name)) return 0; asks++; return down ? null : 0; }, ANY);
+  lineless.publish(scene);
+  await chrome.open(lineless.url);
+  await until(last(`draw.land && draw.painted > 0 && draw.rows.length > 0`), 15000);
+  const without = { rows: await lastRows(), painted: (await evaluate(readMap)).painted, lines: await evaluate(drawnLines), asks };
+  check("P4-TSL-T04 (f) 線の file だけが読めない: 陸と予測震度の塗りが出て、行が 1 つ", same(without, { rows: [LINE_ROW], painted: 35, lines: 0, asks: 1 }), JSON.stringify(without));
+  down = false;
+  await evaluate("window.__skew = 30000; true");
+  await until(`${drawnLines} > 0`);
+  const back = { lines: await evaluate(drawnLines), rows: await lastRows(), sequence: await evaluate("window.__draws.at(-1)?.sequence"), asks };
+  check("P4-TSL-T04 (f) 直すと、新しい snapshot が無くても、30 秒の後に線が出て行が消える", same(back, { lines: 21, rows: [], sequence: 1, asks: 2 }), JSON.stringify(back));
+  down = true; asks = 0;
+  lineless.publish(eewSnapshot(2, report, paints));
+  await chrome.open(lineless.url);
+  await until(last("draw.land && draw.sequence === 2"), 15000);
+  await evaluate("window.__skew = 30000; true");
+  await sleep(3000);
+  const calm = { asks, rows: await lastRows() };
+  check("P4-TSL-T04 (f) 津波の値の無いページでは、30 秒進めても、線の file の要求は開いた時の 1 回だけで、行は無い", same(calm, { asks: 1, rows: [] }), JSON.stringify(calm));
+
+  // (g) 線の file の応答が返らない
+  const mute = await relay((name) => (isLine(name) ? Infinity : 0), ANY);
+  mute.publish(scene);
+  await chrome.open(mute.url);
+  await until(`window.__draws.at(-1)?.rows.includes("${LINE_ROW}") === true`, 10000);
+  const lateRow = (await draws()).find((draw) => draw.rows.includes(LINE_ROW));
+  check("P4-TSL-T04 (g) 線の file の応答が返らないと、5 秒の後に行が出る", lateRow != null && lateRow.at >= 5000 && lateRow.at < 8000, JSON.stringify(lateRow));
+
+  // (h) 陸の file だけ・地図の 3 つの file が全部読めない
+  const lineOnSea = async () => ({ lines: await evaluate(drawnLines), dark: await evaluate(`document.getElementById("map-tsunami-dark") != null`), purple: near(await pixel(spot.x, spot.y), RGB.major) });
+  let sunk = true;
+  const landless = await relay((name) => (sunk && isPref(name) ? null : 0), ANY);
+  landless.publish(scene);
+  await chrome.open(landless.url);
+  await until(`${rowsAre(LAND_ROW)} && ${drawnLines} > 0`, 15000);
+  const afloat = await lineOnSea();
+  check("P4-TSL-T04 (h) 陸の file だけが読めない: 津波の線が出て、暗い線は無く、「地図の陸を表示できません」が在る", same(afloat, { lines: 21, dark: false, purple: true }) && same(await lastRows(), [LAND_ROW]), JSON.stringify(afloat));
+  sunk = false;
+  await evaluate("window.__skew = 30000; true");
+  await until(landOut);
+  const raisedPicture = await evaluate("window.__picture()"), raisedRows = await lastRows();
+  await chrome.open(landless.url);
+  await until(`${landOut} && ${drawnLines} === 21`, 15000);
+  const wholePicture = await evaluate("window.__picture()");
+  check("P4-TSL-T04 (h) 陸の file を直すと、30 秒の後に陸が出て、線の形と前後が、初めから全部読めたページと同じ", raisedRows.length === 0 && raisedPicture === wholePicture, JSON.stringify({ raisedRows, lengths: [raisedPicture.length, wholePicture.length] }));
+  const drowned = await relay((name) => (isLine(name) ? 0 : null), ANY);
+  drowned.publish(scene);
+  await chrome.open(drowned.url);
+  await until(`${rowsAre(ALL_ROW)} && ${drawnLines} > 0`, 15000);
+  const adrift = await lineOnSea();
+  check("P4-TSL-T04 (h) 地図の 3 つの file が全部読めない: 津波の線が海の色の上に出て、「地図を表示できません」が在る", same(adrift, { lines: 21, dark: false, purple: true }) && same(await lastRows(), [ALL_ROW]), JSON.stringify(adrift));
+
+  // 見本の電文の区分を写した通常の値
+  const KINDS = { 53: "majorWarning", 52: "majorWarning", 51: "warning", 62: "advisory", 71: "forecast" };
+  const sampleAreas = (file) => { const text = readFileSync(join(repo, `test/fixtures/${file}.xml`), "utf8");
+    return [...text.slice(text.indexOf("<Forecast>"), text.indexOf("</Forecast>")).matchAll(/<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>\s*<\/Area>\s*<Category>\s*<Kind>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)].map(([, code, kind]) => [code, KINDS[kind]]); };
+  const tally = (areas) => ["majorWarning", "warning", "advisory"].map((cls) => areas.filter(([, item]) => item === cls).length);
+
+  // (i) 狭い海を挟んで大津波警報と向かい合う津波警報の海岸
+  const busy = sampleAreas("32-39_12_02_250206_VTSE41");
+  coastal.publishWire(withTsunami(snapshot(7, 0), busy), true);
+  await chrome.open(`http://127.0.0.1:${coastal.port}/display`);
+  await until(`${landOut} && ${drawnLines} === 66`, 15000);
+  for (const [name, code] of [["岡山県", "560"], ["福岡県瀬戸内海沿岸", "710"]]) {
+    const shores = await colorsAt(code, 0, 8);
+    check(`P4-TSL-T04 (i) 大津波警報 29・津波警報 15・津波注意報 22 の日に、${name}の海岸に津波警報の色が在る`, same(tally(busy), [29, 15, 22]) && all(shores, "warning"), JSON.stringify({ tally: tally(busy), shores }));
+  }
+
+  // (j) 切り抜き: 青森県太平洋沿岸（201）と岩手県（210）が大津波警報、陸奥湾（202）は線なし
+  const tohoku = sampleAreas("32-39_11_09_250206_VTSE41");
+  coastal.publishWire(withTsunami(snapshot(8, 0), tohoku), true);
+  await until(`window.__draws.at(-1)?.sequence === 8 && ${drawnLines} === 23`);
+  const mutsu = await seaPixels("202", "201", NEARER), pacific = await colorsAt("201", 2, 5), border = await seaPixels("210", "201", "Math.min(a, b) <= 7 && Math.abs(a - b) <= 2");
+  check("P4-TSL-T04 (j) 陸奥湾の海岸の方が近い海に、青森県太平洋沿岸の紫が無く、太平洋の側には在る", same(tally(tohoku), [4, 4, 15]) && mutsu.length > 0 && count(mutsu, "major") === 0 && all(pacific, "major"), JSON.stringify({ tally: tally(tohoku), pixels: mutsu.length, major: count(mutsu, "major"), pacific }));
+  check("P4-TSL-T04 (j) 同じ区分が隣り合う境（岩手県と青森県太平洋沿岸）に、海の色の筋が無い", border.length > 0 && count(border, "sea") === 0 && count(border, "major") > 0, JSON.stringify({ pixels: border.length, sea: count(border, "sea"), major: count(border, "major") }));
+
+  // (k) 線の file の sea が無い・茨城県（300）の座標だけが範囲の外
+  for (const [name, change, purple] of [["sea が無い", (file) => { delete file.sea; }, true],
+    ["sea の茨城県だけが範囲の外", (file) => { file.sea.features.find((item) => item.properties.code === "300").geometry = { type: "Polygon", coordinates: [[[141, 36], [156, 36], [156, 37], [141, 36]]] }; }, false]]) {
+    const directory = mkdtempSync(join(work, "sea-")), file = JSON.parse(readFileSync(join(SHAPES, "tsunamiArea.overview.v1.json"), "utf8"));
+    for (const shape of ["pref.overview", "forecastLocalE.overview", "forecastLocalE.anchors"]) cpSync(join(SHAPES, `${shape}.v1.json`), join(directory, `${shape}.v1.json`));
+    change(file);
+    writeFileSync(join(directory, "tsunamiArea.overview.v1.json"), JSON.stringify(file));
+    const uncut = await serve(directory);
+    servers.push(uncut);
+    uncut.publishWire(withTsunami(snapshot(1, 0), tohoku), true);
+    await chrome.open(`http://127.0.0.1:${uncut.port}/display`);
+    await until(`${landOut} && ${drawnLines} === 23`, 15000);
+    const bay = count(await seaPixels("202", "201", NEARER), "major"), state = { lines: await evaluate(drawnLines), ibaraki: await evaluate(`document.querySelector('#map-tsunami-sea > use[href="#map-tsunami-300"]')?.getAttribute("clip-path") ?? null`), rows: await evaluate(`document.querySelectorAll("#status > .row").length`) };
+    check(`P4-TSL-T04 (k) ${name}: 23 予報区の線が全部在り、行は無く、陸奥湾の紫は${purple ? "在る" : "無い"}`, bay > 0 === purple && same(state, { lines: 23, ibaraki: null, rows: 0 }), JSON.stringify({ bay, state }));
+  }
+
+  // ---- 点滅を止めずに、時刻で見る。3 つのまとまり（海の側・暗い線・海岸の 2px）の見え方を、描画ごとに記録する: 1 は見える、0 は見えない、- は線が無い ----
+  await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: holding });
+  await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }); // この設定でも同じに点滅する（P4-TSL-AC10 (8)）
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
+    window.__blinks = [];
+    const look = () => {
+      const state = ["sea", "dark", "coast"].map((part) => { const use = document.querySelector("#map-tsunami-" + part + " > use"); return use == null ? "-" : getComputedStyle(use).visibility === "visible" ? "1" : "0"; }).join("");
+      if (state !== window.__blinks.at(-1)?.state) window.__blinks.push({ at: performance.now(), state });
+      requestAnimationFrame(look);
+    };
+    requestAnimationFrame(look);
+  })();` });
+  const stateIs = (state) => `window.__blinks.at(-1)?.state === "${state}"`;
+  // 見え方が替わるまでの長さ。最後の 1 つは、まだ続いているので入れない
+  const spans = async () => { const list = await evaluate("window.__blinks"); return list.slice(0, -1).map(({ state, at }, i) => [state, list[i + 1].at - at]); };
+  const about = (ms, want) => Math.abs(ms - want) <= 100;
+  const steady = (list) => list.length > 0 && list.every(([state, ms], i) => (state === "111" ? about(ms, 3000) : state === "000" && about(ms, 500)) && (i === 0 || state !== list[i - 1][0]));
+
+  // (f) 線の file を待たせ、その間に解除・引き下げの値を送ってから読ませる
+  for (const [name, areas] of [["全部解除", []], ["津波注意報へ引き下げ", calmed]]) {
+    let give = null;
+    const waiting = await relay((file) => (isLine(file) ? new Promise((done) => { give = () => done(0); }) : 0), ANY);
+    waiting.publish(withTsunami(snapshot(1, 0), noto));
+    await chrome.open(waiting.url);
+    await until(last("draw.land && draw.sequence === 1"), 15000);
+    waiting.publish(withTsunami(snapshot(2, 0), areas));
+    await until("window.__draws.at(-1)?.sequence === 2");
+    give();
+    await sleep(5000);
+    const seen = await spans(), colors = await evaluate(`[...new Set([...document.querySelectorAll("#map-tsunami-sea > use")].map((use) => use.style.stroke))]`), lines = await evaluate(drawnLines), changes = await evaluate("window.__blinks.map((item) => item.state)");
+    if (areas.length === 0) check(`P4-TSL-T04 (f) 線の file を待つ間に${name}: 読めた後も、線も点滅の切り替わりも 0`, lines === 0 && same(changes, ["---"]), JSON.stringify({ lines, changes }));
+    else check(`P4-TSL-T04 (f) 線の file を待つ間に${name}: 津波注意報の線だけが、点灯から始まる`, lines === 21 && same(colors, ["var(--c-tsunami-advisory)"]) && seen[0]?.[0] === "---" && steady(seen.slice(1)) && seen[1]?.[0] === "111", JSON.stringify({ lines, colors, seen }));
+  }
+
+  // (l) 能登 16:22。2 回目の点灯の途中に、区分の替わらない値を送る
+  coastal.publishWire(withTsunami(snapshot(9, 0), noto), true);
+  await chrome.open(`http://127.0.0.1:${coastal.port}/display`);
+  await until(`${landOut} && ${stateIs("000")}`, 15000);
+  await until(stateIs("111"));
+  await sleep(1500);
+  const from = (await evaluate("window.__blinks")).length - 1; // この点灯から後ろを数える
+  coastal.publishWire(withTsunami(snapshot(10, 1), noto), true);
+  await sleep(9000);
+  const beat = (await spans()).slice(from);
+  check("P4-TSL-T04 (l) 「動きを減らす」の設定でも、点灯 3 秒と消灯 0.5 秒（±0.1 秒）を 3 つのまとまりが同じ描画で繰り返し、区分の替わらない値では切り替わりの時刻が動かない",
+    steady(beat) && beat.length >= 4 && beat[0][0] === "111" && await evaluate("window.__draws.at(-1)?.sequence === 10"), JSON.stringify(beat));
+  coastal.publishWire(withTsunami(snapshot(11, 0), []), true);
+  await until(stateIs("---"));
+  const ended = (await evaluate("window.__blinks")).length;
+  await sleep(4000);
+  check("P4-TSL-T04 (l) 全部の解除の後は、切り替わりが無い", (await evaluate("window.__blinks")).length === ended && await evaluate(stateIs("---")), JSON.stringify(ended));
+  // 消えている間に陸の file を読ませる
+  let raise = null;
+  const rising = await relay((file) => (isPref(file) ? new Promise((done) => { raise = () => done(0); }) : 0), ANY);
+  rising.publish(withTsunami(snapshot(1, 0), noto));
+  await chrome.open(rising.url);
+  await until(`${rowsAre(LAND_ROW)} && ${stateIs("1-1")}`, 15000);
+  await evaluate(`new Promise((done) => { const look = () => (${stateIs("0-0")} ? done(true) : requestAnimationFrame(look)); look(); })`);
+  raise();
+  await until(landOut);
+  await until(stateIs("111"));
+  await until(stateIs("000"));
+  const joined = (await spans()).slice(-4), [lit, dim, dimmed, relit] = joined;
+  check("P4-TSL-T04 (l) 消えている間に陸の file が読めても、3 つのまとまりがそろったまま、切り替わりの時刻は動かない", same(joined.map(([state]) => state), ["1-1", "0-0", "000", "111"]) && about(lit[1], 3000) && about(dim[1] + dimmed[1], 500) && about(relit[1], 3000), JSON.stringify(joined));
+
+  // (m) 消灯で止めて見る。時計とカードを除いた画面を、同じ値から津波を除いた画面と比べる
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__hold = "off";` });
+  const shoot = async () => { await nextPaint(); return (await send("Page.captureScreenshot", { format: "png" })).data; };
+  coastal.publishWire(withTsunami(eewSnapshot(12, seabed, shake), calmed), true);
+  await chrome.open(`http://127.0.0.1:${coastal.port}/display`);
+  await until(`${landOut} && ${stateIs("111")}`, 15000);
+  await evaluate(`document.head.append(Object.assign(document.createElement("style"), { textContent: "#clock, #cards-top, #cards-middle { visibility: hidden; }" })); true`);
+  const litShot = await shoot();
+  await until(stateIs("000"));
+  const dark = await shoot();
+  coastal.publishWire(eewSnapshot(13, seabed, shake), true);
+  await until("window.__draws.at(-1)?.sequence === 13");
+  const plain = await shoot();
+  check("P4-TSL-T04 (m) 津波注意報と予測震度 7 が重なる石川県能登: 消えている間の地図の画素が、同じ値から津波を除いた画面と全部同じ。点いている間は違う", dark === plain && litShot !== plain && await evaluate(drawnLines) === 0, JSON.stringify([litShot.length, dark.length, plain.length]));
+  // 消えている間に区分の替わる値を送る。消灯に止めたまま送り、描いた 1 秒後に止めるのをやめる。前の時刻のまま続く形では、点くのが 1 秒より後になる
+  const steps = [["津波注意報から 20:30 発表の区分へ", calmed, eased], ["1 つの予報区だけ、津波警報から区分の分からない番号へ", eased, eased.map(([code, cls]) => [code, code === "360" ? "unknown" : cls])]];
+  for (const [i, [name, before, after]] of steps.entries()) {
+    const sequence = 14 + 2 * i;
+    coastal.publishWire(withTsunami(snapshot(sequence, 0), before), true);
+    await chrome.open(`http://127.0.0.1:${coastal.port}/display`);
+    await until(`${landOut} && ${stateIs("000")}`, 15000);
+    coastal.publishWire(withTsunami(snapshot(sequence + 1, 0), after), true);
+    await until(`window.__draws.at(-1)?.sequence === ${sequence + 1}`);
+    await sleep(1000);
+    await evaluate("window.__hold = null; true");
+    await sleep(4500);
+    const drawnAt = (await draws()).find((draw) => draw.sequence === sequence + 1).at, list = await evaluate("window.__blinks"), first = list.findIndex(({ at, state }) => state === "111" && at >= drawnAt - 20), next = list[first + 1];
+    const stroke = await evaluate(`document.querySelector('#map-tsunami-sea > use[href="#map-tsunami-360"]')?.style.stroke ?? null`);
+    check(`P4-TSL-T04 (m) 消えている間に${name}: その描画で全部が点き、次に消えるのは 3 秒の後`, first >= 0 && list[first].at - drawnAt <= 100 && next?.state === "000" && about(next.at - list[first].at, 3000) && stroke === "var(--c-tsunami-warning)", JSON.stringify({ drawnAt, list, stroke }));
+  }
 }
 
 try {

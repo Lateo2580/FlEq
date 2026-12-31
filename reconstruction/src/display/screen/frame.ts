@@ -3,11 +3,11 @@
 import type {
   ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMapShapes, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
 } from "../../../contracts/p4-display-shell.types";
-import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
+import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiUnkeyedRow, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
-import { LAYOUT } from "./tokens.js";
+import { MAP_KINDS } from "./map.js"; import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
@@ -145,7 +145,7 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[]): ShellCo
 
 function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input;
-  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input), diagnostics = [...cardFaults, ...forecast.faults];
+  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input), tsunami = tsunamiLines(input), diagnostics = [...cardFaults, ...forecast.faults];
   const slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
@@ -202,7 +202,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
-  const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
+  const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...tsunami.rows, ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
@@ -212,7 +212,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), mapTitle: forecast.title,
-    map: forecast.map, marks: forecast.marks, diagnostics,
+    map: [...forecast.map, ...tsunami.map], marks: forecast.marks, diagnostics,
   };
 }
 
@@ -344,4 +344,39 @@ function loweredCards(cards: readonly ShellCard[]): ShellCard[] {
   return cards.filter((card) => card.slot == null && card.report != null).sort((a, b) => a.place - b.place);
 }
 
-export { receiveShell, screenFrame, shellSync };
+// ---- 津波の線（P4-TSUNAMI-LINE-001）----
+type TsunamiClass = TsunamiUnkeyedRow["k"];
+// 区分から引く、表示種別の表 p4-map-tables.md §2 の行の番号（P4-TSL-AC01 (2)）
+const TSUNAMI_ROW: Readonly<Record<TsunamiClass, number>> = { majorWarning: 30, warning: 31, advisory: 32, unknown: 33, forecast: 34, released: 35, none: 36 };
+const lineToken = (cls: TsunamiClass): string | null => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.token ?? null;
+const lineWeight = (cls: TsunamiClass): number => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.order ?? 0;
+const LINES_FAILED = "津波の線を表示できません"; // P4-TSL-D-ROW-WORD
+
+// 分野・wire・composites の無い値が届きうる（P4-TSL-AC03 (6)）
+function tsunamiWire({ snapshot, unsupported }: ShellClientState): TsunamiWire | null {
+  const wire = unsupported ? null : snapshot?.current.tsunami?.wire;
+  return wire?.composites == null ? null : wire;
+}
+// 届いている津波の、予報区の番号と区分。通常の報の分だけが届く
+const tsunamiAreas = (state: ShellClientState): TsunamiWire["composites"][number]["forecast"] => tsunamiWire(state)?.composites[0]?.forecast ?? [];
+
+function tsunamiLines({ state, tsunamiLines: read }: ShellFrameInput): Readonly<{ map: readonly ShellMapPaint[]; rows: readonly ShellRow[] }> {
+  const lines = tsunamiAreas(state).flatMap(([code, cls]): ShellMapPaint[] => {
+    const token = lineToken(cls);
+    return token == null ? [] : [{ layer: "tsunamiArea", code, token, label: null, hatch: false, int7Edge: null }];
+  });
+  const map = read === true ? lines : [];
+  // 線を引けない区域（P4-TSL-AC04 (2)(3)）。省いた区域は重い順の後ろなので、届いた名前が全部、線の出る区分の時だけ数える
+  const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal");
+  const named = reports.flatMap((report) => report.unkeyed).filter((area) => lineToken(area.k) != null).sort((a, b) => lineWeight(b.k) - lineWeight(a.k));
+  const count = reports.reduce((sum, report) => sum + report.unknownAreas + (report.unkeyed.every((area) => lineToken(area.k) != null) ? report.omittedUnkeyed : 0), named.length);
+  if (count === 0 && (read !== false || lines.length === 0)) return { map, rows: [] };
+  if (read === false || lines.length === 0) return { map, rows: [strong(LINES_FAILED)] };
+  const name = named.find((area) => area.name.text.trim() !== "")?.name.text; // 名前の無い区域も空の字で届く。数にだけ入れる
+  const where = name == null ? `${count} 区域の` : count === 1 ? `${name}の` : `${name} ほか ${count - 1} 区域の`;
+  // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分
+  const width = [...where + LINES_FAILED].reduce((sum, char) => sum + (/[ -~｡-ﾟ]/.test(char) ? LAYOUT.status.char / 2 : LAYOUT.status.char), 2 * LAYOUT.space.s3);
+  return { map, rows: [width > LAYOUT.status.fold ? strong(where, LINES_FAILED) : strong(where + LINES_FAILED)] };
+}
+
+export { receiveShell, screenFrame, shellSync, tsunamiAreas };

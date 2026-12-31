@@ -89,10 +89,10 @@ M0 発注 1 は、入力を受けて地図に描く部品と、全部の表示�
 | 30 | 津波予報 | 大津波警報 | tsunamiArea | tsunami-major | paint | 3 | - |
 | 31 | 津波予報 | 津波警報 | tsunamiArea | tsunami-warning | paint | 2 | - |
 | 32 | 津波予報 | 津波注意報 | tsunamiArea | tsunami-advisory | paint | 1 | - |
-| 33 | 津波予報 | 表に無いコード | tsunamiArea | - | undecided | - | Q-MAP-LATER |
+| 33 | 津波予報 | 表に無いコード | tsunamiArea | tsunami-warning | paint | 2 | - |
 | 34 | 津波予報 | 津波予報（若干の海面変動） | tsunamiArea | - | undecided | - | Q-MAP-LATER |
-| 35 | 津波予報 | 解除 | tsunamiArea | - | undecided | - | Q-MAP-LATER |
-| 36 | 津波予報 | なし | tsunamiArea | - | undecided | - | Q-MAP-LATER |
+| 35 | 津波予報 | 解除 | tsunamiArea | - | noPaint | - | - |
+| 36 | 津波予報 | なし | tsunamiArea | - | noPaint | - | - |
 | 37 | 津波の観測 | 予報区ごとの最大の高さ | tsunamiArea | - | undecided | - | Q-MAP-LATER |
 | 38 | 気象の警報・注意報 | レベル5（警戒レベルの無い特別警報を含む） | weatherCity | lv5 | paint | 4 | - |
 | 39 | 気象の警報・注意報 | レベル4 | weatherCity | lv4 | paint | 3 | - |
