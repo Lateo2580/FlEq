@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b72a0d48655879ab733ab09160b9c4b85c107e93",
-    "sha256": "036a687304aec26f2b4584337a43c420f4235c2e38b382e9cdc414d0de85ade6",
+    "sha256": "4d6fd60c8c2abaddf896c2f5c2949da5c524346412cf6d986add4a44985ca4e9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -75,7 +75,7 @@
     "contractId": "P4-TSUNAMI-STATIONS-001",
     "mode": "implementation",
     "objective": "津波のカード（P4-TSUNAMI-CARD-001）に、海岸と沖合の観測点の全部の一覧を足す。前の契約だけでは、いちばん高い 1 地点のほかの観測の値が、新しい画面のどこにも出ない（2024-01-01 20:30 なら 26 地点のうち 25）。観測点の全部は、いつも送る値に入っていないので、今ある詳細の経路で画面が取る。一覧は、届いている見出しと同じ版の表がそろっている時だけ出す。観測点のページが出ている時に新しい観測の電文が届いたら、1 ページ目へ戻る。画面へ送る値と詳細の経路は変えない。発注は 1 回。残る差は AC05 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "0bc5f4653b7c7ff523baf2aeca6726c203631260",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
