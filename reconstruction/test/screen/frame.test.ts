@@ -697,6 +697,8 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     { name: "S39 ヘルツ 6 巡目: 津波で D・E を下げ、300px の今日の地震を開いて D だけ覆い、817px と E の警報が同時", steps: [[600, 500], openTo(300), [600, 800], openTo(817, "E")], end: { open: false, layer: { E: "top" } } },
     { name: "S37 津波と X を上げ、津波が消えて D が見え、D が警報、X が D を覆うと X が下りる", other: true,
       steps: [[600, 800], [600, 500], (env) => { env.tsunami = false; env.homeHeight = 400; }, warn("D"), grow(258.5, "D")], end: { raised: [], layer: { D: "top" } } },
+    { name: "P4-RAG-T02 設定した地域と津波を上げ、設定した地域をもう 1 回押して D を戻した後、D が警報になり、津波が D に重なると津波が下りる", steps: [grow(323), [600, 100], [600, 500], [600, 100], warn("D"), grow(258.5, "D")],
+      mid: { 2: { raised: ["home", "tsunami"], layer: { D: "middle", E: "middle" } }, 3: { raised: ["tsunami"], layer: { D: "top", E: "middle", home: "middle" } }, 4: { raised: ["tsunami"] } }, end: { raised: [], layer: { D: "top", tsunami: "middle" } } },
     // P4-EFR-T01〜T04（表 §2.2 の F 列）。mid は step の番号の後の状態
     { name: "P4-EFR-T01 F2: 300px で開いて D だけを覆い、817px への伸びと E の警報が同じ公開で、開いたカードが閉じる", steps: [openTo(300), [600, 800], openTo(817, "E")],
       end: { open: false, layer: { D: "top", E: "top" } } },

@@ -353,14 +353,14 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   // 一番手前の面: 最上層は前から奥、中間の層は手前から奥。中間の層は cover の中なら当たらない
   const target = cards.find((card) => card.layer === "top" && hit(card))
     ?? [...cards].reverse().find((card) => card.layer === "middle" && hit(card) && !cover.some((q) => contains(q, event.x, event.y)));
-  if (target == null || target.layer === "top") return state;
+  if (target == null) return state; // 上げたカードをもう 1 回押した時は、そのカードのために下がっているカードの全部を押したのと同じにする（P4-RAG-D-SAME）。同じカードに重なるほかの上げたカードも下がる
   // 右の列は列ごと上げ下げし、左の列は押した 1 枚（DS-LAYER-41）。下がったカードは押した場所の列だけを戻す（P4-DS2-D-FALLEN-COLUMN=A）
-  if (target.under.length > 0) {
+  const under = new Set((target.layer === "middle" ? [target] : target.staysRaised ? [] : cards.filter((card) => card.under.includes(target.id))).flatMap((card) => card.under));
+  if (under.size > 0) {
     if (target.column === "right") return state.rightRaised ? { ...state, rightRaised: false, base: liveBase(state.base, cards, state.open, false, state.raised) } : state;
-    const under = new Set(target.under);
     const raised = state.raised.filter((id) => !under.has(id));
     return raised.length === state.raised.length ? state : { ...state, raised, base: liveBase(state.base, cards, state.open, state.rightRaised, raised) };
-  }
+  } if (target.layer === "top") return state;
   const eew = eewOfFrame(state, cards);
   // 押下で新しく下がるカード（押す前に最上層）は、その時の報で基準を上書きする。下がり続けているカードの基準は替えない（P4-EEW2-AC07 (2)(7)）。報の区分が分からないカードは採らない
   const fresh = (items: readonly (typeof eew)[number][], base: readonly ShellBase[] = state.base): ShellBase[] => {

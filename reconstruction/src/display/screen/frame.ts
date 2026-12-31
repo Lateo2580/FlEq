@@ -47,7 +47,7 @@ const isCard = fields<ShellCard>({
   slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
   inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
   forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) })),
-  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")),
+  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")), staysRaised: oneOf(undefined, true, false),
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
 const cardFault = (card: ShellCard, ids: ReadonlySet<string>): string | null =>
@@ -216,7 +216,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
     return { id: placement.id, layer: placement.layer, rect: placement.rect, dimmed: placement.dimmed, shifted: placement.shifted,
       openable: card?.opened != null, under: placement.under, rows,
-      mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null };
+      mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null, staysRaised: card?.staysRaised };
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];

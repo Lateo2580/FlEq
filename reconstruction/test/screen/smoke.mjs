@@ -1038,6 +1038,14 @@ async function run() {
   for (const [beside, name] of [[120, "大津波警報"], [120, "設定した地域"], [0, undefined]]) { await show(named(beside, name)); words.push(await nameRead()); }
   check("P4-CVN-T02 同じカードの名前が替わると新しい字の箱だけになり、字は宣言した高さに収まり、カードが無くなると箱も無くなる", same80(words.map((list) => list.map((item) => [item.text, item.box[3]])), [[["大津波警報", 172], ["地震 24時間", 180.8]], [["設定した地域", 200.8], ["地震 24時間", 180.8]], [["地震 24時間", 180.8]]])
     && words.flat().every((item) => fitted(item)), JSON.stringify(words));
+  // P4-RAG-T03（P4-RAG-AC01 (2)・AC02 (2)）: 2 ページの右の列を上げた後の、ページの番号と、番号の外の面の押下
+  await show(() => snapshot(sequence, plain().slice(0, 12), 3));
+  const rag = [await rightAt()];
+  await tap(1260, 300); rag.push(await rightAt(), await lastMark());
+  mark = await boxOf(NUMBER); await tap(mark.x, mark.y); const paged = [await rightAt(), await lastMark()];
+  await tap(1500, 300); const again3 = [await rightAt(), await evaluate(parentOf("緊急 0"))];
+  check("P4-RAG-T03 上げた右の列のページの番号を押すと、番号だけが進んで列は上がったまま", JSON.stringify([rag, paged]) === JSON.stringify([["cards-middle", "cards-top", "1/2"], ["cards-top", "停止中 再開 2/2"]]), JSON.stringify([rag, paged]));
+  check("P4-RAG-T03 上げた右の列の、番号の外の面を押すと、緊急地震速報のカードが手前へ戻る", JSON.stringify(again3) === JSON.stringify(["cards-middle", "cards-top"]), JSON.stringify(again3));
   // (d) 大きいカードの点
   const bigCard = (eventId, serial) => () => eewSnapshot(sequence, [eewCard(0, { eventId, serial, rows: Array.from({ length: 24 }, (_, i) => area(String(600 + i), 4)) })], 0);
   await show(bigCard("20990101000097", 3));
