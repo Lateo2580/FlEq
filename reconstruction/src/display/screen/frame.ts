@@ -102,7 +102,7 @@ function receiveShell(input: ShellFrameInput): ShellState {
   const sync = shellSync(input.state, input.nowMs);
   const shell = reduceShell(input.shell, sync);
   const covering = shell.base.length > 0 || shell.open || shell.rightRaised || shell.raised.length > 0;
-  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, homeLevelsBefore: input.shell.homeLevels, frame: screenFrame({ ...input, shell }) });
+  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, ...(input.shell.homeLevels == null ? {} : { homeLevelsBefore: input.shell.homeLevels }), frame: screenFrame({ ...input, shell }) });
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央。そこが緊急地震速報の 6 枚の場所と重なる時（90%）は、時計の右隣で上端をそろえる（P4-DSC-AC03 (5)）

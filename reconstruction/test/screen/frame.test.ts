@@ -909,6 +909,7 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     ["取消の続報では戻らず、その後に段が上がれば戻る", "A4 B4", [["A-c B4", true], ["A5 B4", false]]],
     ["押して下げた時に取消だったカードは戻らない", "A-c B4", [["A5 B4", true]]],
     ["もう 1 度下げたら、その時の報が新しい相手", "A4 B-", [["A5 B-", false], PRESS, ["A4 B-", true], ["A5 B-", true], ["A6 B-", false]]],
+    ["手前に出ている間に上がった段も、押して下げた時の相手になる", "A4 B-", [["A5 B-", false], ["A6 B-", false], PRESS, ["A6 B-", true], ["A7 B-", false]]],
     ["左の列のカードの段が上がっても、右の列は戻らない", "A4 B4 C4 | D3", [["A4 B4 C4 | D5", true]]],
     ["切断の間に左の列の D が右の列へ移り、段が上がった", "B4 C4 | D3", [["B-c C-c D5", false]]],
     ["移った公開で段が同じ D は、後で上がれば戻る", "B4 C4 | D3", [["B-c C-c D3", true], ["B-c C-c D4", false]]],
@@ -924,7 +925,8 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
       expect([text, screen.sync().rightRaised]).toEqual(step);
       expect(screen.at("B")?.layer).toBe(step[1] ? "middle" : "top");
       // 同じ公開をもう 1 回受けても変わらない
-      expect(screen.sync()).toBe(screen.shell());
+      const held = screen.shell();
+      expect(screen.sync()).toBe(held);
     }
   });
 
