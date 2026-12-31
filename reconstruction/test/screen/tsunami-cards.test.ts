@@ -364,11 +364,12 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
   }, 5_000);
 
   // 契約の境界（P4-TSS-AC03 (3)、P4-SET の残る差 (13b)）
-  it("(g) ref が無い・id が数・版が物の報は、1 ページ目の観測の字を残し、一覧も失敗の 1 行も出さず、取りに行かない", () => {
+  it("(g) ref が無い・id が数・版が物の報は、1 ページ目の観測の字を残し、一覧も失敗の 1 行も出さず、取りに行かない。正しい別の報の一覧と取得は残る", () => {
+    const sea = observation("20:30", null, { family: "VTSE52", ref: { id: "s", rev: "r" } });
     for (const ref of [undefined, { id: 1, rev: "r" }, { id: "o", rev: {} }]) {
-      const broken = { ...NIGHT_SEA, ref } as unknown as TsunamiObservationWire, snapshot = snap({ forecasts: [NIGHT], observations: [broken] });
-      const { base, full } = listed(snapshot, new Map<string, ShellStationTable>([["o", { kind: "failed" }], [1 as unknown as string, { kind: "failed" }]]), at("20:31"));
-      expect([full.pages, full.fixed, stationReports(snapshot)]).toEqual([base.pages, ["予想|3m|山形県　ほか 7", "観測|1.2m以上|輪島港"], []]);
+      const broken = { ...NIGHT_SEA, ref } as unknown as TsunamiObservationWire, snapshot = snap({ forecasts: [NIGHT], observations: [broken, sea] });
+      const { full, pages } = listed(snapshot, new Map<string, ShellStationTable>([["s", ready([sent({ name: "沖" })])], ["o", { kind: "failed" }], [1 as unknown as string, { kind: "failed" }]]), at("20:31"));
+      expect([pages.map((page) => page.slice(0, 2)), full.fixed, stationReports(snapshot)]).toEqual([[["沖合の観測|20:30 発表", "沖　第1波 16:20 押し"]], ["予想|3m|山形県　ほか 7", "観測|1.2m以上|輪島港"], [{ id: "s", rev: "r", stations: 1 }]]);
       expect(full.pages.flat().join()).toContain("海岸の観測|20:30 発表");
     }
   });

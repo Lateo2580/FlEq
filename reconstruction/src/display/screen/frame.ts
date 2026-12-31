@@ -220,7 +220,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw), forecast = forecastOf(input, scale, Math.min(...drawn.flatMap((card) => (card.column === "right" && card.shifted ? [card.rect.x * scale / 100] : [])))), diagnostics = [...cardFaults, ...forecast.faults]; // 名札は、左へずれた右のカードの手前まで（P4-WCD-AC08 (2)）。ずれたカードが無ければ Infinity
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
-  const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
+  const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(added.failed ? [strong(STATUS_CARD_FAILED)] : []), ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...added.alerts, ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   return {
     shell, scale, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, more,
     ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale, lower: more == null ? [clock] : [clock, more.rect] }),
@@ -265,7 +265,7 @@ function receivingRow({ failure, lostFrameAt }: DisplayHostView, nowMs: number, 
 
 // 緊急地震速報が警報に変わった時の 1 行（P4-SN-AC05）。時刻は発表の時刻で、無ければ字だけ（P4-SN-D-RED-NO-TIME）。訓練・試験は、頭の表示と灰色で通常の報と見分ける
 function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][number], foldAt: number): ShellRow {
-  const normal = operation === "normal";
+  const normal = operation === "normal"; if (typeof text !== "string") throw new TypeError("notice.text"); // 字でない物を画面へ渡すと、カードの後の地図の描き直しが止まり、解除された津波の線が残る
   const texts: ShellText[] = [...(normal ? [] : [{ kind: "text", text: operation === "training" ? "訓練" : "試験", token: "eew-train" } as const]), { kind: "text", text, token: "eew-bold" }];
   const time = source?.reportTime == null ? null : formatJstTime(source.reportTime, "second"), timeText = (value: string): ShellText => ({ kind: "text", text: value, token: normal ? "ink" : null });
   // 訓練・試験の札の右の空きも幅に数える（P4-DSC-AC03 (11)）
@@ -273,21 +273,21 @@ function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][nu
   if (time != null && !folded) texts.push(timeText(`　${time}`));
   return { id: null, height: folded ? LAYOUT.status.two : LAYOUT.status.alert, token: normal ? "status-alert" : "status-drill", texts: [{ kind: "group", token: null, texts }, ...(folded ? [timeText(time)] : [])], continuation: [] };
 }
-const intact = (make: () => readonly ShellRow[]): readonly ShellRow[] => { try { return make(); } catch { return []; } }; // 型の違う値から作る行だけを出さない。ここで受け止めないと、カードを描く前に描画が止まる
+
 // host の値と wire の共通部から作る行。まだ 1 通も届いていない間・版が合わない間・終了の後は出さない（P4-SN-D-STOPPED）。
-// client.ts の外形の確かめは host・connection・channels・recovery・notices を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
-function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, silent: boolean, foldAt: number): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
-  if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [], alerts: [] };
+// client.ts の外形の確かめは host・connection・channels・recovery・notices を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）。型の違う値で行を作れない時は、failed で「表示できない情報があります」を 1 行出す。ここで受け止めないと、カードを描く前に描画が止まる
+function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, silent: boolean, foldAt: number): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[]; failed: boolean } {
+  if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [], alerts: [], failed: false };
   const { host, connection, channels, recovery, notices } = snapshot;
   const failing = (channel: "desktop" | "sound"): boolean => channels?.[channel] === "isolated" || channels?.[channel] === "failing";
-  const unverified = recovery?.eewUnverified;
-  return {
-    strong: [...(host == null ? [] : intact(() => faultRows(host.faults))), ...(host != null && connection?.state === "reconnecting" ? intact(() => [receivingRow(host, nowMs, foldAt)]) : []),
+  const unverified = recovery?.eewUnverified; let failed = false; const read = (make: () => ShellRow[]): ShellRow[] => { try { return make(); } catch { failed = true; return []; } };
+  const rows = {
+    strong: [...(host == null ? [] : read(() => faultRows(host.faults))), ...(host != null && connection?.state === "reconnecting" ? read(() => [receivingRow(host, nowMs, foldAt)]) : []),
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
-    quiet: [...(unverified == null ? [] : intact(() => [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)])), ...intact(() => domainRows(snapshot, silent))],
-    alerts: [...intact(() => (notices ?? []).flatMap((notice) => intact(() => (notice.kind === "eewWarning" ? [alertRow(notice, foldAt)] : []))))],
-  };
+    quiet: [...(unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)]), ...read(() => domainRows(snapshot, silent))],
+    alerts: silent ? [] : read(() => (notices ?? []).filter((notice) => notice.kind === "eewWarning").map((notice) => alertRow(notice, foldAt))),
+  }; return { ...rows, failed };
 }
 
 // ---- 確認できていない分野の行（P4-DOMAIN-STATUS-001）----
@@ -315,10 +315,10 @@ function domainRow(label: string, names: readonly string[]): ShellRow[] {
 
 // 確認は通常の報（items の先頭）の状態の欄で見る。理由の件数が 0 の partial がある（P4-DR-AC01 (3)(5)）。items か確認の欄が無い分野は、失敗のほかを出さない（同 (7)）
 function domainRows(snapshot: DisplayWireSnapshot, silent: boolean): ShellRow[] {
-  const { current, connection } = snapshot, failed: string[] = [], unverified: string[] = [], running: string[] = [];
+  const { current, connection, recovery } = snapshot, failed: string[] = [], unverified: string[] = [], running: string[] = []; if (recovery?.progress != null && !isList(recovery.progress)) throw new TypeError("recovery.progress"); // progressOf はカードを残すために無い物と読むので、知らせる側はここで分ける
   if (EEW_LOST.some((reason) => (current.eew.items?.[0]?.unconfirmed?.[reason] ?? 0) > 0)) unverified.push("緊急地震速報");
   for (const [key, name] of DOMAIN_NAMES) {
-    const progress = progressOf(snapshot, current[key].unit);
+    const progress = progressOf(snapshot, current[key]?.unit);
     if (progress == null) continue;
     const confirmation = current[key].items?.[0]?.confirmation?.state;
     if (progress === "unsatisfied") failed.push(name);
@@ -371,16 +371,16 @@ function tsunamiWire({ snapshot, unsupported }: ShellClientState): TsunamiWire |
   const wire = unsupported ? null : snapshot?.current.tsunami?.wire;
   return wire?.composites == null ? null : wire;
 }
-// 届いている津波の、予報区の番号と区分。通常の報の分だけが届く
-const tsunamiAreas = (state: ShellClientState): TsunamiWire["composites"][number]["forecast"] => tsunamiWire(state)?.composites[0]?.forecast ?? [];
-
+// 届いている津波の、予報区の番号と区分。通常の報の分だけが届く。型の違う値は null で、線を 0 本にして行で知らせる
+type Areas = TsunamiWire["composites"][number]["forecast"]; const isAreas = list(fields<Readonly<{ forecast: Areas }>>({ forecast: list((area) => (Array.isArray(area) ? isString(area[0]) ?? isString(area[1]) : "")) }));
+const readAreas = (state: ShellClientState): Areas | null => { const composites = tsunamiWire(state)?.composites ?? []; return isAreas(composites) == null ? composites[0]?.forecast ?? [] : null; }; const tsunamiAreas = (state: ShellClientState): Areas => readAreas(state) ?? [];
 function tsunamiLines({ state, tsunamiLines: read }: ShellFrameInput): Readonly<{ map: readonly ShellMapPaint[]; rowsAt: (foldAt: number) => readonly ShellRow[] }> {
-  const lines = tsunamiAreas(state).flatMap(([code, cls]): ShellMapPaint[] => {
+  const areas = readAreas(state), lines = (areas ?? []).flatMap(([code, cls]): ShellMapPaint[] => {
     const token = lineToken(cls);
     return token == null ? [] : [{ layer: "tsunamiArea", code, token, label: null, hatch: false, int7Edge: null }];
   });
   // 行の材料の不具合を例外のまま出すと、解除が届いても古い線が残る。材料が読めない時は、区域を言わずに行を出す（P4-TSL-AC03 (6)）
-  const rowsAt = (foldAt: number): readonly ShellRow[] => { try { return lineRows(state, read, lines.length, foldAt); } catch { return [strong(LINES_FAILED)]; } };
+  const rowsAt = (foldAt: number): readonly ShellRow[] => { try { if (areas != null) return lineRows(state, read, lines.length, foldAt); } catch { /* 次の 1 行へ */ } return [strong(LINES_FAILED)]; };
   return { map: read === true ? lines : [], rowsAt };
 }
 
