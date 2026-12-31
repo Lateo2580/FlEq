@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6fb85b199767f4ab80d4fa8650f3554fbfbc6453",
-    "sha256": "a53ac37b889024870f8ac9a50a59ae078edfcd7fe7e6f730966c3639080ba89e",
+    "sha256": "7fcfbb3d4927a81c51bd06b15d7177fc062e66b466a471b2bac0fe5eeae586f5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -238,7 +238,7 @@
     "contractId": "P4-TSUNAMI-LINE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の地図に、津波予報区の海岸の線を出す。線は海の側へ寄せる。大津波警報・津波警報・津波注意報を色で分け、大津波警報だけを 2 倍の太さにし、陸の側に暗い線を足す。線の海の側は、いちばん近い海岸の予報区の分だけに切る。線は全部、3 秒点いて 0.5 秒消える。線を引けない区域がある時は、上の中央に 1 行出す。今は、津波の値も線の形の file も在るが、地図のコードが使っていないので、大津波警報が出ても地図は変わらない。実装は、今の main の上に、切り抜きと点滅を含めて書き直す（1 回目の実装は main に入れない。artifactRequirements）。push は、動く点滅を作者に見せて許しをもらった後（Q-TSL-SHOW）。画面へ送る値・保存・通知・端末・古い画面（/）は変えない。津波のカードは次の契約。",
-    "baseOid": "unassigned",
+    "baseOid": "a8467ce3ebc61f7a6e9c756f07d66deb2820d8fa",
     "cleanTreeRequired": true,
     "readPaths": [
       "reconstruction/contracts/p4-report-fault.json",
