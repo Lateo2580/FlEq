@@ -2920,8 +2920,12 @@ describe("P4-BODY-RETRY-001: a unit that could not be fetched is recovered once 
         await step(MINUTE);
         expect([t.fetched.slice(from), t.progress()?.state]).toEqual([["a1", "b1"], "recovered"]);
       } else {
-        t.bodies.set("a1", tsunami("20991231000911", missed));
+        let release = () => {};
+        t.bodies.set("a1", () => new Promise((done) => { release = () => done(tsunami("20991231000911", missed)); }));
         await step(MINUTE);
+        expect([t.fetched.slice(from), t.whole("U-T")]).toEqual([["a1", "a1"], "freshnessSuspect"]); // 本文を待つ間も、確認は外れたまま
+        release();
+        await t.drive();
         expect([t.fetched.slice(from), t.whole("U-T")]).toEqual([["a1", "a1", "x1"], null]);
       }
     }
