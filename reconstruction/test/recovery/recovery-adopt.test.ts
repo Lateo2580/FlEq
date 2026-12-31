@@ -2874,6 +2874,7 @@ describe("P4-BODY-RETRY-001: a unit that could not be fetched is recovered once 
 
   // 本物の一覧と同じく、新しい順に、止める id の手前か下限までを返す（レビュー 1 巡目の P1-1・P1-4 の列）。
   it("P4-BR-T06 regression / AC01 (3), AC02 (3): the added run reaches both the suspected report and the boundary; another trigger drops it with its start", async () => {
+    const suspected = [{ unit: "U-T", state: "running" }, "freshnessSuspect"];
     for (const scene of ["received", "cut", "older"] as const) {
       const known: ListHead[] = [];
       const listed = (plan: readonly UnitWalk[]): readonly UnitWalkResult[] => plan.map(({ unit, fetchFromMs, stopAtId }) => {
@@ -2881,6 +2882,14 @@ describe("P4-BODY-RETRY-001: a unit that could not be fetched is recovered once 
         return { unit, kind: "listed", heads: end < 0 ? heads : heads.slice(0, end) };
       });
       const { t, step, reconnect } = await world(["U-T"], {}, listed);
+      t.h.root.watchFreshness(["telegram.earthquake"]);
+      // 突き合わせで受けていないと分かった報が、2 分の保留を過ぎて疑いになり、次の tick の回で落ちる。
+      const suspect = async (id: string) => {
+        t.bodies.set(id, failed);
+        t.h.root["freshness"]!.ledger.compare("telegram.earthquake", known.filter((item) => item.id === id), t.h.root.state.confirmation.epoch, t.now.monotonicMs, t.now.monotonicMs);
+        await step(2 * MINUTE);
+        await step(0);
+      };
       const add = (id: string, eventId: string, atMs: number) => { known.push(row("U-T", "VTSE41", id, eventId, atMs)); t.bodies.set(id, tsunami(eventId, atMs)); };
       const missed = t.now.wallTimeMs + MINUTE;
       t.advance(20 * MINUTE);
@@ -2888,25 +2897,23 @@ describe("P4-BODY-RETRY-001: a unit that could not be fetched is recovered once 
       if (scene === "older") { // a1 は気づかれないまま。後の b1 の疑いで始めた回が落ちても、境界からの a1 も取る
         const later = t.now.wallTimeMs - 5 * MINUTE, from = t.fetched.length;
         add("b1", "20991231000913", later);
-        t.bodies.set("b1", failed);
-        t.h.root["requestRecovery"](["U-T"], { fetchFromMs: later - MINUTE, digestAfterMs: later, stopAtId: null, beforeWindow: false });
-        await step(0);
+        await suspect("b1");
+        expect([t.fetched.slice(from), t.progress(), t.whole("U-T")]).toEqual([["b1"], ...suspected]);
         t.bodies.set("b1", tsunami("20991231000913", later));
         await step(MINUTE);
         expect([t.fetched.slice(from), t.whole("U-T")]).toEqual([["b1", "a1", "b1"], null]);
         continue;
       }
       // 疑いの報より後の報をふだんの受信で受け、境界が疑いの報を越える。
-      const at = t.next(), live = envelope(t.h.root.state.runId, "VTSE41", `input-${at}`, Buffer.from(report("20991231000912", t.now.wallTimeMs, [{ code: "312", name: "b", kind: "62" }])), t.now, at);
+      const at = t.next(), text = report("20991231000912", t.now.wallTimeMs, [{ code: "312", name: "b", kind: "62" }]), live = envelope(t.h.root.state.runId, "VTSE41", `input-${at}`, Buffer.from(text), t.now, at);
       const item = { ...live.payload.item, dmdataId: "x1" };
       t.h.root.checkpoint.boundaries.queued(item, "verified");
       await submit(t.h, { ...live, payload: { ...live.payload, item } });
       add("x1", "20991231000912", t.now.wallTimeMs);
-      t.bodies.set("a1", failed);
+      t.bodies.set("x1", xml(text));
       const from = t.fetched.length;
-      t.h.root["requestRecovery"](["U-T"], { fetchFromMs: missed - MINUTE, digestAfterMs: missed, stopAtId: null, beforeWindow: false });
-      await step(0);
-      expect(t.fetched.slice(from)).toEqual(["a1"]);
+      await suspect("a1");
+      expect([t.fetched.slice(from), t.progress(), t.whole("U-T")]).toEqual([["a1"], ...suspected]);
       if (scene === "cut") { // 古い報 a1 はずっと取れない。切れて戻った回は、a1 に触れずに新しい警報を取る
         add("b1", "20991231000913", t.now.wallTimeMs + 1_000);
         reconnect();
