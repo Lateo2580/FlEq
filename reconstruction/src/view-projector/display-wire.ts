@@ -15,7 +15,7 @@ import type {
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
 import { knownStage } from "../domains/seismic/seismic";
-import { KIND_CLASS } from "../domains/tsunami/tsunami";
+import { KIND_CLASS } from "../domains/tsunami/tsunami"; import { formatJst } from "../display/screen/time";
 import { WIRE_LIMITS, cutText, vocabItem } from "./display-vocab";
 import { attempt, briefingTally, eewTally, emptyItems, floodTally, landslideTally, localBulletinsTally, nankaiTally, projectDomain, seismicTally, stoppedItems, timeseriesTally, tsunamiTally,
   typhoonTally, volcanoTally, weatherTally } from "./view-projector"; import type { ViewFailed } from "./view-projector";
@@ -194,9 +194,9 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
     const row: EewAreaRow = { c: area.code, f: level(area.intensity.from), t: level(area.intensity.to), cd: conditionText(area.intensity.condition),
       ks: arrival(report?.kindCodeRaw ?? null), at: bounded(report?.arrivalTimeRaw, WIRE_LIMITS.time),
       lg: { f: lgLevel(report?.lgInt?.from ?? null), t: lgLevel(report?.lgInt?.to ?? null) } };
-    const found = byCode.get(area.code);
+    const found = byCode.get(area.code), arrivalMs = (at: string | null): number => (formatJst(at) === "時刻不明" ? Infinity : Date.parse(at ?? "")); // 画面が読めない時刻は、無い時刻と同じ（P4-EEWC-AC07 (3)）
     const heavier = found == null || (paint ?? -3) > (found.paint ?? -3)
-      || paint === found.paint && row.at != null && (found.row.at == null || Date.parse(row.at) < Date.parse(found.row.at));
+      || paint === found.paint && arrivalMs(row.at) < arrivalMs(found.row.at);
     if (heavier) byCode.set(area.code, { row, mini: miniLevel(area.intensity.from, area.intensity.to), paint, order: found?.order ?? index });
   });
   const kept = [...byCode.values()].sort((left, right) => left.order - right.order);

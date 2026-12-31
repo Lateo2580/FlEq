@@ -140,6 +140,20 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
 
 // 受入条件 P4-DW-AC02（区域の規則）。
 describe("P4-DW-T03 acceptance: the area rule", () => {
+  // P4-EEWC-T03 実不具合の再発防止（P4-EEWC-AC07 (3)）
+  it("keeps the readable arrival time when a repeated area has an unreadable one, in either order", async () => {
+    const GOOD = "2099-01-01T09:00:20+09:00", LATER = "2099-01-01T09:00:30+09:00";
+    const kept = async (...times: readonly string[]) => {
+      const rest = [...times], body = (xml: string) => xml.replaceAll("</ForecastInt></Area>", () => `</ForecastInt><ArrivalTime>${rest.shift()}</ArrivalTime></Area>`);
+      const eew = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: times.map(() => ["622", "4", "4"]), body }));
+      const card = projected(await wire({ eew: eew.state }, eew.displayChanges, null)).snapshot.current.eew.wire.cards[0];
+      return "rows" in card ? card.rows.map((row) => row.at) : null;
+    };
+    for (const bad of ["2099-13-31T09:00:10+09:00", "2099-02-30T09:00:10+09:00", "不明"])
+      expect([bad, await kept(bad, GOOD), await kept(GOOD, bad)]).toEqual([bad, [GOOD], [GOOD]]);
+    expect([await kept(LATER, GOOD), await kept(GOOD, LATER)]).toEqual([[GOOD], [GOOD]]);
+  });
+
   it("paints known codes once at the heaviest level, counts duplicates and unknown codes, for EEW, tsunami and earthquake", async () => {
     const eew = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: [["622", "5-", "5-", "11"], ["632", "4", "4"], ["622", "6-", "6-"], ["998", "7", "7"]] }));
     // U-T の parser は同じコードの重なりを断るので、津波の dupAreas は受理の経路では 0。
