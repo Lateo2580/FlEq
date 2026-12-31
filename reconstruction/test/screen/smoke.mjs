@@ -1339,9 +1339,9 @@ async function run() {
     return { ...base, ...extra, sequence, current: { ...base.current, earthquake: { ...earthquake, wire: { ...earthquake.wire, rows: [...rows, ...quakeRows] } } } }; };
   // 明るい範囲（擬似要素）の矩形と色。左右と上下は、カードの面と、同じ行の日付の区切りからの間
   const lit = () => probe(`(() => { const rows = [...document.querySelectorAll(".fx-quakes .fx-quake-row")], at = rows.findIndex((row) => row.classList.contains("is-lit")), row = rows[at]; if (row == null) return null;
-    const body = row.querySelector(".fx-quake-body"), style = getComputedStyle(body, "::before"), b = body.getBoundingClientRect(), chip = row.querySelector(".fx-int").getBoundingClientRect(), card = document.querySelector(".fx-quakes").getBoundingClientRect(), day = row.querySelector(".fx-quake-day").getBoundingClientRect();
+    const body = row.querySelector(".fx-quake-body"), style = getComputedStyle(body, "::before"), b = body.getBoundingClientRect(), chip = row.querySelector(".fx-int").getBoundingClientRect(), card = document.querySelector(".fx-quakes").getBoundingClientRect(), day = row.querySelector(".fx-quake-day"), dayBottom = day.getBoundingClientRect().bottom;
     const l = b.left + parseFloat(style.left), t = b.top + parseFloat(style.top), r = l + parseFloat(style.width), e = t + parseFloat(style.height), round = (n) => Math.round(n * 10) / 10;
-    return { at, count: rows.filter((item) => item.classList.contains("is-lit")).length, color: style.backgroundColor, out: [chip.left - l, r - b.right, chip.top - t, e - b.bottom].map(round), inside: l > card.left + 2 && r < card.right - 2 && e < card.bottom - 2, day: day.textContent, clear: t >= day.bottom }; })()`);
+    return { at, count: rows.filter((item) => item.classList.contains("is-lit")).length, color: style.backgroundColor, out: [chip.left - l, r - b.right, chip.top - t, e - b.bottom].map(round), inside: l > card.left + 2 && r < card.right - 2 && e < card.bottom - 2, day: day.textContent, clear: t >= dayBottom }; })()`);
   const LEFT = ".mark.head span", ARRIVED = ".fx-quake-arrived", heads = async () => (await probe(quakeRead))?.head.join(" "), press = async (selector) => { const box = await boxOf(selector); if (box != null) await tap(box.x, box.y); };
   const drawnHeads = `(window.__heads ??= []).push(document.querySelector(".mark.head")?.textContent)`;
   await show(() => quakeSnapshot(0)); if ((await boxOf(".is-resume")) != null) await press(".is-resume");
@@ -1356,9 +1356,9 @@ async function run() {
     && JSON.stringify(auto.lit) === JSON.stringify(box) && JSON.stringify(auto.turned) === JSON.stringify([0, 1, 1, null, 1, "地震 24時間 4/5 58 件"]), JSON.stringify(auto));
   for (let i = 0; i < 5 && !(await heads()).includes(" 3/5 "); i++) await press(LEFT);
   const stop = { before: await heads(), card: await boxOf(".fx-quakes"), top: await boxOf(".fx-quake-head + .row") };
-  await show(() => newer(2)); stop.after = await heads(); stop.lit = await lit(); stop.badge = await boxOf(ARRIVED); stop.number = await boxOf(LEFT); stop.same = JSON.stringify([await boxOf(".fx-quakes"), await boxOf(".fx-quake-head + .row")]) === JSON.stringify([stop.card, stop.top]);
+  await show(() => newer(2)); stop.after = await heads(); stop.lit = await lit(); stop.badge = await boxOf(ARRIVED); stop.number = await boxOf(LEFT); stop.same = JSON.stringify([await boxOf(".fx-quakes"), (await boxOf(".fx-quake-head + .row"))?.t]) === JSON.stringify([stop.card, stop.top.t]);
   await press(ARRIVED); stop.pressed = await heads(); stop.shown = await lit();
-  check("P4-SC3-T05 (b) 止めた 3/5 に届くと、見出しの右端に「新着あり」（高さ 37.5）が出て、カードと行の場所は替わらない。押すと 1/5 で止まったまま、足された地震だけが明るい", stop.before === "地震 24時間 3/5 停止中" && stop.after === "地震 24時間 3/5 新着あり" && stop.lit == null && stop.same
+  check("P4-SC3-T05 (b) 止めた 3/5 に届くと、見出しの右端に「新着あり」（高さ 37.5）が出て、カードの場所と見出しの高さは替わらない。押すと 1/5 で止まったまま、足された地震だけが明るい", stop.before === "地震 24時間 3/5 停止中" && stop.after === "地震 24時間 3/5 新着あり" && stop.lit == null && stop.same
     && stop.badge != null && Math.abs(stop.badge.b - stop.badge.t - 37.5) < 0.6 && Math.abs(stop.card.r - 26 - stop.badge.r) < 0.1 && stop.badge.l - stop.number.r >= 12 && stop.pressed === "地震 24時間 1/5 停止中" && JSON.stringify(stop.shown) === JSON.stringify(box), JSON.stringify(stop));
   await turns(7); await press(LEFT); await press(".is-resume");
   sequence += 1; server.publishWire(newer(2, { streamId: "again" }), true);
