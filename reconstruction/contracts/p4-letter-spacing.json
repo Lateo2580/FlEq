@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "ae04f31a1969d78dde7a21399c9ba18d75688ca43c404e09e1bdf4a07b1a6004",
+    "sha256": "6682398245602d4c07e8cfbd9137851d0f1b3cd12b5c30f577b67fa2c8c901bd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -192,7 +192,7 @@
       "reconstruction/test/screen/frame.test.ts（P4-LS-AC08 (3) の「11 個で 4 段」の期待だけ）",
       "reconstruction/test/screen/tsunami-line.test.ts（P4-LS-T08 の 1 行を足すだけ）",
       "reconstruction/test/map/map.test.ts（P4-LS-AC08 (3) の幅の数とコメントと、P4-LS-T04 の期待 1 つだけ）",
-      "reconstruction/test/screen/smoke.mjs（P4-LS-T02・T03 の確かめを足すことと、P4-LS-AC08 (3) の期待だけ。足す場所は、大カードの場面の後で、画面を 960×540 にする (f) の前: 半分の倍率では px の値が半分になる。:339 までの行を «» で引く契約がある）",
+      "reconstruction/test/screen/smoke.mjs（P4-LS-T02・T03 の確かめを足すことと、P4-LS-AC08 (3) の期待だけ。T02 (1) と T03 (1) は、自分で大カードを描いてから見る。足す場所は、画面を 960×540 にする (f) の前: 半分の倍率では px の値が半分になる。:339 までの行を «» で引く契約がある）",
       "reconstruction/test/map/smoke.mjs（P4-LS-T05 の確かめと、それに要る書体の読み込みを足すだけ）",
       "統合担当だけ（配送の commit。実装担当は触らない）: P4-LS-AC08 (1)(2) の原文の改訂（docs/specs/reconstruction-display-design.md と、reconstruction/contracts/ の p4-eew-display-002.json・p4-eew-lines.json・p4-map.json・p4-map-tables.md・p4-display-shell-004.json・p4-display-shell-004-tables.md・p4-quake-card.json・p4-domain-status.json・p4-status-notices.json・p4-eew-cancel-card.json・p4-eew-unknown-area.json・p4-tsunami-line.json・p4-map-retry.json、各 meta.sha256）と、check-contract の FAIL になった «» の付け直し"
     ],
