@@ -103,36 +103,36 @@ function textNode(text: ShellText): HTMLElement {
   return span;
 }
 
-// ページの操作（P4-SC2-AC05）。押した相手はこの表で引く。id は、描き直しで要素を作り直した後に、キーで選んでいた操作を戻すため
+// ページの操作（P4-SC2-AC05）。押した相手はこの表で引く。id は、描き直しで要素を作り直した後に、キーで選んでいた操作を戻すため。点の id にはカードの id を入れ、別の地震のカードの点へは戻さない
 const presses = new WeakMap<Element, PagePress>();
-function pressNode(press: PagePress, name: string, inner: HTMLElement): HTMLButtonElement {
-  const node = Object.assign(document.createElement("button"), { type: "button", className: `fx-press is-${press.kind}`, id: `press-${press.kind}-${press.kind === "dot" ? press.page : press.column}` });
+function pressNode(press: PagePress, id: string, name: string, inner: HTMLElement): HTMLButtonElement {
+  const node = Object.assign(document.createElement("button"), { type: "button", className: `fx-press is-${press.kind}`, id: `press-${press.kind}-${id}` });
   node.setAttribute("aria-label", name);
   node.append(inner);
   presses.set(node, press);
   return node;
 }
-function dotNode(text: ShellText, page: number): HTMLElement {
-  const node = pressNode({ kind: "dot", page }, `${page + 1} ページ目`, textNode(text));
+function dotNode(text: ShellText, page: number, card: string): HTMLElement {
+  const node = pressNode({ kind: "dot", page }, `${card}-${page}`, `${page + 1} ページ目`, textNode(text));
   if (text.token === "eew-dot-on") node.setAttribute("aria-current", "page");
   return node;
 }
 
-// live は、ページの操作を押せるカードか（P4-SC2-D-DIM）
-function partNode(part: ShellPart, live: boolean): HTMLElement {
+// live は、ページの操作を押せるカードの id で、押せない間は null（P4-SC2-D-DIM）
+function partNode(part: ShellPart, live: string | null): HTMLElement {
   switch (part.kind) {
     case "text": return textNode(part);
     case "group": {
       const span = document.createElement("span");
       const name = tokenClass(part.token);
       if (name != null) span.className = name;
-      span.append(...part.texts.map(live && part.token === "eew-dots" ? dotNode : textNode));
+      span.append(...part.texts.map((text, page) => (live != null && part.token === "eew-dots" ? dotNode(text, page, live) : textNode(text))));
       return span;
     }
   }
 }
 
-function rowNode(row: ShellRow, live: boolean): HTMLElement {
+function rowNode(row: ShellRow, live: string | null): HTMLElement {
   const node = document.createElement("div");
   const name = tokenClass(row.token);
   node.className = name != null ? `row ${name}` : "row";
@@ -148,8 +148,8 @@ function markNode(card: ShellDrawCard, live: boolean): HTMLElement | null {
   node.className = `mark ${mark.at}`;
   const label = (text: string) => textNode({ kind: "text", text, token: null });
   if (mark.stopped != null) node.append(label(mark.stopped));
-  if (mark.resume != null) node.append(pressNode({ kind: "resume", column: card.column }, mark.resume, label(mark.resume)));
-  node.append(live ? pressNode({ kind: "next", column: card.column }, `次のページへ進めて止める、今は ${mark.text}`, label(mark.text)) : label(mark.text));
+  if (mark.resume != null) node.append(pressNode({ kind: "resume", column: card.column }, card.column, mark.resume, label(mark.resume)));
+  node.append(live ? pressNode({ kind: "next", column: card.column }, card.column, `次のページへ進めて止める、今は ${mark.text}`, label(mark.text)) : label(mark.text));
   return node;
 }
 
@@ -181,7 +181,7 @@ function drawCards(cards: readonly ShellDrawCard[], open: boolean): void {
     const key = `${live}|${rowsKey(card.rows)}\u0004${card.mark == null ? "" : `${card.mark.text}|${card.mark.at}|${card.mark.stopped}|${card.mark.resume}`}`;
     if (key !== entry.key) {
       entry.key = key;
-      const children: HTMLElement[] = card.rows.map((row) => rowNode(row, live));
+      const children: HTMLElement[] = card.rows.map((row) => rowNode(row, live ? card.id : null));
       const mark = markNode(card, live);
       if (mark != null) { if (card.mark?.at === "head") children[0]?.firstElementChild?.after(mark); else children.push(mark); } // 左の列は見出しの字と件数の間（P4-QCD-AC01 (4)）
       entry.node.replaceChildren(...children);
@@ -200,7 +200,7 @@ function drawCards(cards: readonly ShellDrawCard[], open: boolean): void {
 function drawStatus(status: readonly ShellRow[]): void {
   if (status.length === 0) { statusEl?.remove(); statusEl = null; return; }
   statusEl ??= Object.assign(document.createElement("div"), { id: "status" });
-  statusEl.replaceChildren(...status.map((row) => rowNode(row, false)));
+  statusEl.replaceChildren(...status.map((row) => rowNode(row, null)));
   screenEl.append(statusEl);
 }
 
@@ -216,7 +216,7 @@ function render(): void {
   // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
   writeClock(next.clock);
   drawStatus(next.status); drawMore(next.more); drawResume(next.resumeLeft);
-  if (chosen != null && document.activeElement?.id !== chosen) document.getElementById(chosen)?.focus();
+  if (chosen != null && document.activeElement?.id !== chosen) document.getElementById(chosen)?.focus({ preventScroll: true });
   drawMap(next);
   for (const item of next.diagnostics) {
     // 作れなかったカードは登録と番目ごとに 1 回、地図は 1 回（P4-EMAP-AC04 (5)）。例外の字や理由を鍵に入れると、長時間の表示で増え続ける（P4-SCF-RES-01）
@@ -466,7 +466,8 @@ function boot(): void {
   listen(window, "pointerdown", (event) => {
     // 右ボタンの押下で、気付かないまま列が止まらないようにする（P4-SC2-D-LEFT-ONLY）
     if (!(event instanceof PointerEvent) || frame == null || (event.pointerType === "mouse" && event.button !== 0)) return;
-    if (pressPage(event.target)) return;
+    // キーで選んだ操作をそのまま押すと、枠が残る。選択を外してから、ブラウザに押した物として選ばせる（P4-SC2-AC05 (6)）
+    if (pressPage(event.target)) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); return; }
     const next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale, y: event.clientY / scale });
     if (next !== shell) { shell = next; requestFrame(); }
   });
@@ -551,8 +552,8 @@ let resumeEl: HTMLElement | null = null;
 function drawResume(resume: ShellFrame["resumeLeft"]): void {
   if (resume == null) { resumeEl?.remove(); resumeEl = null; return; }
   if (resumeEl != null) return;
-  resumeEl = pressNode({ kind: "resume", column: "left" }, resume.text, textNode({ kind: "text", text: resume.text, token: null }));
-  resumeEl.style.left = px(resume.rect.x); resumeEl.style.top = px(resume.rect.y); resumeEl.style.width = px(resume.rect.w); resumeEl.style.height = px(resume.rect.h);
+  resumeEl = pressNode({ kind: "resume", column: "left" }, "left", resume.text, textNode({ kind: "text", text: resume.text, token: null }));
+  resumeEl.style.left = px(resume.x); resumeEl.style.top = px(resume.y);
   screenEl.append(resumeEl);
 }
 

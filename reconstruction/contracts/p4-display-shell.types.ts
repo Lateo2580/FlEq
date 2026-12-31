@@ -94,8 +94,8 @@ export type ShellFrame = Readonly<{
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // map は予測震度の塗りと、津波の線（layer が tsunamiArea。線の file が読めた間だけ、P4-TSL-AC01）。P4-MAP-AC07: 札「予測震度」（無ければ null）
   // 件数の箱（「緊急地震速報 ほか N 件」、DS-LAYOUT-31）。カードが 6 枚（作れなかったカードを含む）で 1 枚以上が出て、omitted が 1 以上の間だけ、ほかは null。N は omitted に作れなかった枚数を足した数（P4-EEW2-AC08 (2)、P4-SCF-AC02 (3)）
   more: Readonly<{ text: string; rect: ShellRect }> | null;
-  // 「地震の送りを再開」のボタン。左の列を止めている間だけ（P4-SC2-AC03 (3)）
-  resumeLeft: Readonly<{ text: string; rect: ShellRect }> | null;
+  // 「地震の送りを再開」のボタン。左の列を止めている間だけ（P4-SC2-AC03 (3)）。x・y は左端と上端で、幅は字に従う
+  resumeLeft: Readonly<{ text: string; x: number; y: number }> | null;
   // 開けるカードを開いた時の矩形（無ければ null）。開く押下で、開いたカードに覆われて新しく下がるカードだけの基準を採る（P4-EEW2-AC07 (2)）
   opened: ShellRect | null;
   // cardSourceOverMax は source が max を越えて返したとき（越えるのは source の実装の誤り。前から max 枚を使う、P4-DS-D-CARD-BOUND）。

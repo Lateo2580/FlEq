@@ -48,7 +48,7 @@
   .mark.last .is-resume { margin-left: var(--space-s3); }
   /* 番号だけを右端に残す。暗い間は「再開」が無いので、「停止中」が当たる */
   .mark.last > :nth-last-child(2) { margin-right: auto; }
-  #screen > .is-resume { position: absolute; z-index: 3; padding: 0; }
+  #screen > .is-resume { position: absolute; z-index: 3; }
   /* 点の間を両側の点に分け、束の外側へ半分ずつはみ出させて、点の場所を保つ */
   .fx-eew-dots:has(> .is-dot) { align-self: stretch; align-items: stretch; margin: 0 calc(var(--dots-gap) / -2) 0 calc(var(--dots-gap) / 2); }
   .is-dot { display: flex; align-items: center; padding: 0 calc(var(--dots-gap) / 2); }

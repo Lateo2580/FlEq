@@ -106,7 +106,7 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
   it("P4-SC2-T03 止めた列は「停止中」と「再開」の字と左のボタンだけが違い、暗い間と開いている間は「再開」が無い", () => {
     const quake = (extra: Partial<ShellCard> = {}) => card("quake", "left", { place: 1, take: 1, mayHide: true, ...extra,
       forms: [{ ...form(90, rows(20)), head: [{ ...row(90), texts: [{ kind: "text", text: "地震 24時間", token: "text-head" }, { kind: "text", text: "25 件", token: "text-sub" }] }] }] });
-    const right = card("right", "right", { forms: [form(90, rows(30))] }), BOTH = { left: true, right: true }, RESUME = { text: "地震の送りを再開", rect: rect(247.4, 1.25, 287.8, 37.5) };
+    const right = card("right", "right", { forms: [form(90, rows(30))] }), BOTH = { left: true, right: true }, RESUME = { text: "地震の送りを再開", x: 247.4, y: 1.25 };
     const headOf = (frame: ReturnType<typeof screenFrame>) => find(frame, "quake")?.rows[0].texts.map((part) => (part.kind === "text" ? part.text : null));
     use(cards([right, quake()]));
     const moving = screenFrame(input(live)), held = screenFrame(input(live, { stopped: BOTH }));

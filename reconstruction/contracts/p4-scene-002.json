@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "cb67326a1b02ab2c104528ef33379cfce0e63e01ee7747be22b6c9992f90630a",
+    "sha256": "e6f2e06fd632ae25ae0837ba97510592f1c9a301cbb24148fa23f559c00f69b5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -251,7 +251,7 @@
       "reconstruction/src/display/screen/frame.ts（右の列の「停止中」「再開」の字と、左のボタンの字と場所を返す、左の見出しの件数の字を替える、右の列の点を外す）",
       "reconstruction/src/display/screen/layout.ts（ページの表示の点の欄を消す 1 行だけ）",
       "reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（ボタンの大きさと場所、「停止中」・ボタン・押せる所・字の選択を止める CSS だけ。.dot の CSS と dots の値は、緊急地震速報の大きいカードの点が使うので残す）",
-      "reconstruction/contracts/p4-display-shell.types.ts（ShellFrameInput に列ごとの止めた印の必須の欄、ShellDrawMark に「停止中」と「再開」の字の欄、ShellFrame に左のボタンの字と場所の欄（more と同じ形、無ければ null）、ShellPageMark と ShellDrawMark から点の欄を消す、その注の字だけ）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellFrameInput に列ごとの止めた印の必須の欄、ShellDrawMark に「停止中」と「再開」の字の欄、ShellFrame に左のボタンの字と、左端・上端の欄（無ければ null。幅は字に従うので、画面の値に持たない。字の間を替えても左右の内側は 24px のまま）、ShellPageMark と ShellDrawMark から点の欄を消す、その注の字だけ）",
       "reconstruction/test/screen/pages.test.ts（T01・T02 を足す。今ある入力に止めた印の欄を足す。止めた事の覚え方で PageState の形が変わる分だけ、今ある書き方を合わせる。期待の値は変えない）",
       "reconstruction/test/screen/frame.test.ts（T03 を足す。今ある入力に止めた印の欄を足す。点の期待 2 つは、NO-DOTS に合わせて替える）",
       "reconstruction/test/screen/paginate.test.ts（点の期待 2 つを消す事と、P4-QCD-T03 の入力に止めた印の欄を足す事だけ。この入力は型を言い換えて組むので、欄が無くても型検査は落ちない）",

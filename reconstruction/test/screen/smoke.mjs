@@ -783,7 +783,10 @@ async function run() {
   // P4-SC2-T04（P4-SC2-AC01・AC03〜AC06）: ページの操作を実際に押す。時計は fire で 1 つの時刻に止め、1 秒の処理は turns で続けて流す（__paging が真の間だけ数える）
   {
   const show = async (wire) => { sequence += 1; server.publishWire({ ...wire(), sequence }, true); return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
-  const tap = async (x, y, button = "left") => { for (const type of ["mousePressed", "mouseReleased"]) await send("Input.dispatchMouseEvent", { type, x, y, button, clickCount: 1 }); await settle(); };
+  const mouse = (type, x, y, button = "left") => send("Input.dispatchMouseEvent", { type, x, y, button, clickCount: 1 });
+  const tap = async (x, y, button) => { for (const type of ["mousePressed", "mouseReleased"]) await mouse(type, x, y, button); await settle(); };
+  // 押したまま描画を待って読み、離した後にもう 1 度読む（効くのは押した時で、離しても 2 度は送らない。P4-SC2-AC05 (3)）
+  const slowTap = async (x, y, read) => { await mouse("mousePressed", x, y); await settle(); const pressed = await read(); await mouse("mouseReleased", x, y); await settle(); return [pressed, await read()]; };
   const key = async (name, code, text) => { for (const type of ["keyDown", "keyUp"]) await send("Input.dispatchKeyEvent", { type, key: name, code: name, windowsVirtualKeyCode: code, ...(type === "keyDown" && text != null ? { text } : {}) }); await settle(); };
   const turns = async (count) => { const asked = await evaluate(`(() => { window.__paging = true; let asked = 0; for (let i = 0; i < ${count}; i++) { window.__lastTimeout.run(); asked = Math.max(asked, window.__count().frames); } window.__paging = false; return asked; })()`); await settle(); return asked; };
   const boxOf = (selector, index = 0) => probe(`(() => { const r = [...document.querySelectorAll(${JSON.stringify(selector)})].at(${index})?.getBoundingClientRect(); return r == null ? null : { l: r.left, r: r.right, t: r.top, b: r.bottom, x: (r.left + r.right) / 2, y: (r.top + r.bottom) / 2 }; })()`);
@@ -806,16 +809,22 @@ async function run() {
     sc.shown && Number(total) >= 4 && JSON.stringify(sc.first) === JSON.stringify([held(2), "cards-middle", 0]) && sc.corner === held(3) && sc.edge === held(4) && sc.outside === held(4) && sc.right === held(4) && sc.resumed === `4/${total}`, JSON.stringify(sc));
   await evaluate(`window.__page.right = 0; window.__requestFrame()`); await settle();
   mark = await boxOf(NUMBER); await tap(mark.x, mark.y);
-  const wait = [await turns(600), await lastMark(), await turns(1), await lastMark()];
-  check("P4-SC2-T04 (a) 数え始めの 1 回と 599 回は止まったままで描き直さず、600 回目の後に「停止中」と「再開」が消えて番号は同じ", JSON.stringify(wait) === JSON.stringify([0, held(2), 1, `2/${total}`]), JSON.stringify(wait));
+  const wait = [await turns(300), await show(() => snapshot(sequence, plain(" 続報"))), await turns(300), await lastMark(), await turns(1), await lastMark()]; // 途中の受信は数えを変えない（P4-SC2-AC01 (5)）
+  check("P4-SC2-T04 (a) 途中で 1 通受けても、数え始めの 1 回と 599 回は止まったままで描き直さず、600 回目の後に「停止中」と「再開」が消えて番号は同じ", JSON.stringify(wait) === JSON.stringify([0, true, 0, held(2), 1, `2/${total}`]), JSON.stringify(wait));
   const calm = await evaluate(`window.__count()`);
-  for (let i = 0; i < 10; i++) { mark = await boxOf(NUMBER); await tap(mark.x, mark.y); const button = await boxOf(".mark.last .is-resume"); if (button != null) await tap(button.x, button.y); }
+  const cycles = [], expected = [];
+  for (let i = 0; i < 10; i++) { const page = ((i + 2) % Number(total)) + 1; expected.push(held(page), `${page}/${total}`);
+    mark = await boxOf(NUMBER); await tap(mark.x, mark.y); cycles.push(await lastMark()); const button = await boxOf(".mark.last .is-resume"); if (button != null) await tap(button.x, button.y); cycles.push(await lastMark()); }
   const busy = await evaluate(`window.__count()`);
-  check("P4-SC2-T04 (a) 止める・戻すを 10 回繰り返した後の listener と timer の数が同じ", busy.listeners === calm.listeners && busy.timers === calm.timers, JSON.stringify({ calm, busy }));
+  check("P4-SC2-T04 (a) 止める・戻すを 10 回繰り返し、毎回成り立ち、後の listener と timer の数が同じ", JSON.stringify(cycles) === JSON.stringify(expected) && busy.listeners === calm.listeners && busy.timers === calm.timers, JSON.stringify({ calm, busy, cycles }));
+  mark = await boxOf(NUMBER); const slow = [...await slowTap(mark.x, mark.y, lastMark)], again = await boxOf(".mark.last .is-resume"); slow.push(...(again == null ? [] : await slowTap(again.x, again.y, lastMark)));
+  const slowPage = (12 % Number(total)) + 1;
+  check("P4-SC2-T04 (a) 送りと「再開」は押した時に効き、離しても番号は同じ", JSON.stringify(slow) === JSON.stringify([held(slowPage), held(slowPage), `${slowPage}/${total}`, `${slowPage}/${total}`]), JSON.stringify(slow));
   // (e) キー
   await evaluate(`window.__page.right = 0; window.__requestFrame()`); await settle();
   const keys = [await chosen()];
-  for (let i = 0; i < 4 && (await chosen()) !== "press-next-right"; i++) await key("Tab", 9);
+  const choose = async (id) => { for (let i = 0; i < 20 && (await chosen()) !== id; i++) await key("Tab", 9); return chosen(); };
+  await choose("press-next-right");
   keys.push(await chosen()); await key("Enter", 13, "\r"); keys.push(await lastMark(), await chosen()); await key("Enter", 13, "\r"); keys.push(await lastMark(), await chosen());
   mark = await boxOf(NUMBER); await tap(mark.x, mark.y); keys.push(await lastMark(), await chosen());
   check("P4-SC2-T04 (e) Tab で選んで Enter を押すと送って止まり、替わった後も同じ操作が選ばれたまま。マウスで押した時は枠が付かない",
@@ -843,11 +852,14 @@ async function run() {
   mark = await boxOf(LEFT); await tap(mark.l - 10, mark.y); await tap(mark.r + 10, mark.y); home.outside = await headTexts();
   await tap(mark.l - 7, mark.y); home.side = await headTexts();
   const top = (await boxOf(".fx-quakes")).t;
+  // ブラウザは選んだ操作を見える所へ送る。押せる所は見出しの行からはみ出しているので、行の中が動かない事を見る
+  const inHead = async () => [(await boxOf(LEFT)).t, await probe(`document.querySelector(".fx-quake-head").scrollTop`)], still = [await inHead(), await choose("press-next-left"), await inHead()]; await key("Enter", 13, "\r"); still.push(await headTexts(), await chosen(), await inHead());
+  check("P4-SC2-T04 (b) Tab で左の番号を選んでも、Enter で送って選び直しても、見出しの行の中と字の上端が動かない", still[1] === "press-next-left" && still[2][1] === 0 && JSON.stringify(still[0]) === JSON.stringify(still[2]) && still[3] === "地震 24時間 4/5 停止中" && still[4] === "press-next-left" && JSON.stringify(still[5]) === JSON.stringify(still[0]), JSON.stringify(still));
   mark = await boxOf(LEFT); await tap(mark.x, top + 69); home.low = await headTexts(); await tap(mark.x, top + 70.5); home.below = await headTexts();
   home.button = await boxOf(".is-resume"); home.words = await boxOf(".is-resume > span"); home.status = await boxOf("#status");
   if (home.button != null) await tap(home.button.x, home.button.y); home.resumed = await headTexts();
   check("P4-SC2-T04 (b) 左の「1/5」を押すと件数が「停止中」に替わり、左右 8px・上から 70px の中だけで送る。「地震の送りを再開」で件数に戻る",
-    JSON.stringify([home.before, home.pressed, home.outside, home.side, home.low, home.below, home.resumed]) === JSON.stringify(["1/5 58 件", "2/5 停止中", "2/5 停止中", "3/5 停止中", "4/5 停止中", "4/5 停止中", "4/5 58 件"].map((text) => `地震 24時間 ${text}`))
+    JSON.stringify([home.before, home.pressed, home.outside, home.side, home.low, home.below, home.resumed]) === JSON.stringify(["1/5 58 件", "2/5 停止中", "2/5 停止中", "3/5 停止中", "5/5 停止中", "5/5 停止中", "5/5 58 件"].map((text) => `地震 24時間 ${text}`))
       && (FONT_DIR == null || home.bad.length === 0), JSON.stringify(home));
   check("P4-SC2-T04 (b)(f) 「地震の送りを再開」は左端 247.4・上端 1.25・高さ 37.5 で、上の中央の行に掛からない", home.button != null && Math.abs(home.button.l - 247.4) < 0.1 && Math.abs(home.button.t - 1.25) < 0.1 && Math.abs(home.button.b - 38.75) < 0.1
     && home.status != null && home.button.b < home.status.t, JSON.stringify(home));
@@ -861,13 +873,19 @@ async function run() {
   check("P4-SC2-T04 (c) 暗いカードの番号を押すとカードが手前へ上がるだけで、もう 1 度押すと次のページで止まる", dim.before[1] === "cards-middle" && dim.before[2] === 0 && JSON.stringify(dim.raised) === JSON.stringify([dim.before[0], "cards-top"])
     && JSON.stringify(dim.pressed) === JSON.stringify([next(dim.before[0]), "cards-top"]), JSON.stringify(dim));
   // (d) 大きいカードの点
-  await show(() => eewSnapshot(sequence, [eewCard(0, { eventId: "20990101000097", rows: Array.from({ length: 24 }, (_, i) => area(String(600 + i), 4)) })], 0));
+  const bigCard = (eventId, serial) => () => eewSnapshot(sequence, [eewCard(0, { eventId, serial, rows: Array.from({ length: 24 }, (_, i) => area(String(600 + i), 4)) })], 0);
+  await show(bigCard("20990101000097", 3));
   const big = async () => evaluate(`(() => { const foot = document.querySelector(".fx-eew-foot"); return [foot.querySelector(".fx-eewc-time").textContent.split("/")[0], [...foot.querySelectorAll(".dot")].findIndex((dot) => dot.className === "dot on")]; })()`);
   const dots = [];
   let dot = await boxOf(".fx-eew-dots .dot", 2); await tap(dot.x, dot.y); dots.push(await big());
-  dot = await boxOf(".fx-eew-dots .dot", 0); await tap(dot.x, dot.y); dots.push(await big());
+  dot = await boxOf(".fx-eew-dots .dot", 0); dots.push(...await slowTap(dot.x, dot.y, big));
   dot = await boxOf(".fx-eew-dots .dot", 2); await tap(dot.l - 5, (await boxOf(".fx-eew-foot")).b - 6); dots.push(await big());
-  check("P4-SC2-T04 (d) 大きいカードの 3 つ目の点と、その左の間を行の下の端で押すと 3 ページ目", JSON.stringify(dots) === JSON.stringify([["3", 2], ["1", 0], ["3", 2]]), JSON.stringify(dots));
+  check("P4-SC2-T04 (d) 大きいカードの 3 つ目の点と、その左の間を行の下の端で押すと 3 ページ目", JSON.stringify(dots) === JSON.stringify([["3", 2], ["1", 0], ["1", 0], ["3", 2]]), JSON.stringify(dots));
+  // (e) 点の選択は、同じ地震の続報では残り、別の地震のカードに替わったら残さない（Enter で、読んでいない地震のページを替えないため）
+  const third = `[...document.querySelectorAll(".fx-eew-dots button")].indexOf(document.activeElement)`, swap = [];
+  for (let i = 0; i < 20 && (await evaluate(third)) !== 2; i++) await key("Tab", 9);
+  swap.push(await evaluate(third)); await show(bigCard("20990101000097", 4)); swap.push(await evaluate(third)); await show(bigCard("20990101000096", 1)); swap.push(await evaluate(`document.activeElement?.tagName`));
+  check("P4-SC2-T04 (e) Tab で選んだ 3 つ目の点は、続報の後も選ばれたままで、別の地震のカードに替わると選ばれていない", JSON.stringify(swap) === JSON.stringify([2, 2, "BODY"]), JSON.stringify(swap));
   await fire(null);
   await settle();
   }
