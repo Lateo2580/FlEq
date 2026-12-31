@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "2620f0b8c895f9ce1399a0c539520746565c2633c7e8f6a4b667fed8120525ff",
+    "sha256": "53c299f9435e9b50e8e66ec900b6eaa228d8f93c7f81353209f68bc87463d58a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -247,7 +247,7 @@
     ],
     "outOfScope": [
       "基準の寿命と戻す時に下ろす物（P4-EEW2-AC07 (3)(6)(7) の (a)〜(c)・(8)）。本契約は基準を採る出来事を足すだけで、外す出来事と戻す条件は変えない",
-      "設定した地域の予測震度の比べ（P4-EEW2-AC07 (5)）: R0",
+      "設定した地域の予測震度の比べ（P4-EEW2-AC07 (5)）: P4-EEW-HOME-ROW-001（前は R0 と書いた）",
       "時間で戻すかと下げたカードの寿命（ページ L の案ウ）: 答えの外（DS-LAYER-50 の残り）",
       "ページを送る動き（時間・押下）: S1。時間で送るのは P4-SCENE-001。今の入力の条件ではページで覆いは変わらない（P4-SCN-D-SHELL）。左のカードの高さがページで変わる契約が、その時の判定を持つ",
       "取消のカードを下ろす（DS-EEWS-15、P4-EEW2-D-CANCEL-LOWER）: P4-EEW-CANCEL-CARD-001",
