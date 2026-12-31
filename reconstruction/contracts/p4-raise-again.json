@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "ae845d85b3ba82b423d990b257009d38866f84ba7e233aaa86ecfa96c8033153",
+    "sha256": "0415d52b394df3aef87208296ec9eb64f0a3b1f3b83ac4c0abb3202d048d2cea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -176,7 +176,7 @@
           "P4-RAG-AC01",
           "P4-RAG-AC02"
         ],
-        "behavior": "契約境界。layers.test.ts に表の it 1 つ（手製の値）。どの行も、期待は「下がった緊急地震速報のカードを押した時」の答えと同じ object の中身。左の 1 枚、同じ D に重なる左の 2 枚（どちらを押しても 2 枚とも下がる）、D に重なる 1 枚と E だけに重なる 1 枚（押した方だけ下がる）、右の列の重なっていない 1 枚（列ごと戻る）。変わらない物: 印を渡したカード、手前の緊急地震速報のカード。開いている間に、上げてあった右の列のカードを押す → 閉じるだけ。quake-cards.test.ts: 製品のカードが印を渡す"
+        "behavior": "契約境界。layers.test.ts に表の it 1 つ（手製の値）。(a) 期待が「下がった緊急地震速報のカードを押した時」の答えと同じ中身になる行（AC01）: 左の 1 枚、同じ D に重なる左の 2 枚（どちらを押しても 2 枚とも下がる）、D に重なる 1 枚と E だけに重なる 1 枚（押した方だけ下がる）、右の列の重なっていない 1 枚（列ごと戻る） (b) 元の状態のまま（同じ object）の行（AC02 (1)(4)）: 上げてある、印を渡したカード、手前の緊急地震速報のカード (c) 開いている間に、上げてあった右の列のカードを押す → 閉じるだけで、上げた状態は残る（AC02 (3)）。quake-cards.test.ts: 製品のカードが印を渡す"
       },
       {
         "testId": "P4-RAG-T02",
