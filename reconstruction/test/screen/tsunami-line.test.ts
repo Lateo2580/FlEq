@@ -18,7 +18,7 @@ const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCar
 const AT = Date.parse("2024-01-01T16:30:00+09:00");
 type Draw = Readonly<{ state?: Partial<ShellClientState>; input?: Partial<ShellFrameInput> }>;
 const draw = (snapshot: DisplayWireSnapshot | null, tsunamiLines: boolean | null, { state, input }: Draw = {}): ShellFrame =>
-  screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null, ...state }, nowMs: AT, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines, ...input });
+  screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null, ...state }, nowMs: AT, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines, ...input });
 
 type Class = TsunamiForecastWire["rows"][number]["k"];
 type Areas = readonly (readonly [code: string, cls: Class])[];

@@ -1,12 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.types";
-import type { ShellFrame, ShellState } from "../../contracts/p4-display-shell.types";
+import type { ShellColumn, ShellDrawCard, ShellFrame, ShellState } from "../../contracts/p4-display-shell.types";
 import type { DisplayLevel, DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { eewLevels } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
-import { nextPages, type PageState } from "../../src/display/screen/pages";
+import { nextPages, pressPages, type PagePress, type PageState } from "../../src/display/screen/pages";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
 import { frameOf } from "./screen-fixture";
@@ -30,7 +30,7 @@ async function receive(...files: readonly string[]): Promise<DisplayWireSnapshot
 }
 // 製品のカードで組んだ画面と、その画面を描いてある時の 1 秒ごとの処理
 const draw = (snapshot: DisplayWireSnapshot, pages: PageState): ShellFrame => screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0,
-  page: { left: 0, right: 0 }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page }, shell: IDLE, silent: false, map: null, tsunamiLines: null });
+  page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page }, shell: IDLE, silent: false, map: null, tsunamiLines: null });
 function ticks(snapshot: DisplayWireSnapshot, pages: PageState, count: number): PageState {
   for (let i = 0; i < count; i++) pages = nextPages(pages, draw(snapshot, pages), eewLevels(snapshot));
   return pages;
@@ -120,5 +120,68 @@ describe("P4-SCN-T04 最大予測震度が上がった続報でだけ 1 ペー�
     const broken = acceptSnapshot({ snapshot: null, unsupported: false, changed: [], detail: null }, JSON.stringify(snapshot, (key, value: unknown) => (key === "max" ? undefined : value))).snapshot;
     expect(broken?.current.eew.wire.cards).toHaveLength(1);
     expect(eewLevels(broken).size).toBe(0);
+  });
+});
+
+// P4-SC2-T01 受入条件（P4-SC2-AC01・AC02）
+describe("P4-SC2-T01 押した列は次のページで止まり、再開か 600 回の処理で自動に戻る", () => {
+  it("(a)〜(f) 止める・数え直す・再開・ほかの列・最後の次・描いてある番号・ページの数の変化", () => {
+    // 描いてある画面。shown は 0 からの番号で、省けば状態の番号（越えた番号は、描く側と同じに最後のページ）
+    const drawnFrame = (pages: PageState, count: Readonly<Record<ShellColumn, number>>, shown: Partial<Record<ShellColumn, number>> = {}): ShellFrame => {
+      const base = frameOf(IDLE, { top: [], middle: [], cover: [] });
+      const card = (column: ShellColumn): ShellDrawCard[] => { const total = count[column], page = Math.min(shown[column] ?? pages[column]?.page ?? 0, total - 1);
+        return total < 2 ? [] : [{ id: column, layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, dimmed: false, shifted: false, openable: false, under: [], rows: [], token: null, column,
+          mark: { text: `${page + 1}/${total}`, page, pages: total, at: "last", stopped: null, resume: null } }]; };
+      return { ...base, cards: [...card("left"), ...card("right")], pageCount: count };
+    };
+    const TWELVE = { left: 5, right: 12 };
+    const run = (pages: PageState, times: number, count = TWELVE): PageState => { for (let i = 0; i < times; i++) pages = nextPages(pages, drawnFrame(pages, count), new Map()); return pages; };
+    const press = (pages: PageState, kind: "next" | "resume", column: ShellColumn, count = TWELVE, shown = {}): PageState => pressPages(pages, drawnFrame(pages, count, shown), new Map(), { kind, column });
+    const at = (pages: PageState, column: ShellColumn = "right") => [(pages[column]?.page ?? 0) + 1, pages[column]?.stopped != null];
+
+    // (a) 2/12 を押す。数え始めの 1 回と 599 回は止まったまま、600 回目に戻り、その 12 回目に次へ
+    const second = run(NONE, 13), held = press(second, "next", "right");
+    expect(at(second)).toEqual([2, false]);
+    expect([held, run(held, 1), run(held, 600), run(held, 601), run(held, 612), run(held, 613)].map((pages) => at(pages))).toEqual([[3, true], [3, true], [3, true], [3, false], [3, false], [4, false]]);
+    const again = press(run(held, 595), "next", "right");
+    expect([again, run(again, 600), run(again, 601)].map((pages) => at(pages))).toEqual([[4, true], [4, true], [4, false]]);
+    // (b) 5 分の後に再開
+    const resumed = press(run(held, 301), "resume", "right");
+    expect([resumed, run(resumed, 12), run(resumed, 13), run(resumed, 25)].map((pages) => at(pages))).toEqual([[3, false], [3, false], [4, false], [5, false]]);
+    // (c) 右を止めても左は進む
+    expect([run(held, 11), run(held, 12)].map((pages) => at(pages, "left"))).toEqual([[2, false], [3, false]]);
+    // (d) 最後の次は 1 ページ目 (e) 状態は 3 ページ目、描いてあるのは 2 ページ目の時に押すと 3 ページ目
+    expect(at(press(run(NONE, 133), "next", "right"))).toEqual([1, true]);
+    const third = run(NONE, 25);
+    expect(at(third)).toEqual([3, false]);
+    expect(at(press(third, "next", "right", TWELVE, { right: 1 }))).toEqual([3, true]);
+    // (f) 止めた 5/5 が 4 ページ → 1 ページ → 3 ページ
+    const five = { left: 1, right: 5 }, last = run(press(run(NONE, 37, five), "next", "right", five), 1, five), four = run(last, 20, { left: 1, right: 4 });
+    expect([last, four].map((pages) => at(pages))).toEqual([[5, true], [4, true]]);
+    const single = run(four, 1, { left: 1, right: 1 });
+    expect(single.right).toBeNull();
+    expect([run(single, 12, { left: 1, right: 3 }), run(single, 13, { left: 1, right: 3 })].map((pages) => at(pages))).toEqual([[1, false], [2, false]]);
+  });
+});
+
+// P4-SC2-T02 受入条件（P4-SC2-AC04）
+describe("P4-SC2-T02 大きいカードの点を押すと、そのページから 12 秒を数え直して送り続ける", () => {
+  it("77_01_26: 3 つ目の点・今のページの点・最初の処理の前。押した後に最大予測震度が上がると 1 ページ目", async () => {
+    const [snapshot] = await receive("77_01_26_240613_VXSE45");
+    const dot = (page: number): PagePress => ({ kind: "dot", page });
+    const press = (shown: DisplayWireSnapshot, pages: PageState, page: number) => pressPages(pages, draw(shown, pages), eewLevels(shown), dot(page));
+    const numbers = (pages: PageState, counts: readonly number[]) => counts.map((count) => (ticks(snapshot, pages, count).eew?.page ?? 0) + 1);
+    const second = ticks(snapshot, NONE, 13 + 8);
+    expect(numbers(second, [0])).toEqual([2]);
+    expect(numbers(press(snapshot, second, 2), [0, 1, 12, 13])).toEqual([3, 3, 3, 4]);
+    expect(numbers(press(snapshot, second, 1), [0, 12, 13])).toEqual([2, 2, 3]);
+    expect(numbers(press(snapshot, NONE, 2), [0, 12, 13])).toEqual([3, 3, 4]);
+
+    const withMax = (level: DisplayLevel): DisplayWireSnapshot => { const { current } = snapshot, { eew } = current;
+      return { ...snapshot, current: { ...current, eew: { ...eew, wire: { ...eew.wire, cards: eew.wire.cards.map((card) => ({ ...card, max: { f: level, t: level } })) } } } }; };
+    // 6弱 で処理 → 5弱 を描く → 押す → 6弱 を描く → 次の処理
+    const pressed = press(withMax(5), ticks(withMax(7), NONE, 1), 2);
+    expect(pressed.eew?.page).toBe(2);
+    expect(ticks(withMax(7), pressed, 1).eew?.page).toBe(0);
   });
 });
