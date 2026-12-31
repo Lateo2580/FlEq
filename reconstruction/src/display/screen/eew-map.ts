@@ -3,7 +3,7 @@
 import type { ShellMapShapes } from "../../../contracts/p4-display-shell.types";
 import type { AreaAnchorTable, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types";
 import type { DisplayWireSnapshot, EewCard } from "../../../contracts/p4-display-wire.types";
-import type { MapForecastLayer, MapForecastReport } from "../../../contracts/p4-map.types";
+import type { MapDisplayScale, MapForecastLayer, MapForecastReport } from "../../../contracts/p4-map.types";
 import { forecastLayer, overviewView } from "./map.js";
 import { LAYOUT } from "./tokens.js";
 
@@ -24,7 +24,7 @@ const isList = (value: unknown): boolean => Array.isArray(value);
 // 読めない file の代わりの空の形。その file で出す物だけが 0 件になる（P4-MRT-AC07 (1)）
 const NO_SHAPES: AreaShapeLayer = { type: "FeatureCollection", features: [] }, NO_ANCHORS: AreaAnchorTable = { schemaVersion: 1, layer: "", anchors: [] };
 
-function eewMap(snapshot: DisplayWireSnapshot, { scale, areas, anchors, pref }: ShellMapShapes): MapForecastLayer {
+function eewMap(snapshot: DisplayWireSnapshot, { areas, anchors, pref }: ShellMapShapes, scale: MapDisplayScale): MapForecastLayer {
   const wire = snapshot.current.eew.wire, cards = wire?.cards, composites = wire?.composites;
   if (cards == null || composites == null) return { map: [], marks: [], title: null };
   if (!isList(cards) || !isList(composites)) throw new TypeError("eew wire: cards or composites is not a list");

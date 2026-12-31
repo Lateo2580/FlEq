@@ -112,6 +112,8 @@ function earthquake(paintOperations, municipality) {
 // ---- 3 分野共通 ----
 // summary wrapper の最大 3,882（p2-snapshot-sse.json:73）。full の wrapper はこれより小さいので上界に使う。
 const WRAPPER = 3882;
+// 気象の要約だけに在る nationalReportMs の最大（P4-NTM-RES-01）。
+const NATIONAL_REPORT = 102;
 // 読めない報のカード 8 枚（checkpoint.ts:688〜:690）。1 枚の題と見出し以外の欄は r3 §3 の 459 byte。
 const CARD_OTHER = 3531 - 2 * 1536;
 // 短く切るカードは題と見出しを {text, cut} にする（表 §1.3、契約 AC03）。字の欄を object にした分の増え（1 欄 21 byte）。
@@ -187,9 +189,9 @@ const removalNames = { ...perUnit(removalTitle), "U-E": null, "U-F": null, "U-Q"
 const lossRow = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: widest(true, false, null), rev: text(64) };
 const removals = Object.fromEntries(UNITS.map((unit) => [unit, { items: array(4, { ...removalItem, name: removalNames[unit] }), omitted: MS }]));
 const losses = { ...perUnit(lossRow), "U-E": { ...lossRow, eewWindow: { count: MS, from: MS, to: MS } } };
-// host の欄（P4-SN-RES-01）。faults は場所ごとに 1 つで 4 件まで。1 件は一番長い語で数える。home は津波予報区が 2 つの形（P4-RGN-RES-01）。古い経路には載らない。
+// host の欄（P4-SN-RES-01）。faults は場所ごとに 1 つで 4 件まで。1 件は一番長い語で数える。home は津波予報区が 2 つの形（P4-RGN-RES-01）。scale は 3 桁の 100（P4-DSC-RES-01）。古い経路には載らない。
 const host = { failure: widest("network", "dmdata", "authRejected", "capacity", "startUncertain", "noContract", null), lostFrameAt: MS,
-  faults: array(4, { place: widest("urgent", "seismic", "weatherCurrent", "deferred"), kind: widest("stopped", "unresponsive") }), home: widest("notFound", { pref: "09", city: "0920600", weather: nullable("0920601"), eew: "310", tsunami: array(2, "102") }), tsunamiBlink: false };
+  faults: array(4, { place: widest("urgent", "seismic", "weatherCurrent", "deferred"), kind: widest("stopped", "unresponsive") }), home: widest("notFound", { pref: "09", city: "0920600", weather: nullable("0920601"), eew: "310", tsunami: array(2, "102") }), tsunamiBlink: false, scale: 100 };
 // 分野の値は 0 と数えて、その 1 byte を引く（display-wire.ts の commonBytes と同じ数え方）。
 const DOMAIN_KEYS = ["eew", "tsunami", "earthquake", "weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"];
 const legacyShell = {
@@ -209,7 +211,7 @@ const removalLoss = { removals: bytes(removals), losses: bytes(losses) };
 // 余りは全体の 1 つだけ。sum（display-wire.ts の NEW_PATH_FIXED_BOUND）は保護 3 分野・お知らせ・共通部の最大の和で、共通部は予約の 65,536 を下限にし、越えた分だけ増える。
 // 9 分野を全部要約にした最大を足しても 1 MiB を越えないことが、公開する snapshot がいつも 1 MiB に入る条件（P4-TSW-AC01 (5)）。
 const ruled = rows.find((row) => row.name === "A短"); // 裁定の組（作者裁定 2026-11-21 08:24）
-const newPath = { protected: ruled.sum, notices: 131072, common: Math.max(65536, common.sum), summaries: 9 * WRAPPER };
+const newPath = { protected: ruled.sum, notices: 131072, common: Math.max(65536, common.sum), summaries: 9 * WRAPPER + NATIONAL_REPORT };
 newPath.sum = newPath.protected + newPath.notices + newPath.common;
 newPath.margin = 1048576 - newPath.sum - newPath.summaries;
 

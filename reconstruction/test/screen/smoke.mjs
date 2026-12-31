@@ -59,7 +59,7 @@ const patch = (pattern, replacement) => {
   if (!pattern.test(main)) throw new Error(`main.js に ${pattern} が無い（smoke の差し替え）`);
   main = main.replace(pattern, replacement);
 };
-patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale, y: event\.clientY \/ scale \}\)/, (call) => `(window.__press = { x: event.clientX / scale, y: event.clientY / scale }, ${call})`);
+patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale \/ k, y: event\.clientY \/ scale \/ k \}\)/, (call) => `(window.__press = { x: event.clientX / scale / k, y: event.clientY / scale / k }, ${call})`);
 patch(/let pages = \{ left: null, right: null, eew: null \};/, (line) => `${line} window.__page = { set right(page) { pages = { ...pages, right: { page, seconds: 0 } }; } };`); patch(/const turned = turnPages\(frame\);/, "const turned = window.__paging === true && turnPages(frame);"); // P4-SCN-T03 のほかの場面では、時間でページを進めない
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
@@ -383,6 +383,52 @@ async function run() {
   check("P4-EFR-T05 (iii) 描いた後に同じ streamId・sequence をもう一度受けた後の押下は効く",
     same.held && same.again && same.pressed && same.released && same.after, JSON.stringify(same));
   check("P4-EFR-T05 終わりに右の列を戻す", await lowerRight(), "#cards-middle");
+
+  // P4-DSC-T05 受入条件（P4-DSC-AC03・AC05）: 読み直さずに表示スケールを替える。カードの矩形・押した相手・「画面の更新が止まっています」の行・件数の箱・窓の縮め
+  let dscTurn = 0;
+  const HOST = { failure: null, lostFrameAt: null, faults: [] };
+  const scaled = (scale, slots, omitted = 0) => { const base = snapshot(++dscTurn, plain(), slots, "smoke-dsc"), { eew } = base.current;
+    return { ...base, ...(scale == null ? {} : { host: { ...HOST, scale } }), current: { ...base.current, eew: { ...eew, wire: { ...eew.wire, omitted } } } }; };
+  const dscPainted = () => until(`performance.getEntriesByName("fleq:s0:painted:smoke-dsc:${dscTurn}", "mark").length === 1`, 5000);
+  const boxOf = (node) => probe(`(() => { const r = (${node})?.getBoundingClientRect(); return r == null ? null : [r.left, r.top, r.width, r.height].map((value) => Math.round(value * 10) / 10); })()`);
+  const CLOCK = `document.getElementById("clock")`, FIRST = `[...document.querySelectorAll(".card")].find((c) => c.textContent.startsWith("緊急 0"))`;
+  const behind = (x, y) => evaluate(`document.elementsFromPoint(${x}, ${y}).some((node) => node.closest("#cards-middle .card")?.textContent.startsWith("見出し"))`);
+  const same80 = (got, want) => JSON.stringify(got) === JSON.stringify(want);
+  server.publishWire(scaled(80, 1), true);
+  const dsc = { painted: await dscPainted(), clock: await boxOf(CLOCK), eew: await boxOf(FIRST), behind: await behind(1400, 1040) };
+  check("P4-DSC-T05 80% の時計とカードの矩形、後ろの層のカードが縮める前の 1080 を越えた所でも切れずに出る", dsc.painted && same80(dsc.clock, [32, 984, 432, 64]) && same80(dsc.eew, [1456, 32, 432, 1016]) && dsc.behind, JSON.stringify(dsc));
+  // 張り直しの次の 1 通で行が消える前に、同じ evaluate の中で描いて測る
+  await until(`window.__count().frames === 0`, 3000);
+  const stopped = await evaluate(`(async () => { const raf = window.requestAnimationFrame; window.requestAnimationFrame = (fn) => { queueMicrotask(() => fn(performance.now())); return -1; };
+    window.__skew += 46000; window.__lastTimeout.run(); for (let i = 0; i < 5; i++) await null;
+    window.__quiet = true; const node = document.querySelector("#status .row"), r = node?.getBoundingClientRect(); window.__quiet = false; window.requestAnimationFrame = raf;
+    return r == null ? null : [node.textContent, ...[r.top, r.height, r.left + r.width / 2].map((value) => Math.round(value * 10) / 10)]; })()`);
+  check("P4-DSC-T05 80% の「画面の更新が止まっています」は高さ 38.4・上端 32・左右の中央 960", same80(stopped, ["画面の更新が止まっています", 32, 38.4, 960]), JSON.stringify(stopped));
+  await until(`document.getElementById("status") == null && window.__count().frames === 0`, 5000);
+  const swap = { held: await hold(), received: await deliver(scaled(90, 1)) };
+  await click(1400, 1040);
+  Object.assign(swap, { released: await release(), before: await rightAt() });
+  server.publishWire(scaled(80, 1), true);
+  Object.assign(swap, { painted: await dscPainted(), still: await rightAt() });
+  await click(1400, 1040);
+  swap.after = await until(`(${parentOf("見出し")}) === "cards-top"`, 3000);
+  check("P4-DSC-T05 表示スケールの替わった値を描く前の押下は効かず、描いた後の押下は見えているカードに当たる", swap.held && swap.received && swap.released && swap.before === "cards-middle" && swap.painted && swap.still === "cards-middle" && swap.after, JSON.stringify(swap));
+  server.publishWire(scaled(90, 6, 1), true);
+  const box90 = { painted: await dscPainted(), more: await boxOf(`document.querySelector(".fx-clock-more")`), clock: await boxOf(CLOCK) };
+  check("P4-DSC-T05 90% で 6 件と待ち 1 件の時、件数の箱は時計の右隣", box90.painted && same80(box90.more, [537.3, 972, 315.4, 72]) && same80(box90.clock, [36, 972, 486, 72]), JSON.stringify(box90));
+  server.publishWire(scaled(80, 1), true);
+  const half = { painted: await dscPainted() };
+  await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });
+  await sleep(300);
+  Object.assign(half, { clock: await boxOf(CLOCK), before: await rightAt() });
+  await click(700, 520);
+  half.after = await until(`(${parentOf("見出し")}) === "cards-top"`, 3000);
+  check("P4-DSC-T05 960×540 の窓の 80% で、時計の左上が (16, 492)、押した点は窓の縮めと表示スケールの両方で割る", half.painted && same80(half.clock?.slice(0, 2), [16, 492]) && half.before === "cards-middle" && half.after, JSON.stringify(half));
+  await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
+  await sleep(300);
+  server.publishWire(scaled(null, 0), true);
+  const whole = { painted: await dscPainted(), clock: await boxOf(CLOCK) };
+  check("P4-DSC-T05 欄の無い値で 100% へ戻る", whole.painted && same80(whole.clock, [40, 960, 540, 80]), JSON.stringify(whole));
 
   // T04（P4-ST-AC03）: 束の中の字の差し替え、鍵の衝突、束とカードの token の class
   const t04Snapshot = (sequence, groups, collide) => ({ ...snapshot(sequence, []), smokeT04: { groups, collide } });

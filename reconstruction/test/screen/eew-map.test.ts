@@ -29,7 +29,7 @@ async function play(...publishes: readonly (readonly Input[])[]): Promise<Displa
 
 const required = <T>(value: T | null): T => { if (value == null) throw new Error("G0 の形でない"); return value; };
 const shapeFile = (name: string): unknown => JSON.parse(readFileSync(join(__dirname, "../../assets/gis/shapes", `${name}.v1.json`), "utf8"));
-const SHAPES: ShellMapShapes = { scale: 100, areas: required(readShapes(shapeFile("forecastLocalE.overview"))), anchors: required(readAnchors(shapeFile("forecastLocalE.anchors"))), pref: required(readShapes(shapeFile("pref.overview"))) };
+const SHAPES: ShellMapShapes = { areas: required(readShapes(shapeFile("forecastLocalE.overview"))), anchors: required(readAnchors(shapeFile("forecastLocalE.anchors"))), pref: required(readShapes(shapeFile("pref.overview"))) };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const draw = (snapshot: DisplayWireSnapshot | null, extra: Partial<ShellFrameInput> = {}, unsupported = false): ShellFrame => screenFrame({ state: { snapshot, unsupported, changed: [], detail: null },
   nowMs: Date.UTC(2026, 10, 25, 12, 34), page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: SHAPES, tsunamiLines: null, ...extra });
