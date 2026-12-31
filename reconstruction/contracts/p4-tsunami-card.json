@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae8251c2478706a60088c24ceef48611bc44183f",
-    "sha256": "6897845e22f161e4ad0ead7db02f299534cdc9c4d5c12a87d8c185331c433dd1",
+    "sha256": "98d7a96a49b3a2dcaeab7971cafb9e76f033d982928f8b1bf6d8962cf702896e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -311,7 +311,7 @@
     "contractId": "P4-TSUNAMI-CARD-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の左の列に、津波のカードを出す。今は、津波警報が出ていても、どの区域にどの高さの津波がいつ着くか、どこで何 m を観測したかが、新しい画面のどこにも出ない。直した後は、警報・注意報が在る間、いちばん重い区分の見出しと、いちばん高い予想・観測の 2 段をどのページにも出し、その下で、区域ごとの高さと到達、いちばん高い観測点、沿岸の推定を 12 秒ごとに順に出す。画面へ送る値は足さず、もう届いている津波の値だけから作る。発注は 1 回。観測点の全部の一覧は P4-TSUNAMI-STATIONS-001。計画の T0 の 3 本目。津波のカードが無い時も、津波を取り直している間と取り直しに失敗した後は、同じ場所に「津波　再取得中」などの低い 1 段を出す。残る差は AC10 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "e015126405db1f59320140b75ce35e61e7816f52",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -365,7 +365,11 @@
       "reconstruction/test/screen/smoke.mjs",
       "reconstruction/test/display-wire/display-wire-fixture.ts",
       "reconstruction/contracts/p4-wire-version.json",
-      "reconstruction/contracts/p4-letter-spacing.json"
+      "reconstruction/contracts/p4-letter-spacing.json",
+      "reconstruction/contracts/p4-scene-002.json",
+      "reconstruction/contracts/p4-display-scale.json",
+      "reconstruction/contracts/p4-covered-name.json",
+      "reconstruction/contracts/p4-raise-again.json"
     ],
     "allowedPaths": [
       "reconstruction/src/display/screen/tsunami-cards.ts（新しい file。届いた値からカードを返す関数 1 つ、いちばん重い区分の順位を返す関数 1 つと、その中だけで使う物）",
@@ -408,7 +412,11 @@
       "P4-QUAKE-CARD-001",
       "P4-TSUNAMI-LINE-001",
       "P4-WIRE-VERSION-001",
-      "P4-LETTER-SPACING-001"
+      "P4-LETTER-SPACING-001",
+      "P4-SCENE-002",
+      "P4-DISPLAY-SCALE-001",
+      "P4-COVERED-NAME-001",
+      "P4-RAISE-AGAIN-001"
     ],
     "publicTypes": [
       "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
@@ -671,7 +679,7 @@
       "足した試験が狙った理由で落ちるのを、直しを戻すか欠陥を 1 つ入れて確かめ、報告する。allowedPaths に書いた物のほかに期待の変わる試験が出たら、変えずに止めて報告する",
       "統合担当の確かめ（Mac mini。能登の電文は repo の外に在るので、試験には入れない）: 2024-01-01〜02 の津波と地震の電文を受信の順に製品へ流し、16:12・16:22・16:35・20:30・01-02 00:15・01:15・10:00 の見出し・固定の 2 段・区域の過不足を電文と照らす。津波の確認が済んだ状態を先に作り、地震のカードの形・ページごとの行の数・いちばん古い行を、表 §4 と照らす。実の画面を撮って見る",
       "配送の順: P4-SCENE-001・P4-QUAKE-CARD-001・P4-TSUNAMI-LINE-001（3 本とも main に在る）・P4-LETTER-SPACING-001・P4-SCENE-002・P4-COVERED-NAME-001・P4-RAISE-AGAIN-001（4 本とも main にまだ無い。4 本が main に在る事を、この契約の配送の条件にする。無いと、手前に出した津波のカードを戻せず、右ボタンでも上がり、訓練のカードが覆われた時に見分けにくい）→ この契約 → P4-TSUNAMI-STATIONS-001。P4-LETTER-SPACING-001 が無いと、見出しと箱の字が入らない（表 §2.1）。この契約だけが main に在る間は、観測点が見出しごとに 1 地点しか出ないので、作者に使ってもらう画面をその版に上げない",
-      "土台は、fit/cdwide・P4-SCENE-002・P4-COVERED-NAME-001・P4-RAISE-AGAIN-001 の 4 本が入った枝（統合担当が作る）。割り当ての時に統合担当が確かめる: (イ) P4-LETTER-SPACING-001 が土台に在る事（fit/cdwide には在る）。main へ入れるのは、P4-LETTER-SPACING-001 が main に入った後 (ロ) decisionBranches に「起草案」が 0 件である事 (ハ) P4-SCENE-002・P4-COVERED-NAME-001・P4-RAISE-AGAIN-001 が土台に在る事（fit/cdwide には、どれもまだ無い）と、dependsOnContractIds・readPaths に足す事",
+      "割り当ての時の確かめは済み（土台は、字の間・ページの操作・表示スケール・縦書きの箱・もう 1 回の押下の実装が入った枝。起草案の分岐 0 件）。main へ入れるのは、それらが main に入った後",
       "同じ file を触る契約（frame.ts・main.ts・tokens.ts・index.html・型）と同時に進めない。cards.ts・frame.ts・main.ts・index.html は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
       "注意: 時計が時刻だけの形の間（緊急地震速報 3 件以上など）は、時計の値の年月日が空の字になる。日付の替わり（AC07 (3)）は、時計の字の比べだけでは見つからない",
       "注意: 字の幅の見積もり（eew-cards.ts の lines）は数字を広めに数えるので、箱の「10m超」は、字の間 −0.04em でも入らない側（−3.6px）に出る。本物の書体では 0.3px 入る（表 §2.1）。箱の高さの字を lines に通さない",
