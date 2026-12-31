@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "27493c005420c04aec62026908f726cb898ca60cfe5d401ed56d8ddcc37b3e61",
+    "sha256": "22c6123c99dc97649ca52851a1895d287ee3e393ff111c9fdaa83ef001bfbc9c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -12,7 +12,7 @@
         "B": "名前だけを照らし、port は見ない",
         "ruling": "A",
         "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
-        "reason": "A の方が狭い。別の port へ転送して開く使い方だけが止まる（AC04 (1)）。npm run watch の口も同じ形（P3-REPLAY-WATCH-002 の AC03）"
+        "reason": "A の方が狭い。別の port へ転送して開く使い方だけが止まる（AC04 (1)）。npm run watch の口も同じ形（P3-REPLAY-WATCH-002 の AC04）"
       },
       {
         "id": "P4-HH-D-FRAME",
@@ -138,14 +138,14 @@
       },
       {
         "id": "P4-HH-AC04",
-        "requirement": "残る差の全部。(1) SSH の転送で、手元の port と FlEq の port の番号が違うと、403 で開けなくなる（今は開ける）。例: ssh -L 9000:127.0.0.1:7789 の http://127.0.0.1:9000/ 。同じ番号で転送すれば、今と同じに開ける。作者が 2026-12-08 に決めた「events-watch は ssh -L で聴く」は、同じ番号で転送する (2) hosts の file などで付けた別の名前では開けない (3) 403 の画面には、理由の種類だけが出る。次にする事は書かない (4) ブラウザでない program は Host を自分で書けるので、同じ機械の program が値を読む事は止まらない (5) 同じ機械で動く別の server のページは、この画面を埋め込める。埋め込まれた画面では設定を変えられない（P4-SETTINGS-REGION-001 の AC04） (6) http://[::1] のページには埋め込めない（この header の書き方では許せない）",
+        "requirement": "残る差の全部。(1) SSH の転送で、手元の port と FlEq の port の番号が違うと、403 で開けなくなる（今は開ける）。例: ssh -L 9000:127.0.0.1:7789 の http://127.0.0.1:9000/ 。同じ番号で転送すれば、今と同じに開ける。作者が 2026-12-08 に決めた「events-watch は ssh -L で聴く」は、同じ番号で転送する (2) hosts の file などで付けた別の名前では開けない (3) 403 の画面には、理由の種類だけが出る。次にする事は書かない (4) ブラウザでない program は Host を自分で書けるので、同じ機械の program が値を読む事は止まらない (5) 同じ機械で動く別の server のページは、この画面を埋め込める。今の画面に、設定を変える操作は無い。埋め込まれた画面では設定を変えられなくする事は、設定を画面から変える契約（計画の R0、P4-SETTINGS-REGION-001）が受ける (6) http://[::1] のページには埋め込めない（この header の書き方では許せない） (7) header の行がとても多い要求の、後ろに紛れた 2 つ目の Host は、Node の版によっては見えないかもしれない。Node v26.12.1 では、行が 1,000 を越えた要求を Node が先に 431 で断り、そこまでは 2 つ目も見えて 403 になる（ほかの版では試していない）。見えない版が在っても、使えるのは Host を自分で書ける program だけで、(4) と同じ。ブラウザのページは Host を変えられない（Chrome の fetch と XMLHttpRequest で Host を渡しても、送られるのはページの名前の 1 つだけだった） (8) (1)(2) の開き方で画面を開いたまま、FlEq をこの版に上げた時は、その画面の接続だけが 403 で断られ続ける。前に出ていたカードは残り、/display は時計も動くが、新しい電文は届かない（緊急地震速報と津波も）。最後に受けてから、/display は 45 秒で「画面の更新が止まっています」、/ は 45〜60 秒で「更新未確認の最終情報」と出る。自分では直らず、読み直しても 403 の画面になる。127.0.0.1 か localhost と、FlEq の port と同じ番号で開き直すと戻る",
         "evidenceRefs": [
           "reconstruction/src/http-sse/http-sse.ts"
         ]
       },
       {
         "id": "P4-HH-AC05",
-        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P2-SNAPSHOT-SSE-001 の AC14 と AC15 に、Host の確かめと埋め込みの header の注 (2) P3-REPLAY-WATCH-002 の「http-sse.ts は frame-ancestors も X-Frame-Options も付けない」の所 (3) p4-order-plan.md の R0 の行に commit と「実装済み」 (4) 作業ノート（repo 外）の events-watch の判断カードに、同じ番号で転送する事",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P2-SNAPSHOT-SSE-001 の AC14 と AC15 に、Host の確かめと埋め込みの header の注 (2) P3-REPLAY-WATCH-002 の「http-sse.ts は frame-ancestors も X-Frame-Options も付けない」の所 (3) p4-order-plan.md の R0 の行に commit と「実装済み」 (4) 作業ノート（repo 外）の events-watch の判断カードに、同じ番号で転送する事 (5) p4-order-plan.md §3.2 の http-sse.ts の順に、M0 発注 1 と R0 の間のこの契約。R0 の行に、埋め込まれた画面では設定を変えられなくする事",
         "evidenceRefs": [
           "reconstruction/contracts/p2-snapshot-sse.json",
           "reconstruction/contracts/p3-replay-watch-002.json",
@@ -160,7 +160,7 @@
         "referenceIds": [
           "P4-HH-AC01"
         ],
-        "behavior": "契約境界。本物の server へ、Host を自分で書いて送る。127.0.0.1・localhost・LOCALHOST・[::1] と実の port は今と同じ答え。別の名前・別の port・port 無し・末尾の点・利用者名付き・127.0.0.1 で始まる長い名前・Host が 2 つ（合う物が先でも後でも）・Host の無い HTTP/1.0 は、2 つの SSE・/snapshot・/healthz・/display・地図の file・詳細の経路・無い path・POST のどれでも 403 で同じ本文。断った SSE を 2 つの経路に 8 本ずつ送った後も、正しい SSE が 1 本目として開き、詳細の受け付けの数も増えない。80 番の時に「:80」の無い形を受ける事は、受ける字を作る関数で照らす。測定用の IPv4 の起動は、その IPv4 だけを受け、localhost を断る"
+        "behavior": "契約境界。本物の server へ、Host を自分で書いて送る。127.0.0.1・localhost・LOCALHOST・[::1] と実の port は今と同じ答え。別の名前・別の port・port 無し・末尾の点・利用者名付き・127.0.0.1 で始まる長い名前・Host が 2 つ（合う物が先でも後でも）・Host の無い HTTP/1.0 は、2 つの SSE・/snapshot・/healthz・/display・地図の file・詳細の経路・無い path・POST のどれでも 403 で同じ本文。詳細の経路には正しいクエリを付け、断った要求で受付が 0、正しい Host で 1 ずつ増える事を見る。同じ接続の 2 つ目の要求だけ Host が違う時も 403。断った SSE を 2 つの経路に 8 本ずつ送った後も、正しい SSE が 1 本目として開き、詳細の受け付けの数も増えない。80 番の時に「:80」の無い形を受ける事は、受ける字を作る関数で照らす。測定用の IPv4 の起動は、その IPv4 だけを受け、localhost を断る"
       },
       {
         "testId": "P4-HH-T02",
@@ -176,7 +176,7 @@
         "referenceIds": [
           "P4-HH-AC02"
         ],
-        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。screen/smoke.mjs の場面 1 つ。/ も出すため、この場面の server には wireAssets と一緒に browserAssets も渡す。別の port で開いたページに / と /display を埋め込む。ページを http://127.0.0.1 と http://localhost で開いた時は中に画面が出る。別の名前（Chrome が同じ機械へ向ける http://other.localhost）で開いた時は出ない"
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。screen/smoke.mjs の場面 1 つ。/ も出すため、この場面の server には wireAssets と一緒に browserAssets も渡す。別の port で開いたページに / と /display を埋め込む。ページを http://127.0.0.1 と http://localhost で開いた時は中に画面が出る。別の名前（Chrome が同じ機械へ向ける http://other.localhost）で開いた時は出ない。どの場合も、2 つの HTML の返事が 200 だった事を見る。「出る」は、送った値の字が埋め込んだ画面の中に描かれた事で見る"
       }
     ],
     "requiredCommands": [
