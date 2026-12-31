@@ -96,6 +96,10 @@ describe("P4-TSS-T02 観測点の表の要求と状態は、見出し・応答�
     queue.follow(heads());
     for (let i = 0; i < 6; i++) { const { id } = queue.ask; queue.reply(answer(queue.ask, id === "C" ? 150 : 1)); if (id !== "C") { revs[id as "A" | "B"]++; queue.follow(heads()); } }
     expect([queue.asked.slice(0, 6), queue.shown("C")]).toEqual([["A1/0", "B1/0", "C1/0", "A2/0", "B2/0", "C1/1"], "そろった 1 150"]);
+    // 待つ間に版が替わっても、列の順は変わらない
+    const waiting = line();
+    waiting.follow([report("A", "1"), report("B", "1"), report("C", "1")]); waiting.follow([report("A", "1"), report("B", "2"), report("C", "1")]); waiting.reply(); waiting.reply();
+    expect(waiting.asked).toEqual(["A1/0", "B2/0", "C1/0"]);
     const gate = line();
     gate.follow([report("A", "1"), report("B", "1")]); gate.reply(null); gate.reply();
     expect([gate.shown("A"), gate.shown("B")]).toEqual(["取れない", "そろった 1 1"]);
