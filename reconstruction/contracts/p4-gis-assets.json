@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ad640c6ba31d25b33db6ef561dd0da66ef2d0978",
-    "sha256": "53c93f36769022b1c975b70c6d7ad19b909f8665532c95c3c337c5a996b25315",
+    "sha256": "3c2b31ea1658561eefc57c8b409192b44e34fba7cc1f69c7e77e7b277e8f2f44",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -615,7 +615,7 @@
       },
       {
         "id": "P4-GIS-AC08",
-        "requirement": "【発注 2】LOD の 1〜3・7。(1) 層ごとに overview（全体図用）と zoom 用を、同じ archive から別々に作る（zoom を overview から作り直さない、spec:1673）。間引きは mapshaper の -simplify <率> keep-shapes（線の層は keep-shapes なし）で、面の層はその後に -clean。起草の初期値は全層で overview 0.1%（旧築の値、display/scripts/build-quake-map-assets.mjs:157）、zoom 1%。値は層ごとに manifest の transform.args に書き、M0・PI の LOD 4〜6（spec:1734〜:1736）で改める。AC07 (4) で止まったときの率の変更は統合担当が決める。書き出しは GeoJSON（precision 0.00001、経緯度でおよそ 1 m）で、properties はコードだけ（AreaShapeLayer） (2) LOD を替えても各層のコードの集合が同じで、同じコードは同じ元の地物から作る（別の区域へずれない）。照合は AC07 (2) の coverage と (4) の面積の比を overview と zoom の両方に当て、overview と zoom のコードの集合が一致しなければ止める (3) 欠落・重複・空の geometry: 空の geometry の地物が出たら、コードと LOD を出して止める。同じコードの地物が複数あるのはよい（元の地物のまま）が、その数を manifest の multiFeatureCodes に残す。元資料の正当な除外は AC07 (2) の理由つきの一覧 (7) 形の無い既知のコードは knownGapsAndExclusions の kind「gap」で manifest に出し、M0 が「地図に出せない区域」として件数を出せる形にする（「対象なし」にしない）。無いと壊れる振る舞い（層ごとの 2 つの LOD）: 全体図と zoom が同じ間引きになり、spec §8.9 が改めるとした全層共通の固定値（-simplify 0.1% keep-shapes）に戻る",
+        "requirement": "【発注 2】LOD の 1〜3・7。(1) 層ごとに overview（全体図用）と zoom 用を、同じ archive から別々に作る（zoom を overview から作り直さない、spec:1673）。間引きは mapshaper の -simplify <率> keep-shapes（線の層は keep-shapes なし）で、面の層はその後に -clean。起草の初期値は全層で overview 0.1%（旧築の値、display/scripts/build-quake-map-assets.mjs:157）、zoom 1%。値は層ごとに manifest の transform.args に書き、M0・PI の LOD 4〜6（spec:1734〜:1736）で改める。AC07 (4) で止まったときの率の変更は統合担当が決める。書き出しは GeoJSON（precision 0.00001、経緯度でおよそ 1 m）で、properties はコードだけ（AreaShapeLayer。tsunamiArea の overview だけは、一番外に、線を切る形の欄 sea も持つ。P4-TSUNAMI-LINE-001 の AC02 (7)。vertexCount は sea を数えない） (2) LOD を替えても各層のコードの集合が同じで、同じコードは同じ元の地物から作る（別の区域へずれない）。照合は AC07 (2) の coverage と (4) の面積の比を overview と zoom の両方に当て、overview と zoom のコードの集合が一致しなければ止める (3) 欠落・重複・空の geometry: 空の geometry の地物が出たら、コードと LOD を出して止める。同じコードの地物が複数あるのはよい（元の地物のまま）が、その数を manifest の multiFeatureCodes に残す。元資料の正当な除外は AC07 (2) の理由つきの一覧 (7) 形の無い既知のコードは knownGapsAndExclusions の kind「gap」で manifest に出し、M0 が「地図に出せない区域」として件数を出せる形にする（「対象なし」にしない）。無いと壊れる振る舞い（層ごとの 2 つの LOD）: 全体図と zoom が同じ間引きになり、spec §8.9 が改めるとした全層共通の固定値（-simplify 0.1% keep-shapes）に戻る",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md",
           "display/scripts/build-quake-map-assets.mjs"
