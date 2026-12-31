@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "3acdb11d6cf0ed9aa3c4b86e6a2de4682b0dcd6e65e7ef3f94caf4f64573a21c",
+    "sha256": "e5e34a570c0e932d679feaeb291bcee02dbe3a511768949fece3f2b0cbc76b4e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -61,6 +61,7 @@
     "allowedPaths": [
       "reconstruction/src/http-sse/http-sse.ts（要求を受けた最初の確かめと、HTML 2 つの返事の header だけ）",
       "reconstruction/test/snapshot-sse/http-sse.test.ts（T01・T02 を足すだけ）",
+      "reconstruction/test/screen/smoke.mjs（T03 の場面を足すだけ）",
       "reconstruction/test/map/smoke.mjs（中継の server が製品へ渡す Host を、製品の port に替える 1 か所だけ）",
       "統合担当だけ（配送の commit。実装の担い手は触らない）: AC05 の字、check-contract が FAIL にした行の引用の付け直し"
     ],
@@ -107,7 +108,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-HH-AC01",
-        "requirement": "Host。(1) 答えるのは、Host が 127.0.0.1・localhost・[::1] のどれかの名前（大文字と小文字は区別しない）で、port が実際に待ち受けている番号の要求だけ。80 番で待ち受けている時は、port の無い形も受ける (2) 測定用の IPv4 で開いた server は、その IPv4 と port の組だけ（P4-HH-D-MEASURE） (3) ほかの要求は、path と method に依らず 403 と {\"reason\":\"hostRejected\"}。画面の HTML・module・地図の file・healthz・snapshot・2 つの SSE・詳細の経路・無い path・GET 以外の、どれも同じ。値も、path が在るかどうかも分からない (4) 断った要求は、SSE の本数の上限と、詳細の受け付けの数に入らない (5) Host の合う要求への答えは、AC02 の header のほかは、今と 1 byte も変わらない (6) 場面: Pi のブラウザで、ある名前のサイトを開いている → その名前が 127.0.0.1 を指すように替わり、ページが /api/display/wire/events を読む → Host はそのサイトの名前なので 403 で、電文も設定した地域も渡らない",
+        "requirement": "Host。(1) 答えるのは、Host がちょうど 1 つ在り、その字の全体が、127.0.0.1:<port>・localhost:<port>・[::1]:<port> の 3 つのどれかと同じ要求だけ（port は実際に待ち受けている番号。大文字と小文字は区別しない）。80 番で待ち受けている時は、「:80」の無い形も受ける。Host から名前だけを取り出して比べない。末尾の点・前に付いた利用者名・余分な区切り・先頭だけが合う長い名前は、どれも断る (2) 測定用の IPv4 で開いた server は、その IPv4 と port の組だけ（P4-HH-D-MEASURE） (3) ほかの要求は、path と method に依らず 403 と {\"reason\":\"hostRejected\"}（HEAD は本文無し）。Host が 2 つの要求と、Host の無い HTTP/1.0 の要求も 403。Host の無い HTTP/1.1 の要求だけは、Node がこの確かめより先に 400 を返す（Node v26.12.1 で確かめた。2 つの Host は Node が断らず、1 つ目だけを見せる）。画面の HTML・module・地図の file・healthz・snapshot・2 つの SSE・詳細の経路・無い path・GET 以外の、どれも同じ。値も、path が在るかどうかも分からない (4) 断った要求は、SSE の本数の上限と、詳細の受け付けの数に入らない (5) Host の合う要求への答えは、AC02 の header のほかは、今と 1 byte も変わらない (6) 接続元の住所は確かめない。通常の起動は 127.0.0.1 だけで待ち受けるので、ほかの機械からは繋がらず、繋がる時点で同じ機械に限られるため (7) 場面: Pi のブラウザで、ある名前のサイトを開いている → その名前が 127.0.0.1 を指すように替わり、ページが /api/display/wire/events を読む → Host はそのサイトの名前なので 403 で、電文も設定した地域も渡らない",
         "evidenceRefs": [
           "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/contracts/p3-pi-harness.json",
@@ -116,7 +117,7 @@
       },
       {
         "id": "P4-HH-AC02",
-        "requirement": "埋め込み。(1) 画面の HTML 2 つ（/ と /display）の返事に、同じ機械のページ（http://127.0.0.1 と http://localhost、port は問わない）だけに埋め込みを許す header を付ける（Content-Security-Policy の frame-ancestors）。この header で、ほかの読み込みは制限しない (2) 別のサイトのページが /display を中に置いても、画面は出ない (3) npm run watch のページ（別の port）の右側には、今と同じに画面が出る",
+        "requirement": "埋め込み。(1) 画面の HTML 2 つ（/ と /display）の返事に、同じ機械のページだけに埋め込みを許す header を付ける。値は Content-Security-Policy: frame-ancestors http://127.0.0.1:* http://localhost:* 。「:*」が無いと 80 番のページにしか許されず、npm run watch の右側が真っ白になる。この header で、ほかの読み込みは制限しない (2) 別のサイトのページが /display を中に置いても、画面は出ない (3) npm run watch のページ（別の port）の右側には、今と同じに画面が出る",
         "evidenceRefs": [
           "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/cli/watch.mjs",
@@ -136,7 +137,7 @@
       },
       {
         "id": "P4-HH-AC04",
-        "requirement": "残る差の全部。(1) SSH の転送で、手元の port と FlEq の port の番号が違うと、403 で開けなくなる（今は開ける）。例: ssh -L 9000:127.0.0.1:7789 の http://127.0.0.1:9000/ 。同じ番号で転送すれば、今と同じに開ける。作者が 2026-12-08 に決めた「events-watch は ssh -L で聴く」は、同じ番号で転送する (2) hosts の file などで付けた別の名前では開けない (3) 403 の画面には、理由の種類だけが出る。次にする事は書かない (4) ブラウザでない program は Host を自分で書けるので、同じ機械の program が値を読む事は止まらない (5) 同じ機械で動く別の server のページは、この画面を埋め込める",
+        "requirement": "残る差の全部。(1) SSH の転送で、手元の port と FlEq の port の番号が違うと、403 で開けなくなる（今は開ける）。例: ssh -L 9000:127.0.0.1:7789 の http://127.0.0.1:9000/ 。同じ番号で転送すれば、今と同じに開ける。作者が 2026-12-08 に決めた「events-watch は ssh -L で聴く」は、同じ番号で転送する (2) hosts の file などで付けた別の名前では開けない (3) 403 の画面には、理由の種類だけが出る。次にする事は書かない (4) ブラウザでない program は Host を自分で書けるので、同じ機械の program が値を読む事は止まらない (5) 同じ機械で動く別の server のページは、この画面を埋め込める。埋め込まれた画面では設定を変えられない（P4-SETTINGS-REGION-001 の AC04） (6) http://[::1] のページには埋め込めない（この header の書き方では許せない）",
         "evidenceRefs": [
           "reconstruction/src/http-sse/http-sse.ts"
         ]
@@ -158,7 +159,7 @@
         "referenceIds": [
           "P4-HH-AC01"
         ],
-        "behavior": "契約境界。本物の server へ、Host を自分で書いて送る。127.0.0.1・localhost・LOCALHOST・[::1] と実の port は今と同じ答え。別の名前・別の port・port 無し・127.0.0.1 で始まる長い名前は、SSE・/display・地図の file・無い path・POST のどれでも 403 で同じ本文。断った SSE を 8 本送った後も、正しい SSE が 1 本目として開く。測定用の IPv4 の起動は、その IPv4 だけを受け、localhost を断る"
+        "behavior": "契約境界。本物の server へ、Host を自分で書いて送る。127.0.0.1・localhost・LOCALHOST・[::1] と実の port は今と同じ答え。別の名前・別の port・port 無し・末尾の点・利用者名付き・127.0.0.1 で始まる長い名前・Host が 2 つ（合う物が先でも後でも）・Host の無い HTTP/1.0 は、2 つの SSE・/snapshot・/healthz・/display・地図の file・詳細の経路・無い path・POST のどれでも 403 で同じ本文。断った SSE を 2 つの経路に 8 本ずつ送った後も、正しい SSE が 1 本目として開き、詳細の受け付けの数も増えない。80 番の時に「:80」の無い形を受ける事は、受ける字を作る関数で照らす。測定用の IPv4 の起動は、その IPv4 だけを受け、localhost を断る"
       },
       {
         "testId": "P4-HH-T02",
@@ -166,7 +167,15 @@
         "referenceIds": [
           "P4-HH-AC02"
         ],
-        "behavior": "契約境界。/ と /display の返事に frame-ancestors が在り、同じ機械の 2 つの名前だけを許す。地図の file と JSON の返事は、今と同じ header"
+        "behavior": "契約境界。/ と /display の返事の header が、AC02 (1) の字と同じ。地図の file と JSON の返事は、今と同じ header"
+      },
+      {
+        "testId": "P4-HH-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-HH-AC02"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。別の port で開いたページに / と /display を埋め込む。ページを http://127.0.0.1 と http://localhost で開いた時は中に画面が出る。別の名前（Chrome が同じ機械へ向ける http://other.localhost）で開いた時は出ない"
       }
     ],
     "requiredCommands": [
@@ -181,9 +190,9 @@
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "今ある試験の期待は変えない。変わるなら、変えずに止めて報告する（AC03 (4)）",
-      "足した試験が狙った理由で落ちるのを、Host の確かめを外す形と、SSE の経路だけ確かめを飛ばす形で確かめて報告する",
+      "足した試験が狙った理由で落ちるのを、Host の確かめを外す形、新しい SSE の経路だけ確かめを飛ばす形、headers.host だけを見る形（Host 2 つの場面）、header の「:*」を外す形（T03）で確かめて報告する",
       "http-sse.ts は、ほかの契約に行の番号で引かれている。行の中で書く",
-      "統合担当の確かめ: npm run watch を起こし、ページの右側に画面が出る事を見る（自動の試験は無い）",
+      "統合担当の確かめ: npm run watch を起こし、ページの右側に画面が出る事を見る",
       "割り当ての時に統合担当が確かめる: 起草案の分岐 0 件、http-sse.ts を持つほかの契約の順（計画 §3.2）"
     ],
     "unresolvedQuestions": []
