@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "674ba9976b2f3af0726b8695d0cc021408dd4c241496916e2e378085977fb880",
+    "sha256": "ae04f31a1969d78dde7a21399c9ba18d75688ca43c404e09e1bdf4a07b1a6004",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -100,7 +100,7 @@
         "id": "Q-LS-WIDTH-PLACES",
         "status": "closed",
         "source": "2026-12-28 に 9e7e32d3 の reconstruction/src/display/screen/ の全 file を、width・幅・char・length・font・measure・ch などの語で引き直し、当たった所を読んだ（2026-12-19〜20 の調べは 18ce571f・77209fd4）",
-        "closed": "字の幅から何かを決める計算は 7 か所。12-20 からある物: (1) eew-cards.ts の lines（FIXED と glyph）。緊急地震速報のカードのほか、12-20 の後に入った、右の列へ下ろした取消のカードと、地震 24時間のカードの震源の名前・M と深さ・地域の並びも、全部これを通る（通る側では足さない） (2) map.ts の glyphWidth (3) map.ts の nameSize (4) frame.ts の moreBox（P4-LS-D-MORE=A で変えない）。12-20 の後に増えた物: (5) quake-cards.ts の圧縮の形の、名前に使える幅（時刻の幅 101 か「時刻不明」の 120 を引く所） (6) 同じ所の、量った名前の幅の表 NAME_WIDTHS（カムチャツカ半島付近・ニュージーランド付近）との比べ (7) frame.ts の domainRow（字 30px・「・」15px で数え、420px で折る）。CSS の .fx-d の幅 1ch は計算の式ではないが、字の間に従わない（P4-LS-D-CLOCK-BOX）。字の幅を計算しない物: 区域不明の印（件数の桁と区分で字を選ぶ。幅は CSS が決める）、状態の行の 2 行の折り（字ごとに決めてある）、低い取消のカードの「取消」の箱（幅は中身で決まる）、時計の幅・時刻の列 140・札の幅（固定の数）、layout.ts・pages.ts・eew-map.ts。host が測定のために配る chrome-eew/ は本契約では変えない"
+        "closed": "字の幅から何かを決める計算は 7 か所（2026-12-31 に main ffc15b1d の上へ載せ直した時に、frame.ts の lineRows が増えて 8 か所。P4-LS-AC13）。12-20 からある物: (1) eew-cards.ts の lines（FIXED と glyph）。緊急地震速報のカードのほか、12-20 の後に入った、右の列へ下ろした取消のカードと、地震 24時間のカードの震源の名前・M と深さ・地域の並びも、全部これを通る（通る側では足さない） (2) map.ts の glyphWidth (3) map.ts の nameSize (4) frame.ts の moreBox（P4-LS-D-MORE=A で変えない）。12-20 の後に増えた物: (5) quake-cards.ts の圧縮の形の、名前に使える幅（時刻の幅 101 か「時刻不明」の 120 を引く所） (6) 同じ所の、量った名前の幅の表 NAME_WIDTHS（カムチャツカ半島付近・ニュージーランド付近）との比べ (7) frame.ts の domainRow（字 30px・「・」15px で数え、420px で折る）。CSS の .fx-d の幅 1ch は計算の式ではないが、字の間に従わない（P4-LS-D-CLOCK-BOX）。字の幅を計算しない物: 区域不明の印（件数の桁と区分で字を選ぶ。幅は CSS が決める）、状態の行の 2 行の折り（字ごとに決めてある）、低い取消のカードの「取消」の箱（幅は中身で決まる）、時計の幅・時刻の列 140・札の幅（固定の数）、layout.ts・pages.ts・eew-map.ts。host が測定のために配る chrome-eew/ は本契約では変えない"
       },
       {
         "id": "Q-LS-SHOWN-NOW",
