@@ -1818,3 +1818,14 @@ describe("P4-TSO-T03 contractBoundary: when a heading leaves, which ones are kep
     expect((await costs(100)).read).toBe(few.read);
   });
 });
+
+// P4-SET-T03 acceptance (P4-SET-AC03 (1)(3)): 比べを飛ばすのは、設定を保存した後の作り直しだけ。
+it("P4-SET-T03: publishes an unchanged value at once only when the projection is forced", async () => {
+  const { input, old } = await baseInput(), step = (previous: DisplayWireState | null, extra: { forced?: boolean; host?: DisplayHostView } = {}) =>
+    projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, ...extra }, previous);
+  const host: DisplayHostView = { failure: null, lostFrameAt: null, faults: [], scale: 80 };
+  const first = projected(await wire({}, input.displayChanges, null));
+  expect([step(first.state).kind, step(first.state, { host }).kind]).toEqual(["unchanged", "unchanged"]);
+  const saved = projected(step(first.state, { host, forced: true })), again = projected(step(saved.state, { host, forced: true }));
+  expect([saved, again].map(({ snapshot, urgent }) => [snapshot.sequence - first.snapshot.sequence, snapshot.host.scale, urgent])).toEqual([[1, 80, true], [2, 80, true]]);
+});

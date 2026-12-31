@@ -1015,17 +1015,17 @@ async function run() {
   const besideAt = parentOf("ほかのカード"), firstEew = parentOf("緊急 3"), QUAKE_BOX = [596, 56, 64, 180.8];
   await show(named(0, undefined, 0)); // 上の場面で上げたカードを戻す
   const none = await nameRead(); await show(named(0));
-  const box1 = await nameRead(); await show(named(0));
+  const box1 = await nameRead(), redrawn = await show(named(0));
   const box2 = await nameRead(); await show(named(0, undefined, 4, 80));
   const box80 = await nameRead(), quake80 = await boxOf(".fx-quakes"); await show(named(0));
-  check("P4-CVN-T02 4 件で「地震 24時間」の箱が 1 つ出て、同じ中身の続報の後も在り、字が縦に並んで収まり、「24」は 1 字分の高さに横に並ぶ", none.length === 0 && box1.length === 1 && box1[0].text === "地震 24時間" && same80(box1[0].box, QUAKE_BOX) && same80(box1, box2) && fitted(box1[0])
+  check("P4-CVN-T02 4 件で「地震 24時間」の箱が 1 つ出て、同じ中身の続報の後も在り、字が縦に並んで収まり、「24」は 1 字分の高さに横に並ぶ", redrawn && none.length === 0 && box1.length === 1 && box1[0].text === "地震 24時間" && same80(box1[0].box, QUAKE_BOX) && same80(box1, box2) && fitted(box1[0])
     && box1[0].digits != null && box1[0].digits[1] > 25 && box1[0].digits[1] < 31, JSON.stringify([none, box1, box2]));
   check("P4-CVN-T02 箱に暗さが掛からない", box1.length === 1 && !box1[0].dark, JSON.stringify(box1));
   check("P4-CVN-T02 80% で、箱の場所と字がカードと一緒に縮む", box80.length === 1 && same80(box80[0].box, [476.8, 44.8, 51.2, 144.6]) && fitted(box80[0], 0.8) && Math.abs(quake80.l - 108.8) < 0.1 && Math.abs(quake80.t - 32) < 0.1, JSON.stringify([box80, quake80]));
   const pressed = [];
-  await tap(628, 146); pressed.push((await nameRead()).length, await evaluate(quakeAt), await evaluate(firstEew));
+  for (let i = 0; i < 2; i += 1) { await tap(628, 146); pressed.push((await nameRead()).length, await evaluate(quakeAt), await evaluate(firstEew)); }
   await tap(60, 100); pressed.push((await nameRead()).length, await evaluate(quakeAt), await evaluate(firstEew));
-  check("P4-CVN-T02 箱の上を押すとカードが手前へ出て箱が消え、下がった緊急地震速報のカードを押すと箱が戻る", JSON.stringify(pressed) === JSON.stringify([0, "cards-top", "cards-middle", 1, "cards-middle", "cards-top"]), JSON.stringify(pressed));
+  check("P4-CVN-T02 箱の上を押すとカードが手前へ出て箱が消え、「地震 24時間」はもう 1 回押しても手前のままで（P4-RAG-AC02 (1)）、下がった緊急地震速報のカードを押すと箱が戻る", JSON.stringify(pressed) === JSON.stringify([0, "cards-top", "cards-middle", 0, "cards-top", "cards-middle", 1, "cards-middle", "cards-top"]), JSON.stringify(pressed));
   // 低い「津波注意報」（40〜160）の箱は 56〜228 で、下の端が「地震 24時間」のカード（177 から）の上に在る。下の箱は 16 空けて 244 から
   await show(named(120, "津波注意報"));
   const low = await nameRead();

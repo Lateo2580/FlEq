@@ -892,7 +892,7 @@ type DisplayWireInput = Readonly<{
   // 包みの items の確認の状態（P4-DV-AC11。旧の射影の state は読まない）。
   confirmation: RuntimeConfirmation;
   // 画面のお知らせは旧の射影の state から写す（本契約の範囲外、表 §12.5）。
-  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; // removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
+  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; forced?: boolean; // forced: 設定を保存した後の作り直し。sameHost は設定の項目を見ないので、比べずに待たせず公開する（P4-SET-AC03 (1)）。removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
 }>;
 // seen は公開した snapshot を作った欄（参照の比べにだけ使い、snapshot には載せない）。
 // 共通部と読めない報のカードも worker を越えて来るので、参照ではなく欄で比べる（どちらも件数の上限が決まっている）。
@@ -1202,9 +1202,9 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     ({ streamId: source.streamId, snapshot, seen, eew: eew.projection, tsunami: tsunami.projection, earthquake: earthquake.projection, domains,
       vocab: byKey((key) => parts[key].projection), removals, losses, hidden: hidden ?? base?.hidden ?? NO_HIDDEN,
       stops: { eew: eew.stop, tsunami: tsunami.stop, earthquake: earthquake.stop, vocab: vocabStops } });
-  if (published != null && sameSnapshot(published, shell)) return { kind: "unchanged", state: state(published, last ?? null), counts, vocabCounts };
+  if (input.forced !== true && published != null && sameSnapshot(published, shell)) return { kind: "unchanged", state: state(published, last ?? null), counts, vocabCounts };
   const snapshot: DisplayWireSnapshot = { ...shell, sequence: (published?.sequence ?? 0) + 1, generatedAt: source.generatedAt };
-  return { kind: "projected", state: state(snapshot, { persistence: persistenceKey }), snapshot, counts, vocabCounts, urgent: attempt(failed, "urgent", () => urgentOf(byUnit), () => true) };
+  return { kind: "projected", state: state(snapshot, { persistence: persistenceKey }), snapshot, counts, vocabCounts, urgent: input.forced === true || attempt(failed, "urgent", () => urgentOf(byUnit), () => true) };
 }
 
 // 待つ・待たないの判定（P4-DC-AC03、表 §4.2）。mergedByUnit の後の差分のどれか 1 つが待たない行に当たれば待たない（取消・解除が通常の更新と

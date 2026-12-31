@@ -281,6 +281,10 @@ describe("P4-RAG-T01 pressing a raised card again", () => {
       expect([name, next]).toEqual([name, press(state, frame, same)]);
       expect([name, next]).toEqual([name, { ...state, ...want }]);
     }
+    // D と E の両方に重なる 1 枚は、どちらか片方だけに重なるカードも一緒に下げる
+    const both = scene(ABCDE, [home, near, left("quakes", 650, 60)], ["home", "tsunami", "quakes"]);
+    expect(press(both.state, both.frame, TSUNAMI)).toEqual({ ...both.state, raised: [], base: [] });
+    expect(press(both.state, both.frame, D).raised).toEqual(["quakes"]);
     const kept = scene(ABCDE, [home, near], ["tsunami"]);
     expect(press(kept.state, { ...kept.frame, cards: kept.frame.cards.map((card) => (card.id === "tsunami" ? { ...card, staysRaised: true } : card)) }, TSUNAMI)).toBe(kept.state);
     expect(press(kept.state, kept.frame, A)).toBe(kept.state);

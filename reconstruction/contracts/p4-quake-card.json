@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "92d1a8b1ad6e75b71e5af83e12d6baa143cf24a3",
-    "sha256": "fd8f72f1cd04a82307b110a064e9348c276726c3aa96748651ee03e5cd77094c",
+    "sha256": "6f33def2bc0144f7fe4d9f1c07fdd42ee2eb2a07ccf65567aa09ac97d5722d6d",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -334,7 +334,7 @@
     "outOfScope": [
       "押して開くカード（6 件・◀ ▶・「閉じる」・56 行目からの取り寄せ・取れなかった時の字）と、「ほか N 件は開いたカードに」の行、上限で外れた地震の数の行（DS-LAYER-24〜30、DS-QROW-44・45・51・55・60）: C0 の 3 本目",
       "行を押して震度の分布を地図に出す事: M0 の発注 2",
-      "設定した地域のカード: C0 の 4 本目（R0 の後）。右の列の警報のカードと、暗いカードの縦書きの名前の箱: C0 の 2 本目",
+      "設定した地域のカード: C0 の 4 本目（R0 の後）。右の列の警報のカード: C0 の 2 本目。暗いカードの縦書きの名前の箱: P4-COVERED-NAME-001",
       "ページを時間で送る事と、番号の状態: P4-SCENE-001。押して止める・「停止中」・「新着あり」・新しい行を明るくする事: その後の契約",
       "津波のカードと、その高さ: 津波のカードの契約。この契約の 322px は仮の数",
       "いちばん強い地震の「最大」の段（作らない。P4-QCD-D-STRONGEST）",
