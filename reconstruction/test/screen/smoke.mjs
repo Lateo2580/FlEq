@@ -1092,6 +1092,21 @@ async function run() {
   for (const count of [1, 11, 1]) { await turns(count); paged.pages.push(await pageOf()); }
   paged.heights.push(await heightOf()); paged.after = await boxOf(".fx-quakes");
   check("P4-TCD-T05 (a) 津波のカードの中のページが 12 回の処理で替わり、高さ 402.5px のままで、地震のカードは動かない", paged.shown && same(paged.pages, ["1/11", "1/11", "2/11"]) && same(paged.heights, [402.5, 402.5]) && paged.quake?.t > 442.5 && same(paged.quake, paged.after), JSON.stringify(paged));
+  // 2 ページ目で区分が上がると、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が段を渡している事。AC05 (3)）
+  const RAISED = forecast([areaRow("360", "majorWarning", "5m", REACHED), ...NIGHT.rows]), raisedTo = [await show(sea([RAISED], [seen(top())]))];
+  await turns(1); raisedTo.push(await pageOf());
+  check("P4-TCD-T05 (a) 2 ページ目を出している時に大津波警報へ上がると、次の処理で 1 ページ目へ戻る", raisedTo[0] && /^1\//.test(raisedTo[1] ?? ""), JSON.stringify(raisedTo));
+
+  // 描いた DOM の字の大きさ・太さと、行からのはみ出し（AC07 (6)）。表示スケール 80%・50% でも、覆われても同じ形のまま縮む（AC07 (7)）
+  const scaledSea = (scale, cards) => () => ({ ...sea([NIGHT], [seen(top())], cards)(), host: { failure: null, lostFrameAt: null, faults: [], scale } }), forms = [];
+  for (const scale of [100, 80, 50]) for (const count of [0, 4]) {
+    const painted = await show(scaledSea(scale, eews(count))); if (count === 0) { await show(sea([])); await turns(1); await show(scaledSea(scale, [])); }
+    forms.push([scale, count, painted, await layerOf(), await evaluate(`(async () => { const card = document.querySelector("${CARD}"), k = ${scale / 100}, { num, boxText } = (await import("/display/tokens.js")).LAYOUT.tsunamiCard, style = (name) => { const node = card.querySelector(name); if (node == null) return null; const { fontSize, fontWeight } = getComputedStyle(node); return fontSize + " " + fontWeight; };
+      return [Math.round(card.getBoundingClientRect().height / k * 10) / 10, [...card.querySelectorAll(".row")].filter((row) => row.scrollWidth > row.clientWidth).length, style(".fx-tsunami-num.is-m") === num.m + "px 700", style(".fx-tsunami-box-l") === boxText + "px 700", style(".fx-tsunami-strong") === "30px 700", style(".fx-tsunami-name") === "30px 700"]; })()`), (await nameRead()).map((item) => item.text)]);
+  }
+  results.push({ id: "P4-TCD-AC07 描いた字の大きさと、80%・50% の形", status: "Record", detail: JSON.stringify(forms) });
+  check("P4-TCD-T05 (f) 100%・80%・50% で、覆われた時も、津波のカードの高さ（倍率で割った値）は 402.5px、行のはみ出し 0、字の大きさと太さは token のとおりで、覆われた時だけ縦書きの「津波警報」が出る",
+    forms.every(([, count, painted, layer, read, covered]) => painted && Math.abs(read[0] - 402.5) <= 0.3 && read[1] === 0 && same(read.slice(2), [true, true, true, true]) && layer === "cards-middle" && same(covered, count === 0 ? [] : ["津波警報"])), JSON.stringify(forms));
 
   // 同じページのまま 0 時を過ぎると、日が付く。先にカードの無い画面で 1 回処理し、番号を 1 ページ目へ戻す
   const night = { first: [] };
@@ -1131,7 +1146,7 @@ async function run() {
   check("P4-TCD-T05 (e) 低くなった間に警報へ上がった E に、0 時の日付で高くなった津波のカードがまた重なると、次の受信を待たずに津波のカードが下がる", same(over.heights, [402.5, 315.5, 315.5, 357]) && same(over.at, [["cards-top", "cards-middle"], ["cards-top", "cards-top"], ["cards-top", "cards-top"], ["cards-middle", "cards-top"]]), JSON.stringify(over));
 
   // AC07 (7): 製品のカードの行の字を、本物の書体と字の間で量り、置き場と比べる
-  const widths = await evaluate(`(async () => { const { tsunamiCards } = await import("/display/tsunami-cards.js"), { areaName } = await import("/display/area-names.js"), { LAYOUT } = await import("/display/tokens.js"), T = LAYOUT.tsunamiCard, ctx = document.createElement("canvas").getContext("2d");
+  const widths = await evaluate(`(async () => { const { tsunamiCards, wide } = await import("/display/tsunami-cards.js"), { areaName } = await import("/display/area-names.js"), { LAYOUT } = await import("/display/tokens.js"), T = LAYOUT.tsunamiCard, ctx = document.createElement("canvas").getContext("2d");
     const base = ${JSON.stringify(sea([])())}, common = ${JSON.stringify(common)}, metres = ${metres}, cut = ${cut}, areaRow = ${areaRow}, forecast = ${forecast};
     const obs = (extra) => ({ ...common, family: "VTSE51", stations: 1, top: null, estimations: [], ...extra }), station = (name, h, extra = {}) => ({ name: cut(name), h: metres(h), hCond: null, cond: null, at: null, ...extra });
     const make = (forecasts, observations, now, state = "confirmed", progress = null) => { const { tsunami } = base.current; return tsunamiCards({ ...base, recovery: { progress }, current: { ...base.current, tsunami: { ...tsunami, items: [{ confirmation: { state, confirmedAt: null } }], wire: { ...tsunami.wire, forecasts, observations } } } }, Date.parse(now + ":00+09:00"))[0](); };
@@ -1156,9 +1171,11 @@ async function run() {
     asked.heads = [[24, 24, "advisory", "2024-01-01T07:30:00+09:00"], [33, 24, "majorWarning", common.reportTime, "partial"], [33, 24, "majorWarning", common.reportTime, "confirmed", [{ unit: "U-T", state: "unsatisfied" }]], [120, 100, "majorWarning", "2024-01-01T20:44:00+09:00"]].map(([count, page, ...rest]) => line(paged(count, ...rest).inner[page - 1][0]));
     asked.heads.push(line(measure(make([forecast([areaRow("360", "majorWarning", "3m")], { operation: "training", reportTime: "2024-01-01T07:13:00+09:00" })], [], NOW)).inner[0][0]));
     asked.sea = rowsOf(measure(make([forecast([areaRow("360", "majorWarning", "3m")])], [obs({ family: "VTSE52", reportTime: "2024-01-28T20:44:00+09:00", top: station("岩手沖90kmA", "0.5m", { cond: cut("重要"), hCond: cut("上昇中"), at: "2024-01-28T20:44:00+09:00" }), estimations: [{ c: "360", first: { raw: null, cond: null }, h: metres("8.5m以上"), hCond: null, cond: null }] })], "2024-01-29T10:00"))).filter((row) => /推定|岩手沖|最大/.test(row));
-    return { codes: codes.length, measured: seen.size, over: over.slice(0, 10), least: [...seen].sort((a, b) => a[1] - b[1]).slice(0, 10), asked }; })()`);
+    // 折る所を決める見積もりは、どの字でも実の幅より小さくない（AC07 (7)）
+    const small = [...new Set([...codes.map((code) => areaName("tsunamiArea", code)).join(""), ..."0123456789mkA./: 　・／…超以上巨大高い推定中観測点不明最大重要上昇中津波到達第波確認"])].filter((ch) => wide(ch, 100) + 0.001 < width(ch, 100, true));
+    return { small, codes: codes.length, measured: seen.size, over: over.slice(0, 10), least: [...seen].sort((a, b) => a[1] - b[1]).slice(0, 10), asked }; })()`);
   results.push({ id: "P4-TCD-AC07 (7) 量った余り（px）の少ない順と、決めた組の字", status: "Record", detail: JSON.stringify(widths) });
-  if (FONT_DIR != null) check("P4-TCD-AC07 (7) 予報区の名前の全部と決めた組で、製品のカードの行の字が、本物の書体で置き場に入る", widths != null && widths.codes >= 66 && widths.measured > 300 && widths.over.length === 0
+  if (FONT_DIR != null) check("P4-TCD-AC07 (7) 予報区の名前の全部と決めた組で、製品のカードの行の字が、本物の書体で置き場に入る", widths != null && widths.codes >= 66 && widths.measured > 300 && widths.over.length === 0 && widths.small.length === 0
     && same(widths.asked, { beside: [["3m|石川県能登|津波到達中と推測", 274], ["3m|大分県瀬戸内海沿岸|2日 06:30", 315.5]], fixed: ["予想|10m超|北海道太平洋沿岸東部", "ほか 28|観測|8.5m以上|輪島港"],
       heads: ["津波注意報|07:30 発表|24/24", "大津波警報|情報が未確認|24/33", "大津波警報|再取得失敗|24/33", "大津波警報|20:44 発表", "訓練|大津波警報|07:13|訓練"], sea: ["推定　8.5m以上|28日 20:44", "岩手沖90kmA　0.5m　重要　上昇中", "最大 28日 20:44"] }), "上の行の値");
   await show(sea([])); // 次の場面は、緊急地震速報の無い時の時計の場所を、待たずに読む

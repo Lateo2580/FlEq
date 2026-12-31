@@ -14,7 +14,7 @@ const line = (row: ShellRow): string => textsOf(row).map((item) => item.text).fi
 const sum = (rows: readonly ShellRow[]): number => rows.reduce((total, row) => total + row.height, 0);
 type Look = Readonly<{ card: ShellCard; id: string; name: string | null | undefined; height: number; head: string; heads: readonly string[]; fixed: readonly string[]; pages: readonly (readonly string[])[]; foot: string | null }>;
 // 見出し・固定の段・中のページに分ける。見出しと固定の段は、ページの字のほかはどのページも同じ
-function look(snapshot: DisplayWireSnapshot, nowMs: number, source = tsunamiCards): Look | null {
+function look(snapshot: DisplayWireSnapshot, nowMs: number, source = tsunamiCards, limit = 402.5): Look | null {
   const made = source(snapshot, nowMs);
   if (made.length === 0) return null;
   expect(made).toHaveLength(1);
@@ -26,7 +26,7 @@ function look(snapshot: DisplayWireSnapshot, nowMs: number, source = tsunamiCard
   for (const page of pages) expect([page.fixed, page.foot]).toEqual([pages[0].fixed, pages[0].foot]);
   // カードの高さは、いちばん高いページの中身（訓練の下の行は、上に 4）と、下の余白 20（表 §2）
   if (card.inner != null) expect(height).toBe(Math.max(...pages.map((page) => page.sum)) + 20);
-  expect(height).toBeLessThanOrEqual(402.5);
+  expect(height).toBeLessThanOrEqual(limit);
   return { card, id: card.id, name: card.coveredName, height, head: pages[0].head, heads: pages.map((page) => page.head), fixed: pages[0].fixed, pages: pages.map((page) => page.body), foot: pages[0].foot };
 }
 const tokensOf = (card: ShellCard): string => JSON.stringify([card.token, card.inner]);
@@ -178,6 +178,11 @@ describe("P4-TCD-T03 the edges of the card", () => {
     const names = (codes: readonly string[]) => codes.map((code) => areaName("tsunamiArea", code));
     expect(areasIn(heights.card).map(({ box, words }) => [box, words[0]])).toEqual([["巨大", "300"], ["高い", "250"], ["10m超", "240"], ["10m", "230"], ["4m", "220"], ["", "200"], ["", "201"], ["10m…", "202"], ["10m…", "210"]].map(([box, code]) => [box, areaName("tsunamiArea", code)]));
     expect([heights.fixed, JSON.stringify(heights.pages).match(/NaN|不明/)]).toEqual([[`予想|巨大|${names(["300"])[0]}`], null]);
+    // 説明の字が無く、数が途中で切れて届いた高さも、数として読まない（「3」と 0 が 32 個 → 0m に見える）。観測も同じ
+    const zeros = value(null, "0".repeat(32), true), torn = show({ forecasts: [forecast("16:35", [warn(zeros, "200"), warn("１ｍ", "340")])], observations: [observation("16:35", { ...WAJIMA, h: zeros })] });
+    expect([torn.fixed[0], torn.fixed.slice(1).join(""), JSON.stringify(torn.pages).match(/0m/)]).toEqual([`予想|1m|${names(["340"])[0]}`, `観測|${"0".repeat(32)}…`, null]);
+    // 高さの字を作れない観測点は、固定の段に数えない（AC02 (2)）
+    expect(show({ forecasts: [forecast("20:30", [area("340", "advisory", "１ｍ")])], observations: [observation("20:30", { ...WAJIMA, h: value(null, "NaN") })] }).fixed).toEqual([]);
     // (d)
     expect(boxes(show({ forecasts: [forecast("20:30", [area("340", "warning", "３ｍ", "2024-01-02T00:10"), area("341", "warning", "３ｍ", "23:50")])] }))).toEqual(["3m|佐渡|23:50", "3m|新潟県上中下越|2日 00:10"]);
     // (e)
@@ -230,6 +235,9 @@ describe("P4-TCD-T03 the edges of the card", () => {
     expect(["１０．００ｍ", "１．０ｍ", "１０．５ｍ"].map((h) => show({ forecasts: [forecast("20:30", [warn(h)])] }).pages[0])).toEqual([["津波警報 1 区域|到達", "10m|新潟県上中下越|21:00"], ["津波警報 1 区域|到達", "1.0m|新潟県上中下越|21:00"], ["津波警報 1 区域|到達", "10.5m", "新潟県上中下越|21:00"]]);
     const digits = `１．${"０".repeat(24)}５ｍ`, tall = show({ forecasts: [forecast("20:30", [warn(digits)])] }), all = ascii(digits).replace("．", ".");
     expect([tall.fixed.join("").replace(/予想|\||新潟県上中下越/g, ""), tall.pages[0].slice(1, -1).join(""), tall.fixed.length, tall.pages[0].at(-1)]).toEqual([all, all, 2, "新潟県上中下越|21:00"]);
+    // 固定の段が 4 行に増え、訓練の行が在っても、小見出しと 2 行は同じページに残り、その分だけ上限を越える（AC07 (3)）
+    const deep = look(snap({ forecasts: [forecast("20:30", [warn(`２．${"２".repeat(28)}ｍ`, "341")], { operation: "training" })], observations: [observation("20:30", { ...WAJIMA, h: value(`２．${"２".repeat(28)}ｍ`) }, { operation: "training" })] }), at("20:31"), tsunamiCards, 440);
+    expect([deep?.fixed.length, deep?.height]).toEqual([4, 402.5 + 37.5]);
     const split = show({ forecasts: [forecast("20:30", [warn(digits)], { operation: "training" }), forecast("20:30", [area("750", "advisory", "１ｍ", "2024-01-02T06:30", "ただちに津波来襲と予測")], { operation: "training", eventId: "B" })], observations: [observation("20:30", WAJIMA, { operation: "training" })] });
     expect([split.fixed.length, split.pages.slice(-2)]).toEqual([3, [["別の津波注意報|20:30　訓練", "1m|大分県瀬戸内海沿岸|2日 06:30"], ["別の津波注意報|20:30　訓練", "1m|大分県瀬戸内海沿岸|ただちに津波来襲と予測"]]]);
     const nameless = show({ ...plain, observations: [observation("20:30", { ...WAJIMA, name: cut("") }), observation("20:30", { ...WAJIMA, name: cut("") }, { family: "VTSE52" })] });
