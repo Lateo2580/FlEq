@@ -774,7 +774,7 @@ describe("P2 shared runtime", () => {
     }));
     const series = vi.fn((unit: WeatherTimeseriesUnitState, input: WeatherTimeseriesInput) => unitReply(unit, input));
     const view = { unit: "U-W" as const, semanticRevision: "revision", contentRevision: "0",
-      subjects: [], areas: [], freshnessSuspectCount: 0 };
+      subjects: [], areas: [], freshnessSuspectCount: 0, nationalReportMs: { normal: null, training: null, test: null } };
     const toView = vi.fn(() => view);
     const calls = { reduceEewUnit: eew, reduceWeatherCurrentUnit: weather, reduceWeatherTimeseriesUnit: series,
       toWeatherCurrentView: toView };
