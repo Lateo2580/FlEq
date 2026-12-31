@@ -7,9 +7,10 @@ import { eewCards } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
 import { areaName } from "../../src/display/screen/area-names";
 import { rect } from "./screen-fixture";
-import type { DisplayWireState } from "../../src/view-projector/display-wire";
+import { toEewView } from "../../src/units/eew/eew-unit";
+import { projectDisplayWire, type DisplayWireState } from "../../src/view-projector/display-wire";
 import type { EewArea } from "../display-wire/display-wire-fixture";
-import { eewStep, eewXml, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
+import { baseInput, eewStep, eewXml, emptyEew, fixture, quietLosses, wire } from "../display-wire/display-wire-fixture";
 
 type Family = "VXSE43" | "VXSE45";
 type Input = readonly [xml: string, family: Family];
@@ -557,5 +558,98 @@ describe("P4-ETL-T01 the two-card form puts the report time beside M and depth a
     expect([small({}), small({ reportTime: null })]).toEqual([[0, null, [[TIME]], [278], 322], [0, null, [], [], 322]]);
     const only = async (values: Partial<EewCard>) => read((await pair(synth(1), { detectOnly: true, ...values }))[0]);
     expect([await only({}), await only({ reportTime: null })]).toEqual([[0, null, [[TIME]], [448], 492], [0, null, [], [], 492]]);
+  });
+});
+
+// P4-EHR-T01 受入条件（P4-EHR-AC01〜AC03）。電文を受信から通し、設定した地域の番号は host の欄で渡す。高さと行の数の期待は契約の Q-EHR-COUNT (2)(5) と P4-EHR-D-GAP の値
+describe("P4-EHR-T01 the row of the home area in the EEW cards", () => {
+  type Case = Readonly<{ home?: string; scale?: 80; values?: Partial<EewCard>; stop?: boolean }>;
+  // stop は、最後の公開で緊急地震速報の計算を失敗させて止める（P4-RF-AC06）
+  const show = async (publishes: readonly (readonly Input[])[], { home, scale, values = {}, stop = false }: Case) => {
+    const { input } = await baseInput();
+    let eew = emptyEew(), state: DisplayWireState | null = null;
+    for (const [index, inputs] of [[], ...publishes].entries()) {
+      const displayChanges: RuntimeDisplayChange[] = [];
+      for (const [xml, family] of inputs) { const step = eewStep(eew, xml, family); eew = step.state; displayChanges.push(...step.displayChanges); }
+      const view = toEewView(eew), broken = { ...view, get unreadableCards(): never { throw new Error("U-E"); } };
+      state = projectDisplayWire({ projection: { ...input, displayChanges }, views: { ...input, eew: stop && index === publishes.length ? broken : view }, confirmation: input.confirmation, notices: [], removalLoss: quietLosses,
+        host: { failure: null, lostFrameAt: null, faults: [], ...(home == null ? {} : { home: { pref: "46", city: "4621500", weather: null, eew: home, tsunami: [] } }), ...(scale == null ? {} : { scale }) } }, state, () => {}).state;
+    }
+    const snapshot = state!.snapshot!, { wire } = snapshot.current.eew;
+    const cards = wire.cards.map((card, index) => (index === 0 ? { ...card, ...values } as EewCard : card));
+    return eewCards({ ...snapshot, current: { ...snapshot.current, eew: { ...snapshot.current.eew, wire: { ...wire, cards } } } }, 0).map((make) => make());
+  };
+  // [欄の行ごとの字, 欄の行の高さ, 発表時刻のある行の字, 一覧の区域の数, 最後の字の行の下端, 高さの和]
+  const read = (card: ShellCard, index = 0) => {
+    const rows = page(card, index), homes = rows.filter((row) => row.token?.startsWith("eew-home")), last = rows.map((row) => row.texts.length > 0).lastIndexOf(true);
+    return [homes.map((row) => words([row])), homes.map((row) => row.height), rows.map((row) => words([row])).find((texts) => texts.some((value) => value.endsWith("発表"))),
+      areaRows(card, index).length, height(rows.slice(0, last + 1)), height(rows)];
+  };
+  const REAL: Input = [fixture("77_01_26_240613_VXSE45"), "VXSE45"], WARN: Input = [fixture("37_01_02_240613_VXSE43"), "VXSE43"], PLUM: Input = [fixture("77_02_01_260101_VXSE45_PLUM"), "VXSE45"];
+  const GUESS = "既に主要動到達と推測", FUJI = "山梨県東部・富士五湖", LABEL = "設定した地域", MD = "M5.8 深さ 30km", TIME = "00:00:01 発表", REAL_MD = ["M6.7 深さ 50km", "23:15:38 発表"];
+  const put = (code: string, value: string) => (xml: string) => xml.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), `$1${value}`);
+  const ARRIVE = "<ArrivalTime>2099-01-01T09:00:00+09:00</ArrivalTime>", COND = `<Condition>${GUESS}</Condition>`;
+  const over = synth(1, { areas: [["622", "6-", "6-"], ["632", "5-", "over"]], body: (xml) => put("622", COND)(put("632", ARRIVE)(xml)) });
+  const fuji = synth(1, { areas: [["412", "5-", "5-"], ["622", "4", "4"]], body: (xml) => put("412", ARRIVE + COND)(put("622", ARRIVE)(xml)) });
+  const minus: Input = [PLUM[0].replace("<Code>350</Code>", "<Code>350</Code><Category><Kind><Name>区分</Name><Code>01</Code></Kind></Category>"), "VXSE45"];
+  const HUGE = { mag: { v: "NaN", desc: "Ｍ８を超える巨大地震", cut: false }, depth: { v: "-10000", desc: null, cut: false } }, two = synth(2), three = synth(3);
+
+  it("枚数・表示スケール・札・電文の形ごとの、欄の字と高さ、発表時刻の場所、一覧の区域の数、行の高さの和", async () => {
+    const real = [[LABEL], ["4", NAME("770"), "23:15:45"]], open = [[LABEL], ["5弱", "以上", NAME("632"), "09:00:00"]];
+    const table: readonly (readonly [name: string, inputs: readonly Input[], options: Case, want: readonly unknown[]])[] = [
+      ["2 件", [REAL, two], { home: "770" }, [real, [37.5, 40], REAL_MD, 1, 430, 492]],
+      ["2 件・80%", [REAL, two], { home: "770", scale: 80 }, [real, [37.5, 40], REAL_MD, 3, 596, 627]],
+      ["2 件・時刻も Condition も無い（区分コード 19）", [WARN, two], { home: "632" }, [[[LABEL, "5強", NAME("632")]], [40], ["M6.6 深さ 40km", "23:15:10 発表"], 2, 440.5, 492]],
+      ["3 件", [REAL, two, three], { home: "770" }, [[[LABEL, "4", NAME("770")]], [40], REAL_MD, 0, 299, 322]],
+      ["2 件・仮定震源要素の報は Condition だけ", [PLUM, two], { home: "350" }, [[[LABEL, GUESS], ["4", NAME("350")]], [37.5, 40], ["震源は調査中です", "09:00:10 発表"], 1, 419.5, 492]],
+      ["2 件・仮定震源要素の報の「−」", [minus, two], { home: "350" }, [[[LABEL, GUESS], ["−", NAME("350")]], [37.5, 40], ["震源は調査中です", "09:00:10 発表"], 1, 419.5, 492]],
+      ["2 件・「以上」、一覧の先頭は 83px でちょうど入る", [over, two], { home: "632" }, [open, [37.5, 60], [MD, TIME], 1, 478, 492]],
+      ["3 件・「以上」", [over, two, three], { home: "632" }, [[[LABEL, "5弱", "以上", NAME("632")]], [60], [MD, TIME], 0, 306, 322]],
+      ["2 件・M の説明の字", [over, two], { home: "632", values: HUGE }, [open, [37.5, 60], ["Ｍ８を超える巨大地…", TIME], 1, 478, 492]],
+      ["3 件・M の説明の字", [over, two, three], { home: "632", values: HUGE }, [[[LABEL, "5弱", "以上", NAME("632")]], [60], ["Ｍ８を超える巨大地…", TIME], 0, 306, 322]],
+      ["2 件・発表時刻が無ければ、その場所を空ける", [over, two], { home: "632", values: { reportTime: null } }, [open, [37.5, 60], undefined, 1, 478, 492]],
+      ["2 件・名前と時刻が並ばない", [fuji, two], { home: "412" }, [[[LABEL, "09:00:00"], ["5弱", FUJI]], [37.5, 40], [MD, TIME], 1, 465, 492]],
+      ["3 件・入らない名前", [fuji, two, three], { home: "412" }, [[[LABEL, "5弱", "山梨県東部・富…"]], [40], [MD, TIME], 0, 299, 322]],
+    ];
+    for (const [name, inputs, options, want] of table) {
+      const [card, ...rest] = await show([inputs], options);
+      expect.soft([name, read(card)]).toEqual([name, want]);
+      expect.soft([name, rest.some((other) => page(other).some((row) => row.token?.startsWith("eew-home")))]).toEqual([name, false]);
+    }
+  });
+
+  it("2 件の一覧の先頭が高すぎる時だけ、その行の Condition を省いて 1 行を出す（P4-EHR-D-FIRST-ROW）", async () => {
+    const first = async (scale?: 80) => areaRows((await show([[fuji, two]], { home: "622", scale }))[0]).map((row) => areaOf(row).slice(2));
+    const name = "山梨県東部・\n富士五湖";
+    expect(await first()).toEqual([[name, null, "09:00:00"]]);
+    expect((await first(80))[0]).toEqual([name, "既に主要動到達と\n推測", "09:00:00"]);
+  });
+
+  it("1 件は、一覧のどのページにも、M と深さの行と一覧の間に区切り線つきで 2 行出る", async () => {
+    const [card] = await show([[REAL]], { home: "770" });
+    expect(card.inner).toHaveLength(13);
+    for (const [index, rows] of card.inner!.entries()) {
+      const at = rows.findIndex((row) => row.token === "eew-home");
+      expect(read(card, index).slice(0, 2)).toEqual([[[LABEL], ["4", NAME("770"), "23:15:45"]], [37.5, 44]]);
+      expect([words([rows[at - 3]]), rows.slice(at - 2, at + 5).map((row) => [row.token, row.height]), height(rows)])
+        .toEqual([["M6.7 深さ 50km"], [["eew-pad", 12], ["eew-rule", 14], ["eew-home", 37.5], ["eew-pad", 6], ["eew-home-main", 44], ["eew-pad", 12], ["eew-rule", 14]], 1000]);
+    }
+    const [tall] = await show([[over]], { home: "632" });
+    expect([read(tall)[1], height(page(tall))]).toEqual([[37.5, 60], 1000]);
+  });
+
+  it("続報の一覧から設定した地域が外れたら欄が消え、時刻が替われば欄の時刻も替わる", async () => {
+    const next = (areas: readonly (readonly [string, string, string])[], time: string) => synth(1, { serial: 2, areas, body: put("632", `<ArrivalTime>2099-01-01T09:00:${time}+09:00</ArrivalTime>`) });
+    const homes = async (second: Input) => read((await show([[over, two], [second]], { home: "632" }))[0])[0];
+    expect(await homes(next([["622", "6-", "6-"]], "00"))).toEqual([]);
+    expect(await homes(next([["622", "6-", "6-"], ["632", "4", "4"]], "07"))).toEqual([[LABEL], ["4", NAME("632"), "09:00:07"]]);
+  });
+
+  it("設定が無い・一覧に無い・取消のカードには欄が無く、行は設定が無い時と同じ。計算が止まって 1 枚へ減ったカードには、欄の字と時刻が残る", async () => {
+    for (const publishes of [[[REAL]], [[REAL, two]], [[REAL, two, three]]]) expect(await show(publishes, { home: "100" })).toEqual(await show(publishes, {}));
+    const cancelled = [[over, two], [synth(1, { serial: 2, cancel: true })]];
+    expect(await show(cancelled, { home: "632" })).toEqual(await show(cancelled, {}));
+    const left = await show([[REAL, two], [synth(2, { serial: 2, cancel: true })]], { home: "770", stop: true });
+    expect(left.map((card) => [read(card)[0], (card.inner?.length ?? 0) > 1, height(page(card))])).toEqual([[[[LABEL], ["4", NAME("770"), "23:15:45"]], true, 1000]]);
   });
 });

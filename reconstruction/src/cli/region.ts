@@ -56,7 +56,7 @@ function checkRegion(text: string): Readonly<{ ok: true; line: string }> | Reado
   if (weather == null) return { ok: false, reason: `${name}の気象の区域を、次の中から選んで / の後に書いてください（例: fleq config set region ${city.code}/${candidates[0].code}）\n${listed(candidates)}` };
   const area = candidates.length > 1 ? `、気象の区域は${weather.name}（${weather.code}）` : "";
   const island = ISLANDS[city.code], other = island == null ? "" : `\n${island.name}を設定する時は、別の番号です（fleq config set region ${island.code}）`;
-  return { ok: true, line: `${name}${area}。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません${other}` };
+  return { ok: true, line: `${name}${area}。動いている FlEq では、起動し直すとこの地域に替わります${other}` };
 }
 
 /** 起動の時に端末へ出す 1 行（P4-RGN-AC03 (3)(4)）。端末の制御の字が混ざりうるので、設定の字は入れない。 */
