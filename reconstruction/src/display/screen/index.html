@@ -237,6 +237,29 @@
   .fx-quake-badge.is-pending:not(.is-train) { color: var(--c-ink); }
   .fx-quake-badge.lg1 { background: var(--c-int-3); } .fx-quake-badge.lg2 { background: var(--c-int-5m); } .fx-quake-badge.lg3 { background: var(--c-int-6m); } .fx-quake-badge.lg4 { background: var(--c-int-6p); }
   .fx-quake-badge.lg1, .fx-quake-badge.lg4 { color: var(--c-ink); border: var(--eew-card-chip-border) solid var(--c-line); }
+  /* 津波のカード（P4-TSUNAMI-CARD-001、表 p4-tsunami-card-tables.md §2）。行の高さと間は地震 24時間のカードと同じ値を読む。区分の色は --tone の 1 つ */
+  .is-tsunami-major { --tone: var(--c-tsunami-major); } .is-tsunami-warning { --tone: var(--c-tsunami-warning); } .is-tsunami-advisory { --tone: var(--c-tsunami-advisory); } .is-ink-muted { --tone: var(--c-ink-muted); } .is-ink { --tone: var(--c-ink); }
+  .fx-tsunami-card { outline-width: var(--tsunami-card-frame); outline-offset: calc(-1 * var(--tsunami-card-frame)); outline-color: var(--tone); }
+  .fx-tsunami-card .row { align-items: flex-start; gap: var(--tsunami-card-gap); line-height: var(--quake-card-line); white-space: pre; }
+  .fx-tsunami-card .fx-tsunami-head { align-items: center; justify-content: space-between; padding-top: var(--tsunami-card-frame); border-bottom: var(--space-s3) solid transparent; background: var(--tone) padding-box; color: var(--c-ink-dark); }
+  .fx-tsunami-title { display: flex; align-items: center; font-size: var(--card-head-text); font-weight: 700; }
+  .fx-tsunami-train { margin-right: var(--tsunami-card-train); padding: 0 var(--tsunami-card-gap); border-radius: var(--card-radius); background: var(--c-ink-dark); color: var(--c-ink); }
+  .fx-tsunami-page { margin-left: var(--tsunami-card-wide); }
+  .fx-tsunami-card .fx-tsunami-fixed { align-items: center; padding-bottom: 0; }
+  .fx-tsunami-num { color: var(--tone); font-weight: 700; line-height: 1; } .fx-tsunami-num.is-xl { font-size: var(--tsunami-card-num-xl); } .fx-tsunami-num.is-l { font-size: var(--tsunami-card-num-l); } .fx-tsunami-num.is-m { font-size: var(--tsunami-card-num-m); } .fx-tsunami-num.is-s { font-size: var(--tsunami-card-num-s); }
+  .fx-tsunami-strong, .fx-tsunami-name, .fx-tsunami-at, .fx-tsunami-beside { font-weight: 700; }
+  .fx-tsunami-split { align-self: stretch; border-left: var(--tsunami-card-edge) solid var(--c-ink-muted); }
+  .fx-tsunami-card .fx-tsunami-rule { margin: 0 var(--space-s5); border-bottom: var(--card-divider) solid var(--c-divider); }
+  .fx-tsunami-sub { justify-content: space-between; color: var(--tone); }
+  /* 名前と到達は 1 行ずつ積み、同じ行に並ぶ到達は 1 行分だけ上へ戻す。列に分けると、長い到達が 1 つ在るだけで、ほかの行の名前の幅が狭まる */
+  .fx-tsunami-box, .fx-tsunami-box-open { display: flex; flex-direction: column; flex: none; align-self: stretch; align-items: center; justify-content: center; box-sizing: border-box; width: var(--tsunami-card-box); border-radius: var(--card-radius); font-weight: 700; line-height: 1; }
+  .fx-tsunami-box { background: var(--tone); color: var(--c-ink-dark); } .fx-tsunami-box-open { border: var(--tsunami-card-edge) solid var(--c-ink); }
+  .fx-tsunami-bar { flex: none; align-self: stretch; width: var(--tsunami-card-bar); border-radius: var(--card-radius); background: var(--tone); }
+  .fx-tsunami-box-l { font-size: var(--tsunami-card-box-text); } .fx-tsunami-open-m { font-size: var(--tsunami-card-num-m); }
+  .fx-tsunami-areas { flex: 1; min-width: 0; } .fx-tsunami-areas > *, .fx-tsunami-names > * { display: block; height: var(--quake-card-line); }
+  .fx-tsunami-areas > * + *, .fx-tsunami-names > * + * { margin-top: var(--quake-card-stack); } .fx-tsunami-at, .fx-tsunami-beside { text-align: right; } .fx-tsunami-areas > .fx-tsunami-beside { margin-top: calc(-1 * var(--quake-card-line)); }
+  .fx-tsunami-card .fx-tsunami-foot { position: absolute; right: 0; bottom: calc(var(--space-s4) + var(--tsunami-card-frame)); }
+  .fx-tsunami-low .row { align-items: center; justify-content: space-between; padding: 0 calc(var(--space-s5) + var(--card-border)); font-weight: 700; }
 </style>
 </head>
 <body>

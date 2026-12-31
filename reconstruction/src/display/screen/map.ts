@@ -3,7 +3,7 @@
 
 import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import type { AreaAnchorTable, AreaGeometry, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types";
-import type { MapDisplayScale, MapForecastInput, MapForecastLayer, MapForecastReport, MapKindRow, MapView } from "../../../contracts/p4-map.types";
+import type { TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types"; import type { MapDisplayScale, MapForecastInput, MapForecastLayer, MapForecastReport, MapKindRow, MapView } from "../../../contracts/p4-map.types";
 import { LAYOUT } from "./tokens.js";
 
 // ---- 投影（P4-MAP-AC02）。G0 の manifest.projection.mainProjection と同じ値（T02 が manifest と照らす）。insets は読まない（P4-MAP-D-INSETS） ----
@@ -384,4 +384,11 @@ function linePaths(shape: AreaShapeLayer, view: MapView): ReadonlyMap<string, st
   return paths;
 }
 
-export { MAP_KINDS, forecastLayer, linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths };
+// ---- 津波の区分の色と重さ。津波の線（frame.ts）と津波のカードが同じ物を読む（P4-TCD-AC09 (6)） ----
+type TsunamiClass = TsunamiUnkeyedRow["k"];
+// 区分から引く、表示種別の表 p4-map-tables.md §2 の行の番号（P4-TSL-AC01 (2)）
+const TSUNAMI_ROW: Readonly<Record<TsunamiClass, number>> = { majorWarning: 30, warning: 31, advisory: 32, unknown: 33, forecast: 34, released: 35, none: 36 };
+const lineToken = (cls: TsunamiClass): string | null => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.token ?? null;
+const lineWeight = (cls: TsunamiClass): number => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.order ?? 0;
+
+export { MAP_KINDS, forecastLayer, linePaths, lineToken, lineWeight, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths };

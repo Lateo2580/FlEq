@@ -19,10 +19,10 @@ const group = (token: string, ...texts: readonly ShellText[]): ShellGroup => ({ 
 const row = (id: string | null, height: number, token: string, texts: readonly ShellPart[], continuation: readonly ShellRow[] = []): ShellRow => ({ id, height, token, texts, continuation });
 
 // 語の並びを、語の間だけで折る（AC07 (3)）。lines に全部を渡すと、名前の中の「・」や「深さ」の後ろでも折れる
-function packed(words: readonly string[], width: number): string[] {
+function packed(words: readonly string[], width: number, joint = " "): string[] {
   const rows: string[] = [];
   for (const word of words) {
-    const joined = `${rows[rows.length - 1]} ${word}`;
+    const joined = `${rows[rows.length - 1]}${joint}${word}`;
     if (rows.length > 0 && lines(joined, C.text, width, 400).length === 1) rows[rows.length - 1] = joined; else rows.push(word);
   }
   return rows;
@@ -141,4 +141,4 @@ const quakeCards: ShellCardSource = (snapshot, nowMs) => {
   }];
 };
 
-export { quakeCards };
+export { packed, quakeCards };

@@ -5,7 +5,7 @@ import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, Shell
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, pressPages, type PagePress, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { tsunamiLevels } from "./tsunami-cards.js"; import { nextPages, pressPages, type PagePress, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -63,9 +63,9 @@ let client: ShellClientState = { snapshot: null, unsupported: false, changed: []
 let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 // ページの番号と秒（P4-SCENE-001）。替えるのは 1 秒ごとの処理（turnPages）と押下（pressPage）だけで、描く処理と受信の処理は読むだけ（P4-SCN-AC02 (4)）
 // shell とは別に持つ。shell は替わると描く前の押下を捨てる印を兼ねるので、番号を入れると 12 秒ごとに押下が効かなくなる（P4-SCN-D-STATE）
-let pages: PageState = { left: null, right: null, eew: null };
-const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page } });
-let frame: ShellFrame | null = null, frameLevels: ReturnType<typeof eewLevels> = new Map(); // frameLevels は frame を描いた値の段。受けただけの値の段を使うと、段が下がって上がる間に 1 秒の処理が重なり、1 ページ目へ戻らない（P4-SCN-AC03 (1)）
+let pages: PageState = { left: null, right: null, eew: null, tsunami: null };
+const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: Object.fromEntries([pages.eew, pages.tsunami].flatMap((turn) => (turn == null ? [] : [[turn.id, turn.page]]))) });
+let day = clockText(Date.now(), false).date; let frame: ShellFrame | null = null, frameLevels: ReturnType<typeof eewLevels> = new Map(); // frameLevels は frame を描いた値の段。受けただけの値の段を使うと、段が下がって上がる間に 1 秒の処理が重なり、1 ページ目へ戻らない（P4-SCN-AC03 (1)）
 // 接続（P4-SCREEN-RECONNECT-001）。時刻はブラウザの単調な時計で、heardAt の 0 はページを開いた時（P4-SR-AC01 (3)）
 let link: Readonly<{ source: EventSource; end: () => void }> | null = null;
 let heardAt = 0, linkedAt = 0, silent = false;
@@ -225,7 +225,7 @@ function render(): void {
     const key = item.reason === "cardSourceOverMax" ? `${item.reason}:${item.entry}:${item.returned}:${item.max}` : item.reason === "mapThrew" ? item.reason : `card:${item.entry}:${item.index}`;
     if (!loggedDiagnostics.has(key)) { loggedDiagnostics.add(key); console.warn(item.reason, item); }
   }
-  frame = next; frameLevels = eewLevels(client.snapshot);
+  frame = next; frameLevels = new Map([...eewLevels(client.snapshot), ...tsunamiLevels(client.snapshot)]);
   // E04: 描いた後の最初の paint に印を置く（P4-DS-AC12）
   const version = received.pop();
   // 描く前に合流して消えた版の received は消す
@@ -446,7 +446,7 @@ function armClock(now: number): void {
     const at = Date.now();
     armClock(at);
     checkNow();
-    if (frame == null) return;
+    if (frame == null) return; const today = clockText(at, false).date; if (today !== day) { day = today; syncShell(); requestFrame(); } // 日付が替わると津波のカードの高さが替わりうるので、受信と同じに扱う（P4-TCD-AC07 (3)）。時刻だけの形の時計は年月日が空なので、時計の字とは別に比べる
     const clock = clockText(at, frame.clock.rect.w === LAYOUT.clock.sixW);
     const changed = clock.date !== clockDate.textContent || clock.time !== ownText(clockTime);
     writeClock(clock); const turned = turnPages(frame);
@@ -528,7 +528,7 @@ function connect(): void {
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）。client が変わった受信は shell を新しい object にし、次に描くまで押下を止める（P4-EFR-AC02、DS-LAYER-23）
-    shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead() }) };
+    syncShell();
     requestFrame();
   });
   link = { source, end: () => { dropClose(); close(); offHeartbeat(); offSnapshot(); } };
@@ -678,13 +678,13 @@ function blink(lit: boolean): void {
 
 // 1 秒ごとの処理 1 回分だけページを進め、出すページか、止めた印が替わったかを返す（P4-SCN-AC01 (5)、P4-SC2-AC06 (2)）。
 // 比べる前の側は、画面に出ている番号。描く側が越えた番号を先に丸めているので、覚えた番号と比べると、見た目の替わらない描き直しが増える
-// 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は地震 24時間の 1 枚で、どのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
+// 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は津波と地震 24時間で、津波のカードは中のどのページも同じ高さ〔P4-TCD-AC05 (6)〕、地震のカードはどのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
 function turnPages(shown: ShellFrame): boolean {
-  const last = pages, before = shownPages().stopped, counts = { ...shown.pageCount, eew: last.eew == null ? 1 : shown.innerPageCount[last.eew.id] ?? 1 };
+  const last = pages, before = shownPages().stopped, inner = (turn: PageState["eew"]) => (turn == null ? 1 : shown.innerPageCount[turn.id] ?? 1), counts = { ...shown.pageCount, eew: inner(last.eew), tsunami: inner(last.tsunami) };
   pages = nextPages(last, shown, frameLevels);
   const { stopped } = shownPages();
   // 1 ページに減った列の「停止中」は、減った画面を描いた時に消えている
-  return (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
+  return (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew", "tsunami"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
 }
 
 // ページの操作の上の押下なら、ページだけを替えて真を返す。新しい値を受けてから描くまでの間は、何も替えない（P4-SC2-AC05 (4)(5)）
@@ -713,5 +713,8 @@ function drawNames(cards: readonly ShellDrawCard[]): void {
     middleEl.append(node);
   }
 }
+
+// 新しい値を受けた時と、日付が替わった時（P4-TCD-AC07 (3)）
+function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead() }) }; }
 
 boot();

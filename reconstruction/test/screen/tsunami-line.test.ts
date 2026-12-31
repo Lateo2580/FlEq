@@ -26,7 +26,7 @@ const withTsunami = (snapshot: DisplayWireSnapshot, values: object): DisplayWire
   ({ ...snapshot, current: { ...snapshot.current, tsunami: { ...snapshot.current.tsunami, ...values } } });
 const withAreas = (snapshot: DisplayWireSnapshot, forecast: Areas, forecasts: readonly Partial<TsunamiForecastWire>[] = []): DisplayWireSnapshot => {
   const made: Pick<TsunamiWire, "composites"> & { forecasts: readonly Partial<TsunamiForecastWire>[] } = { composites: [{ forecast, observed: [] }],
-    forecasts: forecasts.map((item) => ({ operation: "normal", unkeyed: [], omittedUnkeyed: 0, unknownAreas: 0, ...item })) };
+    forecasts: forecasts.map((item) => ({ eventId: "20240101161010", operation: "normal", reportTime: "2024-01-01T16:22:00+09:00", rows: [], unread: false, marks: [], unkeyed: [], omittedUnkeyed: 0, unknownAreas: 0, ...item })) };
   return withTsunami(snapshot, { wire: { ...snapshot.current.tsunami.wire, ...made } });
 };
 const linesOf = (frame: ShellFrame): string[] => frame.map.filter((item) => item.layer === "tsunamiArea").map((item) => `${item.code} ${item.token}`).sort();
@@ -148,8 +148,10 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
       expect([linesOf(draw(null, read)), words(draw(null, read))]).toEqual([[], []]);
       expect([linesOf(draw(shown, read, { state: { unsupported: true } })), words(draw(shown, read, { state: { unsupported: true } }))]).toEqual([[], ["受け取った情報を表示できません"]]);
       const calm = draw(withAreas(settled, []), read);
+      registry.list = registry.product.filter((entry) => entry.title !== "津波"); // 津波のカードは、この 3 つの値を作れず、作れない事の行を出す（P4-TCD-AC06 (2)）
       for (const snapshot of [{ ...shown, current: { ...shown.current, tsunami: undefined } } as unknown as DisplayWireSnapshot, withTsunami(shown, { wire: undefined }),
         withTsunami(shown, { wire: { ...shown.current.tsunami.wire, composites: undefined } })]) expect(draw(snapshot, read)).toEqual(calm);
+      registry.list = registry.product;
       // 行の材料が欠けていても、線は届いた区分のとおりに替わり、区域を言わない行が 1 つ出る
       for (const forecasts of [[{ operation: "normal" }], [{ operation: "normal", unkeyed: [{ k: "warning" }], omittedUnkeyed: 0, unknownAreas: 0 }], [{ operation: "normal", unkeyed: [], unknownAreas: 0 }]]) for (const areas of [noto, []]) {
         const whole = withAreas(settled, areas), cut = withTsunami(whole, { wire: { ...whole.current.tsunami.wire, forecasts } });

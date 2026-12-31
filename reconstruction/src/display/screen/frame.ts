@@ -3,11 +3,11 @@
 import type {
   ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellLayerResult, ShellMapShapes, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
 } from "../../../contracts/p4-display-shell.types";
-import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiUnkeyedRow, TsunamiWire } from "../../../contracts/p4-display-wire.types";
+import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
-import { MAP_KINDS } from "./map.js"; import { LAYOUT } from "./tokens.js";
+import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
@@ -199,7 +199,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   });
   const byId = new Map(cards.map((card) => [card.id, card] as const));
   const innerPageCount: [string, number][] = [], names = nameBoxes(middle.filter((card) => card.column === "left"), layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
-  // 列の外に描くカード（緊急地震速報の場所・開いたカード）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
+  // 列の外に描くカード（緊急地震速報の場所・開いたカード）と、列に入る、押して開かないカード（P4-TCD-AC07 (4)）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
   const innerRows = (id: string, inner: NonNullable<ShellCard["inner"]>): readonly ShellRow[] => {
     const asked = Object.hasOwn(input.innerPage, id) ? input.innerPage[id] : undefined;
     const k = typeof asked === "number" && Number.isInteger(asked) ? asked : 0;
@@ -210,8 +210,8 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     const card = byId.get(placement.id);
     // 暗いカードと、カードを開いている間は「再開」を出さない（P4-SC2-D-DIM）
     const slice = slices.get(placement.id), mark = slice?.mark ?? null;
-    const rows = slice != null ? slice.rows
-      : card?.inner != null ? innerRows(card.id, card.inner)
+    const rows = card?.inner != null && (slice == null || card.opened == null) ? innerRows(card.id, card.inner)
+      : slice != null ? slice.rows
         : placement.id === opener?.id && opener?.opened != null ? opener.opened.rows
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
     return { id: placement.id, layer: placement.layer, rect: placement.rect, dimmed: placement.dimmed, shifted: placement.shifted,
@@ -364,11 +364,6 @@ function loweredCards(cards: readonly ShellCard[]): ShellCard[] {
 }
 
 // ---- 津波の線（P4-TSUNAMI-LINE-001）----
-type TsunamiClass = TsunamiUnkeyedRow["k"];
-// 区分から引く、表示種別の表 p4-map-tables.md §2 の行の番号（P4-TSL-AC01 (2)）
-const TSUNAMI_ROW: Readonly<Record<TsunamiClass, number>> = { majorWarning: 30, warning: 31, advisory: 32, unknown: 33, forecast: 34, released: 35, none: 36 };
-const lineToken = (cls: TsunamiClass): string | null => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.token ?? null;
-const lineWeight = (cls: TsunamiClass): number => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.order ?? 0;
 const LINES_FAILED = "津波の線を表示できません"; // P4-TSL-D-ROW-WORD
 
 // 分野・wire・composites の無い値が届きうる（P4-TSL-AC03 (6)）
