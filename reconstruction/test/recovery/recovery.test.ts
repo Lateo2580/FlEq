@@ -473,6 +473,27 @@ describe("P3-REC-T12 contractBoundary: the body boundary (AC01, AC05)", () => {
     expect(https.requests).toHaveLength(1);
   });
 
+  it("P4-BR-T05 contractBoundary / P4-BR-AC02 (7): 429s without Retry-After do not add up over requests: after three of them, one more 429 is still recovered in time", async () => {
+    vi.useFakeTimers({ now: NOW });
+    const signal = new AbortController().signal, lists = new ListRequestLane(), bodies = new BodyRequestLane();
+    const rows: readonly (readonly [string, () => Promise<{ kind: string }>, string, readonly number[]])[] = [
+      ["list", async () => (await walkList(lists, API_KEY, [{ unit: "U-T", bundles: [["VTSE41"]], fetchFromMs: NOW - DAY, stopAtId: null }], signal, now))[0], "listed", [1_000, 2_000, 4_000]],
+      ["body", () => fetchBody(bodies, API_KEY, listHead("abc"), signal, now), "ok", [7_500, 7_500, 7_500]],
+    ];
+    for (const [lane, request, done, first] of rows) {
+      let throttled = Infinity;
+      https.handle = (): Reply => throttled-- > 0 ? { status: 429 } : lane === "list" ? page([]) : { status: 200, raw: Buffer.from("<Report/>"), headers: { "content-type": "application/xml" } };
+      const ask = async () => { const pending = request(); await vi.runAllTimersAsync(); return (await pending).kind; };
+      https.requests.length = 0;
+      await ask();
+      expect([lane, gaps().map(Math.round)]).toEqual([lane, first]); // 1 つの要求の中の待ちは 1・2・4 秒のまま（本文は 7.5 秒の間隔が先に効く）
+      for (let turn = 0; turn < 2; turn += 1) { await vi.advanceTimersByTimeAsync(8_000); await ask(); }
+      await vi.advanceTimersByTimeAsync(120_000);
+      throttled = 1;
+      expect([lane, await ask(), Math.round(gaps().at(-1)!)]).toEqual([lane, done, 8_000]);
+    }
+  });
+
   it("the REST input carries head.test, control.status and the id: provided evidence and the dmdataId on the mailbox item", () => {
     const entered = ingestXmlData({ kind: "rest", inputId: "input-1", inputSequence: 1, receivedAt: NOW, origin: "recovery", body: Buffer.from("<Report/>"),
       headType: "VTSE41", headTest: false, controlStatus: "訓練", dmdataId: "abc123" });

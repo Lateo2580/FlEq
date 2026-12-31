@@ -2056,7 +2056,7 @@ class RuntimeCompositionRoot {
   private progressView: readonly RecoveryProgressUnit[] | null = null;
   private runStopped: Set<RuntimeUnitId> | null = null; // 走っている回の停止の帳簿（Q-REC-PRECHECK-9 N2）。null なら回は走っていない。寿命はその回だけ
   // 走っている間に来たきっかけ（やり直しの印）。boundary は穴の起点から、start は鮮度の起点（AC02 (7)）。
-  private readonly wanted = new Map<RuntimeUnitId, Readonly<{ boundary: boolean; start: WalkStart | null }>>();
+  private readonly wanted = new Map<RuntimeUnitId, Readonly<{ boundary: boolean; start: WalkStart | null; retry: boolean }>>(); // retry: 取り損ねた後の 1 回だけの予約（P4-BODY-RETRY-001）。この印の回でまた落ちても付けない
   private recoveryNotBefore = -Infinity;
   // 起動の取り直しが採用で終わっていない unit の起動の範囲（AC02 (7) の最も古い起点）。
   private readonly uncovered = new Map<RuntimeUnitId, WalkStart>();
@@ -2118,13 +2118,13 @@ class RuntimeCompositionRoot {
   }
 
   // きっかけをやり直しの印にする（P3-REC-D-COALESCE=A）。本文を流す unit で辿る unit だけ、停止した owner の unit は外す。
-  private requestRecovery(units: readonly RuntimeUnitId[], start: WalkStart | null): void {
+  private requestRecovery(units: readonly RuntimeUnitId[], start: WalkStart | null, retry = false): void {
     if (this.recoveryIo == null) return;
     for (const unit of units) {
       if (!RECOVERABLE_UNITS.some((item) => item === unit) || this.progress?.has(unit) !== true || this.stoppedUnit(unit)) continue;
-      const known = this.wanted.get(unit);
-      this.wanted.set(unit, { boundary: (known?.boundary ?? false) || start == null,
-        start: start == null ? known?.start ?? null : widerStart(known?.start ?? null, start) });
+      const kept = this.wanted.get(unit), known = kept?.retry === true && !retry ? undefined : kept; // ほかのきっかけが来れば、予約は起点ごと無かった事にする（混ぜると、古い報の失敗が新しい警報まで止める）
+      this.wanted.set(unit, { boundary: (known?.boundary ?? false) || start == null || retry,
+        start: start == null ? known?.start ?? null : widerStart(known?.start ?? null, start), retry: retry && known?.retry !== false });
       // AC11: 予約した時点から取り直し中（前の recovered のままにしない）。
       this.setProgress(unit, { unit, state: "running" });
     }
@@ -2151,7 +2151,7 @@ class RuntimeCompositionRoot {
 
   /** 1 本の取り直し。listed は起動の辿りの結果（null なら計画を作って一覧を辿る）。unit は順に 1 つずつ候補を作る（AC05）。 */
   private async conduct(requested: readonly RuntimeUnitId[], listed: Promise<readonly UnitWalkResult[]> | null,
-    wanted: ReadonlyMap<RuntimeUnitId, Readonly<{ boundary: boolean; start: WalkStart | null }>>, confirmable = this.socketStarted): Promise<void> {
+    wanted: ReadonlyMap<RuntimeUnitId, Readonly<{ boundary: boolean; start: WalkStart | null; retry: boolean }>>, confirmable = this.socketStarted): Promise<void> {
     const io = this.recoveryIo!;
     this.runStopped = new Set();
     // recoveryId に結ぶ epoch と範囲の終わり（一覧を引き始めた時点の番号、AC07・AC09 (1)・AC19 (2)）。
@@ -2199,7 +2199,10 @@ class RuntimeCompositionRoot {
       for (const unit of units.slice(passed)) this.recoveryUnsatisfied(unit, "fetchFailed");
     } finally {
       this.runStopped = null;
-      this.recoveryNotBefore = this.clock().monotonicMs + RECOVERY_GAP_MS;
+      const retryOnly = units.length !== 0 && units.every((unit) => wanted.get(unit)?.retry === true); // 予約だけの回の後は 60 秒を空けない（ほかのきっかけ 1 つにつき 1 回だけなので、続かない）
+      if (!retryOnly) this.recoveryNotBefore = this.clock().monotonicMs + RECOVERY_GAP_MS;
+      // 一覧か本文を取れなかった unit に、もう 1 回だけの予約を付ける。起点は境界と、落ちた回の鮮度の疑いの古い方（境界だけだと、疑いの報を範囲に入れないまま確認済みにする）。南海トラフは、後から届いた調査終了を古い調査中が戻すので付けない（台帳 245）。
+      for (const unit of units) { const item = this.progress?.get(unit); if (item?.state === "unsatisfied" && item.reason === "fetchFailed" && unit !== "U-N" && wanted.get(unit)?.retry !== true && this.recovering()) this.requestRecovery([unit], wanted.get(unit)?.start ?? null, true); }
       // やり直しの印がある unit は、終わった結果ではなく取り直し中（AC11）。
       for (const unit of this.wanted.keys()) this.setProgress(unit, { unit, state: "running" });
       // P3-REC-AC13 (1)（発注 3 の点検 M2）: 取り直しの終わりの次の tick で突き合わせる。

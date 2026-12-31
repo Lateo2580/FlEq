@@ -1,0 +1,319 @@
+{
+  "meta": {
+    "draftedFromOid": "f469a911dd14c3597cfdc0891653c3cd4e192c0c",
+    "sha256": "4a8300b8fae1a8fab96a661b92b696428fa5df7c25dc8516fa4463523be6d5e2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-BR-D-FORM",
+        "kind": "作者",
+        "question": "電文を取り損ねた分野を、どうやり直すか",
+        "A": "60 秒後にもう 1 回: 取り直しが全部終わって 60 秒後に、取り損ねた分野だけ、普通の取り直しをもう 1 回する",
+        "B": "すぐ後に、専用の手順で 3 通まで",
+        "C": "今のまま",
+        "recommended": "A",
+        "provisional": "A",
+        "ruling": "「Aでお願いします！」（作者、2026-12-30 夜。A の字は見せた選択肢のとおり、B・C の字は要約。見せた時刻は、3 分野に 1 通ずつで 75 秒、後ろに 50 通で 435 秒。見せた悪くなる事は AC04）。その後に見つかった残る差を判断カードで見せ、「A を入れる」か「今のままにする」かを聞いた答え:「判断事項についてはAで進めていただきたいのですが、このセッションでは何度かcompactを挟んでいるため、ハンドオフを作成して締めてください。」（作者、2026-12-31 朝。見せた差は AC05）",
+        "status": "確定（作者の答え、2026-12-30 と、残る差を見せた後の 2026-12-31）",
+        "reason": "経緯: 同じ日の前の 2 つの答え「3は他分野の後でやり直し」「入れてください！」は B の形への物で、レビューの 2 巡が NO-GO になった後、この答えで置き換わった"
+      },
+      {
+        "id": "P4-BR-D-WHICH",
+        "kind": "統合担当",
+        "A": "一覧か本文を取れずに終わった分野の全部",
+        "B": "本文が 5xx・408 で落ちた分野だけ",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-30）",
+        "reason": "作者が選んだ字は「取り損ねた分野だけ」で、失敗の種類を絞っていない。B だと、増えた回の後の回が 429 で終わった時、切れている間に出た津波警報が次のきっかけまで出ない列が残る（流した）。A なら 60 秒後にもう 1 回取る"
+      },
+      {
+        "id": "P4-BR-D-START",
+        "kind": "統合担当",
+        "A": "増えた回の起点は、境界からの起点と、落ちた回を始めた鮮度の疑いの起点の古い方。待つ間にほかのきっかけが来たら、増えた回は起点ごと無かった事にする",
+        "B": "断った入力と同じに、境界からの起点だけ",
+        "C": "落ちた回の起点をそのまま引き継ぎ、ほかのきっかけの起点とも合わせる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-31。はじめの決め B を、流した結果で A に替えた）",
+        "reason": "B だと、疑いの報の後に別の報を受けていれば、その報を範囲に入れないまま取り直しが成功し、出ていない津波警報を残して「確認済み」になる（流した。今は「再取得失敗」が残る）。C だと、古い報の失敗が、切れて戻った回の新しい警報まで止める（流した）"
+      },
+      {
+        "id": "P4-BR-D-GAP",
+        "kind": "統合担当",
+        "A": "増えた分野だけの回の後は、次の回まで 60 秒を空けない",
+        "B": "普通の回と同じに 60 秒を空ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-30。P3-REC-D-COALESCE の例外）",
+        "reason": "B だと、増えた回の直後に切れて戻った時、切れている間に出た津波警報が 54 秒遅れる（A なら 2 秒）。増えた回はほかのきっかけ 1 つにつき 1 回までで、要求の間隔（一覧 0.5 秒・本文 7.5 秒）は待ちの列が守るので、空けなくても要求は積み上がらない"
+      },
+      {
+        "id": "P4-BR-D-NANKAI",
+        "kind": "統合担当",
+        "A": "南海トラフ地震に関連する情報には付けない",
+        "B": "ほかの分野と同じに付ける",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当、2026-12-30）",
+        "reason": "作者に見せた字には無い。B だと、「調査中」の本文を取り損ね、「調査終了」がふだんの受信で届いた後に「調査中」を採って、現況に「調査中」が出る（コードの読み。台帳 245）。A でも、ほかの分野の増えた回が再接続の回を遅らせれば、同じ事が起きうる（AC05 (7)）"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-BR-FACTS",
+        "status": "closed",
+        "source": "2026-12-30〜31 の調べ（今の版と、直した形を同じ場面で並べた）",
+        "closed": "(1) 製品の root・同じ thread の owner・本文と一覧の待ちの本物を通し、dmdata の応答・時計・保存・通知の OS の側を差し替えて、223 場面と、時刻を振った 644 組を流した。電文と応答は全部合成。host の配線を通した増えた回、別 thread の owner、画面の描画は通していない (2) 644 組のうち、今は出る報が次のきっかけまで出なくなるのは 4 組（増えた回の頃に切れて戻り、本文の 429 が 160 秒続く時）。出ないまま新しく「確認済み」になる組は 0。逆に、今は出ないが出るようになるのは 189 組。この組の多くは 429 が続く組。429 の無い 1008 組（津波・地震・河川の 1 通か 30 通の 1 通だけが 503 × 切断の時刻 7 通り × 別の津波警報か解除の時刻 4 通り × ふだんの受信 3 通り。時刻は組ごとの乱数）では、届かなかった警報か解除が、今だけ反映 6 組・後だけ反映 10 組・後の方が遅い 235 組・早い 193 組、新しく誤って確認済み 6 組・無くなる 5 組、解除済みの警報が新しく鳴る 7 組・鳴らなくなる 6 組。一覧と本文と突き合わせの失敗が 1 回も無い 489 組では、結果の差は 0 (3) 倍々の待ちの上限を外すと、出なくなる組が 6 つ増える (4) 全部正常・起動・一覧と本文の 401・量の上限・南海トラフの本文の失敗の、どれか 1 つだけの場面は、今と同じ (5) 要求の間隔は、全場面で本文 7.5 秒以上・一覧 0.5 秒以上。60 秒を空けずに続いた回は 2 つまで (6) 実配信の記録に、取り損ねの元になる失敗は見つかっていない"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-BODY-RETRY-001",
+    "mode": "implementation",
+    "objective": "取り直しで、一覧か電文の本文を取れずに終わった分野を、60 秒後の普通の取り直しで 1 回だけ取り直す。今は 1 回の失敗で、その分野の報が次の切断か起動し直しまで 1 通も出ない（構造的欠陥台帳の 172 の一部。実際に起きた記録は見つかっていない）。新しい取り直しの手順は作らない。",
+    "baseOid": "569a45bb3b1158a899739ecc786671f5d50d6485",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-body-retry.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p3-recovery-read.json",
+      "reconstruction/src/recovery/recovery.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/test/recovery/recovery-adopt.test.ts",
+      "reconstruction/test/recovery/recovery.test.ts",
+      "reconstruction/test/display-wire/display-capacity-manifest.test.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/recovery/recovery.ts（倍々の待ちの上限の 3 行。行の数を変えない）",
+      "reconstruction/src/runtime/composition-root.ts（取り直しの予約と、回の終わり）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（P4-BR-T01〜T04・T06。P3-REC-T17 の最初の本文の終わり方を 401 に替える 1 行）",
+      "reconstruction/test/recovery/recovery.test.ts（P4-BR-T05）",
+      "reconstruction/test/recovery/recovery-projection.test.ts（P3-REC-T21 の 1 か所。本文を取り損ねた後の進み具合の期待を「取り直し中」に改める）",
+      "統合担当だけ（配送の commit。実装担当は触らない）: artifactRequirements に並べた既存の契約の字、p4-order-plan.md の行、台帳 172 の「局所修正の状態」、行番号の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "B02",
+      "B03",
+      "B05",
+      "B06",
+      "B08",
+      "B09",
+      "B15"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-RECOVERY-001",
+      "P3-RECOVERY-READ-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [
+      "増やさない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-BR-RES-01",
+        "target": "取り損ねた後に増える取り直しの回",
+        "limit": 1,
+        "unit": "run per other trigger",
+        "status": "確定（作者に見せた字「もう 1 回」）",
+        "scope": "分野ごとに数える。ほかのきっかけは、起動・再接続・断った入力・鮮度の差",
+        "source": "P4-BR-D-FORM"
+      },
+      {
+        "id": "P4-BR-RES-02",
+        "target": "Retry-After の無い 429 の倍々の待ち（一覧と本文のそれぞれ）",
+        "limit": 8000,
+        "unit": "ms",
+        "status": "確定（統合担当、2026-12-30）",
+        "scope": "1 つの要求が、自分の 3 回のやり直し（1・2・4 秒）の後に届く値",
+        "source": "P3-REC-AC03 (3)(4)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "失敗した時に、その場でやり直す事",
+      "同じ回の中でやり直す事",
+      "2 回以上やり直す事",
+      "取れた分の本文だけを採る事",
+      "5xx の Retry-After を読む事",
+      "8 MiB を越える応答の状態を見分ける事",
+      "採用が受理済みの解除を追い越す事（台帳 247）",
+      "1 つの要求の中のやり直しの規則"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-BR-AC01",
+        "requirement": "増える取り直し。場面（合成。0 秒は最初の本文を頼んだ時）: 切れている間に津波警報・噴火警報・地震の報が 1 通ずつ出ていて、津波の本文だけに 503 が 1 回返る。今: 噴火警報が 7.5 秒、地震が 15 秒に出る。津波警報は、次の切断か起動し直しまで出ない。後: 噴火警報と地震は同じ時刻。津波警報は、回が終わって 60 秒後の取り直しで、75 秒に出る。(1) 対象: 一覧か本文を取れずに終わった分野（進み具合の理由が fetchFailed）。5xx・404・応答なし・429 の尽き・429 で頼まれなかった後ろの分野・一覧の例外を含む。401・403、量の上限、処理の場所の停止、本文は取れたが採れなかった時（notAdopted・generationConflict）には付けない (2) 南海トラフには付けない（P4-BR-D-NANKAI） (3) 起点は、境界（断った入力や切断の穴が在れば、その前）からと、落ちた回を始めた鮮度の疑いからの、古い方（P4-BR-D-START） (4) 取り直す報は、増えた回の一覧から、普通の回と同じに選ぶ。落ちた報より新しい版が在れば、新しい版だけを取る",
+        "evidenceRefs": [
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-BR-AC02",
+        "requirement": "今の決まりとの関係。基準は「今の版で、回の終わりに、取り損ねた分野のきっかけ（断った入力と同じ印）が 1 つ来た時」で、次に書く所のほかは、要求・採用・確認・通知と音・次の回の時刻・画面の値が基準と同じ。(1) 落ちた回の要求の時刻・順・数と、ほかの分野の採用の結果と時刻は、今と同じ (2) 増えるのは、ほかのきっかけ 1 つにつき、分野ごとに 1 回まで。増えた回でまた落ちても付けない (3) 起点は AC01 (3)。待つ間にその分野のほかのきっかけが来れば、増えた回は起点ごと無かった事になり、次の回は今と同じ。そこで落ちれば、また 1 回付く (4) 増えた分野だけの回の後は、次の回まで 60 秒を空けない。ほかのきっかけの分野が 1 つでも混ざった回の後は、今と同じに 60 秒を空ける。Retry-After（1〜9 桁の秒の数）と、要求の間隔（一覧 0.5 秒・本文 7.5 秒）は、どちらでも守る (5) 待つ間に、その分野の処理の場所が止まれば、増える回は無い (6) 起動の回が落ちた時、増えた回が実際に始まるまで（60 秒と、要求の待ちの後）に最初の接続で受信中になれば、最初の接続のもう 1 回と重なり、増えるのはその回が落ちた後。それまでに受信中にならなければ、増えた回が接続の前に走り、値は出るが「確認済み」にはならない（最初の接続の回が確認する） (7) Retry-After の無い 429 の倍々の待ちは、一覧も本文も 8 秒までにする。1 つ目の要求の中の待ち（1・2・4 秒）は変わらず、次の要求は 8 秒から始まる。429 でない応答で 1 秒に戻る (8) 保存の形と、画面へ送る値の形は変えない",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-BR-AC03",
+        "requirement": "画面の字と記録。(1) 失敗した記録（recoveryFetchFailed）は、今と同じに 1 回の失敗に 1 件 (2) 待つ間の進み具合は、ほかのきっかけの予約と同じ「取り直し中」（P3-REC-AC11）。津波なら、つながっていて未確認の時は「再取得中 津波」、切れている時と、確認済みのままの時は、何も出ない。今はどれも「再取得失敗 津波」 (3) 増えた回が、切れずに、ほかのきっかけも無く終わった時は、取れれば字が消え、取れなければ「再取得失敗 津波」に戻る。途中で切れるか、ほかのきっかけの予約が在れば、「取り直し中」のまま次の回まで続く。字の出ない時間は、要求の待ちと回の長さの分、60 秒を越える",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-BR-AC04",
+        "requirement": "作者に見せた、今より悪くなる事（P4-BR-D-FORM）。時刻は流した値で、今 → 後。(1) 一覧を引いてから画面に出すまでの間に解除か取消が出ると、解除済みの津波警報が出て、通知と音が鳴る。切断に FlEq が気づいている時も同じ（作者に見せた字の「切断に FlEq が気づいていない時」は誤りだった）。流した場面: 津波警報の本文が 503、62 秒に切断に気づき、65 秒に増えた回が一覧を引き、65.5 秒に解除、68 秒に警報の本文が返り、73 秒に戻る。今は鳴らず、79 秒に解除を取る → 68 秒に鳴り、80.5 秒に消える。気づいていない時は 82.5 秒から次の回まで。解除が一覧より前でも、解除より前に発表された警報が一覧に遅れて載れば鳴る。今も約 12 分後の取り直しで同じに鳴る（724 → 62 秒） (2) 増えた回の頃に切れて戻ると、切れている間に出た別の津波警報が遅れる: 増えた回の直後で 88.5 → 90.5 秒、河川 50 通も取り損ねた時は 457.5 → 825.5 秒、増えた回で地震の処理の場所が 300 秒まで応答しない時は 90.5 → 315.5 秒、増えた回で Retry-After 600 秒の 429 を受けた時は 91.5 → 682.5 秒。遅れは増えた回の長さで決まる。本文 300 通なら 37.5 分（本文の間隔 7.5 秒だけの計算値で、応答の時間・一覧・同じ要求の中の再試行が加わる）。応答の無い処理の場所には上限が無く、Retry-After（1〜9 桁の秒の数）には、倍々の待ちの 8 秒の上限を当てない (3) 待つ間の字が AC03 (2) のとおり変わる",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      },
+      {
+        "id": "P4-BR-AC05",
+        "requirement": "作者に判断カードで見せ、受け入れられた残る差（P4-BR-D-FORM、2026-12-31）。カードには、見つかった差がこれで全部とは言えない事も書いた。カードに無いのは 3 つで、push の許しを聞く時に見せる: (4) のうち、解除より前に発表された警報が、解除の後の一覧に遅れて載る場面（今も鳴る。鳴る時刻が早まる）、(7) のデスクトップ通知（カードは「音も鳴る」とだけ書いた）、(9) の 1 文目と 2 文目（要求・失敗の記録が増え、突き合わせが早まる事）。増えた 1 回は、後の取り直しと鮮度の突き合わせの時刻を動かし、動いた先で、今の版に元から在る性質か、dmdata の断りに当たる事がある。早まる事も遅れる事もある。別に、8 秒の上限（AC02 (7)）は、増えた回が無くても結果を変える事がある（(8)）。結果の種類ごとに、流した場面を 1 つずつ書く。時刻は秒、今 → 後、応答は合成。(1)〜(7) の取得の失敗は、初めの 503 の 1 回だけ。(1) 出ない: 地震 4 通の先頭が 503。64.5 秒に切れ 70.5 秒に戻る。122 秒に津波警報 A が出るが届かない。732 秒に別の津波の報を受け、829 秒にまた切れて 835 秒に戻る。A は、824.5 秒に出る → 次のきっかけまで出ない（突き合わせが A に気づくのが遅れ、2 分の保留の間に切れて、保留が消える） (2) 解除が消えない: 津波警報が出ている。72 秒に切れ、73 秒に解除が出て、78 秒に戻る。91 秒に、解除より前に発表された警報が遅れて届く。警報は、81 秒に消える → 消えないまま、102 秒に確認済みになり、91 秒の古い警報で音も鳴る（本文は dmdata の受信時刻が後の 1 通だけを取る）。逆に、73 秒に出たのが新しい警報で、91 秒に遅れて届いたのがそれより前の解除なら、出ている津波警報が、消えない → 91 秒に消え、102 秒に確認済みになる (3) 誤って確認済み: (1) の後、838 秒に、A が出ないまま津波が確認済みになる (4) 解除済みの警報が鳴る: AC04 (1) の 2 つの場面（一覧を引いた後に解除が出る・解除の後の一覧に古い警報が遅れて載る） (5) 遅れ: 津波 30 通の 1 通が 503 で、増えた回の後に切れて戻り、届かなかった解除は、702 → 1078 秒に消える。遅れの最大は、429 の無い 1008 組で 376 秒（429 か応答の無い時は AC04 (2)） (6) 地震の続報の音の段が変わる: 10 秒に最大震度 7 の第 1 報が鳴る。100 秒に切れ、111 秒に第 2 報が出て、120 秒に戻るが、第 2 報の本文が 503。210 秒に第 3 報を受ける。3 通とも最大震度と区域は同じ。第 3 報の音は、普通の段 → いちばん重い段（取り直しで採った震度とは比べない）。逆に軽くなる場面も在る。失敗の無い切断と再接続なら、今の版でも、いちばん重い段で鳴る (7) 南海トラフの「調査終了」の後に「調査中」が出る: 地震 4 通の先頭が 503。64.5 秒に切れ、66 秒に「調査中」が出て、70.5 秒に戻る。112 秒に「調査終了」を受ける。「調査中」は、103 秒に出て 112 秒に消える → 112 秒の「調査終了」の後、124 秒に現況に出て、通知と音も出る。次の南海トラフの報が無ければ、発表から 7 日残る。地震の報が多ければ、失敗の無い切断と再接続でも、今の版で起きる (8) 8 秒の上限だけで出ない: 起動の時から津波警報の本文に Retry-After の無い 429 が 5 回続き、90〜96 秒だけ 401 が返る。津波警報は、103 秒に出る → 95 秒に 401 を受け、次のきっかけまで出ない (9) 要求は、ほかのきっかけ 1 つにつき、落ちた分野の回の分だけ増え、その回でも取り損ねれば失敗の記録も増える。増えた回の後に、受信中で突き合わせが止まっていなければ、次の突き合わせを早める事がある（その分、突き合わせの要求が増える事がある）。それが 401 なら、起動し直すまで突き合わせが全部止まる（今の版も、周期の突き合わせが 401 なら止まる）: 地震が 503、63 秒の突き合わせが 401、100 秒の津波警報が届かない時、724 秒に出る → 出ない (10) 増えた回でも落ちた分野と、AC01 (1)(2) で外した分野には、それ以上の回は増えない。ほかの分野の増えた回で結果が変わる事はある: (7) と、地震 300 通の先頭が 503 のままで、待つ間に断った気象警報（60 秒に出る → 量の上限で出ない）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/recovery/watch.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p3-recovery.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-BR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-BR-AC01",
+          "P4-BR-AC02",
+          "P4-BR-AC03"
+        ],
+        "behavior": "受入条件。recovery-adopt.test.ts、応答は合成。AC01 の場面: 火山と地震は今と同じ順に採られ、津波は待つ間「取り直し中」。回の終わりから 60 秒の 1 ミリ秒前には何も起きず、60 秒で津波だけの回が走り、採られて確認済みになり、通知と音が 1 組。失敗の記録は 1 件。直す前は落ちる"
+      },
+      {
+        "testId": "P4-BR-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BR-AC02"
+        ],
+        "behavior": "契約境界。recovery-adopt.test.ts、応答は合成。本文がずっと取れなくても、増えるのは 1 回。その後の断った入力の回が落ちると、また 1 回。待つ間に断った入力が重なると、その回の後にもう 1 回。直す前は落ちる"
+      },
+      {
+        "testId": "P4-BR-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BR-AC02"
+        ],
+        "behavior": "契約境界。recovery-adopt.test.ts、応答は合成。増えた分野だけの回の直後のきっかけは待たずに走り、地震のきっかけが混ざった回の後は 60 秒待つ。直す前と、間隔を空ける形では落ちる"
+      },
+      {
+        "testId": "P4-BR-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BR-AC01"
+        ],
+        "behavior": "契約境界。recovery-adopt.test.ts、応答は合成。付く: 本文の失敗・応答なし・429 の尽きと後ろの分野・一覧の失敗・一覧の例外。付かない: 本文と一覧の 401、量の上限、読めない報、南海トラフ。直す前は落ちる"
+      },
+      {
+        "testId": "P4-BR-T05",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-BR-AC02"
+        ],
+        "behavior": "契約境界。recovery.test.ts で、本物の一覧と本文の待ちに、Retry-After の無い 429 を要求 3 つ分続けて返す。1 つ目の要求の中の待ちは 1・2・4 秒のまま（本文は 7.5 秒の間隔が先に効く）。その後の要求で 429 が 1 回だけ返ると、ちょうど 8 秒後に取れる。上限を外しても、16 秒にしても落ちる"
+      },
+      {
+        "testId": "P4-BR-T06",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-BR-AC01",
+          "P4-BR-AC02"
+        ],
+        "behavior": "レビュー 1 巡目の列。recovery-adopt.test.ts、応答は合成。一覧は、止める id と下限を本物と同じに見る。疑いは、突き合わせで受けていないと分かった報が 2 分の保留を過ぎて成立する所から通す。(1) 疑いの報の後に別の報を受けていても、増えた回が疑いの報を取る。本文を待つ間も確認は外れたままで、取れて確認済みに戻る (2) 古い報がずっと取れない時、切れて戻った回は、それに触れずに新しい警報を取る (3) 後の疑いの回が落ちた後の増えた回は、気づかれていない前の報も取る。起点を境界だけにする・疑いだけにする・ほかのきっかけと混ぜる、の 3 つの写しで落ちる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "node reconstruction/contracts/check-contract.mjs",
+        "cwd": ".",
+        "target": "reconstruction/contracts/*.json",
+        "stage": "contract",
+        "purpose": "全契約"
+      },
+      {
+        "command": "./node_modules/.bin/vitest run --config reconstruction/vitest.config.ts --maxWorkers=2 reconstruction/test/recovery/recovery-adopt.test.ts reconstruction/test/recovery/recovery.test.ts",
+        "cwd": ".",
+        "target": "reconstruction/test/recovery/",
+        "stage": "implementation",
+        "purpose": "実装担当が手元で 1 回。名指しの 2 file"
+      },
+      {
+        "command": "AGENTS.md の reconstruction ゲートの全部と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction/",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、実行した命令と結果、未実行の検証と理由、残存リスク",
+      "最小実装・最小テスト: 新しい手順・設定・保存する値を足さない。新しく持つ値は、予約の項目の中の印 1 つ。試験は it 6 本",
+      "ゲートで display-capacity-manifest.test.ts の E6 を見る。本文に 500 を返し続けるので、取り直しの回と要求の数が増える",
+      "改めた既存の契約の字 1: p3-recovery.json の P3-REC-AC03 (4) の「次の unit へ進む」の後に「（fetchFailed にした unit は、U-N を除いて、60 秒後の回でもう 1 回だけ取り直す。P4-BODY-RETRY-001）」",
+      "改めた既存の契約の字 2: 同 P3-REC-AC11 の「断った入力・鮮度の差」の後に「、fetchFailed で終わった後の 1 回〔U-N を除く、P4-BODY-RETRY-001〕」",
+      "改めた既存の契約の字 3: 同 P3-REC-AC02 (1) の「host が断った入力（穴 b、発注 3）の 3 つ」の後に「と、fetchFailed で終わった unit（U-N を除く）の 1 回だけの取り直し（P4-BODY-RETRY-001）」",
+      "改めた既存の契約の字 4: 同 P3-REC-D-COALESCE の A の「（穴 b、P3-REC-AC02、発注 3）の 3 つ」の後に「と、fetchFailed で終わった unit（U-N を除く）の 1 回だけの取り直し（P4-BODY-RETRY-001）」",
+      "改めた既存の契約の字 5: 同 P3-REC-D-COALESCE の A の「最短 60 秒（置き値）あける。」の後に「この 1 回だけの取り直しの unit だけの回の後は、あけない（P4-BR-D-GAP、統合担当の決め）」",
+      "改めた既存の契約の字 6: 同 publicFunctions の発注 3 の口 の「最短 60 秒」の後に「〔P4-BODY-RETRY-001 の 1 回だけの回の後は除く〕」",
+      "改めた既存の契約の字 7: 同 P3-REC-AC03 (3) の「無ければ 1 秒から倍々」の後に「、8 秒まで待つ（P4-BODY-RETRY-001。」",
+      "改めた既存の契約の字 8: 同 P3-REC-AC13 (7) の「無ければ 1 秒から倍々」の後に「、上限 8 秒、P4-BODY-RETRY-001」",
+      "改めた既存の契約の字 9: 同 publicFunctions の ListRequestLane の「続く間だけ」の後に「 8 秒まで倍にし（P4-BODY-RETRY-001）」",
+      "改めた既存の契約の字 10: 同 publicFunctions の BodyRequestLane の「private の backoffMs。」の後に「backoffMs の上限は 8 秒、P4-BODY-RETRY-001。」",
+      "改めた既存の契約の字 11: p3-recovery-read.json の outOfScope の「failed は既に取り直さない」の後に「。fetchFailed で終わった unit は、U-N を除いて、P4-BODY-RETRY-001 で次の回が 1 回だけ取り直す」",
+      "改めた既存の契約の字 12: p3-recovery.json P3-REC-D-FRESHNESS-TRIGGER の A の「最短 60 秒の間隔」の後に「（P4-BODY-RETRY-001 の 1 回だけの回の後は除く）」",
+      "改めた既存の契約の字 13: 同 publicFunctions の発注 3 の口 の startWantedRecovery の「前の終わりから 60 秒」の後に同じ括弧",
+      "改めた既存の契約の字 14: 同 試験の説明の「終わりから次の始まりまで 60 秒あく」の後に同じ括弧",
+      "改めた既存の契約の字 15: 同 P3-REC-D-COALESCE の A と P3-REC-AC02 (1) のきっかけの列挙の「1 回だけの取り直し（P4-BODY-RETRY-001）」の後に「。鮮度の差のきっかけは P3-REC-AC13 (4)」"
+    ],
+    "unresolvedQuestions": []
+  }
+}

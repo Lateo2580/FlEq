@@ -452,7 +452,7 @@ describe("P3-REC-T21 acceptance: the adopt step's net displayChanges (AC07, Q-RE
       headOf("U-T", "f2", { type: "VTSE41", xml: ttRep("20991231000963", T0 - MINUTE, "62") }, T0 - MINUTE + 1)], "U-T");
     const discarded = t.replies().filter((reply) => reply.unit === "U-T" && reply.result.kind === "discarded");
     expect([t.progress("U-T"), discarded.length, discarded.flatMap((reply) => reply.output.displayChanges)])
-      .toEqual([{ unit: "U-T", state: "unsatisfied", reason: "fetchFailed" }, 1, []]);
+      .toEqual([{ unit: "U-T", state: "running" }, 1, []]); // 取り損ねた後の 1 回の予約が付く（P4-BODY-RETRY-001）
     expect(t.h.root["projection"]!.domains.tsunami).toEqual(before);
     expectProjection(t);
     // 候補の受信の前の回収で、live から引き継いだ U-R の記録の期限が来る（期限切れの intent は落とさない → 部分集合の検査に外れる、P3-REC-T19）。
