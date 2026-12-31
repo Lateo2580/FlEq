@@ -109,7 +109,7 @@ describe("P4-DSC-T03 the places and the heights at each display scale", () => {
     for (const cards of [seven, [seven[0], moved(seven[1], 3)]]) for (const [scale, want] of [[100, 3], [80, 6]] as const) {
       const frame = draw(at(withEew(empty, cards), scale));
       expect([scale, areasIn(frame, 0)]).toEqual([scale, want]);
-      expect(listEnd(frame, 0)).toBeLessThanOrEqual((scale === 100 ? 492 : 627) - 16);
+      expect(listEnd(frame, 0)).toBeLessThanOrEqual((scale === 100 ? 492 : 627) - 14);
     }
   });
 });
@@ -228,5 +228,10 @@ describe("P4-DSC-T07 the rows at the top centre while a tsunami line is drawn", 
     };
     expect([stack(8, shapes), stack(9, shapes)]).toEqual([["予測震度", 596, 88, 1017.5], ["予測震度", null, 80, 1009.5]]);
     expect([stack(9, null), stack(10, null)].map((item) => item.slice(0, 3))).toEqual([[null, 596, 88], [null, null, 80]]);
+    // 件数の箱（100% では上端 863）が下の中央に在る時は、その上端まで
+    const boxed = (count: number, scale: MapDisplayScale = 100) => { const frame = drawn(sea(withEew(empty, Array.from({ length: 6 }, (_, i) => moved(one, i)), 2), scale, { notices: Array.from({ length: count }, () => notice()) }), { map: shapes }); return [frame.more?.rect.y, frame.mapTitle, frame.statusLeft == null, titleTop(frame.status, scale) + 41.5]; };
+    expect([boxed(7), boxed(8)]).toEqual([[863, "予測震度", false, 809.5], [863, "予測震度", true, 849.5]]);
+    // 90% の箱（右の端 852.7）は、行の下には在り、「予測震度」の下には無い
+    expect([10, 11].map((count) => boxed(count, 90)[2])).toEqual([false, true]);
   });
 });

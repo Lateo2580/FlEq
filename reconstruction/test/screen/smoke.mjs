@@ -415,7 +415,7 @@ async function run() {
   check("P4-DSC-T05 表示スケールの替わった値を描く前の押下は効かず、描いた後の押下は見えているカードに当たる", swap.held && swap.received && swap.released && swap.before === "cards-middle" && swap.painted && swap.still === "cards-middle" && swap.after, JSON.stringify(swap));
   server.publishWire(scaled(90, 6, 1), true);
   const box90 = { painted: await dscPainted(), more: await boxOf(`document.querySelector(".fx-clock-more")`), clock: await boxOf(CLOCK) };
-  check("P4-DSC-T05 90% で 6 件と待ち 1 件の時、件数の箱は時計の右隣", box90.painted && same80(box90.more?.slice(0, 2), [537.3, 972]) && same80(box90.clock, [36, 972, 486, 72]), JSON.stringify(box90));
+  check("P4-DSC-T05 90% で 6 件と待ち 1 件の時、件数の箱は時計の右隣", box90.painted && same80(box90.more, [537.3, 972, 315.4, 72]) && same80(box90.clock, [36, 972, 486, 72]), JSON.stringify(box90));
   server.publishWire(scaled(80, 1), true);
   const half = { painted: await dscPainted() };
   await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });

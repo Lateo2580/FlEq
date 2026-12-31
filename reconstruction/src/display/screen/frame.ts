@@ -223,7 +223,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   return {
     shell, scale, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, more,
-    ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale }),
+    ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale, lower: more == null ? [clock] : [clock, more.rect] }),
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
@@ -409,15 +409,15 @@ const statusWidth = (text: string): number => [...text].reduce((sum, char) => su
 const foldable = (foldAt: number, first: string, second: string, joint = ""): ShellRow => (fits(statusWidth(first + joint + second), foldAt) ? strong(first + joint + second) : strong(first, second));
 
 // 津波の線が在る間は、行が北海道などの線を隠さないように左の列のすぐ右へ寄せ、長い行を折る。lines は線を引く予報区が在るか、shifted は左の列に右へずれたカードが在るか
-function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, shifted, title, scale }: Readonly<{ lines: boolean; shifted: boolean; title: boolean; scale: MapDisplayScale }>): Pick<ShellFrame, "status" | "statusLeft"> {
+function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, shifted, title, scale, lower }: Readonly<{ lines: boolean; shifted: boolean; title: boolean; scale: MapDisplayScale; lower: readonly ShellRect[] }>): Pick<ShellFrame, "status" | "statusLeft"> {
   const plain = rowsAt(Infinity), { screen, left, shift, space, map } = LAYOUT;
   // 100% では、ずれたカードの右に置くと、中央より多くの線を隠す（P4-DSC-D-STATUS-LEFT-FULL）
   if (!lines || (shifted && scale === 100)) return { status: plain, statusLeft: null };
-  const folded = rowsAt(LAYOUT.status.foldLeft[scale] ?? Infinity);
-  const bottom = (rows: readonly ShellRow[]): number => statusBottom(rows, scale) + (title ? map.title.below + map.name.line + 2 * map.name.border : 0);
-  // 折ったために一番下の物が画面の外へ出るなら、折らずに中央（P4-DSC-D-STATUS-OVERFLOW）
-  if (bottom(folded) > Math.max(screen.h, bottom(plain))) return { status: plain, statusLeft: null };
-  return { status: folded, statusLeft: (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4 };
+  const foldAt = LAYOUT.status.foldLeft[scale], folded = foldAt == null ? plain : rowsAt(foldAt), statusLeft = (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4;
+  // 折ったために、画面の下の端か、下の時計・件数の箱（lower のうち、右の端が from より右の物）の上端を越えるか。below は一番下の行の下端から、見る物の下端まで
+  const past = (below: number, from: number): boolean => statusBottom(folded, scale) + below > Math.max(Math.min(screen.h, ...lower.filter((box) => (box.x + box.w) * scale / 100 > from).map((box) => box.y * scale / 100)), statusBottom(plain, scale) + below);
+  if (past(0, statusLeft) || (title && past(map.title.below + map.name.line + 2 * map.name.border, screen.w / 2))) return { status: plain, statusLeft: null }; // 折らずに中央（P4-DSC-D-STATUS-OVERFLOW）。行は左の端から、「予測震度」は画面の中央に在る
+  return { status: folded, statusLeft };
 }
 
 // ---- 覆われて暗い左の列のカードの、縦書きの名前の箱（P4-COVERED-NAME-001）----

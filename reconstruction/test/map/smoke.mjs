@@ -959,7 +959,7 @@ async function run() {
   const zoomed = await serve(SHAPES);
   servers.push(zoomed);
   let zoomTurn = 0;
-  const HOST = { failure: null, lostFrameAt: null, faults: [] }, lostRow = { host: { ...HOST, failure: "network", lostFrameAt: Date.now() }, connection: { state: "reconnecting" } };
+  const HOST = { failure: null, lostFrameAt: null, faults: [] };
   const zoomTo = async (scale, base, extra = {}) => { zoomed.publishWire({ ...base(++zoomTurn), ...extra, host: { ...(extra.host ?? HOST), scale } }, true); return until(`window.__draws.at(-1)?.sequence === ${zoomTurn}`); };
   const round1 = (values) => values.map((value) => Math.round(value * 10) / 10);
   const labelled = (sequence) => eewSnapshot(sequence, report, [["161", 5]]);
@@ -968,7 +968,8 @@ async function run() {
   await until(`${landOut} && document.querySelector(".map-name") != null`, 15000);
   const mapSpots = `({ labels: [...document.querySelectorAll(".map-label")].map((t) => [t.textContent, Number(t.getAttribute("x")), Number(t.getAttribute("y"))]),
     cross: document.querySelector("#map g[transform^='translate']").getAttribute("transform").match(/-?[0-9.]+/g).map(Number), name: ["left", "top"].map((key) => parseFloat(document.querySelector(".map-name").style[key])) })`;
-  const spots100 = await evaluate(mapSpots);
+  const spots100 = await evaluate(mapSpots); // 最終受信は画面の時計から取る。日付が替わる所で、行に月日が付かないように
+  const lostRow = { host: { ...HOST, failure: "network", lostFrameAt: await evaluate("Date.now()") }, connection: { state: "reconnecting" } };
   await zoomTo(90, labelled);
   const spots90 = await evaluate(mapSpots);
   // 期待の値は、地図の部品（P4-MAP-T01〜T07 が見た物）に 90% の全体図と列の端を渡した物
