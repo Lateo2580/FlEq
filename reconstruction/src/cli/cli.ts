@@ -13,8 +13,8 @@ import { resolveRepoPath } from "../notification-delivery/adapter";
 import { createNotificationGate, receiveDmdataTime } from "./notification-gate";
 import { checkRegion, homeNotice, homeOf } from "./region"; import { muteStartLine, notificationSettingsFrom, runRepl } from "./repl"; import { createTerminalOutput } from "../terminal/output";
 import {
-  appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, displayScaleNotice, displayScaleOf, fieldOf, loadSettings, mask, parseClassifications,
-  Refusal, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
+  appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSaveQueue, displayScaleNotice, displayScaleOf, fieldOf, loadSettings, mask, parseClassifications,
+  Refusal, saveScreenSetting, SETTABLE_KEYS, settingProblem, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText,
 } from "./settings";
 import type { Context, Loaded } from "./settings";
 import { waitForSingleInstance } from "./single-instance";
@@ -122,10 +122,10 @@ function checkKey(key: string): void {
 }
 // key と値の検査は設定ファイルの読みより先（AC03 (5)）。外れたら何も書かない。
 function checkEntry(context: Context, key: string, value: unknown): void {
-  const problem = key === "appName" && typeof value === "string" ? appNameProblem(value, context) : key === "displayScale" && displayScaleOf(value) == null ? fieldOf(key)?.reason : null;
+  // 今までの fleq の設定との照合が要る appName のほかは、画面からの保存と同じ確かめ（P4-SET-AC02 (2)）。
+  const taken = key === "appName" && typeof value === "string" ? appNameProblem(value, context) : null;
+  const problem = taken ?? settingProblem(key, value);
   if (problem != null) throw new Refusal(`${key} に設定できない値です: ${problem}`);
-  const checked = checkSettings({ [key]: value });
-  if (!checked.ok) throw new Refusal(`${key} に設定できない値です: ${checked.reason}`);
 }
 function checkWhole(raw: unknown): FleqSettings {
   const checked = checkSettings(raw);
@@ -351,7 +351,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
   // host が自分で止まったまま正常に戻る（P3-CLI-D-SIGNAL）。無いと: 終了 code が要約の code にならず、待ちが終わらない。
   type Host = Awaited<ReturnType<typeof startP2Host>>;
   let host: Host | null = null;
-  let repl: ReturnType<typeof runRepl> | null = null; const terminal = createTerminalOutput({ clock, notification, summaryInterval: summaryInterval.value, tipInterval: settings.waitTipIntervalMin, debug: options.debug === true, eewLog: { directory: join(paths.directory, "eew-logs"), enabled: settings.eewLog === true, fields: settings.eewLogFields ?? {} }, updateCheck: { directory: paths.directory, env: process.env }, startup: { appName, version: packageVersion(), testMode: TEST_MODE_LABELS[resolved.testMode], classifications: process.env.FLEQ_WS_URL ? null : resolved.classifications, label: labelOf } }); // P3-TO-AC02: 起動の後の出力は端末の列を通す（終わりで close）。【発注 2】AC10 (4)・AC11 (2)・AC12 (2)・AC13・AC15・AC17 の値
+  let repl: ReturnType<typeof runRepl> | null = null; const saves = createSaveQueue(); /* 画面と REPL の保存の 1 本の列（P4-SET-D-ONE-QUEUE） */ const terminal = createTerminalOutput({ clock, notification, summaryInterval: summaryInterval.value, tipInterval: settings.waitTipIntervalMin, debug: options.debug === true, eewLog: { directory: join(paths.directory, "eew-logs"), enabled: settings.eewLog === true, fields: settings.eewLogFields ?? {} }, updateCheck: { directory: paths.directory, env: process.env }, startup: { appName, version: packageVersion(), testMode: TEST_MODE_LABELS[resolved.testMode], classifications: process.env.FLEQ_WS_URL ? null : resolved.classifications, label: labelOf } }); // P3-TO-AC02: 起動の後の出力は端末の列を通す（終わりで close）。【発注 2】AC10 (4)・AC11 (2)・AC12 (2)・AC13・AC15・AC17 の値
   let stopping: ReturnType<Host["stop"]> | null = null;
   let wake: () => void = () => {};
   const asked = new Promise<void>((resolve) => { wake = resolve; });
@@ -380,12 +380,12 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
       }
       host = await startP2Host({
         ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications, stopRequest: stopRequest.signal }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
-        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }), ...(settings.tsunamiBlink === false ? { tsunamiBlink: false as const } : {}), ...(scale == null ? {} : { scale }),
+        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }), ...(settings.tsunamiBlink === false ? { tsunamiBlink: false as const } : {}), ...(scale == null ? {} : { scale }), saveSetting: (key, value) => saveScreenSetting(saves, key, value),
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink, onDmdataTime: (asked, received, serverMs) => receiveDmdataTime(notification, asked, received, serverMs),
       });
     } catch (error) {
-      if (error instanceof Refusal) throw error; // 守りの Refusal を「起動に失敗しました」にしない
+      await withinSaveWait(saves.idle()); if (error instanceof Refusal) throw error; // 起動の失敗の前に画面から受けた保存も待つ（P4-SET-AC02 (6)）。守りの Refusal を「起動に失敗しました」にしない
       const code: unknown = error != null && typeof error === "object" && "code" in error ? error.code : undefined;
       // shortcut: 認証の失敗は host の Error の message との照合で見分ける。host の失敗が型になったら置き換える。
       if (code === "EADDRINUSE") throw new Refusal(`情報ディスプレイのポート ${resolved.port} は使われています。--display-port で別の番号を指定してください`);
@@ -399,15 +399,15 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
       if (process.env.FLEQ_WS_URL) terminal.line("偽の dmdata（npm run watch）から受信を始めました。help でコマンドの一覧、終了は quit か Ctrl+C");
       const muted = muteStartLine(notification, clock);
       if (muted != null) terminal.line(muted);
-      repl = runRepl({ host, fakeDmdata: Boolean(process.env.FLEQ_WS_URL), settings: notification, savedMute: settings.mute, displayPort: resolved.port, clock, onClose: onSignal, terminal, control: terminal.control, drained: terminal.drained, initial: { summaryMinutes: summaryInterval.value ?? 0, tipMinutes: settings.waitTipIntervalMin ?? 30, clock: settings.promptClock ?? "elapsed", eewLog: settings.eewLog === true, eewLogFields: settings.eewLogFields ?? {} } }); // 【発注 3】AC26 (1)(2): 初めの値は端末の出力に渡した起動の値と同じ（tips は旧築の既定 30 分、時計は elapsed）
+      repl = runRepl({ host, fakeDmdata: Boolean(process.env.FLEQ_WS_URL), settings: notification, savedMute: settings.mute, saves, displayPort: resolved.port, clock, onClose: onSignal, terminal, control: terminal.control, drained: terminal.drained, initial: { summaryMinutes: summaryInterval.value ?? 0, tipMinutes: settings.waitTipIntervalMin ?? 30, clock: settings.promptClock ?? "elapsed", eewLog: settings.eewLog === true, eewLogFields: settings.eewLogFields ?? {} } }); // 【発注 3】AC26 (1)(2): 初めの値は端末の出力に渡した起動の値と同じ（tips は旧築の既定 30 分、時計は elapsed）
     }
     await asked;
     stopping ??= host.stop();
     const { code } = await stopping.catch(() => ({ code: 1 })); // reject でも下の保存の待ちを通す。例外は finally の最後で投げ直す（P3-SSW-AC01）
     // AC18 (3): stop() の後も保存の列が終わっていなければ 5 秒まで待つ。期限の内は rename の前の保存を残して終えない。
-    let timer: NodeJS.Timeout | undefined;
-    const saved = repl == null || await Promise.race([repl.idle().then((line) => line ?? true), new Promise<false>((done) => { timer = setTimeout(() => done(false), SAVE_WAIT_MS); })]);
-    clearTimeout(timer);
+    // REPL が無くても、画面の保存が同じ列に残りうる（P4-SET-AC02 (6)）。
+    const idle = repl?.idle() ?? saves.idle().then(() => null);
+    const saved = await withinSaveWait(idle.then((line) => line ?? true));
     // P3-RC-D-END=A: 閉じた後に分かった保存の失敗はまだ画面に出していないので、ここで 1 行出し、code は 0 なら 1。
     if (typeof saved === "string") { fail(saved); return code === 0 ? 1 : code; }
     if (saved) return code;
@@ -435,6 +435,13 @@ function replayWsFor(paths: { directory: string }): { wsUrl: string; origin: "re
   try { inside = relative(realpathSync(tmpdir()), realpathSync(paths.directory)); } catch { throw refusal; }
   if (inside === "" || inside === ".." || inside.startsWith("../") || inside.startsWith("..\\") || isAbsolute(inside)) throw refusal;
   return { wsUrl, origin: "replay" };
+}
+
+/** 保存の列の終わりを最長 5 秒待つ（P3-CLI-RES-03）。期限までに終わらなければ false。 */
+async function withinSaveWait<T>(idle: Promise<T>): Promise<T | false> {
+  let timer: NodeJS.Timeout | undefined;
+  try { return await Promise.race([idle, new Promise<false>((done) => { timer = setTimeout(() => done(false), SAVE_WAIT_MS); })]); }
+  finally { clearTimeout(timer); }
 }
 
 export { runCli };

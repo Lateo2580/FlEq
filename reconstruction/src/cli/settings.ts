@@ -5,7 +5,7 @@ import { homedir } from "node:os";
 import { join } from "node:path";
 
 import type { EewLogField, FleqSettings, LegacyNotifyCategory, MuteRule, PersistedMute } from "../../contracts/p3-cli-repl.types";
-import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types"; import type { MapDisplayScale } from "../../contracts/p4-map.types";
+import type { DmdataClassification, DmdataTestMode } from "../../contracts/p3-dmdata-connect.types"; import type { MapDisplayScale } from "../../contracts/p4-map.types"; import type { DisplayHostView } from "../../contracts/p4-display-wire.types";
 
 // P3-CLI-AC03・AC04・AC17: 新築の設定ファイルの場所・読み戻し・書き込み・今までの fleq の設定の移行・REPL の保存の列。
 // 読み戻しは欄ごとに確かめて組み立てる。無いと: 壊れた値が黙って既定に戻り、受信区分が 5 区分へ広がる（P3-CLI-D-INVALID）。
@@ -379,12 +379,12 @@ function overlaid(base: FleqSettings, overlay: ReplOverlay): FleqSettings {
   return next;
 }
 
-/** 保存は 1 本の列で直列にし、走っている間の要求は「もう 1 回要る」の印に寄せる。終わった後に最新のメモリの値で 1 回だけ書く。
+/** 保存は 1 本の列で直列にし、走っている間の要求は、列で待つ 1 件に寄せる。順番が来た時に最新のメモリの値で 1 回だけ書く。列は画面の保存と共有する（P4-SET-AC02 (4)）。
  * reply は REPL の返事と同じ端末の列（P3-CLI-AC26 (5)。直に標準出力へ書くと、詰まった端末で main の write が止まる）。
  * REPL が閉じた後に分かった失敗は返事に出さず、idle が終了の診断の 1 行として返す（P3-RC-D-PLACE=A。閉じた REPL は出力しない）。 */
-function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) => void, closed: () => boolean): Readonly<{ request(): void; idle(): Promise<string | null> }> {
-  let running: Promise<void> | null = null;
-  let again = false;
+function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) => void, closed: () => boolean, queue: SaveQueue = createSaveQueue()): Readonly<{ request(): void; idle(): Promise<string | null> }> {
+  // 列で待つ 1 件が在るか。始まる時に下ろすので、走っている間の変更は、先に並んだ画面の要求より後の 1 件になる。
+  let queued = false;
   let afterClose: string | null = null;
   const report = (open: string, shut: string) => { if (closed()) afterClose = shut; else reply(open); };
   // 読み直して重ねるのは、別の端末の config set の欄を REPL の古い中身で消さないため。読めない・書けないときもメモリの値は戻さない。
@@ -400,12 +400,12 @@ function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) =
     else for (const key of ["waitTipIntervalMin", "promptClock", "eewLog"] as const) if (live[key] === taken[key]) delete live[key];
   };
   const request = () => {
-    if (running != null) { again = true; return; }
-    running = (async () => {
-      try { do { again = false; await once(); } while (again); } finally { running = null; }
-    })();
+    if (queued) return;
+    queued = true;
+    // 失敗は once が返事か終了の診断に出すので、ここでは待たない。
+    void queue.add(() => { queued = false; return once(); });
   };
-  return { request, idle: async () => { while (running != null) await running; return afterClose; } };
+  return { request, idle: async () => { await queue.idle(); return afterClose; } };
 }
 
 // ── 表示スケール（P4-DISPLAY-SCALE-001） ──
@@ -419,3 +419,41 @@ const displayScaleNotice = (value: unknown): string | null => value === undefine
 export { appNameProblem, CLASSIFICATIONS, checkSettings, commitSettings, createContext, createSettingsSaver, displayScaleNotice, displayScaleOf, EEW_LOG_FIELDS, fieldOf, loadSettings, mask,
   NOTIFY_CATEGORIES, NOTIFY_KEYS, parseClassifications, Refusal, rereadSettings, SETTABLE_KEYS, settingsPaths, settingsUnchanged, showLines, TEST_MODES, valueFromText };
 export type { Context, Loaded, ReplOverlay };
+
+// ── 保存の列と、画面からの保存（P4-SETTINGS-REGION-001 発注 1） ──
+
+/** 1 つの起動に 1 本の、保存の順番。前の 1 件が終わってから次を始める。idle は、待つ間に並んだ分も待つ。 */
+type SaveQueue = Readonly<{ add<T>(task: () => Promise<T>): Promise<T>; idle(): Promise<void> }>;
+function createSaveQueue(): SaveQueue {
+  let tail: Promise<unknown> = Promise.resolve();
+  return {
+    add: (task) => { const run = tail.then(task); tail = run.catch(() => { /* 失敗は add の呼び手が受ける */ }); return run; },
+    idle: async () => { for (let seen: Promise<unknown> | null = null; seen !== tail;) { seen = tail; await seen; } },
+  };
+}
+
+/** config set と画面が同じに通す、値 1 つの確かめ（P4-SET-AC02 (2)）。使えない理由か null。 */
+function settingProblem(key: string, value: unknown): string | null {
+  const checked = checkSettings({ [key]: value });
+  return !checked.ok ? checked.reason : key === "displayScale" && displayScaleOf(value) == null ? FIELDS.displayScale.reason : null;
+}
+
+// 画面から変えてよい項目の全部と、その値を画面へ送る形（P4-SET-AC02 (1)）。REPL が持ち続ける項目を足すと、REPL の次の保存が画面の変更を戻す（同 (7)）。
+type ScreenView = Pick<DisplayHostView, "tsunamiBlink" | "scale">;
+const SCREEN_SETTINGS: ReadonlyMap<string, (value: unknown) => ScreenView> = new Map<string, (value: unknown) => ScreenView>([
+  ["tsunamiBlink", (value) => ({ tsunamiBlink: value === false ? false : undefined })],
+  ["displayScale", (value) => ({ scale: displayScaleOf(value) ?? undefined })],
+]);
+/** 画面で押した 1 項目だけを、書く直前に読み直した file に重ねて保存する。列に並ぶのは呼ばれた時。 */
+async function saveScreenSetting(queue: SaveQueue, key: string, value: unknown): Promise<"invalid" | "failed" | Readonly<{ view: ScreenView }>> {
+  const view = SCREEN_SETTINGS.get(key);
+  if (view == null || settingProblem(key, value) != null) return "invalid";
+  const saved = await queue.add(async () => {
+    const read = await rereadSettings();
+    return read.kind === "read" && await writeSettings({ ...read.settings, [key]: value }) == null;
+  });
+  return saved ? { view: view(value) } : "failed";
+}
+
+export { createSaveQueue, saveScreenSetting, settingProblem };
+export type { SaveQueue };

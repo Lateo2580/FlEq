@@ -978,7 +978,7 @@ class RuntimeCompositionRoot {
       for (const details of this.mailbox.drainDiagnostics(clock.monotonicMs))
         this.enqueueDiagnostic(completeDiagnostic(details, clock, state.runId));
     }
-  }
+  } /** hostView の設定の値が替わった後に、画面へ送る値を 1 回作り直して必ず公開する（P4-SET-AC03 (1)）。 */ republish(): void { this.project([], [], this.clock(), false, true); }
 
   // P4-RF-AC06 (5)(8)(10): 診断を出した分野と、分けられない部分（経路ごと）。診断も知らせも 1 回の起動で 1 つ 1 回。
   private readonly viewFailures = new Set<string>();
@@ -992,14 +992,14 @@ class RuntimeCompositionRoot {
   }
 
   // P2-A3-A8-LINK: every step is projected; rejected/unchanged states are kept, only projected is published.
-  private project(outcomes: readonly RuntimePublishedOutcome[], displayChanges: readonly RuntimeDisplayChange[], clock: ClockReading, restored = false): void { // restored: 起動の restored の返信の差分（P4-RL-AC04 (2)）
+  private project(outcomes: readonly RuntimePublishedOutcome[], displayChanges: readonly RuntimeDisplayChange[], clock: ClockReading, restored = false, forced = false): void { // restored: 起動の restored の返信の差分（P4-RL-AC04 (2)）。forced は republish だけ
     const state = shownState(this.state, places.filter((place) => this.monitors[place].stopped)), viewStopped = new Set<RuntimeUnitId>();
     // P2-A10-AC13: the host maps the mailbox judgement in; only shutdown completion is decided here.
     const stopped = state.shutdown.stage === "completed";
     const worker: DisplayWorkerView = stopped ? { ...this.snapshotWorker, state: "stopped" } : this.snapshotWorker;
     const result = projectSnapshot(snapshotInput({ state, outcomes, displayChanges }, this.streamId, clock.wallTimeMs,
       this.connectionView(state), worker, { digest: this.recoveryDigest, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView }, this.channelFailing), this.projection, { failed: this.viewFailed("view-projector", viewStopped, clock), empty: () => emptyViews(this.units) });
-    this.eewLost = keptEewLost(this.eewLost, clock.wallTimeMs); this.projection = result.state; const wireChanges = this.wireChanges.length === 0 ? displayChanges : [...this.wireChanges, ...displayChanges]; this.wireChanges = []; const wire = projectDisplayWire(wireInput(state, wireChanges, this.streamId, clock.wallTimeMs, this.connectionView(state), worker, { digest: this.recoveryDigest?.digest ?? null, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView ?? null }, this.channelFailing, result.state, { at: clock.wallTimeMs, restored, mirror: state.mirror, hole: (unit) => this.checkpoint.boundaries.lossHole(unit), eewWindow: eewLostView(this.eewLost) }, this.display?.hostView?.()), this.wireProjection, this.viewFailed("display-wire", viewStopped, clock)); this.wireProjection = wire.state; // P4-DW-AC01: 新しい射影は旧の結果の種類に依らず毎 step 走る。入力は新しい経路が読む欄だけを組む
+    this.eewLost = keptEewLost(this.eewLost, clock.wallTimeMs); this.projection = result.state; const wireChanges = this.wireChanges.length === 0 ? displayChanges : [...this.wireChanges, ...displayChanges]; this.wireChanges = []; const wire = projectDisplayWire(wireInput(state, wireChanges, this.streamId, clock.wallTimeMs, this.connectionView(state), worker, { digest: this.recoveryDigest?.digest ?? null, eewUnverified: this.eewWindow?.card() ?? null, progress: this.progressView ?? null }, this.channelFailing, result.state, { at: clock.wallTimeMs, restored, mirror: state.mirror, hole: (unit) => this.checkpoint.boundaries.lossHole(unit), eewWindow: eewLostView(this.eewLost) }, this.display?.hostView?.(), forced), this.wireProjection, this.viewFailed("display-wire", viewStopped, clock)); this.wireProjection = wire.state; // P4-DW-AC01: 新しい射影は旧の結果の種類に依らず毎 step 走る。入力は新しい経路が読む欄だけを組む
     for (const details of result.diagnostics) this.enqueueDiagnostic(completeDiagnostic(details, clock, state.runId));
     const display = this.display;
     if (display != null) {
@@ -2600,7 +2600,7 @@ import type { DisplayRecoveryView } from "../../contracts/p2-snapshot-sse.types"
 // 新しい経路の入力。新しい経路が読む欄だけを組み、旧の snapshotInput と同じ式で写す。12 分野の view と確認の状態から包みの items を自分で数え
 // （P4-DV-AC11、旧の射影の domains は読まない）、画面のお知らせだけを旧の射影の state から写す（表 §12.5）。
 function wireInput(state: PublisherState, displayChanges: readonly RuntimeDisplayChange[], streamId: string, nowMs: number, connection: DisplayConnectionView,
-  worker: DisplayWorkerView, recovery: Omit<DisplayRecoveryView, "restoration">, failing: Readonly<Record<NotificationChannel, boolean>>, previous: SnapshotProjectionState, removalLoss: DisplayWireInput["removalLoss"], host: DisplayHostView | undefined): DisplayWireInput {
+  worker: DisplayWorkerView, recovery: Omit<DisplayRecoveryView, "restoration">, failing: Readonly<Record<NotificationChannel, boolean>>, previous: SnapshotProjectionState, removalLoss: DisplayWireInput["removalLoss"], host: DisplayHostView | undefined, forced: boolean): DisplayWireInput {
   const views = snapshotInput({ state, outcomes: [], displayChanges }, streamId, nowMs, connection, worker);
   const date = new Date(nowMs);
   const persistence = Object.fromEntries(runtimeUnits.map((unit) => [unit, state.mirror[unit].persistence]));
@@ -2608,7 +2608,7 @@ function wireInput(state: PublisherState, displayChanges: readonly RuntimeDispla
     recovery: { restoration: state.restoration, ...recovery }, notificationChannels: state.notificationChannels, channelProbeComplete: state.notificationProbeComplete,
     channelFailing: failing, displayChanges }, views: { eew: views.eew, tsunami: views.tsunami, earthquake: views.earthquake, weatherCurrent: views.weatherCurrent,
     weatherTimeseries: views.weatherTimeseries, nankai: views.nankai, volcano: views.volcano, landslide: views.landslide, flood: views.flood, briefing: views.briefing,
-    localBulletins: views.localBulletins, typhoon: views.typhoon }, confirmation: state.confirmation, notices: previous.notices, removalLoss, host };
+    localBulletins: views.localBulletins, typhoon: views.typhoon }, confirmation: state.confirmation, notices: previous.notices, removalLoss, host, forced };
 }
 
 // P4-RL-AC07: 10 分で外した EEW の未確認の区間の件数と最後の区間（publisher の手元だけ、再起動で消える、P4-RL-D-EEW-WINDOW=A）。最後の追加＋24 時間で消す（RL-RET-02）。

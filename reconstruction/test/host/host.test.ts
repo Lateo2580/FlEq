@@ -3049,3 +3049,98 @@ describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
   });
 });
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+
+// P4-SET-T03 acceptance (P4-SET-AC03・AC01 (5)(6)): 本物の host・表示の server・保存の関数。設定の file は一時 directory。
+describe("P4-SETTINGS-REGION-001 a saved setting reaches the screen without a restart", () => {
+  type Pressed = readonly [status: number, body: unknown];
+  const post = (port: number, key: string, value: unknown) => new Promise<Pressed>((done, reject) => {
+    const sent = request({ host: "127.0.0.1", port, path: "/api/display/settings", method: "POST", agent: false, headers: { origin: `http://127.0.0.1:${port}`, "content-type": "application/json" } }, (response) => {
+      let text = "";
+      response.setEncoding("utf8").on("data", (chunk: string) => { text += chunk; }).on("end", () => done([response.statusCode ?? 0, JSON.parse(text)]));
+    });
+    sent.on("error", reject).end(JSON.stringify({ key, value }));
+  });
+  const SAVED: Pressed = [200, { result: "saved" }];
+  async function pressing(displayPort: number) {
+    const dirs = await directories(), server = await localServer(), home = join(dirs.stateDirectory, "..", "xdg"), file = join(home, "fleq-next", "config.json");
+    vi.stubEnv("XDG_CONFIG_HOME", home);
+    const saves = createSaveQueue(), asked: unknown[] = [];
+    // 列に残った保存が、環境を戻した後に本物の設定へ書かないよう、先に待つ。
+    cleanups.push(async () => { await saves.idle(); vi.unstubAllEnvs(); });
+    const starting = startP2Host({ wsUrl: server.url, ...dirs, displayPort, clock, observe: null, saveSetting: (key, value) => { asked.push(value); return saveScreenSetting(saves, key, value); } });
+    cleanups.push(() => starting.then((host) => host.stop()).then(() => {}, () => {}));
+    // 待たせない公開だけを数える（1 秒ごとの処理の、中身が同じ作り直しは入らない）。
+    const watch = () => {
+      const display = roots.options?.display, seen: DisplayWireSnapshot["host"][] = [];
+      if (display == null) throw new Error("no display option");
+      const publish = display.publishWire;
+      Object.assign(display, { publishWire: (...args: Parameters<NonNullable<typeof publish>>) => { if (args[1]) seen.push(args[0].host); publish?.(...args); } });
+      return seen;
+    };
+    return { starting, saves, asked, watch, file, read: async (): Promise<unknown> => JSON.parse(await fileSystem.readFile(file, "utf8")) };
+  }
+
+  it("P4-SET-T03: each save publishes the new value at once, in order, and a failed one publishes nothing", async () => {
+    const { starting, saves, asked, watch, file, read } = await pressing(0), host = await starting, port = host.displayPort!, seen = watch();
+    const values = () => seen.splice(0).map(({ tsunamiBlink, scale }) => [tsunamiBlink, scale]);
+    // どちらか 1 つだけを往復で替える。同じ値の保存でも 1 回公開する。
+    for (const [key, value] of [["tsunamiBlink", false], ["tsunamiBlink", true], ["displayScale", 80], ["displayScale", 100], ["displayScale", 100]] as const) expect(await post(port, key, value)).toEqual(SAVED);
+    expect(values()).toEqual([[false, undefined], [undefined, undefined], [undefined, 80], [undefined, 100], [undefined, 100]]);
+    // 80% の保存の途中に 100% を受ける。
+    const hold = () => { let release = () => {}; void saves.add(() => new Promise<void>((done) => { release = done; })); return () => release(); };
+    let release = hold();
+    const first = post(port, "displayScale", 80);
+    await until(() => asked.length === 6);
+    const second = post(port, "displayScale", 100);
+    await until(() => asked.length === 7);
+    expect(values()).toEqual([]);
+    release();
+    expect([await first, await second]).toEqual([SAVED, SAVED]);
+    expect([values(), await read()]).toEqual([[[undefined, 80], [undefined, 100]], { tsunamiBlink: true, displayScale: 100 }]);
+    // 保存を待つ間に表示を閉じても、保存は続き、開き直した後の最初の値は替えた後の値。
+    release = hold();
+    const cut = post(port, "displayScale", 70).catch(() => "cut");
+    await until(() => asked.length === 8);
+    expect(await host.closeDisplay()).toBe("closed");
+    release();
+    expect(await cut).toBe("cut");
+    await until(() => seen.length === 1);
+    const reopened = await host.openDisplay(0);
+    if (reopened.kind !== "opened") throw new Error(reopened.kind);
+    const shown = await new Promise<string>((done, reject) => {
+      const stream = get({ host: "127.0.0.1", port: reopened.port, path: "/api/display/wire/events", agent: false }, (response) => {
+        let text = "";
+        response.setEncoding("utf8").on("error", () => {}).on("data", (chunk: string) => { text += chunk; if (text.includes("\n\n")) { stream.destroy(); done(text); } });
+      }).on("error", reject);
+    });
+    expect(JSON.parse(shown.split("data: ")[1]).host.scale).toBe(70);
+    // 保存の失敗では、file も公開も替わらない。
+    seen.splice(0);
+    await fileSystem.writeFile(file, "{");
+    expect(await post(reopened.port, "displayScale", 50)).toEqual([500, { reason: "saveFailed" }]);
+    expect(await post(reopened.port, "apiKey", "k")).toEqual([400, { reason: "invalidSetting" }]);
+    expect([values(), await fileSystem.readFile(file, "utf8")]).toEqual([[], "{"]);
+  });
+
+  it("P4-SET-T01: a press while the host is starting or stopping is refused with 503 before anything is saved", async () => {
+    const probe = createServer();
+    await new Promise<void>((done) => probe.listen(0, "127.0.0.1", done));
+    const { port } = probe.address() as AddressInfo;
+    await new Promise((done) => probe.close(done));
+    const release = () => { owners.hold = false; for (const deliver of owners.held.splice(0)) deliver(); };
+    owners.hold = true;
+    const { starting, asked } = await pressing(port);
+    await until(() => owners.held.length > 0);
+    expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
+    release();
+    const host = await starting;
+    owners.hold = true;
+    const stopped = host.stop();
+    expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
+    release();
+    await stopped;
+    expect(asked).toEqual([]);
+  });
+});
+import { request } from "node:http";
+import { createSaveQueue, saveScreenSetting } from "../../src/cli/settings";
