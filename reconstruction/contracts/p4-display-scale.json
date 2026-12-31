@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "4d62b6751c9365c1b8e2b469b173c84318b64bd88cd7cf285e289aba85baca6f",
+    "sha256": "427ea9f2aa539a2867a5ea5fc00830f90c9b6962a1439a94362ea50b93b7cc58",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -74,7 +74,7 @@
         "C": "版を上げ、前からの開いたページを 1 回だけ読み直させる",
         "ruling": "A",
         "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
-        "reason": "home と同じ経路が在る。表示の server は 127.0.0.1 だけなので、B でブラウザごとに分ける相手がいない。C は、欄を足しただけの今までの配送（P4-SN-D-VERSION・P4-RGN-D-VERSION）と違う形になる。A の差は AC06 (2)"
+        "reason": "home と同じ経路が在る。表示の server は 127.0.0.1 だけなので、B でブラウザごとに分ける相手がいない。C は、欄を足しただけの今までの配送（P4-SN-D-VERSION・P4-RGN-D-VERSION・P4-TSL-AC11 (4)）と違う形になる。A の差は AC06 (2)"
       },
       {
         "id": "P4-DSC-D-SPLIT-TWO",
@@ -166,7 +166,7 @@
       "【発注 1】reconstruction/contracts/p4-display-wire-max.mjs（host の最大の形に scale を足すだけ）",
       "【発注 1】reconstruction/src/view-projector/display-wire.ts（host の値を写す所だけ）",
       "【発注 1】reconstruction/src/host/host.ts（起動の設定の型に欄を足し、host の値を渡す所で写すだけ）",
-      "【発注 1】reconstruction/test/cli/cli.test.ts（末尾に T01 を足す。今ある期待で変えるのは、P3-CLI-T01 の config keys の数 15 → 16 の 1 か所だけ）",
+      "【発注 1】reconstruction/test/cli/cli.test.ts（末尾に T01 を足す。今ある期待で変えるのは、P3-CLI-T01 の config keys の数 16 → 17 の 1 か所だけ）",
       "【発注 1】reconstruction/test/host/host.test.ts（末尾に T02 を足すだけ）",
       "【発注 1】reconstruction/test/display-wire/display-wire.test.ts（今ある P4-DW-T01 の、共通部の組の host に scale を足すだけ）",
       "【発注 2】reconstruction/src/display/screen/layout.ts・reconstruction/src/display/screen/frame.ts・reconstruction/src/display/screen/eew-cards.ts・reconstruction/src/display/screen/main.ts・reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（表示スケールで替わる大きさと場所だけ）",
@@ -177,7 +177,7 @@
       "【発注 2】reconstruction/test/screen/screen-fixture.ts（ShellFrame を組む所に欄を足すだけ）",
       "【発注 2】reconstruction/test/screen/smoke.mjs（T05 の場面と、押した点を写す差し替えの字だけ。今ある場面の期待は変えない）",
       "【発注 2】reconstruction/test/map/smoke.mjs（末尾の T06 と、表示スケールの差し替えの字だけ。今ある場面の期待は変えない）",
-      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し"
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し、reconstruction/test/display-wire/wire-version.test.ts の指紋の値の取り直し（P4-WV-AC01 (4)）"
     ],
     "allowedGitCommands": [
       "AGENTS.md の「git 操作」の項"
@@ -230,10 +230,10 @@
       {
         "id": "P4-DSC-RES-01",
         "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
-        "limit": 62072,
-        "unit": "byte（今の 62,060 に、欄 scale の最大の 12 を足した数）",
-        "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,807）は変わらない。上限で落ちる物は無い（AC06 (16) を除く）。予約 65,536 の残りは 3,464",
-        "source": "p4-display-wire-max.mjs の写しに欄を足して流した値（2026-12-28、木は 0d19193b）。後の script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
+        "limit": 62093,
+        "unit": "byte（今の 62,081〔欄 tsunamiBlink を含む〕に、欄 scale の最大の 12 を足した数）",
+        "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,807）は変わらない。上限で落ちる物は無い（AC06 (16) を除く）。予約 65,536 の残りは 3,443",
+        "source": "p4-display-wire-max.mjs に欄を足して流した値（2026-12-31、main の ffc15b1d の上）。後の script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
       }
     ],
     "workDeadline": null,
@@ -247,7 +247,7 @@
       "画面のインチ数・見る距離の設定（作者が「表示スケールだけにしてください。」と答えた）、100% より大きい値と、6 つの間の値",
       "ブラウザごと・画面ごとに違う大きさ（画面を見る端末は、FlEq の動く機械だけ。P4-DSC-D-PLACE）",
       "上の中央の行を縮める事（Q-DSC-TOP-CENTER）",
-      "津波の線を表示できない事を知らせる行を、80% の時に左へずらす事。その行を作る契約 P4-TSUNAMI-LINE-001（まだ main に無い草案）が持つ",
+      "津波の線を表示できない事を知らせる行を、80% の時に左へずらす事。その行は、main に入った P4-TSUNAMI-LINE-001 が作った。同じ契約の outOfScope と「後の契約への申し送り」(6) は、ずらす事を、表示スケールを画面へ届ける契約へ送っている。どの契約が持つかは、発注 2 の前に統合担当が決める",
       "列の格納のボタン・押して開くカード・右の列の警報のカード・津波のカード・凡例の、小さい表示スケールの見え方。それぞれを作る契約が、AC03 (1) の k 倍の中で確かめる",
       "npm run watch と fleq replay で大きさを変える事",
       "Pi の画面での読みやすさの確かめと、段の値の決め直し（P4-PI-TUNE-001）"
@@ -325,7 +325,7 @@
       },
       {
         "id": "P4-DSC-AC07",
-        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P4-MAP-001 の Q-MAP-SCALE-SOURCE（閉じる）と outOfScope の行と表 p4-map-tables.md の 3 行、P4-EEW-MAP-001 の outOfScope・P4-EMAP-AC05 (4)・AC07 (2) (2) P4-STATUS-NOTICES-001 の P4-SN-RES-01（62,072）と outOfScope、P4-DOMAIN-STATUS-001 の outOfScope（送り先を Q-DSC-TOP-CENTER へ） (3) P4-EEW-DISPLAY-002 の、時計の条件の「表示スケール 100% の間」と、outOfScope・一覧の行の数の「100% だけ」 (4) P4-DISPLAY-SHELL-001 の AC04 (1)・AC05 (1) の数に「100% の時」、AC04 (5) にカードの縮み、P4-SCREEN-CARD-FAULT-001 の AC02 (3) の頭に「場所は 100% の値」、P4-DISPLAY-SHELL-003・004 の outOfScope の「受ける契約は未定」、P4-DISPLAY-SHELL-002 の分岐の理由の「右の列のカードが場所と重ならない場面は作れない」に「100% の時」 (5) P4-QUAKE-CARD-001 の outOfScope の、80% の時の高さの行 (6) P3-CLI-REPL-001 の、設定の欄の数、config set の名前の一覧、読み戻しの値の範囲（displayScale はどんな値でも通す） (7) 表示設計 spec の DS-SCALE-01・05 の「値の保存先と受ける契約は決めていない」と設定の置き場、DS-OPEN-173 の (9) (8) p4-order-plan.md に、この契約の行。前と後の字は、起草の記録（作業の記録〔repo 外〕）に並べた",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P4-MAP-001 の Q-MAP-SCALE-SOURCE（閉じる）と outOfScope の行と表 p4-map-tables.md の 3 行、P4-EEW-MAP-001 の outOfScope・P4-EMAP-AC05 (4)・AC07 (2) (2) P4-STATUS-NOTICES-001 の P4-SN-RES-01（62,093）と outOfScope、P4-DOMAIN-STATUS-001 の outOfScope（送り先を Q-DSC-TOP-CENTER へ） (3) P4-EEW-DISPLAY-002 の、時計の条件の「表示スケール 100% の間」と、outOfScope・一覧の行の数の「100% だけ」 (4) P4-DISPLAY-SHELL-001 の AC04 (1)・AC05 (1) の数に「100% の時」、AC04 (5) にカードの縮み、P4-SCREEN-CARD-FAULT-001 の AC02 (3) の頭に「場所は 100% の値」、P4-DISPLAY-SHELL-003・004 の outOfScope の「受ける契約は未定」、P4-DISPLAY-SHELL-002 の分岐の理由の「右の列のカードが場所と重ならない場面は作れない」に「100% の時」 (5) P4-QUAKE-CARD-001 の outOfScope の、80% の時の高さの行 (6) P3-CLI-REPL-001 の、設定の欄の数、config set の名前の一覧、読み戻しの値の範囲（displayScale はどんな値でも通す） (7) 表示設計 spec の DS-SCALE-01・05 の「値の保存先と受ける契約は決めていない」と設定の置き場、DS-OPEN-173 の (9) (8) p4-order-plan.md に、この契約の行。前と後の字は、起草の記録（作業の記録〔repo 外〕）に並べた",
         "evidenceRefs": [
           "reconstruction/contracts/p4-map.json",
           "reconstruction/contracts/p4-eew-map.json",
@@ -412,7 +412,7 @@
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
       "順は、発注 1（届ける側）→ P4-QUAKE-CARD-001 の実装 → 発注 2（画面の側）。発注 1 だけを main へ push しない（P4-DSC-D-ONE-DELIVERY）",
       "発注 2 は、作者の答え（分かれた 2 件の高さ・上の中央の行・件数の箱に隠れる行）と、作れないカードが在る時の置き場のレビューが閉じるまで始めない。発注 1 だけでは画面の大きさは替わらないので、単独で main に入れない",
-      "発注 2 が地震のカードの後なのは、layout.ts・frame.ts・main.ts・tokens.ts・index.html・smoke.mjs が同じだから。P4-TSUNAMI-LINE-001 は待たない（作者の答え待ちの草案）",
+      "発注 2 が地震のカードの後なのは、layout.ts・frame.ts・main.ts・tokens.ts・index.html・smoke.mjs が同じだから。P4-QUAKE-CARD-001 と P4-TSUNAMI-LINE-001 は、2026-12-31 の main（ffc15b1d）に入っている",
       "Phase 0（発注 2）: 実装の前に、読んだ決まり（表示設計 spec の DS-SCALE-01〜05・DS-CLOCK-08・DS-LAYOUT-31・DS-EEW-02・DS-EEWS-02、表 §1〜§3）と、100% に固定の数を読んでいる所の全部を file:line で申告する。後から入ったカードの file も含める",
       "layout.ts・frame.ts の今ある関数の、今ある呼び出しは変えない（layers・paginate・frame などの試験が直に呼んでいる）。表示スケールの引数は省けて、省くと 100% と同じにする。ShellFrame の欄 scale は必須で、字で組んでいるのは screen-fixture.ts だけ（2026-12-28 に数えた。後から入った試験は、始める前に数え直す）",
       "最小の実装にする。表示スケールを snapshot から読む所は 1 つにし、確かめの後の値だけを使う。新しい設定・拡張点・汎用の部品を足さない。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ",
