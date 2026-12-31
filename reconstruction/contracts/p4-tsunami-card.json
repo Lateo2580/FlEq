@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae8251c2478706a60088c24ceef48611bc44183f",
-    "sha256": "e97680efb1e2664791b6e8121e1ed807efbf79e3aae83c1637e6f5f053e80338",
+    "sha256": "f57189c7a7629982c742818b82fdd17c28b5f86121db5a374fb0ddaa0b5d32e9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -476,7 +476,7 @@
       "地震の行の「津波情報あり」を解除の後に外す事: P4-QUAKE-CARD-001",
       "地図の津波の線と、線の点滅・その設定 tsunamiBlink: P4-TSUNAMI-LINE-001（main に在る。Pi の段 2 に残るのは、点滅の CPU と、消えている長さを測る事だけ）",
       "設定した地域のカードの到達予想の行（DS-WARN-44）: 値は R0、カードは C0",
-      "足された区域を明るくする・新しい報のページへ切り替える・「新着あり」: ページ送りの 3 本目。列を格納した時の 1 行のお知らせ: C2 の 5 本目",
+      "足された区域を明るくする・新しい報のページへ切り替える・「新着あり」: 津波のカードの新着の契約（名はまだ無い。3 本目の P4-SCENE-003 は「地震 24時間」だけ）。列を格納した時の 1 行のお知らせ: C2 の 5 本目",
       "津波のページを押して送る・止める操作。暗いカードの縦書きの名前の箱（別の契約。字の決まり P4-TCD-D-NAMEBOX は、計画の C0 の行に渡した）",
       "字の間を詰める事（DS-TYPE-17）: P4-LETTER-SPACING-001（先に main へ入れる。土台の枝に在り、main にはまだ無い）",
       "入口（/）の切り替え、津波の計測の読み先、古い経路の撤去: T0 の 5 本目",
