@@ -1,0 +1,331 @@
+{
+  "meta": {
+    "draftedFromOid": "ae8251c2478706a60088c24ceef48611bc44183f",
+    "sha256": "5ca1aad4d03f22d4c62737dc8a632545974bde876cbb2031ee374b45cbe8ce2c",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-EHR-D-WHERE",
+        "kind": "作者",
+        "question": "家に揺れが来る時刻を、緊急地震速報のどこに出す？",
+        "A": "設定した地域の欄",
+        "B": "強い順のまま、または一覧の先頭",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の答え 2026-12-22、DS-EEW-31）",
+        "ruling": "「設定した地域の欄」",
+        "reason": "一覧は強い順のまま変えない。3 件以上と PLUM 法の時は時刻が出ない事、2 件の時に発表時刻が動く事は、作者に見せた差（統合担当の字）"
+      },
+      {
+        "id": "P4-EHR-D-LAYER50",
+        "kind": "作者",
+        "question": "下げた緊急地震速報のカードを戻す条件「設定した地域の予測震度が上がった」は、どの報と比べるか",
+        "A": "下げた時の報と比べる",
+        "B": "直前の報と比べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-13 19:31、DS-LAYER-50）",
+        "ruling": "「下げた時の報と比べる」",
+        "reason": "4 → 3 → 4 と動いても戻らない（選択肢の字）"
+      },
+      {
+        "id": "P4-EHR-D-SEVENTH",
+        "kind": "作者",
+        "question": "6 枚とも続いている時に 7 件目が届いたら",
+        "A": "警報と、設定した地域に予測がある報を先に出す",
+        "B": "警報だけを先に出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（作者の裁定 2026-12-06 06:29・12:44、DS-LAYOUT-30。★ の選択肢を選んだ。A の字は統合担当の字）",
+        "ruling": "A",
+        "reason": "P4-EEW-D-AREA-HALF が、地域の番号が届くまで常に偽としていた半分を、ここで真にする"
+      },
+      {
+        "id": "P4-EHR-D-WIRE",
+        "kind": "統合担当",
+        "question": "2 件以上の時に、設定した地域の到達予想時刻と区分コードをどう届けるか",
+        "A": "カードに、省ける欄 home（区域の行 1 つ。型は今の EewAreaRow）を足す",
+        "B": "上位 23 行の並び top の 24 行目に入れる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "B は top の意味（強い順の上位）が変わるので、P4-WIRE-VERSION-001 の決まりで画面の版の字を上げる事になり、一覧の側も 24 行目を除く直しが要る。A は欄を足すだけで、古い画面の判定を変えない。3 件以上にも A を足すのは、最小の欄 mini に区分コードが無く、仮定震源要素の報で「−」（DS-EEW-06）と値を見分けられないため"
+      },
+      {
+        "id": "P4-EHR-D-LEVEL",
+        "kind": "統合担当",
+        "question": "戻す条件の「上がった」を比べる段",
+        "A": "一覧の並びと同じ段で比べる。「5弱以上」は 5弱と同じ。下げた時に行が無いか、段が読めない時は、続報で段が読めたら「新しく出た」と数える",
+        "B": "「5弱以上」を 5弱より上とする",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "DS-EEW-09・13 と P4-SCN-D-EEW-KEEP が「以上」を下の段で数えている。5弱 → 5弱以上 で戻らないのが A の弱い所"
+      },
+      {
+        "id": "P4-EHR-D-SMALL-TIME",
+        "kind": "統合担当",
+        "question": "3 件以上の小さいカードの発表時刻",
+        "A": "「設定した地域」の行があるカードだけ、M と深さの行の右（無ければ震源の行の右）へ移す。行の無いカードは右下のまま",
+        "B": "全部のカードで移す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "322px のカードに 44px の行を足すと、発表時刻が右下のままでは 25px 越える。移すと 3px 余る（宣言値の計算。画面では見ていない）"
+      },
+      {
+        "id": "P4-EHR-D-NOT-FIT",
+        "kind": "統合担当",
+        "question": "3 件以上のカードで、行が 322px に入らない時（札が「5弱以上」の 2 段で 13px、地域の名前が 2 行で 28px 越える）",
+        "A": "札を 64×40 にし、名前は 1 行で「…」、「以上」は 1 段の字「5弱以上」にする",
+        "B": "行を出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "B は、家が 5弱以上と予想された時だけ震度が消える。A の「…」が付く名前の数は、欄の形が決まってから数え直す"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-EHR-COUNT",
+        "source": "2026-12-31、ae8251c2 の製品の関数に、気象庁のサンプルを通した値と、宣言値の計算",
+        "closed": "(1) 77_01_26（44 区域、2024-04-17 23:15:38 発表）を 2 件の形で送ると、上位 23 行に入らない区域が 21。その中の長崎県南西部は到達予想 23:15:44、鹿児島県薩摩は 23:15:45 で、今の画面へ届く値には時刻が無い（震度だけ届く）。37_01_02（35 区域）では 12 区域 (2) 1 件の大きいカードで、欄が札の行 44px と時刻の行 37.5px の 2 段（間 12px を含めて 93.5px）なら、ページの数は 100% で 77_01_26 が 10 → 13、37_01_02 が 6 → 7、77_01_05 が 2 → 3、ほかの 3 報は同じ。80% では 77_01_05 が 1 → 2、ほかは同じ（77_01_26 は 6 のまま）。札の行だけの 1 段（56px）なら、100% で 77_01_26 は 10 のまま、37_01_02 が 7 (3) 欄の 2 段の形は、DS-EEWS-48 の行の数（時刻あり 1・4 行、時刻なし 2・5 行）と見直し 2 の「あと 8px」に合う寸法を計算で出した物で、DS 版 62 の見本は開いていない"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の報の 2 件のカードにも、同じ形を当てる"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-HOME-ROW-001",
+    "mode": "implementation",
+    "objective": "設定した地域に緊急地震速報の予測が出た時、その予測震度と到達予想時刻を、どのカードからもすぐ読めるようにする（身を守る情報）。今の画面は、設定した地域の番号を受け取っているが、緊急地震速報のカードでは使っていない。1 件の時は強い順のページを待たないと家の時刻が読めず（44 区域の報で最長 120 秒の 1 周）、2 件の時は、上位に入らなければ最後まで出ない。発注は 2 つに割る。発注 1: 画面へ送る値と、カードの「設定した地域」の欄（AC01〜AC03）。発注 2: 7 件目の入れ替えと待ちの順、下げたカードを戻す条件（AC04・AC05。状態機械なので、品質のレビューはヘルツ）。P4-EEW-TWO-LIST-001 の後に入れる。【草案】Q-EHR-SHAPE と Q-EHR-ONE-CARD-PAGES が閉じるまで発注しない",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-home-row.json",
+      "reconstruction/contracts/p4-eew-two-list.json",
+      "reconstruction/contracts/p4-region-read.json",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-return.json",
+      "reconstruction/contracts/p4-wire-version.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-wire-max.mjs",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html"
+    ],
+    "allowedPaths": [
+      "発注 1: reconstruction/contracts/p4-display-wire.types.ts（2 件以上のカードの型に省ける欄 home）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（その最大の形）",
+      "reconstruction/src/view-projector/display-wire.ts（発注 1 はカードを送る値に写す所、発注 2 は 7 件目・待ちの順）",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/test/display-wire/display-wire.test.ts",
+      "reconstruction/test/display-wire/wire-version.test.ts（型の指紋の取り直し）",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "発注 2: reconstruction/contracts/p4-display-shell.types.ts（ShellBase と sync に、設定した地域の予測震度の段）",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/main.ts（sync に値を渡す所だけ）",
+      "reconstruction/test/screen/layers.test.ts",
+      "統合担当だけ（配送の commit）: AC07 の字と引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-eew-home-row.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-TWO-LIST-001",
+      "P4-REGION-READ-001",
+      "P4-EEW-DISPLAY-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-RETURN-001",
+      "P4-WIRE-VERSION-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#EewCard",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellBase"
+    ],
+    "publicFunctions": [
+      "保存の形は変えない。画面へ送る値は、欄を足すだけで版の字を上げない（P4-WIRE-VERSION-001 の AC01 (5)）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "秒読み（DS-EEW-03）",
+      "3 件以上の時と PLUM 法の区域の到達予想時刻（作者に見せて決まった、出ない場面）",
+      "地域の設定が表に無い時に画面へ出す字（Q-RGN-NOTFOUND-SCREEN。設定した地域のカードの契約）",
+      "津波の到達予想（津波のカードと、設定した地域のカードの契約）",
+      "格納している間の 1 行のお知らせ（DS-LAYER-71〜111 の契約）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-EHR-AC01",
+        "requirement": "欄を出す条件。出すのは、地域の番号が決まっていて（画面へ届く host の home が番号の時）、生きているカードの報の予測の一覧に、その番号の区域が在る時だけ（DS-EEW-14）。報ごと・カードごとに決め、続報で一覧から消えたら欄も消える。出さない時は、設定が無い・設定が表に無い・この報の一覧に無い・最大予測震度のみの報（DS-EEW-17）・取消のカード（DS-LAYOUT-12）で、どれもカードの行は本契約の前と 1px も変わらない。訓練・試験の報でも出す（札は枠だけ、DS-EEW-19）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-region-read.json"
+        ]
+      },
+      {
+        "id": "P4-EHR-AC02",
+        "requirement": "欄の中身と場所。「設定した地域」の字、予測震度の札、区域の名前。札は一覧の行と同じ決まり（仮定震源要素の報の「−」、「以上」の 2 段、0 の実線、不明の破線）。(1) 1 件の大きいカード: M と深さの行（無ければ震源の行）と一覧の間。到達予想時刻か、Condition の字「既に主要動到達と推測」を出す (2) 2 件のカード: 同じ場所と中身。一覧は P4-EEW-TWO-LIST-001 の上限まで、強い順のまま。欄の区域が一覧にも入る時は、両方に出る (3) 3 件以上のカード: 最大予測震度の行と震源の行の間に、時刻なしで出す（DS-EEWS-06）。発表時刻は P4-EHR-D-SMALL-TIME (4) 時刻を出さない所: 3 件以上、仮定震源要素の報、区分コード 09・19 の区域、時刻が無いか読めない区域。時刻と Condition の両方が在る時は時刻を出し、Condition は一覧の行で読む（案） (5) 秒読みはしない (6) 欄の区域の名前と、一覧の同じ区域の名前は同じ字 (7) 発表時刻・ページの表示・一覧の 1 行以上は、欄が在っても残る。欄の行の高さと字の置き方は Q-EHR-SHAPE",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-EHR-AC03",
+        "requirement": "画面へ送る値。(1) 緊急地震速報のカードが 2 枚以上の時、AC01 の条件に当たるカードに欄 home を足す。中身は、その区域の行（番号・震度の範囲・到達予想時刻・Condition・区分コード・長周期）で、1 件の時に一覧で送る行と同じ値。強い順の何番目でも送る (2) 1 枚の時は、一覧に全部の区域が在るので足さない。当たらないカードには欄そのものが無い (3) 上位 23 行の並びと最小の欄は変えない (4) 地域の設定が無い時の snapshot は、本契約の前と 1 byte も変わらない (5) 例: 2024-04-17 23:15:38 発表の 77_01_26（44 区域）と、ほかの 1 件。設定が鹿児島県薩摩（770）→ 今は震度 4 だけが届く。後は、欄に 4・23:15:45 が出る。長崎県南西部（731）なら 4・23:15:44",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-EHR-AC04",
+        "requirement": "7 件目の入れ替えと待ちの順（DS-LAYOUT-30、P4-EEW-D-AREA-HALF。通常の報だけ。訓練・試験は今のまま）。「家の報」は、取消でなく、予測の一覧に設定した地域が在る報。(1) 7 件目が家の報なら、予報でも、警報の 7 件目と同じ順で外すカードを探す (2) 「警報でないいちばん古いカード」を外す段では、家の報のカードを外さない。そういうカードが無ければ 7 件目は待つ (3) 待っている報が、続報で初めて家の報になったら、その時に (1) の入れ替えをする。すでに家の報だった待ちは、続報ごとには入れ替えない (4) 空いた段へ入れる順は、続いている警報と続いている家の報が先で、同じなら初めて受けた順。警報の最終報・ほかの通常・訓練と試験の順は今のまま。家の報の最終報は、警報の最終報と同じ所（案） (5) 続報で家の報でなくなったカードは、出たまま。次の 7 件目から、ふつうの予報として扱う (6) 地域の設定が無い時は、今と同じ。場面（合成）: 09:00:00〜05 に予報 6 件が続き、09:00:06 に 7 件目の予報が届く。設定した地域は 7 件目だけに在る → 今は待ちに回り、画面には「緊急地震速報 ほか 1 件」だけ。後は、いちばん古い予報が待ちに回り、7 件目のカードが出る",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-eew-return.json",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-EHR-AC05",
+        "requirement": "押して下げた右の列のカードを戻す条件に足す分（DS-LAYER-50、P4-EEW2-D-REGION-R0 から受けた）。(1) 右の列の緊急地震速報のカードを押して下げている間、そのどれか 1 枚の続報で、設定した地域の予測震度が、下げた時の報より上がるか、新しく出たら、右の列の緊急地震速報のカードが全部手前へ戻る (2) 比べる相手は、下げた時にそのカードが出していた報で、続報で動かない。例: 下げた時 4 → 3 → 4 は戻らない。4 → 3 → 5弱 は戻る。下げた時に無し → 3 は戻る (3) 段の比べ方は P4-EHR-D-LEVEL (4) 左の列のカードには当てない（統合担当の読み、DS-LAYER-50）。今ある「予報 → 警報で戻す」は、左右とも今のまま (5) 戻した後にもう 1 度下げたら、その時の報が新しい相手になる (6) 別の地震のカードへ相手を引き継がない。取消の続報では戻さない (7) 地域の設定が無い時は、今と同じ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/src/display/screen/layout.ts"
+        ]
+      },
+      {
+        "id": "P4-EHR-AC06",
+        "requirement": "残る差（見えなくなる・違って見える物）。(1) 2 件・100% では、欄に時刻が在ると一覧は 1 行の行だけで 3 → 1 区域、時刻が無いと 2 区域（80% で 6 → 4・5。DS-EEWS-48）。落ちた区域の名前と時刻は、2 件の間は読めない (2) 1 件の時、一覧のページが増える報がある（Q-EHR-COUNT (2)） (3) 3 件以上の時と、PLUM 法の区域では、家の時刻が出ない (4) 市の名前で設定した人の区域は、本土の側に決まる。宇久島は 730（長崎県北部）、甑島は 770（鹿児島県薩摩）で、島の区域（737・775）だけに予測が出た報では、欄が出ない (5) 欄が無い事だけでは、設定が無い・表に無い・この報で予測が無い、のどれかは分からない (6) 到達予想時刻を過ぎた後も、次の報までその時刻が出たまま (7) 発注 1 の後、発注 2 が入るまで、7 件目の家の報は待ちに回りうる。下げたカードは、家の予測震度が上がっても戻らない (8) 7 枚の全部が警報か家の報なら、後から来た家の報は待つ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-region-read.json"
+        ]
+      },
+      {
+        "id": "P4-EHR-AC07",
+        "requirement": "【配送の commit、統合担当】改める字: (1) p4-region-read.json の outOfScope の「緊急地震速報のカードの行を足す契約が受ける（まだ無い）」→「P4-EEW-HOME-ROW-001 が受ける」 (2) p4-eew-display.json の P4-EEW-D-AREA-HALF と p4-eew-display-002.json の P4-EEW2-D-REGION-R0 に、P4-EEW-HOME-ROW-001 が閉じた事 (3) p4-eew-return.json の範囲外の「設定した地域に予測がある報を警報と同じに扱う事（P4-EEW-D-AREA-HALF のまま）」 (4) 計画の §12.3 の 4 行に commit (5) 表示設計の DS-EEWS-06 の「右下に発表時刻」（P4-EHR-D-SMALL-TIME の後）。残りは、発注の前に前と後の字を並べる",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-region-read.json",
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-eew-return.json"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-EHR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EHR-AC01",
+          "P4-EHR-AC02",
+          "P4-EHR-AC03"
+        ],
+        "behavior": "見本の電文を受信から通し、77_01_26 ともう 1 件・設定 770 で、カードの欄の札・名前・時刻（4・鹿児島県薩摩・23:15:45）を照らす。設定なし・一覧に無い番号・取消・3 件・仮定震源要素の報を並べた表の it 1 つ"
+      },
+      {
+        "testId": "P4-EHR-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EHR-AC04"
+        ],
+        "behavior": "AC04 の場面と、(2) の全部が警報か家の報の時に待つ事、(3) の待ちが家の報になる続報、(4) の順の、出ているカードの組"
+      },
+      {
+        "testId": "P4-EHR-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-EHR-AC05"
+        ],
+        "behavior": "AC05 (2) の 3 つの列と、左の列・もう 1 度下げた時の、手前か下がったままか"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。担い手が手元で流す試験は、発注の時に名指しする"
+      }
+    ],
+    "artifactRequirements": [
+      "発注の前（統合担当）: DS 版 62 以後の EewCard・EewCardSmall の見本から欄の形を写して Q-EHR-SHAPE を閉じ、AC02 と Q-EHR-COUNT の数を直す。起草の案の分岐を 0 件にする。画面へ送る値の最大を script で数え直し、resourceLimits に書く。発注 1 と 2 の requiredCommands と «» の付け直しを確かめる",
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-EHR-SHAPE",
+        "owner": "integrator",
+        "blocks": [
+          "P4-EHR-AC02",
+          "P4-EHR-T01"
+        ],
+        "resolveBy": "発注 1 の前",
+        "requiredEvidence": [
+          "DS 版 62 以後の EewCard・EewCardSmall の見本の、「設定した地域」の欄の行の並び・字の大きさ・高さ（1 件・2 件・3 件以上）。起草では置き場が許可の外で、開いていない"
+        ]
+      },
+      {
+        "id": "Q-EHR-ONE-CARD-PAGES",
+        "owner": "user",
+        "blocks": [
+          "P4-EHR-AC02"
+        ],
+        "resolveBy": "発注 1 の前（図を添えて）",
+        "requiredEvidence": [
+          "2026-12-22 の問いの元の資料は「1 件の時は、ページの増えも無い（100% で 8 ページ）」と書いていた。製品の計算では、77_01_26 が 10 → 13 ページ（1 周 120 → 156 秒）。欄を 2 段のまま受けるか、時刻のある時は地域の名前を省いて 1 段にするかを、作者が選ぶ"
+        ]
+      }
+    ]
+  }
+}

@@ -1,0 +1,258 @@
+{
+  "meta": {
+    "draftedFromOid": "ae8251c2478706a60088c24ceef48611bc44183f",
+    "sha256": "ee41d026ad9b7e5096bc4c60f236264b8b290768d7a5a2c909062bd06f0ada6a",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-ETL-D-NO-MAGNITUDE",
+        "kind": "統合担当",
+        "question": "M と深さの行が無い報（仮定震源要素の報、M も深さも無い報）の発表時刻をどこに出すか",
+        "A": "震源の行の右",
+        "B": "M と深さの行の場所に、発表時刻だけの行を作る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "決まり（DS-EEW-31・DS-EEWS-48）は M と深さの行がある報しか書いていない。場面: 12:00:10、仮定震源要素の報（4 区域）と別の報の 2 件。A は 4 区域、B は行 45.5px を足す分で 3 区域になり、今（4 区域）より減る"
+      },
+      {
+        "id": "P4-ETL-D-LONG-TEXT",
+        "kind": "統合担当",
+        "question": "M と深さの字（無ければ震源の字）が、発表時刻と並べると今より行が増える時",
+        "A": "その報だけ、発表時刻も一覧の上限も今のまま（右下、448px）",
+        "B": "字を折って並べる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "B は見出しが 37.5px 高くなり、一覧が 28px しか広がらないので、今より区域が減る。A なら、どの報でも今より減らない（AC02）。見本の電文の「M7.4 深さ 110km」の長さは 1 行に並ぶ。「Ｍ８を超える巨大地震 深さ 30km」と、M も深さも無い報の長い震源名（「熊本県天草・芦北地方」）は A の形になる"
+      },
+      {
+        "id": "P4-ETL-D-NO-LIST",
+        "kind": "統合担当",
+        "question": "区域の一覧を出さない報（最大予測震度のみの報）の発表時刻",
+        "A": "今のまま右下",
+        "B": "震源の行の右",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "一覧が無いので区域は増えない。作者は、右下に発表時刻のある図（DS-EEWS-20 の rq3）を 2026-12-06 14:42 に受けている"
+      },
+      {
+        "id": "P4-ETL-D-HEAD-ROWS",
+        "kind": "統合担当",
+        "question": "置き場に入らない見出しの字（長い震源名など）を「…」で切る時の行の数",
+        "A": "今と同じ行の数のまま。広がった 28px は一覧だけが使う",
+        "B": "広がった分で見出しの字も 1 行多く出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "起草の案（2026-12-31。統合担当が発注の前に確かめる。作者の答えではない）",
+        "ruling": "A",
+        "reason": "B は見出しが 37.5px 高くなる事があり、広がる 28px より大きいので、今出ている区域が落ちうる。P4-EEWC-D-RESERVE と同じ考え方"
+      },
+      {
+        "id": "P4-ETL-D-BOTTOM",
+        "kind": "統合担当",
+        "question": "一覧の最後の行の下端を、カードの外枠の下端から何 px 上までにするか",
+        "A": "16px（DS-EEWS-48 の字のまま。上限 476px）",
+        "B": "14px（上限 478px。今の発表時刻の字の下の空き 14px〔枠 4＋下 10、DS-CSS-09〕と同じ）",
+        "recommended": "B",
+        "provisional": "A",
+        "status": "統合担当の決め待ち（2026-12-31 起草。条文は今の決まりの A で書いた。B にするなら DS-EEWS-48 も改める。替わる字は起草の記録〔repo 外〕に並べた）",
+        "ruling": "未決。条文は A",
+        "reason": "100% で、気象庁のサンプル 6 報のうち 4 報（37_01_01・37_01_02・77_01_04・77_01_05）は、次の区域の行の下端が 477.5px で、476px を 1.5px だけ越えて入らない。A では 6 報とも区域の数が今と同じ、B ではこの 4 報が 2 → 3 区域になる。90% と 80% では A と B で 6 報とも同じ数で、48px の行だけの報の数（AC03 (4)）も同じ"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-ETL-COUNT",
+        "source": "2026-12-31、ae8251c2（P4-EEW-CONDITION-WIDE-001 の実装を含む）の eew-cards.ts の写しに本契約の形を入れ、直す前の写しと並べて数えた。電文は受信から画面へ送る値までの製品の関数を通し、相手は合成の 1 件。カードの高さ 492・552・627・723・852・1032 の 6 つ。画面では描いていない",
+        "closed": "(1) 気象庁のサンプル 6 報の区域の数は AC03 の表 (2) 値を手で作った 6,000 組（震源・M・深さ・Condition・時刻・「以上」・仮定震源要素を乱数で替える。6 つの高さのそれぞれ）で、区域が減る組・今出ている区域が入れ替わる組・高さの和がカードの高さと違う組・発表時刻が無い組・一覧が 0 行になる組は 0。492px で区域が増えた組は 1,952、発表時刻が右下に残った組は 2,306（長い字を多く入れた組なので、実の電文の割合ではない） (3) M と深さの字の幅は、製品の見積もりの式で「M8.8 深さ 700km」まで 308px に 1 行で入る"
+      },
+      {
+        "id": "Q-ETL-TIME-WIDTH",
+        "source": "P4-EEW-CONDITION-WIDE-001 の Q-EEWC-TIME-WIDTH の実測（30px の「00:00:00」が 145.77px）と、eew-cards.ts の字の幅の表からの計算",
+        "closed": "24px の「00:00:00 発表」は 116.6＋53.2 で約 169.8px。発表時刻の欄の幅は 170px とする（計算。本物の書体では T02 で量る）。M と深さの字に残る幅は 488−170−10＝308px"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の報の 2 件のカードにも、同じ形を当てる"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-TWO-LIST-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報が 2 件の時のカードは、右下の発表時刻に 44px を使い、予測震度の一覧をカードの上端から 448px までで止めている。決まり（DS-EEW-31・DS-EEWS-48）は、発表時刻を M と深さの行の右へ移し、一覧を 476px（カードの内側の下端）まで使う。今の製品では、入るはずの区域の名前・予測震度・到達予想時刻が落ちる場面がある（身を守る情報）。例: 先頭の区域が「5弱以上」で、次の 2 区域が 1 行の行の時、3 区域入るのに 2 区域しか出ない。本契約はこの 1 つだけを直す。地域を設定していない人にも効く。「設定した地域」の欄は P4-EEW-HOME-ROW-001。最小実装・最小テスト（AGENTS.md §コーディング規約）",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-two-list.json",
+      "reconstruction/contracts/p4-eew-condition-wide.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-display-002-tables.md",
+      "reconstruction/contracts/p4-r1-tests.json",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/eew-cards.ts（生きているカードの行を組む関数と、その上と、一覧に入るだけ載せる関数の上のコメントだけ。取消のカードと区域の行の関数は変えない）",
+      "reconstruction/src/display/screen/tokens.ts（eewCard.at に発表時刻の欄の幅 170 を 1 つ足し、同じ行のすぐ上のコメントを直す。行の数を変えない）",
+      "reconstruction/src/display/screen/index.html（M と深さの行・震源の行の中の発表時刻を右端へ寄せる style だけ。今ある行の中で書き、行の数を変えない）",
+      "reconstruction/test/screen/eew-cards.test.ts（T01 を足し、AC04 (1) の it を改める）",
+      "reconstruction/test/screen/smoke.mjs（AC04 (2) の 2 場面の条件と、T02 の 1 場面）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC06 の字と meta.sha256、check-contract が FAIL にした «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-eew-two-list.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-LINES-001",
+      "P4-LETTER-SPACING-001",
+      "P4-EEW-CONDITION-WIDE-001",
+      "P4-R1-TESTS-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
+    ],
+    "publicFunctions": [
+      "export を足さない。公開の関数の引数と戻りの型、画面へ送る値、保存の形は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "「設定した地域」の欄と、その到達予想時刻、7 件目の入れ替えと、下げたカードを戻す条件で設定した地域を見る事（P4-EEW-HOME-ROW-001）",
+      "3 件以上の小さいカードの発表時刻（右下のまま。322px のカードに「設定した地域」の行を足す時に P4-EEW-HOME-ROW-001 が決める）",
+      "1 件の大きいカード、取消のカード（どの形も）、最大予測震度のみの報のカード（今のまま）",
+      "入らない区域が在る事を知らせる字（「ほか N 区域」など）。どの契約にも無い",
+      "表示スケールで 2 件のカードの高さを替える事（P4-DISPLAY-SCALE-001）。本契約の上限はカードの高さからの差で決めるので、どちらが先に入っても、もう一方は変えなくてよい"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-ETL-AC01",
+        "requirement": "発表時刻の場所。2 件の形（取消が 1 枚・生きている報が 1 枚の時の、生きている側も）で、区域の一覧を出す報（一覧の見出しの行を持つ報。区域 0 件の報を含む）。(1) 発表時刻「HH:MM:SS 発表」は、M と深さの行の右端に、今と同じ 24px・灰色で出す。右の端は行の内側の右端（外枠から 26px）。M と深さの字が複数の行の時は、最後の行と並ぶ (2) M と深さの行が無い報は、震源の行の右端に同じに出す（P4-ETL-D-NO-MAGNITUDE） (3) M と深さの字（無い報は震源の字）を、発表時刻の欄 170px と間 10px を除いた 308px で組むと、488px で組む今より行が増える報は、発表時刻も一覧の上限も今のまま（P4-ETL-D-LONG-TEXT） (4) 字は重ならない。M・深さか震源の字の右端と、発表時刻の字の左端の間は 10px 以上 (5) 発表時刻は、どの報でも必ず 1 つ出る。M・深さか震源の字が「…」で切れる時も残る（作者の裁定 2026-12-15 夜「発表時刻は必ず残す」）。例: 「M7.4 深さ 110km」と「00:00:00 発表」は 1 行に並ぶ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-ETL-AC02",
+        "requirement": "一覧の広さと不変条件。(1) AC01 (1)(2) の報の一覧は、最後の行の下端が、カードの高さ −16px（492px のカードで 476px、80% の 627px のカードで 611px）より上か同じになるまで、強い順に区域の行を出す（P4-ETL-D-BOTTOM は未決で、条文は A）。AC01 (3) の報は、カードの高さ −44px（448px）までのまま (2) どの報でも、今出ている区域は同じ順で全部残り、区域の数は減らない (3) 見出し（地域・印・震源・M と深さ）の行の数と、行の上端は、どの報でも今と同じ（P4-ETL-D-HEAD-ROWS） (4) 区域のある報は、一覧に少なくとも 1 行出る（作者の答え 2026-12-16「2 件の形も 1 行は残す」） (5) カードの行の高さの和は、カードの高さと同じ (6) 1 件の形・3 件以上の形・取消のカード・最大予測震度のみの報の行は、字も高さも今と同じ",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-eew-condition-wide.json",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-ETL-AC03",
+        "requirement": "変わる数（Q-ETL-COUNT）。(1) 492px のカード（100%）で増える組。行の高さは行の間を含む: 「5弱以上」の 2 段の札 68px と 1 行の行 48px が 2 つ → 2 区域から 3 区域、下端 462.5px。「既に主要動到達と推測」の 83px が 2 つ続く → 1 区域から 2 区域、下端 464.5px。先頭が「山梨県東部・富士五湖」（到達予想時刻あり。83px）で次が 48px → 1 区域から 2 区域、下端 467px（見出しの震源が 2 行の時） (2) 増えない組: 48px の行だけの報は 3 区域のまま（下端 442.5px。次は 490.5px） (3) 気象庁のサンプル 6 報、2 件の形に出る区域の数（直す前 → 後）。100%（492px）: 37_01_01・37_01_02・77_01_04・77_01_05・77_01_26 は 2 → 2、77_01_03 は 1 → 1（1 区域の報）。90%（552px）: 37_01_01・77_01_04・77_01_05 は 3 → 4、77_01_26 は 2 → 3、37_01_02 は 3 → 3、77_01_03 は 1 → 1。80%（627px）: 37_01_01・77_01_04・77_01_05 は 5 → 5、37_01_02・77_01_26 は 4 → 4、77_01_03 は 1 → 1 (4) 48px の行だけの報（M と深さの行がある）は、80% で 5 → 6、70% で 7 → 8、60% で 10 → 11、100%・90%・50% は 3・4・14 のまま（80% からは、P4-DISPLAY-SCALE-001 の発注 2 が入った後に出る数。50% は計算） (5) 今の smoke の 2 場面（震源名が漢字 64 字か英大文字 192 字、区域 412・622 とも時刻あり）では、発表時刻の行（M と深さの行）の上端は 243px。式は、上の内側 16＋見出し 48＋間 8＋最大予測震度の行 80＋間 8＋震源 2 行 75＋間 8",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/contracts/p4-eew-condition-wide.json"
+        ]
+      },
+      {
+        "id": "P4-ETL-AC04",
+        "requirement": "今の試験の改め（期待の変わる所。これで全部のはずで、ほかが落ちたら変えずに止めて報告する）。(1) eew-cards.test.ts の P4-EEW2-T04 AC10 の節: 上限の定数 448 を 476 に改め、題とコメントの「発表時刻の上端」「発表時刻の行より上」を「カードの内側の下端」に改める。区域の数と下端の期待（3 行・442.5、1 行・419）は変えない。英大文字 36 字の Condition の it は、広がった分で字が 3 行に全部入り「…」が付かなくなる（行 158px、下端 456.5px）ので、先頭の区域の時刻を足した形など、置き場に入らない組に替えて「…」の期待を残す。どの組にしたかを報告する (2) smoke.mjs の「P4-EEW2 2 件の形の長い震源名 …」の 2 場面: 発表時刻の行の上端 448±1px を 243±1px に、「一覧の最後の行の下端が発表時刻の字の上端より上」を「一覧の最後の行の下端がカードの上端から 476.5px 以下」に改める。震源の「…」・一覧 1 行以上・発表時刻の字がカードの中、の条件は残す。243 は AC03 (5) の式から来る数で、画面の実測から作らない (3) 最大予測震度のみの報の空き（250.5・258.5・208）と、3 件の形の期待は変えない",
+        "evidenceRefs": [
+          "reconstruction/test/screen/eew-cards.test.ts",
+          "reconstruction/test/screen/smoke.mjs",
+          "reconstruction/contracts/p4-r1-tests.json"
+        ]
+      },
+      {
+        "id": "P4-ETL-AC05",
+        "requirement": "残る差の全部（見えなくなる・違って見える物）。(1) 100% で、気象庁のサンプル 6 報の区域の数は変わらない。4 報は、次の行の下端が 477.5px で、1.5px だけ越える（P4-ETL-D-BOTTOM） (2) 入らない区域の名前と到達予想時刻は、2 件の間は読めない。続きが在る事も字では出ない。「設定した地域」が入らない区域なら、到達予想時刻は画面のどこにも無い（P4-EEW-HOME-ROW-001 が入るまで） (3) 発表時刻の場所が、報によって 3 通りになる（M と深さの行の右・震源の行の右・右下）。2 枚で違う場所に出る事と、続報で動く事がある。例: 09:00:10 の仮定震源要素の報では震源の行の右、09:00:20 の続報で M が決まると M と深さの行の右 (4) 1 件から 2 件になった時、発表時刻は第N報の行の右から M と深さの行の右へ、3 件になると右下へ動く (5) 一覧の最後の行と枠の下の線の間が、今より狭く見える報がある（内側で 12px まで） (6) 長い字の報（AC01 (3)）は、今と同じに、入るはずの区域が落ちる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-ETL-AC06",
+        "requirement": "【配送の commit、統合担当】改める字（行の中の置き換えで、行を足さない。前の字は、どれもその file に 1 か所だけ。2026-12-31 に数えた）。(1) p4-eew-display-002.json の「入るとは、最後の行の下端が発表時刻の上端より上か同じ（数え方は図の道具の決め、DS-EEWS-10）。」→「入るとは、最後の行の下端が、カードの内側の下端（カードの高さ −16px。100% で上から 476px）より上か同じ（DS-EEWS-48、P4-EEW-TWO-LIST-001。発表時刻が右下に残る報だけは、その上端 448px より上か同じ）。」 (2) p4-eew-display-002.json の「最後の行の下端が発表時刻の上端 448px とちょうど同じになる組は」→「右下に残る発表時刻の上端 448px と、最後の行の下端がちょうど同じになる組は」 (3) p4-eew-display-002-tables.md の「どちらも次の行を足すと越える。最後の行の下端が発表時刻の上端 448px とちょうど同じになる組は」→「どちらも次の行を足すと越える（上限はカードの内側の下端 476px。発表時刻が右下に残る報は 448px。P4-EEW-TWO-LIST-001）。右下に残る発表時刻の上端 448px と、最後の行の下端がちょうど同じになる組は」 (4) p4-r1-tests.json の「（class に row を持つ要素）の上端がカードの上端から 448±1px のときだけ Pass。」→「（class に row を持つ要素）の上端がカードの上端から 448±1px のときだけ Pass（P4-EEW-TWO-LIST-001 の後は、発表時刻が M・深さの行の右へ移るので、その行の上端 243±1px と、一覧の最後の行の下端 476px 以下。数の出どころは P4-ETL-AC03）。」 (5) p4-r1-tests.json の「Pass の条件に、発表時刻の行の上端 448±1px を足す。」→「Pass の条件に、発表時刻の行の上端 448±1px（P4-EEW-TWO-LIST-001 の後は 243±1px）を足す。」 (6) p4-r1-tests.json の「カードの上端からの上端を読み、check に 448±1px を足す。」→「カードの上端からの上端を読み、check に 448±1px（P4-EEW-TWO-LIST-001 の後は 243±1px）を足す。」 (7) p4-eew-condition-wide.json の「上の 2 区域がどちらも「既に主要動到達と推測」だと 1 区域のまま」→「上の 2 区域がどちらも「既に主要動到達と推測」だと 1 区域のまま（P4-EEW-TWO-LIST-001 の後は 2 区域）」 (8) reconstruction-display-design.md の「「入る」の数え方〔最後の行の下端が発表時刻の上端より上〕は図の道具の子の決め。」→「「入る」の数え方〔最後の行の下端が発表時刻の上端より上〕は図の道具の子の決め（→ §34 の DS-EEWS-48 で、カードの内側の下端までに改めた。P4-EEW-TWO-LIST-001）。」 (9) reconstruction-display-design.md の「発表時刻は右 22px・下 10px に 24px の `ink-muted`」→「発表時刻は右 22px・下 10px に 24px の `ink-muted`（`is-two` で一覧のある報は、M と深さの行の右。DS-EEW-31、P4-EEW-TWO-LIST-001）」 (10) reconstruction-display-design.md の「2 件の時は、発表時刻の場所が M と深さの行の右へ動く。作る時の条件」→「2 件の時は、発表時刻の場所が M と深さの行の右へ動く（M と深さの行が無い報は震源の行の右。1 行に並ばない長い字の報と、一覧の無い報は、右下のまま。P4-EEW-TWO-LIST-001、統合担当の決め）。作る時の条件」 改めない字: P4-R1-TESTS-001 の分岐と確かめの記録の 448、P4-EEW-CONDITION-WIDE-001 の置き場 149.5px・195px は、その時の数の記録として残す。P4-DISPLAY-SCALE-001（まだ main に無い草案。d769c9d8 の字）の改める字: (1) p4-display-scale-tables.md の「〔DS-EEWS-48〕。P4-EEW-HOME-ROW-001 の後の数）」→「〔DS-EEWS-48〕。P4-EEW-TWO-LIST-001 の後の数）」 (2) p4-display-scale.json の「P4-SCENE-002・P4-EEW-HOME-ROW-001 の契約（この直し」→「P4-SCENE-002・P4-EEW-TWO-LIST-001 の契約（この直し」 (3) p4-display-scale.json の「P4-EEW-HOME-ROW-001（2 件の一覧の下端）」→「P4-EEW-TWO-LIST-001（2 件の一覧の下端）」 (4) p4-display-scale.json の「P4-SCENE-002・P4-EEW-HOME-ROW-001 を足す」→「P4-SCENE-002・P4-EEW-TWO-LIST-001 を足す」。数（100% から順に 3・4・6・8・11・14）は、その草案の表 §3 と同じ",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p4-r1-tests.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-ETL-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ETL-AC01",
+          "P4-ETL-AC02",
+          "P4-ETL-AC03"
+        ],
+        "behavior": "受入条件と境界。eew-cards.test.ts に、2 件の形の表の it を 1 つ足し、[出る区域の数, 最後の行の下端, 発表時刻の在る行の token と、その行の上端, 高さの和] を照らす。(a) 先頭が「5弱以上」、次の 3 区域が震度 4 → 3・462.5・M と深さの行・205.5・492 (b) 先頭の 2 区域が「既に主要動到達と推測」（時刻なし）→ 2・464.5 (c) 48px の行だけの 8 区域 → 3・442.5 (d) 48px の行だけの 8 区域の仮定震源要素の報 → 4・445、発表時刻は震源の行の右 (e) M の説明が「Ｍ８を超える巨大地震」→ 3・442.5、発表時刻は右下の行で上端 448 (f) M7.4・深さ 110km → 発表時刻は M と深さの行の右、字は 1 行。直す前の木では (a)(b) は区域の数、(d)(f) は発表時刻の場所で落ちる。(3) の逃げが無いと (e) で落ちる（起草の試算で見た。(e) は、逃げを外した試算はしていない）"
+      },
+      {
+        "testId": "P4-ETL-T02",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-ETL-AC01",
+          "P4-ETL-AC04"
+        ],
+        "behavior": "実不具合の再発防止（実の Chrome と本物の書体。統合担当が流す）。(a) AC04 (2) の 2 場面 (b) 場面を 1 つ足す: 2 件の形、1 枚目が M7.4・深さ 110km・発表 00:00:00 → 発表時刻の字の幅が 170px 以下、左端が M と深さの字の右端より 10px 以上右、右端が行の内側の右端を越えず、2 つの字の上下が同じ行の箱の中"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、型検査と test/screen/eew-cards.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "最初の作業: 木に P4-EEW-CONDITION-WIDE-001 の実装（tokens.ts の eewCard.area.time が 146）が入っている事を確かめる。T01 を先に足し、直す前の木で落ちるのを確かめて報告する",
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "検収（統合担当）: AC03 (3) の数を実装した木で数え直す。AC02 (2) を、直す前の写しと並べて乱数の組で見る（試験にはしない）。2 件のカードの前と後の図を 100% で撮り、配送の許しを訊く時に作者へ見せる（発表時刻が M と深さの行の右・震源の行の右・右下の 3 つと、「5弱以上」の報を入れる）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
