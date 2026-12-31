@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "a7a576f72a991d01140f7ab299bd0525c5ed56bec71f3aeb7de4c5bc9a041e42",
+    "sha256": "348020ca94d4945065ad33e920dfec11786f5a6654b83cfdd3c93b9eff0b9c88",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -56,6 +56,9 @@
       "reconstruction/src/units/weather-current/weather-current-unit.ts",
       "reconstruction/src/domains/weather-current/weather-current.ts",
       "reconstruction/src/runtime/owner-runtime.ts",
+      "reconstruction/contracts/p2-snapshot-sse.types.ts",
+      "reconstruction/src/runtime/composition-root.ts",
+      "reconstruction/src/view-projector/view-projector.ts",
       "reconstruction/src/view-projector/display-wire.ts",
       "reconstruction/test/weather-current-unit/weather-current-unit.test.ts",
       "reconstruction/test/display-wire/display-wire-root.test.ts",
@@ -66,6 +69,8 @@
       "reconstruction/contracts/p2-weather-current-unit.types.ts（WeatherCurrentUnitView に欄 1 つ）",
       "reconstruction/contracts/p4-display-wire.types.ts（weatherCurrent だけに必須の欄 1 つ。full と要約の両方）",
       "reconstruction/src/units/weather-current/weather-current-unit.ts（欄を返す所と、時刻だけが替わった時に中身の版を進める所）",
+      "reconstruction/contracts/p2-snapshot-sse.types.ts（古い画面へ送る値の weatherCurrent の型から、この欄を除く）",
+      "reconstruction/src/view-projector/view-projector.ts（古い画面へ送る値を作る前に、この欄を除く所だけ）",
       "reconstruction/src/view-projector/display-wire.ts（欄を載せる所と、大きさの数えに入れる所）",
       "reconstruction/test/weather-current-unit/weather-current-unit.test.ts（T01）",
       "reconstruction/test/display-wire/display-wire-root.test.ts（T02 と、分野の欄の名前の並びの期待。weatherCurrent だけ、欄 1 つが増える）",
@@ -108,9 +113,9 @@
       {
         "id": "P4-NTM-RES-01",
         "target": "足した欄の大きさ",
-        "limit": 96,
+        "limit": 102,
         "unit": "byte",
-        "scope": "名前と 3 つの値の、JSON の最大（15 字の整数が 3 つ）。ふだん（通常だけ）は 72 byte。気象の分野の、full と要約の両方の大きさに数える。気象の要約の包みの上界は 3,882 から 3,978 になる。9 分野を全部要約にした時の全体の上界は 623,769 から 623,865 で、1 MiB に入る。保護 3 分野・共通部の最大と NEW_PATH_FIXED_BOUND は変わらない",
+        "scope": "名前と 3 つの値の、JSON の最大（符号を入れて 17 字の整数が 3 つ。保存を読み戻した記録の時刻が取りうる、いちばん長い字）。受信した報だけなら多くて 96、ふだん（通常だけ）は 72 byte。気象の分野の、full と要約の両方の大きさに数える。気象の要約の包みの上界は 3,882 から 3,984 になる。9 分野を全部要約にした時の全体の上界は 623,769 から 623,871 で、1 MiB に入る。保護 3 分野・共通部の最大と NEW_PATH_FIXED_BOUND は変わらない",
         "source": "AC02 (3)"
       }
     ],
@@ -122,7 +127,7 @@
     ],
     "outOfScope": [
       "欄を読む画面のコード（P4-WARNING-CARD-001）",
-      "古い画面（/）の値、詳細の要求と応答",
+      "詳細の要求と応答",
       "府県の報・土砂災害の報の時刻（もう届いている）",
       "全国の報の受理・取消・容量・復元の動き"
     ],
@@ -138,7 +143,7 @@
       },
       {
         "id": "P4-NTM-AC02",
-        "requirement": "届け方。(1) 時刻だけが替わった受信でも、分野の中身の版（contentRevision）が進み、次の公開で画面へ届く。場面（合成）: 12:30 発表の全国の報 → 同じ区域を 12:50 発表の府県の報が全部書く → 12:40 発表の全国の報が遅れて届く。出ている種別と府県の項目は変わらない → normal が 12:40 になって届く (2) 時刻も中身も変わらない受信では、版は進まず、公開も起きない (3) 分野の値が full の時も要約の時も、同じ欄が載る。大きさは P4-NTM-RES-01 (4) 起動して保存を読み戻した最初の公開から載る (5) 公開を急がせるか（待たない判定）は変えない",
+        "requirement": "届け方。(1) 時刻だけが替わった受信でも、分野の中身の版（contentRevision）が進み、次の公開で画面へ届く。場面（合成）: 12:30 発表の全国の報 → 同じ区域を 12:50 発表の府県の報が全部書く → 12:40 発表の全国の報が遅れて届く。出ている種別と府県の項目は変わらない → normal が 12:40 になって届く (2) 時刻も中身も変わらない受信では、気象の分野の版は進まず、気象の変更を理由に公開しない（最後に受信した時刻など、ほかの理由の公開は今のまま） (3) 分野の値が full の時も要約の時も、同じ欄が載る。大きさは P4-NTM-RES-01 (4) 起動して保存を読み戻した最初の公開から載る (5) 公開を急がせるか（待たない判定）は変えない",
         "evidenceRefs": [
           "reconstruction/contracts/p2-weather-current-unit.types.ts",
           "reconstruction/contracts/p4-display-wire.types.ts",
@@ -149,21 +154,22 @@
       },
       {
         "id": "P4-NTM-AC03",
-        "requirement": "古い値との関係。(1) 版の字は v3 のまま。前からある欄の名前・型・意味・並びを変えない。今の画面の見え方と判定は変わらない (2) 欄の無い v3 の値（この契約より前の FlEq）を、新しい画面が受けた時は、3 つとも null と読む。値が壊れているとは扱わない（読む画面の契約が守る） (3) 変えない物: 保存の形、受理・取消・容量・復元、通知・音・端末、古い画面（/）の値",
+        "requirement": "古い値との関係。(1) 版の字は v3 のまま。前からある欄の名前・型・意味・並びを変えない。今の画面の見え方と判定は変わらない (2) 欄の無い v3 の値（この契約より前の FlEq）を、新しい画面が受けた時は、3 つとも null と読む。値が壊れているとは扱わない（読む画面の契約が守る） (3) 変えない物: 保存の形、受理・取消・容量・復元、通知・音・端末 (4) 古い画面（/）へ送る値に、この欄を載せない。古い画面へ送る値の大きさ・分野を要約に替える判定も、足した欄の分を数えない。替わるのは、AC02 (1) の受信で気象の分野の版の字が進む事だけ。場面（合成）: 古い画面へ送る値の全体が上限まで残り 40 byte の時に、12:50 発表の全国の報が届く → 要約に替わる分野は、この契約の前と同じ",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-wire-version.json"
+          "reconstruction/contracts/p4-wire-version.json",
+          "reconstruction/src/view-projector/view-projector.ts"
         ]
       },
       {
         "id": "P4-NTM-AC04",
-        "requirement": "残る差の全部。(1) この契約だけでは、画面に出る物は変わらない (2) 復元してまだ確かめていない全国の報の時刻も届く。その間、全国の報の種別は届かないので、読む側は種別が在る時だけ時刻を使う (3) 開いたままの前の版の画面は、この欄を読まない（P4-WV-AC03 (3)） (4) 全国の報の発表の時刻が替わる度に（約 10 分ごと）、気象の値が送り直される。今も、府県の項目の時刻が替わるので、ふだんは回数が増えない。増えるのは AC02 (1) の場面だけ",
+        "requirement": "残る差の全部。(1) この契約だけでは、画面に出る物は変わらない (2) 復元してまだ確かめていない全国の報の時刻も届く。その間、全国の報の種別は届かないので、読む側は種別が在る時だけ時刻を使う (3) 開いたままの前の版の画面は、この欄を読まない（P4-WV-AC03 (3)） (4) 全国の報の発表の時刻が替わる度に（約 10 分ごと）、気象の値が送り直される。今も、府県の項目の時刻が替わるので、ふだんは回数が増えない。増えるのは AC02 (1) の場面だけで、古い画面（/）にも、版の字だけが替わった気象の値が送り直される",
         "evidenceRefs": [
           "reconstruction/contracts/p4-wire-version.json"
         ]
       },
       {
         "id": "P4-NTM-AC05",
-        "requirement": "隣の契約と文書の字（統合担当だけ）。P4-DISPLAY-WIRE-001 と P4-UW-AREA-KIND-001 の weatherCurrent の欄の一覧、P4-DISPLAY-CAPACITY-001 の表の要約の上界（3,882 → 気象だけ 3,978、623,769 → 623,865）、P4-WIRE-VERSION-001 の指紋を取り直した記録、計画の C0 の行に、本契約の番号を足す",
+        "requirement": "隣の契約と文書の字（統合担当だけ）。P4-DISPLAY-WIRE-001 と P4-UW-AREA-KIND-001 の weatherCurrent の欄の一覧、P4-DISPLAY-CAPACITY-001 の表の要約の上界（3,882 → 気象だけ 3,984、623,769 → 623,871）、P4-WIRE-VERSION-001 の指紋を取り直した記録、計画の C0 の行に、本契約の番号を足す",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-capacity-tables.md"
         ]
@@ -187,7 +193,7 @@
           "P4-NTM-AC02",
           "P4-NTM-AC03"
         ],
-        "behavior": "契約境界。display-wire-root.test.ts。製品の経路で、起動の直後（3 つとも null）、全国の報の後、AC02 (1) の列の後に、画面へ送る値の欄が替わる。気象を要約にした値にも同じ欄が在り、分野の大きさの数が、直列化した byte と一致する"
+        "behavior": "契約境界。display-wire-root.test.ts。製品の経路で、起動の直後（3 つとも null）、全国の報の後、AC02 (1) の列の後に、画面へ送る値の欄が替わる。気象を要約にした値にも同じ欄が在り、分野の大きさの数が、直列化した byte と一致する。同じ列を古い画面へ送る値で見ると、欄の名前が 1 度も出ず、大きさの数が、直列化した byte と一致する"
       }
     ],
     "requiredCommands": [
@@ -201,8 +207,8 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
-      "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 時刻だけの変化で版を進めない形、区域の値に変化が無い時に前の時刻のまま載せる形、大きさの数えに入れない形",
-      "期待を変えた今ある試験を、file と理由つきで並べる。欄の名前の並びと、足した byte の分のほかに期待の変わる試験が出たら、変えずに止めて報告する",
+      "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 時刻だけの変化で版を進めない形、区域の値に変化が無い時に前の時刻のまま載せる形、大きさの数えに入れない形、古い画面へ送る値から欄を除かない形",
+      "期待を変えた今ある試験を、file と理由つきで並べる。欄の名前の並び・足した byte の分・wire-version.test.ts の指紋の 3 つのほかに期待の変わる試験が出たら、変えずに止めて報告する",
       "最小の実装にする。欄は 1 つ、分かれ道を足さない（記録が在るか無いかだけ）"
     ],
     "unresolvedQuestions": []
