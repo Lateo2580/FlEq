@@ -122,7 +122,7 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
     for (const [text, snapshot, height = 48] of appears) for (const read of [true, null]) {
       const frame = draw(snapshot, read);
       // 線の file が読めた後は、行を左へ寄せ、560px を越える行を折る（P4-DSC-AC03 (10)(11)）
-      const want = read === true && text.startsWith("富山県 ほか ") ? [text.replace("区域の", "区域の／"), 88] : [text, height];
+      const want = read === true && /^(富山県|石川県能登) ほか /.test(text) ? [text.replace("区域の", "区域の／"), 88] : [text, height];
       expect([words(frame), frame.status.map((item) => [item.height, item.token])]).toEqual([[want[0]], [[want[1], "status-strong"]]]);
     }
     for (const snapshot of [withAreas(empty, [["102", "advisory"]]), ...appears.map(([, item]) => item)]) expect(words(draw(snapshot, false))).toEqual([ALL]);

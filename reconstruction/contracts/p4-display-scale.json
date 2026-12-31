@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "207f7713059bdf7ca4254fe2d5021a298cafe35f1ac9f3cd5abfec998a140b1f",
+    "sha256": "ef0aa52f32d5dae9cb71b797d3e77779ec189a93d48174c02c39e75abb6984a0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -256,7 +256,7 @@
       "【発注 2】reconstruction/test/screen/scale.test.ts（新しい file。T03・T04・T07）",
       "【発注 2】reconstruction/test/screen/eew-map.test.ts・reconstruction/test/screen/frame.test.ts（地図の形の組から scale を外す所だけ。期待は変えない）",
       "【発注 2】reconstruction/test/screen/screen-fixture.ts（ShellFrame を組む所に欄を足すだけ）",
-      "【発注 2】reconstruction/test/screen/tsunami-line.test.ts（P4-TSL-T02 の、「富山県 ほか N 区域の津波の線を表示できません」の 3 行だけ、期待を線の file の読めた時と読む前で分ける: 読めた時は「…の」の後ろで折って高さ 88、読む前は今のまま 1 行で 48。加えて、形の組から scale を外す所）",
+      "【発注 2】reconstruction/test/screen/tsunami-line.test.ts（P4-TSL-T02 の、「富山県 ほか N 区域の津波の線を表示できません」の 3 行と、「石川県能登 ほか 2 区域の津波の線を表示できません」（幅 712.8）の 1 行だけ、期待を線の file の読めた時と読む前で分ける: 読めた時は「…の」の後ろで折って高さ 88、読む前は今のまま 1 行で 48。加えて、形の組から scale を外す所）",
       "【発注 2】reconstruction/test/screen/smoke.mjs（T05 の場面と、押した点を写す差し替えの字だけ。今ある場面の期待は変えない）",
       "【発注 2】reconstruction/test/map/smoke.mjs（末尾の T06 と、表示スケールの差し替えの字だけ。今ある場面の期待は変えない）",
       "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し、reconstruction/test/display-wire/wire-version.test.ts の指紋の値の取り直し（P4-WV-AC01 (4)）"
