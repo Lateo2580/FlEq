@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3c5c1cf00c20dd1faa85fcc4e3a0f5d65ab62fa4",
-    "sha256": "0af9908cc101397dbac8279d7f6d77c2cd191eecf9e9213d6f783d27b3f33e3f",
+    "sha256": "78a936adcdb1e3055ba92f18354bc49445aa548f927e30d524ca105ce0a4e0f3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -99,7 +99,7 @@
     "contractId": "P4-EEW-TWO-LIST-001",
     "mode": "implementation",
     "objective": "緊急地震速報が 2 件の時のカードは、右下の発表時刻に 44px を使い、予測震度の一覧をカードの上端から 448px までで止めている。決まりは、発表時刻を M と深さの行の右へ移し（DS-EEW-31。作者の答えは「設定した地域の欄」で、発表時刻が動く事は、その時に見せた統合担当の字）、一覧をカードの下の内側まで使う（DS-EEWS-48。統合担当の決めで、作者には見せていない）。本契約は、その上限を 478px（外枠の下端から 14px 上）にする。今の製品では、入るはずの区域の名前・予測震度・到達予想時刻が落ちる場面がある（身を守る情報）。例: 気象庁のサンプル 37_01_02（35 区域）は、強い順の 3 つ目の区域が出ず、2 区域で終わる。本契約はこの 1 つだけを直す。地域を設定していない人にも効く。「設定した地域」の欄は P4-EEW-HOME-ROW-001。最小実装・最小テスト（AGENTS.md §コーディング規約）",
-    "baseOid": "unassigned",
+    "baseOid": "f98f2411c242ce1f46a67d35da6ac55feef0bcc2",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
