@@ -15,7 +15,7 @@ export type ShellText = Readonly<{ kind: "text"; text: string; token: string | n
 export type ShellRow = Readonly<{ id: string | null; height: number; token: string | null; texts: readonly ShellPart[]; continuation: readonly ShellRow[] }>;
 
 // カードの形 1 つ。形は順に試し、条件に合う最初の形を使う（今日の地震の形の順 DS-QROW-18 を受ける）。
-// maxPages はページの数の上限（null は上限なし）。minBodyRows は最後を除く全部のページに入る本文の行の数の下限で、本文のある形は 1 以上（AC05 (7)(i)）。形を選ぶカードは左の列の 1 枚だけ（AC05 (7)(h)）。firstPage は、列の 1 ページ目にだけ head の下に足す行（省ける。本文の無い形だけ。P4-EEW-CANCEL-CARD-001 の AC03）。keepPages は、本文を出す先頭からのページの数（1 以上の整数。省けば全部。越えた行はどのページにも出さない。左の列の、形を選ぶカードだけ。P4-QUAKE-CARD-001 の AC06）。
+// maxPages はページの数の上限（null は上限なし）。minBodyRows は最後を除く全部のページに入る本文の行の数の下限で、本文のある形は 1 以上（AC05 (7)(i)）。形を選ぶカードは左の列の 1 枚と、右の列の、本文が無く take が最後の 1 枚だけ（AC05 (7)(h)、P4-WCD-AC04 (6)）。firstPage は、列の 1 ページ目にだけ head の下に足す行（省ける。本文の無い形だけ。P4-EEW-CANCEL-CARD-001 の AC03）。keepPages は、本文を出す先頭からのページの数（1 以上の整数。省けば全部。越えた行はどのページにも出さない。左の列の、形を選ぶカードだけ。P4-QUAKE-CARD-001 の AC06）。
 export type ShellCardForm = Readonly<{ head: readonly ShellRow[]; body: readonly ShellRow[]; maxPages: number | null; minBodyRows: number; firstPage?: readonly ShellRow[]; keepPages?: number }>;
 // 登録したカードが返す 1 枚。place は列の上下の順（DS-LAYOUT-25）、take は高さを先に取る順（DS-PAGE-07）。
 // slot は最上層の緊急地震速報の場所の列と段の番号（右の列の段 0〜2 が 0〜2、左の列の段 0〜2 が 3〜5。P4-EEW2-AC04 (1)）で、null なら中間の層で列に入る。report が在って slot が null の物は、列へ下ろした取消のカード（P4-EEW-CANCEL-CARD-001）。

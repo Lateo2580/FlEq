@@ -51,7 +51,7 @@ const besideCard = (height, coveredName) => ({ id: "beside", column: "left", pla
 // P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
 const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
 const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
-export { CARD_SOURCES };
+import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); export { CARD_SOURCES };
 `);
 const mainPath = join(modules, "main.js");
 let main = readFileSync(mainPath, "utf8");
@@ -788,6 +788,54 @@ async function run() {
     return { height: card.getBoundingClientRect().height, lines: [".fx-eew-line .fx-eewc-b", ".fx-eew-text > span"].map((name) => { const value = card.querySelector(name).textContent; return [value.split("\\n").length, value.endsWith("…")]; }), times: card.querySelector(".fx-eew-times").textContent }; })()`) } : null;
   check("P4-CCD-RES-01 低い形の上限（震源 64 字・文 64 字）: 高さ 313、震源 2 行と文 3 行が「…」で切れ、字が行に収まり、時刻の行が残る", tall != null && tall.height === 313 && JSON.stringify(tall.lines) === "[[2,true],[3,true]]"
     && tall.times === "09:00:10 発表　09:01 取消" && tall.read.length === 1 && tall.read.every((card) => card.over === 0 && Math.abs(card.below) <= 0.5 && card.at && card.wrong.length === 0), JSON.stringify(tall));
+
+  // P4-WCD-T05（P4-WCD-AC02・AC07）: 福井の合成の電文の、市町村等の一覧から作った値。smokeWarning の公開だけ製品の警報のカードを出す（先頭の差し替えの module）。表示スケール 100% と 80% で全部のページを描き、字ごとの矩形と、種別の字の箱の色を読む
+  const warnXml = readFileSync(join(repo, "test/fixtures/synthetic_VPWS50_fukui_base.xml"), "utf8"), warnAreas = new Map(), warnNames = new Map(), warnFrom = warnXml.indexOf('<Information type="気象警報・注意報（市町村等）">');
+  for (const [item] of warnXml.slice(warnFrom, warnXml.indexOf("</Information>", warnFrom)).matchAll(/<Item>[\s\S]*?<\/Item>/g)) {
+    const kinds = [...item.matchAll(/<Kind>\s*<Name>([^<]*)<\/Name>\s*<Code>(\d+)</g)].map(([, name, code]) => { warnNames.set(code, name); return code; }).join(" ");
+    for (const [, code] of item.matchAll(/<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)</g)) warnAreas.set(code.slice(0, 2), [...warnAreas.get(code.slice(0, 2)) ?? [], [code, null, kinds]]);
+  }
+  const warnItems = [...warnAreas].map(([pref, rows]) => ({ k: "weatherCurrent.area", op: "normal", time: "2026-08-30T06:50:00+09:00", facts: [["prefecture", pref]],
+    lists: [{ role: "areas", sys: "municipality", rows }, { role: "phenomena", rows: [...warnNames].map(([code, text]) => [code, { text, cut: false }, 1]) }] }));
+  const warnRead = `(() => { const wrong = [], tags = {}, cards = [...document.querySelectorAll(".fx-warns")], k = (cards[0]?.getBoundingClientRect().width ?? 540) / 540;
+    const box = (of) => { const r = of.getBoundingClientRect(); return { left: r.left / k, right: r.right / k, top: r.top / k, bottom: r.bottom / k }; }, ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return box(range); };
+    for (const card of cards) { const c = box(card), right = c.right - 26;
+      const [title, time] = card.querySelector(".fx-warn-head").children; if (ink(time).left - box(title).right < 15.5) wrong.push("見出し " + title.textContent + time.textContent);
+      for (const el of card.querySelectorAll(".fx-warn-title > *, .t-sub, .fx-warn-pref, .fx-warn-line > *")) { const r = ink(el), own = box(el), next = el.nextElementSibling;
+        if (Math.max(r.right, own.right) > right + 0.5 || r.left < c.left + 25.5) wrong.push("右の余白 " + el.textContent); if (next != null && el.parentElement.matches(".fx-warn-line") && ink(next).left < own.right + 5.5) wrong.push("重なり " + el.textContent + next.textContent); }
+      for (const el of card.querySelectorAll(".fx-warn-tag, .fx-warn-level")) { const s = getComputedStyle(el); (tags[el.className] ??= {})[[s.backgroundColor, s.color, s.boxShadow, s.borderRadius, Math.round((box(el).bottom - box(el).top) * 10) / 10].join(" / ")] = true; }
+      const mark = card.querySelector(".mark"), rows = [...card.querySelectorAll(".fx-warn-line, .fx-warn-pref")].map((el) => box(el).bottom); if (Math.max(...rows) > (mark == null ? c.bottom - 19.5 : ink(mark).top + 0.5)) wrong.push("ページの字 " + card.textContent.slice(0, 20)); }
+    return { k, cards: cards.length, mark: document.querySelector(".fx-warns .mark")?.textContent ?? null, wrong, tags: Object.fromEntries(Object.entries(tags).map(([name, seen]) => [name, Object.keys(seen)])) }; })()`;
+  const warnPages = [];
+  for (const scale of [100, 80]) for (let page = 0, total = 1; page < total; page++) {
+    sequence += 1;
+    const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items } });
+    await evaluate(`window.__page.right = ${page}; true`);
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(warnItems) }, landslide: { ...base.current.landslide, ...full([]) } } }, true);
+    const read = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`) ? await probe(warnRead) : null;
+    if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
+    warnPages.push({ ...read, scale, ok: read != null && read.mark === `${page + 1}/${total}` && read.cards >= 2 && Math.abs(read.k * 100 - scale) < 0.1 });
+  }
+  await evaluate(`window.__page.right = 0; true`);
+  const warnTags = {}, warnCounts = [100, 80].map((scale) => warnPages.filter((page) => page.scale === scale).length), warnDrawn = warnPages.every((page) => page.ok) && warnCounts[0] === 27 && warnCounts[1] > 1 && warnCounts[1] < 27;
+  for (const page of warnPages) for (const [name, seen] of Object.entries(page.tags ?? {})) warnTags[name] = [...new Set([...warnTags[name] ?? [], ...seen])];
+  const warnWrong = warnPages.flatMap((page) => (page.wrong ?? []).map((text) => `${page.scale}% ${page.mark} ${text}`)), warnFit = "P4-WCD-T05 100% と 80% の全部のページで、種別の字の箱と名前が重ならず、右の余白に掛からず、見出し・時刻・ページの字が重ならない";
+  if (FONT_DIR == null) results.push({ id: warnFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(warnWrong)}` }); else check(warnFit, warnDrawn && warnWrong.length === 0, JSON.stringify([warnDrawn, warnCounts, warnWrong.slice(0, 12)]));
+  // 色は DS の値（lv5 #0c000c・lv2 #fbc629、lv4 #ac2bc4・ink #e9ebf1・line #b1b7c8、lv3 #f54635、ink-muted #acb2c0・ink-dark #000000）。縁は内側の影なので、高さは 37.5 のまま
+  const WARN_TAGS = { "fx-warn-level": ["rgb(172, 43, 196) / rgb(233, 235, 241) / none / 3px / 48"], "fx-warn-tag": ["rgb(172, 178, 192) / rgb(0, 0, 0) / none / 3px / 37.5"], "fx-warn-tag lv3": ["rgb(245, 70, 53) / rgb(0, 0, 0) / none / 3px / 37.5"],
+    "fx-warn-tag lv4": ["rgb(172, 43, 196) / rgb(233, 235, 241) / rgb(177, 183, 200) 0px 0px 0px 2px inset / 3px / 37.5"], "fx-warn-tag lv5": ["rgb(12, 0, 12) / rgb(251, 198, 41) / rgb(251, 198, 41) 0px 0px 0px 2px inset / 3px / 37.5"] };
+  check("P4-WCD-T05 種別の字の箱と「レベル4」の色・縁・角が DS の値で、縁が箱の高さを変えない", JSON.stringify(Object.entries(warnTags).sort()) === JSON.stringify(Object.entries(WARN_TAGS).sort()), JSON.stringify(warnTags));
+  // AC07 (3): 折りの関数 lines が、実の幅より狭い置き場に 1 行で入ると見積もる名前が無い（0.05px は画面の丸め）
+  const nameTables = readFileSync(join(modules, "area-names.js"), "utf8"), cityNames = [...new Set(["weatherCity", "floodCity"].flatMap((table) => [...new RegExp(`\\b${table}: \\{([^}]*)\\}`).exec(nameTables)[1].matchAll(/: ?"([^"]+)"/g)].map(([, name]) => name)))];
+  const warnWidths = await evaluate(`(async () => { const { lines } = await import("/display/eew-cards.js"), { areaName } = await import("/display/area-names.js"), { LAYOUT } = await import("/display/tokens.js"), ctx = document.createElement("canvas").getContext("2d");
+    const width = (text, size, weight) => { ctx.font = weight + " 100px 'BIZ UDPGothic'"; return (ctx.measureText(text).width + [...text].length * LAYOUT.letterSpacing * 100) * size / 100; };
+    const names = ${JSON.stringify(cityNames)};
+    const tags = ["レベル5大雨", "レベル5高潮", "レベル5土砂災害", "レベル4大雨", "レベル4高潮", "レベル4土砂災害", "レベル3大雨", "レベル3高潮", "レベル3土砂災害", "暴風雪", "暴風", "大雪", "波浪", "大雨", "種別不明"];
+    const read = [...names.map((text) => [text, 400]), ...tags.map((text) => [text, 700])].map(([text, weight]) => ({ text, weight, real: width(text, 30, weight) }));
+    const W = LAYOUT.warningCard, head = (level, title, time) => (level ? W.level.w + W.level.gap : 0) + width(title, 40, 700) + 16 + width(time, 30, 400);
+    return { names: names.length, short: read.filter((item) => lines(item.text, 30, item.real - 0.05, item.weight).length === 1), widest: Math.max(...read.map((item) => item.real)), heads: [head(true, "危険警報", "23:59"), head(true, "危険警報", "再取得中"), head(false, "訓練\\u3000危険警報", "23:59"), width("神奈川県（続き）", W.prefText, 700)] }; })()`);
+  results.push({ id: "P4-WCD-AC07 (3) 量った幅（px）", status: "Record", detail: JSON.stringify(warnWidths) });
+  if (FONT_DIR != null) check("P4-WCD-AC07 (3) 市町村の名前と種別の字の見積もりが実の幅より小さくなく、見出しの行と「（続き）」が 488px に入る", warnWidths != null && warnWidths.names > 1700 && warnWidths.short.length === 0 && warnWidths.widest <= 488 && warnWidths.heads.every((value) => value <= 488), "上の行の値");
 
   // P4-QCD-T04（P4-QCD-AC01・AC07）: 能登の 2024-01-01 20:30 の先頭 55 行に当たる手製の値。ふつうの形と、残りが 344.5px の圧縮の形
   const QUAKES = [["石川県能登地方", "3.5", "+0", 2, "0211"], [null, null, null, 3, null], ["佐渡付近", "4.1", "-10000", 3, "0211"], ["能登半島沖", "3.6", "-10000", 4, "0211", 1], ["石川県能登地方", "7.6", "+0", 9, "0211", 4], ["石川県能登地方", "6.1", "-10000", 6, "0211", 2]];
