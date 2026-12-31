@@ -691,7 +691,7 @@ function turnPages(shown: ShellFrame): boolean {
 function pressPage(target: EventTarget | null, pointer = false): boolean {
   const node = target instanceof Element ? target.closest("button") : null, press = node == null ? undefined : presses.get(node);
   if (press == null) return false; if (pointer && document.activeElement instanceof HTMLElement) document.activeElement.blur(); // 描くより先。後だと、描き直しが選択を新しいボタンへ戻す
-  if (frame != null && frame.shell === shell) { pages = pressPages(pages, frame, frameLevels, press); if (jumps(press)) renderNow(); else requestFrame(); }
+  if (!pointer && panel != null && "column" in press && press.column === "right") return true; if (frame != null && frame.shell === shell) { pages = pressPages(pages, frame, frameLevels, press); if (jumps(press)) renderNow(); else requestFrame(); } // 前の条件: 設定の枠の裏の右の列を、キーで見えないまま進めない（P4-SET-AC06 (1)）
   return true;
 }
 
@@ -750,9 +750,9 @@ async function loadStations(ask: StationAsk): Promise<void> {
 
 // 値を受けた時。last は受ける前の状態
 function followReports(last: ShellClientState): void {
-  const { tables } = stations, reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
-  runStations(followStations(stations, client.snapshot?.streamId ?? "", reports)); // 先に通す。後だと、壊れた見出しの次に届いた値でも、一覧が前のまま残る
-  stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), tables));
+  // 取りに行く一覧と比べる一覧から、版の読めない見出しを同じに外す。観測の字を出すカードは別に読むので、字は消えない
+  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot).filter(({ id, rev }) => typeof id === "string" && typeof rev === "string")), reports = reportsOf(client);
+  stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), stations.tables)); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
 }
 
 // ---- 新着（P4-SCENE-003）----
@@ -814,20 +814,10 @@ function drawGear(gear: ShellFrame["gear"], k: number): void {
 function closePanel(): void {
   panelEl?.remove();
   panel = panelEl = note = null;
-  reachRight();
-}
-
-// 枠の裏になる右の列のページの操作を、枠が開いている間だけキーで選べなくする
-function reachRight(): void {
-  for (const id of ["press-next-right", "press-resume-right"]) {
-    const node = document.getElementById(id), want = panel == null ? 0 : -1;
-    if (node != null && node.tabIndex !== want) node.tabIndex = want;
-  }
 }
 
 function drawPanel(): void {
   if (embedded || !canSet(client)) closePanel(); // 受けた時の処理が途中で止まっても、緊急地震速報のカードの上に枠を描かない
-  reachRight();
   if (panel == null) return;
   const { snapshot } = client, key = JSON.stringify([panel, saving, note, ...SETTINGS.map((item) => item.now(snapshot))]);
   if (panelEl == null) { panelEl = Object.assign(document.createElement("div"), { id: "settings" }); screenEl.append(panelEl); }

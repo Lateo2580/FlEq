@@ -1286,6 +1286,10 @@ async function run() {
   check("P4-TSS-T04 (a) 一覧がそろうとページが増え、次の版で 1 ページ目へ戻り、503 で 1 行に替わり、30 秒の後の取り直しで一覧が出る", same(wave, {
     first: [true, true, [[1, 1, 0, false]]], next: ["16/24", true, "11/11", "1/11", true, [[1, 2, 0, false]]], fault: [true, true, true, "12/12", true, 1, true, false, [[1, 3, 0, false], [1, 3, 0, false]], true, ["smoke", "smoke"]] }), JSON.stringify(wave));
 
+  // P4-SET-T05 (p): 版が字でない見出しをはさんでも、次の正しい版で 1 ページ目へ戻る
+  const mend = [await show(sea([NIGHT], [report(1, 4, 26)])), await pagesAre(24)]; await turns(1); await turns(15 * 12); mend.push(await pageOf(), await show(sea([NIGHT], [{ ...report(1, 5, 26), ref: { id: hex(1), rev: { toString: null } } }])), (await words()).includes("輪島港"), await show(sea([NIGHT], [report(1, 6, 26)])), await pagesAre(24)); await turns(1); mend.push(await pageOf());
+  check("P4-SET-T05 (p) 観測点の一覧を見ている時に、版が壊れた見出しと正しい新しい版が続いても、一覧がそろい、1 ページ目へ戻る。壊れた見出しの間も輪島港の観測は出ている", same(mend, [true, true, "16/24", true, true, true, true, "1/24"]), JSON.stringify(mend));
+
   // 要求の順と打ち切り: 250 地点は 3 回、見出し 2 つは 1 つずつ、途中の版の替わりは前の要求をその場で切る、409 の後の版の替わりはすぐ
   const many = pageOk(Array.from({ length: 250 }, (_, i) => station([`観測点${i}`, "0.5m"], i))), order = {};
   from = await count(); detailAnswer = (ask) => (ask.id === hex(2) ? many : noto)(ask);
@@ -1469,11 +1473,13 @@ async function run() {
   const cutOff = { got: await deliver(wire()) }; await tap(gearBox.x, gearBox.y); cutOff.pressed = await quaked();
   check("P4-SET-T05 (n) 受けた時の処理が途中で止まり、残った歯車を押しても、緊急地震速報のカードの上に枠を描かない", cutOff.got && same(cutOff.pressed, [1, true, true]), JSON.stringify(cutOff));
 
-  // 枠の裏になる右の列の番号
-  const reach = () => evaluate(`document.getElementById("press-next-right")?.tabIndex ?? null`);
-  await begin(); const behind = { open: await reach(), chosen: await choose("press-next-right") }; await tapOn("#set-close"); behind.closed = await reach(); await tapOn(GEAR); behind.again = await reach();
-  behind.held = await hold(); now.cards = eews(1); behind.got = await deliver(wire()); behind.eew = await reach(); await release(); await settle();
-  check("P4-SET-T05 (o) 枠が開いている間は右の列の番号を Tab で選べず、枠を閉じると、描き直しを待たずに閉じた時も選べる", behind.open === -1 && behind.chosen !== "press-next-right" && behind.closed === 0 && behind.again === -1 && behind.held && behind.got && behind.eew === 0, JSON.stringify(behind));
+  // 枠の裏の右の列。歯車を Enter で開き、描く前と描いた後に、右の番号をキーで押す
+  await begin(); await tapOn("#set-close"); const behind = { before: await lastMark(), gear: await choose("set-gear"), held: await hold() }; await key("Enter", 13, "\r"); behind.early = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.released = await release(); await settle();
+  behind.open = (await look()) != null; behind.late = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.keyed = await lastMark();
+  await tapOn(NUMBER); behind.mouse = [await lastMark(), (await look()) != null]; await tapOn("#set-close"); await choose("press-next-right"); await key("Enter", 13, "\r"); behind.closed = await lastMark();
+  check("P4-SET-T05 (o) 枠が開いている間は、描く前も後も、右の列の番号をキーで押しても進まず、止まらない。枠の下に見えている番号はマウスで進み、枠を閉じるとキーでも進む", behind.before === "1/27" && behind.gear === "set-gear" && behind.held && behind.early === "press-next-right" && behind.released && behind.open && behind.late === "press-next-right" && behind.keyed === behind.before
+    && same(behind.mouse, ["停止中 再開 2/27", true]) && behind.closed === "停止中 再開 3/27", JSON.stringify(behind));
+  await evaluate(`window.__page.right = 0; true`);
 
   // キー
   await begin(); await tapOn("#set-close"); await choose("set-gear"); await key("Enter", 13, "\r"); const keyed = { open: await look(), chosen: await choose("set-displayScale-80") }; await key("Enter", 13, "\r"); keyed.done = await looks(want(80)); await settle(); keyed.stays = await chosen();
