@@ -1006,8 +1006,8 @@ describe("P4-SC3-T04 行の id のページ・「新着あり」・明るい行"
   });
 });
 
-// P4-SN-T03 契約の境界（P4-SN-AC02 (7)、P4-DR-AC01 (7)）: 画面へ届いた共通部の値の型が違う時
-describe("P4-SN-T03 a broken shared value hides only its own row", () => {
+// 契約の境界（P4-SN-AC02 (7)、P4-DR-AC01 (7)）: 画面へ届いた共通部の値の型が違う時
+describe("P4-SN-AC02 (7) a broken shared value hides only its own row", () => {
   it("取り直しの進み・停止した処理・お知らせが並びでない時も、緊急地震速報と津波のカード・時計・ほかの行は出たまま", async () => {
     const { CARD_SOURCES } = await vi.importActual<typeof import("../../src/display/screen/cards")>("../../src/display/screen/cards");
     use(...CARD_SOURCES);

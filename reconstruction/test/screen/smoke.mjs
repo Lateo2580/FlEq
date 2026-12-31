@@ -145,7 +145,7 @@ async function run() {
     const realNow = Date.now; Date.now = () => (typeof window.__now === "number" ? window.__now : realNow.call(Date));
     const raf = window.requestAnimationFrame, caf = window.cancelAnimationFrame;
     window.requestAnimationFrame = (fn) => { const id = raf((t) => { frames.delete(id); fn(t); }); frames.add(id); return id; };
-    window.cancelAnimationFrame = (id) => { frames.delete(id); caf(id); };
+    window.cancelAnimationFrame = (id) => { window.__held = window.__held?.filter((held) => held.id !== id); frames.delete(id); caf(id); }; // __held は hold が溜めた予約
     const ES = window.EventSource;
     // P4-SR-T03: 届いた heartbeat の数。画面が heartbeat を聞かない版でも数えるように、接続の側で数える（元の add で張り、listeners の数に入れない）
     window.EventSource = class extends ES { constructor(...a) { super(...a); sources.add(this); window.__link = this; window.__opened++; add.call(this, "heartbeat", () => { window.__beats++; }); } close() { sources.delete(this); super.close(); } };
@@ -357,9 +357,9 @@ async function run() {
   const deliver = async (wire) => { const n = await evaluate(`window.__snaps ?? 0`); server.publishWire(wire, true); return until(`(window.__snaps ?? 0) > ${n}`, 5000); };
   // 予約された rAF が無いのを見るのと止めるのを 1 つの evaluate で行う（間に時計の tick の rAF が入らない）
   const hold = () => until(`window.__count().frames === 0 && (() => { window.__held = []; window.__raf = window.requestAnimationFrame;
-    window.requestAnimationFrame = (fn) => { window.__held.push(fn); return -1; }; return true; })()`, 3000);
+    window.requestAnimationFrame = (fn) => { const id = window.__heldId = (window.__heldId ?? -1) - 1; window.__held.push(Object.assign((at) => fn(at), { id })); return id; }; return true; })()`, 3000);
   const release = () => evaluate(`(() => { if (window.__raf == null) return false; window.requestAnimationFrame = window.__raf; window.__raf = null;
-    for (const fn of window.__held.splice(0)) fn(performance.now()); return true; })()`);
+    while (window.__held.length > 0) window.__held.shift()(performance.now()); return true; })()`);
   // 押下が pointerdown の handler に届いたことは、差し替えた press の印（window.__press）で見る
   const pressGap = async () => { await evaluate(`window.__press = null; true`); await click(1500, 370); return until(`window.__press != null`, 3000); };
   const rightAt = () => evaluate(parentOf("見出し"));
