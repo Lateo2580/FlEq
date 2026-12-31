@@ -91,14 +91,14 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
     try { config.observe(observation); } catch { /* observer failure is the runner's to detect */ }
   };
   let latestWire: DisplayWireSnapshot | null = null, stopBy = Infinity, lastFailure: HostStatus["lastFailure"] = null, lastLossFrameWallMs: number | null = null; // P4-DS-RET-02: 表示を閉じている間も持ち、開き直しで送る。stopBy は P4-DCF-D-STOP-CAP の停止の全体の上限（closeServer は起動の失敗から startRuntime の途中にも呼ばれるので、ここで宣言する）。lastFailure は最後の失敗の理由（P3-DC2-AC03）、lastLossFrameWallMs は切断の時点の最後の受信の wall で、次の切断まで変えない（P3-TO-AC10 (2)）。保存を読み戻す間の公開も hostView から読むので、startRuntime より前で宣言する（P3-CLI-D-O2-HOST-LINES、P4-SN-AC01 (3)）
-  const { saveSetting } = config, screen: Pick<DisplayHostView, "tsunamiBlink" | "scale"> = { tsunamiBlink: config.tsunamiBlink, scale: config.scale }, settings: Parameters<typeof startDisplayServer>[0]["settings"] = saveSetting == null ? undefined : { waiting: 0, save: async (key, value) => { if (!started || stopping != null) return "unavailable"; const saved = await saveSetting(key, value); if (typeof saved === "string") return saved; Object.assign(screen, saved.view); if (stopping == null) root.republish(); return "saved"; } }; let server: Awaited<ReturnType<typeof startDisplayServer>> | null = null, latestSnapshot: DisplaySnapshot | null = null, latestWorker: DisplayWorkerView = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null }; const displayOptions = (port: number): Parameters<typeof startDisplayServer>[0] => ({
+  let accepting = false; const { saveSetting } = config, screen: Pick<DisplayHostView, "tsunamiBlink" | "scale"> = { tsunamiBlink: config.tsunamiBlink, scale: config.scale }, settings: Parameters<typeof startDisplayServer>[0]["settings"] = saveSetting == null ? undefined : { waiting: 0, save: async (key, value) => { if (!accepting || stopping != null) return "unavailable"; const saved = await saveSetting(key, value); if (typeof saved === "string") return saved; if (stopping == null) { Object.assign(screen, saved.view); root.republish(); } return "saved"; } }; let server: Awaited<ReturnType<typeof startDisplayServer>> | null = null, latestSnapshot: DisplaySnapshot | null = null, latestWorker: DisplayWorkerView = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null }; const displayOptions = (port: number): Parameters<typeof startDisplayServer>[0] => ({
     host: config.displayBind ?? "127.0.0.1", port,
     worker: latestWorker,
     browserAssets: { htmlPath: resolveRepoPath("reconstruction/src/display/chrome-eew/index.html"),
       moduleDirectory: resolveRepoPath("reconstruction/dist/chrome-eew/src/display/chrome-eew") },
     onMarker: (marker, displayVersion) => emit({ kind: "marker", point: "T4", runId, displayVersion, monotonicMs: marker.monotonicMs }),
     onSerialize: ({ version, bytes, durationMs }) => emit({ kind: "publishSerialization", displayVersion: version, bytes, durationMs }), detail: (request) => root.requestDetail(request), settings, wireAssets: { htmlPath: resolveRepoPath("reconstruction/src/display/screen/index.html"), moduleDirectory: resolveRepoPath("reconstruction/dist/screen/src/display/screen"), mapDirectory: resolveRepoPath("reconstruction/assets/gis/shapes") },
-  }); let displayQueue: Promise<unknown> = Promise.resolve(); if (config.displayPort != null) server = await startDisplayServer(displayOptions(config.displayPort)); // P3-CLI-D-O2-HOST-LINES: 表示と門の包みは startRuntime の間から呼ばれるので、読む変数はここで宣言する。settings の save は起動の途中にも呼ばれるので、後で宣言する stopping より先に started を見る（P4-SET-AC01 (5)）
+  }); let displayQueue: Promise<unknown> = Promise.resolve(); if (config.displayPort != null) server = await startDisplayServer(displayOptions(config.displayPort)); // P3-CLI-D-O2-HOST-LINES: 表示と門の包みは startRuntime の間から呼ばれるので、読む変数はここで宣言する。settings の save は起動の途中にも呼ばれるので、後で宣言する stopping より先に accepting を見る（P4-SET-AC01 (5)）
 
   // P3-C3A-AC01: one resident owner thread per execution place (dist worker entry), created once here, never per input or request.
   const workers = new Map<ExecutionPlace, Worker>();
@@ -588,7 +588,7 @@ async function startP2Host(config: P2HostConfig): Promise<HostCommandPort & Read
   if (first === "authRejected" || (config.dmdata == null && first !== "opened")) {
     await stop().catch(() => {});
     throw new Error(first === "authRejected" ? "dmdata authentication rejected" : "WebSocket connection failed");
-  }
+  } accepting = true; // P4-SET-AC01 (5): 最初の接続で起動が失敗しうる間は、画面からの保存を受けない
   if (first !== "opened") {
     dispatchLost();
     retryAfter(first);

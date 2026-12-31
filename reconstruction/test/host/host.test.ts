@@ -3061,13 +3061,13 @@ describe("P4-SETTINGS-REGION-001 a saved setting reaches the screen without a re
     sent.on("error", reject).end(JSON.stringify({ key, value }));
   });
   const SAVED: Pressed = [200, { result: "saved" }];
-  async function pressing(displayPort: number) {
-    const dirs = await directories(), server = await localServer(), home = join(dirs.stateDirectory, "..", "xdg"), file = join(home, "fleq-next", "config.json");
+  async function pressing(displayPort: number, wsUrl?: string) {
+    const dirs = await directories(), url = wsUrl ?? (await localServer()).url, home = join(dirs.stateDirectory, "..", "xdg"), file = join(home, "fleq-next", "config.json");
     vi.stubEnv("XDG_CONFIG_HOME", home);
     const saves = createSaveQueue(), asked: unknown[] = [];
     // 列に残った保存が、環境を戻した後に本物の設定へ書かないよう、先に待つ。
     cleanups.push(async () => { await saves.idle(); vi.unstubAllEnvs(); });
-    const starting = startP2Host({ wsUrl: server.url, ...dirs, displayPort, clock, observe: null, saveSetting: (key, value) => { asked.push(value); return saveScreenSetting(saves, key, value); } });
+    const starting = startP2Host({ wsUrl: url, ...dirs, displayPort, clock, observe: null, saveSetting: (key, value) => { asked.push(value); return saveScreenSetting(saves, key, value); } });
     cleanups.push(() => starting.then((host) => host.stop()).then(() => {}, () => {}));
     // 待たせない公開だけを数える（1 秒ごとの処理の、中身が同じ作り直しは入らない）。
     const watch = () => {
@@ -3087,7 +3087,7 @@ describe("P4-SETTINGS-REGION-001 a saved setting reaches the screen without a re
     for (const [key, value] of [["tsunamiBlink", false], ["tsunamiBlink", true], ["displayScale", 80], ["displayScale", 100], ["displayScale", 100]] as const) expect(await post(port, key, value)).toEqual(SAVED);
     expect(values()).toEqual([[false, undefined], [undefined, undefined], [undefined, 80], [undefined, 100], [undefined, 100]]);
     // 80% の保存の途中に 100% を受ける。
-    const hold = () => { let release = () => {}; void saves.add(() => new Promise<void>((done) => { release = done; })); return () => release(); };
+    const hold = () => { let release = () => {}; void saves.add(() => new Promise<void>((done) => { release = done; })); cleanups.push(() => release()); return () => release(); };
     let release = hold();
     const first = post(port, "displayScale", 80);
     await until(() => asked.length === 6);
@@ -3120,6 +3120,20 @@ describe("P4-SETTINGS-REGION-001 a saved setting reaches the screen without a re
     expect(await post(reopened.port, "displayScale", 50)).toEqual([500, { reason: "saveFailed" }]);
     expect(await post(reopened.port, "apiKey", "k")).toEqual([400, { reason: "invalidSetting" }]);
     expect([values(), await fileSystem.readFile(file, "utf8")]).toEqual([[], "{"]);
+    // 失敗した 50 は、次の公開にも出ない。止める途中に終わった保存は、file に残り、200 を返し、公開には出ない。
+    await fileSystem.writeFile(file, "{}");
+    expect(await post(reopened.port, "tsunamiBlink", false)).toEqual(SAVED);
+    expect(values()).toEqual([[false, 70]]);
+    release = hold();
+    const late = post(reopened.port, "displayScale", 60), before = asked.length;
+    await until(() => asked.length === before + 1);
+    owners.hold = true;
+    const stopped = host.stop();
+    release();
+    expect(await late).toEqual(SAVED);
+    owners.hold = false; for (const deliver of owners.held.splice(0)) deliver();
+    await stopped;
+    expect([values().filter(([, scale]) => scale !== 70), await read()]).toEqual([[], { tsunamiBlink: false, displayScale: 60 }]);
   });
 
   it("P4-SET-T01: a press while the host is starting or stopping is refused with 503 before anything is saved", async () => {
@@ -3139,6 +3153,18 @@ describe("P4-SETTINGS-REGION-001 a saved setting reaches the screen without a re
     expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
     release();
     await stopped;
+    expect(asked).toEqual([]);
+  });
+
+  it("P4-SET-T01: a press while the first connection is still being tried is refused, so a failed start leaves no change", async () => {
+    const waiting: Socket[] = [], silent = createServer((socket) => { waiting.push(socket); socket.on("error", () => {}); });
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    cleanups.push(() => new Promise<void>((done) => { for (const socket of waiting) socket.destroy(); silent.close(() => done()); }));
+    const port = await freePort(), { starting, asked } = await pressing(port, `ws://127.0.0.1:${(silent.address() as AddressInfo).port}/`);
+    await until(() => waiting.length === 1);
+    expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
+    waiting[0].destroy();
+    await expect(starting).rejects.toThrow("WebSocket connection failed");
     expect(asked).toEqual([]);
   });
 });

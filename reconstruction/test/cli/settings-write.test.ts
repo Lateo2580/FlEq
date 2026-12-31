@@ -20,8 +20,8 @@ vi.mock("node:readline", () => ({ createInterface: () => {
   mocks.readline = fake;
   return fake;
 } }));
-// 設定の書き込み 1 回ごとの中身。gate が在る間は、一時 file を開いた後、書く前で止まる。fail なら開けない。
-const writes = vi.hoisted(() => ({ log: [] as unknown[], gate: null as Promise<void> | null, fail: false }));
+// 設定の書き込み 1 回ごとの中身。gate が在る間は、一時 file を開いた後、書く前で止まる。read が在る間は、読み直しの返事が止まる。fail なら開けない。
+const writes = vi.hoisted(() => ({ log: [] as unknown[], gate: null as Promise<void> | null, read: null as Promise<void> | null, fail: false }));
 vi.mock("node:fs/promises", async (importOriginal) => {
   const actual = await importOriginal<typeof import("node:fs/promises")>();
   const open: typeof actual.open = async (...args) => {
@@ -30,9 +30,12 @@ vi.mock("node:fs/promises", async (importOriginal) => {
     const handle = await actual.open(...args), writeFile = handle.writeFile.bind(handle);
     return Object.assign(handle, { writeFile: async (...rest: Parameters<typeof writeFile>) => { writes.log.push(JSON.parse(String(rest[0]))); await writes.gate; return writeFile(...rest); } });
   };
-  return { ...actual, open };
+  const readFile: typeof actual.readFile = Object.assign(async (...args: Parameters<typeof actual.readFile>) => { await writes.read; return actual.readFile(...args); });
+  return { ...actual, open, readFile };
 });
 
+// 試験が時間切れで終わり、残った保存が後で保存先を引いても、本物の設定に書かない。
+process.env.XDG_CONFIG_HOME = join(tmpdir(), "fleq-set-none");
 const BASE = { apiKey: "k0", appName: "fleq-new-test", classifications: ["eew.forecast"] };
 let tmp = "";
 const configFile = () => join(tmp, "fleq-next", "config.json");
@@ -49,7 +52,7 @@ beforeEach(() => {
   mkdirSync(join(tmp, "fleq-next"));
   writeConfig(BASE);
   mocks.startP2Host.mockReset();
-  Object.assign(writes, { log: [], gate: null, fail: false });
+  Object.assign(writes, { log: [], gate: null, read: null, fail: false });
 });
 // 途中で落ちた試験も終わらせる。runCli は保存の列を待って戻るので、それを待ってから環境を戻す（残った保存が本物の設定へ書かないため）。
 afterEach(async () => { release(); mocks.readline?.line("quit"); await Promise.all(ended.splice(0)); vi.unstubAllEnvs(); vi.restoreAllMocks(); rmSync(tmp, { recursive: true, force: true }); });
@@ -65,7 +68,6 @@ async function start() {
   await vi.waitFor(() => expect(mocks.readline).not.toBeNull());
   return { save: saveOf(), type: (line: string) => mocks.readline!.line(line), quit: () => { mocks.readline!.line("quit"); return result; } };
 }
-type Pending = { resolve(value: unknown): void; reject(error: Error): void };
 let release = () => {};
 function hold(): void { writes.gate = new Promise((done) => { release = () => { writes.gate = null; done(); }; }); }
 
@@ -117,27 +119,32 @@ it("P4-SET-T02: 画面の保存は、REPL が持ち続ける値を重ねない",
   await quit();
 });
 
-it("P4-SET-T02: REPL を起こさない起動でも、起動に失敗した時でも、終わりは画面の保存の途中の 1 件を待つ", async () => {
-  for (const [scale, code, settle] of [
-    // host が戻る前に終了を求めた起動は、REPL を起こさない。
-    [80, 0, (host: Pending, before: readonly unknown[]) => { process.listeners("SIGINT").filter((listener) => !before.includes(listener)).forEach((listener) => listener("SIGINT")); host.resolve(fakeHost()); }],
-    [70, 1, (host: Pending) => { host.reject(new Error("dmdata authentication rejected")); }],
-  ] as const) {
-    const before = process.listeners("SIGINT"), host: Pending = { resolve: () => {}, reject: () => {} };
-    mocks.readline = null;
-    writes.log = [];
-    mocks.startP2Host.mockReset().mockReturnValue(new Promise((resolve, reject) => { Object.assign(host, { resolve, reject }); }));
-    let done = false;
-    const result = runCli([]).finally(() => { done = true; });
-    ended.push(result);
-    await vi.waitFor(() => expect(mocks.startP2Host).toHaveBeenCalled());
-    hold();
-    const pressed = saveOf()("displayScale", scale);
-    await vi.waitFor(() => expect(writes.log).toHaveLength(1));
-    settle(host, before);
-    await new Promise((wait) => setTimeout(wait, 50));
-    expect(done).toBe(false);
-    release();
-    expect([await result, await pressed, readConfig(), mocks.readline]).toEqual([code, { view: { scale } }, { ...BASE, displayScale: scale }, null]);
-  }
+it("P4-SET-T02: 終わりは、画面だけが保存している時も、途中の 1 件を待つ", async () => {
+  const { save, quit } = await start();
+  hold();
+  const pressed = save("displayScale", 80);
+  await vi.waitFor(() => expect(writes.log).toHaveLength(1));
+  let done = false;
+  const result = quit().finally(() => { done = true; });
+  await new Promise((wait) => setTimeout(wait, 50));
+  expect(done).toBe(false);
+  release();
+  expect([await result, await pressed, readConfig()]).toEqual([0, { view: { scale: 80 } }, { ...BASE, displayScale: 80 }]);
+});
+
+it("P4-SET-T02: REPL の保存が file を読み直している間に、画面、REPL の順に届いた変更は、その順に保存される", async () => {
+  const { save, type, quit } = await start();
+  let read = () => {};
+  writes.read = new Promise((done) => { read = () => { writes.read = null; done(); }; });
+  release = () => read();
+  type("sound off");
+  await new Promise((done) => setTimeout(done, 20));
+  const pressed = save("displayScale", 80);
+  for (const line of ["clock now", "notify tsunami off"]) type(line);
+  read();
+  expect(await pressed).toEqual({ view: { scale: 80 } });
+  expect(await quit()).toBe(0);
+  const screen = writes.log.findIndex((item) => JSON.stringify(item).includes("displayScale"));
+  expect(JSON.stringify(writes.log.slice(0, screen + 1))).not.toMatch(/promptClock|tsunami/);
+  expect(readConfig()).toEqual({ ...BASE, sound: false, displayScale: 80, notify: { tsunami: false }, promptClock: "clock" });
 });

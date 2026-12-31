@@ -390,10 +390,9 @@ function createSettingsSaver(overlay: () => ReplOverlay, reply: (line: string) =
   // 読み直して重ねるのは、別の端末の config set の欄を REPL の古い中身で消さないため。読めない・書けないときもメモリの値は戻さない。
   const once = async () => {
     afterClose = null; // P3-RC-AC03 (2): 最後の 1 回の結果だけを持つ（閉じた後の 1 回目が失敗しても、2 回目が成功すれば出さない）
-    const { file } = settingsPaths();
+    const { file } = settingsPaths(), live = overlay(), taken = { ...live, notify: { ...live.notify }, eewLogFields: { ...live.eewLogFields } }; // 値は読み直しを待つ前に取る。後で取ると、画面の要求より後の変更が追い越す（P4-SET-AC02 (4)）
     const read = await rereadSettings();
     if (read.kind === "unreadable") { report(`  設定ファイル ${file} を読めないので、この変更は保存しません（今の実行には効いています）`, `設定ファイル ${file} を読めないので、最後の変更を保存できませんでした`); return; }
-    const live = overlay(), taken = { ...live };
     const failed = await writeSettings(overlaid(read.settings ?? {}, taken));
     if (failed != null) report(`  設定ファイル ${file} を書けません（${failed}）。この変更は今の実行にだけ効いています`, `設定ファイル ${file} に最後の変更を保存できませんでした（${failed}）`);
     // P4-RSO-AC04 (2): 書けた欄を後の保存で書き直すと、別の端末の後の変更が消える。値を取った後に打ち直した欄は残す。

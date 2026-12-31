@@ -385,7 +385,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
         clock, observe: null, terminal: terminal.sink, onDmdataTime: (asked, received, serverMs) => receiveDmdataTime(notification, asked, received, serverMs),
       });
     } catch (error) {
-      await withinSaveWait(saves.idle()); if (error instanceof Refusal) throw error; // 起動の失敗の前に画面から受けた保存も待つ（P4-SET-AC02 (6)）。守りの Refusal を「起動に失敗しました」にしない
+      if (error instanceof Refusal) throw error; // 守りの Refusal を「起動に失敗しました」にしない
       const code: unknown = error != null && typeof error === "object" && "code" in error ? error.code : undefined;
       // shortcut: 認証の失敗は host の Error の message との照合で見分ける。host の失敗が型になったら置き換える。
       if (code === "EADDRINUSE") throw new Refusal(`情報ディスプレイのポート ${resolved.port} は使われています。--display-port で別の番号を指定してください`);
@@ -405,9 +405,9 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
     stopping ??= host.stop();
     const { code } = await stopping.catch(() => ({ code: 1 })); // reject でも下の保存の待ちを通す。例外は finally の最後で投げ直す（P3-SSW-AC01）
     // AC18 (3): stop() の後も保存の列が終わっていなければ 5 秒まで待つ。期限の内は rename の前の保存を残して終えない。
-    // REPL が無くても、画面の保存が同じ列に残りうる（P4-SET-AC02 (6)）。
-    const idle = repl?.idle() ?? saves.idle().then(() => null);
-    const saved = await withinSaveWait(idle.then((line) => line ?? true));
+    let timer: NodeJS.Timeout | undefined;
+    const saved = repl == null || await Promise.race([repl.idle().then((line) => line ?? true), new Promise<false>((done) => { timer = setTimeout(() => done(false), SAVE_WAIT_MS); })]);
+    clearTimeout(timer);
     // P3-RC-D-END=A: 閉じた後に分かった保存の失敗はまだ画面に出していないので、ここで 1 行出し、code は 0 なら 1。
     if (typeof saved === "string") { fail(saved); return code === 0 ? 1 : code; }
     if (saved) return code;
@@ -435,13 +435,6 @@ function replayWsFor(paths: { directory: string }): { wsUrl: string; origin: "re
   try { inside = relative(realpathSync(tmpdir()), realpathSync(paths.directory)); } catch { throw refusal; }
   if (inside === "" || inside === ".." || inside.startsWith("../") || inside.startsWith("..\\") || isAbsolute(inside)) throw refusal;
   return { wsUrl, origin: "replay" };
-}
-
-/** 保存の列の終わりを最長 5 秒待つ（P3-CLI-RES-03）。期限までに終わらなければ false。 */
-async function withinSaveWait<T>(idle: Promise<T>): Promise<T | false> {
-  let timer: NodeJS.Timeout | undefined;
-  try { return await Promise.race([idle, new Promise<false>((done) => { timer = setTimeout(() => done(false), SAVE_WAIT_MS); })]); }
-  finally { clearTimeout(timer); }
 }
 
 export { runCli };

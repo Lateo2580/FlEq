@@ -62,10 +62,11 @@ it("P4-SET-T01: 接続元が 127.0.0.1 でない要求は 403", async () => {
 });
 
 it("P4-SET-T01: 本文を閉じない要求は 2 秒で終わり、途中で切れた要求の後も、次の要求を受ける", async () => {
-  const { settings, spy } = saving(), { port } = await serve(settings), from = performance.now();
+  const { settings, spy } = saving(), { port } = await serve(settings);
   const cut = send(port, BODY.slice(0, 9), undefined, { length: BODY.length });
   await vi.waitFor(() => expect(cut.socket.bytesWritten).toBeGreaterThan(0));
   cut.socket.destroy();
+  const from = performance.now();
   expect(await result(send(port, BODY.slice(0, 9), undefined, { length: BODY.length }))).toEqual([408, { reason: "bodyTimeout" }]);
   expect(performance.now() - from).toBeGreaterThanOrEqual(1_990);
   expect(performance.now() - from).toBeLessThan(5_000);
