@@ -5,15 +5,15 @@ import type {
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiUnkeyedRow, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
-import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
-import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
+import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
+import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import { MAP_KINDS } from "./map.js"; import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
 const STATUS_SILENT = "画面の更新が止まっています"; // P4-SR-D-WORD
 const STATUS_DETAIL_FAILED = "詳細を表示できません", STATUS_MAP_FAILED = "地図を表示できません"; // 後ろは P4-MRT-D-WORD
-const statusCardFailed = (titles: readonly string[]): string => `表示できない情報があります（${titles.join("・")}）`; // P4-SCF-D-WORD
+const STATUS_CARD_FAILED = "表示できない情報があります"; // P4-SCF-D-WORD。後ろに情報の名前を括弧で付ける
 
 // ---- 返ったカードの形の確かめ（P4-SCF-AC03）。合わない最初の欄の名前を返し、型のとおりなら null。形の誤りを後の比べや描画の例外にしない ----
 // 欄の表は型の欄の全部を持つ（型に欄を足して確かめを足し忘れると、コンパイラが止める）。費用はカードの行と字の数に比例
@@ -105,11 +105,12 @@ function receiveShell(input: ShellFrameInput): ShellState {
   return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, frame: screenFrame({ ...input, shell }) });
 }
 
-// 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央
-function moreBox(clock: ShellRect, omitted: number): ShellFrame["more"] {
+// 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央。そこが緊急地震速報の 6 枚の場所と重なる時（90%）は、時計の右隣で上端をそろえる（P4-DSC-AC03 (5)）
+function moreBox(clock: ShellRect, omitted: number, scale: MapDisplayScale): ShellFrame["more"] {
   const { more } = LAYOUT;
   const w = more.w + more.digit * (String(omitted).length - 1);
-  return { text: `緊急地震速報 ほか ${omitted} 件`, rect: { x: clock.x + clock.w / 2 - w / 2, y: clock.y - more.gap - more.h, w, h: more.h } };
+  const above = { x: clock.x + clock.w / 2 - w / 2, y: clock.y - more.gap - more.h, w, h: more.h }, taken = eewSlots(EEW_LIMIT, undefined, scale).some((slot) => overlaps(slot, above));
+  return { text: `緊急地震速報 ほか ${omitted} 件`, rect: taken ? { ...above, x: clock.x + clock.w + more.gap, y: clock.y } : above };
 }
 
 // 止めている間、左の列の見出しの件数（行の最後の字）を替える（P4-SC2-AC03 (2)(7)）
@@ -119,7 +120,7 @@ function stoppedHead(rows: readonly ShellRow[]): readonly ShellRow[] {
   return count?.kind !== "text" ? rows : [{ ...head, texts: [...head.texts.slice(0, -1), { ...count, text: STOPPED }] }, ...body];
 }
 
-// ---- 割りの使い回し（AC08 (12)）: 列ごとに最後の 1 組。入力の全部が同じなら前の結果を返す。比べは行と字と束の数に比例 ----
+// ---- 割りの使い回し（AC08 (12)）: 列ごとに最後の 1 組。入力の全部（カードと、割る範囲）が同じなら前の結果を返す。比べは行と字と束の数に比例 ----
 // カードの token と inner は割りに効かないので sameCard で比べず、描く時に最新のカードから読む（P4-ST-AC02 (2)）
 
 function samePart(a: ShellPart, b: ShellPart): boolean {
@@ -138,29 +139,36 @@ const sameCard = (a: ShellCard, b: ShellCard): boolean => a.id === b.id && a.col
     && sameRows(form.head, b.forms[i].head) && sameRows(form.body, b.forms[i].body))
   && (a.opened == null ? b.opened == null : b.opened != null && sameRows(a.opened.rows, b.opened.rows)
     && a.opened.rect.x === b.opened.rect.x && a.opened.rect.y === b.opened.rect.y && a.opened.rect.w === b.opened.rect.w && a.opened.rect.h === b.opened.rect.h);
-const memo: Record<ShellColumn, { cards: readonly ShellCard[]; pages: ShellColumnPages } | null> = { left: null, right: null };
+const memo: Record<ShellColumn, { cards: readonly ShellCard[]; box: ShellRect; pages: ShellColumnPages } | null> = { left: null, right: null };
 
-function paginateMemo(column: ShellColumn, cards: readonly ShellCard[]): ShellColumnPages {
+function paginateMemo(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect): ShellColumnPages {
   const last = memo[column];
-  if (last != null && last.cards.length === cards.length && cards.every((card, i) => sameCard(card, last.cards[i]))) return last.pages;
-  const pages = paginateColumn(column, cards);
-  memo[column] = { cards, pages };
+  if (last != null && last.box.x === box.x && last.box.h === box.h && last.cards.length === cards.length && cards.every((card, i) => sameCard(card, last.cards[i]))) return last.pages;
+  const pages = paginateColumn(column, cards, box);
+  memo[column] = { cards, box, pages };
   return pages;
 }
 
 // ---- screenFrame ----
 
 function screenFrame(input: ShellFrameInput): ShellFrame {
-  const { state, nowMs, shell } = input;
-  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input), tsunami = tsunamiLines(input), diagnostics = [...cardFaults, ...forecast.faults];
+  const { state, nowMs, shell } = input, scale = scaleOf(state.snapshot);
+  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input, scale), tsunami = tsunamiLines(input), diagnostics = [...cardFaults, ...forecast.faults];
   const slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
   const eewCount = slotted.length === 0 ? 0 : slotted.length + lowered.length + lostEew;
-  const slots = eewSlots(eewCount, slotNumbers);
+  const slots = eewSlots(eewCount, slotNumbers, scale);
   // 場所の列は slot だけで決まり、取消のカードの高さは中身の高さ（P4-EEW2-AC04 (1)）
   const eew: ShellMiddle[] = slotted.map((card, i) => ({ id: card.id, column: slotNumbers[i] < 3 ? "right" : "left", rect: { ...slots[i], h: card.cancelHeight ?? slots[i].h } }));
   const opener = shell.open ? cards.find((card) => card.opened != null) ?? null : null;
+  // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
+  const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT, undefined, scale) : eew.map((slot) => slot.rect), scale);
+  // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
+  const omitted = eewCount >= EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0, more = omitted >= 1 ? moreBox(clock, omitted + lostEew, scale) : null;
+  const boxes: Record<ShellColumn, ShellRect> = { left: columnBox("left", scale), right: columnBox("right", scale) };
+  // 件数の箱が左の列の下に出ている間は、列を箱の上までにする。縮めないと、箱がカードの下端の行を隠す（P4-DSC-AC03 (12)）
+  if (more != null && more.rect.x < boxes.left.x + boxes.left.w) boxes.left = { ...boxes.left, h: more.rect.y - LAYOUT.gap - boxes.left.y };
 
   const pages: Record<ShellColumn, ShellColumnPages> = { left: { pages: [] }, right: { pages: [] } };
   const middle: ShellMiddle[] = [];
@@ -168,7 +176,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   for (const column of ["left", "right"] as const) {
     // 開いている間は、中間の層に開いたカードを渡さない（DS-LAYER-16）
     const own = cards.filter((card) => card.slot == null && card.column === column && !(opener != null && card.opened != null));
-    pages[column] = paginateMemo(column, own);
+    pages[column] = paginateMemo(column, own, boxes[column]);
     const list = pages[column].pages;
     const page = list[Math.min(Math.max(input.page[column], 0), list.length - 1)];
     const hideable = new Set(own.filter((card) => card.mayHide).map((card) => card.id));
@@ -212,13 +220,10 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
-  const added = hostRows(state, nowMs, input.silent), status = [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [strong(statusCardFailed(failedTitles))] : []), ...tsunami.rows, ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
-  // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
-  const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT) : eew.map((slot) => slot.rect));
-  // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
-  const omitted = eewCount >= EEW_LIMIT && state.snapshot != null ? state.snapshot.current.eew.wire.omitted : 0;
+  const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   return {
-    shell, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, status, more: omitted >= 1 ? moreBox(clock, omitted + lostEew) : null,
+    shell, scale, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, more,
+    ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale }),
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
@@ -250,35 +255,38 @@ function faultRows(faults: readonly HostFault[]): ShellRow[] {
     : i === lastStopped ? strong(`${PLACE_NAMES[place]}の処理が止まっています。`, "FlEq を起動し直してください") : strong(`${PLACE_NAMES[place]}の処理が止まっています`));
 }
 
-function receivingRow({ failure, lostFrameAt }: DisplayHostView, nowMs: number): ShellRow {
+function receivingRow({ failure, lostFrameAt }: DisplayHostView, nowMs: number, foldAt: number): ShellRow {
   if (failure === "authRejected") return strong("受信を止めています", "API キーを確かめて、FlEq を起動し直してください");
   // 表に無い理由（後の版の FlEq から届いた時）で描画全体を例外にしない
   if (lostFrameAt == null) return strong(...(NEVER_CONNECTED[failure ?? "network"] ?? NEVER_CONNECTED.network));
   const lost = clockText(lostFrameAt, false), [, month, day] = lost.date.split("/");
-  return strong(`切断中・再接続を試行中／最終受信 ${lost.date === clockText(nowMs, false).date ? "" : `${Number(month)}月${Number(day)}日 `}${lost.time}`);
+  return foldable(foldAt, "切断中・再接続を試行中", `最終受信 ${lost.date === clockText(nowMs, false).date ? "" : `${Number(month)}月${Number(day)}日 `}${lost.time}`, "／");
 }
 
 // 緊急地震速報が警報に変わった時の 1 行（P4-SN-AC05）。時刻は発表の時刻で、無ければ字だけ（P4-SN-D-RED-NO-TIME）。訓練・試験は、頭の表示と灰色で通常の報と見分ける
-function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][number]): ShellRow {
+function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][number], foldAt: number): ShellRow {
   const normal = operation === "normal";
-  const texts: ShellText[] = [...(normal ? [] : [{ kind: "text", text: operation === "training" ? "訓練" : "試験", token: "eew-train" } as const]), { kind: "text", text, token: "eew-bold" },
-    ...(source?.reportTime == null ? [] : [{ kind: "text", text: `　${formatJstTime(source.reportTime, "second")}`, token: normal ? "ink" : null } as const])];
-  return { id: null, height: LAYOUT.status.alert, token: normal ? "status-alert" : "status-drill", texts: [{ kind: "group", token: null, texts }], continuation: [] };
+  const texts: ShellText[] = [...(normal ? [] : [{ kind: "text", text: operation === "training" ? "訓練" : "試験", token: "eew-train" } as const]), { kind: "text", text, token: "eew-bold" }];
+  const time = source?.reportTime == null ? null : formatJstTime(source.reportTime, "second"), timeText = (value: string): ShellText => ({ kind: "text", text: value, token: normal ? "ink" : null });
+  // 訓練・試験の札の右の空きも幅に数える（P4-DSC-AC03 (11)）
+  const folded = time != null && !fits(statusWidth(`${texts.map((part) => part.text).join("")}　${time}`) + (normal ? 0 : LAYOUT.space.s3), foldAt);
+  if (time != null && !folded) texts.push(timeText(`　${time}`));
+  return { id: null, height: folded ? LAYOUT.status.two : LAYOUT.status.alert, token: normal ? "status-alert" : "status-drill", texts: [{ kind: "group", token: null, texts }, ...(folded ? [timeText(time)] : [])], continuation: [] };
 }
 
 // host の値と wire の共通部から作る行。まだ 1 通も届いていない間・版が合わない間・終了の後は出さない（P4-SN-D-STOPPED）。
 // client.ts の外形の確かめは host・connection・channels・recovery・notices を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
-function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, silent: boolean): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
+function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, silent: boolean, foldAt: number): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
   if (snapshot == null || unsupported || snapshot.connection?.state === "stopped") return { strong: [], quiet: [], alerts: [] };
   const { host, connection, channels, recovery, notices } = snapshot;
   const failing = (channel: "desktop" | "sound"): boolean => channels?.[channel] === "isolated" || channels?.[channel] === "failing";
   const unverified = recovery?.eewUnverified;
   return {
-    strong: [...(host == null ? [] : faultRows(host.faults)), ...(host != null && connection?.state === "reconnecting" ? [receivingRow(host, nowMs)] : []),
+    strong: [...(host == null ? [] : faultRows(host.faults)), ...(host != null && connection?.state === "reconnecting" ? [receivingRow(host, nowMs, foldAt)] : []),
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
     quiet: [...(unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)]), ...domainRows(snapshot, silent)],
-    alerts: (notices ?? []).filter((notice) => notice.kind === "eewWarning").map(alertRow),
+    alerts: (notices ?? []).filter((notice) => notice.kind === "eewWarning").map((notice) => alertRow(notice, foldAt)),
   };
 }
 
@@ -331,11 +339,11 @@ const isForecast = fields<MapForecastLayer>({
   title: orNull(isString),
 });
 // 作れない時は地図だけを空にする。ここで受け止めないと、値の 1 か所の不具合でカードの続報と取消まで描かれない（P4-EMAP-D-FAULT）
-function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
+function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput, scale: MapDisplayScale): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
   const none = { map: [], marks: [], title: null, faults: [] };
   if (map == null || noShapes(map) || snapshot == null || unsupported) return none;
   try {
-    const layer = eewMap(snapshot, map), wrong = isForecast(layer);
+    const layer = eewMap(snapshot, map, scale), wrong = isForecast(layer);
     if (wrong != null) throw new TypeError(`map${wrong}`);
     return { ...layer, faults: [] };
   } catch (error) { return { ...none, faults: [{ reason: "mapThrew", error }] }; }
@@ -371,18 +379,17 @@ function tsunamiWire({ snapshot, unsupported }: ShellClientState): TsunamiWire |
 // 届いている津波の、予報区の番号と区分。通常の報の分だけが届く
 const tsunamiAreas = (state: ShellClientState): TsunamiWire["composites"][number]["forecast"] => tsunamiWire(state)?.composites[0]?.forecast ?? [];
 
-function tsunamiLines({ state, tsunamiLines: read }: ShellFrameInput): Readonly<{ map: readonly ShellMapPaint[]; rows: readonly ShellRow[] }> {
+function tsunamiLines({ state, tsunamiLines: read }: ShellFrameInput): Readonly<{ map: readonly ShellMapPaint[]; rowsAt: (foldAt: number) => readonly ShellRow[] }> {
   const lines = tsunamiAreas(state).flatMap(([code, cls]): ShellMapPaint[] => {
     const token = lineToken(cls);
     return token == null ? [] : [{ layer: "tsunamiArea", code, token, label: null, hatch: false, int7Edge: null }];
   });
   // 行の材料の不具合を例外のまま出すと、解除が届いても古い線が残る。材料が読めない時は、区域を言わずに行を出す（P4-TSL-AC03 (6)）
-  let rows: readonly ShellRow[];
-  try { rows = lineRows(state, read, lines.length); } catch { rows = [strong(LINES_FAILED)]; }
-  return { map: read === true ? lines : [], rows };
+  const rowsAt = (foldAt: number): readonly ShellRow[] => { try { return lineRows(state, read, lines.length, foldAt); } catch { return [strong(LINES_FAILED)]; } };
+  return { map: read === true ? lines : [], rowsAt };
 }
 
-function lineRows(state: ShellClientState, read: boolean | null, lineCount: number): readonly ShellRow[] {
+function lineRows(state: ShellClientState, read: boolean | null, lineCount: number, foldAt: number): readonly ShellRow[] {
   // 線を引けない区域（P4-TSL-AC04 (2)(3)）。省いた区域は重い順の後ろなので、届いた名前が全部、線の出る区分の時だけ数える
   const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal");
   const named = reports.flatMap((report) => report.unkeyed).filter((area) => lineToken(area.k) != null).sort((a, b) => lineWeight(b.k) - lineWeight(a.k));
@@ -392,9 +399,25 @@ function lineRows(state: ShellClientState, read: boolean | null, lineCount: numb
   if (read === false || lineCount === 0) return [strong(LINES_FAILED)];
   const name = named.find((area) => area.name.text.trim() !== "")?.name.text; // 名前の無い区域も空の字で届く。数にだけ入れる
   const where = name == null ? `${count} 区域の` : count === 1 ? `${name}の` : `${name} ほか ${count - 1} 区域の`;
-  // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分で、どちらにも字の間を足す（P4-LS-AC13）
-  const width = [...where + LINES_FAILED].reduce((sum, char) => sum + ((/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1) + LAYOUT.letterSpacing) * LAYOUT.status.char, 2 * LAYOUT.space.s3);
-  return [fits(width, LAYOUT.status.fold) ? strong(where + LINES_FAILED) : strong(where, LINES_FAILED)];
+  return [foldable(Math.min(foldAt, LAYOUT.status.fold), where, LINES_FAILED)];
+}
+
+// ---- 上の中央の行を折る・左へ寄せる（P4-DSC-AC03 (9)〜(11)）。foldAt は 1 行のまま置ける幅の上限（縮める前の px）で、寄せていない間は Infinity ----
+// 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分で、どちらにも字の間を足す（P4-LS-AC13）
+const statusWidth = (text: string): number => [...text].reduce((sum, char) => sum + ((/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1) + LAYOUT.letterSpacing) * LAYOUT.status.char, 2 * LAYOUT.space.s3);
+// joint は 1 行の時だけ間に置く字
+const foldable = (foldAt: number, first: string, second: string, joint = ""): ShellRow => (fits(statusWidth(first + joint + second), foldAt) ? strong(first + joint + second) : strong(first, second));
+
+// 津波の線が在る間は、行が北海道などの線を隠さないように左の列のすぐ右へ寄せ、長い行を折る。lines は線を引く予報区が在るか、shifted は左の列に右へずれたカードが在るか
+function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, shifted, title, scale }: Readonly<{ lines: boolean; shifted: boolean; title: boolean; scale: MapDisplayScale }>): Pick<ShellFrame, "status" | "statusLeft"> {
+  const plain = rowsAt(Infinity), { screen, left, shift, space, map } = LAYOUT;
+  // 100% では、ずれたカードの右に置くと、中央より多くの線を隠す（P4-DSC-D-STATUS-LEFT-FULL）
+  if (!lines || (shifted && scale === 100)) return { status: plain, statusLeft: null };
+  const folded = rowsAt(LAYOUT.status.foldLeft[scale] ?? Infinity);
+  const bottom = (rows: readonly ShellRow[]): number => statusBottom(rows, scale) + (title ? map.title.below + map.name.line + 2 * map.name.border : 0);
+  // 折ったために一番下の物が画面の外へ出るなら、折らずに中央（P4-DSC-D-STATUS-OVERFLOW）
+  if (bottom(folded) > Math.max(screen.h, bottom(plain))) return { status: plain, statusLeft: null };
+  return { status: folded, statusLeft: (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4 };
 }
 
 export { receiveShell, screenFrame, shellSync, tsunamiAreas };

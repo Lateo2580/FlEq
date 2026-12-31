@@ -121,7 +121,9 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
     ];
     for (const [text, snapshot, height = 48] of appears) for (const read of [true, null]) {
       const frame = draw(snapshot, read);
-      expect([words(frame), frame.status.map((item) => [item.height, item.token])]).toEqual([[text], [[height, "status-strong"]]]);
+      // 線の file が読めた後は、行を左へ寄せ、560px を越える行を折る（P4-DSC-AC03 (10)(11)）
+      const want = read === true && text.startsWith("富山県 ほか ") ? [text.replace("区域の", "区域の／"), 88] : [text, height];
+      expect([words(frame), frame.status.map((item) => [item.height, item.token])]).toEqual([[want[0]], [[want[1], "status-strong"]]]);
     }
     for (const snapshot of [withAreas(empty, [["102", "advisory"]]), ...appears.map(([, item]) => item)]) expect(words(draw(snapshot, false))).toEqual([ALL]);
     // 並び: 作れなかったカードの行のすぐ下、灰色の行と赤い 1 行の上。地図の行は一番下
@@ -129,7 +131,7 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
     const notice = { kind: "eewWarning", operation: "normal", text: "緊急地震速報が警報に変わりました", source: { reportTime: AT } };
     const crowded = Object.assign(some({ unkeyed: [TOYAMA] }), { recovery: { eewUnverified: { fromWallMs: AT, toWallMs: AT } }, notices: [notice] });
     for (const [read, text] of [[true, "富山県の津波の線を表示できません"], [false, ALL]] as const)
-      expect(draw(crowded, read, { input: { map: { scale: 100, areas: null, anchors: null, pref: null } } }).status.map((item) => textOf(item) ?? item.token)).toEqual(["表示できない情報があります（試験）", text, "緊急地震速報 16:30–16:30 は未確認", "status-alert", "地図を表示できません"]);
+      expect(draw(crowded, read, { input: { map: { areas: null, anchors: null, pref: null } } }).status.map((item) => textOf(item) ?? item.token)).toEqual(["表示できない情報があります（試験）", text, "緊急地震速報 16:30–16:30 は未確認", "status-alert", "地図を表示できません"]);
     registry.list = registry.product;
 
     // (c) 行が出ない組
