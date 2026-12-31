@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "02a22a20596f4d79c1e58b5566bd8997dd8ab0cae44c389d01fa01c5e8c0de66",
+    "sha256": "207f7713059bdf7ca4254fe2d5021a298cafe35f1ac9f3cd5abfec998a140b1f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -205,7 +205,7 @@
     "contractId": "P4-DISPLAY-SCALE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）のカード・時計・上の中央のお知らせの行の大きさを、設定で 100・90・80・70・60・50% の 6 つから選べるようにする。今は 100% に固定で、画面の近くで見る人には字が大きく、地図が狭い。直した後は、fleq config set displayScale 80 をして FlEq を起動し直すと、カード・時計・お知らせの行が 80% に縮み、縮んで空いた所に行が多く入り、地図の陸が大きくなる。設定画面は後の契約（P4-SETTINGS-REGION-001）で、それまでは設定コマンドで変える。津波の線が出ている間にお知らせの行を左へ寄せる事は、100% の画面も変える。発注は 2 回（届ける側・画面の側）、main への配送は 1 回。残る差は AC06 だけに書く。段ごとの数は reconstruction/contracts/p4-display-scale-tables.md。",
-    "baseOid": "unassigned",
+    "baseOid": "e476f8f7c342814abed66ef81106df9373bb8e7d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
