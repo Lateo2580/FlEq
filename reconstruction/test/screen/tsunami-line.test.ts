@@ -113,6 +113,8 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
       ["1 区域の津波の線を表示できません", some({ unkeyed: [area("", "warning")] })],
       [ALL, some({ unkeyed: [TOYAMA] }, [])],
       ["北海道太平洋沿岸東部 ほか 12 区域の／津波の線を表示できません", some({ unkeyed: [area("北海道太平洋沿岸東部", "advisory")], unknownAreas: 12 }), 88],
+      // 字の間 0 の幅は 744px、−0.04em で 712.8px（P4-LS-AC13）
+      ["石川県能登 ほか 2 区域の津波の線を表示できません", some({ unkeyed: [area("石川県能登", "advisory")], unknownAreas: 2 })],
       // 省いた区域は、届いた名前が全部、線の出る区分の時だけ数える（P4-TSL-AC04 (3)）
       ["富山県 ほか 3 区域の津波の線を表示できません", some({ unkeyed: [TOYAMA], omittedUnkeyed: 3 })],
       ["富山県の津波の線を表示できません", some({ unkeyed: [TOYAMA, area("福井県", "forecast")], omittedUnkeyed: 3 })],

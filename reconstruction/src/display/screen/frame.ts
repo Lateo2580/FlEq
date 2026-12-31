@@ -381,8 +381,8 @@ function lineRows(state: ShellClientState, read: boolean | null, lineCount: numb
   if (read === false || lineCount === 0) return [strong(LINES_FAILED)];
   const name = named.find((area) => area.name.text.trim() !== "")?.name.text; // 名前の無い区域も空の字で届く。数にだけ入れる
   const where = name == null ? `${count} 区域の` : count === 1 ? `${name}の` : `${name} ほか ${count - 1} 区域の`;
-  // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分
-  const width = [...where + LINES_FAILED].reduce((sum, char) => sum + (/[ -~｡-ﾟ]/.test(char) ? LAYOUT.status.char / 2 : LAYOUT.status.char), 2 * LAYOUT.space.s3);
+  // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分で、どちらにも字の間を足す（P4-LS-AC13）
+  const width = [...where + LINES_FAILED].reduce((sum, char) => sum + ((/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1) + LAYOUT.letterSpacing) * LAYOUT.status.char, 2 * LAYOUT.space.s3);
   return [width > LAYOUT.status.fold ? strong(where, LINES_FAILED) : strong(where + LINES_FAILED)];
 }
 
