@@ -1,0 +1,483 @@
+{
+  "meta": {
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "b4e5ca1c8ebf49e1270cf794f63e8eb0a1ea6f0622648a0a9dc485bd7874d093",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SC2-D-PRESS",
+        "kind": "作者",
+        "question": "右の列と左の列は、押してページを選べないままでよいですか？（ページの問い 1）",
+        "ruling": "「ページの表示を押すと送って止める」（2026-12-19 22:39）",
+        "status": "確定（作者、2026-12-19）",
+        "reason": "DS-PAGE-23。選択肢の説明は「「2/9」の表示を押すと次のページへ進み、その列の自動の送りが止まります。」（統合担当の字）。左の列の「1/5」にも当てるのは統合担当の読み（DS-OPEN-156）で、後の 3 つの問い（LEFT-LABEL・SHIFT・RESUME-LEFT）は、左の列を押して止められる前提で答えをもらっている"
+      },
+      {
+        "id": "P4-SC2-D-RETURN",
+        "kind": "作者",
+        "question": "手で止めた列を、操作の無いまま時間がたったら、自動のページ送りに戻しますか？",
+        "ruling": "「戻す（仮に 10 分）」（2026-12-20 14:59）",
+        "status": "確定（作者、2026-12-20）",
+        "reason": "DS-PAGE-31。10 分は仮の値で、Pi の画面で決め直す。新築の spec §8.5.5 の案「一定時間で勝手に再開する timeout は作らない」と D-AC09 は、この答えで改める"
+      },
+      {
+        "id": "P4-SC2-D-LEFT-LABEL",
+        "kind": "作者",
+        "question": "問い 3: 左の列（地震 24時間）を押して止めた時、止まっていることをどこに出しますか？",
+        "ruling": "「件数を「停止中」に替える」（2026-12-20 17:16）",
+        "status": "確定（作者、2026-12-20）",
+        "reason": "DS-PAGE-35。右の列の「停止中」の字と置き場は統合担当の決め（DS-PAGE-31）"
+      },
+      {
+        "id": "P4-SC2-D-SHIFT",
+        "kind": "作者",
+        "question": "問い 2: 左の列を止めている間に新しい地震が届いた時、止めたページの行を 1 行ずつ下へずらしますか？",
+        "ruling": "「ずらすようにしてください。」（2026-12-20 17:38、その他の欄）",
+        "status": "確定（作者、2026-12-20）",
+        "reason": "DS-PAGE-37。番号を保ち、中の行が替わる。右の列にも当てるのは統合担当の読み。同じ欄の後ろの字「単純に「新着あり」としましょう。」は 3 本目"
+      },
+      {
+        "id": "P4-SC2-D-MARK",
+        "kind": "作者",
+        "question": "確かめ: 列のページの表示（「3/12」「3/5」）は、今の形のままでよいですか？",
+        "ruling": "「今の形のままでよい」（2026-12-20 18:04）",
+        "status": "確定（作者、2026-12-20）",
+        "reason": "DS-PAGE-39。止めている間も「3/12」の字は同じ"
+      },
+      {
+        "id": "P4-SC2-D-DOT",
+        "kind": "作者",
+        "question": "緊急地震速報の大きいカードの点を押した時、どうしますか？",
+        "ruling": "「そのページへ移るだけ」（2026-12-21 21:52）",
+        "status": "確定（作者、2026-12-21）",
+        "reason": "DS-PAGE-44。前の統合担当の決め（点を押すとカードの中の送りが止まる、DS-PAGE-24 の末尾）は、この答えで無くなった。大きいカードに「停止中」と「再開」は置かない"
+      },
+      {
+        "id": "P4-SC2-D-RESUME-RIGHT",
+        "kind": "作者",
+        "question": "押して止めた右の列に、10 分を待たずに自動のページ送りへ戻すボタンを置きますか？",
+        "ruling": "「置く」（2026-12-21 22:13）",
+        "status": "確定（作者、2026-12-21）",
+        "reason": "DS-PAGE-46。選んだ説明の字は、灰色の「停止中」の右に「再開」、押すと 3/12 のまま 12 秒後に 4/12（統合担当の字。ボタンの字と見た目は仮）"
+      },
+      {
+        "id": "P4-SC2-D-RESUME-LEFT",
+        "kind": "作者",
+        "question": "問い 1: 止めた左の列（地震 24時間）にも、「地震の送りを再開」のボタンを置きますか？",
+        "ruling": "「置く（列の上）」（2026-12-27）",
+        "status": "確定（作者、2026-12-27）",
+        "reason": "DS-PAGE-50。2026-12-21 の時の、ボタンを右の列だけに置く形は、この答えで替わった"
+      },
+      {
+        "id": "P4-SC2-D-SPLIT",
+        "kind": "統合担当",
+        "ruling": "3 つに割った 2 本目。押す・止める・戻すだけ。新しい報への切り替え・明るくする・「新着あり」は 3 本目（作者の答え「すぐに切り替え」「新着のページへ移る」「新着のページから番号順（1/12）」ほかは、そこで受ける）",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "3 本目は、行の id の前との比べと、「新しく出た」の判定が要る。本契約は要らない"
+      },
+      {
+        "id": "P4-SC2-D-DELIVERY",
+        "kind": "統合担当",
+        "ruling": "2 本目と 3 本目は、別の配送でよい。ただし、2 ページ以上になる列のカードが入った後は、2 本目だけの画面を作者に使ってもらわない（Pi の画面・fleq-live）。「地震 24時間」のカード（P4-QUAKE-CARD-001）が先に入るので、2 本目を配送した時から当たる。旧築からの切替も、3 本目が入るまでしない。この条件は、計画の順の表と、fleq-live の版を上げる手順に書いてある（AC08）",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "2 本目だけの間は、止めた列へ届いた新しい警報を知らせる字が無い（AC07 (1)）。作者が「戻す（仮に 10 分）」の後に選んだのは、止めた列に「新着」の字が出る形なので、使う画面では 2 本を離さない。新築はまだ使われていない（動いているのは旧築）ので、main に 2 本目だけが在る間の差は記録だけでよい。同じ配送に束ねると、3 本目が待つ物（行の id を持つカード、「新しく出た」の判定）まで 2 本目が待ち、1 回に見る差も大きくなる"
+      },
+      {
+        "id": "P4-SC2-D-WHO-MOVES",
+        "kind": "統合担当",
+        "ruling": "番号を替えるのは 2 つだけ: 時間で替えるのは 1 秒ごとの処理、押して替えるのは押した時の処理。描く処理と受信の処理は替えない",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "P4-SCENE-001 の「番号を替えるのは 1 秒ごとの処理だけ」を、時間の分に限る。押下まで 1 秒の処理を待たせると、押してから画面が替わるまで最大 1 秒かかる。押して替えた時も、開いた・上げた状態は時間の送りと同じに変わらない（P4-SCN-D-SHELL。今の左の列は、どのページも同じ高さ）"
+      },
+      {
+        "id": "P4-SC2-D-FROM-DRAWN",
+        "kind": "統合担当",
+        "ruling": "「次のページ」は、押した時に描いてあった番号の次。点は、描いてあった点の番号のページ",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "時間で番号が進んだ後、まだ描いていない間に押すと、状態の番号から数えた時に 1 ページ飛ぶ。押した人が見ていた画面で決める（P4-DS2-D-STALE-PAGE-PRESS=A と同じ向き）。D-AC09 の「timer 同時発火では手動が勝つ」も、これで満ちる"
+      },
+      {
+        "id": "P4-SC2-D-TWELVE",
+        "kind": "統合担当",
+        "ruling": "点と「再開」の後の 12 秒は、押した後の最初の 1 秒の処理を数え始めにする。移ったページは 12〜13 秒出る",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "作者に見せた字は「押した時から 12 秒後」（DS-PAGE-45 の (1)、統合担当の仮の決め）。押した時に 0 に戻すだけだと 11〜12 秒になり、短く切れる事がある。P4-SCENE-001 の 1 ページ目と同じ数え方"
+      },
+      {
+        "id": "P4-SC2-D-OPERATION",
+        "kind": "統合担当",
+        "ruling": "10 分を数え直す操作は、その列のページの表示を押した時だけ。ほかの列・地図・カードを上げる押下・マウスを動かす事・受信では数え直さない",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "作者に見せたのは（22:13 のページ、「リーベの読み」、DS-PAGE-45 の (2)）、その列を押した時に数え直す事と、受信では数え直さない事だけ。上げる押下・ほかの列・地図・マウスは、同じページで「まだ決まっていない物」と書いた分で、ここで決めた。何でも数え直すと、ほかの操作をしている間、止めた列の残りのページが出ない時間が延びる。DS-OPEN-172 の (5)"
+      },
+      {
+        "id": "P4-SC2-D-LAST",
+        "kind": "統合担当",
+        "ruling": "最後のページで押すと 1 ページ目",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "時間の送りと同じ順（DS-PAGE-53 の「最後のページの次は 1 ページ目」と同じ向き）。前のページへ戻る操作は図に無いので、これが無いと、最後で止めた人が 1 ページ目を読む方法が無い。DS-OPEN-156"
+      },
+      {
+        "id": "P4-SC2-D-FORGET",
+        "kind": "統合担当",
+        "ruling": "1 ページに減ったら、止めた事も忘れる。また 2 ページ以上になった時は、1 ページ目から自動で送る",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "spec §8.5.5 の案の 6「再び複数になっても、手動停止中なら停止を維持する」と逆。場面（合成）: 右の列を 2/2 で止める → 14:02 に解除で 1 ページ → 14:03 に新しい警報が 2 ページ目に入る。止めたままだと、「再開」の字も消えていた人には分からないまま、その警報が 10 分近く出ない。忘れる形では 14:03 から 13 秒までに出る。DS-OPEN-172 の (9)"
+      },
+      {
+        "id": "P4-SC2-D-DIM",
+        "kind": "統合担当",
+        "ruling": "暗いカードの上と、カードを開いている間は、ページの操作を描かない。出るのは「停止中」と番号の字だけで、どちらも押せない。「再開」も描かない。押した時の答えは今のまま（上げる・開く・閉じる）",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "1 回の押下で 2 つの事をしない。どの場所を押しても、答えは「ページの操作の上ならページだけ、ほかは今のまま」の 1 つに決まる。DS-OPEN-164 の (6)"
+      },
+      {
+        "id": "P4-SC2-D-SIZE",
+        "kind": "統合担当",
+        "ruling": "押せる所を字より広く取る。大きさは AC05 (1)",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "左の列は、押し損ねても今は何も起きないが、開いたカードの契約が入るとカードが開く（DS-LAYER-08）。左の高さが見出しの行の 90 でなく 70 なのは、見出しの行の下の 20 に、最初の地震の行が手前に重なって描かれるため。点は 12px で間が 12px なので、間も両側の点に分けて、押しても何も起きない所を無くす"
+      },
+      {
+        "id": "P4-SC2-D-TARGET",
+        "kind": "統合担当",
+        "ruling": "押した相手は、画面に描かれた物そのもので決める。押せる所の矩形を frame の値にしない",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "描く字と、左のボタンの場所は、frame の値のまま（AC03 (8)）。字の幅を宣言すると、書体や字の間が替わった時に、描かれた字と押せる所がずれる。描かれた物で決めれば、緊急地震速報のカードに隠れた所が押せない事も、別に書かずに満ちる。大きさを読む API は使わない（P4-DS-AC11 (3) のまま）"
+      },
+      {
+        "id": "P4-SC2-D-KEY",
+        "kind": "統合担当",
+        "ruling": "キーボードでも押せるようにする。Tab で選び、Enter か Space",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "spec §8.5.5 の案の 4「keyboard でも選択可能にする」に合わせる。今の画面のほかの操作（カードを上げる・開く）はキーで押せないままで、この契約では広げない。ブラウザのボタンの部品をそのまま使い、キーの割り当ては作らない"
+      },
+      {
+        "id": "P4-SC2-D-HOVER",
+        "kind": "統合担当",
+        "ruling": "マウスが乗ると、ページの表示と点はカーソルが指の形になるだけ。「再開」と「地震の送りを再開」は、枠も明るくする",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "DS-LAYER-44（押せる物はカーソルを指の形にし、枠を明るくする）。ページの表示と点には枠が無い。止まっている画面は変わらない。DS-OPEN-156。カードを上げる・開く方の形は、S1 の残り"
+      },
+      {
+        "id": "P4-SC2-D-NO-DOTS",
+        "kind": "統合担当",
+        "ruling": "右の列のページの表示から、点を外す（7 ページまで出ている今の形をやめる）",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "作者の裁定（DS-PAGE-17、2026-11-27 18:21）が、製品に当たっていない。点が残ると、「3 つ目の点を押すと 3 ページ目」と読めるが、列は次のページへ進むだけ（DS-PAGE-23）。計画では C0 の持ち分だが、この行を作り直す本契約で当てる"
+      },
+      {
+        "id": "P4-SC2-D-LEFT-BUTTON-PLACE",
+        "kind": "統合担当",
+        "ruling": "「地震の送りを再開」の左端は、「左列を格納」のボタンが無い間も、その右に当たる場所（左から 247.4px）に固定する",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "格納の契約が入った時に、ボタンが動かない。列を格納している間に出さない事（DS-PAGE-52 の (2)）は、格納の契約が持つ。改訂（実装の 1 巡目の後）: 起草の時は、画面の値に矩形を持つ形（件数の箱 more と同じ形）だったが、宣言した幅と本物の書体の字の幅が 4px ずれ、左右の内側が 26px になった。画面の値は字・左端・上端だけにし、幅は字に従わせる。publicTypes の ShellFrame と allowedPaths の型の項は、この形に直した。利用者に出る差は、ボタンの幅が 283.8px になる事だけ（字の間を替えると、幅も替わる）"
+      },
+      {
+        "id": "P4-SC2-D-MANY",
+        "kind": "統合担当",
+        "ruling": "緊急地震速報の大きいカードが 17 ページ以上の時は、押して送る操作を置かない",
+        "status": "確定（統合担当の決め、2026-12-28）",
+        "reason": "点が無い（DS-PAGE-21）。作者の答えは点の話だけ。時間の送りで全部のページは出る（17 ページで 204 秒）。手元の電文でいちばん多いのは 44 区域の 13 ページ（製品のカードの値。P4-SCENE-001）で、17 ページ以上は合成だけ。D-AC08 の「ドットで全ページへ到達」は、16 ページまでになる。DS-OPEN-172 の (2)"
+      },
+      {
+        "id": "P4-SC2-D-LEFT-ONLY",
+        "kind": "統合担当",
+        "ruling": "画面を押す操作は、マウスは左ボタンだけを受ける。指とペンは今のまま。カードを上げる・開く・閉じる押下も同じ処理なので、同じ扱いにする。画面の字の選択を止める",
+        "status": "確定（統合担当の決め、2026-12-31）",
+        "reason": "DS-ALL-19 の候補 20（作者の採否の言葉は無い）。右ボタンで「2/12」を押すと、気付かないまま列が 10 分止まる。設定の入力欄は選択を止める対象から除くと決めてあるが、今の /display に入力欄は無いので、除く条件は書かない（入力欄を足す契約が書く）。キーの操作は変えない"
+      },
+      {
+        "id": "P4-SC2-D-START",
+        "kind": "作者",
+        "question": "新築の「ページを止める操作」（P4-SCENE-002）と「到達予想時刻の欄」（P4-EEW-CONDITION-WIDE-001）の実装を、手元で始めてよいですか？",
+        "ruling": "「2 本とも始める (推奨)」（2026-12-31 夜）",
+        "status": "確定（作者、2026-12-31）",
+        "reason": "実装を手元で始める許し。push はしない（見せた条件）。push は画面を見せてから別に聞く。原文は作業ノート（repo 外）の「12-31 夜の問いと答え（2 回目）」の 2"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験のカードの点も同じに押せる"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SCENE-002",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）で、ページを押して送れるようにする。P4-SCENE-001 の後は、どのページも時間でしか替わらず、読んでいる途中でも 12 秒で替わる。直した後は、右の列・左の列の「3/12」を押すと次のページへ進んで止まり、「再開」を押すか、操作の無いまま 10 分たつと、自動に戻る。緊急地震速報の大きいカードは、点を押すとそのページへ移り、自動の送りは続く。S1 の発注 1 を 3 つに割った 2 本目。P4-QUAKE-CARD-001（地震 24時間のカード）の後に入れるので、配送した時から、地震が 2 ページ以上ある日の左の列と、大きいカードの点で使える。右の列は、気象の警報のカードが入った時から。残る差は AC07 だけに書く。止めた列へ届いた新しい警報を知らせる「新着あり」は 3 本目で、2 本を離して使う画面に出さない（P4-SC2-D-DELIVERY）。",
+    "baseOid": "215767cf429f47008cfbee75307b1f05a1cf143c",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-scene.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-display-shell-004.json",
+      "reconstruction/contracts/p4-shell-types.json",
+      "reconstruction/contracts/p4-screen-reconnect.json",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/contracts/p4-eew-cancel-card.json",
+      "reconstruction/contracts/p4-tsunami-line.json",
+      "reconstruction/src/display/screen/pages.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/test/screen/pages.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/paginate.test.ts",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/shell-types.test.ts",
+      "reconstruction/test/screen/card-fault.test.ts",
+      "reconstruction/test/screen/eew-map.test.ts",
+      "reconstruction/test/screen/tsunami-line.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/map/smoke.mjs",
+      "reconstruction/contracts/p4-scene-002.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/pages.ts（止めた事・10 分・押した時の番号を足す。12 秒と 600 回の宣言もここ）",
+      "reconstruction/src/display/screen/main.ts（押した相手の見分け、ページの操作の要素とキー、描いた後に選んだ操作を戻す所、「停止中」・ボタンを描く所）",
+      "reconstruction/src/display/screen/frame.ts（右の列の「停止中」「再開」の字と、左のボタンの字と場所を返す、左の見出しの件数の字を替える、右の列の点を外す）",
+      "reconstruction/src/display/screen/layout.ts（ページの表示の点の欄を消す 1 行だけ）",
+      "reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（ボタンの大きさと場所、「停止中」・ボタン・押せる所・字の選択を止める CSS だけ。.dot の CSS と dots の値は、緊急地震速報の大きいカードの点が使うので残す）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellFrameInput に列ごとの止めた印の必須の欄、ShellDrawMark に「停止中」と「再開」の字の欄、ShellFrame に左のボタンの字と、左端・上端の欄（無ければ null。幅は字に従うので、画面の値に持たない。字の間を替えても左右の内側は 24px のまま）、ShellPageMark と ShellDrawMark から点の欄を消す、その注の字だけ）",
+      "reconstruction/test/screen/pages.test.ts（T01・T02 を足す。今ある入力に止めた印の欄を足す。止めた事の覚え方で PageState の形が変わる分だけ、今ある書き方を合わせる。期待の値は変えない）",
+      "reconstruction/test/screen/frame.test.ts（T03 を足す。今ある入力に止めた印の欄を足す。点の期待 2 つは、NO-DOTS に合わせて替える）",
+      "reconstruction/test/screen/paginate.test.ts（点の期待 2 つを消す事と、P4-QCD-T03 の入力に止めた印の欄を足す事だけ。この入力は型を言い換えて組むので、欄が無くても型検査は落ちない）",
+      "reconstruction/test/screen/eew-cards.test.ts・reconstruction/test/screen/shell-types.test.ts・reconstruction/test/screen/card-fault.test.ts・reconstruction/test/screen/eew-map.test.ts・reconstruction/test/screen/tsunami-line.test.ts（入力に止めた印の欄を足すだけ）",
+      "reconstruction/test/screen/screen-fixture.ts（frameOf が組む ShellFrame に、左のボタンの欄 null を足すだけ）",
+      "reconstruction/test/screen/smoke.mjs（T04 の場面。T10-e2 の点の期待は、NO-DOTS に合わせて替える。main.js の差し替えの字〔押下・pages・turnPages の行〕と、ページの字を読む要素の選び方〔T10-e2・T10-b・P4-QCD-T04・P4-SCN-T03〕は、製品の形に合わせる。期待の値は変えない）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC08 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-SCENE-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-DISPLAY-SHELL-004",
+      "P4-SHELL-TYPES-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-CANCEL-CARD-001",
+      "P4-QUAKE-CARD-001",
+      "P4-TSUNAMI-LINE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrameInput",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellDrawMark",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellPageMark",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellFrame"
+    ],
+    "publicFunctions": [
+      "pages.ts に、押した時の後の番号・秒・止めた事を返す純粋な関数を足す（入力は、前の状態、描いてある ShellFrame、その画面の報の最大予測震度の段、押した操作）。時刻を受けない。無いと、10 分の数えと「描いてあった番号の次」を、DOM を触る main.ts の外で試験できない。画面の外へ公開する物は置かない（P4-DS-AC01 (6)）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__77_01_26_240613_VXSE45"
+    ],
+    "sequenceIds": [
+      "O11"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-SC2-RES-01",
+        "target": "止めた列を自動に戻すまで",
+        "limit": 600,
+        "unit": "回（1 秒ごとの処理）",
+        "scope": "左の列・右の列ごと。その列のページの表示を押すたびに数え直す。10 分は仮の値で、Pi の画面で決め直す。覚える相手は P4-SCN-RES-01 の 3 つのまま増えず、列の 2 つに数が 1 つ増えるだけ",
+        "source": "AC02 (2)、P4-SC2-D-RETURN"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "止めた事と 10 分の数え（ページを開いている間だけ。読み直すと自動で送る）"
+    ],
+    "outOfScope": [
+      "新しい報のページへの切り替え・背景を明るくする・「新着あり」・「再開」で新着のページへ移る事・覆いが取れた時の切り替え（DS-PAGE-26〜30・32〜34・36・38・40〜43・49・51〜54）。「新着あり」を押した時も、列は止まったままで、10 分をその時から数え直す事（DS-PAGE-45 の (2)・(3)）。3 本目",
+      "列の格納と、格納している間に「地震の送りを再開」を出さない事（DS-LAYER-68〜70、DS-PAGE-52 の (2)）。格納の契約",
+      "津波のカードの中のページ: 列を止めた時に一緒に止めるか、押して送る・止める操作、進み方。左の列のカードの高さがページごとに違う時に、送った後の覆いの判定を足す事（P4-SCN-D-SHELL。時間の送りと、押した送りの両方）。T0（津波のカードの契約）が決める",
+      "開いた地震 24時間のカードの ◀ ▶・「閉じる」（DS-LAYER-24〜27）と、開いている間の押下を実際のブラウザで見る事（今の製品に、押して開くカードは無い。P4-QCD-AC08 (3)）。開いたカードの契約",
+      "カードを上げる・開く方の、マウスが乗った時の形とキーの操作（DS-LAYER-44 の残り）。S1 の残り",
+      "止めていない列で行がずれた時の番号（P4-SCN-D-KEEP-NUMBER の「番号のまま」で閉じた）。止めた列は P4-SC2-D-SHIFT",
+      "S1 の発注 2（地図の操作）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SC2-AC01",
+        "requirement": "列のページの表示を押した時。(1) 2 ページ以上ある列の「2/12」を押すと、描いてあった番号の次のページがすぐ出て（次の描画。1 秒の処理を待たない）、その列は止まる。最後のページの次は 1 ページ目。止めている列でもう 1 度押すと、また次のページへ進み、止まったまま (2) 止まっている間、その列の番号は時間で替わらない。ほかの列と、緊急地震速報の大きいカードの中は止まらない (3) 止めても戻しても、ページの割り・ページの数・行の高さは変わらない (4) 押下は、開いた・上げた・下げたの状態を変えない。左の列の「2/5」を押しても、カードは開かない (5) 止めている間の受信は、番号も、止まっている事も、10 分の数えも変えない（続報・取消・接続や保存の状態だけの更新・別の streamId の値で同じ）。中の行は、届いた並びに替わる。番号がページの数を越えたら最後のページで、止まったまま (6) 緊急地震速報のカードが出る・消える・件数が替わる時も、取消のカードが右の列へ下りる時（P4-EEW-CANCEL-CARD-001）も、止めた事は続く (7) 場面（作者に見せた作り物。時刻は押した後の最初の処理）: 14:00:05 に右の列の「2/12」を押す → すぐ 3/12。14:00:12・14:00:24 を過ぎても 3/12 → 14:00:40 にもう 1 度押す → 4/12 で止まったまま",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/pages.ts",
+          "reconstruction/contracts/p4-eew-cancel-card.json",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-display-shell-002.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC02",
+        "requirement": "自動に戻る時。(1) 「再開」か「地震の送りを再開」を押すと、止まっている事がすぐ消え、今のページのまま、そこから 12〜13 秒で次のページへ進む (2) その列のページの表示を最後に押してから、10 分〜10 分 1 秒で、押さなくても戻る。戻った後は (1) と同じ。10 分は、1 秒ごとの処理の 600 回で数える（12 秒と同じ数え方。パソコンの時計が直されても動かない） (3) 「画面の更新が止まっています」の間も、10 分は進み、押す操作も効く (4) 忘れる時: その列が 1 ページになったと 1 秒の処理が見た時（左の列でカードを開いた時、カードが 0 枚の時、値の版が合わずカードを出さない時を含む）と、読み直した時。どれも、次は 1 ページ目から自動で送る (5) 場面（押した後の最初の処理の時刻で書く）: 14:00:05 に 3/12 で止める → 何も押さない → 14:10:05 に「停止中」が消え、3/12 のまま → 14:10:17 に 4/12。途中の 14:09:59 に押すと 4/12 になり、戻るのは 14:19:59 (6) 場面: 14:00:05 に 3/12 で止める → 14:05:05 に「再開」 → 3/12 のまま → 14:05:17 に 4/12 → 14:05:29 に 5/12",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/pages.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-screen-reconnect.json",
+          "docs/specs/reconstruction-display-design.md",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC03",
+        "requirement": "止まっている事の見せ方と、ボタン。(1) 右の列: いちばん下のカードのページの表示の行の左端（カードの左端から 24px。「3/12」の右の空きと同じ。統合担当の決め）に、灰色の「停止中」、その右に「再開」のボタン。「3/12」は今の場所（右端）と今の字のまま。間は 12px。暗い時と、カードを開いている間は「再開」を描かず、「停止中」と「3/12」の字だけ。「再開」と「3/12」の間は空けておく（3 本目の「新着あり」の場所） (2) 左の列: 見出しの件数（「25 件」）が「停止中」に替わる。「3/5」はそのまま。戻ると件数に戻る。見出しの高さは変わらない (3) 左の列を止めている間だけ、列の上の余白に「地震の送りを再開」のボタンを出す。左端 247.4・上端 1.25・高さ 37.5（1920×1080 の画面の px）。緊急地震速報のカードに左の列が覆われて暗い間も、この場所に出て、押せる（暗いカードの上ではないため）。カードを開いている間は出さない (4) どの字も 30px。ボタンは、面がカードと同じ色、字が白（ink）、2px の灰色（ink-muted）の枠、高さ 37.5、左右の内側 24px。大きさと色は tokens.ts に宣言する (5) 右の列のページの表示は、ページの数によらず字だけで、点を出さない (6) 2 ページ以上で動いている列には、「停止中」もボタンも出さない。緊急地震速報の大きいカードには、どちらも出さない (7) 入力の条件: 左の列でページの表示を持つカードの 1 行目は、名前と件数の 2 つの字（P4-QUAKE-CARD-001 の AC01 (3)。件数が後ろ） (8) 「停止中」「再開」「地震の送りを再開」の字と、左のボタンの場所は、画面の値（ShellFrame）に在る。DOM は、その字を描くだけ（P4-DS-AC08 (2)(11) のまま）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/quake-cards.ts",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/src/display/screen/tokens.ts",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC04",
+        "requirement": "緊急地震速報の大きいカードの点。(1) 点を押すと、その点のページがすぐ出て、自動の送りは続く。そのページは、押した時から 12〜13 秒出る (2) 今のページの点を押すと、ページはそのままで、12 秒を数え直す（読み続けたい人は、これを繰り返す） (3) 押した後に、最大予測震度の上がった続報が描かれたら、次の 1 秒の処理で 1 ページ目へ戻る。押す直前に、上がった続報が描かれていた時も同じ（押すとその点のページがすぐ出るが、上がった事を優先し、次の 1 秒の処理で 1 ページ目へ戻る。統合担当の決め 2026-12-31）。比べる相手は、1 つ前の 1 秒の処理が見た段と、押した時に画面に描いてあった報の段の、低い方（使うのは次の 1 秒の処理だけで、その後と、押していない時は P4-SCENE-001 の AC03 (1) のまま）。次の 1 秒の処理までに段が元へ下がった時（5弱 → 6弱を描く → 押す → 5弱を描く）は、上がったと数えず、押したページのまま。続報と押下が 1 秒の中に重なっても、左右の列を止めていても同じ。例: 09:00:00 の処理の時は 6弱 → 09:00:00.2 に 5弱の続報を描く → 09:00:00.5 に 3 つ目の点を押す → 09:00:00.8 に 6弱の続報を描く → 09:00:01 に 1 ページ目。逆の順の例: 09:00:00 の処理の時は 5弱 → 09:00:00.2 に 6弱の続報を描く → 09:00:00.5 に 3 つ目の点を押す → すぐ 3 ページ目 → 09:00:01 に 1 ページ目 (4) 17 ページ以上（点が無い）は押せない。小さいカードと、暗くなっている大きいカードの点も押せない (5) 数え始める前（カードが出てから最初の 1 秒の処理まで）に押しても効く (6) 場面（時刻は同じ書き方）: 09:00:12 に 2/7 → 09:00:20 に 3 つ目の点を押す → すぐ 3/7 → 09:00:32 に 4/7（押さなければ 09:00:24 に 3/7、09:00:36 に 4/7）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/pages.ts",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/contracts/p4-scene.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC05",
+        "requirement": "押せる所・手掛かり・キー。(1) 押せる大きさ（1920×1080 の画面の px。小さい画面では全体と一緒に縮む）: 右の列の「3/12」は、字の左 6px からカードの右端まで、高さはカードの下端から 45.5。左の列の「3/5」は、字の左右に 8px ずつ、高さは見出しの行の上端から 70（下の 20 は最初の地震の行が重なる）。「再開」と「地震の送りを再開」はボタンの見た目のとおり。点は、点と両側の間の半分（幅 24、今のページの点は 28）、高さはカードの一番下の行の全部。見た目の位置は、点も字も今と同じ (2) マウスが乗ると、どれもカーソルが指の形になる。「再開」の 2 つは枠が白（ink）になる。押した瞬間の動きや色の変化は足さない。押せた事は、ページの番号と「停止中」で分かる (3) 指とマウスで効くのは押した時（離した時ではない）。カードを上げる押下と同じ。マウスは左ボタンだけで、右や中のボタンでは、ページも、カードを上げる・開く・閉じる事も動かない。指とペンは今のまま。画面の字は、なぞっても選ばれない。キーは (6) (4) 1 回の押下は 1 つの事だけをする。ページの操作の上ならページだけ、ほかは今のまま。暗いカードの上と、カードを開いている間は、ページの操作を描かないので、番号の字の上を押しても今のまま（上げる・開く・閉じる） (5) 新しい値を受けた後、描くまでの間の押下は効かない（今のカードの押下と同じ、P4-DISPLAY-SHELL-002）。時間で番号が替わった後、描くまでの間の押下は、描いてあった画面で決める。例: 14:00:12 に番号が 3 になり、画面はまだ「2/12」の時に押す → 3/12 で止まる（4/12 にならない） (6) Tab で、出ているページの操作へ順に移り、Enter か Space で (3) の押下と同じ事が起きる。キーが効く時はブラウザの標準のボタンのまま（Space は離した時）で、効いた時に出ている番号を基準にする。キーで選んだ時だけ、選んでいる物に枠が付く（マウスで押した時は付かない）。キーで押してページが替わっても、同じ操作が選ばれたまま。暗いカードとカードを開いている間は選べない。読み上げの名前は、ページの表示が「次のページへ進めて止める、今は 3/12」、点が「3 ページ目」で、今のページの点にはその印を付ける (7) ブラウザの「動きを減らす」の指定は、止める・戻す・送るのどれも変えない。指定があるだけで止まる事は無い",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell-002.json",
+          "docs/specs/reconstruction-display-design.md",
+          "docs/specs/reconstruction-p0-contracts.md"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC06",
+        "requirement": "費用。(1) timer も購読の数も、止める・戻すの繰り返しで増えない。10 分の数えは、今ある 1 秒の処理の中 (2) 描き直しは、押した時に 1 回、戻った時に 1 回。1 ページに減って止めた事を忘れる時は、減った値を受けた時の描画だけで、忘れた処理では描き直さない。止めている間、番号の替わらない秒に描き直さない（分の境目は今のまま） (3) 大きさを読む API と observer を使わない（P4-DS-AC11 のまま）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell-004.json"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC07",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。(1) 【身を守る情報】止めた列に新しい警報が届いても、画面に何の知らせも出ない（3 本目の「新着あり」が入るまで）。出るのは、最後に押してから 10 分の後の、そのページの順番。最も長くて 12 ページで 12 分 13 秒（10 分＋12×11 秒＋数え始めの 1 秒）で、押すたびに延びる。行がずれると、もっと延びる（P4-SCENE-001 の AC06 (3)）。危険警報（レベル4）でも、右の列で見分けは付かない。全部のページに出る特別警報の小さいカードと、気象の地図の塗りが入るまでは、特別警報も同じ。場面（作者に見せた作り物）: 14:00:05 に 3/12 で止める → 14:03:00 に滋賀県の警報が 12 ページ目に届く。画面は 3/12 のまま → 14:10:05 に自動に戻る → 14:11:53 に 12/12（届いてから 8 分 53 秒）。止めていなければ、最も長くて 132 秒 (2) 左の列も同じ。件数が「停止中」に替わっているので、増えた事も読めない。場面（電文は実配信、押したのは作り物。ほかの地震は数えない）: 2024-01-01 20:30:31 に 3/5 で止める → 20:31:29 に新しい地震が届き、1/5 の先頭に入る。3/5 の行は 1 つずつ下へずれる → 20:40:31 に戻る → 20:41:07 に 1/5（9 分 38 秒） (3) 止めている間、ほかのページは出ない。押すたびに 10 分が延び、押し続ける間は自動に戻らない。間違って 1 回押しただけでも、「再開」を押すか 10 分たつまで止まる (4) 止めたページの中の行が替わる。1 ページ分の新しい行が前に入ると、読んでいた行は全部次のページへ移り、番号は同じ。左の列を 5/5 で止めていると、押し出された行は、画面のどこにも出ない（P4-QCD-AC09 (1)）。津波の警報が出た時と解除された時は、行の高さが替わり、多くの行が一度にずれる（同 (8)） (5) 緊急地震速報のカードに覆われて暗い右の列には「再開」が出ない。「3/12」も隠れるか、見えていても押せない。カードを 1 回押して手前へ出してから押す。地震のカードを開いている間も、止めた右の列の「再開」が消え、閉じるまで押せない（カードを押して開けるようになった後の差。(7) の開いて閉じる時も同じ）。左の列は、「停止中」の字が隠れてボタンだけが残る事がある (6) 10 分で戻る時、誰も押していないのにページが動き出し、理由は出ない。列を手前へ出して読んでいる間も、10 分は数え直さない (7) 左の列を止めてからカードを開いて閉じると、止めた事が消え、1/5 から送る。1 ページに減った時も同じ (8) 前のページへ戻る操作は無い。1 つ前を読むには、残りのページを全部押して回る (9) 大きいカードの点は、押しても 12〜13 秒で次へ替わる。最大予測震度が上がると、読んでいる途中でも 1 ページ目へ戻る。上がった続報が描かれた直後（次の 1 秒の処理の前）に点を押すと、そのページは 1 秒までしか出ずに 1 ページ目へ戻る。押した人には、押した事が取り消されたように見える。同じ 1 秒のうちに段が上がってまた下がった時は、1 ページ目へ戻らない。読むには、もう 1 度押す。17 ページ以上は、読みたいページまで待つ (10) 右の「再開」は列の下の端、左の「地震の送りを再開」は画面の上の端で、場所と字が違う (11) 描き終わる前に続けて 2 回押すと、1 回と同じ。受信の直後の押下は、効かない事がある（1 回の描画の間）。Space を押してから離すまでに画面が描き替わった時も、効かない事がある (12) 背面のタブでは 10 分の数えが遅れ、前に出した後もしばらく止まっている事がある (13) 右の列を 1 ページ目のほかで止めている間に、緊急地震速報の取消のカードが下りると、電文の取消の文は 1 ページ目にしか出ないので、カードが残る 10 分の間に 1 度も出ない事がある。「取消」・震源・時刻は、どのページにも出る（P4-CCD-AC05 (2)） (14) 画面の字を選んで写す操作が無くなる。マウスの右や中のボタンでカードを上げる事もできなくなる（P4-SC2-D-LEFT-ONLY）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-eew-cancel-card.json",
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-scene.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-SC2-AC08",
+        "requirement": "隣の契約と文書の字（統合担当だけ）。P4-SCENE-001 の「番号を替えるのは 1 秒ごとの処理だけ」と「比べる相手は、1 つ前の 1 秒の処理が見た段」と「止める・戻す操作は、まだ無い」、P4-QUAKE-CARD-001 の見出しの 2 つの字と範囲外の行、P4-EEW-CANCEL-CARD-001 の取消の文の残る差、P4-DISPLAY-SHELL-001 の番号を替える者・押下の相手・右の列の点、P4-DISPLAY-SHELL-002 の押下（マウスは左だけ）、P0 spec の §8.5.5 の案（4・6 と、手動と自動の調停）・D-AC08・D-AC09、表示設計 spec の DS-LAYER-44 と DS-PAGE・DS-OPEN の行、計画の S1 と C0 の行に、本契約の決めと番号を足す。3 本目が入るまで使わせない条件（P4-SC2-D-DELIVERY）は、計画の順の表の行と、fleq-live の版を上げる手順（作業ノート、repo 外）に書いてある。前と後の字は作業の記録（repo 外）に在る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-eew-cancel-card.json",
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SC2-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC2-AC01",
+          "P4-SC2-AC02"
+        ],
+        "behavior": "受入条件。pages.test.ts の表の it 1 つ（手製の ShellFrame。毎回新しい object）。(a) AC01 (7) と AC02 (5) の時系列: 押した後の数え始めの 1 回の後、599 回目まで止まったまま、600 回目に自動に戻り、そこから 12 回目で次のページ。途中で押すと数え直す (b) AC02 (6) の「再開」 (c) 右を止めても左は進む (d) 12/12 で押すと 1/12 (e) 描いてある番号が 2、状態の番号が 3 の時に押すと 3 (f) 止めた 5/5 が 4 ページに減ると 4/4 で止まったまま、1 ページになってまた 3 ページになると 1 ページ目から自動"
+      },
+      {
+        "testId": "P4-SC2-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC2-AC04"
+        ],
+        "behavior": "受入条件。pages.test.ts。予報 77_01_26 の製品の緊急地震速報のカードで、2 ページ目の途中に 3 ページ目を押すと、数え始めの 1 回の後、11 回目まで 3 ページ目、12 回目で 4 ページ目。今のページを押すと、番号はそのままで 12 回を数え直す。最初の 1 秒の処理の前に押しても、そのページから数える。最大予測震度だけを替えた値で、6弱を描いて 1 秒の処理 → 5弱を描く → 3 ページ目を押す → 6弱を描く → 次の処理で 1 ページ目。逆の順（5弱で処理 → 6弱を描く → 3 ページ目を押す → 次の処理）も 1 ページ目"
+      },
+      {
+        "testId": "P4-SC2-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC2-AC01",
+          "P4-SC2-AC03"
+        ],
+        "behavior": "受入条件。frame.test.ts の it 1 つ（手製の列のカード。左は名前と件数の見出し）。左・右を止めた値と止めない値の 2 つで画面の値を組む。違うのは、右のページの表示に付く「停止中」「再開」の字、左の見出しの件数の字（「停止中」になる）、左のボタンの字と場所だけ。緊急地震速報 4 件で左の列が暗い時も、左のボタンは同じ場所に在る。右の列が暗い時と、カードを開いている時は、「停止中」と番号の字だけで「再開」が無い。ページの割り・行の高さ・カードの矩形は同じ。1 ページの列に止めた印を渡しても、「停止中」を出さない"
+      },
+      {
+        "testId": "P4-SC2-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SC2-AC01",
+          "P4-SC2-AC03",
+          "P4-SC2-AC04",
+          "P4-SC2-AC05",
+          "P4-SC2-AC06"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。押す点は、描かれた字の真ん中と、AC05 (1) の端から 1px 内側。(a) 右の「1/N」を押すと 2/N・「停止中」・「再開」が出て、上げた状態は変わらない。12 回の処理で描き直しの予約が 0 回（分の境目を外した時刻に固定する）。「再開」で消える。止めた後、時計の処理を続けて流すと、数え始めの 1 回と 599 回目までは「停止中」が出たままで、600 回目の後の描画で「停止中」と「再開」が消え、番号は同じ（分の境目の描き直しで消えたのと見分けるため、同じ分の時刻で流す）。止める・戻すを 10 回繰り返した後の timer と listener の数が同じ。受けてから描くまでの間に番号を押しても変わらない。止めた列が 1 ページに減った後の処理で、描き直しの予約が 0 回 (b) 製品の「地震 24時間」のカードで、左の「1/N」を押すと、見出しが左から「地震 24時間」「2/N」「停止中」になり、字は重ならない。8px より外の見出しを押しても、何も変わらない。「1/N」の横の位置で、見出しの行の上端から 69px を押すと送り、70px（先頭の地震の行）を押すと何も変わらない。「地震の送りを再開」の左端と上端 (c) 緊急地震速報 4 件で暗くなった左の列（手製のカードを上に 1 枚置き、見出しの字が覆われない高さ）で「1/N」を押すと、番号は替わらず、今のとおりカードが手前へ上がるだけ。もう 1 度押すと 2/N で止まる (d) 大きいカードの 3 つ目の点と、その左の間を押す。右の列を上げて暗くなった大きいカードの点を押しても、ページは替わらず、カードが戻るだけ (e) Tab と Enter で (a) と同じ事が起き、替わった後も同じ操作が選ばれている (f) 本物の書体で、「停止中」「再開」「22/22」が 1 行に入り、「地震の送りを再開」が、上の中央の状態の行（いちばん長い字）に掛からない。3 本目の「新着あり」に残る幅を報告する。「停止中」の左端はカードの左端から 24px (g) 右ボタンで「1/N」と暗いカードを押しても、番号も上げた状態も変わらない。字を横になぞっても、選ばれた字が無い"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す（画面と地図の smoke を含む）。実装の担い手は、pages.test.ts・frame.test.ts・paginate.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "足した試験が狙った理由で落ちるのを、写しで確かめて報告する: 状態の番号の次へ進める形で T01 (e) が落ちる、受信か処理で 600 の数えが戻る形で T01 (a) が落ちる、1 ページになっても止めた事を覚える形で T01 (f) が落ちる、押した時に秒を 0 に戻すだけの形と、押した時に比べる段を取り直さない形で T02 が落ちる、止めた印で割りが変わる形で T03 が落ちる",
+      "割り当ての前に統合担当が確かめる: (1) P4-QUAKE-CARD-001 が main に在る事（2026-12-31 に ffc15b1d で確かめた） (2) 点の期待の数（2026-12-31 に ffc15b1d で、paginate.test.ts 2・frame.test.ts 2・smoke.mjs 1）と、screenFrame を呼ぶ試験・ShellFrame を組む試験の file を、後から入った契約の分だけ数え直し、allowedPaths に漏れが無い事 (3) P4-DISPLAY-SCALE-001 の発注 2 が先に入った時は、本契約の px を縮める前の値と読み、左のボタンも左の列と同じ倍率で縮める（DS-LAYER-68・DS-PAGE-46 の 80% の値）。AC03・AC05 に 1 句足し、scale.test.ts を allowedPaths に足す"
+    ],
+    "unresolvedQuestions": []
+  }
+}

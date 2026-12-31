@@ -265,7 +265,7 @@ function build(column: ShellColumn, solved: Solved, limit: number, multi: boolea
       return { id: card.id, rect: rect(x, y, LAYOUT.right.w, alone ? limit : item.height), form: card.forms.indexOf(form), rows };
     });
     const bottom = cardsOut[cardsOut.length - 1];
-    return { cards: cardsOut, mark: multi && bottom != null ? { cardId: bottom.id, page: p, pages: count, dots: count <= 7 } : null };
+    return { cards: cardsOut, mark: multi && bottom != null ? { cardId: bottom.id, page: p, pages: count } : null };
   });
   return { pages };
 }

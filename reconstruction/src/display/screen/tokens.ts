@@ -13,7 +13,7 @@ const LAYOUT = {
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
   pageMarkGap: 8,
-  dots: { on: 16, off: 12, line: 2, gap: 12 },
+  dots: { on: 16, off: 12, line: 2, gap: 12 }, resume: { x: 247.4, y: 1.25 }, // resume は「地震の送りを再開」の場所（P4-SC2-AC03 (3)）
   shift: 96,
   // 暗くする値（DS-LAYER-33、P4-DS3-AC03）。明るさを下げ、面は不透明のまま
   dim: 0.45, letterSpacing: -0.04, // 字の間（em、DS-TYPE-17）。CSS と字の幅の計算の両方がここを読む。片方だけ変わると、描いた行が欄からずれる（P4-LS-AC01）

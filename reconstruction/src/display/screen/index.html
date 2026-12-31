@@ -9,9 +9,12 @@
   /* 画面の根（DS-CSS-01）: 字 ink、tabular-nums、keep-all、行の高さ 1.25。字の間（DS-TYPE-17）は全部の要素に掛ける。根だけだと、根の字の大きさで決まった px が子へ渡る（P4-LS-AC02） */
   #screen { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); transform-origin: 0 0;
     color: var(--c-ink); font-family: "BIZ UDPGothic", sans-serif; font-size: var(--card-text); line-height: 1.25; word-break: keep-all;
-    font-variant-numeric: tabular-nums; } #screen, #screen * { letter-spacing: calc(var(--letter-spacing) * 1em); }
+    font-variant-numeric: tabular-nums; user-select: none; } #screen, #screen * { letter-spacing: calc(var(--letter-spacing) * 1em); }
   /* 層ごとの container。中間の層は cover の切り抜き（clip-path）を main.ts が当てる */
   #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); }
+  /* 層の container は画面全体を覆うので、押下を下の層の操作へ通す */
+  #cards-middle, #cards-top { pointer-events: none; }
+  .card { pointer-events: auto; }
   #cards-middle { z-index: 1; }
   #cards-top { z-index: 2; }
   /* カードの枠（DS-CSS-02）: 面は不透明。線は中身を縮めないよう内側の outline で引く（行の高さの和＝カードの高さ）。
@@ -27,11 +30,29 @@
   .t-head { font-size: var(--card-head-text); font-weight: 700; }
   .t-sub { font-size: var(--card-text); color: var(--c-ink-muted); }
   .mark { position: absolute; display: flex; align-items: center; color: var(--c-ink-muted); }
-  .mark.last { left: 0; right: var(--space-s5); bottom: 0; height: var(--page-mark-row); justify-content: flex-end; }
+  .mark.last { left: var(--space-s5); right: var(--space-s5); bottom: 0; height: var(--page-mark-row); justify-content: flex-end; }
   .mark.head { position: static; margin-right: auto; }
   .dot { margin-left: var(--dots-gap); box-sizing: border-box; border-radius: 50%; width: var(--dots-off); height: var(--dots-off);
     border: var(--dots-line) solid var(--c-ink-muted); }
   .dot.on { width: var(--dots-on); height: var(--dots-on); background: var(--c-ink); border-color: var(--c-ink); }
+  /* ページの操作（P4-SC2-AC03・AC05）。押せる所は字より広く、字の場所は動かさない */
+  .fx-press { flex: none; box-sizing: border-box; margin: 0; padding: 0; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit; white-space: nowrap; cursor: pointer; }
+  .fx-press:focus-visible { outline: none; }
+  .fx-press:focus-visible > span { outline: var(--card-border) solid var(--c-ink); outline-offset: var(--card-border); }
+  .mark.last .is-next { align-self: flex-end; height: calc(var(--page-mark-row) + var(--page-mark-gap)); margin: 0 calc(-1 * var(--space-s5)) 0 calc(var(--dots-gap) / -2);
+    padding: var(--page-mark-gap) var(--space-s5) 0 calc(var(--dots-gap) / 2); }
+  /* 上下は行の外まで広げ、行の切り抜きと、手前に描かれる次の行が、見出しの行の上端から 70px に切る */
+  .mark.head .is-next { margin: calc(-1 * var(--quake-card-head)) calc(-1 * var(--space-s2)); padding: var(--quake-card-head) var(--space-s2); }
+  .is-resume { height: var(--page-mark-row); padding: 0 calc(var(--space-s5) - var(--card-border)); background: var(--c-surface); color: var(--c-ink); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--card-radius); line-height: 1; }
+  .is-resume:hover { border-color: var(--c-ink); }
+  .mark.last .is-resume { margin-left: var(--space-s3); }
+  /* 番号だけを右端に残す。暗い間は「再開」が無いので、「停止中」が当たる */
+  .mark.last > :nth-last-child(2) { margin-right: auto; }
+  #screen > .is-resume { position: absolute; z-index: 3; }
+  /* 点の間を両側の点に分け、束の外側へ半分ずつはみ出させて、点の場所を保つ */
+  .fx-eew-dots:has(> .is-dot) { align-self: stretch; align-items: stretch; margin: 0 calc(var(--dots-gap) / -2) 0 calc(var(--dots-gap) / 2); }
+  .is-dot { display: flex; align-items: center; padding: 0 calc(var(--dots-gap) / 2); }
+  .is-dot > .dot { margin-left: 0; }
   /* 時計（DS-CSS-12）: 年月日 30px・400、時分 56px・700、字の下の線で揃え、上の内側 6px */
   #clock { position: absolute; box-sizing: border-box; display: flex; justify-content: center; align-items: baseline; gap: var(--clock-text-gap);
     padding-top: var(--clock-text-pad-top); white-space: nowrap; z-index: 3; background: var(--c-surface); border: var(--card-border) solid var(--c-surface-edge);

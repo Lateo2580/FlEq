@@ -81,11 +81,11 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(p8.pages.map((page) => page.cards.map((slice) => slice.id))).toEqual([["X", "Y"], ["Y"], ["Y"]]);
     expect(p8.pages[0].cards.map((slice) => slice.rect)).toEqual([rect(1340, 40, 540, 290), rect(1340, 347, 540, 635.5)]);
     expect(p8.pages[1].cards[0].rect).toEqual(rect(1340, 40, 540, 1000));
-    expect(p8.pages.map((page) => page.mark)).toEqual([0, 1, 2].map((page) => ({ cardId: "Y", page, pages: 3, dots: true })));
+    expect(p8.pages.map((page) => page.mark)).toEqual([0, 1, 2].map((page) => ({ cardId: "Y", page, pages: 3 })));
 
     const p9 = check("right", [card("Y", "right", { forms: [form(90, rows(70))] })]);
     expect(counts(p9, "Y")).toEqual([8, 8, 8, 8, 8, 8, 8, 8, 6]);
-    expect(p9.pages.every((page) => page.mark?.dots === false && page.mark.pages === 9)).toBe(true);
+    expect(p9.pages.every((page) => page.mark?.pages === 9)).toBe(true);
   });
 
   it("P10・P11: 本文の無い形は全ページに出て、後ろの行が入らない形は使わずカードを出さない", () => {
@@ -127,7 +127,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     // frame を通す。値だけが違う 2 つの入力で前の割りを返さず、1 以上の整数でない値のカードは出さない
     const framed = (keepPages: number) => {
       registry.list = [{ source: () => [() => mayHideQ(keep(long, 1, keepPages))], max: 1, title: "試験" }];
-      const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, innerPage: {},
+      const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
         shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: true, map: null } as unknown as ShellFrameInput;
       const frame = screenFrame(input);
       return [frame.cards.length, frame.pageCount.left, frame.diagnostics];

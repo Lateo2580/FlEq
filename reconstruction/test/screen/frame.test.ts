@@ -14,7 +14,7 @@ const snapshot = { schemaVersion: "p4-display-wire-v3", streamId: "a", sequence:
 const live: ShellClientState = { snapshot, unsupported: false, changed: [], detail: null };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const NOW = Date.UTC(2026, 10, 25, 12, 34);
-const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines: null, ...extra });
+const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines: null, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
 const from = (source: (snapshot: DisplayWireSnapshot) => readonly ShellCard[], max: number): ShellCardEntry => ({ source: (snap) => source(snap).map((item) => () => item), max, title: "試験" }); const cards = (list: readonly ShellCard[], max = list.length): ShellCardEntry => from(() => list, max);
 const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id); const statusOf = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}) => screenFrame(input(state, extra)).status.map(textOf);
@@ -97,9 +97,40 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     const quake = card("quake", "left", { place: 1, take: 1, mayHide: true, forms: [form(90, rows(10))] });
     use(cards([right, home, quake]));
     const frame = screenFrame(input(live));
-    expect(find(frame, "right")?.mark).toMatchObject({ text: "1/4", at: "last", dots: true });
-    expect(find(frame, "quake")?.mark).toMatchObject({ text: "1/2", at: "head", dots: false });
+    expect(find(frame, "right")?.mark).toMatchObject({ text: "1/4", at: "last" });
+    expect(find(frame, "quake")?.mark).toMatchObject({ text: "1/2", at: "head" });
     expect(find(frame, "home")?.mark).toBeNull();
+  });
+
+  // P4-SC2-T03 受入条件（P4-SC2-AC01 (3)・AC03）
+  it("P4-SC2-T03 止めた列は「停止中」と「再開」の字と左のボタンだけが違い、暗い間と開いている間は「再開」が無い", () => {
+    const quake = (extra: Partial<ShellCard> = {}) => card("quake", "left", { place: 1, take: 1, mayHide: true, ...extra,
+      forms: [{ ...form(90, rows(20)), head: [{ ...row(90), texts: [{ kind: "text", text: "地震 24時間", token: "text-head" }, { kind: "text", text: "25 件", token: "text-sub" }] }] }] });
+    const right = card("right", "right", { forms: [form(90, rows(30))] }), BOTH = { left: true, right: true }, RESUME = { text: "地震の送りを再開", x: 247.4, y: 1.25 };
+    const headOf = (frame: ReturnType<typeof screenFrame>) => find(frame, "quake")?.rows[0].texts.map((part) => (part.kind === "text" ? part.text : null));
+    use(cards([right, quake()]));
+    const moving = screenFrame(input(live)), held = screenFrame(input(live, { stopped: BOTH }));
+    expect(headOf(moving)).toEqual(["地震 24時間", "25 件"]);
+    expect(find(moving, "right")?.mark).toEqual({ text: "1/4", page: 0, pages: 4, at: "last", stopped: null, resume: null });
+    expect(moving.resumeLeft).toBeNull();
+    // 違いは、右の印、左の見出しの最後の字、左のボタンの 3 つだけ
+    expect(held).toEqual({ ...moving, resumeLeft: RESUME, cards: moving.cards.map((item) => item.id === "right" ? { ...item, mark: { ...item.mark, stopped: "停止中", resume: "再開" } }
+      : { ...item, rows: item.rows.map((line, i) => (i > 0 ? line : { ...line, texts: [line.texts[0], { kind: "text", text: "停止中", token: "text-sub" }] })) }) });
+
+    // 緊急地震速報 4 件で左右とも暗い
+    const eew = Array.from({ length: 4 }, (_, i) => card(`e${i}`, "right", { slot: i, forms: [form(100, [])] }));
+    use(cards([right, quake(), ...eew]));
+    const dark = screenFrame(input(live, { stopped: BOTH }));
+    expect([find(dark, "right"), find(dark, "quake")].map((item) => item?.dimmed)).toEqual([true, true]);
+    expect(find(dark, "right")?.mark).toMatchObject({ text: "1/4", stopped: "停止中", resume: null });
+    expect([headOf(dark)?.at(-1), dark.resumeLeft]).toEqual(["停止中", RESUME]);
+    // 地震のカードを開いている間
+    use(cards([right, quake({ opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } })]));
+    const open = screenFrame(input(live, { stopped: BOTH, shell: { ...IDLE, open: true } }));
+    expect([find(open, "right")?.mark?.stopped, find(open, "right")?.mark?.resume, open.resumeLeft]).toEqual(["停止中", null, null]);
+    // 1 ページの列に止めた印を渡しても出さない
+    use(cards([card("right", "right", { forms: [form(90, rows(1))] }), card("quake", "left", { mayHide: true, forms: [form(90, rows(1))] })]));
+    expect(screenFrame(input(live, { stopped: BOTH }))).toEqual(screenFrame(input(live)));
   });
 
   it("(h) 同じ入力は割りを組み直さず、place と take だけ入れ替えると順が変わる", () => {
