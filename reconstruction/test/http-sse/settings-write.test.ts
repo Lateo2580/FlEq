@@ -69,7 +69,7 @@ it("P4-SET-T01: 本文を閉じない要求は 2 秒で終わり、途中で切�
   const from = performance.now();
   expect(await result(send(port, BODY.slice(0, 9), undefined, { length: BODY.length }))).toEqual([408, { reason: "bodyTimeout" }]);
   expect(performance.now() - from).toBeGreaterThanOrEqual(1_990);
-  expect(performance.now() - from).toBeLessThan(5_000);
+  expect(performance.now() - from).toBeLessThan(3_500);
   expect(spy).not.toHaveBeenCalled();
   expect(await result(send(port, BODY))).toEqual([200, { result: "saved" }]);
 });

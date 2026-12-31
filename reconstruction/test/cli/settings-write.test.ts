@@ -144,7 +144,6 @@ it("P4-SET-T02: REPL の保存が file を読み直している間に、画面�
   read();
   expect(await pressed).toEqual({ view: { scale: 80 } });
   expect(await quit()).toBe(0);
-  const screen = writes.log.findIndex((item) => JSON.stringify(item).includes("displayScale"));
-  expect(JSON.stringify(writes.log.slice(0, screen + 1))).not.toMatch(/promptClock|tsunami/);
-  expect(readConfig()).toEqual({ ...BASE, sound: false, displayScale: 80, notify: { tsunami: false }, promptClock: "clock" });
+  const first = { ...BASE, sound: false }, second = { ...first, displayScale: 80 }, last = { ...second, notify: { tsunami: false }, promptClock: "clock" };
+  expect([writes.log, readConfig()]).toEqual([[first, second, last], last]);
 });

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "d991f0170ce61d42506c6144a205892f6cf546793b88bd4f3f4ed14a89780c4c",
+    "sha256": "45dedea719a8a84500bf15490b08b0548fd35a58f6ed3447b66776fe0ef247c6",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -281,7 +281,7 @@
       },
       {
         "id": "P4-SET-AC02",
-        "requirement": "【発注 1】変えてよい項目と保存。(1) 変えてよい項目は、tsunamiBlink と displayScale の 2 つ。ほかの名前は、設定に在る物も無い物も、同じ 400 で断り、在るかどうかを区別できる字を返さない。apiKey・appName・classifications・testMode・display・displayPort・displayHost・displayToken は、値も有無も画面へ出さない (2) 使える値は、fleq config set で保存できる値と同じ。型は JSON の型で見る（真偽は true・false、数は数。字の \"80\" と 85 は断る） (3) 保存は、書く直前に file を読み直し、押した項目だけを替えて、file ごと置き換える。先に書き終わっている別の端末の config set・config unset と REPL の変更は消えない。読み直しから置き換えまでの間に別の process が書いた物は、今の REPL の保存と同じに残らない。その間を、今の REPL の保存より長くしない（間に、返事・公開・ほかの待ちを挟まない）。file が無ければ、押した項目だけで作る (4) 1 つの FlEq の中では、保存の列は 1 本で、1 件ずつ終わる。画面の要求は、受けた時点（本文が届き、確かめを通った時）で列に並ぶ。REPL の続けた変更は、今と同じに待ち 1 件にまとめ、まとめの最初の変更の時点の場所に並ぶ。後から足された REPL の変更で、先に並んだ画面の要求が追い越される事は無い。共有するのは順番だけで、画面の保存は REPL が持ち続ける値を重ねず、読み直した file に押した 1 項目だけを重ねる。場面: REPL で sound off → 別の端末で fleq config set sound true → 画面で 80% を押す → file の sound は true のまま。場面: REPL で sound off を打った直後に、画面で津波の線を「点いたまま」にする → file には両方が残る (5) file が読めない・今の起動の読み戻しが断る値が在る・書けない時は、file を変えずに 500。前後に空白の在る地域名のように、読み戻しが整える値は、今の config set と同じに整った形で書き直される。今の値のまま動き続ける (6) 書き込みの途中で FlEq が止まっても、file は前の中身か新しい中身のどちらか。電源が落ちた時に新しい中身が残る事までは約束しない（今の config set と同じ）。終わる時の待ち（最長 5 秒）は、画面だけが保存している時も、この 1 本の列を待つ。起動の途中（最初の接続の結果が出て、起動が成り立つまで）は保存を受けない（AC01 (5)）ので、REPL の無いまま終わる起動に、待つ保存は無い (7) REPL が起動の間持ち続ける値は、変えてよい項目に入っていないので、REPL の次の保存で画面の変更が戻る事は無い。REPL が持つ項目を後で足す契約は、この条を守る形を先に決める",
+        "requirement": "【発注 1】変えてよい項目と保存。(1) 変えてよい項目は、tsunamiBlink と displayScale の 2 つ。ほかの名前は、設定に在る物も無い物も、同じ 400 で断り、在るかどうかを区別できる字を返さない。apiKey・appName・classifications・testMode・display・displayPort・displayHost・displayToken は、値も有無も画面へ出さない (2) 使える値は、fleq config set で保存できる値と同じ。型は JSON の型で見る（真偽は true・false、数は数。字の \"80\" と 85 は断る） (3) 保存は、書く直前に file を読み直し、押した項目だけを替えて、file ごと置き換える。先に書き終わっている別の端末の config set・config unset と REPL の変更は消えない。読み直しから置き換えまでの間に別の process が書いた物は、今の REPL の保存と同じに残らない。その間を、今の REPL の保存より長くしない（間に、返事・公開・ほかの待ちを挟まない）。file が無ければ、押した項目だけで作る (4) 1 つの FlEq の中では、保存の列は 1 本で、1 件ずつ終わる。画面の要求は、受けた時点（本文が届き、確かめを通った時）で列に並ぶ。REPL の続けた変更は、今と同じに待ち 1 件にまとめ、まとめの最初の変更の時点の場所に並ぶ。待つ REPL の 1 件が無い時に届いた REPL の変更は、先に並んだ画面の要求より後に書かれる。待つ 1 件が既に在る時は、後の変更もそこへまとまるので、その後ろに並んだ画面の要求より先に書かれる（項目が違うので、どちらの値も残る）。共有するのは順番だけで、画面の保存は REPL が持ち続ける値を重ねず、読み直した file に押した 1 項目だけを重ねる。場面: REPL で sound off → 別の端末で fleq config set sound true → 画面で 80% を押す → file の sound は true のまま。場面: REPL で sound off を打った直後に、画面で津波の線を「点いたまま」にする → file には両方が残る (5) file が読めない・今の起動の読み戻しが断る値が在る・書けない時は、file を変えずに 500。前後に空白の在る地域名のように、読み戻しが整える値は、今の config set と同じに整った形で書き直される。今の値のまま動き続ける (6) 書き込みの途中で FlEq が止まっても、file は前の中身か新しい中身のどちらか。電源が落ちた時に新しい中身が残る事までは約束しない（今の config set と同じ）。終わる時の待ち（最長 5 秒）は、画面だけが保存している時も、この 1 本の列を待つ。起動の途中（最初の接続の結果が出て、起動が成り立つまで）は保存を受けない（AC01 (5)）ので、REPL の無いまま終わる起動に、待つ保存は無い (7) REPL が起動の間持ち続ける値は、変えてよい項目に入っていないので、REPL の次の保存で画面の変更が戻る事は無い。REPL が持つ項目を後で足す契約は、この条を守る形を先に決める",
         "evidenceRefs": [
           "reconstruction/src/cli/settings.ts",
           "reconstruction/src/cli/cli.ts",
