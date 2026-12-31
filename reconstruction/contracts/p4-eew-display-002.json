@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "dfd4dd5d38fc417300767410b1ec3446da346d3fdff82cae17f98e3df7ab14d3",
+    "sha256": "8e9d84398330bbc2b475792134d01cd13296255405ac830803221abde1456339",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -448,7 +448,7 @@
     ],
     "outOfScope": [
       "地図（予測震度の塗り・× 印・名札。予想震度 0 の区域の灰の面〔DS-MAP-78〕、区域の無い報の地図〔DS-MAP-75〕を含む）: 部品は M0 発注 1（P4-MAP-001）、wire の値を部品へつなぐのは P4-EEW-MAP-001（配送済み）。予測での拡大とパン（camera、DS-MAP-19）は S1 発注 2（動き）・M0 発注 2（描画）（P4-MAP-001 の Q-MAP-EEW-CAMERA は P4-EMAP-D-CAMERA で閉じた）",
-      "設定した地域（行・札・設定した地域の予測震度の比べ〔AC07 (5)〕・3 件以上の小さいカードの EewMini に ks が無いこと）: R0（表 §8 の計画の R0 の行）",
+      "設定した地域（行・札・設定した地域の予測震度の比べ〔AC07 (5)〕・3 件以上の小さいカードの EewMini に ks が無いこと）: P4-EEW-HOME-ROW-001（前は R0 と書いた。計画 §12.3）",
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: 発注 1c（P4-EEW-D-SCOPE-1C）",
       "取消のカードを下ろす（DS-EEWS-15、作者 2026-12-04 19:33。2026-12-06 18:49 のページ B の問い 2・3 の答えは spec に行が無い、P4-EEW2-D-CANCEL-LOWER）: P4-EEW-CANCEL-CARD-001 が受けた。1b の間は、右の列で取消のカードより下のカードは暗くならず、ずれない（作者の裁定 2026-12-15 夜、判断カード e0-cancel-interim の A）。S0 の列のカードの入力の条件（P4-DISPLAY-SHELL-001 の AC05 (7)）を読んでから起草する",
       "時計未確認の印を画面へ運ぶ口と描画（P4-EEW-D-CLOCK-MARK=A）: 発注 1c（計画:122。統合担当の決め 2026-12-15 発注前点検）。壁時計の確かめ（wallBasis）は画面の型と screen の src に無く（起草の grep で 0 件）、recovery.eewUnverified は切れていた間の EEW の札（p2-snapshot-sse.types.ts の DisplayRecoveryView）で別の物。運ぶ口は p3-clock-check.json の Q-CK-MARK が段 4 に送った口",
