@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "4ea9716de1775389a11d7aefded0ebc6b2448a269dac28be14495162177b9a56",
+    "sha256": "2565b6200f6a24d8ff72f8104dc7e346488ab197f855d2e9d7d01d437b4fa907",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -105,7 +105,7 @@
         "id": "P4-SET-D-WEATHER-CLOSE",
         "kind": "統合担当",
         "A": "この契約で、新しく出たかの判定を作る",
-        "B": "右の列か右の端に物を出す契約（C0 の 2 本目は P4-WARNING-CARD-001 の発注 3、C1、C2 の 5 本目）が、同じ配送で「新しく出る物が在る時は、区分に依らず、どれでも枠を閉じる」を入れる。計画の行に受け手を書く",
+        "B": "右の列か右の端に物を出す契約（C0 の 2 本目は P4-WARNING-CARD-001 の発注 2、C1、C2 の 5 本目）が、同じ配送で「新しく出る物が在る時は、区分に依らず、どれでも枠を閉じる」を入れる。計画の行に受け手を書く",
         "ruling": "B",
         "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
         "reason": "作者に見せた字（統合担当の決め）は「特別警報とレベル 5 が新しく出た時も閉じる」。区分で狭めると、レベル 4 の噴火警報の小さいカード（DS-WARN-42・43）と、30 秒で消える右の端の 1 行（DS-LAYER-100〜103）が枠の後ろで見えないまま過ぎる。今の main で右の列に出るのは緊急地震速報だけなので、ほかの分は出す側が入れる"
