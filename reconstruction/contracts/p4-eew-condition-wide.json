@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c8172a6c6be87b18776864ed15d82fb721f0c938",
-    "sha256": "652d16c26201795b730993ed2691958a45523ff7c82c725f60ffbed594dd3f23",
+    "sha256": "39408bba3401833b1cb742d9415a40714eb255eff6f1b623ecefc67ccbd608c8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -93,6 +93,8 @@
       "reconstruction/src/display/screen/tokens.ts",
       "reconstruction/test/screen/eew-cards.test.ts",
       "reconstruction/test/screen/pages.test.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/display-wire/display-wire.test.ts",
       "reconstruction/test/display-wire/display-wire-fixture.ts",
       "reconstruction/test/screen/smoke.mjs"
     ],
@@ -100,6 +102,8 @@
       "reconstruction/src/display/screen/eew-cards.ts（areaRow の時刻の字・欄の幅、残す高さ〔reserve〕の行と、それに要る areaRow・area の引数、時刻を読む clock、字の幅を比べる fits と lines の比べ〔P4-EEWC-AC07〕、その上のコメントだけ。:113 を «» で引く契約があるので、そこより前の行の数を変えない）",
       "reconstruction/src/display/screen/frame.ts・reconstruction/src/display/screen/quake-cards.ts（字の幅で折るかを決める比べ 3 か所を fits に替える所と、その import だけ。行の数を変えない）",
       "reconstruction/src/display/screen/tokens.ts（eewCard.area.time の値 1 つと、すぐ上のコメントの行の中だけ。:83 を «» で引く契約があるので、行の数を変えない）",
+      "reconstruction/src/view-projector/display-wire.ts（eewEntry で、同じ区域の行から早い時刻を選ぶ比べと import だけ。行の数を変えない）",
+      "reconstruction/test/display-wire/display-wire.test.ts（P4-EEWC-T03 の it を 1 つ足すだけ）",
       "reconstruction/test/screen/eew-cards.test.ts（P4-EEWC-T01 を足し、P4-EEWC-AC05 (1) の 3 つの it を改める）",
       "reconstruction/test/screen/smoke.mjs（P4-EEWL-T02 の場面の表に P4-EEWC-T02 の 1 行を足す所と、その後の P4-LS-T02 (1)・T03 (1) が自分で大カードを描く形にして、時刻の右端の確かめを足す所だけ）",
       "統合担当だけ（配送の commit。実装担当は触らない）: P4-EEWC-AC04 の字の改め（契約 4 file と meta.sha256、p4-eew-display-002-tables.md、表示設計 spec）と、check-contract の FAIL になった «» の付け直し"
@@ -171,7 +175,7 @@
       },
       {
         "id": "P4-EEWC-AC02",
-        "requirement": "不変条件。(1) 時刻の出る行は、札・区域名・Condition の左端と、行の内側の右端が今のまま。欄は 250・258px、時刻の列は 146px の右寄せ（P4-EEWC-AC06）。188 の区域名の行の数と折れる所は今と同じ。時刻と Condition の両方がある行の「既に主要動到達と推測」は、置き場が足りて省かれない時は 2 行のまま（折れる所は、2 件の形で「既に主要動到達と推｜測」→「既に主要動到達と｜推測」になり、大カードと同じになる） (2) どの行の字も、計算の幅で行の内側の右端を越えない。計算の決まりは P4-EEWL-AC01・P4-LS-AC03 のまま (3) カードの高さの上限（1000・492px）、発表時刻とページの表示の行が残ること、一覧に入る数え方、「…」で切る決まり（P4-EEW2-AC08 (3)・AC10）は今のまま。時刻の出ない行は幅が広がるので、「…」までに出る字が増える (4) 見出し（地域・区域不明の印・震源・M と深さ）の行の数と、一覧の置き場の高さは、どの報でも直す前と同じ（P4-EEWC-D-RESERVE=A）。時刻と Condition の両方がある区域の無い報では、行の高さは直す前と同じか低く、どのページまでに出る区域も直す前より減らず、ページは増えない。両方がある区域では、Condition の行が増えることがある（1 行 → 2 行だけでなく、2 行 → 3 行、3 行 → 6 行なども）。起きる条件と見える差は P4-EEWC-AC03 (5) の 1 つ目 (5) 3 件以上の形と取消のカード（手前の大きい形・小さい形・右の列へ下ろした低い形）は、区域の一覧が無いので変わらない。取消 1 枚と生きている 1 枚が並ぶ間、生きている側は 2 件の形なので、本契約が当たる。混ざる時の見え方: 時刻の出る行と出ない行は別の行なので、字は重ならない。Condition の右端は、計算の幅で、時刻の列の左端より大カードで 28px、2 件の形で 20px 右まで来る（288px の字）",
+        "requirement": "不変条件。(1) 時刻の出る行は、札・区域名・Condition の左端と、行の内側の右端が今のまま。欄は 250・258px、時刻の列は 146px の右寄せ（P4-EEWC-AC06）。188 の区域名の行の数と折れる所は今と同じ。時刻と Condition の両方がある行の「既に主要動到達と推測」は、置き場が足りて省かれない時は 2 行のまま（折れる所は、2 件の形で「既に主要動到達と推｜測」→「既に主要動到達と｜推測」になり、大カードと同じになる） (2) どの行の字も、計算の幅で行の内側の右端を越えない。計算の決まりは P4-EEWL-AC01・P4-LS-AC03 のまま (3) カードの高さの上限（1000・492px）、発表時刻とページの表示の行が残ること、一覧に入る数え方、「…」で切る決まり（P4-EEW2-AC08 (3)・AC10）は今のまま。時刻の出ない行は幅が広がるので、「…」までに出る字が増える (4) 見出し（地域・区域不明の印・震源・M と深さ）の行の数と、一覧の置き場の高さは、どの報でも直す前と同じ（P4-EEWC-D-RESERVE=A）。例外は、丸めで見出しの字がちょうどの幅に入る時だけ（P4-EEWC-AC07 (1)）。時刻と Condition の両方がある区域の無い報では、行の高さは直す前と同じか低く、どのページまでに出る区域も直す前より減らず、ページは増えない。両方がある区域では、Condition の行が増えることがある（1 行 → 2 行だけでなく、2 行 → 3 行、3 行 → 6 行なども）。起きる条件と見える差は P4-EEWC-AC03 (5) の 1 つ目 (5) 3 件以上の形と取消のカード（手前の大きい形・小さい形・右の列へ下ろした低い形）は、区域の一覧が無いので変わらない。取消 1 枚と生きている 1 枚が並ぶ間、生きている側は 2 件の形なので、本契約が当たる。混ざる時の見え方: 時刻の出る行と出ない行は別の行なので、字は重ならない。Condition の右端は、計算の幅で、時刻の列の左端より大カードで 28px、2 件の形で 20px 右まで来る（288px の字）",
         "evidenceRefs": [
           "reconstruction/src/display/screen/eew-cards.ts",
           "reconstruction/src/display/screen/index.html",
@@ -221,12 +225,13 @@
       },
       {
         "id": "P4-EEWC-AC07",
-        "requirement": "レビューで足した直し 2 つ（2026-12-31）。(1) 字の幅で折るかを決める比べ（緊急地震速報と地震のカードの行、上の中央の分野の行と津波の線を引けない区域の行）は、どれも 1/1000px に丸めてから比べ、ちょうどの幅は入る。数で足すと 8×28.8＋27.6 が 258.00000000000006 になり、ちょうどの字が折れていた。誤差は字の間を足す前から在る（字の間 0 では、2 件の形の 264px と 414px の欄で起きる）。利用者に出る差: 258px と 414px ちょうどの字が 1 行になる。どれも合成の字だけで、分野の行と津波の行には、ちょうどで折れていた組は無い (2) 緊急地震速報のカードの時刻（到達予想・発表・取消）は、地震のカードと同じ読み方にする。発表と取消の時刻は、読めない報を受信の時に断っているので、見え方は替わらない。時差が +09:00 でない時刻は、字のままでなく日本時間で出る（気象庁の電文は +09:00 なので、合成だけ）",
+        "requirement": "レビューで足した直し 3 つ（2026-12-31）。(1) 字の幅で折るかを決める比べ（緊急地震速報と地震のカードの行、上の中央の分野の行と津波の線を引けない区域の行）は、どれも 1/1000px に丸めてから比べ、ちょうどの幅は入る。数で足すと 8×28.8＋27.6 が 258.00000000000006 になり、ちょうどの字が折れていた。誤差は字の間を足す前から在る（字の間 0 では、2 件の形の 264px と 414px の欄で起きる）。利用者に出る差: 258px と 414px ちょうどの字が 1 行になる。見出しの字も、ちょうど 488px なら 1 行になる。例: 大カードの M の説明の字が 32px で 488.0000000000001 と足される時、2 行 → 1 行で一覧の置き場が 393.5 → 433.5px に広がり、1 ページ目の区域が増えうる（減る向きは無い）。どれも合成の字だけで、分野の行と津波の行には、ちょうどで折れていた組は無い (2) 緊急地震速報のカードの時刻（到達予想・発表・取消）は、地震のカードと同じ読み方にする。発表と取消の時刻は、読めない報を受信の時に断っているので、見え方は替わらない。時差が +09:00 でない時刻は、字のままでなく日本時間で出る（気象庁の電文は +09:00 なので、合成だけ） (3) 同じ報に同じ区域が 2 行在って段が同じ時に送る行は、画面が読める時刻のうち早い行。読めない時刻（範囲の外・暦に無い日付）は、時刻が無いのと同じに扱い、電文の順によらない（合成だけ）。送る値の形と版の字は変えない",
         "evidenceRefs": [
           "reconstruction/src/display/screen/eew-cards.ts",
           "reconstruction/src/display/screen/quake-cards.ts",
           "reconstruction/src/display/screen/frame.ts",
           "reconstruction/src/display/screen/time.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/src/runtime/owner-runtime.ts"
         ]
       }
@@ -252,6 +257,14 @@
           "P4-EEWC-AC06"
         ],
         "behavior": "実不具合の再発防止。screen/smoke.mjs の P4-EEWL-T02 の場面の表に 1 行足す: 2 件の形、1 枚目の一覧が 412（時刻なし・「既に主要動到達と推測」）と 622（時刻「00:00:00」・Condition なし）の順（smoke の area() はいつも 09:00:20 を入れるので、at を替える）。期待: 412 の Condition が「既に主要動到達と推測」の 1 行、区域名が「山梨県東部・富士五湖」の 1 行で、どちらも .fx-eew-col の右端と行の箱の下端を越えない。2 行目の時刻が「00:00:00」で、行の内側の右端を越えない。直す前の木では、622 の行が出ず、412 の区域名が 2 行で Condition が「…」で切れて落ちる。空の時刻の字を残したまま幅の式だけ広げると、欄が狭いままなので Condition が右端で落ちる。列の幅を 140px のままにすると、時刻が右へ 5.8px 出て落ちる（どれも計算と style の字からの読み。起草では走らせていない。検収で見る）。P4-LS-T02 (1) の大カードの場面では、短い「11:11:11」と「00:00:00」の右端が、行の内側の右端と 0.5px 以内でそろうことを見る。左寄せにすると落ちる"
+      },
+      {
+        "testId": "P4-EEWC-T03",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-EEWC-AC07"
+        ],
+        "behavior": "実不具合の再発防止。display-wire.test.ts に it を 1 つ足す: 同じ区域の 2 行の片方が読めない時刻（13 月・2 月 30 日・「不明」）の時、どちらの順でも読める時刻を送る。両方読めれば早い方。直す前は、読めない時刻が先の順で落ちる"
       }
     ],
     "requiredCommands": [
