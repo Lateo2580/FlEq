@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "f1da05ac2cb96063348e8a0cdb5e8a3126da28e58aebdbc4140de6e496cc10d0",
+    "sha256": "68fb7fb10f42e4126ee00c23a16a4c9ef0bbcc7ed276ded48218392686c83265",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -593,13 +593,24 @@
       "足した試験が狙った理由で落ちるのを、直しを戻すか欠陥を 1 つ入れて確かめ、報告する。allowedPaths に書いた物のほかに期待の変わる試験が出たら、変えずに止めて報告する",
       "統合担当の確かめ（Mac mini。能登の電文は repo の外に在るので、試験には入れない）: 2024-01-01〜02 の津波と地震の電文を受信の順に製品へ流し、16:12・16:22・16:35・20:30・01-02 00:15・01:15・10:00 の見出し・固定の 2 段・区域の過不足を電文と照らす。津波の確認が済んだ状態を先に作り、地震のカードの形・ページごとの行の数・いちばん古い行を、表 §4 と照らす。実の画面を撮って見る",
       "配送の順: P4-SCENE-001・P4-QUAKE-CARD-001・P4-TSUNAMI-LINE-001（3 本とも main に在る）・P4-LETTER-SPACING-001（まだ無い）→ この契約 → P4-TSUNAMI-STATIONS-001。P4-LETTER-SPACING-001 が無いと、見出しと箱の字が入らない（表 §2.1）。この契約だけが main に在る間は、観測点が見出しごとに 1 地点しか出ないので、作者に使ってもらう画面をその版に上げない",
-      "割り当ての時に統合担当が確かめる: (イ) P4-LETTER-SPACING-001 が main に在る事（今の木に無い。無ければ割り当てない）と、dependsOnContractIds に足す事 (ロ) decisionBranches に「起草案」が 0 件である事",
+      "割り当ての時に統合担当が確かめる: (イ) P4-LETTER-SPACING-001 が土台の枝に在る事（今の木に無い。無ければ割り当てない）と、dependsOnContractIds に足す事。main へ入れるのは、P4-LETTER-SPACING-001 が main に入った後 (ハ) Q-TCD-DENSITY の答えが、表 §2 と AC07 に入っている事 (ロ) decisionBranches に「起草案」が 0 件である事",
       "同じ file を触る契約（frame.ts・main.ts・tokens.ts・index.html・型）と同時に進めない。cards.ts・frame.ts・main.ts・index.html は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
       "注意: 時計が時刻だけの形の間（緊急地震速報 3 件以上など）は、時計の値の年月日が空の字になる。日付の替わり（AC07 (3)）は、時計の字の比べだけでは見つからない",
       "注意: 字の幅の見積もり（eew-cards.ts の lines）は数字を広めに数えるので、箱の「10m超」は、字の間 −0.04em でも入らない側（−3.6px）に出る。本物の書体では 0.3px 入る（表 §2.1）。箱の高さの字を lines に通さない",
-      "実装の許しは、まだ無い（P4-LETTER-SPACING-001 を待つ。2026-12-31）"
+      "実装の許しは、まだ無い（Q-TCD-DENSITY の答えと、P4-LETTER-SPACING-001 を待つ。2026-12-31）"
     ],
     "unresolvedQuestions": [
+      {
+        "id": "Q-TCD-DENSITY",
+        "owner": "user",
+        "blocks": [
+          "割り当て（行の高さ・余白・1 ページの区域の数が、答えで決まる）"
+        ],
+        "resolveBy": "割り当ての前",
+        "requiredEvidence": [
+          "津波のカードの余白の形の、作者の答え。作者が書いた字（2026-12-31 23:1x）:「図を見て感じたのですが、地震履歴カードと津波情報カードの密度の違いが気になります・・・　地震履歴は適度な余白、津波情報カードは密に詰まっていると感じます。」。答えが出るまで、表 §2 の寸法は変えない"
+        ]
+      },
       {
         "id": "Q-TCD-WORDS",
         "owner": "user",
@@ -609,7 +620,7 @@
         "resolveBy": "配送の前",
         "requiredEvidence": [
           "「区分不明」（合成。コード表に無い区分の区域だけに津波の予報が出た時の、見出しと小見出し。今の / の画面の字は「津波警報（区分コード表外）」。地図の線は津波警報と同じ色なので、見分けるのはこの字だけ）と、「区域不明 N」（合成。番号が表に無い区域の件数。緊急地震速報のカードと同じ字）と、「区域不明」（合成。番号も名前も無い区域の名前の所）でよいかの、作者の答え",
-          "同じ回の図で一緒に見せる物: Q-TCD-MARK、「情報が未確認」の場所（P4-TCD-D-MARK-WHEN）、箱に第1波が無い事（見せた図には在った）、小見出しの右の時刻、2026-11-21 の答えのうち当てていない 2 つ（P4-TCD-D-DETAIL-REST）、型と違う値が届いた時の残る差（AC10 (26)）、P4-TSUNAMI-STATIONS-001 の Q-TSS-WORDS"
+          "同じ回の図で一緒に見せる物: Q-TCD-MARK、「情報が未確認」の場所・出す条件・順、訓練に出さない事（P4-TCD-D-MARK-WHEN）、箱に第1波が無い事（見せた図には在った）、小見出しの右の時刻、2026-11-21 の答えのうち当てていない 2 つ（P4-TCD-D-DETAIL-REST）、型と違う値が届いた時の残る差（AC10 (26)）、P4-TSUNAMI-STATIONS-001 の Q-TSS-WORDS"
         ]
       },
       {
