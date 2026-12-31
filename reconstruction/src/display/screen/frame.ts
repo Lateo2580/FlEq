@@ -365,19 +365,24 @@ function tsunamiLines({ state, tsunamiLines: read }: ShellFrameInput): Readonly<
     const token = lineToken(cls);
     return token == null ? [] : [{ layer: "tsunamiArea", code, token, label: null, hatch: false, int7Edge: null }];
   });
-  const map = read === true ? lines : [];
+  // 行の材料の不具合を例外のまま出すと、解除が届いても古い線が残る。材料が読めない時は、区域を言わずに行を出す（P4-TSL-AC03 (6)）
+  let rows: readonly ShellRow[];
+  try { rows = lineRows(state, read, lines.length); } catch { rows = [strong(LINES_FAILED)]; }
+  return { map: read === true ? lines : [], rows };
+}
+
+function lineRows(state: ShellClientState, read: boolean | null, lineCount: number): readonly ShellRow[] {
   // 線を引けない区域（P4-TSL-AC04 (2)(3)）。省いた区域は重い順の後ろなので、届いた名前が全部、線の出る区分の時だけ数える
-  // client.ts の外形の確かめは wire の中を見ないので、欠けた欄は空として読む。ここで例外にすると、解除が届いても古い線が残る
-  const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal").map(({ unkeyed, omittedUnkeyed, unknownAreas }) => ({ unkeyed: unkeyed ?? [], omittedUnkeyed: omittedUnkeyed ?? 0, unknownAreas: unknownAreas ?? 0 }));
+  const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal");
   const named = reports.flatMap((report) => report.unkeyed).filter((area) => lineToken(area.k) != null).sort((a, b) => lineWeight(b.k) - lineWeight(a.k));
   const count = reports.reduce((sum, report) => sum + report.unknownAreas + (report.unkeyed.every((area) => lineToken(area.k) != null) ? report.omittedUnkeyed : 0), named.length);
-  if (count === 0 && (read !== false || lines.length === 0)) return { map, rows: [] };
-  if (read === false || lines.length === 0) return { map, rows: [strong(LINES_FAILED)] };
+  if (count === 0 && (read !== false || lineCount === 0)) return [];
+  if (read === false || lineCount === 0) return [strong(LINES_FAILED)];
   const name = named.find((area) => area.name.text.trim() !== "")?.name.text; // 名前の無い区域も空の字で届く。数にだけ入れる
   const where = name == null ? `${count} 区域の` : count === 1 ? `${name}の` : `${name} ほか ${count - 1} 区域の`;
   // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分
   const width = [...where + LINES_FAILED].reduce((sum, char) => sum + (/[ -~｡-ﾟ]/.test(char) ? LAYOUT.status.char / 2 : LAYOUT.status.char), 2 * LAYOUT.space.s3);
-  return { map, rows: [width > LAYOUT.status.fold ? strong(where, LINES_FAILED) : strong(where + LINES_FAILED)] };
+  return [width > LAYOUT.status.fold ? strong(where, LINES_FAILED) : strong(where + LINES_FAILED)];
 }
 
 export { receiveShell, screenFrame, shellSync, tsunamiAreas };

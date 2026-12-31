@@ -615,7 +615,8 @@ function drawLines(paints: ShellFrame["map"], view: MapView): void {
     lines.shapedFor = view;
   }
   // 津波警報と区分の分からない番号は同じ色なので、色でなく届いた区分で比べる（P4-TSL-AC10 (4)）
-  const tokens = new Map(paints.filter((item) => item.layer === "tsunamiArea" && lines.area.has(item.code)).map((item) => [item.code, item.token] as const)), key = tsunamiAreas(client).filter(([code]) => tokens.has(code)).join(" ");
+  const tokens = new Map(paints.filter((item) => item.layer === "tsunamiArea" && lines.area.has(item.code)).map((item) => [item.code, item.token] as const)), steady = client.snapshot?.host?.tsunamiBlink === false; // 設定で点滅を止めた（P4-TSL-AC11）
+  const key = tokens.size === 0 ? "" : `${steady} ${tsunamiAreas(client).filter(([code]) => tokens.has(code)).join(" ")}`;
   if (key === lines.key) return;
   lines.key = key;
   const ranks = Object.keys(LINE_WIDTHS), uses: Record<"sea" | "dark" | "coast", SVGUseElement[]> = { sea: [], dark: [], coast: [] };
@@ -632,7 +633,8 @@ function drawLines(paints: ShellFrame["map"], view: MapView): void {
   }
   for (const part of ["sea", "dark", "coast"] as const) lines[part].replaceChildren(...uses[part]);
   placeLines();
-  if (key === "") blinkStop?.(); else blink(true);
+  if (key !== "" && !steady) { blink(true); return; }
+  blinkStop?.(); mapEl.classList.remove("is-tsunami-off");
 }
 
 // 点滅（P4-TSL-AC10）。timer 1 つが #map の class だけを替え、消えている間の見え方は index.html が決める。3 つのまとまりを別々に替えると、消える瞬間がずれる

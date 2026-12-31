@@ -36,7 +36,7 @@ const patch = (pattern, replacement) => {
 patch(/clipMiddle\(next\.cover\);/, (call) => `if (window.__mapFrame != null) Object.assign(next, window.__mapFrame); ${call}`);
 patch(/const view = overviewView\(mapScale\);/, "const view = overviewView(window.__mapScale ?? mapScale);");
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame; window.__mapAskedAt = () => landSet.askedAt;\nboot();"); patch(/drawMap\(next\);/, (call) => `${call} window.__drew?.(client.snapshot?.sequence ?? null);`); patch(/armClock\(at\);\s*checkNow\(\);/, (call) => `${call} window.__checked?.();`); // P4-MRT-T03: 描いた 1 回ごと・約 1 秒ごとの確かめの記録
-patch(/blink\(!lit\)/, `blink(window.__hold == null ? !lit : window.__hold === "lit")`); // P4-TSL-T04: 津波の線の点滅を、点灯（lit）か消灯（off）に止める。null なら製品のまま
+patch(/const id = setTimeout\(\(\) => blink\(!lit\)/, `(window.__arms ??= []).push(performance.now()); const id = setTimeout(() => blink(window.__hold == null ? !lit : window.__hold === "lit")`); // P4-TSL-T04: 津波の線の点滅を、点灯（lit）か消灯（off）に止める。null なら製品のまま。__arms は timer を掛けた時刻
 writeFileSync(join(modules, "main.js"), main);
 
 // 形の file の中身を G0 の形でない JSON に替えた dir
@@ -885,15 +885,28 @@ async function run() {
   const joined = (await spans()).slice(-3), [bare, whole3, dim] = joined;
   check("P4-TSL-T04 (l) 点いている間に陸の file が読めても、切り替わりの時刻は動かない（合わせて 3 秒点いて、0.5 秒消える）", reached.every(Boolean) && same(joined.map(([state]) => state), ["1-1", "111", "000"]) && about(bare[1] + whole3[1], 3000) && about(dim[1], 500), JSON.stringify({ reached, joined }));
 
+  // P4-TSL-T06: 設定で点滅を止めた値が、消えている間に届くと、その描画で点き、点いたまま。欄の無い値に戻ると、また点滅する
+  const steadied = [await until(stateIs("000"))];
+  rising.publish({ ...withTsunami(snapshot(2, 0), noto), host: { failure: null, lostFrameAt: null, faults: [], tsunamiBlink: false } });
+  steadied.push(await until(stateIs("111"), 400));
+  const still = await evaluate("[window.__blinks.length, window.__marks]");
+  await sleep(4000);
+  const unmoved = await evaluate("[window.__blinks.length, window.__marks]");
+  rising.publish(withTsunami(snapshot(3, 0), noto));
+  steadied.push(await until(stateIs("000"), 4000));
+  check("P4-TSL-T06 設定で点滅を止めると、点いたままになり、戻すとまた点滅する", steadied.every(Boolean) && same(unmoved, still), JSON.stringify({ steadied, still, unmoved }));
+
   // 消灯で止めて、消えている間に陸の file を読ませる
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__hold = "off";` });
   await chrome.open(rising.url);
   const parked = [await until(`${rowsAre(LAND_ROW)} && ${stateIs("0-0")}`, 15000)], offAt = await evaluate("window.__blinks.length");
+  parked.push(await until("performance.now() - window.__arms.at(-1) > 100 && performance.now() - window.__arms.at(-1) < 300"));
   raise();
   parked.push(await until(landOut));
-  await sleep(500);
+  await sleep(1200);
+  const gaps = await evaluate("window.__arms.slice(1).map((at, i) => at - window.__arms[i])"); // 陸を描いた時に timer を掛け直すと、500 ミリ秒より短い間が 1 つできる
   const placed = (await evaluate("window.__blinks.map((item) => item.state)")).slice(offAt - 1);
-  check("P4-TSL-T04 (l) 消えている間に陸の file が読めても、3 つのまとまりがそろって消えたまま", parked.every(Boolean) && same(placed, ["0-0", "000"]), JSON.stringify({ parked, placed }));
+  check("P4-TSL-T04 (l) 消えている間に陸の file が読めても、3 つのまとまりがそろって消えたままで、切り替わりの時刻は動かない", parked.every(Boolean) && same(placed, ["0-0", "000"]) && gaps.every((gap) => gap >= 490), JSON.stringify({ parked, placed, gaps }));
 
   // (m) 消灯で止めて見る。時計とカードを除いた画面を、同じ値から津波を除いた画面と比べる
   const shoot = async () => { await nextPaint(); return (await send("Page.captureScreenshot", { format: "png" })).data; };
