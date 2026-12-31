@@ -62,8 +62,8 @@ function heightOf(height: DisplayValueText | null, condition: DisplayCutText | n
   return { text: `${height.v}m${over ? "以上" : ""}`, cut: false, value: Number(height.v) + (over ? 1e-6 : 0) };
 }
 const valueOf = (height: Height | null): number => height?.value ?? -1;
-// 入らない時だけ、小数点より下の終わりの 0 を省く（P4-TCD-D-FIT）
-const trimmed = (value: string): string => value.replace(/(\.\d*?)0+(?!\d)/, (_, kept: string) => (kept === "." ? "" : kept));
+// 入らない時だけ、小数点より下の終わりの 0 を省く（P4-TCD-D-FIT）。切れた字の 0 は、続きが読めなかった字なので残す
+const trimmed = (value: string): string => value.endsWith("…") ? value : value.replace(/(\.\d*?)0+(?!\d)/, (_, kept: string) => (kept === "." ? "" : kept));
 
 // 日本時間の「日」と「時分」。読めなければ null
 function timeOf(raw: string | number | null): Readonly<{ day: string; clock: string }> | null {
@@ -278,7 +278,9 @@ function estimationSections(context: Context, report: TsunamiObservationWire, ot
     if (last != null && height?.cut !== true && last.height?.text === height?.text && (height != null || last.word === word)) last.names.push(name); else groups.push({ height, word, names: [name] });
   }
   return groups.map(({ names, height, word }) => {
-    const value = height?.text ?? word, tail = value === "" ? "" : `　${value}`, head = fitHead("ink-muted", long + tail, short + tail, rights);
+    const value = height?.text ?? word, tail = value === "" ? "" : `　${value}`;
+    // 印の字でも並ぶ高さだけを小見出しに入れる。時刻と印の替わりで、ページの区切りを替えない（AC01 (7)）
+    const head = fitHead("ink-muted", short + tail, short + tail, [UNVERIFIED]) == null ? null : fitHead("ink-muted", long + tail, short + tail, rights);
     return { head: head ?? fitHead("ink-muted", long, short, rights), blocks: [{ over: head == null ? folded(trimmed(value), INNER, INNER) : [], side: null, items: packed(names, INNER, "／").map((names) => [[text(names, null)]]) }] };
   });
 }
