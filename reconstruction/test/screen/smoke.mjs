@@ -51,9 +51,7 @@ const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), .
 // P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
 const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
 const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
-// P4-WCD-T05: smokeWarning の公開だけ、製品の気象と土砂災害の警報のカード
-import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" });
-export { CARD_SOURCES };
+import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); export { CARD_SOURCES };
 `);
 const mainPath = join(modules, "main.js");
 let main = readFileSync(mainPath, "utf8");
@@ -791,7 +789,7 @@ async function run() {
   check("P4-CCD-RES-01 低い形の上限（震源 64 字・文 64 字）: 高さ 313、震源 2 行と文 3 行が「…」で切れ、字が行に収まり、時刻の行が残る", tall != null && tall.height === 313 && JSON.stringify(tall.lines) === "[[2,true],[3,true]]"
     && tall.times === "09:00:10 発表　09:01 取消" && tall.read.length === 1 && tall.read.every((card) => card.over === 0 && Math.abs(card.below) <= 0.5 && card.at && card.wrong.length === 0), JSON.stringify(tall));
 
-  // P4-WCD-T05（P4-WCD-AC02・AC07）: 福井の合成の電文の、市町村等の一覧から作った値。27 ページを全部描き、字ごとの矩形と、種別の字の箱の色を読む
+  // P4-WCD-T05（P4-WCD-AC02・AC07）: 福井の合成の電文の、市町村等の一覧から作った値。smokeWarning の公開だけ製品の警報のカードを出す（先頭の差し替えの module）。27 ページを全部描き、字ごとの矩形と、種別の字の箱の色を読む
   const warnXml = readFileSync(join(repo, "test/fixtures/synthetic_VPWS50_fukui_base.xml"), "utf8"), warnAreas = new Map(), warnNames = new Map(), warnFrom = warnXml.indexOf('<Information type="気象警報・注意報（市町村等）">');
   for (const [item] of warnXml.slice(warnFrom, warnXml.indexOf("</Information>", warnFrom)).matchAll(/<Item>[\s\S]*?<\/Item>/g)) {
     const kinds = [...item.matchAll(/<Kind>\s*<Name>([^<]*)<\/Name>\s*<Code>(\d+)</g)].map(([, name, code]) => { warnNames.set(code, name); return code; }).join(" ");
