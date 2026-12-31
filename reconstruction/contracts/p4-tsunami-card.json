@@ -1,0 +1,572 @@
+{
+  "meta": {
+    "draftedFromOid": "fda3abd3b44d92524332954b892c3c22d5d6b1ad",
+    "sha256": "d184e2ab6160aeec3f394c476e9c4af8a3e87cd67499317ed6ae8f9248f82ab2",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-TCD-D-BOX",
+        "kind": "作者",
+        "question": "問い 1: 津波のカードを、「高さの箱」の形にしますか？",
+        "ruling": "「高さの箱にする」",
+        "status": "確定（作者）",
+        "reason": "DS-TSUNAMI-01（2026-12-27）。AC03"
+      },
+      {
+        "id": "P4-TCD-D-FIXED",
+        "kind": "作者",
+        "question": "問い 2: いちばん高い予想とその区域を、どのページにも出したままにしますか？（観測が届いた後は、最大の観測も同じ行）／問い 4: …2 段にしますか？",
+        "ruling": "「出したままにする」「2 段にする」",
+        "status": "確定（作者）",
+        "reason": "DS-TSUNAMI-02・05（2026-12-27）。AC02"
+      },
+      {
+        "id": "P4-TCD-D-SAME-HEIGHT",
+        "kind": "作者",
+        "question": "問い 1: 地震のカードが何ページもある時の、津波のカードの高さ",
+        "ruling": "「同じ高さで出す」",
+        "status": "確定（作者）",
+        "reason": "2026-12-28。AC07。見えなくなる物（21 件目からの地震）は問いのページに書いて見せた"
+      },
+      {
+        "id": "P4-TCD-D-COMMENT",
+        "kind": "作者",
+        "question": "問い 6: 電文の説明の文",
+        "ruling": "「出さない」",
+        "status": "確定（作者）",
+        "reason": "2026-12-28。AC03 (7)"
+      },
+      {
+        "id": "P4-TCD-D-END",
+        "kind": "作者",
+        "question": "問い 2: 全部解除された後のカード／問い 3: 若干の海面変動だけが残った時のカード",
+        "ruling": "「すぐ消す」「出さない」",
+        "status": "確定（作者）",
+        "reason": "2026-12-28。AC01 (1)(2)。最初から海面変動だけの電文にも同じ答えを当てる事は、問いの文に書いて見せた"
+      },
+      {
+        "id": "P4-TCD-D-DETAIL",
+        "kind": "作者",
+        "question": "常に送らない津波の行を、どう読ませるか（P4-DW-D-TSUNAMI-DETAIL=A）。対象: コードの無い予報区の 9 行目から、観測の表、件数を越えた津波の予報区の行",
+        "ruling": "「群2も推奨でお願いします。」（2026-11-21）",
+        "status": "確定（作者）",
+        "reason": "選んだ案の字（統合担当の字）は「裏で取る（カードのページ送りがそのページに来たら、ブラウザが取りに行く。操作なしで読める）」。観測の表は P4-TSUNAMI-STATIONS-001、残り 2 つは P4-TCD-D-DETAIL-REST"
+      },
+      {
+        "id": "P4-TCD-D-DWELL",
+        "kind": "作者",
+        "question": "1 ページを出す秒",
+        "ruling": "「Qは1ページあたり12秒」（2026-11-27）",
+        "status": "確定（作者）",
+        "reason": "DS-PAGE-18。津波のカードの中のページに当てるのは統合担当の読み（作者に見せた図はこの秒）"
+      },
+      {
+        "id": "P4-TCD-D-DETAIL-REST",
+        "kind": "統合担当",
+        "ruling": "作者の答えの対象のうち、番号の無い予報区の 9 行目からと、件数を越えた（4 件目からの）津波の予報区の行は、取りに行かない（P4-TSUNAMI-STATIONS-001 でも取らない）",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "どちらも合成だけで、実配信と見本に無い。出ない物は AC10 (6)。次の津波の問いの回で作者に見せる（Q-TCD-WORDS と同じ回）"
+      },
+      {
+        "id": "P4-TCD-D-ADVISORY",
+        "kind": "統合担当",
+        "ruling": "注意報だけの日も、海岸の観測の高さが在れば固定の 2 段を出す。観測の高さが無い間は出さない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "DS-TSUNAMI-03 (5)（注意報だけの日は出さない。作者に見せた統合担当の決め）を狭める。2024-01-02 01:15〜10:00 は、予想が全区域 1m、観測の最大が輪島港 1.2m以上で、固定の 2 段が無いと、輪島港が出るのは 11 ページのうち 1 ページだけになる（一覧が入った後は 32 ページのうち 2 ページ）。作者の答え「出したままにする」に合わせる"
+      },
+      {
+        "id": "P4-TCD-D-STOP",
+        "kind": "統合担当",
+        "ruling": "左の列の送りを止めても、津波のカードの中のページは止めない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "P4-SCENE-002 の「緊急地震速報の大きいカードの中は止まらない」と同じ扱い。止める側は、残りのページ（20:30 でこの契約は 10、一覧が入った後は 23）が最長 10 分出ない。残る差は AC10 (10)"
+      },
+      {
+        "id": "P4-TCD-D-RESET",
+        "kind": "統合担当",
+        "ruling": "中のページを 1 ページ目へ戻すのは、いちばん重い区分が上がった時だけ。ほかの続報では、番号と残りの秒を保つ",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "能登の全部の報での計算（一覧を含む図の道具。この契約だけの周期ではない）: 同じ区域が次に出るまでの最も長い間は、報のたびに戻すと 373 秒、戻さないと 325 秒。同じ観測点では 703 秒と 565 秒。Q-ST-INNER-RESET の津波の分を閉じる。行がずれた時は番号のまま（列の同じ問いへの作者の答え 2026-12-28「番号のまま」と同じ向き）"
+      },
+      {
+        "id": "P4-TCD-D-TIMES",
+        "kind": "統合担当",
+        "ruling": "見出しの時刻は予報の発表の時刻。観測のページの小見出しは報ごとに分け、右にその報の発表の時刻を出す",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "予報と観測は別の報で、時刻が違う。作者に見せた図の小見出しには時刻が無く、16:35 の図の見出しは観測の報の時刻だった"
+      },
+      {
+        "id": "P4-TCD-D-OPERATION",
+        "kind": "統合担当",
+        "ruling": "カードは 1 枚。通常の津波のカードが出ている間は訓練・試験を出さず、訓練のカードが出ている間は試験を出さない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "2 枚だと左の列の高さの合計が 1,161px で 903px を越える（設定した地域 376・地震の見出し 90 と一緒の時）。見えなくなる物は AC10 (5)"
+      },
+      {
+        "id": "P4-TCD-D-SMALL",
+        "kind": "統合担当",
+        "ruling": "津波のカードの小さい形を作らない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "322 ＋ 設定した地域 376 ＋ 地震の見出し 90 ＋ 間 34 ＝ 822 で、903 に入る。作者の答え「同じ高さで出す」とも合う。DS-PAGE-07 の「小さい形（下限と中身は T0）」を閉じる"
+      },
+      {
+        "id": "P4-TCD-D-ARRIVAL",
+        "kind": "統合担当",
+        "ruling": "到達の時刻と電文の字の両方が在る区域は、両方を出す",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "電文に在る字を黙って落とさない。見本では「ただちに津波来襲と予測」がこれに当たる"
+      },
+      {
+        "id": "P4-TCD-D-SPACING",
+        "kind": "統合担当",
+        "ruling": "P4-LETTER-SPACING-001（字の間 −0.04em、DS-TYPE-17）を、この契約より先に main へ入れる",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "作者に見せた図は −0.04em で描いた。字の間 0 では、10 ページを越える注意報・訓練の見出しと「10m超」の箱が、数 px 入らない見込み（図の道具の測り）"
+      },
+      {
+        "id": "P4-TCD-D-ORDER",
+        "kind": "統合担当",
+        "ruling": "ページの並びは、いちばん高い海岸の観測点 → 沿岸の推定 → 沖合のいちばん高い観測点 → 予報の区域 → 若干の海面変動。無い物は飛ばす。観測点の一覧を置く所は P4-TSUNAMI-STATIONS-001。海岸の観測が届く前に沖合の報だけが在る時も同じ",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "作者に見せた図の並び（沖合だけの日の図は無い）"
+      },
+      {
+        "id": "P4-TCD-D-SPLIT",
+        "kind": "統合担当",
+        "ruling": "観測点の一覧（作者の答え「全部を出す」）と、その表を取る処理は、P4-TSUNAMI-STATIONS-001 に分ける。この契約が出す観測は、見出しごとのいちばん高い 1 地点と、沿岸の推定だけ",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "この契約は、届いた値だけから決まるカードになり、通信も取り直しも持たない。レビュー 2 巡の指摘の半分は、表の版の入れ替わりから出た"
+      },
+      {
+        "id": "P4-TCD-D-UNKNOWN",
+        "kind": "統合担当",
+        "ruling": "区分の分からない区域は、津波警報と同じ色・同じ重さで、津波警報の後に並べ、名前の所に「区分不明」と書く",
+        "status": "確定（統合担当の決め、2026-12-28）。字だけは仮（作者の答え待ち、Q-TCD-WORDS）",
+        "reason": "重さは作者の裁定 P3-C5-KIND-ENUM=B（津波警報と同じ）。津波の線の契約 P4-TSL-D-UNKNOWN と同じ色・同じ重さ。「区分不明」の字は作者に見せていない（合成だけ）"
+      },
+      {
+        "id": "P4-TCD-D-ROW-ID",
+        "kind": "統合担当",
+        "ruling": "1 つの高さの箱を 1 行として渡す。区域ごとの行の id は付けない",
+        "status": "確定（統合担当の決め、2026-12-28。作者の答えではない）",
+        "reason": "高さの字を箱の縦の中央に置くには、箱の区域を 1 行にまとめる必要がある。「足された所だけ明るくする」（DS-PAGE-29）を津波のカードに当てる時は、その契約が id の付け方を決める"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-ST-INNER-RESET",
+        "source": "reconstruction/contracts/p4-shell-types.json",
+        "closed": "津波のカードは、いちばん重い区分が上がった時だけ 1 ページ目へ戻す（P4-TCD-D-RESET、AC05 (3)）",
+        "remaining": "無し（緊急地震速報の分は P4-SCENE-001）"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分を混ぜない。通常の津波のカードが在る間は、訓練・試験の津波を出さない（AC08、AC10 (5)）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-TSUNAMI-CARD-001",
+    "mode": "implementation",
+    "objective": "新しい画面（/display）の左の列に、津波のカードを出す。今は、津波警報が出ていても、どの区域にどの高さの津波がいつ着くか、どこで何 m を観測したかが、新しい画面のどこにも出ない。直した後は、警報・注意報が在る間、いちばん重い区分の見出しと、いちばん高い予想・観測の 2 段をどのページにも出し、その下で、区域ごとの高さと到達、いちばん高い観測点、沿岸の推定を 12 秒ごとに順に出す。画面へ送る値は足さず、もう届いている津波の値だけから作る。発注は 1 回。観測点の全部の一覧は P4-TSUNAMI-STATIONS-001。計画の T0 の 3 本目。カードの上の「再取得中」などの印は、形の答えを待つので、この契約の条文に無い（Q-TCD-MARK）。残る差は AC10 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-tsunami-card.json",
+      "reconstruction/contracts/p4-tsunami-card-tables.md",
+      "reconstruction/contracts/p4-tsunami-observation.json",
+      "reconstruction/contracts/p4-tsunami-wire.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire.json",
+      "reconstruction/contracts/p3-tsunami-unit.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-shell-types.json",
+      "reconstruction/contracts/p4-shell-types-tables.md",
+      "reconstruction/contracts/p4-shell-types.types.ts",
+      "reconstruction/contracts/p4-screen-card-fault.json",
+      "reconstruction/contracts/p4-screen-reconnect.json",
+      "reconstruction/contracts/p4-domain-status.json",
+      "reconstruction/contracts/p4-report-fault.json",
+      "reconstruction/contracts/p4-eew-lines.json",
+      "reconstruction/contracts/p4-scene.json",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/contracts/p4-quake-card-tables.md",
+      "reconstruction/contracts/p4-tsunami-line.json",
+      "reconstruction/contracts/p4-map-tables.md",
+      "reconstruction/src/display/screen/cards.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/src/display/screen/pages.ts",
+      "reconstruction/src/display/screen/map.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/client.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/time.ts",
+      "reconstruction/src/display/screen/area-names.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/test/screen/shell-types.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/quake-cards.test.ts",
+      "reconstruction/test/screen/pages.test.ts",
+      "reconstruction/test/screen/tsunami-line.test.ts",
+      "reconstruction/test/screen/static.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "reconstruction/test/display-wire/display-wire-fixture.ts",
+      "割り当ての時に main に在る物（今の木に無い）: P4-LETTER-SPACING-001 の契約"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/tsunami-cards.ts（新しい file。届いた値からカードを返す関数 1 つ、いちばん重い区分の順位を返す関数 1 つと、その中だけで使う物）",
+      "reconstruction/src/display/screen/cards.ts（登録を 1 つ足すだけ）",
+      "reconstruction/src/display/screen/frame.ts（列に入るカードの中のページを描く所と、区分から色と重さを引く関数を map.ts へ移す所だけ）",
+      "reconstruction/src/display/screen/main.ts（番号の相手を足す所〔初めの値・描く時に渡す番号・描き直すかの比べ〕と、描いた値の段に津波のカードの順位を足す所と、日付が替わった時の描き直しを受信と同じに扱う所〔AC07 (3)〕と、その注だけ）",
+      "reconstruction/src/display/screen/pages.ts（相手を 1 つ足す所だけ）",
+      "reconstruction/src/display/screen/map.ts（区分から色と重さを引く関数を、frame.ts から中身を変えずに移すだけ）",
+      "reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（このカードの大きさ・色の鍵・CSS だけ）",
+      "reconstruction/src/display/screen/quake-cards.ts（語の間だけで折る packed を、区切りの字を渡せる形にして公開するだけ。地震のカードの字・高さは変えない）",
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellCard の inner の注の字だけ）",
+      "reconstruction/test/screen/tsunami-cards.test.ts（新しい file。T01〜T03）",
+      "reconstruction/test/screen/shell-types.test.ts（T04 の前の半分を足すだけ。今ある期待は変えない）",
+      "reconstruction/test/screen/pages.test.ts（T04 の後の半分を足す事と、番号の状態の初めの値・描く時に渡す番号に相手を足す事だけ。今ある期待は変えない）",
+      "reconstruction/test/screen/tsunami-line.test.ts（T02 の作り物の値に、型に在って抜けている欄を足すだけ。今ある期待は変えない。欄の無い値を見る (d) は AC06 の答えの後）",
+      "reconstruction/test/screen/smoke.mjs（T05 の場面を足す事と、今ある差し替えのうち、試験用のカードの登録に製品の津波のカードを足す所と、番号の初めの値〔let pages〕に合わせる式だけ。今ある期待は変えない）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC11 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D03",
+      "D04",
+      "D11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-TSUNAMI-OBSERVATION-001",
+      "P4-TSUNAMI-WIRE-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-SHELL-TYPES-001",
+      "P4-SCREEN-CARD-FAULT-001",
+      "P4-SCREEN-RECONNECT-001",
+      "P4-DOMAIN-STATUS-001",
+      "P4-REPORT-FAULT-001",
+      "P4-EEW-LINES-001",
+      "P4-SCENE-001",
+      "P4-QUAKE-CARD-001",
+      "P4-TSUNAMI-LINE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard"
+    ],
+    "publicFunctions": [
+      "tsunami-cards.ts の登録する関数 1 つ（今ある ShellCardSource の形）。無いと、津波の値を画面の列に渡せない",
+      "tsunami-cards.ts の、カードの id と、いちばん重い区分の順位を返す関数 1 つ（今ある eewLevels と同じ形）。無いと、上がった時に 1 ページ目へ戻せない",
+      "map.ts の、区分から色と重さを引く関数（今の frame.ts の lineToken・lineWeight と、その表。中身は変えず、読んでいる MAP_KINDS の隣へ移す）。カードの部品が frame.ts を読むと輪になる。無いと、カードと津波の線が同じ値を別々に読む",
+      "quake-cards.ts の packed。無いと、名前の間だけで折る処理が 2 つになる"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__32-39_11_02_250206_VTSE41",
+      "test__fixtures__32-39_11_09_250206_VTSE41",
+      "test__fixtures__32-39_11_10_250206_VTSE51",
+      "test__fixtures__61_11_01_250206_VTSE52",
+      "test__fixtures__61_11_02_250206_VTSE52",
+      "test__fixtures__32-39_12_02_250206_VTSE41",
+      "test__fixtures__38-39_02_01_250206_VTSE41",
+      "test__fixtures__38-39_02_04_250206_VTSE41"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-TCD-RES-01",
+        "target": "カードの高さ",
+        "limit": 322,
+        "unit": "px（1920×1080 の画面）",
+        "scope": "仮の値。左の列の高さの合計は、津波 322 ＋ 設定した地域 376 ＋ 地震の見出し 90 ＋ 間 17×2 ＝ 822 で、使える 903 に入る。越える中身は次の中のページへ送り、落とす物は無い",
+        "source": "AC07、DS-COL-02"
+      },
+      {
+        "id": "P4-TCD-RES-02",
+        "target": "番号と秒を覚える相手",
+        "limit": 4,
+        "unit": "相手（番号と秒の組）",
+        "scope": "P4-SCN-RES-01 の 3 つ（左の列・右の列・緊急地震速報の大きいカード）に、津波のカード 1 枚を足す。1 秒ごとの処理が津波について見るのは、中のページの数と、いちばん重い区分だけ。番号が替わった時の描き直しは 1 回",
+        "source": "AC05"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "中のページの番号と秒・比べる区分（ページを開いている間だけ。読み直すと 1 ページ目から）"
+    ],
+    "outOfScope": [
+      "観測点の全部の一覧と、その表を取る処理、第1波: P4-TSUNAMI-STATIONS-001",
+      "取消を知らせる低いカード、解除・取消で消えた津波の区分と時刻の値、観測が 24 時間の期限で閉じた事の行（H23）: 終わり方の契約（T0 の 4 本目）。解除された事と時刻の 1 行は「消えた情報の一覧」（C2 の 3 本目）",
+      "地震の行の「津波情報あり」を解除の後に外す事: P4-QUAKE-CARD-001",
+      "カードの上の「再取得中」などの印（Q-TCD-MARK の答えの後）",
+      "地図の津波の線: P4-TSUNAMI-LINE-001。線の点滅: Pi の段 2",
+      "設定した地域のカードの到達予想の行（DS-WARN-44）: 値は R0、カードは C0",
+      "足された区域を明るくする・新しい報のページへ切り替える・「新着あり」: ページ送りの 3 本目。列を格納した時の 1 行のお知らせ: C2 の 5 本目",
+      "津波のページを押して送る・止める操作。暗いカードの縦書きの名前（C0 の 2 本目）",
+      "字の間を詰める事（DS-TYPE-17）: P4-LETTER-SPACING-001（先に main へ入れる）",
+      "入口（/）の切り替え、津波の計測の読み先、古い経路の撤去: T0 の 5 本目",
+      "表示スケール 80% の時の使える高さ（倍率を届ける契約が決める）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-TCD-AC01",
+        "requirement": "カードが出る時と、見出し。(1) 左の列に 1 枚出すのは、届いた津波の予報に、大津波警報・津波警報・津波注意報・区分の分からない区域が 1 つ以上ある間だけ。番号の無い区域（unkeyed）も数える。若干の海面変動・解除・「なし」だけの時と、予報が無くて観測だけが在る時は、出さない (2) 警報・注意報が無くなった時（全部解除、取消、若干の海面変動だけになった時）は、次の描画で消える。解除された事・時刻・理由は書かない (3) 見出しは、左に、いちばん重い区分の名前（「大津波警報」「津波警報」「津波注意報」「区分不明」）、右に「16:22 発表」と、2 ページ以上の時だけ「1/8」の形の字。点は出さない。面とカードの枠は区分の色、字は黒。見出しはページが替わっても同じ (4) 区分の重さは、大津波警報 → 津波警報と区分不明 → 津波注意報。津波警報と区分不明の両方が在る時、見出しは「津波警報」 (5) 時刻は、見出しに出した区分の区域を持つ予報の中で、いちばん新しい発表の時刻（日本時間の時と分）。無いか読めなければ、時刻と「発表」を書かない (6) 登録の名前は「津波」、枚数は 1。電文に無い値（null）・空の字・読めない時刻・長い字だけではカードを落とさず（欄の欠けと型の違う値は AC06）、その区域か観測点の、その字だけを空にするか「…」で切る（区域の名前は AC03 (8)）。上の中央の「表示できない情報があります（津波）」に替わるのは、カードを作る処理そのものが失敗した時だけ（P4-SCREEN-CARD-FAULT-001）。場面（実配信、2024-01-01〜02）: 16:12 の津波警報で出る → 16:22 に見出しが「大津波警報　16:22 発表」 → 20:30 に「津波警報」 → 01-02 01:15 に「津波注意報」 → 10:00 の全部解除で消える。同じ電文に若干の海面変動の 26 区域が在っても出さない。10:03 の観測の報でも出ない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/units/tsunami/tsunami-unit.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC02",
+        "requirement": "固定の 2 段。見出しの下に、どのページにも同じ物を出す。(1) 1 段目は「予想」と、いちばん重い区分の中でいちばん高い予想の高さと、その高さの区域の名前（切れて届いた高さは比べない。AC03 (5)）。2 段目は「観測」と、海岸の観測のいちばん高い高さと、観測点の名前（届いた見出しの top）。使う見出しは、カードに出る予報のどれかと EventID が同じ物（同じ津波の見出し）だけ。合わない見出し・沖合の観測・沿岸の推定は、この 2 段に入れない (2) 出す時: 見出しが大津波警報・津波警報・区分不明の時は、いつも。津波注意報の時は、同じ津波の海岸の観測の高さが在る間だけ (3) 区域の名前は、AC03 (2) の並びで「／」で区切って並べ、入らない時は「山形県　ほか 7」のように省く。N は省いた区域の数。名前が 1 つも出ない形と、「8 区域」のように数だけにする形にはしない。1 段目に「ほか N」が入らない時は、2 段目の左に置く (4) 観測の高さは、「以上」も含めて必ず出す。観測点の名前は、入らない時だけ省く。切れて届いた高さだけが 2 つ以上ある時は、届いた順の先頭を出す (5) 高さの字が無いか、切れて届いた高さだけの時（AC03 (5)）は、「予想」の後に区域の名前だけを書く (6) 観測の高さがまだ無い間は、数字を左に大きく置き、右に区域の名前を 2 段まで並べる (7) 予想の高さと観測の高さは別の場所の値で、比べない・足さない。場面（字は表 §1.1）: 能登 16:22 の予報だけ → 「予想 5m 石川県能登」。16:35 の観測の後 → 「予想 5m 石川県能登」「観測 1.2m以上 輪島港」。20:30 → 「予想 3m 山形県　ほか 7」「観測 1.2m以上 輪島港」。01-02 01:15 の注意報だけの時も「観測 1.2m以上 輪島港」が出る。見本 38-39_02_01（注意報だけ、観測なし）では 2 段とも無い",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC03",
+        "requirement": "予報のページ（高さの箱）。(1) 入る区域は、大津波警報・津波警報・区分不明・津波注意報・若干の海面変動の区域。解除と「なし」の区域は出さない。1 周の間に、どの区域もちょうど 1 回出る (2) 並びは、AC01 (4) の重い区分から（津波警報の後に区分不明、最後に若干の海面変動）。同じ区分の中は、予想の高さの高い順。高さは「巨大」→「高い」→ 数の大きい順（同じ数なら「超」「以上」の付く方が先）→ 高さの字が無い物と、切れて届いた物。同じ高さなら、到達の早い順: 時刻が無く字だけの区域 → 時刻の早い順（日をまたいでも、時刻の前後のとおり）→ どちらも無い区域。それも同じなら届いた順。番号の無い区域は、同じ区分の最後 (3) 区分ごとに、小見出し「津波警報 8 区域」（右に「到達」）を置く。N は、その区分でカードに出る区域の数。続きのページの頭でも、同じ小見出しを出し直す (4) 同じ区分・同じ高さの区域を 1 つにまとめ、左に区分の色の箱と高さの字、右に区域の名前と到達を 1 区域 1 行で並べる。名前と到達が 1 行に入らない区域と、到達の時刻と字の両方が在る区域は、2 行か 3 行（(6)）。まとまりがページをまたぐ時は、続きのページでも箱と高さの字を出す。高さの字が無い区域は、箱の代わりに左端の太い線 (5) 高さの字は、電文の説明の字を半角にそろえた物（「5m」「10m超」「巨大」「高い」）。説明の字が無く（null）、v が数なら「5m」の形で、高さに付く字（観測点と沿岸の推定に在る hCond）が「以上」を含めば「1.2m以上」。高さの値が無い（null）時と、説明の字が無くて v が数でない時（見本 32-39_11_02 の津波注意報の \"NaN\"）は、高さの字は無し。「不明」とは書かない。途中で切れて届いた高さの字（cut）は、大小を比べず、同じ字でも 1 つにまとめない。字は、切れた字のまま、入る所まで出して「…」を付ける。観測の高さと沿岸の推定も同じ（固定の 2 段目に切れた高さを出すのは、切れていない高さが無い時だけ） (6) 到達は、時刻だけが在れば「16:50」（予報の発表の日と違う日なら「2日 06:30」）、電文の字だけが在ればそれを半角にそろえた物（「津波到達中と推測」「第1波の到達を確認」）、どちらも無ければ空。両方が在れば両方を出す: 1 行目に名前と「07:20」、2 行目に「ただちに津波来襲と予測」。名前と時刻が 1 行に入らなければ、名前・時刻・字の 3 行。例は表 §1.2 (7) 若干の海面変動は、小見出し「若干の海面変動 5 区域」の下に、名前を「／」で区切って並べる。高さと到達は書かない。電文の説明の文は、どのページにも出さない (8) 区域の名前は番号の表から引き、番号の無い区域は届いた名前の字。その名前が空なら「区域不明」と書く（固定の 2 段も同じ） (9) 番号が表に無い区域（unknownAreas）は、件数を「区域不明 N」と書いた 1 行にして、予報のページの最後（若干の海面変動の後）に出す。N は、使う予報の件数の和。0 なら出さない。区分が届かないので、この件数だけではカードを出さない（AC01 (1)）。場面（実配信 16:22、観測の前）: 1 ページ目は「大津波警報 1 区域」の 5m 石川県能登「津波到達中と推測」と、「津波警報 7 区域」の始まり（3m 新潟県上中下越）。その次からは、佐渡・富山県（「津波到達中と推測」）、山形県 16:40、石川県加賀 16:50、福井県・兵庫県北部 17:00 の順",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/display/screen/area-names.ts",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC04",
+        "requirement": "観測のページ。(1) ページの並びは、海岸のいちばん高い観測点 → 沿岸の推定 → 沖合のいちばん高い観測点 → 予報の区域 → 若干の海面変動。無い物は飛ばす。沿岸の推定か沖合の観測点を出した時は、その後でページを替える。どちらも出さなければ（沖合の報が届いていても、出す地点も推定も無い時を含む）、小見出しも改ページも置かず、海岸の観測点の下に予報の区域を続ける (2) 観測の値は、届いた見出し（報）ごとに小見出し「海岸の観測」「沖合の観測」で分け、右に、その報の発表の時刻（「20:30 発表」）を出す。違う報の値を、1 つの小見出しの下に混ぜない。見出しが 2 つ以上ある時は、同じ津波の見出し（AC02 (1)）が先で、その中は届いた順 (3) いちばん高い観測点は、届いた見出しの値（top）。海岸は、枠だけの箱に高さ、右に観測点の名前（「重要」が付いていれば名前の後）・「最大 16:21」・「上昇中」。沖合は「青森八戸沖　1.0m　重要」（上昇中なら、その後に「上昇中」）と「最大 14:52」の 2 行。第1波は出さない。top の無い見出しでは、小見出しごと出さない (4) 沿岸の推定: 小見出し「沿岸の推定　巨大」と、その高さの予報区の名前を「／」で区切った行。高さが違えば、AC03 (2) の高い順に、小見出しから分ける。高さが無ければ、最大波に付く字（「推定中」）を高さの所に書く (5) 観測の時刻と小見出しの時刻の日付が、画面の時計の今日と違う時は「1日 16:21」と日を付ける。0 時を過ぎた後は、分が替わる時の描き直しで付く。場面（見本 32-39_11_10 が届いた 15:01。沖合は 14:55 の 61_11_02）: 1 ページ目に釜石 3.2m（重要・最大 14:56・上昇中）と「沿岸の推定　巨大」青森県太平洋沿岸／岩手県、2 ページ目に沖合の青森八戸沖 1.0m（重要・最大 14:52）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p4-tsunami-observation.json",
+          "reconstruction/contracts/p3-tsunami-unit.types.ts",
+          "reconstruction/src/display/screen/time.ts",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC05",
+        "requirement": "ページの送り。(1) 津波のカードの中のページは、左の列の番号とは別の自分の番号と秒を持ち、1 ページ目から 12 秒ごとに次へ進む。最後の次は 1 ページ目。数え方と、ページの数が増えた・減った・1 ページになった時の決まりは、P4-SCENE-001 の AC01・AC02 と同じ (2) 左の列のページが替わっても、津波のカードの番号・秒・字・場所は変わらない (3) 続報・訂正・観測の報・日付の替わりでは、番号と残りの秒を保つ。いちばん重い区分が、1 つ前の 1 秒の処理が見た時より重くなった時だけ、1 ページ目へ戻し、そこから 12 秒を数える。ほかの変化では戻さない (4) 番号を覚える相手は、運用区分（通常・訓練・試験）ごとのカード 1 枚。津波の番号（EventID）が替わっても増えても、同じカード。カードが無い事を 1 秒の処理が見ると、番号も、比べる区分も忘れる。1 秒の処理と処理の間だけ消えて戻った時は忘れない（P4-SCENE-001 の AC02 (4) と同じ） (5) 左の列の送りを止めている間も、緊急地震速報のカードに覆われている間も、中のページは進む (6) 番号が替わっても、開いた・上げた・下がったの状態は変わらない（どのページも同じ高さなので、覆いが変わらない）。場面（予報と区分の時刻は実配信。数え始めの秒は作り物）: 16:12:54 に 1 ページ目 → 16:13:06 に 2 ページ目 → 16:22:33 の大津波警報で、次の 1 秒の処理から 1 ページ目 → 16:29 の観測の報では番号を保つ → 20:30 に津波警報へ下がっても保つ",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/main.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/pages.ts",
+          "reconstruction/contracts/p4-scene.json",
+          "reconstruction/contracts/p4-shell-types.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC06",
+        "requirement": "欄の欠けと、型の違う値（未決。Q-TCD-SHAPE の答えの後に、この条だけに書く）。(1) ほかの条は、どの欄も型のとおりに届いた値の事だけを言う。電文に無い値・空の字・読めない時刻・数でない高さの字は、型のとおりの値なので、この条に入らない (2) 決めずに作ると起きうる事（どれも合成。条文と、カードを集める今のコードからの推し量り）: 運用区分（operation）の欠けた通常の大津波警報が、出ないか、灰色の「訓練」「試験」のカードになる。区分（k）の欠けた区域が、一覧と「N 区域」の数から、知らせずに落ちる。予報か観測の並びが欠けると、津波のカードが出ず、「表示できない情報があります（津波）」が出る (3) 答えと一緒に決める事: 津波の分野・wire・composites の無い値で「カードは今のまま」と書いた P4-TSL-AC03 (6) と、その試験（tsunami-line.test.ts の T02 の (d)）に、どう合わせるか",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-tsunami-line.json",
+          "reconstruction/contracts/p4-quake-card.json"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC07",
+        "requirement": "高さ・列・字の幅。(1) 場所は、左の列の上から、設定した地域 → 津波 → 地震 24時間。高さは、いちばん先に取る (2) 左の列が何ページでも、全部のページに、同じ場所・同じ高さで出る（列のページの割りでは、本文の無い形のカード） (3) カードの高さは、いちばん高い中のページの中身の高さで、322px まで。どの中のページでも同じ高さで、低いページは下が空く。1 ページだけの時は中身の高さ。高さが変わるのは、届いた値か、時計の日付（AC04 (5)）で中身が替わった時だけ。日付が替わった時の描き直しは、値を受けた時と同じに扱う: 下げた後に警報へ変わった緊急地震速報のカードを前へ戻す判定を当て、描くまでの押下は効かない（P4-EEW-FRONT-001 の AC01・AC02 と同じ） (4) 列に入るカードが中のページ（inner）を持ち、押して開くカードでない時は、列の割りの矩形に、番号のページの行だけを描く。画面の値の、中のページの数にも入る。押して開くカード（今の登録には無い。地震 24時間は、開いたカードの契約の後）を閉じて描く時は、今のとおり中のページを使わない (5) 行の高さは表 §2 の値で宣言し、DOM で測らない。折る所は、書いた幅の中で先に決め、画面には折らせない。字の間の数え方は P4-LETTER-SPACING-001 と同じ。到達の時刻に空ける幅は、地震のカードと同じ 95px（字の間を詰めた後の値）。幅と余りは表 §2・§2.1。「／」で並べる名前は、名前と名前の間でだけ折る（「島根県出雲・石見」を「・」で割らない）。px と色は tokens.ts だけに書く。どれも仮の値で、Pi の画面で決め直す (6) どの字も 30px 以上で、カードの左右の余白（20px）に掛からない。見出しの名前・時刻・ページの字と、高さの字は切らない（切れて届いた高さの字は AC03 (5)）。電文の名前が 2 行に折っても入らない時だけ、2 行目の終わりを「…」で切る (7) 測りの要件（本物の書体で。統合担当が流す）: 次の組で、欠け・重なり・はみ出しが 0 で、見積もりが実の幅より小さい字が 1 つも無い事。予報区の名前の表の全部、「10m超」「3.2m」「1.2m以上」「8.5m以上」、「石川県能登」と「津波到達中と推測」（1 行）、「北海道太平洋沿岸東部　ほか 28」と 8.5m以上、「津波注意報　07:30 発表　24/24」、「訓練 大津波警報　07:13　10/19」、「岩手沖90kmA　0.5m　重要　上昇中」、「最大 28日 20:44」。字の間は −0.04em（P4-TCD-D-SPACING）で測る。入らない組が在れば、字・大きさ・幅を変えずに止めて報告する。表 §1.1 の F1〜F4 の字（区域の名前・「ほか N」・観測点の名前）が、そのとおりに出る事。出なければ、字を変えずに止めて報告する",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-shell.types.ts",
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC08",
+        "requirement": "訓練・試験と、津波が 2 つ以上の時。(1) 使う運用区分は 1 つ: 通常で AC01 (1) を満たせば通常、満たさなければ訓練、それも満たさなければ試験 (2) 使うのは、その運用区分の、届いた予報と観測の見出しの全部。違う運用区分の値を混ぜない (3) 訓練・試験のカードは、見出しの左に「訓練」「試験」を置き、区分の色を全部灰色にする。発表の時刻の後の「発表」は付けない（観測の小見出しも同じ） (4) 予報が 2 つ以上ある時（合成だけ）: 同じ予報区は、AC03 (2) の並びで先になる 1 行だけ。見出しの時刻は AC01 (5)（津波警報の見出しに、区分不明だけの報の時刻を付けない）。観測の見出しが 2 つ以上ある時は AC04 (2)。場面（見本 32-39_12_02、訓練）: 「訓練 大津波警報　07:13」、箱と枠は灰色。その間に通常の津波注意報が届くと、通常のカードに替わり、1 ページ目から始まる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC09",
+        "requirement": "変えない物と費用。(1) 画面へ送る値・その型と版・保存の形・津波の分野の受信の処理を変えない。詳細の要求を出さない。足さないと守れない条文が見つかったら、足さずに止めて報告する (2) 緊急地震速報のカード・時計・上の中央の行・地図は、字も場所も変わらない。地震 24時間のカードは、使える高さが減る分だけ、P4-QUAKE-CARD-001 の決まりのまま変わる。津波のカードを作れなくても、ほかは今のまま出る (3) 押しても開かない・送らない・止まらない。緊急地震速報のカードに覆われた時の暗さ・ずれ・前に出す操作は、S0 の決まりのまま (4) カードを作る手間は、届いた津波の行の数で決まる。snapshot の全体を直列化しない。緊急地震速報などほかのカードの値を読まない (5) 同じ値・同じ時刻からは、同じカード。前の値を覚えるのは、AC05 の番号と区分だけ (6) 区分から色と重さを引く所は、画面の中で 1 つ。カードを出す条件（AC01 (1)）・色・重さ（AC01 (4)）と、津波の線の色と行（P4-TSL-AC01・AC04）が同じ物を読む。線の色・行の字・出る条件は変わらない。地震のカードの「津波の警報・注意報が出ていない」の判定（P4-QCD-AC03 (3)）は、知らない区分を「出ている」側に倒す物なので、まとめない",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-screen-card-fault.json",
+          "reconstruction/src/display/screen/quake-cards.ts",
+          "reconstruction/contracts/p4-tsunami-line.json"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC10",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部。重い物から）。警報や観測が、カードから読めない場面: (1) 番号が表に無い区域だけに警報・注意報が出た時は、カードが出ない。上の中央の「津波の線を表示できません」（P4-TSL-AC04）だけが出て、警報が出ている事は、その字からも読めない。ほかの区域にも出ている時は、カードと上の中央の行に出るのは件数だけで、名前も区分も分からない。訓練・試験の報では、その行も出ない。沿岸の推定の、番号が表に無い区域も出ない（どれも合成だけ） (2) 予報の報を受けそこねて観測だけが届いた時は、輪島港 1.2m以上が届いていても、カードが出ない。予報の続報か再取得で予報が届くまで続く。ほかの津波のカードが出ていれば、観測のページにだけ出る (3) カードには「再取得中」「再取得失敗」「情報が未確認」の印が無い。続報を読めない所が在る（unread）・容量で続報を入れられない（capacityExceeded）・同じ時刻で中身の違う報が在る（unconfirmed）・起動で読み戻した前の値（restored）の区別も付かず、前の高さと到達が、今の値のように出る。津波の分野の全体の分だけは、上の中央の行で読める。形は Q-TCD-MARK (4) 受信が切れている間、「画面の更新が止まっています」の間、津波の画面の値の計算が止まった後（P4-REPORT-FAULT-001 の AC06）、FlEq の終了の後は、最後のカードが残り、ページも進む。その間の解除・引き上げは出ない (5) 通常の津波のカードが出ている間に届いた訓練・試験の津波は、画面に出ない。訓練の間の試験も同じ（合成だけ） (6) 作者の答え（2026-11-21、P4-TCD-D-DETAIL）の対象のうち、まだ出ない物: 番号の無い予報区の 9 件目からと、同時に 4 件以上ある津波の 4 件目からの区域。名前も件数もカードに無い（合成だけ、P4-TCD-D-DETAIL-REST）。送り: (7) 区域ごとの高さと到達は、1 周に 12 秒だけ出る。能登の観測の後は 9〜12 ページ（表 §3）で、同じ区域が次に出るまで 2 分ほど。観測点の一覧が入った後の長さは P4-TSUNAMI-STATIONS-001 の AC05 (6) (8) 1 ページ目へ戻らない変化は、順番が来るまで出ない（行がずれず、途中でいちばん重い区分が上がらなければ、長くて 1 周）: 同じ区分のまま予想の高さが上がった（津波警報の 3m → 「高い」。固定の 2 段の高さと区域はすぐ替わる）、区域が増えた、沖合の観測や沿岸の推定が新しく届いた・上がった（例: 見本 14:55 の「沿岸の推定　巨大」）、固定の 2 段に入らない区域の到達が替わった。大津波警報と津波警報を行き来して、1 周（11 ページで 132 秒）より短い間隔で 1 ページ目へ戻り続ける間は、後ろのページが出ない（合成だけ） (9) 続報で行が前のページへずれると、その行が 1 周より長く出ない事がある（P4-SCENE-001 の AC06 (3) と同じ）。1 秒の間に解除されて同じ重さの警報が出直すと、1 ページ目でなく前の番号から続く（合成だけ） (10) 左の列に「停止中」と出ていても、津波のカードは 12 秒ごとに替わる。読んでいる途中のページを止める方法が無い。欄: (11) 固定の 2 段には、観測の時刻・「上昇中」・観測点の在る予報区が出ない。入らない時は観測点の名前も出ない。20:30 は、輪島港の在る石川県能登が「ほか 7」に入り、山形県で 1.2m以上を測ったと読まれることがある（作者に見せた）。予報と違う津波の観測は、ここに出ない (12) 見出しの発表の時刻には日が付かない（付けると、2 桁のページの字と一緒に帯に入らない）。20:30 の報は、01-02 00:00〜01:15 も「20:30 発表」のまま (13) 見出しごとのいちばん高い 1 地点のほかの観測点は、どこにも出ない（P4-TSUNAMI-STATIONS-001 が入るまで。20:30 で 26 地点のうち 25）。出している 1 地点の第1波も出ない。観測点ごとの到達予想の時刻と満潮の時刻は、画面へ届かず、どこにも出ない。実配信の 16:23 の報は 47 地点の到達予想、20:30 の報は 52 地点の満潮を載せていた。カードに出るのは予報区の中のいちばん早い時刻だけ (14) ほかに出ない物: 電文の説明の文（「津波は繰り返し襲ってきます。」など。作者に見せた）と見出し文、区域の前の区分、区域・観測点の「追加」「更新」、予報の区域の「重要」、若干の海面変動の高さ（0.2m未満）と到達、沿岸の推定の到達・「重要」・最大波の時刻、観測の装置の種類、番号の無い区域の高さと到達、2 行に入らない名前の終わり (15) 予報区の名前は番号の表の字で、電文と違う事がある（772 は、見本の電文が「奄美諸島・トカラ列島」、表が「奄美群島・トカラ列島」。能登では違い 0） (16) 到達の時刻と「ただちに津波来襲と予測」の両方が在る区域は 2 行か 3 行になり、1 ページに入る区域が減って 1 周が延びる（訓練の見本 32-39_12_02 で 2 区域、能登は 0） (17) 海岸の観測が「観測中」だけの間（見本 synthetic_VTSE51_fragmentA）は、観測の小見出しごと出ない。沖合も同じで、観測の報が届いている事もカードからは分からない（見本 61_11_01 は推定が在るので、推定だけが出る）。終わり方: (18) 解除・取消で、理由も時刻も書かずに消える。一部の区域だけの解除（01-02 02:30・07:30 に 2 区域ずつ）は、一覧から減るだけ。海面の変動が 17:00 まで続く事は、画面のどこにも出ない（作者に見せた）。取消を知らせるカードは、終わり方の契約 (19) 津波が 2 つ以上ある時（合成だけ）: 同じ予報区は、軽い方の高さと到達が読めない。見た目: (20) 地震 24時間のカードの使える高さは 903 から 565px ほどに減り、20:30 で 24 行から 11 行に減る。16:10 の震度7 の行が見えなくなるのは、18:02:26 から 16:54:52 に早まる（表 §4）。設定した地域のカードが 376px の日は、地震のカードが見出しだけになる (21) 箱の大きさは区域の数で決まり、5m の箱が 10m の箱より大きく見えることがある（作者に見せた） (22) 緊急地震速報が 4 件以上で覆われた時、暗いカードに「津波」の縦書きの名前が出ない（後の契約） (23) 製品は字の幅を多めに見積もって折るので、2 行になる区域とページの数が、作者に見せた図の道具の数より 1〜2 多くなる事がある（表 §3） (24) 「区分不明」「区域不明」「区域不明 N」は、作者に見せていない仮の字（Q-TCD-WORDS） (25) 途中で切れて届いた高さは、「…」から後ろの字が読めない。本当はいちばん高くても、一覧では同じ区分の後ろに並び、固定の 2 段は、切れていない中でいちばん高い物を出す（合成だけ）",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/contracts/p4-tsunami-observation.json",
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/contracts/p4-report-fault.json",
+          "reconstruction/contracts/p4-tsunami-card-tables.md"
+        ]
+      },
+      {
+        "id": "P4-TCD-AC11",
+        "requirement": "隣の契約と文書の字（統合担当だけ）。P4-SCENE-001 の相手の数と範囲の外の行、P4-SHELL-TYPES-001 の AC04 (2)(3) と表、S0 の契約の画面の file の一覧、P4-TSUNAMI-LINE-001 の AC08 (1)(8)(14)(17) と、区分の関数の置き場、P4-QUAKE-CARD-001 の範囲の外の「322px は仮の数」・AC05 (4) の「津波のカードの契約が、本当の高さで確かめる」・表 §3 の 564px と 344.5px の列、計画の T0 の行、表示設計 spec の DS-TSUNAMI-03・04・06・07、DS-PAGE-07、DS-TSUNAMI-14、DS-OPEN-76・180・188 に、本契約の決めと番号を足す。前と後の字は作業の記録（repo 外）に在る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-shell-types.json",
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-order-plan.md",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-TCD-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TCD-AC01",
+          "P4-TCD-AC02",
+          "P4-TCD-AC03",
+          "P4-TCD-AC04",
+          "P4-TCD-AC08"
+        ],
+        "behavior": "受入条件。tsunami-cards.test.ts に 1 本。見本を、製品の津波の分野と画面への射影を通してからカードにする。32-39_11_02 → 61_11_01 → 61_11_02 → 32-39_11_09 → 32-39_11_10（同じ津波）の順に、毎回: 見出し・固定の 2 段・全部のページの高さ・到達・観測の字が電文と合い、予報区の名前は番号の表の字と合う。若干の海面変動までの区域の全部が 1 周に 1 回ずつ出て、並びが AC03 (2) のとおり。全部のページの高さが同じで 322 以下。61_11_02 の後（14:55）は、海岸の観測が無く、「沿岸の推定　巨大」から始まる。11_10 の後（15:01）の 1 ページ目と 2 ページ目が AC04 の場面のとおり。別の空の状態で、訓練 32-39_12_02 が灰色・「訓練」・「発表」なしで、香川県に「07:20」と「ただちに津波来襲と予測」の両方が在り、注意報だけの 38-39_02_01 に固定の 2 段が無く、解除 38-39_02_04 の後はカードが無い"
+      },
+      {
+        "testId": "P4-TCD-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TCD-AC01",
+          "P4-TCD-AC02",
+          "P4-TCD-AC03"
+        ],
+        "behavior": "受入条件。tsunami-cards.test.ts の表の it 1 つ（手製の値。字は能登の実配信から写す）。16:22・16:35・20:30・01-02 01:15 の固定の 2 段が表 §1.1 の F1〜F4 の字のとおり。01-02 10:03 の値（予報が無く、観測も無い）でカードが無い。20:30 の津波警報 8 区域が、山形県から兵庫県北部まで届いた順で、石川県能登が一覧に在る"
+      },
+      {
+        "testId": "P4-TCD-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TCD-AC01",
+          "P4-TCD-AC02",
+          "P4-TCD-AC03",
+          "P4-TCD-AC08"
+        ],
+        "behavior": "契約境界。tsunami-cards.test.ts の表の it 1 つ（手製、合成）。(a) 若干の海面変動だけ・解除だけ・予報なしで観測だけ → カードなし。番号の無い津波警報 1 区域だけ → カードが出て、名前が一覧の行と固定の段に在る。その名前が空なら、どちらも「区域不明」。区分の分からない区域だけ → 「区分不明」、津波警報の色。番号が表に無い区域が 2 つ → 警報の区域が在れば「区域不明 2」、無ければカードなし (b) 到達の 4 通り（表 §1.2）。時刻と字の両方が在る区域は、字が落ちず、時刻の順に並ぶ (c) 高さ「巨大」・「高い」・１０ｍ超・１０ｍ・説明の字なしの数・高さの値なし・説明の字なしの \"NaN\" の並びと字（後ろの 2 つは高さの字が無く、太い線。「NaN」も「不明」も出ない）。切れて届いた高さが 2 区域（同じ字） → 高さの在る区域の後ろに別々に並び、終わりに「…」。固定の段は切れていない高さ (d) 23:50 と、次の日の 00:10 の到達 → 23:50 が先 (e) 通常の若干の海面変動だけと、訓練の津波警報 → 訓練のカード。通常の津波注意報が加わると通常のカード (f) 2 つの津波で同じ予報区が警報と注意報 → 警報の 1 行。16:22 の津波警報と、別の津波の 16:35 の区分不明だけの報 → 「津波警報　16:22 発表」 (g) EventID の合わない海岸の観測 3m と、注意報だけの予報 → 固定の 2 段が無く、観測のページにだけ、自分の時刻で出る。合う観測 0.5m が加わると固定の段は 0.5m で、小見出しは 2 つに分かれる (h) 説明の字が無い 1.2 と、高さに付く字「1.2m以上」→「1.2m以上」 (i) 22:00 の発表と、次の日の 06:30 の到達 →「2日 06:30」の形 (j) 読めない時刻・空の名前・幅を越える名前が 1 つずつ → カードは出て、ほかの行の字は替わらない"
+      },
+      {
+        "testId": "P4-TCD-T04",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-TCD-AC05",
+          "P4-TCD-AC07"
+        ],
+        "behavior": "契約境界。shell-types.test.ts に it 1 つと、pages.test.ts に it 1 つ。前: 左の列に中のページを 3 つ持つカードと、3 ページに分かれる地震のカード → 列のどのページでも、前のカードは同じ矩形で、番号のページの行を描き、中のページの数が 3。押して開くカードを閉じて描く時は、今ある (カ) の期待のまま。後: 注意報 → 警報 で 1 ページ目へ戻って 12 回数え直し、警報 → 注意報、警報の 3m → 高い、区域が増えた続報、観測だけの続報、列の番号の替わりでは、番号と残りの秒が続く。カードが消えて戻ると 1 ページ目から"
+      },
+      {
+        "testId": "P4-TCD-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-TCD-AC05",
+          "P4-TCD-AC07"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。能登の 20:30 の値で、製品のカードを左の列に描く。初めに描いた後の 1 回の処理（数え始め）の後、12 回の処理で中のページが替わり、地震のカードの場所が動かない。箱の在る 1 ページ目を 23:59:55 に出し、同じページのまま 0 時を過ぎると、箱に「1日」が付く。緊急地震速報 4 件で津波のカードが暗い時に、カードの見えている所を押すとふだんは手前へ出るが、日付が替わってから描くまでの同じ押下は効かない。AC07 (7) の組の幅を本物の書体で量る（字の間 −0.04em）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と、地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、testMapping の試験の file だけを手元で流す（smoke.mjs を除く）。見込みの失敗: tsunami-line.test.ts の T02。作り物の値に無い欄が在り、津波のカードを登録すると「表示できない情報があります（津波）」の行が増える（allowedPaths のとおり、値に欄を足す）"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "Phase 0: 実装の前に、読んだ決まり（表示設計 spec §32・§35、表 §1・§2）と、使う token、形を倣う所（eew-cards.ts の区域の行、P4-QUAKE-CARD-001 のカード）を file:line で申告する",
+      "最小の実装にする。足す仕組みは、AC のどれが壊れるかを 1 行で書ける物だけ。設定・抽象・汎用の部品を足さない",
+      "足した試験が狙った理由で落ちるのを、直しを戻すか欠陥を 1 つ入れて確かめ、報告する。allowedPaths に書いた物のほかに期待の変わる試験が出たら、変えずに止めて報告する",
+      "統合担当の確かめ（Mac mini。能登の電文は repo の外に在るので、試験には入れない）: 2024-01-01〜02 の津波と地震の電文を受信の順に製品へ流し、16:12・16:22・16:35・20:30・01-02 00:15・01:15・10:00 の見出し・固定の 2 段・区域の過不足を電文と照らす。津波の確認が済んだ状態を先に作り、地震のカードの形・ページごとの行の数・いちばん古い行を、表 §4 と照らす。実の画面を撮って見る",
+      "配送の順: P4-SCENE-001・P4-QUAKE-CARD-001・P4-LETTER-SPACING-001・P4-TSUNAMI-LINE-001 → この契約 → P4-TSUNAMI-STATIONS-001。P4-LETTER-SPACING-001 が無いと、見出しと箱の字が入らない（表 §2.1）。P4-TSUNAMI-LINE-001 が無いと、AC09 (6) の関数と AC10 (1) の行が無い。この契約だけが main に在る間は、観測点が見出しごとに 1 地点しか出ないので、作者に使ってもらう画面をその版に上げない",
+      "割り当ての時に統合担当が確かめる: (イ) P4-LETTER-SPACING-001 が main に在る事（今の木に無い。無ければ割り当てない）と、dependsOnContractIds に足す事 (ロ) P4-TSUNAMI-LINE-001 が main に在る事。その契約は作者の答え（Q-TSL-OVERLAND・Q-TSL-INT7-ADVISORY）を待っている。こちらを先に入れると決めたら、AC09 (6)・AC10 (1)・allowedPaths を書き直す (ハ) Q-TCD-SHAPE の答えが AC06 に書いてある事",
+      "同じ file を触る契約（frame.ts・main.ts・tokens.ts・index.html・型）と同時に進めない。cards.ts・frame.ts・main.ts・index.html は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
+      "注意: 時計が時刻だけの形の間（緊急地震速報 3 件以上など）は、時計の値の年月日が空の字になる。日付の替わり（AC07 (3)）は、時計の字の比べだけでは見つからない",
+      "実装の許しは、まだ無い（作者の答えを待つ。2026-12-29）"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-TCD-WORDS",
+        "owner": "user",
+        "blocks": [
+          "配送。発注は止めない。字が替わる時は、字と、その字を見る試験の期待だけを替える"
+        ],
+        "resolveBy": "配送の前",
+        "requiredEvidence": [
+          "「区分不明」（合成。コード表に無い区分の区域だけに津波の予報が出た時の、見出しと小見出し）と、「区域不明 N」（合成。番号が表に無い区域の件数。緊急地震速報のカードと同じ字）と、「区域不明」（合成。番号も名前も無い区域の名前の所）でよいかの、作者の答え",
+          "同じ回の図で一緒に見せる物: Q-TCD-MARK、注意報だけの日の固定の 2 段（P4-TCD-D-ADVISORY。作者に見せた「出さない」の決めを狭めた形）、箱に第1波が無い事（見せた図には在った）、小見出しの右の時刻、2026-11-21 の答えのうち当てていない 2 つ（P4-TCD-D-DETAIL-REST）、P4-TSUNAMI-STATIONS-001 の Q-TSS-WORDS"
+        ]
+      },
+      {
+        "id": "Q-TCD-SHAPE",
+        "owner": "user",
+        "blocks": [
+          "割り当て（欄の読み方と、AC06 の試験が答えで決まる）"
+        ],
+        "resolveBy": "割り当ての前",
+        "requiredEvidence": [
+          "欄が欠けるか型の違う値が届いた時の扱いの、作者の答え。地震 24時間のカードと同じ問いで、このカードだけの問いを足さない（作業の記録、repo 外: 帯の quake-push2 と、調べ wck）。答えを AC06 に書く時の材料は、AC06 (2)(3)"
+        ]
+      },
+      {
+        "id": "Q-TCD-MARK",
+        "owner": "user",
+        "blocks": [
+          "カードの上の印と、カードが無い時の印の実装（答えの後に、この契約に条文を足す）。この契約の割り当てと配送は止めない。答えが「1 行を足す」なら、印の出ている間だけ、AC03 の 1 ページの区域の数と表 §2 が変わる"
+        ],
+        "resolveBy": "旧築からの切替の前（DS-OPEN-188 (2)。次の津波の問いの回で、Q-TCD-WORDS・注意報だけの日の固定の 2 段と同じ図で聞く）",
+        "requiredEvidence": [
+          "場面 1（電文は実配信、切断は作り物）: 2024-01-01 17:00 に回線が切れて戻り、津波の情報を再取得している。カードは 16:22 の大津波警報のまま出ている。印をカードのどこに出すか。選択肢: (A) 発表の時刻の所に「再取得中」を出す → その間、いつの報かが見えない (B) 見出しの下に 1 行（36px）を足す → 1 ページの区域が 4 から 3 に減り、1 周が延びる (C) カードには出さず、上の中央の行だけにする → カードだけを見ている人には、前の値が今の値に見える。C は、振る舞い表 185 行の【決まり】（津波の欄に出す）と反対",
+          "場面 2（作り物）: 08:12 に起動し、津波のカードが無い。08:12:51 ごろまで再取得している。選択肢: (A) 津波のカードの場所に「津波　再取得中」の低い 1 行を置く → 起動のたびに、地震のカードが 1 度下がって戻る (B) 上の中央の行だけにする → 津波のカードの場所が空いていて、津波が無いと読まれることがある",
+          "場面 3（合成）: 津波注意報の区域が津波警報に上がった続報を、容量の上限で入れられない（capacityExceeded）か、一部を読めない（unread）。カードは前の注意報のまま。この時に、場面 1 と同じ場所に「情報が未確認」を出すか。出さなければ、上がった事が画面のカードからは分からない。上の中央の行も出ない事がある（P4-TSUNAMI-LINE-001 の草案の AC08 (8)(17) が、この印をこの契約に渡している）"
+        ]
+      }
+    ]
+  }
+}
