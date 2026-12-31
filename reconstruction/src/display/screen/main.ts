@@ -5,7 +5,7 @@ import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, Shell
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, nextPages, pressPages, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -205,9 +205,9 @@ function drawStatus(status: readonly ShellRow[]): void {
   screenEl.append(statusEl);
 }
 
-function render(): void {
+function render(first = false): void {
   const now = Date.now();
-  const next = composeFrame(now);
+  const next = composeFrame(now, first);
   // キーで選んでいる操作。マウスで押した物は戻さない（枠を出さない、P4-SC2-AC05 (6)）
   const chosen = document.querySelector("button:focus-visible")?.id;
   clipMiddle(next.cover);
@@ -234,7 +234,7 @@ function render(): void {
     painted.push(version);
     const old = painted.length > MARK_KEEP ? painted.shift() : undefined;
     if (old != null) { performance.clearMarks(markName("received", old)); performance.clearMarks(markName("painted", old)); }
-    nextPaint(() => { performance.mark(markName("painted", version)); });
+    const mark = () => { performance.mark(markName("painted", version)); }; nextPaint(first ? () => nextPaint(mark) : mark); // コマの外で描いた時は、次のコマの処理が、画面へ出るより先に走る
   }
 }
 
@@ -243,7 +243,7 @@ function requestFrame(): void {
   if (frameRelease != null) return;
   const id = requestAnimationFrame(() => { const drop = frameRelease; frameRelease = null; drop?.(); render(); });
   const drop = track(() => cancelAnimationFrame(id));
-  frameRelease = drop;
+  frameRelease = () => { drop(); cancelAnimationFrame(id); };
 }
 function nextPaint(task: () => void): void {
   const id = requestAnimationFrame(() => { drop(); task(); });
@@ -449,8 +449,8 @@ function armClock(now: number): void {
     if (frame == null) return; const today = clockText(at, false).date; if (today !== day) { day = today; syncShell(); requestFrame(); } // 日付が替わると津波のカードの高さが替わりうるので、受信と同じに扱う（P4-TCD-AC07 (3)）。時刻だけの形の時計は年月日が空なので、時計の字とは別に比べる
     const clock = clockText(at, frame.clock.rect.w === LAYOUT.clock.sixW);
     const changed = clock.date !== clockDate.textContent || clock.time !== ownText(clockTime);
-    writeClock(clock); const turned = turnPages(frame);
-    if (changed || turned) requestFrame();
+    writeClock(clock); const last = pages; const turned = turnPages(frame);
+    if (returned(last, pages)) renderNow(); else if (changed || turned) requestFrame();
   }, 1000 - (((now % 1000) + 1000) % 1000) + 20);
   const drop = track(() => clearTimeout(id));
 }
@@ -464,7 +464,7 @@ function boot(): void {
     // 右ボタンの押下で、気付かないまま列が止まらないようにする（P4-SC2-D-LEFT-ONLY）
     if (!(event instanceof PointerEvent) || frame == null || (event.pointerType === "mouse" && event.button !== 0)) return;
     // キーで選んだ操作をそのまま押すと、枠が残る。選択を外してから、ブラウザに押した物として選ばせる（P4-SC2-AC05 (6)）
-    if (pressPage(event.target)) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); return; }
+    if (pressPage(event.target, true)) return;
     const k = frame.scale / 100, next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale / k, y: event.clientY / scale / k });
     if (next !== shell) { shell = next; requestFrame(); }
   });
@@ -688,10 +688,10 @@ function turnPages(shown: ShellFrame): boolean {
 }
 
 // ページの操作の上の押下なら、ページだけを替えて真を返す。新しい値を受けてから描くまでの間は、何も替えない（P4-SC2-AC05 (4)(5)）
-function pressPage(target: EventTarget | null): boolean {
+function pressPage(target: EventTarget | null, pointer = false): boolean {
   const node = target instanceof Element ? target.closest("button") : null, press = node == null ? undefined : presses.get(node);
-  if (press == null) return false;
-  if (frame != null && frame.shell === shell) { pages = pressPages(pages, frame, frameLevels, press); requestFrame(); }
+  if (press == null) return false; if (pointer && document.activeElement instanceof HTMLElement) document.activeElement.blur(); // 描くより先。後だと、描き直しが選択を新しいボタンへ戻す
+  if (frame != null && frame.shell === shell) { pages = pressPages(pages, frame, frameLevels, press); if (jumps(press)) renderNow(); else requestFrame(); }
   return true;
 }
 
@@ -764,12 +764,15 @@ function noteArrivals(): void {
 }
 
 // 仮に組んだ画面で、新着のページと明るい行を決め、替わった時だけ組み直す。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
-function composeFrame(nowMs: number): ShellFrame {
+function composeFrame(nowMs: number, first: boolean): ShellFrame {
   const compose = (arrived: boolean): ShellFrame => screenFrame({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
   const last = pages, waiting = frame != null && unseen(last, frame), next = compose(waiting);
-  pages = settlePages(last, frame, next);
+  pages = settlePages(last, frame, next, first);
   const arrived = unseen(pages, next);
   return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? next : compose(arrived);
 }
+
+// その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す
+function renderNow(): void { frameRelease?.(); frameRelease = null; render(true); }
 
 boot();
