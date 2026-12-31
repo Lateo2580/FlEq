@@ -295,12 +295,12 @@ type Sent = Readonly<{ name: string; h?: string; cond?: string; at?: string; fir
 const sent = ({ name, h, cond, at: max = "16:40", first = "16:20", initial = "押し", firstCond }: Sent): TsunamiStation => ({ code: name, name, areaCode: null, areaName: null, sensor: null,
   firstHeight: { arrivalTimeRaw: first == null ? null : `2024-01-01T${first}:00+09:00`, initial: first == null ? null : initial, condition: firstCond ?? null },
   maxHeight: { dateTimeRaw: `2024-01-01T${max}:00+09:00`, condition: cond ?? null, height: h == null ? null : { value: { kind: "number", value: parseFloat(ascii(h).replace("．", ".")), raw: ascii(h).replace("．", ".").replace(/[^0-9.]/g, "") }, condition: null, description: h } } });
-const COAST: readonly Sent[] = [{ name: "小樽市忍路", cond: "微弱" }, { name: "岩内港", h: "０．２ｍ" }, { name: "奥尻島松江", cond: "微弱" }, { name: "奥尻島奥尻港", h: "０．５ｍ" }, { name: "瀬棚港", h: "０．６ｍ" }, { name: "江差", h: "０．３ｍ" }, { name: "深浦", h: "０．３ｍ" },
+const COAST: readonly Sent[] = [{ name: "小樽市忍路", cond: "微弱" }, { name: "利尻島沓形港", h: "０．２ｍ" }, { name: "岩内港", h: "０．２ｍ" }, { name: "奥尻島松江", cond: "微弱" }, { name: "奥尻島奥尻港", h: "０．５ｍ" }, { name: "瀬棚港", h: "０．６ｍ" }, { name: "江差", h: "０．３ｍ" }, { name: "深浦", h: "０．３ｍ" },
   { name: "酒田", h: "０．８ｍ" }, { name: "飛島", h: "０．４ｍ" }, { name: "新潟", h: "０．３ｍ" }, { name: "柏崎市鯨波", h: "０．４ｍ" }, { name: "佐渡市鷲崎", h: "０．３ｍ" }, { name: "富山", h: "０．８ｍ", first: "16:13", initial: "引き", at: "16:35" }, { name: "七尾港", cond: "観測中", first: "16:37" },
   { name: "輪島港", h: "１．２ｍ以上", first: "16:10", at: "16:21" }, { name: "金沢", h: "０．９ｍ", first: null, firstCond: "第１波識別不能", at: "19:09" }, { name: "敦賀港", h: "０．４ｍ" }, { name: "舞鶴", h: "０．３ｍ" }, { name: "豊岡市津居山", h: "０．４ｍ" }, { name: "隠岐西郷", h: "０．３ｍ" },
-  { name: "利尻島沓形港", h: "０．２ｍ" }, { name: "秋田", h: "０．２ｍ" }, { name: "岩美町田後", h: "０．２ｍ" }, { name: "境港市境", h: "０．２ｍ" }, { name: "対馬比田勝", h: "０．１ｍ" }, { name: "浜田", h: "０．２ｍ" }];
+  { name: "秋田", h: "０．２ｍ" }, { name: "岩美町田後", h: "０．２ｍ" }, { name: "境港市境", h: "０．２ｍ" }, { name: "対馬比田勝", h: "０．１ｍ" }, { name: "浜田", h: "０．２ｍ" }];
 const ORDER = ["輪島港　1.2m以上", "金沢　0.9m", "酒田　0.8m", "富山　0.8m", "瀬棚港　0.6m", "奥尻島奥尻港　0.5m", "飛島　0.4m", "柏崎市鯨波　0.4m", "敦賀港　0.4m", "豊岡市津居山　0.4m", "江差　0.3m", "深浦　0.3m", "新潟　0.3m", "佐渡市鷲崎　0.3m", "舞鶴　0.3m", "隠岐西郷　0.3m",
-  "岩内港　0.2m", "利尻島沓形港　0.2m", "秋田　0.2m", "岩美町田後　0.2m", "境港市境　0.2m", "浜田　0.2m", "対馬比田勝　0.1m"];
+  "利尻島沓形港　0.2m", "岩内港　0.2m", "秋田　0.2m", "岩美町田後　0.2m", "境港市境　0.2m", "浜田　0.2m", "対馬比田勝　0.1m"];
 const TIMES: Readonly<Record<string, string>> = { 輪島港: "第1波 16:10 押し　最大 16:21", 金沢: "第1波 識別不能　最大 19:09", 富山: "第1波 16:13 引き　最大 16:35" };
 
 // P4-TSS-T01 受入条件（P4-TSS-AC01・AC03・AC04）
