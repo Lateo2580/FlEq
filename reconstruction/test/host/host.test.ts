@@ -3041,5 +3041,11 @@ describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
     const source = { wsUrl: (await localServer()).url, tsunamiBlink: false as const, home: { pref: "14", city: "1420100", weather: "1420100", eew: "360", tsunami: ["312", "330"] } };
     expect((await watched(source)).seen[0].host).toEqual({ ...EMPTY, home: source.home, tsunamiBlink: false }); // tsunamiBlink は P4-TSL-T06
   });
+
+  // P4-DSC-T02 contractBoundary (P4-DSC-AC02 (1)(2)): 起動に渡した表示スケールは、最初に公開する値から載る。
+  it("P4-DSC-T02: the display scale given at start is on the first published value", async () => {
+    const source = { wsUrl: (await localServer()).url, scale: 80 };
+    expect((await watched(source)).seen[0].host).toEqual({ ...EMPTY, scale: 80 });
+  });
 });
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";

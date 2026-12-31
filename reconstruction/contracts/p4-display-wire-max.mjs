@@ -187,9 +187,9 @@ const removalNames = { ...perUnit(removalTitle), "U-E": null, "U-F": null, "U-Q"
 const lossRow = { dropped: MS, evicted: MS, missed: MS, outcomeUnknown: MS, unreadable: MS, hole: widest(true, false, null), rev: text(64) };
 const removals = Object.fromEntries(UNITS.map((unit) => [unit, { items: array(4, { ...removalItem, name: removalNames[unit] }), omitted: MS }]));
 const losses = { ...perUnit(lossRow), "U-E": { ...lossRow, eewWindow: { count: MS, from: MS, to: MS } } };
-// host の欄（P4-SN-RES-01）。faults は場所ごとに 1 つで 4 件まで。1 件は一番長い語で数える。home は津波予報区が 2 つの形（P4-RGN-RES-01）。古い経路には載らない。
+// host の欄（P4-SN-RES-01）。faults は場所ごとに 1 つで 4 件まで。1 件は一番長い語で数える。home は津波予報区が 2 つの形（P4-RGN-RES-01）。scale は 3 桁の 100（P4-DSC-RES-01）。古い経路には載らない。
 const host = { failure: widest("network", "dmdata", "authRejected", "capacity", "startUncertain", "noContract", null), lostFrameAt: MS,
-  faults: array(4, { place: widest("urgent", "seismic", "weatherCurrent", "deferred"), kind: widest("stopped", "unresponsive") }), home: widest("notFound", { pref: "09", city: "0920600", weather: nullable("0920601"), eew: "310", tsunami: array(2, "102") }), tsunamiBlink: false };
+  faults: array(4, { place: widest("urgent", "seismic", "weatherCurrent", "deferred"), kind: widest("stopped", "unresponsive") }), home: widest("notFound", { pref: "09", city: "0920600", weather: nullable("0920601"), eew: "310", tsunami: array(2, "102") }), tsunamiBlink: false, scale: 100 };
 // 分野の値は 0 と数えて、その 1 byte を引く（display-wire.ts の commonBytes と同じ数え方）。
 const DOMAIN_KEYS = ["eew", "tsunami", "earthquake", "weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"];
 const legacyShell = {
