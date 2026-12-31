@@ -1,6 +1,6 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import type { TsunamiStation } from "../../contracts/p3-tsunami-unit.types";
+import type { TsunamiHeight, TsunamiStation } from "../../contracts/p3-tsunami-unit.types";
 import type { ShellCard, ShellRow, ShellStations, ShellStationTable, ShellText } from "../../contracts/p4-display-shell.types";
 import type { DisplayValueText, DisplayWireSnapshot, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation } from "../../contracts/p4-display-wire.types";
 import { areaName } from "../../src/display/screen/area-names";
@@ -315,7 +315,7 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
     expect(stationsFrom(snapshot, nowMs, tables)).toBe(full.pages.length === base.pages.length ? null : base.pages.length);
     return { base, full, pages: full.pages.slice(base.pages.length) };
   };
-  it("(a)〜(e) 能登の 26 地点・日付・見本の 2 報・版の違う表・取れない時と落ちた数", async () => {
+  it("(a)〜(f) 能登の 26 地点・日付・見本の 2 報・版の違う表・取れない時と落ちた数・字と並びの境界", async () => {
     const noto = snap({ forecasts: [NIGHT], observations: [NIGHT_SEA] }), stations = COAST.map(sent), table: ShellStations = new Map([["o", ready(stations)]]);
     // (a)
     const night = listed(noto, table, at("20:31")), HEAD = "海岸の観測|20:30 発表";
@@ -358,8 +358,8 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
     for (const other of [{ kind: "failed" } as const, ready([broken])]) expect(listed(noto, new Map([["o", other]]), at("20:31")).pages).toEqual([[HEAD, wrong]]);
     expect(listed(noto, new Map([["o", ready(stations, 2)]]), at("20:31")).pages[0].slice(0, 3)).toEqual([HEAD, "ほか 2 地点は表示できません", "輪島港　1.2m以上"]);
     // (f) 数の前後の空白・見出しの箱と同じ順（数にならない高さは、高さの無い地点より前）・改行の無い長い名前（全部の字から 1 字ずつ削ると約 29 秒で、この試験の時間の上限 5 秒を越える）
-    const raw = (name: string, value: string, condition: string | null = null): TsunamiStation => ({ ...sent({ name, first: null }), maxHeight: { dateTimeRaw: null, condition: null, height: { value: { kind: "text", value, raw: value }, condition, description: null } } });
-    const rows = listed(noto, new Map([["o", ready([sent({ name: "甲", cond: "観測中", first: null }), raw("乙", "NaN"), raw("丙", "1.2\n", "1.2m以上"), sent({ name: "丁".repeat(16_384), h: "３ｍ", first: null })])]]), at("20:31")).pages.flat().filter((words) => words !== HEAD);
-    expect(rows.map((words) => words.replace(/丁+/, "丁"))).toEqual(["丁", "丁…", "3m", "最大 16:40", "乙", "丙　1.2m以上", "甲　観測中"]);
+    const bare = (name: string, height: TsunamiHeight): TsunamiStation => ({ ...sent({ name, first: null }), maxHeight: { dateTimeRaw: null, condition: null, height } });
+    const rows = listed(noto, new Map([["o", ready([sent({ name: "甲", cond: "観測中", first: null }), bare("乙", { value: { kind: "unknown", raw: "NaN" }, condition: null, description: null }), bare("丙", { value: { kind: "range", bound: "lower", value: 1.2, raw: "1.2\n" }, condition: "1.2m以上", description: null }), sent({ name: "丁".repeat(16_384), h: "３ｍ", first: null })])]]), at("20:31")).pages.flat().filter((words) => words !== HEAD);
+    expect(rows.map((words) => words.replace(/丁+/, "丁"))).toEqual(["丁", "丁…", "3m", "最大 16:40", "丙　1.2m以上", "乙", "甲　観測中"]);
   }, 5_000);
 });

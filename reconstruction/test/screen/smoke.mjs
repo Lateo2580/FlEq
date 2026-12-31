@@ -1276,10 +1276,11 @@ async function run() {
   results.push({ id: "P4-TSS-T04 (b) 津波のカードの場所", status: "Record", detail: JSON.stringify(place) });
   check("P4-TSS-T04 (b) 一覧が消えて縮んだ間に警報へ上がった F は、一覧がそろって伸びても前に残り、描くまでの押下は効かず、描いた後の押下は効く", same(over, [[365, "cards-middle", "cards-top"], [365, "cards-top", "cards-middle"], [274, "cards-top", "cards-top"], [274, "cards-top", "cards-top"], [365, "cards-middle", "cards-top"], [365, "cards-top", "cards-middle"]])
     && place.t === 433 && same(blocked, [true, true, true]) && same(quakeAt, ["cards-middle", "cards-middle"]), JSON.stringify({ over, blocked, quakeAt }));
-  // 初めから警報の F を、手前へ上げた津波のカードが、一覧がそろって伸びた時に初めて覆う（P4-TSS-AC05 (11)）
-  const grown = [], grow = async () => { await settle(); grown.push([await heightOf(), await layerOf(), await layerOfF(), await probe(`[document.querySelector(${JSON.stringify(CARD)}), [...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("F"))].map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom, node.closest(".dim") != null]; })`)]); };
-  await show(sea([])); await evaluate(SHUT_ASKS); await show(under(3, true)); await grow(); await pressCard(); await grow(); await open(); await until(`document.querySelector(".fx-tsunami-page") != null`); await grow();
-  results.push({ id: "P4-TSS-T04 (b) 手前へ上げた津波のカードが伸びて警報の F を覆う: 高さ・津波の層・F の層・[津波, F] の [上端, 下端, 暗い]", status: "Record", detail: JSON.stringify(grown) });
+  // 手前へ上げた津波のカードの後ろに下がっていない E が警報になり、その後に一覧がそろって伸びた津波のカードが、E を初めて覆う（P4-TSS-AC05 (11)）
+  const five = (warning) => sea(one, [report(4, 3, 4, null)], six(false).slice(0, 5).map((card, i) => (i === 4 ? { ...card, warning } : card))), grown = [];
+  const grow = async () => { await settle(); grown.push([await layerOf(), await layerOfE(), await probe(`[document.querySelector("${CARD}"), [...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("E"))].map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom, node.closest(".dim") != null]; })`)]); };
+  await show(sea([])); await evaluate(SHUT_ASKS); await show(five(false)); await pressCard(); await grow(); await show(five(true)); await grow(); await open(); await until(`document.querySelector(".fx-tsunami-page") != null`); await grow();
+  check("P4-TSS-T04 (b) 手前の津波のカードは、一覧がそろって伸びると、先に警報になった E の上端 26px を覆い、E の全体が暗くなる", same(grown, [["cards-top", "cards-top", [[40, 314, false], [379, 701, false]]], ["cards-top", "cards-top", [[40, 314, false], [379, 701, false]]], ["cards-top", "cards-middle", [[40, 405, false], [379, 701, true]]]]), JSON.stringify(grown));
   check("P4-TSS-T04 同時に出ている要求は、いつも 1 つまで", (await evaluate(`window.__most`)) === 1, String(await evaluate(`window.__most`)));
   closing = sea([NIGHT], [report(5, 1, 26), report(6, 1, 26, top(), "VTSE52")])();
   detailAnswer = refuse("unavailable");

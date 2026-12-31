@@ -4,6 +4,7 @@ import type { TsunamiHeight, TsunamiStation } from "../../../contracts/p3-tsunam
 import type { ShellStations, ShellStationTable } from "../../../contracts/p4-display-shell.types";
 
 const RETRY_MS = 30_000;
+const PAGE = 100; // 配る側の 1 ページの地点の数（owner-runtime.ts の WIRE_STATION_PAGE）。これより短い途中のページを採ると、要求の数が上限を越える（P4-TSS-RES-01）
 
 // カードが使う観測の見出し 1 つ。stations はその報の観測点の数
 type StationReport = Readonly<{ id: string; rev: string; stations: number }>;
@@ -88,14 +89,14 @@ function station(value: unknown): TsunamiStation {
     firstHeight: { arrivalTimeRaw: wordOrNull(first.arrivalTimeRaw), initial: wordOrNull(first.initial), condition: wordOrNull(first.condition) },
     maxHeight: { dateTimeRaw: wordOrNull(max.dateTimeRaw), condition: wordOrNull(max.condition), height: max.height === null ? null : height(max.height) } };
 }
-// 届いた地点と落ちた地点の番号は、合わせて、取りかけの続きから 1 つずつ続く。見出しの数にちょうど届いたページだけが最後のページ。どちらかが違えば、欠けた表か、終わらない要求になる
+// 届いた地点と落ちた地点の番号は、合わせて、取りかけの続きから 1 ページ分、1 つずつ続き、見出しの数で終わる。どこかが違えば、欠けた表か、終わらない要求になる
 function readPage(body: unknown, { id, revision, page }: StationAsk, entry: Entry): Readonly<{ stations: readonly TsunamiStation[]; omitted: number }> | null {
   try {
     const answer = record(body);
     if (answer.kind !== "ok" || answer.part !== "stations" || answer.id !== id || answer.revision !== revision || answer.page !== page) return null;
     const items = list(answer.items).map(record), omitted = list(answer.omitted).map(record), from = entry.got.length + entry.omitted, all = from + items.length + omitted.length;
     for (let at = from, i = 0, k = 0; at < all; at++) if (items[i]?.index === at) i++; else if (omitted[k]?.index === at) k++; else return null;
-    if (all === from || all > entry.stations || (all === entry.stations) === (page + 1 < amount(answer.pageCount))) return null;
+    if (all !== Math.min(from + PAGE, entry.stations) || (all === entry.stations) === (page + 1 < amount(answer.pageCount))) return null;
     return { stations: items.map(({ item }) => station(item)), omitted: omitted.length };
   } catch { return null; }
 }
