@@ -253,3 +253,43 @@ describe("P4-DS2-T02 reduceShell の列ごとの上げ下げと sync", () => {
     expect(press(gone, idleFrame, 1260, 300)).toBe(gone);
   });
 });
+
+// P4-RAG-T01 契約境界（P4-RAG-AC01・AC02）: 上げたカードをもう 1 回押すと、下がった緊急地震速報のカードを押した時と同じ中身になる
+describe("P4-RAG-T01 pressing a raised card again", () => {
+  it("そのカードのために下がったカードを押した時と同じ。印を渡したカード・手前の緊急地震速報のカード・開いている間は、下げない", () => {
+    const left = (id: string, y: number, h: number) => middle(id, "left", rect(40, y, 540, h)), right = (id: string, y: number, h: number) => middle(id, "right", rect(1340, y, 540, h));
+    const near = left("tsunami", 315.5, 322), far = left("tsunami", 380, 322), tall = left("home", 40, 323), low = right("low", 740, 250);
+    const D = [60, 100] as const, A = [1850, 100] as const, HOME = [600, 100] as const, TSUNAMI = [600, 500] as const;
+    const press = (state: ShellState, frame: ShellFrame, [x, y]: readonly [number, number]) => reduceShell(state, { kind: "press", frame, x, y });
+    const five = eewOf(["A", "B", "C", "D", "E"]), base: ShellState["base"] = [{ id: "D", report: "forecast" }, { id: "E", report: "forecast" }];
+    const scene = (ids: readonly string[], list: readonly ShellMiddle[], raised: readonly string[], rightRaised = false) => {
+      const state: ShellState = { ...NONE, raised, rightRaised, rightCards: rightRaised, eew: ids, report: ids.map(() => "forecast" as const), base: rightRaised ? [{ id: "A", report: "forecast" }] : base };
+      return { state, frame: frameOf(state, place({ eew: five.filter((slot) => ids.includes(slot.id)), middle: list, raised: [...raised, ...list.filter((item) => rightRaised && item.column === "right").map((item) => item.id)] })) };
+    };
+    const ABCDE = ["A", "B", "C", "D", "E"];
+    // 押す点と、同じ中身になる「下がったカード」の点、残る上げた状態
+    const table: readonly (readonly [name: string, at: ReturnType<typeof scene>, point: readonly [number, number], same: readonly [number, number], want: Partial<ShellState>])[] = [
+      ["左の 1 枚", scene(ABCDE, [home, near], ["tsunami"]), TSUNAMI, D, { raised: [], base: [] }],
+      ["同じ D に重なる 2 枚の上", scene(ABCDE, [home, near], ["home", "tsunami"]), HOME, D, { raised: [], base: [] }],
+      ["同じ D に重なる 2 枚の下", scene(ABCDE, [home, near], ["home", "tsunami"]), TSUNAMI, D, { raised: [], base: [] }],
+      ["D に重なる 1 枚と E だけに重なる 1 枚", scene(ABCDE, [tall, far], ["home", "tsunami"]), HOME, D, { raised: ["tsunami"], base }],
+      ["右の列の重なっていない 1 枚", scene(["A"], [warn, low], [], true), [1500, 800], A, { rightRaised: false, base: [] }],
+    ];
+    for (const [name, { state, frame }, point, same, want] of table) {
+      if (name.startsWith("右")) expect(find({ top: frame.cards, middle: [], cover: [] }, "low")).toMatchObject({ layer: "top", shifted: false });
+      const next = press(state, frame, point);
+      expect([name, next]).toEqual([name, press(state, frame, same)]);
+      expect([name, next]).toEqual([name, { ...state, ...want }]);
+    }
+    // D と E の両方に重なる 1 枚は、どちらか片方だけに重なるカードも一緒に下げる
+    const both = scene(ABCDE, [home, near, left("quakes", 650, 60)], ["home", "tsunami", "quakes"]);
+    expect(press(both.state, both.frame, TSUNAMI)).toEqual({ ...both.state, raised: [], base: [] });
+    expect(press(both.state, both.frame, D).raised).toEqual(["quakes"]);
+    const kept = scene(ABCDE, [home, near], ["tsunami"]);
+    expect(press(kept.state, { ...kept.frame, cards: kept.frame.cards.map((card) => (card.id === "tsunami" ? { ...card, staysRaised: true } : card)) }, TSUNAMI)).toBe(kept.state);
+    expect(press(kept.state, kept.frame, A)).toBe(kept.state);
+    const open: ShellState = { ...NONE, open: true, rightRaised: true, rightCards: true, eew: ["A"], report: ["forecast"] };
+    const opened = frameOf(open, place({ eew: eewOf(["A"]), open: { id: "open", rect: rect(40, 145, 540, 717) }, raised: ["warn"], middle: [warn] }));
+    expect(press(open, opened, [1260, 300])).toEqual({ ...open, open: false });
+  });
+});

@@ -14,7 +14,7 @@ const LAYOUT = {
   pageMarkRow: 37.5,
   pageMarkGap: 8,
   dots: { on: 16, off: 12, line: 2, gap: 12 }, resume: { x: 247.4, y: 1.25 }, // resume は「地震の送りを再開」の場所（P4-SC2-AC03 (3)）
-  shift: 96,
+  shift: 96, nameBox: { w: 64, radius: 3, blank: 10 }, // 覆われて暗いカードの縦書きの名前の箱（P4-CVN-AC02、DS-LAYER-34・35）: 幅、角、半角の空白の送り。間・内側・枠・字は space・card の値
   // 暗くする値（DS-LAYER-33、P4-DS3-AC03）。明るさを下げ、面は不透明のまま
   dim: 0.45, letterSpacing: -0.04, // 字の間（em、DS-TYPE-17）。CSS と字の幅の計算の両方がここを読む。片方だけ変わると、描いた行が欄からずれる（P4-LS-AC01）
   eew: { one: { h: 1000 }, two: { h: 492, gap: 16 }, small: { h: 322, tops: [40, 379, 718] } },
@@ -101,7 +101,7 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   // 上の中央の状態の行（P4-SN-AC04 (3)）: 目立たせる白い行と、控えめな灰色の行。赤い 1 行と、その訓練・試験の形（P4-SN-AC05 (3)）
   "status-strong": "is-strong", "status-quiet": "is-quiet", "status-alert": "is-alert", "status-drill": "is-drill", "status-domains": "is-quiet is-domains", "status-names": "is-names", // 後ろの 2 つは分野の行と、その名前の束（P4-DR-AC03）
   // 地震 24時間のカード（P4-QUAKE-CARD-001）。行は 1 件ごとに、日付の区切り・小見出し・線・震度の箱・右の束の順
-  "quake-card": "fx-quakes", "quake-head": "r-head fx-quake-head", "quake-row": "fx-quake-row", "quake-day": "fx-quake-day", "quake-subhead": "fx-quake-subhead", "quake-line": "fx-quake-line", "quake-gap": "fx-quake-gap",
+  "name-digits": "fx-namebox-digits", "quake-card": "fx-quakes", "quake-head": "r-head fx-quake-head", "quake-row": "fx-quake-row", "quake-day": "fx-quake-day", "quake-subhead": "fx-quake-subhead", "quake-line": "fx-quake-line", "quake-gap": "fx-quake-gap",
   "quake-body": "fx-quake-body", "quake-body-drop": "fx-quake-body is-drop", "quake-name": "fx-quake-name", "quake-cname": "fx-quake-name is-small", "quake-sub": "fx-quake-sub", "quake-time": "fx-quake-time",
   "quake-badge": "fx-quake-badge", "quake-badge-pending": "fx-quake-badge is-pending", "quake-badge-plain": "fx-quake-badge is-plain", "quake-badge-train": "fx-quake-badge is-train", "quake-badge-pending-train": "fx-quake-badge is-pending is-train",
   ...Object.fromEntries([1, 2, 3, 4].map((level) => [`quake-badge-lg${level}`, `fx-quake-badge lg${level}`])),

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "e319c338397ce872fd3baf8174ab6bd360e6de3df5c0c975c950043e35be3813",
+    "sha256": "4a2972794005d627055f5b3fcafb949e7f5a0ed23b85c10890418881ea69ef26",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -415,7 +415,7 @@
         "id": "P4-MAP-AC01",
         "requirement": "置き場と形の file の route（P4-MAP-D-SHAPES-ROUTE=A）: (1) 地図の純粋な部品は reconstruction/src/display/screen/map.ts に置く。DOM と fetch を触るのは main.ts だけ（S0 の P4-DS-AC01 (1) のまま）。依存を足さない (2) GET /display/map/<層>.<overview|zoom|anchors>.v1.json（<層> は ShellAreaLayer の 9 つ）は、wireAssets.mapDirectory の同じ名前の file の中身を 200 で返す。ほかの名前（9 つに無い層、manifest.json、/ や .. を含む名前、v1 でない版）は 404。mapDirectory は wireAssets の任意の項目で、無いときも 404 (3) host は wireAssets に mapDirectory（reconstruction/assets/gis/shapes）を渡す。/display、/display/<name>.js、ほかの API の応答は変わらない (4) root・試験・screen の tsc が通る",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:230 «2356d78cca1b8156»",
+          "reconstruction/contracts/p4-order-plan.md:248 «2356d78cca1b8156»",
           "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/src/host/host.ts",
           "reconstruction/assets/gis/manifest.json"
@@ -505,7 +505,7 @@
         "id": "P4-MAP-AC07",
         "requirement": "型の足し分（S0 の所有の file。統合担当が直列に合流する、計画:227）: (1) p4-display-shell.types.ts の ShellMapPaint に label: { text: string; x: number; y: number; token: string } | null（token は字の色）・hatch: boolean（AC04 (1)）・int7Edge: \"inside\" | \"outside\" | null（AC06 (2)）、ShellMapMark に kind: \"eewEpicenter\"・letter: EewCardLetter | null・label: { text: string; x: number; y: number; training: boolean } | null（training は札「訓練」、AC05 (6)）、ShellFrame に mapTitle: string | null を、行の中で足す。x・y は 1920×1080 の画面の px。ほかの欄は変えない (2) frame.ts は :129 の行の中で mapTitle: null を返し（:130 は動かさない）、map・marks は空のまま → P4-EEW-MAP-001 で改めた（形が渡された時は、届いた値から作る） (3) S0 の試験と screen-fixture.ts は、frame の literal と期待の object に mapTitle: null を足す所のほかは変えない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:227 «46dcf235570bb3f4»",
+          "reconstruction/contracts/p4-order-plan.md:245 «46dcf235570bb3f4»",
           "reconstruction/contracts/p4-display-shell.types.ts",
           "reconstruction/test/screen/screen-fixture.ts"
         ]
@@ -514,8 +514,8 @@
         "id": "P4-MAP-AC08",
         "requirement": "受信の試作 2 つ（計画 §5.1 の D-RECEIPT-CAMERA、P4-MAP-D-PROTOTYPE-PLACE=A）: reconstruction/test/map/ に、製品の module の写しで 2 つの形を並べて出すページを置く。場面は計画 §5.1 の 14:05 の震度 4 の地震情報で、入力は fixture 32-35_04_04（VXSE53）の市区町村 67 区域の震度（震度 4 は鹿屋市 4620300・大崎町 4646800・肝付町 4649200・西之表市 4621300）を city の層に塗る合成の入力。67 区域のうち 4644300・4699900・4530100・4536200・4320100 の 5 区域は G0 の形に無い旧市町村コードで描けず（p4-gis-assets.json の既知の欠け）、描けるのは 62 区域。A: 全体図のまま、震度 4 の区域を短く光らせる。B: 描ける 62 区域の形の全体が表 §3 の 1 の箱に入るまで寄せ、決めた時間の後に全体図へ戻す。光らせる時間・寄せる時間・戻すまでの時間は試作の値で、ページに出す。利用者に出る差: 製品の /display は受信で地図を動かさない",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:360 «f0f602210be2038d»",
-          "reconstruction/contracts/p4-order-plan.md:603 «86e882ba8e7f2d27»",
+          "reconstruction/contracts/p4-order-plan.md:378 «f0f602210be2038d»",
+          "reconstruction/contracts/p4-order-plan.md:621 «86e882ba8e7f2d27»",
           "docs/specs/reconstruction-display-design.md:1027 «c13960b3ee06bd61»",
           "test/fixtures/32-35_04_04_240613_VXSE53.xml"
         ]
@@ -524,7 +524,7 @@
         "id": "P4-MAP-AC09",
         "requirement": "描画方式の測定（計画 §4.5 の段 1 の N13、P4-MAP-D-MEASURE-OPS=A）: reconstruction/test/map/ に、Pi の Chromium で開いて JSON を出す script と試作のページを置く（製品の操作は作らない）。出す値: (1) city の層（1,894 コード）の overview と zoom のそれぞれを SVG で描いたときの、形の file を読み終えてから最初の paint までの時間、全区域の塗りを替えてから次の paint までの時間、地図の層の DOM の要素の数 (2) 代表の県 1 つ（試作の値。ページに出す）で、全体図の pref の層からその県の city の zoom の層へ替える要求から最初の paint までの時間、drag の間の提示された frame の間隔、決めた点の hit test が返す区域のコードと zoom の形の点の内外の判定の一致、境界の品質を目で見る 100% の画面の撮影 (3) Chromium の版、innerWidth・innerHeight・devicePixelRatio。塗りは合成の入力（全区域に段を順に当てる）で、製品に city の塗りの決まりは足さない。合否は付けない（値は Pi の段 1 で表示設計 spec に写す）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:358 «5c469b675a7d7c1c»",
+          "reconstruction/contracts/p4-order-plan.md:376 «5c469b675a7d7c1c»",
           "reconstruction/assets/gis/manifest.json"
         ]
       },
@@ -538,7 +538,7 @@
           "docs/specs/reconstruction-display-design.md:1013 «f1df9b9af40260e7»",
           "docs/specs/reconstruction-p0-contracts.md:1433 «20e7d905eebe0933»",
           "docs/specs/reconstruction-p0-contracts.md:1854 «c29e05aaab3440aa»",
-          "reconstruction/contracts/p4-order-plan.md:121 «997f6e8bcba5ee6d»",
+          "reconstruction/contracts/p4-order-plan.md:138 «96c40feedb09ad0a»",
           "reconstruction/contracts/p4-map-tables.md"
         ]
       }

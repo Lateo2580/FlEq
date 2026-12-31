@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "073ac4fdb86a15d1dc9e574e0f1954c168213afa7786371da495988de70ca1cf",
+    "sha256": "fbfcd1de02ef51e6f552f58ddd12f382920ad4dc20767036c0828db353e1bcba",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -186,8 +186,8 @@
     "outOfScope": [
       "気象が要約で届いている間の、その市に出ている種別（作者「Pは案1」、DS-WARN-38）。番号だけでは出せないので、番号のほかに値がもう 1 つ要る。受け手は設定した地域のカードの契約（C0 の 4 本目）。気象と土砂の 2 つの報のどちらから描くか、確かめ終わっていない時に「警報なし」と読ませない形と、一緒に決める",
       "設定した地域のカードと、その中の津波の到達予想の行（C0 の 4 本目）",
-      "緊急地震速報のカードの「設定した地域」の行と、2 件の時に 24 番目より弱い区域の到達予想時刻（DS-EEW-31）、7 件目の入れ替えで設定した地域を見る事（P4-EEW-D-AREA-HALF。常に偽のまま）。緊急地震速報のカードの行を足す契約が受ける（まだ無い）",
-      "下げた緊急地震速報のカードを、設定した地域の予測震度が上がった時に戻す事（DS-LAYER-50、P4-EEW2-D-REGION-R0）。P4-SETTINGS-REGION-001 か、上の行の契約が受ける",
+      "緊急地震速報のカードの「設定した地域」の行と、2 件の時に 24 番目より弱い区域の到達予想時刻（DS-EEW-31）、7 件目の入れ替えで設定した地域を見る事（P4-EEW-D-AREA-HALF。常に偽のまま）。P4-EEW-HOME-ROW-001 が受ける",
+      "下げた緊急地震速報のカードを、設定した地域の予測震度が上がった時に戻す事（DS-LAYER-50、P4-EEW2-D-REGION-R0）。P4-EEW-HOME-ROW-001 が受ける",
       "表に無い時・気象の区域が決まらない時の、画面での出し方（Q-RGN-NOTFOUND-SCREEN）",
       "設定を変える画面、ブラウザから変える経路、起動し直さずに効かせる事、初めの既定、fleq init で地域を聞く事、減光、画面を起こす設定、表示スケール（P4-SETTINGS-REGION-001 か、その持ち主の契約）",
       "regionScope（全部を出すか、設定した地域だけを出すか）、「設定した地域は対象外」の字としきい値、対象外の音（P4-SETTINGS-REGION-001）。設定した地域は判定と通知に効かないので、P3-CLI-D-O2-SETTINGS-VERSION の前提は崩れない",
