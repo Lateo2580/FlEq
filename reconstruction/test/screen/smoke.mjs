@@ -884,8 +884,9 @@ async function run() {
   // (e) 点の選択は、同じ地震の続報では残り、別の地震のカードに替わったら残さない（Enter で、読んでいない地震のページを替えないため）
   const third = `[...document.querySelectorAll(".fx-eew-dots button")].indexOf(document.activeElement)`, swap = [];
   for (let i = 0; i < 20 && (await evaluate(third)) !== 2; i++) await key("Tab", 9);
-  swap.push(await evaluate(third)); await show(bigCard("20990101000097", 4)); swap.push(await evaluate(third)); await show(bigCard("20990101000096", 1)); swap.push(await evaluate(`document.activeElement?.tagName`));
-  check("P4-SC2-T04 (e) Tab で選んだ 3 つ目の点は、続報の後も選ばれたままで、別の地震のカードに替わると選ばれていない", JSON.stringify(swap) === JSON.stringify([2, 2, "BODY"]), JSON.stringify(swap));
+  const drawn = `document.querySelectorAll(".fx-eew-dots .dot").length > 2 && document.querySelector(".fx-eew").textContent.match(/第\\d+報/)?.[0]`; // 描き替わらないまま選択だけが合う誤りを通さない
+  swap.push(await evaluate(third)); swap.push(await show(bigCard("20990101000097", 4)), await evaluate(drawn), await evaluate(third)); swap.push(await show(bigCard("20990101000096", 1)), await evaluate(drawn), await evaluate(`document.activeElement?.tagName`));
+  check("P4-SC2-T04 (e) Tab で選んだ 3 つ目の点は、続報の後も選ばれたままで、別の地震のカードに替わると選ばれていない", JSON.stringify(swap) === JSON.stringify([2, true, "第4報", 2, true, "第1報", "BODY"]), JSON.stringify(swap));
   await fire(null);
   await settle();
   }
