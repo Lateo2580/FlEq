@@ -493,14 +493,14 @@ function cardSlot(projection: EewProjection, key: string): EewCardHeader["slot"]
   const right = projection.right.indexOf(key), row = right >= 0 ? right : projection.left.indexOf(key);
   return { column: right >= 0 ? "right" : "left", row: row === 0 ? 0 : row === 1 ? 1 : 2 };
 }
-function eewWire(projection: EewProjection): EewWire {
+function eewWire(projection: EewProjection, home: DisplayHostView["home"]): EewWire { // home は起動の時に決まり、動いている間は替わらないので、built は作り直さない
   if (projection.built != null) return projection.built;
   const count = projection.shown.length;
   const cards = projection.shown.flatMap((key): EewCard[] => {
     const entry = cardEntry(projection, key), letter = projection.letters.get(key);
     if (entry == null || letter == null) return [];
-    const header = { ...entry.header, letter, slot: cardSlot(projection, key), cancel: entry.header.cancel == null ? null : { ...entry.header.cancel, form: projection.forms.get(key) ?? "small" } };
-    return [count === 1 ? { ...header, rows: entry.rows } : count === 2 ? { ...header, mini: entry.mini, top: entry.top } : { ...header, mini: entry.mini }];
+    const header = { ...entry.header, letter, slot: cardSlot(projection, key), cancel: entry.header.cancel == null ? null : { ...entry.header.cancel, form: projection.forms.get(key) ?? "small" } }; const row = typeof home === "object" ? entry.rows.find((item) => item.c === home.eew) : undefined, own = row == null ? {} : { home: row }; // P4-EHR-AC03。取消の報は区域を持たないので当たらない
+    return [count === 1 ? { ...header, rows: entry.rows } : count === 2 ? { ...header, mini: entry.mini, top: entry.top, ...own } : { ...header, mini: entry.mini, ...own }];
   });
   // 閉じた鍵は件数に入れない（表 §4.3）。待ちと 7 件目で外した鍵は current が残るので数える。
   projection.built = { cards, composites: [projection.paints], omitted: projection.events.size - projection.closed.size - cards.length };
@@ -1119,7 +1119,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   if (eewStop != null) endStoppedEew(eewStop, byUnit.get("U-E") ?? NO_CHANGES);
   const eew = eewStop != null ? eewStep(eewStop) : attempt(failed, "U-E", (): ProtectedStep<"eew", EewProjection, EewStop> => {
     const projection = projectEew(base?.eew ?? null, eewChanges, source.displayChanges, counts.eew), domain = runs.eew();
-    return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection),
+    return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection, input.host?.home),
       cards: cardsOf(views.eew.unreadableCards, published?.current.eew.cards) } };
   }, () => eewStep(stopEew(base?.eew ?? null, published?.current.eew, byUnit.get("U-E") ?? NO_CHANGES)));
   const tsunamiStep = (stop: Current["tsunami"]): ProtectedStep<"tsunami", TsunamiProjection> => ({ stop, projection: null, current: stop }), tsunamiStop = base?.stops.tsunami;

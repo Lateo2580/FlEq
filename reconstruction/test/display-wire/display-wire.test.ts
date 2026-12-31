@@ -14,7 +14,7 @@ import type {
   EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
-import { currentSubject, reduceEewUnit } from "../../src/units/eew/eew-unit";
+import { currentSubject, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root"; import { confirmOutput, initialConfirmation } from "../../src/runtime/shared-runtime";
@@ -54,7 +54,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const mini: readonly EewMini[] = Array.from({ length: subareas }, () => ["622", null] as const);
     const eewBytes = Math.max(...[1, 2, WIRE_COUNTS.eewCards].map((count): number => {
       const cards = Array.from({ length: count }, () => count === 1 ? { ...header, letter: "A" as const, rows: Array.from({ length: subareas }, () => row) }
-        : count === 2 ? { ...header, letter: "A" as const, mini, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini });
+        : count === 2 ? { ...header, letter: "A" as const, mini, home: row, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini, home: row });
       const eew: EewWire = { cards, composites: [paint("622", subareas)], omitted: MS };
       return Buffer.byteLength(JSON.stringify(eew));
     }));
@@ -1628,6 +1628,34 @@ it("P4-RGN-T03 contractBoundary / AC04: home goes out as given, is absent when n
     expect(first.snapshot.host).toStrictEqual(home == null ? none : { ...none, home });
     expect(step(first.state).kind).toBe("unchanged");
   }
+});
+
+// P4-EHR-T01 受入条件（P4-EHR-AC03）: 2 枚以上の時だけ、設定した地域の行が欄 home で届く。期待は 77_01_26 の電文の値。
+it("P4-EHR-T01 acceptance / AC03: a card among two or more carries the home area row, whatever its rank, and nothing else changes", async () => {
+  const { input } = await baseInput(), host: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] };
+  const cards = (count: number, code: string | null, cancel = false) => {
+    const home: DisplayHostView["home"] = code == null ? undefined : code === "notFound" ? code : { pref: "46", city: "4621500", weather: null, eew: code, tsunami: [] };
+    let eew = emptyEew(), state: DisplayWireState | null = null;
+    const others = Array.from({ length: count - 1 }, (_, index) => eewXml({ eventId: eewId(index + 1), at: AT, areas: [["622", "3", "3"]] }));
+    for (const xmls of [[], [fixture("77_01_26_240613_VXSE45"), ...others], ...(cancel ? [[eewXml({ eventId: "20240417231454", at: AT, serial: 99, cancel: true })]] : [])]) {
+      const displayChanges: RuntimeDisplayChange[] = [];
+      for (const [index, xml] of xmls.entries()) { const step = eewStep(eew, xml, index === 0 ? "VXSE45" : "VXSE43"); eew = step.state; displayChanges.push(...step.displayChanges); }
+      state = projectDisplayWire({ projection: { ...input, displayChanges }, views: { ...input, eew: toEewView(eew) }, confirmation: input.confirmation, notices: [], removalLoss: quietLosses, host: { ...host, ...(home == null ? {} : { home }) } }, state).state;
+    }
+    return state!.snapshot!.current.eew.wire.cards;
+  };
+  const json = (value: unknown) => JSON.stringify(value, (key, item: unknown) => (key === "ref" ? undefined : item)); // ref は電文を読んだ回数で替わる
+  for (const [code, f, at] of [["770", 4, "2024-04-17T23:15:45+09:00"], ["731", 3, "2024-04-17T23:15:44+09:00"]] as const) for (const count of [2, 3]) {
+    const [card, ...rest] = cards(count, code), [single] = cards(1, null);
+    if (!("mini" in card) || !("rows" in single)) throw new Error("mini");
+    const { home, ...others } = card;
+    expect(home).toMatchObject({ c: code, f, t: 4, cd: null, ks: 0, at });
+    expect(single.rows.find((row) => row.c === code)).toEqual(home);
+    expect(card.top?.some((row) => row.c === code) ?? false).toBe(false);
+    expect(json([others, ...rest])).toBe(json(cards(count, null)));
+  }
+  // 1 枚の形・表に無い設定・一覧に無い番号・取消のカードは、設定が無い時と同じ字
+  for (const [count, code, cancel] of [[1, "770", false], [2, "notFound", false], [2, "100", false], [2, "770", true]] as const) expect(json(cards(count, code, cancel))).toBe(json(cards(count, null, cancel)));
 });
 
 // 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001）。1 つの射影の state に 1 通ずつ届けて、公開された津波の値を返す。

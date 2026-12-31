@@ -1009,7 +1009,7 @@ describe("P4-REGION-READ-001 設定した地域", () => {
 
   it("config set region は名前の付いた 1 行を出して打った字のまま保存し、決まらない字は一覧を出して何も書かない", async () => {
     expect(await runCli(["config", "set", "region", " 0920100 "])).toBe(0);
-    expect(stdout).toBe("設定しました: region\n栃木県宇都宮市（0920100）。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません\n");
+    expect(stdout).toBe("設定しました: region\n栃木県宇都宮市（0920100）。動いている FlEq では、起動し直すとこの地域に替わります\n");
     expect(readConfig()).toEqual({ region: "0920100" });
     clear();
     expect(await runCli(["config", "set", "region", "栃木県日光市/日光市今市"])).toBe(0);

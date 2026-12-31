@@ -51,9 +51,9 @@ const municipalityComposite = array(1894, ["2230600", COMP_LEVEL]);
 
 function eew(paintOperations) {
   const one = { cards: [{ ...eewHeader, rows: array(188, eewRow) }], composites: [subareaComposite], omitted: MS };
-  const two = { cards: array(2, { ...eewHeader, mini: array(188, eewMini), top: array(23, eewRow) }),
+  const two = { cards: array(2, { ...eewHeader, mini: array(188, eewMini), top: array(23, eewRow), home: eewRow }),
     composites: array(Math.min(2, paintOperations), subareaComposite), omitted: MS };
-  const six = { cards: array(6, { ...eewHeader, mini: array(188, eewMini) }),
+  const six = { cards: array(6, { ...eewHeader, mini: array(188, eewMini), home: eewRow }),
     composites: array(paintOperations, subareaComposite), omitted: MS };
   return Math.max(bytes(one), bytes(two), bytes(six));
 }
