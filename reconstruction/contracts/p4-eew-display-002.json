@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "61806c5495c999fecee12baf13b28709169c691fff45f803cddf689190bf2116",
+    "sha256": "f4cd6e33d40af29d925495e3a9a9bb9521c0508713abf39ba9fedc0ce78745bb",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -481,7 +481,7 @@
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:359 «ddbb9ffce14cb51b»",
           "reconstruction/src/view-projector/display-wire.ts:203 «3343747b0509d635»",
-          "reconstruction/src/view-projector/display-wire.ts:503 «0588011d482b94eb»",
+          "reconstruction/src/view-projector/display-wire.ts:503 «68bd2c53c492970b»",
           "reconstruction/contracts/p4-display-wire.types.ts:49 «d568394d9b3cd3d8»",
           "reconstruction/contracts/p4-display-wire-tables.md:53 «7ae5fc2681aa57cc»",
           "reconstruction/contracts/p4-display-wire-tables.md:267 «5863d21950945552»"
@@ -492,7 +492,7 @@
         "requirement": "wire の大きさと版（表 §2.3）。不変条件: 型の最大の試験（display-wire.test.ts の P4-DW-T01）が 262,144 byte 以下で通る。数える形は、区域の行の cd が上限いっぱいの字、2 件のカードの top が TOP_ROWS 行の形（数え直しの手順は artifactRequirements）。数え（表 §2.3・§7。cd 36 byte・top 23 行、2026-12-15 夜に C0 の配送 09faa4e4 の上で script を rc 0 で回した）: eew の最大は 27,987 → 37,387、組 A短 の余り 10,084 → 684、newPath.sum 448,668 → 458,068。condition の上限は 39 byte まで入る（40 byte で組 A短 の余り −68、script の rc 1）。版は p4-display-wire-v3 のまま。新しい読み手（screen/client.ts）は版の字だけで見分けるので、wire の型を変える実装と画面の読み手は同じ配送で main に入れる（保護 3 分野の 262,144 は、P4-TSUNAMI-WIRE-001 の AC02 から失敗の条件にしない。和を NEW_PATH_FIXED_BOUND と全体の余りで見る）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire-max.mjs:26 «88739348049217e1»",
-          "reconstruction/contracts/p4-display-wire-max.mjs:54 «6dfbeae414c3e864»",
+          "reconstruction/contracts/p4-display-wire-max.mjs:54 «aaefeb6928f99c4a»",
           "reconstruction/contracts/p4-display-wire-max.mjs:38 «39281b8c2193933c»",
           "reconstruction/src/view-projector/display-wire.ts:771 «4694ed27cec72214»",
           "reconstruction/src/view-projector/display-vocab.ts:22 «a35e64505fc8472f»",

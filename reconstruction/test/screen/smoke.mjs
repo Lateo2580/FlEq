@@ -668,6 +668,27 @@ async function run() {
   if (FONT_DIR == null) results.push({ id: besideId, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(beside)}` });
   else check(besideId, beside != null && beside.text === "M7.4 深さ 110km" && beside.width <= 170 && beside.gap >= 10 && Math.abs(beside.end) <= 0.5 && beside.inside, JSON.stringify(beside));
 
+  // P4-EHR-T01（描いた画面）: 「設定した地域」の欄の行の [字ごとの左右の並び]。字は行からはみ出さず、隣と重ならず、時刻と Condition は行の内側の右端で終わる
+  const FAR = "山梨県東部・富士五湖", GUESS = "既に主要動到達と推測", HUGE = { mag: { v: "NaN", desc: "Ｍ８を超える巨大地震", cut: false } }, OPEN = { ...area("631", 5), t: 10, at: "2099-01-01T00:00:00+09:00" }; // 00:00:00 はいちばん広い時刻
+  for (const [name, count, home, extra, want] of [
+    ["1 件・長い名前と時刻", 1, { ...area("412", 8), at: "2099-01-01T00:00:00+09:00" }, {}, [["設定した地域", "00:00:00"], ["6強", FAR]]],
+    ["1 件・Condition", 1, { ...area("631", 4, GUESS), at: null }, {}, [["設定した地域", GUESS], ["4", "高知県中部"]]],
+    ["2 件・「以上」と M の説明の字", 2, OPEN, HUGE, [["設定した地域"], ["5弱以上", "高知県中部", "00:00:00"]]],
+    ["2 件・時刻の無い長い名前", 2, { ...area("412", 4), at: null }, {}, [["設定した地域", "4", "山梨県東部・富…"]]],
+    ["3 件・「以上」と M の説明の字", 3, OPEN, HUGE, [["設定した地域", "5弱以上", "高知県中部"]]],
+  ]) {
+    sequence += 1;
+    const first = eewCard(0, { ...extra, ...(count === 1 ? { rows: [area("740", 9), home] } : { home, ...(count === 2 ? { top: [area("740", 9, GUESS, 1)] } : {}) }) });
+    server.publishWire({ ...eewSnapshot(sequence, [first, ...[1, 2].slice(0, count - 1).map((i) => eewCard(i))], 0), host: { failure: null, lostFrameAt: null, faults: [], home: { pref: "39", city: "3920100", weather: null, eew: home.c, tsunami: [] } } }, true);
+    const painted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+    const seen = !painted ? null : await probe(`(() => { const rect = (node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); };
+      return { fits: ${fits}, rows: [...document.querySelectorAll(".fx-eew-home")].map((row) => { const box = row.getBoundingClientRect(), end = box.right - parseFloat(getComputedStyle(row).paddingRight), parts = [...row.children], rects = parts.map((part) => part.matches(".fx-int") ? part.getBoundingClientRect() : rect(part)), last = parts.at(-1);
+        return { texts: parts.map((part) => part.textContent), apart: rects.every((r, i) => r.top >= box.top - 0.5 && r.bottom <= box.bottom + 0.5 && r.right <= end + 0.5 && (i === 0 || r.left - rects[i - 1].right >= 9.5)), end: !last.matches(".fx-eewc-time, .fx-eew-cd") || Math.abs(end - rects.at(-1).right) <= 1.5 }; }) }; })()`);
+    const id = `P4-EHR-T01 設定した地域の欄（${name}）が、行の中に重ならずに並ぶ`;
+    if (FONT_DIR == null) results.push({ id, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(seen)}` });
+    else check(id, seen != null && seen.fits && JSON.stringify(seen.rows.map((row) => row.texts)) === JSON.stringify(want) && seen.rows.every((row) => row.apart && row.end), JSON.stringify(seen));
+  }
+
   // P4-EEWL-T02: 計算で決めた行が、そのまま画面の行になる。期待の行は字で書く（計算や描いた結果から取らない）。
   // 行ごとに字の矩形の上端が 1 つで、前の行より下にあり、欄（box）の内側の右端と行の箱の下端を越えない
   const lineRead = (selector, box) => `(() => { const el = document.querySelector(${JSON.stringify(selector)}); if (el == null) return null;

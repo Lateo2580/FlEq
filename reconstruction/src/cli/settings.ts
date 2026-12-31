@@ -169,7 +169,7 @@ const FIELDS: Readonly<Record<keyof FleqSettings, Field>> = {
     check: (v, o) => typeof v === "boolean" && put(o, "sound", v) },
   eewLog: { kind: "bool", description: "EEWログ記録の有効/無効 (true/false)", reason: BOOL,
     check: (v, o) => typeof v === "boolean" && put(o, "eewLog", v) },
-  region: { kind: "string", description: "自宅の市区町村。番号か、府県名と市区町村名（例: 0920100、栃木県宇都宮市）。府県名だけを入れると一覧が出ます。画面の表示にはまだ効きません",
+  region: { kind: "string", description: "自宅の市区町村。番号か、府県名と市区町村名（例: 0920100、栃木県宇都宮市）。府県名だけを入れると一覧が出ます",
     reason: "空でない文字列",
     check: (v, o) => typeof v === "string" && v.trim() !== "" && put(o, "region", v.trim()) },
   regionScope: { kind: "string",

@@ -48,7 +48,7 @@ export type EewAreaRow = Readonly<{ c: string; f: DisplayLevel; t: DisplayLevel;
   at: string | null; lg: DisplayFromTo }>;
 // 1 件のときは大カードの行、2 件以上のときは最小の欄（「以上」は ＋10）、2 件のときは上位 WIRE_COUNTS.topRows 行も（P4-EEW2-AC02）。
 export type EewMini = readonly [code: string, level: DisplayLevel];
-export type EewCard = EewCardHeader & (Readonly<{ rows: readonly EewAreaRow[] }> | Readonly<{ mini: readonly EewMini[]; top?: readonly EewAreaRow[] }>);
+export type EewCard = EewCardHeader & (Readonly<{ rows: readonly EewAreaRow[] }> | Readonly<{ mini: readonly EewMini[]; top?: readonly EewAreaRow[]; home?: EewAreaRow }>); // home は設定した地域の行（P4-EHR-AC03）。欄が無ければ、設定が無いか、この報の予測に無い
 // composites は塗る区分ごとに 1 枚（P4-DW-D-OPERATION=A で通常の 1 枚だけ）。omitted はカードに出ない EEW の件数。
 export type EewWire = Readonly<{ cards: readonly EewCard[]; composites: readonly (readonly DisplayPaint[])[]; omitted: number }>;
 
