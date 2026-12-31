@@ -155,8 +155,8 @@ const normalFirst = (left: Readonly<{ operation: Operation }>, right: Readonly<{
 const bySubject = (left: Readonly<{ subject: string }>, right: Readonly<{ subject: string }>) => left.subject < right.subject ? -1 : left.subject > right.subject ? 1 : 0;
 
 // ---- EEW ----
-
-type EewEntry = Readonly<{ subject: string; key: string; operation: Operation; reportMs: number; family: string; terminal: boolean;
+const leadsOf = (current: EewCurrent, home: string | null): boolean => current.warningClass === "warning" || home != null && current.operation === "normal" && current.cancel == null && current.prediction.areas.some((area) => area.code === home); // 7 件目と待ちの順で先に出す報: 警報か、「家の報」（予測の一覧に設定した地域が在る通常の報。P4-EHR-AC04）。home は設定した地域の区域の番号で、設定が無ければ null
+type EewEntry = Readonly<{ subject: string; key: string; operation: Operation; reportMs: number; family: string; terminal: boolean; leads: boolean;
   paints: readonly (readonly [string, number])[]; header: Omit<EewCardHeader, "letter" | "cancel" | "slot"> & Readonly<{ cancel: Omit<EewCancelWire, "form"> | null }>;
   rows: readonly EewAreaRow[]; mini: readonly EewMini[]; top: readonly EewAreaRow[] }>;
 type EewCancelWire = NonNullable<EewCardHeader["cancel"]>;
@@ -181,7 +181,7 @@ const freshEew = (): EewProjection => ({ entries: new Map(), events: new Map(), 
   values: new Map(), paints: [], built: null, right: [], left: [], painted: new Set(), arrival: new Map(), ended: new Map(), forms: new Map(),
   quake: new Set(), closed: new Map(), seq: 0, removals: [], costs: { diffs: 0, keys: 0, folds: 0, waitReads: 0 }, touched: new Map() });
 const slotOf = (value: DisplayLevel): number => value != null && value >= 0 && value <= 9 ? value : 10;
-function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
+function eewEntry(current: EewCurrent, counts: Counts, home: string | null): EewEntry {
   // 同じ報の中の同じコードは最も重い段で 1 回数え、1 行にまとめる（同じ段なら到達予想時刻の早い行）。既知でないコードは件数だけ（P4-DW-AC02）。
   const byCode = new Map<string, Readonly<{ row: EewAreaRow; mini: number | null; paint: DisplayLevel; order: number }>>();
   let unknownAreas = 0, rowsSeen = 0;
@@ -205,7 +205,7 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
   const maximum: EewPredictionIntensity = current.prediction.maximum;
   return {
     subject: current.subject, key: `${current.operation}/${current.eventId}`, operation: current.operation, reportMs: Date.parse(current.source.reportDateTimeRaw),
-    family: current.family, terminal: current.terminal, paints: kept.map((item) => [item.row.c, slotOf(item.paint)] as const),
+    family: current.family, terminal: current.terminal, leads: leadsOf(current, home), paints: kept.map((item) => [item.row.c, slotOf(item.paint)] as const),
     header: {
       eventId: current.eventId, operation: current.operation, warning: current.warningClass === "warning", serial: current.serial, final: current.terminal && current.cancel == null,
       reportTime: bounded(current.cancel?.reportDateTimeRaw ?? current.source.reportDateTimeRaw, WIRE_LIMITS.time), max: { f: level(maximum.from), t: level(maximum.to) },
@@ -233,7 +233,7 @@ const eewKeyOf = (subject: string): string => { const parts = subject.split("/")
 const QUAKE_CLOSERS = new Set(["VXSE51", "VXSE52", "VXSE53"]);
 type EewEnded = Readonly<{ cancel: boolean; seq: number }>;
 type EewKind = "live" | "final" | "cancel";
-type EewLite = WinnerFacts & Readonly<{ kind: EewKind; warning: boolean }>;
+type EewLite = WinnerFacts & Readonly<{ kind: EewKind; warning: boolean; leads: boolean }>;
 // 鍵ごとの公開の始まりの状態と、差分の列の中の候補（番号は差分の位置で予約する）。畳み込みの中で state に書くのは quake と closed だけで、
 // 届いた順・終端の順・段 4・取消の形は公開の末尾で始まりと末尾を比べて決める（途中の区切りで書くと公開の途中だけの閉じや null が残る、r20）。start は公開の始まりのカードの報で、無い鍵と閉じていた鍵は null。
 type EewTouch = { first: number; last: number; back: number; arrival: number; warnAt: number; start: EewLite | null; startEnded: EewEnded | undefined;
@@ -241,7 +241,7 @@ type EewTouch = { first: number; last: number; back: number; arrival: number; wa
   lost: Readonly<{ subject: string; removal: Extract<RuntimeDisplayChange, { after: null }>["removal"]; before: RuntimeDisplaySubject | null }> | null };
 // 読むのは owner の表示差分だけ（view の object は worker を越えるたびに別の参照になるので、参照で比べない、P4-DW-AC05）。
 // changes は subject ごとにまとめた U-E の差分、sequence は公開の差分の列そのまま（閉じた印の畳み込みと鍵の決めの順、表 §9.1 (m) の 8・9）。
-function projectEew(projection: EewProjection | null, changes: readonly Change[], sequence: readonly RuntimeDisplayChange[], counts: Counts): EewProjection {
+function projectEew(projection: EewProjection | null, changes: readonly Change[], sequence: readonly RuntimeDisplayChange[], counts: Counts, home: string | null): EewProjection {
   const state: EewProjection = projection ?? freshEew(), touched = new Map<string, EewTouch>();
   state.touched = touched;
   state.removals = [];
@@ -250,7 +250,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
   const liteOf = (subject: string): EewLite | null => {
     if (overlay.has(subject)) return overlay.get(subject) ?? null;
     const entry = state.entries.get(subject);
-    return entry == null ? null : { kind: entry.header.cancel != null ? "cancel" : entry.terminal ? "final" : "live", terminal: entry.terminal, warning: entry.header.warning, reportMs: entry.reportMs, family: entry.family };
+    return entry == null ? null : { kind: entry.header.cancel != null ? "cancel" : entry.terminal ? "final" : "live", terminal: entry.terminal, warning: entry.header.warning, leads: entry.leads, reportMs: entry.reportMs, family: entry.family };
   };
   const kindOf = (subject: string): EewKind | null => liteOf(subject)?.kind ?? null;
   // この差分の時点の勝ち手（cardEntry と同じ outranks）。
@@ -276,12 +276,12 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     }
     touch.last = index;
     const subjects = subjectsOf(key);
-    // 閉じている間の勝ち手は警報でない扱い（段 4 の位置、r20）。
-    const warned = winnerOf(key)?.warning === true && !state.closed.has(key);
+    // 閉じている間の勝ち手は警報でない扱い（段 4 の位置、r20）。家の報は警報と同じに数える（P4-EHR-AC04 (2)）。
+    const warned = winnerOf(key)?.leads === true && !state.closed.has(key);
     if (change.unit === "U-E") {
       const after = change.after?.unit === "U-E" ? change.after.current : null;
       overlay.set(change.subject, after == null ? null : { kind: after.cancel != null ? "cancel" : after.terminal ? "final" : "live", terminal: after.terminal,
-        warning: after.warningClass === "warning", reportMs: Date.parse(after.source.reportDateTimeRaw), family: after.family });
+        warning: after.warningClass === "warning", leads: leadsOf(after, home), reportMs: Date.parse(after.source.reportDateTimeRaw), family: after.family });
       // 待ちの順の「初めて受けた順」は、差分の列でその鍵の current が初めてできた位置（P4-EEW-D-WAIT-ORDER）。
       if (after != null && touch.arrival < 0 && !state.arrival.has(key)) touch.arrival = ++state.seq;
       if (after == null && subjects.every((subject) => kindOf(subject) == null))
@@ -295,7 +295,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (terminal == null) state.closed.delete(key);
     else if (!state.closed.has(key) && state.quake.has(key)) state.closed.set(key, terminal);
     // 勝ち手が警報になった差分の位置（最後の物）。昇格するかは公開の始まりと終わりの勝ち手で決め、位置は順にだけ使う（下の畳み込みの後）。
-    if (!warned && winnerOf(key)?.warning === true && !state.closed.has(key)) touch.warnAt = index;
+    if (!warned && winnerOf(key)?.leads === true && !state.closed.has(key)) touch.warnAt = index;
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     // current が全部無くなった差分では消さない（終端 → null → 同じ種類の終端は最初の終端で数える、r19）。取消でない報が勝ち手になった時と閉じている間は持たない（r20）。
     // 公開の途中で閉じた鍵も、戻った後の終端で数え、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26、r20）。
@@ -306,17 +306,17 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
   // 段 1〜4 の昇格を差分の列の所で当てるのは、公開の始まりが予報か無し（閉じていた鍵を含む）で終わりが続いている警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない。P4-ER-AC04 (1)）。
   // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19。公開の前か途中で閉じた鍵は除く、r20）、
   // ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
-  // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別が変わった公開だけ。閉じる・消えるだけの地震は並びを崩さず、空いた段は枚数で分かる（P4-ER-AC04 (5)）。
-  const sortOf = (item: EewLite | null) => item?.kind === "live" && item.warning ? "warning" : item?.kind;
+  // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別か、続いている予報が家の報かどうか（P4-EHR-AC04 (2)）が変わった公開だけ。閉じる・消えるだけの地震は並びを崩さず、空いた段は枚数で分かる（P4-ER-AC04 (5)）。
+  const sortOf = (item: EewLite | null) => item?.kind === "live" && item.leads ? "leads" : item?.kind;
   let resorted = false;
   const warnFinals: string[] = [];
   for (const [key, touch] of touched) {
     const { start } = touch, end = state.closed.has(key) ? null : winnerOf(key);
-    if (sortOf(end) !== "warning" || start != null && (start.kind !== "live" || start.warning)) touch.warnAt = -1;
+    if (sortOf(end) !== "leads" || start != null && (start.kind !== "live" || start.leads)) touch.warnAt = -1;
     if (end != null && sortOf(start) !== sortOf(end)) resorted = true;
     if (end != null && !isTrainingKey(key) && !state.letters.has(key)) {
-      // 取消から始まった鍵は、元の報が警報でも警報でなかったと数える（P4-ER-AC03 (1)）。
-      const warnFinal = end.kind === "final" && end.warning && !(start?.warning === true && start.kind !== "cancel");
+      // 取消から始まった鍵は、元の報が警報でも警報でなかったと数える（P4-ER-AC03 (1)）。警報でも家の報でもない報から家の報の最終報に替わった鍵も同じ（P4-EHR-AC04 (4)）。
+      const was = start?.kind === "cancel" ? null : start, warnFinal = end.kind === "final" && (end.warning && was?.warning !== true || end.leads && was?.leads !== true);
       if (warnFinal) warnFinals.push(key);
       // 外れた地震は、カードにも待ちにも無い事で分かる。最終報でも取消でもない報か、上の警報の最終報が届いたら待ちに戻す（P4-ER-AC01・AC03）。
       if (start != null && (warnFinal || end.kind === "live")) state.waiting.set(key, true);
@@ -343,7 +343,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
       state.events.get(before.key)?.delete(change.subject);
       continue;
     }
-    const entry = eewEntry(current, counts);
+    const entry = eewEntry(current, counts, home);
     state.entries.set(change.subject, entry);
     const subjects = state.events.get(entry.key);
     if (subjects != null) subjects.add(change.subject);
@@ -442,12 +442,12 @@ function rebalance(state: EewProjection): void {
     state.right.splice(at < 0 ? state.right.length : at, 0, key);
   }
 }
-// 段 4 で外せる「警報でない通常の生きているカード」のうち出た順の最も古いもの（設定した地域の分は常に偽、P4-EEW-D-AREA-HALF）。
+// 段 4 で外せる「警報でも家の報でもない通常の生きているカード」のうち出た順の最も古いもの（P4-EHR-AC04 (3)）。
 function demotable(state: EewProjection): string | null {
-  return state.shown.find((key) => { const entry = cardEntry(state, key); return entry != null && !isTrainingKey(key) && !entry.terminal && !entry.header.warning; }) ?? null;
+  return state.shown.find((key) => { const entry = cardEntry(state, key); return entry != null && !isTrainingKey(key) && !entry.terminal && !entry.leads; }) ?? null;
 }
 // 7 件目と、待ちの警報の入れ替え（表 §4.2 の段 0〜5、P4-ER-AC02・AC03）。段 0 は訓練・試験の 7 件目を待ちへ、段 1・2 は取消・最終報になった順の最も早いもの、段 3 は出た順の最も古い訓練・試験、
-// 段 4 は警報の 7 件目で demotable を待ちへ回す。外した訓練・試験・取消・最終報は件数の箱に数え、通常の地震だけが続きの報で待ちに戻る（P4-ER-AC01）。keep のカードは外さない。
+// 段 4 は警報か家の報（最終報でも）の 7 件目で demotable を待ちへ回す。外した訓練・試験・取消・最終報は件数の箱に数え、通常の地震だけが続きの報で待ちに戻る（P4-ER-AC01）。keep のカードは外さない。
 function placeEew(state: EewProjection, key: string, keep: (item: string) => boolean = () => false): void {
   state.waiting.delete(key);
   if (state.shown.length < WIRE_COUNTS.eewCards) { showEew(state, key); return; }
@@ -461,18 +461,18 @@ function placeEew(state: EewProjection, key: string, keep: (item: string) => boo
     return found;
   };
   const victim = earliest(true) ?? earliest(false) ?? state.shown.find((item) => isTrainingKey(item) && !isCancelKey(state, item))
-    ?? (cardEntry(state, key)?.header.warning === true ? demotable(state) : null);
+    ?? (cardEntry(state, key)?.leads === true ? demotable(state) : null);
   if (victim == null) { state.waiting.set(key, true); return; }
   const demoted = !isTrainingKey(victim) && !state.ended.has(victim);
   unshowEew(state, victim);
   if (demoted) state.waiting.set(victim, true);
   showEew(state, key);
 }
-// 待ちの順（P4-ER-AC01 (4)）: 続いている警報 0 → 警報の最終報 1 → ほかの通常（予報と取消）2 → 訓練・試験 3、同じなら初めて受けた順。
+// 待ちの順（P4-ER-AC01 (4)、P4-EHR-AC04 (4)）: 続いている警報と家の報 0 → その最終報 1 → ほかの通常（予報と取消）2 → 訓練・試験 3、同じなら初めて受けた順。
 function waitRank(state: EewProjection, key: string): number {
   if (isTrainingKey(key)) return 3;
-  const header = cardEntry(state, key)?.header;
-  return header?.warning !== true || header.cancel != null ? 2 : header.final ? 1 : 0;
+  const entry = cardEntry(state, key);
+  return entry?.leads !== true || entry.header.cancel != null ? 2 : entry.header.final ? 1 : 0;
 }
 function waitOrder(state: EewProjection, left: string, right: string): number {
   return waitRank(state, left) - waitRank(state, right) || (state.arrival.get(left) ?? 0) - (state.arrival.get(right) ?? 0);
@@ -1118,7 +1118,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   const eewStep = (stop: EewStop): ProtectedStep<"eew", EewProjection, EewStop> => ({ stop, projection: null, current: stop.domain }), eewStop = base?.stops.eew;
   if (eewStop != null) endStoppedEew(eewStop, byUnit.get("U-E") ?? NO_CHANGES);
   const eew = eewStop != null ? eewStep(eewStop) : attempt(failed, "U-E", (): ProtectedStep<"eew", EewProjection, EewStop> => {
-    const projection = projectEew(base?.eew ?? null, eewChanges, source.displayChanges, counts.eew), domain = runs.eew();
+    const projection = projectEew(base?.eew ?? null, eewChanges, source.displayChanges, counts.eew, typeof input.host?.home === "object" ? input.host.home.eew : null), domain = runs.eew();
     return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection, input.host?.home),
       cards: cardsOf(views.eew.unreadableCards, published?.current.eew.cards) } };
   }, () => eewStep(stopEew(base?.eew ?? null, published?.current.eew, byUnit.get("U-E") ?? NO_CHANGES)));
