@@ -384,6 +384,7 @@ describe("P4-HTTP-HOST-001 contractBoundary", () => {
       opened.on("error", () => {}); opened.destroy();
       await until(() => server.clientCount() + server.wireClientCount() === 0);
     }
+    expect(detail).toHaveBeenCalledTimes(details.length);
   });
 
   it("P4-HH-T01: 測定用の IPv4 の起動はその IPv4 だけを受け、80 番の時だけ「:80」の無い形も受ける", async () => {
