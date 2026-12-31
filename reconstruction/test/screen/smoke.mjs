@@ -1355,10 +1355,10 @@ async function run() {
   check("P4-SC3-T05 (a) 3/5 の時に新しい地震が届くと、描いた最初の画面が 1/5 で、その地震だけが左右 14px・上下 5px 外まで明るく、7 回目の処理で消えて、13 回目で 4/5", auto.before === "地震 24時間 3/5 58 件" && JSON.stringify(auto.drawn) === JSON.stringify(["1/5"]) && auto.after === "地震 24時間 1/5 58 件"
     && JSON.stringify(auto.lit) === JSON.stringify(box) && JSON.stringify(auto.turned) === JSON.stringify([0, 1, 1, null, 1, "地震 24時間 4/5 58 件"]), JSON.stringify(auto));
   for (let i = 0; i < 5 && !(await heads()).includes(" 3/5 "); i++) await press(LEFT);
-  const stop = { before: await heads(), card: await boxOf(".fx-quakes"), top: await boxOf(".fx-quake-head + .row") };
-  await show(() => newer(2)); stop.after = await heads(); stop.lit = await lit(); stop.badge = await boxOf(ARRIVED); stop.number = await boxOf(LEFT); stop.same = JSON.stringify([await boxOf(".fx-quakes"), (await boxOf(".fx-quake-head + .row"))?.t]) === JSON.stringify([stop.card, stop.top.t]);
+  const stop = { before: await heads(), card: await boxOf(".fx-quakes"), at: [await boxOf(".fx-quake-head"), await boxOf(LEFT)] };
+  await show(() => newer(2)); stop.after = await heads(); stop.lit = await lit(); stop.badge = await boxOf(ARRIVED); stop.number = await boxOf(LEFT); stop.same = JSON.stringify([await boxOf(".fx-quake-head"), stop.number]) === JSON.stringify(stop.at);
   await press(ARRIVED); stop.pressed = await heads(); stop.shown = await lit();
-  check("P4-SC3-T05 (b) 止めた 3/5 に届くと、見出しの右端に「新着あり」（高さ 37.5）が出て、カードの場所と見出しの高さは替わらない。押すと 1/5 で止まったまま、足された地震だけが明るい", stop.before === "地震 24時間 3/5 停止中" && stop.after === "地震 24時間 3/5 新着あり" && stop.lit == null && stop.same
+  check("P4-SC3-T05 (b) 止めた 3/5 に届くと、見出しの右端に「新着あり」（高さ 37.5）が出て、見出しの場所・高さと「3/5」は替わらない。押すと 1/5 で止まったまま、足された地震だけが明るい", stop.before === "地震 24時間 3/5 停止中" && stop.after === "地震 24時間 3/5 新着あり" && stop.lit == null && stop.same
     && stop.badge != null && Math.abs(stop.badge.b - stop.badge.t - 37.5) < 0.6 && Math.abs(stop.card.r - 26 - stop.badge.r) < 0.1 && stop.badge.l - stop.number.r >= 12 && stop.pressed === "地震 24時間 1/5 停止中" && JSON.stringify(stop.shown) === JSON.stringify(box), JSON.stringify(stop));
   await turns(7); await press(LEFT); await press(".is-resume");
   sequence += 1; server.publishWire(newer(2, { streamId: "again" }), true);
