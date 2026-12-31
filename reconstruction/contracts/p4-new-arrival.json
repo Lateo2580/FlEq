@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "f1db36b4eb63596a5f05df9b8a386047af76a64beb7fc5788577b41bc83e3189",
+    "sha256": "045638270381759cc60dcf5e7fe62f8ab12a1d5246c405c538d2cc64d05db0b8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -112,7 +112,7 @@
   "contract": {
     "contractId": "P4-NEW-ARRIVAL-001",
     "mode": "implementation",
-    "objective": "画面（/display）が新しい値を受けた時に、どの地震・警報が「新しく出た」か「段が上がった」かを返す判定と、そのための控えを 1 つ作る。使い手は、ページ送りの新着（P4-SCENE-003。最初の使い手で、同じ発注・同じ配送で入れる）、特別警報で設定の枠を閉じる事（P4-WARNING-CARD-001 の発注 2）、列を格納している間の 1 行のお知らせ（後の契約）。画面へ届く値には「今出た」という印が無く、直前の値と比べるだけだと、FlEq が起動し直した後に、続いている警報が全部新しいと数えられる（見本の全国の報で 1,458 組）。最初の配送で入れる種別の行は、地震だけ。気象と土砂災害の行は、右の列の警報のカードの配送が足す。残る差は AC07 だけに書く。",
+    "objective": "画面（/display）が新しい値を受けた時に、どの地震・警報が「新しく出た」か「段が上がった」かを返す判定と、そのための控えを 1 つ作る。使い手は、ページ送りの新着（P4-SCENE-003。最初の使い手で、同じ発注・同じ配送で入れる）、特別警報で設定の枠を閉じる事（P4-WARNING-CARD-001 の発注 3）、列を格納している間の 1 行のお知らせ（後の契約）。画面へ届く値には「今出た」という印が無く、直前の値と比べるだけだと、FlEq が起動し直した後に、続いている警報が全部新しいと数えられる（見本の全国の報で 1,458 組）。最初の配送で入れる種別の行は、地震だけ。気象と土砂災害の行は、右の列の警報のカードの配送が足す。残る差は AC07 だけに書く。",
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
