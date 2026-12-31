@@ -912,6 +912,27 @@ async function run() {
     srNone.ticks = await sees(`document.getElementById("clock-sec").textContent !== ${JSON.stringify(srNone.sec)}`, 3000);
   });
   check("P4-SR-T04 (d) sessionStorage が例外を投げる時は読み直さず、札が出て時計が進む", srNone.reloads === 0 && srNone.card && srNone.refused && srNone.ticks, JSON.stringify(srNone));
+
+  // P4-HH-T03（P4-HH-AC02）: 別の port のページへの / と /display の埋め込み。中の画面が動いたことは、画面が自分の SSE を求めたことで見る（別の origin の枠の中は evaluate で読めない。前のページの SSE は移った後も残ることがあるので、開いている本数では数えない）
+  await server.close();
+  const dist = join(repo, "reconstruction/dist"), asked = [], hasAsked = (...paths) => paths.every((path) => asked.includes(path)), RUNNING = ["/events", "/api/display/wire/events"];
+  server = await startDisplayServer({ host: "127.0.0.1", port: 0, worker: WORKER,
+    browserAssets: { htmlPath: join(repo, "reconstruction/src/display/chrome-eew/index.html"), moduleDirectory: join(dist, "chrome-eew/src/display/chrome-eew") },
+    wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: join(dist, "screen/src/display/screen"), mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
+  server.server.on("request", (request) => { asked.push(request.url); });
+  const outer = createServer((_, response) => { response.writeHead(200, { "content-type": "text/html" }); response.end(["/", "/display"].map((path) => `<iframe src="http://127.0.0.1:${server.port}${path}"></iframe>`).join("")); });
+  await new Promise((done) => outer.listen(0, "127.0.0.1", done));
+  const framed = {};
+  for (const name of ["127.0.0.1", "localhost", "other.localhost"]) {
+    asked.length = 0;
+    await send("Page.navigate", { url: `http://${name}:${outer.address().port}/` });
+    const loaded = await sees(`location.hostname === ${JSON.stringify(name)} && document.readyState === "complete"`);
+    for (const end = Date.now() + (name === "other.localhost" ? 2000 : 8000); Date.now() < end && !hasAsked(...RUNNING);) await sleep(50);
+    framed[name] = { loaded, html: hasAsked("/", "/display"), running: RUNNING.filter((path) => hasAsked(path)) };
+  }
+  outer.closeAllConnections(); outer.close();
+  check("P4-HH-T03 画面は 127.0.0.1 と localhost のページの中には出て、別の名前のページの中には出ない", ["127.0.0.1", "localhost"].every((name) => framed[name].loaded && framed[name].running.length === 2)
+    && framed["other.localhost"].loaded && framed["other.localhost"].html && framed["other.localhost"].running.length === 0, JSON.stringify(framed));
 }
 
 try {

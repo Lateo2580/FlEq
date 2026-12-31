@@ -187,11 +187,11 @@ async function startDisplayServer(options: DisplayServerOptions) {
   const asset = (response: ServerResponse, file: string, contentType: string) => readFile(file, (error, body) => {
     // Missing names and directories (EISDIR) are both plain 404s.
     if (error != null) return json(response, 404, JSON.stringify({ reason: "notFound" }));
-    response.writeHead(200, { "content-type": contentType, "cache-control": "no-store" });
+    response.writeHead(200, { "content-type": contentType, "cache-control": "no-store", ...(contentType.startsWith("text/html") ? { "content-security-policy": FRAME_ANCESTORS } : {}) });
     response.end(body);
   });
 
-  const server: Server = createServer((request: IncomingMessage, response: ServerResponse) => {
+  const server: Server = createServer((request: IncomingMessage, response: ServerResponse) => { const hosts = request.headersDistinct.host; if (hosts?.length !== 1 || !acceptedHosts(options.host, request.socket.localPort ?? 0).includes(hosts[0].toLowerCase())) return json(response, 403, JSON.stringify({ reason: "hostRejected" })); // P4-HH-AC01: どの経路の判定よりも先。headers.host は Host が 2 つの時に 1 つ目だけを見せるので、headersDistinct で数える
     const path = request.url?.split("?")[0];
     if (request.method !== "GET") return json(response, 405, JSON.stringify({ reason: "methodNotAllowed" }));
     const assets = options.browserAssets;
@@ -312,7 +312,7 @@ function parseBulletinText(url: string, unit: BulletinTextRequest["unit"]): Read
   return { streamId, detail: { unit, part, id, revision } };
 }
 
-export { handleHealth, handleSnapshot, handleSse, serveDetail, startDisplayServer };
+export { acceptedHosts, handleHealth, handleSnapshot, handleSse, serveDetail, startDisplayServer };
 
 // ---- P4-DISPLAY-WIRE-001（B0）: 新しい経路（P4-DW-D-LEGACY=A）。import は行を足さない書き方のため file の最後に置く（宣言は巻き上がる） ----
 import type { DisplayWireSnapshot, WireDetailRequest, WireDetailResponse } from "../../contracts/p4-display-wire.types";
@@ -452,4 +452,13 @@ function insideFile(directory: string, name: string, found: (file: string) => vo
     if (rootError != null || error != null || !file.startsWith(root + sep)) return missing();
     found(file);
   }));
+}
+
+// ---- P4-HTTP-HOST-001 ----
+// P4-HH-AC02: npm run watch の iframe は別の port から / を埋め込む。「:*」が無いと 80 番のページにしか許されない。
+const FRAME_ANCESTORS = "frame-ancestors http://127.0.0.1:* http://localhost:*";
+// P4-HH-AC01: 受ける Host の字の全部（小文字）。ブラウザは 80 番の時だけ「:80」を省く。
+function acceptedHosts(host: DisplayServerOptions["host"], port: number): readonly string[] {
+  const names = typeof host === "string" ? ["127.0.0.1", "localhost", "[::1]"] : [host.measurementAddress];
+  return names.flatMap((name) => port === 80 ? [name, `${name}:80`] : [`${name}:${port}`]);
 }

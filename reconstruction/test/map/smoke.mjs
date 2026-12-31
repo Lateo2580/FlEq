@@ -448,7 +448,7 @@ async function run() {
     const front = createServer(async (incoming, outgoing) => {
       const name = /^\/display\/map\/([\w.]+)$/.exec(incoming.url)?.[1];
       if (name == null || !names.test(name)) {
-        const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: incoming.headers }, (answer) => {
+        const upstream = httpRequest({ host: "127.0.0.1", port: product.port, path: incoming.url, headers: { ...incoming.headers, host: `127.0.0.1:${product.port}` } }, (answer) => {
           answer.on("error", () => outgoing.destroy());
           outgoing.writeHead(answer.statusCode, answer.headers); outgoing.flushHeaders(); answer.pipe(outgoing);
         });
