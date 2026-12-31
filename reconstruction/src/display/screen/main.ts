@@ -5,8 +5,8 @@ import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, Shell
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { reduceShell } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, pressPages, type PagePress, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
-import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, pressPages, type PagePress, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
+import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
@@ -78,7 +78,7 @@ const markName = (kind: "received" | "painted", version: string) => `fleq:s0:${k
 
 // ---- 描画 ----
 type Drawn = { node: HTMLElement; key: string };
-let clipKey = "";
+let clipKey = ""; const CLIP = layerSize(50); // 切り抜きの外枠（clipMiddle）
 const drawn = new Map<string, Drawn>();
 const loggedDiagnostics = new Set<string>();
 let statusEl: HTMLElement | null = null;
@@ -154,10 +154,10 @@ function markNode(card: ShellDrawCard, live: boolean): HTMLElement | null {
   return node;
 }
 
-// 中間の層は cover（最上層のカードの矩形）の中を描かない（AC06 (9)）。layout は読まず、frame の矩形から切り抜きの字を作る
+// 中間の層は cover（最上層のカードの矩形）の中を描かない（AC06 (9)）。layout は読まず、frame の矩形から切り抜きの字を作る。座標は縮める前の px。外枠は層より小さいとカードの下端と右端を切るので、いちばん広い 50% の層の大きさにする（P4-DSC-AC03 (8)）
 function clipMiddle(cover: readonly ShellRect[]): void {
   const hole = (r: ShellRect) => `M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`;
-  const key = cover.length === 0 ? "none" : `path(evenodd, "M0 0H${LAYOUT.screen.w}V${LAYOUT.screen.h}H0Z ${cover.map(hole).join(" ")}")`;
+  const key = cover.length === 0 ? "none" : `path(evenodd, "M0 0H${CLIP.w}V${CLIP.h}H0Z ${cover.map(hole).join(" ")}")`;
   if (key === clipKey) return;
   clipKey = key;
   middleEl.style.clipPath = key === "none" ? "none" : key;
@@ -212,11 +212,12 @@ function render(): void {
   const chosen = document.querySelector("button:focus-visible")?.id;
   clipMiddle(next.cover);
   drawCards(next.cards, next.shell.open);
-  const { rect } = next.clock;
-  clockEl.style.left = px(rect.x); clockEl.style.top = px(rect.y); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
+  const { rect } = next.clock, k = next.scale / 100; // 大きさは index.html が --k で縮める。場所はここで縮めた後の px にする（P4-DSC-AC03 (1)）
+  screenEl.style.setProperty("--k", String(k));
+  clockEl.style.left = px(rect.x * k); clockEl.style.top = px(rect.y * k); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
   // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
   writeClock(next.clock);
-  drawStatus(next.status); drawMore(next.more); drawResume(next.resumeLeft);
+  drawStatus(next.status); alignStatus(next.statusLeft); drawMore(next.more, k); drawResume(next.resumeLeft, k);
   if (chosen != null && document.activeElement?.id !== chosen) document.getElementById(chosen)?.focus({ preventScroll: true });
   drawMap(next);
   for (const item of next.diagnostics) {
@@ -253,8 +254,6 @@ function nextPaint(task: () => void): void {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const mapEl = requireElement("map");
 const mapMarksEl = requireElement("map-marks");
-// 表示スケール（DS-SCALE-05）。値を届ける契約が決まるまでは 100（P4-MAP-AC02 (5)、Q-MAP-SCALE-SOURCE）
-let mapScale: MapDisplayScale = 100;
 let mapView: MapView | null = null, mapOrder = "";
 type MapFiles = { pref: AreaShapeLayer | null; areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null }; type MapLayers = { land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
   outside: SVGGElement; inside: SVGGElement; labels: SVGGElement; links: SVGGElement; region: Map<string, { group: SVGGElement; path: SVGPathElement }> };
@@ -326,9 +325,9 @@ function shapeMap(layers: MapLayers, view: MapView): void {
 
 function drawMap(next: ShellFrame): void {
   const layers = mapLayers;
-  const view = overviewView(mapScale);
+  const view = overviewView(next.scale);
   if (layers != null && !sameView(mapView, view)) shapeMap(layers, view);
-  drawTitle(next.mapTitle, next.status); drawLines(next.map, view);
+  drawTitle(next.mapTitle, titleTop(next.status, next.scale)); drawLines(next.map, view);
   if (layers == null) return;
   const painted = new Map(next.map.filter((item) => item.layer === "forecastLocalE").map((item) => [item.code, item] as const));
   const outside: SVGElement[] = [], inside: SVGElement[] = [], owns: SVGElement[] = [], labels: SVGElement[] = [], edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
@@ -398,12 +397,11 @@ function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView)
 }
 
 // 札「予測震度」（表 §3 の 7）: 上の中央。状態の行が出ている間は、一番下の行の下端＋16px（P4-SN-AC04 (5)）
-function drawTitle(title: string | null, status: readonly ShellRow[]): void {
+function drawTitle(title: string | null, top: number): void {
   if (title == null) { mapTitleEl?.remove(); mapTitleEl = null; return; }
   mapTitleEl ??= Object.assign(document.createElement("div"), { id: "map-title" });
   mapTitleEl.textContent = title;
-  mapTitleEl.style.top = px(status.length === 0 ? LAYOUT.status.top
-    : status.reduce((bottom, row) => bottom + LAYOUT.status.gap + row.height, LAYOUT.status.top - LAYOUT.status.gap) + LAYOUT.map.title.below);
+  mapTitleEl.style.top = px(top);
   if (mapTitleEl.parentNode !== mapMarksEl) mapMarksEl.append(mapTitleEl);
 }
 
@@ -461,13 +459,13 @@ function boot(): void {
   cssVariables();
   readViewport();
   listen(window, "resize", readViewport);
-  // 押した点は画面の倍率で割って 1920×1080 の座標にし、いま描いている frame と一緒に reduceShell へ渡す
+  // 押した点は、窓の倍率と、いま描いている frame の表示スケールで割って縮める前の座標にし、その frame と一緒に reduceShell へ渡す（P4-DSC-AC05 (4)）
   listen(window, "pointerdown", (event) => {
     // 右ボタンの押下で、気付かないまま列が止まらないようにする（P4-SC2-D-LEFT-ONLY）
     if (!(event instanceof PointerEvent) || frame == null || (event.pointerType === "mouse" && event.button !== 0)) return;
     // キーで選んだ操作をそのまま押すと、枠が残る。選択を外してから、ブラウザに押した物として選ばせる（P4-SC2-AC05 (6)）
     if (pressPage(event.target)) { if (document.activeElement instanceof HTMLElement) document.activeElement.blur(); return; }
-    const next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale, y: event.clientY / scale });
+    const k = frame.scale / 100, next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale / k, y: event.clientY / scale / k });
     if (next !== shell) { shell = next; requestFrame(); }
   });
   // キーの押下だけ。マウスと指は pointerdown で済んでいて、その後の click は detail が 1 以上（P4-SC2-AC05 (3)(6)）
@@ -538,27 +536,28 @@ function connect(): void {
 
 // 時計の上の件数の箱（P4-EEW2-AC08 (2)）。出さない間は外す
 let moreEl: HTMLElement | null = null;
-function drawMore(more: ShellFrame["more"]): void {
+function drawMore(more: ShellFrame["more"], k: number): void {
   if (more == null) { moreEl?.remove(); moreEl = null; return; }
   moreEl ??= Object.assign(document.createElement("div"), { className: "fx-clock-more" });
   moreEl.textContent = more.text;
-  moreEl.style.left = px(more.rect.x); moreEl.style.top = px(more.rect.y); moreEl.style.width = px(more.rect.w); moreEl.style.height = px(more.rect.h);
+  moreEl.style.left = px(more.rect.x * k); moreEl.style.top = px(more.rect.y * k); moreEl.style.width = px(more.rect.w); moreEl.style.height = px(more.rect.h);
   screenEl.append(moreEl);
 }
 
-// 「地震の送りを再開」（P4-SC2-AC03 (3)）。描くたびに置き直すと、キーで選んだ事が外れる
+// 「地震の送りを再開」（P4-SC2-AC03 (3)）。描くたびに要素を置き直すと、キーで選んだ事が外れる
 let resumeEl: HTMLElement | null = null;
-function drawResume(resume: ShellFrame["resumeLeft"]): void {
+function drawResume(resume: ShellFrame["resumeLeft"], k: number): void {
   if (resume == null) { resumeEl?.remove(); resumeEl = null; return; }
-  if (resumeEl != null) return;
-  resumeEl = pressNode({ kind: "resume", column: "left" }, "left", resume.text, textNode({ kind: "text", text: resume.text, token: null }));
-  resumeEl.style.left = px(resume.x); resumeEl.style.top = px(resume.y);
-  screenEl.append(resumeEl);
+  if (resumeEl == null) {
+    resumeEl = pressNode({ kind: "resume", column: "left" }, "left", resume.text, textNode({ kind: "text", text: resume.text, token: null }));
+    screenEl.append(resumeEl);
+  }
+  resumeEl.style.left = px(resume.x * k); resumeEl.style.top = px(resume.y * k);
 }
 
 // 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）。区切りの前なら null（P4-MRT-AC01 (4)）
 function mapShapes(): ShellMapShapes | null {
-  return landSet.shown ? { scale: mapScale, ...mapFiles } : null;
+  return landSet.shown ? { ...mapFiles } : null;
 }
 
 // 陸で切り抜く属性。陸の形が無い間に付けると、塗りが全部切り落とされる（P4-MRT-D-CLIP）
@@ -694,6 +693,13 @@ function pressPage(target: EventTarget | null): boolean {
   if (press == null) return false;
   if (frame != null && frame.shell === shell) { pages = pressPages(pages, frame, frameLevels, press); requestFrame(); }
   return true;
+}
+
+// 上の中央の行を寄せる・中央へ戻す（P4-DSC-AC03 (10)）。left は寄せる時の左の端
+function alignStatus(left: number | null): void {
+  if (statusEl == null) return;
+  statusEl.className = left == null ? "" : "is-left";
+  statusEl.style.left = left == null ? "" : px(left);
 }
 
 boot();

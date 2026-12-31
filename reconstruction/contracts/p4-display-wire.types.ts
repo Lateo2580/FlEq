@@ -9,7 +9,7 @@ import type {
   DisplayWorkerView,
   VisibleNotice,
 } from "./p2-snapshot-sse.types";
-import type { PersistenceStatus, UnitId } from "./p2-shared-runtime.types"; import type { OwnerFault } from "./p3-cli-repl.types"; import type { DmdataConnectFailure } from "./p3-dmdata-connect.types";
+import type { PersistenceStatus, UnitId } from "./p2-shared-runtime.types"; import type { OwnerFault } from "./p3-cli-repl.types"; import type { DmdataConnectFailure } from "./p3-dmdata-connect.types"; import type { MapDisplayScale } from "./p4-map.types";
 import type { TsunamiAreaClass, TsunamiForecastArea, TsunamiObservationFamily, TsunamiStation, TsunamiUnkeyedArea } from "./p3-tsunami-unit.types";
 import type { EewPredictionIntensity } from "./p2-eew-unit.types";
 import type { EewReportArea } from "./p3-eew-facts.types";
@@ -268,7 +268,7 @@ export type DisplayLossWire = Readonly<Record<UnitId, DisplayLossRow>>;
 // ---- host の値（P4-STATUS-NOTICES-001、P4-SN-AC01） ----
 // 上の中央の状態の行の材料。failure は最後に終わった接続の失敗の理由（HostStatus.lastFailure）、lostFrameAt は確立した接続を最後に失った時の最後の受信の wall
 // （HostStatus.lastLossFrameWallMs。1 度も無ければ null）、faults は止まった処理と知らせた後の応答しない処理（HostStatus.ownerFaults の順のまま、時刻は載せない）。home は設定した地域の番号（P4-RGN-AC04）。欄が無ければ未設定、"notFound" と weather の null は「設定は在るが決まらない」で、未設定や警報なしと同じに見せない。
-export type DisplayHostView = Readonly<{ failure: DmdataConnectFailure | null; lostFrameAt: number | null; faults: readonly Readonly<Pick<OwnerFault, "place" | "kind">>[]; home?: "notFound" | Readonly<{ pref: string; city: string; weather: string | null; eew: string; tsunami: readonly string[] }>; tsunamiBlink?: false }>; // tsunamiBlink は、設定で津波の線の点滅を止めた時だけ在る（P4-TSL-AC11）
+export type DisplayHostView = Readonly<{ failure: DmdataConnectFailure | null; lostFrameAt: number | null; faults: readonly Readonly<Pick<OwnerFault, "place" | "kind">>[]; home?: "notFound" | Readonly<{ pref: string; city: string; weather: string | null; eew: string; tsunami: readonly string[] }>; tsunamiBlink?: false; scale?: MapDisplayScale }>; // tsunamiBlink は、設定で津波の線の点滅を止めた時だけ在る（P4-TSL-AC11）。scale は起動の時に読んだ表示スケール（P4-DSC-AC02）で、欄が無ければ 100% と同じに描く
 
 // ---- 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001） ----
 // いちばん高い観測点（P4-TSO-AC02）。hCond は高さに付く字、cond は最大波に付く字。name は電文が空なら空の字のまま、ほかは無いか空なら null。

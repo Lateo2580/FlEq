@@ -4,7 +4,7 @@ import type { DisplayLevel, DisplayWireSnapshot, EewAreaRow, EewCard, EewMini } 
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
-import { formatJstTime } from "./time.js"; import { LAYOUT } from "./tokens.js";
+import { formatJstTime } from "./time.js"; import { eewSlots, scaleOf } from "./layout.js"; import { LAYOUT } from "./tokens.js";
 
 const E = LAYOUT.eewCard;
 const LABELS = ["0", "1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7"];
@@ -296,7 +296,7 @@ const cardId = (card: EewCard): string => `eew:${card.operation}:${card.eventId}
 
 const eewCards: ShellCardSource = (snapshot) => {
   const cards = snapshot.current.eew.wire.cards;
-  const shape = cards.length === 1 ? 1 : cards.length === 2 ? 2 : 3;
+  const shape = cards.length === 1 ? 1 : cards.length === 2 ? 2 : 3, height = eewSlots(shape, [0], scaleOf(snapshot))[0].h; // 行は置き場の高さに合わせて作る（P4-DSC-AC04 (2)）
   // 右の列が全部取消で 2 枚までの間、手前に置かず列へ下ろす（P4-CCD-AC01）。列の読めない 1 枚は、右の列で続いている速報かもしれないので、その間は下ろさない。
   // 欄の欠けた 1 枚がここで例外になると、ほかのカードも出ない（P4-SCF-AC02）
   const columns = cards.map((card) => card?.slot?.column), right = cards.filter((_, i) => columns[i] === "right");
@@ -304,7 +304,6 @@ const eewCards: ShellCardSource = (snapshot) => {
   return cards.map((card) => (): ShellCard => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
     const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null };
-    const height = shape === 1 ? LAYOUT.eew.one.h : shape === 2 ? LAYOUT.eew.two.h : LAYOUT.eew.small.h;
     if (card.cancel != null) {
       // place はほかの右の列のカード（0 から）より上で、段の順
       if (lowering && base.column === "right") return { ...base, slot: null, place: card.slot.row - 3, token: frameToken(card, "small"), inner: null, forms: [lowForm(card)], cancelHeight: null };

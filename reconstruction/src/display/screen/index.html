@@ -11,12 +11,12 @@
     color: var(--c-ink); font-family: "BIZ UDPGothic", sans-serif; font-size: var(--card-text); line-height: 1.25; word-break: keep-all;
     font-variant-numeric: tabular-nums; user-select: none; } #screen, #screen * { letter-spacing: calc(var(--letter-spacing) * 1em); }
   /* 層ごとの container。中間の層は cover の切り抜き（clip-path）を main.ts が当てる */
-  #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); }
+  #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: calc(var(--screen-w) / var(--k)); height: calc(var(--screen-h) / var(--k)); }
   /* 層の container は画面全体を覆うので、押下を下の層の操作へ通す */
   #cards-middle, #cards-top { pointer-events: none; }
   .card { pointer-events: auto; }
   #cards-middle { z-index: 1; }
-  #cards-top { z-index: 2; }
+  #cards-top { z-index: 2; } /* 表示スケール（P4-DSC-AC03 (1)）: --k は main.ts が描くたびに frame の値から入れる。場所（left・top）は main.ts が縮めた後の値で置く。地図の層は縮めない */ #cards-middle, #cards-top, #clock, .fx-clock-more, #screen > .is-resume { transform: scale(var(--k)); transform-origin: 0 0; }
   /* カードの枠（DS-CSS-02）: 面は不透明。線は中身を縮めないよう内側の outline で引く（行の高さの和＝カードの高さ）。
      暗くするのは明るさを下げる形で、不透明度では透かさない（DS-OPEN-62） */
   .card { position: absolute; box-sizing: border-box; overflow: hidden; background: var(--c-surface); border-radius: var(--card-radius);
@@ -66,8 +66,8 @@
   /* 数字の箱（DS-CSS-25）: 数字を 1 字ずつ同じ幅の箱の中央に置き、数字の幅の違いで字の組が左右に動かない。1ch は字の間を含まないので足す（P4-LS-D-CLOCK-BOX）。コロンと「/」は箱の外 */
   .fx-d { display: inline-block; width: calc(1ch + var(--letter-spacing) * 1em); text-align: center; }
   /* 状態の行の置き場: 上端の中央。出すものがあるときだけ main.ts が置く（H01・H02）。面を持つのは行ごとの箱で、幅は字の長さ（P4-SN-AC04）。字は根の大きさ */
-  #status { position: absolute; left: var(--status-center-x); top: var(--status-top); transform: translateX(-50%); z-index: 3;
-    display: flex; flex-direction: column; align-items: center; gap: var(--status-gap); white-space: nowrap; }
+  #status { position: absolute; left: var(--status-center-x); top: calc(var(--status-top) * var(--k)); transform: translateX(-50%) scale(var(--k)); transform-origin: 50% 0; z-index: 3;
+    display: flex; flex-direction: column; align-items: center; gap: var(--status-gap); white-space: nowrap; } /* 津波の線が在る間は左へ寄せる（P4-DSC-AC03 (10)）。left は main.ts が入れる */ #status.is-left { transform: scale(var(--k)); transform-origin: 0 0; align-items: flex-start; }
   /* 折った字は texts の 1 つずつが 1 行になる */
   #status .row { flex-direction: column; align-items: center; justify-content: center; padding: 0 var(--space-s3); border-radius: var(--card-radius); }
   #status .is-strong { background: var(--c-ink); color: var(--c-ink-dark); font-weight: 700; }

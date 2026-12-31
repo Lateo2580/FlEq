@@ -913,7 +913,7 @@ describe("P4-MRT-T01 the lines for unreadable map files", () => {
         ["表示できない情報があります（試験）", "緊急地震速報 03:12–03:12 は未確認", "status-alert", "status-alert"], {}, true],
     ];
     const areas = { type: "FeatureCollection", features: [] }, anchors = { schemaVersion: 1, layer: "forecastLocalE", anchors: [] };
-    const read: ShellMapShapes = { scale: 100, areas, anchors, pref: areas };
+    const read: ShellMapShapes = { areas, anchors, pref: areas };
     const COLOR = "予測震度の色を表示できません", LAND = "地図の陸を表示できません", LABEL = "予測震度の数字を表示できません";
     const unread: readonly (readonly [Partial<ShellMapShapes>, ...string[]])[] = [
       [{}], [{ areas: null }, COLOR], [{ pref: null }, LAND], [{ anchors: null }, LABEL],

@@ -4,7 +4,7 @@ import type { ShellMapMark, ShellMapPaint } from "./p4-display-shell.types";
 // P4-MAP-001（M0 発注 1）: 全体図の海・陸・県境・海岸の線と、緊急地震速報の予測の地図の部品の公開の型。
 // 値をつなぐ所（wire の eew から MapForecastInput を作り、frame の map・marks・mapTitle へ入れる所）は P4-EEW-MAP-001（表 p4-map-tables.md §1）。
 
-// 表示スケール（DS-SCALE-05 の 6 段）。値を届ける契約は決めていない（Q-MAP-SCALE-SOURCE）。届くまでは既定の 100。
+// 表示スケール（DS-SCALE-05 の 6 段）。設定 displayScale の値が host.scale で届き、画面は ShellFrame の scale で使う（P4-DISPLAY-SCALE-001）。欄が無い時は 100。
 export type MapDisplayScale = 100 | 90 | 80 | 70 | 60 | 50;
 
 // mainProjection で写した viewBox の座標から画面の px へ: x' = scale·x + tx、y' = scale·y + ty。

@@ -5,7 +5,7 @@ import type {
   ShellBase, ShellCard, ShellCardForm, ShellCardSlice, ShellColumn, ShellColumnPage, ShellColumnPages, ShellDrawCard, ShellEvent, ShellLayerInput, ShellLayerResult,
   ShellMiddle, ShellPlacement, ShellRect, ShellRow, ShellState,
 } from "../../../contracts/p4-display-shell.types";
-import { LAYOUT } from "./tokens.js";
+import { LAYOUT } from "./tokens.js"; import type { DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types"; import type { MapDisplayScale } from "../../../contracts/p4-map.types";
 
 const rect = (x: number, y: number, w: number, h: number): ShellRect => ({ x, y, w, h });
 const overlaps = (a: ShellRect, b: ShellRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -24,25 +24,25 @@ function covered(r: ShellRect, rects: readonly ShellRect[]): boolean {
 }
 
 // slot の番号（0〜2 が右の列の段、3〜5 が左の列の段）の場所。省くと 0 から count−1。上端は形（カードの数 count、1・2・3 以上。作れなかったカードも数える、P4-SCF-AC02 (2)）と列と段だけで決まる（P4-EEW2-AC04 (1)(2)）。
-// 高さは取消でないカードの形の高さで、取消のカードの中身の高さは frame.ts が当てる。
+// 高さは取消でないカードの形の高さで、取消のカードの中身の高さは frame.ts が当てる。1 件と 2 件は、表示スケールで伸びた高さを使い切る（P4-DSC-AC03 (3)）。
 const firstSlots = (count: number): number[] => Array.from({ length: count }, (_, i) => i);
-function eewSlots(count: number, slots: readonly number[] = firstSlots(count)): readonly ShellRect[] {
+function eewSlots(count: number, slots: readonly number[] = firstSlots(count), scale: MapDisplayScale = 100): readonly ShellRect[] {
   const n = Math.min(Math.max(Math.trunc(count), 0), 6);
-  const { right, left, eew } = LAYOUT;
+  const { right, left, eew } = LAYOUT, extra = extraOf(scale), two = eew.two.h + extra.h / 2;
   return slots.slice(0, n).map((slot) => {
-    const x = slot < 3 ? right.x : left.x, row = slot % 3;
-    if (n === 1) return rect(x, right.top, right.w, eew.one.h);
-    if (n === 2) return rect(x, row === 0 ? right.top : right.top + eew.two.h + eew.two.gap, right.w, eew.two.h);
+    const x = slot < 3 ? right.x + extra.w : left.x, row = slot % 3;
+    if (n === 1) return rect(x, right.top, right.w, eew.one.h + extra.h);
+    if (n === 2) return rect(x, row === 0 ? right.top : right.top + two + eew.two.gap, right.w, two);
     return rect(x, eew.small.tops[row], right.w, eew.small.h);
   });
 }
 
 // 緊急地震速報のカード（取消は中身の高さ）のどれかが左下の時計と面で重なる間は、下の中央の時刻だけの形（P4-EEW2-AC04 (5)、DS-CLOCK-12、
-// 面の重なりで読むのは作者の裁定 2026-12-16 問い 3 A〔2026-12-15 夜 e0-left-clock の問い 1 A の字は左の列のカード〕。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる。表示スケール 100% だけ）。6 件の時は、frame.ts が 6 件とも作れた時の場所を渡す（P4-SCF-AC02 (3)）
-function clockRect(eew: readonly ShellRect[]): ShellRect {
-  const { clock } = LAYOUT;
-  const corner = rect(clock.x, clock.y, clock.w, clock.h);
-  return eew.some((item) => overlaps(item, corner)) ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : corner;
+// 面の重なりで読むのは作者の裁定 2026-12-16 問い 3 A〔2026-12-15 夜 e0-left-clock の問い 1 A の字は左の列のカード〕。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる）。3 件以上で重なるのは表示スケール 100% だけ（P4-DSC-AC03 (4)）。6 件の時は、frame.ts が 6 件とも作れた時の場所を渡す（P4-SCF-AC02 (3)）
+function clockRect(eew: readonly ShellRect[], scale: MapDisplayScale = 100): ShellRect {
+  const { clock } = LAYOUT, extra = extraOf(scale), y = clock.y + extra.h;
+  const corner = rect(clock.x, y, clock.w, clock.h);
+  return eew.some((item) => overlaps(item, corner)) ? rect(clock.sixX + extra.w / 2, y, clock.sixW, clock.h) : corner;
 }
 
 const shiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column === "left" ? r.x + LAYOUT.shift : r.x - LAYOUT.shift, r.y, r.w, r.h);
@@ -228,18 +228,18 @@ function sameSplit(a: Solved, b: Solved): boolean {
 
 // 数えない割り 1 回と、2 ページ以上の列は数える回（右の列は表示の行 45.5px、固定は 2 回目から）を K＋1 回まで。合わせて K＋2 回（P4-DS-RES-02）。
 // K は cards.length（登録の max で切った後の枚数で、K 以下。統合担当の決め 2026-11-25 21:04）。
-function paginateColumn(column: ShellColumn, cards: readonly ShellCard[]): ShellColumnPages {
-  const limit = column === "left" ? LAYOUT.left.usable : LAYOUT.right.h;
+function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
+  const limit = box.h;
   const markH = column === "right" ? LAYOUT.pageMarkRow + LAYOUT.pageMarkGap : 0;
   // 形の選びは固定に依らないので、数えない割りと数える割りの 2 回だけ選ぶ。固定の組み直しは選んだ形で flow だけ回す
   let plans = choose(cards, limit, 0);
   let current: Solved = { plans, division: flow(plans, limit, 0, null) };
-  if (current.division.pages.length < 2) return build(column, current, limit, false);
+  if (current.division.pages.length < 2) return build(column, current, box, false);
   let counted = 1;
   if (markH > 0) {
     plans = choose(cards, limit, markH);
     current = { plans, division: flow(plans, limit, markH, null) };
-    if (current.division.pages.length < 2) return build(column, current, limit, false);
+    if (current.division.pages.length < 2) return build(column, current, box, false);
   }
   while (counted < cards.length + 1) {
     const next: Solved = { plans, division: flow(plans, limit, markH, groupMax(current)) };
@@ -248,11 +248,10 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[]): Shell
     current = next;
     if (same) break;
   }
-  return build(column, current, limit, true);
+  return build(column, current, box, true);
 }
 
-function build(column: ShellColumn, solved: Solved, limit: number, multi: boolean): ShellColumnPages {
-  const x = column === "left" ? LAYOUT.left.x : LAYOUT.right.x;
+function build(column: ShellColumn, solved: Solved, box: ShellRect, multi: boolean): ShellColumnPages {
   const { plans, division } = solved;
   const count = division.pages.length;
   const pages: ShellColumnPage[] = division.pages.map((page, p) => {
@@ -261,8 +260,8 @@ function build(column: ShellColumn, solved: Solved, limit: number, multi: boolea
       const { card, form } = plans[item.plan];
       const body = form.body.slice(item.from, item.to);
       const rows = [...form.head, ...(p === 0 ? form.firstPage ?? [] : []), ...(item.cont ? form.body[item.from].continuation : []), ...body];
-      const y = alone ? LAYOUT.right.top : item.y;
-      return { id: card.id, rect: rect(x, y, LAYOUT.right.w, alone ? limit : item.height), form: card.forms.indexOf(form), rows };
+      const y = alone ? box.y : item.y;
+      return { id: card.id, rect: rect(box.x, y, box.w, alone ? box.h : item.height), form: card.forms.indexOf(form), rows };
     });
     const bottom = cardsOut[cardsOut.length - 1];
     return { cards: cardsOut, mark: multi && bottom != null ? { cardId: bottom.id, page: p, pages: count } : null };
@@ -395,4 +394,24 @@ function groupOf(plans: readonly Plan[], page: readonly Placed[], at: number): s
   return at === 0 && page.some((item) => plans[item.plan].firstH > 0) ? ids + SEP : ids;
 }
 
-export { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell };
+// ---- 表示スケール（P4-DISPLAY-SCALE-001）。カードの層は縮める前の px で組み、main.ts が k 倍（表示スケール÷100）に縮めて描く ----
+const SCALES: readonly MapDisplayScale[] = [100, 90, 80, 70, 60, 50];
+// 届いた値から表示スケールを読むのはここだけ。host の中身は client.ts が確かめていないので、6 つの数のほかは 100% にする（P4-DSC-AC02 (3)）
+const scaleOf = (snapshot: DisplayWireSnapshot | null): MapDisplayScale => SCALES.find((item) => item === snapshot?.host?.scale) ?? 100;
+// 縮めた後にちょうど 1920×1080 になる、縮める前の層の大きさ。先に 100 を掛けて、90% の 1200 などを端数なしで出す
+const layerSize = (scale: MapDisplayScale): Readonly<{ w: number; h: number }> => ({ w: LAYOUT.screen.w * 100 / scale, h: LAYOUT.screen.h * 100 / scale });
+// tokens.ts の場所と高さは 100% の値。それに足す分（100% では 0）
+function extraOf(scale: MapDisplayScale): Readonly<{ w: number; h: number }> {
+  const { w, h } = layerSize(scale);
+  return { w: w - LAYOUT.screen.w, h: h - LAYOUT.screen.h };
+}
+// 列のカードを割る範囲
+function columnBox(column: ShellColumn, scale: MapDisplayScale = 100): ShellRect {
+  const { left, right } = LAYOUT, extra = extraOf(scale);
+  return column === "left" ? rect(left.x, left.top, left.w, left.usable + extra.h) : rect(right.x + extra.w, right.top, right.w, right.h + extra.h);
+}
+// 上の中央の行の、一番下の行の下端と、札「予測震度」の上端（画面の px）。行は縮み、札と、札の上の間は縮まない（P4-DSC-D-STATUS-TOP）
+const statusBottom = (rows: readonly ShellRow[], scale: MapDisplayScale): number => (LAYOUT.status.top - LAYOUT.status.gap + sumHeights(rows) + rows.length * LAYOUT.status.gap) * scale / 100;
+const titleTop = (rows: readonly ShellRow[], scale: MapDisplayScale): number => (rows.length === 0 ? LAYOUT.status.top : statusBottom(rows, scale) + LAYOUT.map.title.below);
+
+export { clockRect, columnBox, eewSlots, layerSize, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom, titleTop };

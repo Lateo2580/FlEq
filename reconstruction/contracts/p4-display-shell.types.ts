@@ -2,7 +2,7 @@ import type { DisplayWireSnapshot, EewCardLetter, WireDetailRequest, WireDetailR
 import type { ShellAreaLayer, ShellPart } from "./p4-shell-types.types"; import type { AreaAnchorTable, AreaShapeLayer } from "./p4-gis-assets.types"; import type { MapDisplayScale } from "./p4-map.types";
 
 // P4-DISPLAY-SHELL-001（S0）: 新しい画面（reconstruction/src/display/screen/）の骨組みの公開の型。
-// 座標と大きさは 1920×1080 の画面の px（DS-SCREEN-01。ほかの大きさの画面は全体ごと縮める）。中身を DOM で測らない（D-AC06）。
+// 座標と大きさは、カードと時計と件数の箱が、表示スケールで縮める前の px（描く時に k 倍。P4-DISPLAY-SCALE-001）、地図と上の中央の行の左の端が 1920×1080 の画面の px（DS-SCREEN-01。ほかの大きさの画面は全体ごと縮める）。中身を DOM で測らない（D-AC06）。
 // 値の出どころと決まりは表 p4-display-shell-tables.md。
 
 export type ShellRect = Readonly<{ x: number; y: number; w: number; h: number }>;
@@ -56,7 +56,7 @@ export type ShellLayerResult = Readonly<{ top: readonly ShellPlacement[]; middle
 export type ShellBase = Readonly<{ id: string; report: ShellEewReport }>;
 export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; rightRaised: boolean; rightCards: boolean; eew: readonly string[]; report: readonly (ShellEewReport | null)[];
   base: readonly ShellBase[] }>;
-// reduceShell の事象。press はその時の frame と押した点（1920×1080 の座標。相手は点に描かれた一番手前の面）。
+// reduceShell の事象。press はその時の frame と押した点（その frame の表示スケールで縮める前の座標。相手は点に描かれた一番手前の面）。
 // sync は snapshot を採るたびに当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001）と、開けるカードがあるか、slot の無い右の列のカードがあるか（取消のカードを下ろしている間は偽、P4-CCD-D-RAISED。P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
 // frame はこの state で組んだ frame（受けた時の receiveShell だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
@@ -87,7 +87,7 @@ export type ShellDrawCard = Readonly<{
 export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number; page: Readonly<Record<ShellColumn, number>>; stopped: Readonly<Record<ShellColumn, boolean>>; innerPage: Readonly<Partial<Record<string, number>>>; shell: ShellState; silent: boolean; map: ShellMapShapes | null; tsunamiLines: boolean | null }>; // stopped は手で止めた列の印（P4-SC2-AC01）。tsunamiLines は津波予報区の線の file が読めたか。区切りの前は null（P4-TSL-AC04 (5)(6)）。silent は 45 秒なにも届いていない印（P4-SR-AC01 (7)）。map は地図の形の組で、区切り（P4-MRT-AC01 (3)）の前は null（P4-EMAP-AC05 (1)）
 // DOM はこの値だけを描く（Q-PWT3-ROWS-FN）。status は上の中央の状態の行で、上からの順（P4-SN-AC02・AC03）。token は面と字の色の鍵、height は行の高さ、texts は折った行ごとに 1 つ（P4-SN-AC04）。津波の線を引けない時の行は、作れなかったカードの行のすぐ下（P4-TSL-AC04）。分野の行の texts は、状態の字 1 つと、名前の段ごとの字を持つ束 1 つ（P4-DR-AC02・AC03）。shell はこの frame を組んだ時の ShellState（押下はこれが今の状態と同じ object のときだけ効く、DS-LAYER-23 の R2）。
 export type ShellFrame = Readonly<{
-  shell: ShellState;
+  shell: ShellState; scale: MapDisplayScale; statusLeft: number | null; // scale はこの frame を組んだ表示スケール（描く側と、押した点を読む側はこの値だけを使う、P4-DSC-AC02 (4)）。statusLeft は上の中央の行を左へ寄せる時の左の端（画面の px）で、中央に置く時は null（P4-DSC-AC03 (10)）。clock・cards・cover・more・resumeLeft・opened と status の行の高さは縮める前の px、map・marks は画面の px
   clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly ShellRow[];
   // eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001。作れなかったカードは入らない、P4-SCF-AC02）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
@@ -103,5 +103,5 @@ export type ShellFrame = Readonly<{
   diagnostics: readonly (Readonly<{ reason: "cardSourceOverMax"; entry: number; returned: number; max: number }>
     | Readonly<{ reason: "cardThrew"; entry: number; index: number | null; error: unknown }> | Readonly<{ reason: "cardInvalid"; entry: number; index: number | null; field: string }> | Readonly<{ reason: "mapThrew"; error: unknown }>)[]; // mapThrew は緊急地震速報の地図の値を作れなかったとき（P4-EMAP-AC04 (3)(5)）
 }>;
-// 地図の値を作るのに要る形の組。areas は細分区域、anchors はその代表点、pref は陸の形。scale は main.ts が陸を描く表示スケールと同じ値（P4-EMAP-AC05 (1)(3)）
-export type ShellMapShapes = Readonly<{ scale: MapDisplayScale; areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null; pref: AreaShapeLayer | null }>; // 読めない file の所だけ null（P4-MRT-AC04 (6)）
+// 地図の値を作るのに要る形の組。areas は細分区域、anchors はその代表点、pref は陸の形（P4-EMAP-AC05 (1)(3)）。表示スケールは ShellFrame の scale だけが持つ
+export type ShellMapShapes = Readonly<{ areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null; pref: AreaShapeLayer | null }>; // 読めない file の所だけ null（P4-MRT-AC04 (6)）
