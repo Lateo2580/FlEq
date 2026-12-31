@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "5f8801be70eee6b6eccbf3ca85f5caf5887162a80ac080db7cec62dea8c047d3",
+    "sha256": "9198a82652313f67dffca1487fd9394d123651115e3fd3ce3465cac526a98f05",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -235,7 +235,7 @@
     "contractId": "P4-WARNING-CARD-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の右の列に、気象の警報と土砂災害の警報のカードを出す。今は、特別警報が出ていても、新しい画面のカードには警報が 1 つも出ない。直した後は、特別警報・危険警報・警報が区分ごとに 1 枚ずつ、府県と種別と市町村の名前で並び、入らない分は次のページへ送る。土砂災害は、2 つの報のうち発表の時刻が新しい方に従う。特別警報が出ている間は、種別と府県の名前の小さいカードが、全部のページに出る。画面へ送る値は足さない。C0（ふだんの画面のカード）を 4 本に割った 2 本目で、設定した地域のカード・川・火山・暗いカードの名前の箱は後の契約。発注は 2 つ（P4-WCD-D-ORDERS）。残る差は AC09 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "670ab7d77ed79ef3cc6e10c49d64988f627874e5",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
