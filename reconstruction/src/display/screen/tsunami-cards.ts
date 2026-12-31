@@ -4,7 +4,7 @@ import type { DisplayCutText, DisplayValueText, DisplayWireSnapshot, TsunamiFore
 import type { TsunamiHeight, TsunamiStation } from "../../../contracts/p3-tsunami-unit.types";
 import type { ShellCard, ShellCardSource, ShellRow, ShellStations, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
-import { areaName } from "./area-names.js";
+import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { fits, lines } from "./eew-cards.js";
 import { lineToken, lineWeight } from "./map.js";
 import { packed } from "./quake-cards.js";
@@ -110,8 +110,8 @@ function areasOf(report: TsunamiForecastWire): Area[] {
 
 // ---- 取り直しと確認の字（AC01 (7)(10)、P4-DR-AC01 と同じ条件） ----
 type State = Readonly<{ progress: string | null; word: string | null; mute: boolean }>;
-function stateOf({ connection, recovery, current: { tsunami } }: DisplayWireSnapshot): State {
-  const progress = recovery?.progress?.find((entry) => entry.unit === tsunami.unit)?.state ?? null, confirmation = tsunami.items?.[0]?.confirmation?.state;
+function stateOf(snapshot: DisplayWireSnapshot): State {
+  const { connection, current: { tsunami } } = snapshot, progress = progressOf(snapshot, tsunami.unit), confirmation = tsunami.items?.[0]?.confirmation?.state;
   if (connection?.state === "stopped") return { progress, word: null, mute: true };
   if (progress === "unsatisfied") return { progress, word: FAILED, mute: connection?.state === "reconnecting" };
   if (connection?.state === "reconnecting") return { progress, word: null, mute: true };
@@ -310,9 +310,9 @@ const observationSections = (context: Context, reports: readonly TsunamiObservat
 });
 
 // ---- 観測点の一覧（P4-TSS-AC01） ----
-// カードが使う観測の見出しを、一覧の並び（主の報の津波の海岸 → 沖合 → ほかの津波の海岸 → 沖合）で
+// カードが使う観測の見出しを、一覧の並び（主の報の津波の海岸 → 沖合 → ほかの津波の海岸 → 沖合）で。版を読めない報は、描く所と取りに行く所の両方で同じに外す。固定の段と海岸の箱は別に読むので、観測の字は消えない
 const usedReports = (snapshot: DisplayWireSnapshot, picked: Picked) => [true, false].flatMap((own) => { const reports = observationsOf(snapshot, picked, own);
-  return (["VTSE51", "VTSE52"] as const).flatMap((family) => reports.filter((report) => report.family === family).map((report) => ({ report, other: !own }))); });
+  return (["VTSE51", "VTSE52"] as const).flatMap((family) => reports.filter((report) => report.family === family && typeof report.ref?.id === "string" && typeof report.ref.rev === "string").map((report) => ({ report, other: !own }))); });
 const whole = (value: string | null): DisplayCutText | null => (value == null ? null : { text: value, cut: false });
 // 高さの字は見出しと同じ heightOf で読む。比べる数だけは、見出しの top の選び方（display-wire.ts の heightValue と openEnded）に合わせて、電文の数で見る（P4-TSO-AC02 (3)）
 function stationHeight(height: TsunamiHeight | null): Readonly<{ height: Height | null; value: number; open: boolean }> | null {

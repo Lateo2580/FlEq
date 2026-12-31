@@ -4,7 +4,7 @@ import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type { DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
-import { areaName } from "./area-names.js";
+import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { lines } from "./eew-cards.js";
 import { formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
@@ -97,10 +97,10 @@ function bodyOf(prefs: readonly Pref[], prefix: string): ShellRow[] {
 }
 
 // 値を取り直している間（P4-WCD-AC06 (1)）。上の中央の「再取得中」の行（frame.ts の domainRows）と同じ条件
-function fetching({ current, recovery, connection }: DisplayWireSnapshot): boolean {
-  return connection?.state !== "reconnecting" && connection?.state !== "stopped" && (["weatherCurrent", "landslide"] as const).some((key) => {
+function fetching(snapshot: DisplayWireSnapshot): boolean {
+  const { current, connection } = snapshot; return connection?.state !== "reconnecting" && connection?.state !== "stopped" && (["weatherCurrent", "landslide"] as const).some((key) => {
     const state = current[key]?.items?.[0]?.confirmation?.state;
-    return recovery?.progress?.find((entry) => entry.unit === current[key]?.unit)?.state === "running" && (state === "partial" || state === "unconfirmed");
+    return progressOf(snapshot, current[key]?.unit) === "running" && (state === "partial" || state === "unconfirmed");
   });
 }
 

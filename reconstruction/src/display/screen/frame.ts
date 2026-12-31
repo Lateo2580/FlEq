@@ -7,7 +7,7 @@ import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.ty
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
-import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js";
+import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
@@ -273,7 +273,7 @@ function alertRow({ operation, text, source }: DisplayWireSnapshot["notices"][nu
   if (time != null && !folded) texts.push(timeText(`　${time}`));
   return { id: null, height: folded ? LAYOUT.status.two : LAYOUT.status.alert, token: normal ? "status-alert" : "status-drill", texts: [{ kind: "group", token: null, texts }, ...(folded ? [timeText(time)] : [])], continuation: [] };
 }
-
+const intact = (make: () => readonly ShellRow[]): readonly ShellRow[] => { try { return make(); } catch { return []; } }; // 型の違う値から作る行だけを出さない。ここで受け止めないと、カードを描く前に描画が止まる
 // host の値と wire の共通部から作る行。まだ 1 通も届いていない間・版が合わない間・終了の後は出さない（P4-SN-D-STOPPED）。
 // client.ts の外形の確かめは host・connection・channels・recovery・notices を見ないので、欄が無ければその行だけを出さない（P4-SN-AC02 (7)）
 function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, silent: boolean, foldAt: number): { strong: ShellRow[]; quiet: ShellRow[]; alerts: ShellRow[] } {
@@ -282,11 +282,11 @@ function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, si
   const failing = (channel: "desktop" | "sound"): boolean => channels?.[channel] === "isolated" || channels?.[channel] === "failing";
   const unverified = recovery?.eewUnverified;
   return {
-    strong: [...(host == null ? [] : faultRows(host.faults)), ...(host != null && connection?.state === "reconnecting" ? [receivingRow(host, nowMs, foldAt)] : []),
+    strong: [...(host == null ? [] : intact(() => faultRows(host.faults))), ...(host != null && connection?.state === "reconnecting" ? intact(() => [receivingRow(host, nowMs, foldAt)]) : []),
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
-    quiet: [...(unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)]), ...domainRows(snapshot, silent)],
-    alerts: (notices ?? []).filter((notice) => notice.kind === "eewWarning").map((notice) => alertRow(notice, foldAt)),
+    quiet: [...(unverified == null ? [] : intact(() => [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)])), ...intact(() => domainRows(snapshot, silent))],
+    alerts: [...intact(() => (notices ?? []).flatMap((notice) => intact(() => (notice.kind === "eewWarning" ? [alertRow(notice, foldAt)] : []))))],
   };
 }
 
@@ -314,11 +314,11 @@ function domainRow(label: string, names: readonly string[]): ShellRow[] {
 }
 
 // 確認は通常の報（items の先頭）の状態の欄で見る。理由の件数が 0 の partial がある（P4-DR-AC01 (3)(5)）。items か確認の欄が無い分野は、失敗のほかを出さない（同 (7)）
-function domainRows({ current, connection, recovery }: DisplayWireSnapshot, silent: boolean): ShellRow[] {
-  const failed: string[] = [], unverified: string[] = [], running: string[] = [];
+function domainRows(snapshot: DisplayWireSnapshot, silent: boolean): ShellRow[] {
+  const { current, connection } = snapshot, failed: string[] = [], unverified: string[] = [], running: string[] = [];
   if (EEW_LOST.some((reason) => (current.eew.items?.[0]?.unconfirmed?.[reason] ?? 0) > 0)) unverified.push("緊急地震速報");
   for (const [key, name] of DOMAIN_NAMES) {
-    const progress = recovery?.progress?.find((entry) => entry.unit === current[key].unit)?.state;
+    const progress = progressOf(snapshot, current[key].unit);
     if (progress == null) continue;
     const confirmation = current[key].items?.[0]?.confirmation?.state;
     if (progress === "unsatisfied") failed.push(name);
