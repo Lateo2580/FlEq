@@ -7,7 +7,7 @@ import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.j
 import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
 import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
-import { clockText } from "./time.js";
+import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
 function track(release: () => void): () => void {
@@ -217,7 +217,7 @@ function render(first = false): void {
   clockEl.style.left = px(rect.x * k); clockEl.style.top = px(rect.y * k); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
   // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
   writeClock(next.clock);
-  drawStatus(next.status); alignStatus(next.statusLeft); drawMore(next.more, k); drawResume(next.resumeLeft, k);
+  drawStatus(next.status); alignStatus(next.statusLeft); drawMore(next.more, k); drawResume(next.resumeLeft, k); drawGear(next.gear, k); drawPanel();
   if (chosen != null && document.activeElement?.id !== chosen) document.getElementById(chosen)?.focus({ preventScroll: true });
   drawMap(next);
   for (const item of next.diagnostics) {
@@ -464,12 +464,12 @@ function boot(): void {
     // 右ボタンの押下で、気付かないまま列が止まらないようにする（P4-SC2-D-LEFT-ONLY）
     if (!(event instanceof PointerEvent) || frame == null || (event.pointerType === "mouse" && event.button !== 0)) return;
     // キーで選んだ操作をそのまま押すと、枠が残る。選択を外してから、ブラウザに押した物として選ばせる（P4-SC2-AC05 (6)）
-    if (pressPage(event.target, true)) return;
+    if (pressSettings(event.target, true) || pressPage(event.target, true)) return;
     const k = frame.scale / 100, next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale / k, y: event.clientY / scale / k });
     if (next !== shell) { shell = next; requestFrame(); }
   });
   // キーの押下だけ。マウスと指は pointerdown で済んでいて、その後の click は detail が 1 以上（P4-SC2-AC05 (3)(6)）
-  listen(window, "click", (event) => { if (event instanceof MouseEvent && event.detail === 0) pressPage(event.target); });
+  listen(window, "click", (event) => { if (event instanceof MouseEvent && event.detail === 0 && !pressSettings(event.target)) pressPage(event.target); });
   listen(window, "pagehide", teardown);
   // 隠れた tab の時計は遅れるので、前に出た時は次の 1 秒を待たない（P4-SR-AC02 (3)）
   listen(document, "visibilitychange", () => { if (document.visibilityState !== "visible") return; checkNow(); if (blinkStop != null) blink(true); }); // 点滅は点灯から（P4-TSL-AC10 (7)）
@@ -522,7 +522,7 @@ function connect(): void {
     if (next === client) return;
     if (next.unsupported && !client.unsupported) reloadOnce();
     const accepted = next.snapshot != null && next.snapshot !== client.snapshot ? `${next.snapshot.streamId}:${next.snapshot.sequence}` : null;
-    const last = client; client = next; followReports(last);
+    const last = client; client = next; followSettings(last); followReports(last);
     if (accepted != null) { noteArrivals(); forgetReload(); performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
     // 描画の止まる間（隠れた tab）も印を溜めない
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
@@ -680,7 +680,7 @@ function blink(lit: boolean): void {
 // 比べる前の側は、画面に出ている番号。描く側が越えた番号を先に丸めているので、覚えた番号と比べると、見た目の替わらない描き直しが増える
 // 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は津波と地震 24時間で、津波のカードは中のどのページも同じ高さ〔P4-TCD-AC05 (6)〕、地震のカードはどのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
 function turnPages(shown: ShellFrame): boolean {
-  const last = pages, before = shownPages().stopped, inner = (turn: PageState["eew"]) => (turn == null ? 1 : shown.innerPageCount[turn.id] ?? 1), counts = { ...shown.pageCount, eew: inner(last.eew), tsunami: inner(last.tsunami) };
+  if (panel != null && ++panelIdle >= IDLE_TICKS) closePanel(); const last = pages, before = shownPages().stopped, inner = (turn: PageState["eew"]) => (turn == null ? 1 : shown.innerPageCount[turn.id] ?? 1), counts = { ...shown.pageCount, eew: inner(last.eew), tsunami: inner(last.tsunami) };
   pages = nextPages(last, shown, frameLevels, stationsBack); stationsBack = false;
   const { stopped } = shownPages();
   // 1 ページに減った列の「停止中」は、減った画面を描いた時に消えている
@@ -774,5 +774,106 @@ function composeFrame(nowMs: number, first: boolean): ShellFrame {
 
 // その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す
 function renderNow(): void { frameRelease?.(); frameRelease = null; render(true); }
+
+// ---- 設定の歯車と枠（P4-SETTINGS-REGION-001）----
+const SETTINGS_PATH = "/api/display/settings", SAVE_SLOW_MS = 5_000;
+// ほかのページに埋め込まれた画面では出さない（P4-SET-AC04 (3c)）
+const embedded = window.parent !== window;
+let panel: "top" | "source" | null = null, panelIdle = 0, panelKey = "";
+let panelEl: HTMLElement | null = null, gearEl: HTMLElement | null = null;
+// saving は送っている 1 件の項目で、枠を閉じても続く。note は終わった要求の字（P4-SET-AC05 (4)(5)）
+let saving: string | null = null, note: Readonly<{ key: string; word: string }> | null = null;
+const settingActs = new WeakMap<Element, () => void>();
+
+function settingButton(id: string, act: () => void, ...inner: (Node | string)[]): HTMLButtonElement {
+  const node = Object.assign(document.createElement("button"), { type: "button", id: `set-${id}`, className: "fx-press fx-set" });
+  node.append(...inner);
+  settingActs.set(node, act);
+  return node;
+}
+function settingBox(name: string, ...inner: (Node | string)[]): HTMLElement {
+  const node = Object.assign(document.createElement("div"), { className: name });
+  node.append(...inner);
+  return node;
+}
+
+function drawGear(gear: ShellFrame["gear"], k: number): void {
+  if (gear == null || embedded) { gearEl?.remove(); gearEl = null; return; }
+  if (gearEl == null) {
+    const icon = svg("svg", { viewBox: "0 0 24 24" });
+    icon.append(svg("circle", { cx: 12, cy: 12, r: 3.2 }), svg("path", { d: GEAR, transform: "translate(0 -.4) scale(1 .985)" }));
+    gearEl = settingButton("gear", () => { if (panel == null) panel = "top"; else closePanel(); }, icon);
+    gearEl.setAttribute("aria-label", "設定");
+    gearEl.classList.add("fx-gear");
+    screenEl.append(gearEl);
+  }
+  Object.assign(gearEl.style, { left: px(gear.x * k), top: px(gear.y * k), width: px(gear.w), height: px(gear.h) });
+}
+
+// 描くのを待たずに消す。描く時に閉じると、続けて届いた 2 つの値で緊急地震速報のカードが出て消えた事を見落とす（P4-SET-AC04 (3)）
+function closePanel(): void {
+  panelEl?.remove();
+  panel = panelEl = note = null;
+}
+
+function drawPanel(): void {
+  if (panel == null) return;
+  const { snapshot } = client, key = JSON.stringify([panel, saving, note, ...SETTINGS.map((item) => item.now(snapshot))]);
+  if (panelEl == null) { panelEl = Object.assign(document.createElement("div"), { id: "settings" }); screenEl.append(panelEl); }
+  else if (key === panelKey) return;
+  panelKey = key;
+  if (panel === "source") {
+    panelEl.replaceChildren(settingBox("fx-set-head", "地図の出典", settingButton("back", () => { panel = "top"; }, "戻る")), ...MAP_SOURCES.map((text) => settingBox("fx-set-source", text)));
+    return;
+  }
+  panelEl.replaceChildren(settingBox("fx-set-head", "設定", settingButton("close", closePanel, "閉じる")), ...SETTINGS.map((item) => {
+    const now = item.now(snapshot), choices = item.choices.map(([value, text]) => {
+      const node = settingButton(`${item.key}-${value}`, () => { if (saving == null) void saveSetting(item.key, value); }, text);
+      node.setAttribute("aria-pressed", String(value === now));
+      node.setAttribute("aria-disabled", String(saving != null)); // disabled にすると、キーで選んでいた事が外れる
+      return node;
+    });
+    return settingBox("fx-set-item", settingBox("fx-set-title", item.title), settingBox(`fx-set-choices${choices.length > 2 ? " is-three" : ""}`, ...choices),
+      settingBox("fx-set-word", saving === item.key ? SETTING_WORDS.saving : note?.key === item.key ? note.word : ""));
+  }), settingBox("fx-set-item is-one", settingBox("fx-set-title", "地図の出典"), settingButton("source", () => { panel = "source"; }, "見る")));
+}
+
+// 歯車か枠の上の押下なら真を返し、後ろのカードへ通さない。受けてから描くまでの間は、何も替えない（P4-SET-AC04 (6)(8)）
+function pressSettings(target: EventTarget | null, pointer = false): boolean {
+  if (!(target instanceof Element) || target.closest("#settings, #set-gear") == null) return false;
+  if (pointer && document.activeElement instanceof HTMLElement) document.activeElement.blur(); // pressPage と同じ
+  if (frame == null || frame.shell !== shell) return true;
+  if (shell.open) shell = reduceShell(shell, { kind: "press", frame, x: -1, y: -1 }); // 開いたカードの外の押下（同 (6)）
+  const button = target.closest("button"), act = button == null ? undefined : settingActs.get(button);
+  panelIdle = -1; // 押した後の最初の処理を 0 と数える（ページを止める操作と同じ）
+  if (act != null && panel === "top") note = null; // 出典のページで押しても、まだ見せていない字は残す
+  act?.();
+  requestFrame();
+  return true;
+}
+
+// 終わった要求の返事は後から来ない（5 秒で打ち切る）。打ち切っても、届いた要求の保存は FlEq の側で続く（P4-SET-AC05 (5)(5b)）
+async function saveSetting(key: string, value: number | boolean): Promise<void> {
+  const controller = new AbortController(), drop = track(() => controller.abort());
+  let word: string | null = SETTING_WORDS.unknown;
+  saving = key;
+  try {
+    const response = await fetch(SETTINGS_PATH, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key, value }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(SAVE_SLOW_MS)]) });
+    await response.text(); // 途中で切れた返事は、返事が無いのと同じに数える
+    word = response.ok ? null : SETTING_WORDS.refused;
+  } catch { /* 繋がらない・時間切れ・途中で切れた */ }
+  drop();
+  if (controller.signal.aborted) return; // ページを離れた後は描かない
+  saving = null;
+  if (panel != null && word != null) note = { key, word };
+  requestFrame();
+}
+
+// 値を受けた時。last は受ける前の状態。ほかの処理の例外で閉じ損ねないよう、受けた時の処理の最初に呼ぶ
+function followSettings(last: ShellClientState): void {
+  if (!canSet(client)) closePanel();
+  const item = SETTINGS.find(({ key }) => key === note?.key);
+  if (note?.word === SETTING_WORDS.unknown && item?.now(last.snapshot) !== item?.now(client.snapshot)) note = null;
+}
 
 boot();
