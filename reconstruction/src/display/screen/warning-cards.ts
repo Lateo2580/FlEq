@@ -8,21 +8,14 @@ import { areaName } from "./area-names.js";
 import { lines } from "./eew-cards.js";
 import { formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
-import { timeKey, warningsOf } from "./warnings.js";
-import type { WarningArea, WarningKind, Warnings } from "./warnings";
+import { CLASSES, timeKey, warningsOf } from "./warnings.js";
+import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
 
 const { card: C, quakeCard: Q, space, warningCard: W } = LAYOUT;
 const INNER = LAYOUT.right.w - 2 * (space.s5 + C.border), BOX = 2 * space.s2 + W.gap; // BOX は種別の字の箱の、字の外の幅
 const UNKNOWN = "区域不明", WIDE = "\u3000";
 const ATOM = 5, AGAIN = 4; // 切れない固まりの字の行と、続きのページで出し直す種別の字の行の上限（P4-WCD-AC05 (2)(3)）
 
-// 区分（表 §1）。段の在る番号は staged で、面の色は level
-type WarningClass = Readonly<{ key: string; title: string; severity: string; codes: readonly string[]; staged: readonly string[]; level: string }>;
-const CLASSES: readonly WarningClass[] = [
-  { key: "special", title: "特別警報", severity: "specialWarning", codes: ["32", "33", "35", "36", "37", "38", "39"], staged: ["33", "38", "39"], level: "lv5" },
-  { key: "danger", title: "危険警報", severity: "danger", codes: ["43", "48", "49"], staged: ["43", "48", "49"], level: "lv4" },
-  { key: "warning", title: "警報", severity: "warning", codes: ["02", "03", "04", "05", "06", "07", "08", "09"], staged: ["03", "08", "09"], level: "lv3" },
-];
 const SPECIAL = CLASSES[0];
 const OPERATIONS: readonly (readonly [Operation, string])[] = [["normal", ""], ["training", `訓練${WIDE}`], ["test", `試験${WIDE}`]];
 // 上下の順（P4-WCD-AC01 (3)）。特別警報と危険警報の間の 4 は、川と火山のカードの場所
@@ -72,7 +65,7 @@ function prefsOf(areas: readonly WarningArea[], operation: Operation, cls: Warni
 const inLine = (boxes: readonly ShellText[], names: string): boolean => lines(boxes.map((box) => box.text).join("") + names, C.text, INNER - BOX * boxes.length, 400).length === 1;
 function fold(tags: readonly Tag[], names: readonly string[]): Line[] {
   const out: Line[] = [{ boxes: [], names: "" }];
-  for (const tag of tags) for (const piece of inLine([tagText(tag, tag.text)], "") ? [tag.text] : lines(tag.text, C.text, INNER - BOX, 700)) {
+  for (const tag of tags) for (const piece of lines(tag.text, C.text, INNER - BOX, 700)) {
     const box = tagText(tag, piece), last = out[out.length - 1];
     if (last.boxes.length === 0 || inLine([...last.boxes, box], "")) last.boxes.push(box); else out.push({ boxes: [box], names: "" });
   }
@@ -104,7 +97,7 @@ function bodyOf(prefs: readonly Pref[], prefix: string): ShellRow[] {
 
 // 値を取り直している間（P4-WCD-AC06 (1)）。上の中央の「再取得中」の行（frame.ts の domainRows）と同じ条件
 function fetching({ current, recovery, connection }: DisplayWireSnapshot): boolean {
-  return connection?.state !== "reconnecting" && (["weatherCurrent", "landslide"] as const).some((key) => {
+  return connection?.state !== "reconnecting" && connection?.state !== "stopped" && (["weatherCurrent", "landslide"] as const).some((key) => {
     const state = current[key]?.items?.[0]?.confirmation?.state;
     return recovery?.progress?.find((entry) => entry.unit === current[key]?.unit)?.state === "running" && (state === "partial" || state === "unconfirmed");
   });

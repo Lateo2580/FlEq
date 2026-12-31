@@ -153,7 +153,7 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[], box: She
 
 function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input, scale = scaleOf(state.snapshot);
-  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input, scale), tsunami = tsunamiLines(input), diagnostics = [...cardFaults, ...forecast.faults];
+  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), tsunami = tsunamiLines(input);
   const slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
@@ -218,7 +218,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
       openable: card?.opened != null, under: placement.under, rows,
       mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null, staysRaised: card?.staysRaised };
   };
-  const drawn = [...layers.top, ...layers.middle].map(draw);
+  const drawn = [...layers.top, ...layers.middle].map(draw), forecast = forecastOf(input, scale, Math.min(...drawn.flatMap((card) => (card.column === "right" && card.shifted ? [card.rect.x * scale / 100] : [])))), diagnostics = [...cardFaults, ...forecast.faults]; // 名札は、左へずれた右のカードの手前まで（P4-WCD-AC08 (2)）。ずれたカードが無ければ Infinity
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
   const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...(input.silent ? [] : added.alerts), ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   return {
@@ -339,11 +339,11 @@ const isForecast = fields<MapForecastLayer>({
   title: orNull(isString),
 });
 // 作れない時は地図だけを空にする。ここで受け止めないと、値の 1 か所の不具合でカードの続報と取消まで描かれない（P4-EMAP-D-FAULT）
-function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput, scale: MapDisplayScale): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
+function forecastOf({ state: { snapshot, unsupported }, map }: ShellFrameInput, scale: MapDisplayScale, cardEdge: number): MapForecastLayer & Readonly<{ faults: ShellFrame["diagnostics"] }> {
   const none = { map: [], marks: [], title: null, faults: [] };
   if (map == null || noShapes(map) || snapshot == null || unsupported) return none;
   try {
-    const layer = eewMap(snapshot, map, scale), wrong = isForecast(layer);
+    const layer = eewMap(snapshot, map, scale, cardEdge), wrong = isForecast(layer);
     if (wrong != null) throw new TypeError(`map${wrong}`);
     return { ...layer, faults: [] };
   } catch (error) { return { ...none, faults: [{ reason: "mapThrew", error }] }; }

@@ -106,6 +106,9 @@ describe("P4-WCD-T01 the cards from sample telegrams", () => {
     expect(bodyOf(cards[2]).join("|")).toContain("|福井県|[レベル4大雨]　坂井市 永平寺町|");
     expect(shown(cards.slice(1))).toEqual(issued(xml));
     expect(paginateColumn("right", cards).pages.length).toBe(27);
+    // 改行の入った名前（合成）。行の高さは 1 行なので、改行を渡すと後ろの字が切れる
+    const [, broken] = cardsOf(await play(["VPWS50", xml.replaceAll("<Name>レベル５大雨特別警報</Name>", "<Name>レベル５\n大雨特別警報</Name>")]));
+    expect(bodyOf(broken)).toEqual(["福井県", "[レベル5 大雨]　福井市 大野市", "勝山市"]);
   });
 });
 
@@ -125,7 +128,7 @@ function office(name: string, time: string | null, kinds: readonly (readonly [co
 const T = (hhmm: string): string => `2026-09-21T${hhmm}:00+09:00`;
 type Unit = "weatherCurrent" | "landslide";
 type Scene = Readonly<{ weather?: readonly VocabItemOf<"weatherCurrent.area">[] | DisplaySeverity; land?: readonly VocabItemOf<"landslide.office">[] | DisplaySeverity; national?: string | null | "absent"; training?: string;
-  running?: readonly Unit[]; confirmation?: "confirmed" | "partial" | "unconfirmed"; progress?: "running" | "unsatisfied"; connection?: "reconnecting" }>;
+  running?: readonly Unit[]; confirmation?: "confirmed" | "partial" | "unconfirmed"; progress?: "running" | "unsatisfied"; connection?: "reconnecting" | "stopped" }>;
 let empty: DisplayWireSnapshot;
 beforeAll(async () => { empty = await play(["VPWW56", fixture("synthetic_VPWW56_cancel")]); });
 function scene(input: Scene): DisplayWireSnapshot {
@@ -204,7 +207,7 @@ describe("P4-WCD-T02 the cards from hand-made values", () => {
     expect(times({ running: ["weatherCurrent"] })).toEqual(["再取得中", "再取得中", "12:41"]);
     expect(times({ running: ["landslide"], confirmation: "unconfirmed" })).toEqual(["再取得中", "再取得中", "12:41"]);
     const plain = ["12:40", "12:40", "12:41"];
-    expect([times({ running: ["weatherCurrent"], progress: "unsatisfied" }), times({ running: ["weatherCurrent"], connection: "reconnecting" }), times({ running: ["weatherCurrent"], confirmation: "confirmed" })]).toEqual([plain, plain, plain]);
+    expect([times({ running: ["weatherCurrent"], progress: "unsatisfied" }), times({ running: ["weatherCurrent"], connection: "reconnecting" }), times({ running: ["weatherCurrent"], connection: "stopped" }), times({ running: ["weatherCurrent"], confirmation: "confirmed" })]).toEqual([plain, plain, plain, plain]);
     expect(headOf(cardsOf(scene({ weather: "danger", running: ["weatherCurrent"] }))[0])[1]).toBe("再取得中");
     // 確かめ中の行だけの府県は、区域の無い項目で届く
     expect(show({ weather: [area("13", T("12:00"), []), area("18", T("12:40"), [["1820100", "05"]])], running: ["weatherCurrent"] })).toEqual([["警報", "再取得中", "福井県", "[暴風]　福井市"]]);
@@ -224,6 +227,12 @@ describe("P4-WCD-T02 the cards from hand-made values", () => {
     expect(drawn(broken("weatherCurrent"))).toEqual([special("12:40").map((card) => card.join(" ")), fault]);
     expect(drawn(broken("weatherCurrent", "landslide"))).toEqual([[], fault]);
     expect(warningCards(broken("weatherCurrent", "landslide"), 0).length).toBe(1);
+    // 欄の値が、決めた字でない時。正しく読めた方の特別警報は消えず、壊れた方の値は採らない
+    const wrong = (input: Scene, change: (current: DisplayWireSnapshot["current"]) => void): DisplayWireSnapshot => { const value = structuredClone(scene(input)); change(value.current); return value; };
+    const lowered = [office(TOKYO, T("12:40"), [["29", [OSHIMA]]])], top = [area("13", T("12:30"), [[OSHIMA, "39"]])], high = special("12:30").map((card) => card.join(" "));
+    expect(drawn(wrong({ weather: top, land: lowered, national: T("12:30") }, ({ landslide }) => { if (landslide.delivery === "full") Reflect.set(landslide.wire.items[0], "op", ["normal"]); }))).toEqual([high, fault]);
+    expect(drawn(wrong({ weather: top, land: lowered, national: T("12:30") }, ({ weatherCurrent }) => { if (weatherCurrent.delivery === "full") Reflect.deleteProperty(weatherCurrent.wire.items[0].lists[0], "sys"); }))).toEqual([[], fault]);
+    expect(drawn(wrong({ weather: "specialWarning", land }, ({ weatherCurrent }) => { Reflect.set(weatherCurrent.items[0], "operation", "training"); }))).toEqual([special("12:40").map((card) => card.join(" ")), fault]);
   });
 
   it("(f)(g)(l) nothing for advisories only, and no letter lost where the kinds are folded", () => {
@@ -277,8 +286,9 @@ describe("P4-WCD-T03 the classes agree with the summary of the server", () => {
 describe("P4-WCD-T07 the choice of the landslide kind from telegrams", () => {
   const oshima = (kinds: string) => [[OSHIMA, "大島町", kinds]] as const;
   it("keeps the national report's time after a prefectural report, and a drill does not move it", async () => {
-    const first = await play(report("VPWW56", T("12:20"), oshima("49")), report("VPWS50", T("12:50"), oshima("39")), report("VPWW55", T("12:51"), oshima("03")));
-    expect(seen(first).map((card) => card.slice(0, 1).concat(card.slice(2)))).toEqual([["特別警報", "[レベル5土砂災害]　東京都"], ["特別警報", "東京都", "[レベル5土砂災害]　大島町"], ["警報", "東京都", "[レベル3大雨]　大島町"]]);
+    // 府県の報の時刻 12:51 で比べると、全国の報のレベル4 が勝つ
+    const first = await play(report("VPWS50", T("12:30"), oshima("49")), report("VPWW56", T("12:40"), oshima("39")), report("VPWW55", T("12:51"), oshima("03")));
+    expect(seen(first)).toEqual([["特別警報", "12:51", "[レベル5土砂災害]　東京都"], ["特別警報", "12:51", "東京都", "[レベル5土砂災害]　大島町"], ["警報", "12:51", "東京都", "[レベル3大雨]　大島町"]]);
     const second = await play(report("VPWS50", T("12:30"), oshima("49")), report("VPWW56", T("12:40"), oshima("39")), report("VPWS50", T("12:41"), oshima("49"), "訓練"));
     expect(seen(second)).toEqual([["特別警報", "12:40", "[レベル5土砂災害]　東京都"], ["特別警報", "12:40", "東京都", "[レベル5土砂災害]　大島町"], ["訓練　危険警報", "12:41", "東京都", "[レベル4土砂災害]　大島町"]]);
   });

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 
-import type { ShellCard, ShellCardEntry, ShellColumn, ShellColumnPages, ShellFrameInput } from "../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardEntry, ShellColumn, ShellColumnPages, ShellFrameInput, ShellRow } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { screenFrame } from "../../src/display/screen/frame";
 import { paginateColumn } from "../../src/display/screen/layout";
@@ -144,7 +144,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const FUKUOKA = ["02", "03", "10", "11", "12", "13", "14", "15"].map((city) => `402${city}00`), prefs = Array.from({ length: 47 }, (_, i) => String(i + 1).padStart(2, "0"));
     const item = (pref: string, special: readonly string[], cities: readonly string[], names: readonly (readonly [string, string])[]) => ({ k: "weatherCurrent.area", op: "normal", time: "2026-09-21T12:40:00+09:00", facts: [["prefecture", pref]], lists: [
       { role: "areas", sys: "municipality", rows: cities.map((city) => [city, null, ["05", "43", ...special].join(" ")]) }, { role: "phenomena", rows: [["05", "暴風警報"], ["43", "レベル４大雨危険警報"], ...names].map(([code, text]) => [code, { text, cut: false }, 1]) }] });
-    const summary = { delivery: "summary", items: [{ highestSeverity: "danger", updatedAt: 0 }] }, full = (items: readonly unknown[]) => ({ delivery: "full", wire: { items } });
+    const summary = { delivery: "summary", items: [{ operation: "normal", highestSeverity: "danger", updatedAt: 0 }] }, full = (items: readonly unknown[]) => ({ delivery: "full", wire: { items } });
     // 取消は [全部のページの高さ, 1 ページ目だけの文の高さ]
     const column = (cancels: readonly (readonly [number, number])[], weather: unknown, landslide: unknown) => {
       const cards = [...cancels.map(([head, first], i) => card(`cancel${i}`, "right", { place: i - 3, forms: [{ ...form(head, []), ...(first === 0 ? {} : { firstPage: [row(first, "文")] }) }] })),
@@ -165,13 +165,25 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect([picked([B, B], 5)[0], picked([B, B], 1, summary)[0]]).toEqual([null, null]);
     expect([picked([L, [151, 49.5]], 1), picked([L, L], 1)]).toEqual([[1, [248, 135.5]], [0, [248, 135.5]]]);
     expect(column([L, L], summary, summary).pages.map((page) => page.cards.map((slice) => slice.rect.h))).toEqual([[313, 313, 173, 135.5]]);
-    // 種別の字が 4・5・6 行の特別警報（字 1 つで 1 行に 16 字）
-    const long = (length: number) => column([B, B], full([item("40", ["33"], FUKUOKA, [["33", "長".repeat(length)]])]), summary).pages.map((page) => page.cards.find((slice) => slice.id === "warning:normal:special")?.rows ?? []).filter((shown) => shown.length > 0);
+    // 種別の字が 4・5・6 行の特別警報（字 1 つで 1 行に 16 字）。字は 1 つずつ違えて、続きのページで出し直した分を除いて並べると、元の名前に戻る
+    const kindName = (length: number) => Array.from({ length }, (_, i) => String.fromCodePoint(0x4e00 + i)).join("");
+    const tagLines = (row: ShellRow) => row.texts.flatMap((part) => (part.kind === "group" ? [part.texts.filter((one) => one.token?.startsWith("warn-tag")).map((one) => one.text).join("")] : []));
+    const long = (length: number) => {
+      const { pages } = column([B, B], full([item("40", ["33"], FUKUOKA, [["33", kindName(length)]])]), summary);
+      for (const [i, page] of pages.entries()) {
+        for (const [at, slice] of page.cards.entries()) expect(slice.rect.y).toBe(at === 0 ? 40 : page.cards[at - 1].rect.y + page.cards[at - 1].rect.h + 17);
+        expect([page.mark?.page, page.mark?.pages, page.mark?.cardId]).toEqual([i, pages.length, page.cards.at(-1)?.id]);
+      }
+      const found = pages.map((page) => page.cards.find((slice) => slice.id === "warning:normal:special")?.rows ?? []).filter((shown) => shown.length > 0);
+      expect(found.flat().filter((one) => one.id != null).flatMap(tagLines).join("")).toBe(kindName(length));
+      return found;
+    };
     const [four, five, six] = [58, 74, 90].map(long);
     expect(four[0][1].texts).toHaveLength(1 + 4);
     expect(five[0][1].texts).toHaveLength(1 + 5);
     expect(five[1].slice(1).map((one) => [textOf(one), one.texts.length, one.height])).toEqual([["福岡県（続き）", 1, 60.5], [undefined, 4, 158], [undefined, 1, 37.5]]);
     expect([six[0].length, six[0].slice(1).map((one) => one.height)]).toEqual([1 + 5, [106, 37.5, 37.5, 37.5, 37.5]]);
     expect(six[1].slice(1, 3).map((one) => [textOf(one), one.id != null])).toEqual([["福岡県（続き）", false], [undefined, true]]);
+    expect(tagLines(six[1][2])[0]).toBe(kindName(90).slice(80));
   });
 });
