@@ -1515,6 +1515,14 @@ describe("message-router 統合テスト", () => {
       expect(stats.getSnapshot().totalCount).toBe(0);
     });
 
+    // 津波の経路は VTSE の前方一致なので、実際に届く区分でも先に無視されることを見る
+    it.each(["VTSE42", "VTSE53"])("%s は telegram.earthquake で届いても表示・統計に出ない", (headType) => {
+      const { handler, stats } = createHandler();
+      handler({ ...makeWeatherMsg(headType), classification: "telegram.earthquake" });
+      expect(getOutput()).toBe("");
+      expect(stats.getSnapshot().totalCount).toBe(0);
+    });
+
   });
 
   describe("routeTaps (汎用購読点)", () => {

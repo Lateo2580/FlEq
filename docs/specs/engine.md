@@ -362,7 +362,7 @@ function createMessageHandler(options?: MessageHandlerOptions): MessageHandlerRe
 
 #### ルーティング優先順位
 
-0. **（最優先・classification 非依存）`IGNORED_HEAD_TYPES`** (VPWW53/54, VPNO50, VPOA50, VPZJ50, VPCJ50, VPFJ50, VMCJ50-52, VXWW50) — `ignore` ルート。表示・通知・統計をすべてスキップ（配信終了予定 + 既存電文と内容重複のため）
+0. **（最優先・classification 非依存）`IGNORED_HEAD_TYPES`** (VPWW53/54, VPZJ50, VPCJ50, VPFJ50, VMCJ50-52, VPTI50-52, VTSE42/53) — `ignore` ルート。表示・通知・統計をすべてスキップ（既存電文と内容重複のため。VTSE42/53 は VTSE41/51/52 の配信が終わる前に外す）
 1. **XML 以外** — `displayRawHeader()` でヘッダのみ表示
 2. **`eew.forecast` / `eew.warning`** — EEW パス
    - `parseEewTelegram()` でパース
