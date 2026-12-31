@@ -211,7 +211,7 @@ function render(): void {
   // キーで選んでいる操作。マウスで押した物は戻さない（枠を出さない、P4-SC2-AC05 (6)）
   const chosen = document.querySelector("button:focus-visible")?.id;
   clipMiddle(next.cover);
-  drawCards(next.cards, next.shell.open);
+  drawCards(next.cards, next.shell.open); drawNames(next.cards);
   const { rect } = next.clock, k = next.scale / 100; // 大きさは index.html が --k で縮める。場所はここで縮めた後の px にする（P4-DSC-AC03 (1)）
   screenEl.style.setProperty("--k", String(k));
   clockEl.style.left = px(rect.x * k); clockEl.style.top = px(rect.y * k); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
@@ -700,6 +700,18 @@ function alignStatus(left: number | null): void {
   if (statusEl == null) return;
   statusEl.className = left == null ? "" : "is-left";
   statusEl.style.left = left == null ? "" : px(left);
+}
+
+// 縦書きの名前の箱（P4-CVN-AC02 (6)）。中間の層の、どのカードよりも手前。押下の相手にしない（P4-CVN-D-PRESS）
+function drawNames(cards: readonly ShellDrawCard[]): void {
+  for (const node of [...middleEl.children]) if (node.className === "fx-namebox") node.remove();
+  for (const { nameBox } of cards) {
+    if (nameBox == null) continue;
+    const node = Object.assign(document.createElement("div"), { className: "fx-namebox" }), { rect } = nameBox;
+    node.append(...nameBox.texts.map(textNode));
+    Object.assign(node.style, { left: px(rect.x), top: px(rect.y), width: px(rect.w), height: px(rect.h), zIndex: String(cards.length + 1) });
+    middleEl.append(node);
+  }
 }
 
 boot();

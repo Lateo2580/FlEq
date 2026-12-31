@@ -1,0 +1,219 @@
+{
+  "meta": {
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "77e66e3e2df4e0218465d5f7613c02d604f42de845267c3f4fca46fd9719cee6",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-RAG-D-BACK",
+        "kind": "作者",
+        "question": "手前に出したカードをもう 1 回押したら、どうする？（ほかの選択肢:「何も変わらない」）",
+        "ruling": "「速報が手前に戻る」",
+        "status": "確定（作者、2026-12-22）",
+        "reason": "DS-LAYER-91（見直し 2 の問い 10、候補 9）。見せた見えなくなる物（統合担当の字）:「手前に出したカードを読んでいる時に面を押すと、そのカードが後ろへ下がる。続けて 2 回押す人には、何も起きなかったように見える。」。作る時の条件: ページの番号・「再開」・「新着あり」と、押すと開く地震 24時間のカードは対象から外す"
+      },
+      {
+        "id": "P4-RAG-D-SAME",
+        "kind": "統合担当",
+        "ruling": "独自の戻し方を作らない。上げたカードの押下は、そのカードのために下がっている緊急地震速報のカードを押したのと同じ処理にする",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "戻す事・報の区分の基準を保つ事・列ごとに戻す事は、今ある処理（DS-LAYER-06、P4-DS2-AC03 (2)、P4-EEW2-AC07 (7)）が持っている。別に作ると、上げたカードが左に残る間に基準を捨てる誤りが入る"
+      },
+      {
+        "id": "P4-RAG-D-TWO",
+        "kind": "統合担当",
+        "ruling": "左の列で 2 枚の上げたカードが同じ緊急地震速報のカードに重なる時は、どちらを押しても 2 枚とも下がる",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "作者の答えは「速報が手前に戻る」。押した 1 枚だけを下げると、もう 1 枚の下に速報が残り、答えのとおりにならない。もう 1 枚も下がる事は、作者に見せていない（配送の前に見せる）"
+      },
+      {
+        "id": "P4-RAG-D-STAY",
+        "kind": "統合担当",
+        "ruling": "対象から外すカードは、省ける印を渡す。渡すのは「地震 24時間」だけ",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "後の契約（津波・設定した地域・警報）は、何も渡さなければ作者の答えのとおりになる"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "DS-OPEN-179 の (6)",
+        "source": "docs/specs/reconstruction-display-design.md",
+        "closed": "右の列は、どの上げたカードを押しても列ごと戻す（P4-RAG-D-SAME、AC01 (2)）",
+        "remaining": "無し"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。押下は運用区分を見ない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-RAISE-AGAIN-001",
+    "mode": "implementation",
+    "objective": "緊急地震速報が出ている時に、押して手前へ出したカードをもう 1 回押すと、速報が手前に戻るようにする（DS-LAYER-91）。今は、もう 1 回押しても何も変わらず、戻すには、下がった緊急地震速報のカードの見えている端を押すと知っている必要がある。戻し方は、その端を押した時の今ある処理をそのまま使う。今の製品に当たるカードは無く、津波のカード（P4-TSUNAMI-CARD-001）より先に入れておく。",
+    "baseOid": "184d95f86a930a49130f1e2e18ff235d1365a781",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-raise-again.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell-tables.md",
+      "reconstruction/contracts/p4-display-shell-002.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-eew-front.json",
+      "reconstruction/contracts/p4-quake-card.json",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/main.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/test/screen/layers.test.ts",
+      "reconstruction/test/screen/frame.test.ts",
+      "reconstruction/test/screen/quake-cards.test.ts",
+      "reconstruction/test/screen/screen-fixture.ts",
+      "reconstruction/test/screen/smoke.mjs",
+      "割り当ての時に土台に在る物（今の木に無い）: P4-SCENE-002 の契約"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p4-display-shell.types.ts（ShellCard に、もう 1 回押しても戻さない印の省ける欄。ShellDrawCard にその印。その注の字だけ）",
+      "reconstruction/src/display/screen/layout.ts（上げたカードを押した時に、今ある「下がった緊急地震速報のカードを押した時」の処理へ渡す所だけ）",
+      "reconstruction/src/display/screen/frame.ts（印の形の確かめと、印を返す所だけ）",
+      "reconstruction/src/display/screen/quake-cards.ts（印を渡すだけ）",
+      "reconstruction/test/screen/layers.test.ts（T01）・reconstruction/test/screen/frame.test.ts（T02）・reconstruction/test/screen/quake-cards.test.ts（T01 の 1 行）・reconstruction/test/screen/smoke.mjs（T03）。どれも足すだけで、今ある期待は変えない",
+      "reconstruction/test/screen/screen-fixture.ts（frameOf が組むカードに、印の欄を足すだけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC04 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D04",
+      "D05"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-DISPLAY-SHELL-001",
+      "P4-DISPLAY-SHELL-002",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-FRONT-001",
+      "P4-QUAKE-CARD-001",
+      "P4-SCENE-002",
+      "P4-DISPLAY-SCALE-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellCard",
+      "reconstruction/contracts/p4-display-shell.types.ts#ShellDrawCard"
+    ],
+    "publicFunctions": [
+      "足さない。reduceShell の引数と返す型は変わらない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "足す状態は無い"
+    ],
+    "outOfScope": [
+      "時間で戻す事（DS-OPEN-45）",
+      "「新着あり」（ページ送りの 3 本目。列を上げたまま押しても列が戻らない試験は、その契約が足す）",
+      "縦書きの名前の箱: P4-COVERED-NAME-001。津波・設定した地域・警報のカード: それぞれの契約",
+      "押せる物にマウスが乗った時の見た目（DS-LAYER-44・45）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-RAG-AC01",
+        "requirement": "上げたカードをもう 1 回押した時。(1) 本則: 押して手前へ上げた列のカードを押した時の答えは、そのカードのために下がっている緊急地震速報のカード（画面の値で、そのカードを下げた相手に持つ物）の全部を押した時と同じ。状態・報の区分の基準・描く前の押下を捨てる事も、同じ処理のまま (2) そこから出る動き。左の列: そのカードと、同じ緊急地震速報のカードに重なるほかの上げたカードが、一緒に下がる。どれとも重なりを共にしない上げたカードは、上がったまま。右の列: どの 1 枚を押しても、列の全部が戻る。緊急地震速報のカードに重なっていない 1 枚を押した時も同じ（DS-OPEN-179 の (6) はこれで閉じる） (3) 戻ったカードは、緊急地震速報のカードに重なっていれば暗くなる。右の列の、重なっていないカードは明るいまま (4) 場面（合成。津波のカードが入った後）: 16:34:00、緊急地震速報 4 件の下の津波のカードを押す → 手前へ出て、D が下がる → 16:34:02、津波のカードをもう 1 回押す → D が手前へ戻り、津波のカードは暗くなる (5) 場面（合成）: 16:40:00、設定した地域（高さ 323）と津波を上げ、予報の D・E が下がる → 16:40:02、設定した地域をもう 1 回押す → D が手前へ戻る。津波は上がったまま → 16:40:04、D が警報に上がる → 16:40:06、設定した地域が 258.5 に縮み、津波が上へ寄って D に重なる → 津波が下がり、警報の D は手前のまま（D の基準が残っているため。P4-EEW2-AC07 (7)）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/contracts/p4-display-shell-002.json",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-RAG-AC02",
+        "requirement": "当てない物。(1) 「地震 24時間」のカード（印を渡したカード）: 上げた後にもう 1 回押しても、何も変わらない (2) ページの操作（番号・点・「再開」、後の契約の「新着あり」）の上の押下: ページの操作だけをし、列もカードも戻らない（P4-SC2-AC05 (4)） (3) カードを開いている間: 今のまま、開いたカードの外の押下は、上げてあったカードの上でも、閉じるだけ。開いている間は、ページの操作を描かない（P4-SC2-D-DIM）ので、(2) とは重ならない (4) 手前の緊急地震速報のカード・暗いカード・下がった緊急地震速報のカード・地図の押下、マウスの左ボタンだけを受ける事は、今のまま",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/layout.ts",
+          "reconstruction/src/display/screen/main.ts"
+        ]
+      },
+      {
+        "id": "P4-RAG-AC03",
+        "requirement": "変えない物と残る差。(1) 画面へ送る値・保存・カードの中身・層・ずれ・ページの割りを変えない。今の製品では、当たるカードが無い（左の列は「地震 24時間」だけ、右の列に上げられるカードは無い）ので、見える差は無い (2) 残る差: 手前に出したカードを読んでいる時に面を押すと、後ろへ下がる（作者に見せた）。続けて 2 回押すと、何も起きなかったように見える（同）。左の列で 2 枚を上げてある時に、押していない方も一緒に下がる事が在る。右の列は全部下がる。「地震 24時間」は、自分を押した時だけは戻らない（ほかのカードと一緒に上げてあり、同じ緊急地震速報に重なる時は、そのカードをもう 1 回押すと、一緒に下がる）。戻すには、下がった緊急地震速報のカードの見えている端を押して戻す。もう 1 回押すと戻る事は、画面のどこにも書かれない。緊急地震速報が警報に変わって自動で手前へ戻った直後に、戻すつもりで元のカードを押すと、そのカードがまた上がり、警報が後ろへ下がる（津波のカードが入った後。描く前の押下は捨てるので、残るのは描いた後に押した分だけ。もう 1 回押せば戻る）",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/quake-cards.ts",
+          "reconstruction/contracts/p4-quake-card.json"
+        ]
+      },
+      {
+        "id": "P4-RAG-AC04",
+        "requirement": "隣の契約と文書の字（統合担当だけ、配送の commit）: P4-DISPLAY-SHELL-001 の AC07 (2) と表 §5.2 の「最上層のカード（上がったカード…）… 変えない」、P4-DISPLAY-SHELL-002 の AC01 の I1・I2（上げた状態が外れる時に、上げたカードの押下を足す）、表示設計 spec の DS-LAYER-06・91 と DS-OPEN-179 の (6)、計画 §12 の行に、本契約の番号を足す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-shell.json",
+          "reconstruction/contracts/p4-display-shell-tables.md",
+          "reconstruction/contracts/p4-display-shell-002.json",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-RAG-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RAG-AC01",
+          "P4-RAG-AC02"
+        ],
+        "behavior": "契約境界。layers.test.ts に表の it 1 つ（手製の値）。(a) 期待が「下がった緊急地震速報のカードを押した時」の答えと同じ中身になる行（AC01）: 左の 1 枚、同じ D に重なる左の 2 枚（どちらを押しても 2 枚とも下がる）、D に重なる 1 枚と E だけに重なる 1 枚（押した方だけ下がる）、右の列の重なっていない 1 枚（列ごと戻る） (b) 元の状態のまま（同じ object）の行（AC02 (1)(4)）: 上げてある、印を渡したカード、手前の緊急地震速報のカード (c) 開いている間に、上げてあった右の列のカードを押す → 閉じるだけで、上げた状態は残る（AC02 (3)）。quake-cards.test.ts: 製品のカードが印を渡す"
+      },
+      {
+        "testId": "P4-RAG-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RAG-AC01"
+        ],
+        "behavior": "契約境界。frame.test.ts の今ある場面の表に 1 行: AC01 (5) の列。最後に津波が下がり、警報の D が手前に在る"
+      },
+      {
+        "testId": "P4-RAG-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RAG-AC01",
+          "P4-RAG-AC02"
+        ],
+        "behavior": "受入条件（実際のブラウザ。統合担当が流す）。smoke.mjs の場面 1 つ。手製の、2 ページの右の列を上げる → ページの番号を押すと、番号だけが進んで列は上がったまま → 番号の外の面を押すと、緊急地震速報のカードが手前へ戻る"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、layers.test.ts・frame.test.ts・quake-cards.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "最小の実装にする。戻す処理・基準の扱いを新しく書かない。今ある処理に渡せない所が見つかったら、書き足さずに止めて報告する",
+      "足した試験が狙った理由で落ちるのを、欠陥を 1 つ入れて確かめ、報告する。少なくとも: 押した 1 枚だけを下げる形（T01）、戻した時に基準を捨てる形（T02）、ページの操作でも戻る形（T03）。allowedPaths に書いた物のほかに期待の変わる試験が出たら、変えずに止めて報告する",
+      "割り当ての時に統合担当が確かめる: (イ) 済み: P4-SCENE-002 と P4-DISPLAY-SCALE-001 が土台に在り、依存に足した (ロ) layout.ts・frame.ts・型を持つほかの契約（P4-COVERED-NAME-001 など）と同時に進めない事",
+      "入れる順: P4-SCENE-002 → P4-COVERED-NAME-001 とこの契約（どちらが先でもよい）→ P4-TSUNAMI-CARD-001。配送の前に、2 枚とも下がる事（P4-RAG-D-TWO）を作者に見せる"
+    ],
+    "unresolvedQuestions": []
+  }
+}

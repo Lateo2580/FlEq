@@ -1,7 +1,7 @@
 // P4-DISPLAY-SHELL-001（S0）描く値を返す純粋な関数（Q-PWT3-ROWS-FN）。DOM はこの値だけを描く（P4-DS-AC08）。
 
 import type {
-  ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellMapShapes, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
+  ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellColumn, ShellColumnPages, ShellDrawCard, ShellEvent, ShellFrame, ShellFrameInput, ShellLayerResult, ShellMapShapes, ShellMiddle, ShellRect, ShellRow, ShellState, ShellText,
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiUnkeyedRow, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
@@ -47,7 +47,7 @@ const isCard = fields<ShellCard>({
   slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
   inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
   forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) })),
-  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })),
+  opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")), staysRaised: oneOf(undefined, true, false),
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
 const cardFault = (card: ShellCard, ids: ReadonlySet<string>): string | null =>
@@ -198,7 +198,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     raised: [...shell.raised.filter((id) => leftIds.has(id)), ...(shell.rightRaised ? middle.filter((card) => card.column === "right").map((card) => card.id) : [])], middle,
   });
   const byId = new Map(cards.map((card) => [card.id, card] as const));
-  const innerPageCount: [string, number][] = [];
+  const innerPageCount: [string, number][] = [], names = nameBoxes(middle.filter((card) => card.column === "left"), layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
   // 列の外に描くカード（緊急地震速報の場所・開いたカード）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
   const innerRows = (id: string, inner: NonNullable<ShellCard["inner"]>): readonly ShellRow[] => {
     const asked = Object.hasOwn(input.innerPage, id) ? input.innerPage[id] : undefined;
@@ -216,7 +216,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
     return { id: placement.id, layer: placement.layer, rect: placement.rect, dimmed: placement.dimmed, shifted: placement.shifted,
       openable: card?.opened != null, under: placement.under, rows,
-      mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column };
+      mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null, staysRaised: card?.staysRaised };
   };
   const drawn = [...layers.top, ...layers.middle].map(draw);
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
@@ -418,6 +418,27 @@ function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, s
   const past = (below: number, from: number): boolean => statusBottom(folded, scale) + below > Math.max(Math.min(screen.h, ...lower.filter((box) => (box.x + box.w) * scale / 100 > from).map((box) => box.y * scale / 100)), statusBottom(plain, scale) + below);
   if (past(0, statusLeft) || (title && past(map.title.below + map.name.line + 2 * map.name.border, screen.w / 2))) return { status: plain, statusLeft: null }; // 折らずに中央（P4-DSC-D-STATUS-OVERFLOW）。行は左の端から、「予測震度」は画面の中央に在る
   return { status: folded, statusLeft };
+}
+
+// ---- 覆われて暗い左の列のカードの、縦書きの名前の箱（P4-COVERED-NAME-001）----
+// 続く 2 桁の数字は 1 字分に横に並べる。高さの計算と描く所が同じ区切りを使う（描く側は token で見分ける）
+const nameTexts = (name: string): ShellText[] => name.split(/(\d{2})/).filter((text) => text !== "").map((text) => ({ kind: "text", text, token: /^\d{2}$/.test(text) ? "name-digits" : null }));
+// DOM では測らない。字の間は、2 桁の数字を 1 字と数えて、最後の字にも足す（P4-CVN-AC02 (3)）
+const nameHeight = (texts: readonly ShellText[]): number => texts.flatMap(({ text, token }) => (token != null ? [LAYOUT.card.text] : [...text].map((char) => (char === " " ? LAYOUT.nameBox.blank : LAYOUT.card.text))))
+  .reduce((sum, size) => sum + size + LAYOUT.letterSpacing * LAYOUT.card.text, 2 * (LAYOUT.space.s3 + LAYOUT.card.border));
+// column は左の列のカードのずらす前の場所（上から）。covers は緊急地震速報のカードの全部と開いたカードで、手前に在るかを見ない（P4-CVN-D-COVER）
+function nameBoxes(column: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
+  const boxes = new Map<string, NonNullable<ShellDrawCard["nameBox"]>>(), dark = new Set(layers.middle.filter((item) => item.dimmed).map((item) => item.id)), { left, nameBox, space } = LAYOUT;
+  let free = 0; // 前の箱の下端から空けた所
+  for (const { id, rect } of column) {
+    const name = byId.get(id)?.coveredName;
+    if (name == null || !dark.has(id)) continue;
+    const texts = nameTexts(name), h = nameHeight(texts), top = Math.min(...covers.filter((cover) => overlaps(cover, rect)).map((cover) => cover.y));
+    const y = Math.max(free, Math.max(rect.y, top) + space.s4);
+    boxes.set(id, { texts, rect: { x: left.x + left.w + space.s4, y, w: nameBox.w, h } });
+    free = y + h + space.s4;
+  }
+  return boxes;
 }
 
 export { receiveShell, screenFrame, shellSync, tsunamiAreas };
