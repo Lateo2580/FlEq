@@ -367,7 +367,8 @@ function tsunamiLines({ state, tsunamiLines: read }: ShellFrameInput): Readonly<
   });
   const map = read === true ? lines : [];
   // 線を引けない区域（P4-TSL-AC04 (2)(3)）。省いた区域は重い順の後ろなので、届いた名前が全部、線の出る区分の時だけ数える
-  const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal");
+  // client.ts の外形の確かめは wire の中を見ないので、欠けた欄は空として読む。ここで例外にすると、解除が届いても古い線が残る
+  const reports = (tsunamiWire(state)?.forecasts ?? []).filter((report) => report.operation === "normal").map(({ unkeyed, omittedUnkeyed, unknownAreas }) => ({ unkeyed: unkeyed ?? [], omittedUnkeyed: omittedUnkeyed ?? 0, unknownAreas: unknownAreas ?? 0 }));
   const named = reports.flatMap((report) => report.unkeyed).filter((area) => lineToken(area.k) != null).sort((a, b) => lineWeight(b.k) - lineWeight(a.k));
   const count = reports.reduce((sum, report) => sum + report.unknownAreas + (report.unkeyed.every((area) => lineToken(area.k) != null) ? report.omittedUnkeyed : 0), named.length);
   if (count === 0 && (read !== false || lines.length === 0)) return { map, rows: [] };

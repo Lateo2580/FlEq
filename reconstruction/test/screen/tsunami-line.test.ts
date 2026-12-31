@@ -146,6 +146,12 @@ describe("P4-TSL-T02 what keeps the lines, and the row for the areas without a l
       const calm = draw(withAreas(settled, []), read);
       for (const snapshot of [{ ...shown, current: { ...shown.current, tsunami: undefined } } as unknown as DisplayWireSnapshot, withTsunami(shown, { wire: undefined }),
         withTsunami(shown, { wire: { ...shown.current.tsunami.wire, composites: undefined } })]) expect(draw(snapshot, read)).toEqual(calm);
+      // wire の中の欄が欠けていても、線は届いた区分のとおりに替わり、ほかは同じ
+      for (const values of [{ forecasts: undefined }, { forecasts: [{ operation: "normal" }] }]) for (const areas of [noto, []]) {
+        const whole = withAreas(settled, areas), cut = withTsunami(whole, { wire: { ...whole.current.tsunami.wire, ...values } });
+        expect(draw(cut, read)).toEqual(draw(whole, read));
+        expect(linesOf(draw(cut, read))).toEqual(read === true && areas.length > 0 ? expected : []);
+      }
     }
   });
 });

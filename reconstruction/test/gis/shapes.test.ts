@@ -116,8 +116,8 @@ describe("P4-GIS 形と区域の表", () => {
         if (first == null || first[1] > 8) continue;
         seen++;
         const hit = seaPx.filter(({ list }) => inside([x, y], list)).map(({ code }) => code);
-        // 2 つの海岸までの差が 2px より小さい所は、境の重なりの内なので、どれか 1 つに入ればよい
-        const ok = second != null && second[1] - first[1] < 2 ? hit.length > 0 : hit.length === 1 && hit[0] === first[0];
+        // 2 つの海岸までの差が 2px より小さい所は、境の重なりの内なので、近い 2 つのどちらかに入ればよい
+        const ok = second != null && second[1] - first[1] < 2 ? hit.includes(first[0]) || hit.includes(second[0]) : hit.length === 1 && hit[0] === first[0];
         if (!ok) wrong.push(`${Math.round(x)},${Math.round(y)} 近いのは ${first[0]}、入るのは ${hit}`);
       }
       expect(seen).toBeGreaterThan(100);

@@ -575,7 +575,7 @@ const { tsunami: LINE } = LAYOUT.map;
 const LINE_WIDTHS: Readonly<Record<string, readonly [width: number, inland: number]>> = {
   "tsunami-advisory": [LINE.advisory, LINE.inland], "tsunami-warning": [LINE.warning, LINE.inland], "tsunami-major": [LINE.major, 0] };
 type LineArea = Readonly<{ path: SVGPathElement; cut: SVGPathElement | null; sea: SVGUseElement; dark: SVGUseElement; coast: SVGUseElement }>;
-type LineLayers = { view: MapView | null; key: string; readonly file: TsunamiLineLayer; readonly defs: SVGDefsElement; readonly sea: SVGGElement; readonly dark: SVGGElement; readonly coast: SVGGElement; readonly area: ReadonlyMap<string, LineArea> };
+type LineLayers = { shapedFor: MapView | null; key: string; readonly file: TsunamiLineLayer; readonly defs: SVGDefsElement; readonly sea: SVGGElement; readonly dark: SVGGElement; readonly coast: SVGGElement; readonly area: ReadonlyMap<string, LineArea> };
 let lineLayers: LineLayers | null = null;
 const sameView = (a: MapView | null, b: MapView): boolean => a != null && a.scale === b.scale && a.tx === b.tx && a.ty === b.ty;
 
@@ -584,13 +584,13 @@ function buildLines(): void {
   if (file == null) return;
   const cuts = new Set(file.sea.features.map((feature) => feature.properties.code)), area = new Map<string, LineArea>();
   const defs = svg("defs"), group = (id: string, attributes = {}) => svg("g", { id, class: "map-tsunami", ...attributes });
-  for (const { properties: { code } } of file.features) {
+  for (const code of new Set(file.features.map((feature) => feature.properties.code))) {
     const path = svg("path", { id: `map-tsunami-${code}` }), cut = cuts.has(code) ? svg("path") : null, use = (attributes = {}) => svg("use", { href: `#map-tsunami-${code}`, ...attributes });
     defs.append(path);
     if (cut != null) { const clip = svg("clipPath", { id: `map-tsunami-cut-${code}` }); clip.append(cut); defs.append(clip); }
     area.set(code, { path, cut, sea: use(cut == null ? {} : { "clip-path": `url(#map-tsunami-cut-${code})` }), dark: use(), coast: use() }); // 切る面の無い予報区は、切らずに出す（P4-TSL-D-CUT-MISSING）
   }
-  lineLayers = { view: null, key: "", file, defs, sea: group("map-tsunami-sea"), dark: group("map-tsunami-dark", { "clip-path": "url(#map-land-clip)" }), coast: group("map-tsunami-coast"), area };
+  lineLayers = { shapedFor: null, key: "", file, defs, sea: group("map-tsunami-sea"), dark: group("map-tsunami-dark", { "clip-path": "url(#map-land-clip)" }), coast: group("map-tsunami-coast"), area };
 }
 
 // 海の側は陸より奥、暗い線は震度 7 の枠より奥、海岸の 2px は枠より手前（P4-TSL-D-ORDER）。陸と線のどちらが先に読めても、同じ並びになる。
@@ -609,13 +609,13 @@ function placeLines(): void {
 function drawLines(paints: ShellFrame["map"], view: MapView): void {
   const lines = lineLayers;
   if (lines == null) return;
-  if (!sameView(lines.view, view)) {
+  if (!sameView(lines.shapedFor, view)) {
     for (const [code, d] of linePaths(lines.file, view)) lines.area.get(code)?.path.setAttribute("d", d);
     for (const { code, d } of shapePaths(lines.file.sea, view)) lines.area.get(code)?.cut?.setAttribute("d", d);
-    lines.view = view;
+    lines.shapedFor = view;
   }
   // 津波警報と区分の分からない番号は同じ色なので、色でなく届いた区分で比べる（P4-TSL-AC10 (4)）
-  const tokens = new Map(paints.filter((item) => item.layer === "tsunamiArea").map((item) => [item.code, item.token] as const)), key = tsunamiAreas(client).filter(([code]) => tokens.has(code)).join(" ");
+  const tokens = new Map(paints.filter((item) => item.layer === "tsunamiArea" && lines.area.has(item.code)).map((item) => [item.code, item.token] as const)), key = tsunamiAreas(client).filter(([code]) => tokens.has(code)).join(" ");
   if (key === lines.key) return;
   lines.key = key;
   const ranks = Object.keys(LINE_WIDTHS), uses: Record<"sea" | "dark" | "coast", SVGUseElement[]> = { sea: [], dark: [], coast: [] };

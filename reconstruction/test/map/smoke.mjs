@@ -823,8 +823,11 @@ async function run() {
   await send("Page.removeScriptToEvaluateOnNewDocument", { identifier: holding });
   await send("Emulation.setEmulatedMedia", { features: [{ name: "prefers-reduced-motion", value: "reduce" }] }); // この設定でも同じに点滅する（P4-TSL-AC10 (8)）
   await send("Page.addScriptToEvaluateOnNewDocument", { source: `(() => {
-    window.__blinks = [];
+    window.__blinks = []; window.__marks = 0; // __marks は #map の class の替わった回数。線が無い間も、点滅の timer が残っていれば増える
+    let mark = null;
     const look = () => {
+      const now = document.getElementById("map")?.getAttribute("class") ?? "";
+      if (now !== mark) { mark = now; window.__marks++; }
       const state = ["sea", "dark", "coast"].map((part) => { const use = document.querySelector("#map-tsunami-" + part + " > use"); return use == null ? "-" : getComputedStyle(use).visibility === "visible" ? "1" : "0"; }).join("");
       if (state !== window.__blinks.at(-1)?.state) window.__blinks.push({ at: performance.now(), state });
       requestAnimationFrame(look);
@@ -867,25 +870,32 @@ async function run() {
     steady(beat) && beat.length >= 4 && beat[0][0] === "111" && await evaluate("window.__draws.at(-1)?.sequence === 10"), JSON.stringify(beat));
   coastal.publishWire(withTsunami(snapshot(11, 0), []), true);
   await until(stateIs("---"));
-  const ended = (await evaluate("window.__blinks")).length;
+  const ended = await evaluate("[window.__blinks.length, window.__marks]");
   await sleep(4000);
-  check("P4-TSL-T04 (l) 全部の解除の後は、切り替わりが無い", (await evaluate("window.__blinks")).length === ended && await evaluate(stateIs("---")), JSON.stringify(ended));
-  // 消えている間に陸の file を読ませる
+  check("P4-TSL-T04 (l) 全部の解除の後は、切り替わりが無い", same(await evaluate("[window.__blinks.length, window.__marks]"), ended) && await evaluate(stateIs("---")), JSON.stringify([ended, await evaluate("[window.__blinks.length, window.__marks]")]));
+  // 点いて 1 秒の所で陸の file を読ませる。残りの 2 秒の内に描けばよいので、応答の速さで揺れない
   let raise = null;
   const rising = await relay((file) => (isPref(file) ? new Promise((done) => { raise = () => done(0); }) : 0), ANY);
   rising.publish(withTsunami(snapshot(1, 0), noto));
   await chrome.open(rising.url);
-  await until(`${rowsAre(LAND_ROW)} && ${stateIs("1-1")}`, 15000);
-  await evaluate(`new Promise((done) => { const look = () => (${stateIs("0-0")} ? done(true) : requestAnimationFrame(look)); look(); })`);
+  const reached = [await until(`${rowsAre(LAND_ROW)} && ${stateIs("0-0")}`, 15000), await until(stateIs("1-1"))];
+  await sleep(1000);
   raise();
-  await until(landOut);
-  await until(stateIs("111"));
-  await until(stateIs("000"));
-  const joined = (await spans()).slice(-4), [lit, dim, dimmed, relit] = joined;
-  check("P4-TSL-T04 (l) 消えている間に陸の file が読めても、3 つのまとまりがそろったまま、切り替わりの時刻は動かない", same(joined.map(([state]) => state), ["1-1", "0-0", "000", "111"]) && about(lit[1], 3000) && about(dim[1] + dimmed[1], 500) && about(relit[1], 3000), JSON.stringify(joined));
+  reached.push(await until(landOut), await until(stateIs("000")), await until(stateIs("111")));
+  const joined = (await spans()).slice(-3), [bare, whole3, dim] = joined;
+  check("P4-TSL-T04 (l) 点いている間に陸の file が読めても、切り替わりの時刻は動かない（合わせて 3 秒点いて、0.5 秒消える）", reached.every(Boolean) && same(joined.map(([state]) => state), ["1-1", "111", "000"]) && about(bare[1] + whole3[1], 3000) && about(dim[1], 500), JSON.stringify({ reached, joined }));
+
+  // 消灯で止めて、消えている間に陸の file を読ませる
+  await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__hold = "off";` });
+  await chrome.open(rising.url);
+  const parked = [await until(`${rowsAre(LAND_ROW)} && ${stateIs("0-0")}`, 15000)], offAt = await evaluate("window.__blinks.length");
+  raise();
+  parked.push(await until(landOut));
+  await sleep(500);
+  const placed = (await evaluate("window.__blinks.map((item) => item.state)")).slice(offAt - 1);
+  check("P4-TSL-T04 (l) 消えている間に陸の file が読めても、3 つのまとまりがそろって消えたまま", parked.every(Boolean) && same(placed, ["0-0", "000"]), JSON.stringify({ parked, placed }));
 
   // (m) 消灯で止めて見る。時計とカードを除いた画面を、同じ値から津波を除いた画面と比べる
-  await send("Page.addScriptToEvaluateOnNewDocument", { source: `window.__hold = "off";` });
   const shoot = async () => { await nextPaint(); return (await send("Page.captureScreenshot", { format: "png" })).data; };
   coastal.publishWire(withTsunami(eewSnapshot(12, seabed, shake), calmed), true);
   await chrome.open(`http://127.0.0.1:${coastal.port}/display`);
