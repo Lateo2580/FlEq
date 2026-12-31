@@ -414,9 +414,9 @@ function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, s
   // 100% では、ずれたカードの右に置くと、中央より多くの線を隠す（P4-DSC-D-STATUS-LEFT-FULL）
   if (!lines || (shifted && scale === 100)) return { status: plain, statusLeft: null };
   const foldAt = LAYOUT.status.foldLeft[scale], folded = foldAt == null ? plain : rowsAt(foldAt), statusLeft = (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4;
-  const bottom = (rows: readonly ShellRow[]): number => statusBottom(rows, scale) + (title ? map.title.below + map.name.line + 2 * map.name.border : 0);
-  // 折ったために一番下の物が画面の外へ出るか、下の中央の時計・件数の箱（lower のうち、行の左の端より右まで在る物）に掛かるなら、折らずに中央（P4-DSC-D-STATUS-OVERFLOW）
-  if (bottom(folded) > Math.max(Math.min(screen.h, ...lower.filter((box) => (box.x + box.w) * scale / 100 > statusLeft).map((box) => box.y * scale / 100)), bottom(plain))) return { status: plain, statusLeft: null };
+  // 折ったために、画面の下の端か、下の時計・件数の箱（lower のうち、右の端が from より右の物）の上端を越えるか。below は一番下の行の下端から、見る物の下端まで
+  const past = (below: number, from: number): boolean => statusBottom(folded, scale) + below > Math.max(Math.min(screen.h, ...lower.filter((box) => (box.x + box.w) * scale / 100 > from).map((box) => box.y * scale / 100)), statusBottom(plain, scale) + below);
+  if (past(0, statusLeft) || (title && past(map.title.below + map.name.line + 2 * map.name.border, screen.w / 2))) return { status: plain, statusLeft: null }; // 折らずに中央（P4-DSC-D-STATUS-OVERFLOW）。行は左の端から、「予測震度」は画面の中央に在る
   return { status: folded, statusLeft };
 }
 
