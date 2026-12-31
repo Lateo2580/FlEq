@@ -594,6 +594,9 @@ async function run() {
     ["小さい形の取消の震源", [{ ...cancelled(0), hypo: { text: "山梨県東部・富士五湖東方沖", cut: false } }, eewCard(1)], [[".fx-eewc.is-cancel .fx-eew-cancelrow .fx-eewc-b", ".fx-eew-stack", ["震源 山梨県東部・", "富士五湖東方沖"]]]],
     ["大カードの Condition と 40px の区域名", [eewCard(0, { rows: [area("412", 6), area("740", 5, "震震、震震震震震震震震震")] })],
       [[".fx-eew .fx-eew-cd", ".fx-eew-col", ["震震、", "震震震震震震震震", "震"]], [".fx-eew-maxrow .fx-eew-area", ".fx-eew-maxrow", ["山梨県東部・", "富士五湖"]], [".fx-eew .fx-eew-name", ".fx-eew-col", ["山梨県東部・", "富士五湖"]]]],
+    // P4-EEWC-T02: 到達予想時刻の無い行は空いた時刻の列まで 1 行で出て、いちばん広い時刻は行の右端を越えない
+    ["2 件の形の、時刻の無い区域と 00:00:00 の区域", [eewCard(0, { top: [{ ...area("412", 6, "既に主要動到達と推測"), at: null }, { ...area("622", 6), at: "2099-01-02T00:00:00+09:00" }] }), eewCard(1)],
+      [[".fx-eew-arearow .fx-eew-cd", ".fx-eew-col", ["既に主要動到達と推測"]], [".fx-eew-arearow .fx-eew-name", ".fx-eew-col", ["山梨県東部・富士五湖"]], [".fx-eew-arearow + .fx-eew-arearow .fx-eewc-time", ".row", ["00:00:00"]]]],
   ]) {
     sequence += 1;
     server.publishWire(eewSnapshot(sequence, cards, 0), true);

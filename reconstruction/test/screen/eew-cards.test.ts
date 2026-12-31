@@ -160,19 +160,19 @@ describe("P4-EEW2-T04 AC09: the chips and texts of the area rows", () => {
     expect(areaOf(areaRows(plumZero).find((row) => areaOf(row)[2] === NAME("350"))!).slice(0, 2)).toEqual(["chip-small-pending", "−"]);
   });
 
-  it("37_01_02（区分コード 19 の 3 区域）: 震源のある報で 19 の区域は値を出し時刻の列を空ける、ほかは到達予想時刻", async () => {
+  it("37_01_02（区分コード 19 の 3 区域）: 震源のある報で 19 の区域は値を出し時刻の字を持たない、ほかは到達予想時刻", async () => {
     const [card] = await cardsOf([[fixture("37_01_02_240613_VXSE43"), "VXSE43"]]);
     const rows = (card.inner ?? []).flatMap((rows) => rows.filter((row) => row.token === "eew-area")).map(areaOf);
-    // 19 の区域（622・632・760）は ArrivalTime を持つが列を空ける。10 の区域（620）は到達予想時刻
+    // 19 の区域（622・632・760）は ArrivalTime を持つが、時刻の字を出さない。10 の区域（620）は到達予想時刻
     const of = (code: string) => rows.find((row) => row[2] === NAME(code))!;
-    expect(["622", "632", "760"].map((code) => [String(of(code)[0]).startsWith("chip-small-i"), of(code)[4]])).toEqual([[true, ""], [true, ""], [true, ""]]);
+    expect(["622", "632", "760"].map((code) => [String(of(code)[0]).startsWith("chip-small-i"), of(code)[4]])).toEqual([[true, null], [true, null], [true, null]]);
     expect(of("620")[4]).toBe("23:15:12");
   });
 
-  it("震源のある報の区域名と Condition の列は 256px（488−72−10−10−140、DS-CSS-08）で、入らない字は折って行の高さを中身に合わせる。「以上」の札の行は 60", async () => {
-    const cond = (code: string, value: string) => (xml: string) => xml.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<Condition>${value}</Condition>`);
-    // 幅は字の間 −0.04em を足した値（P4-LS-AC03）。「既に主要動到達と推測」は 288px で 256px に入らず 2 行、8 字と読点は 247.23px で 1 行（行の中の間 16 の 244px なら 2 行）、36 byte の字（12 字、WIRE_LIMITS.condition の上限）は 2 行（DS-EEW-26）
-    // 数字 12 字は 259.2px で 256px に入らず 2 行（ヘルツの P1:「0」14 字の見積もり 231px が字の間 0 の実測 319.2px より小さかった）。11 字の 237.6px は 1 行で入る。「W」9 字は本物の書体の英大文字の最大 1.0em で数えて 259.2px、2 行（smoke の英大文字の Fail）
+  it("震源のある報で到達予想時刻の出る区域の、区域名と Condition の列は 250px（488−72−10−10−146、DS-CSS-08）で、入らない字は折って行の高さを中身に合わせる。「以上」の札の行は 60", async () => {
+    const cond = (code: string, value: string) => (xml: string) => xml.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), `$1<ArrivalTime>2099-01-01T09:00:00+09:00</ArrivalTime><Condition>${value}</Condition>`);
+    // 幅は字の間 −0.04em を足した値（P4-LS-AC03）。「既に主要動到達と推測」は 288px で 250px に入らず 2 行、8 字と読点は 247.23px で 1 行（行の中の間 16 の 244px なら 2 行）、36 byte の字（12 字、WIRE_LIMITS.condition の上限）は 2 行（DS-EEW-26）
+    // 数字 12 字は 259.2px で 250px に入らず 2 行（ヘルツの P1:「0」14 字の見積もり 231px が字の間 0 の実測 319.2px より小さかった）。11 字の 237.6px は 1 行で入る。「W」9 字は本物の書体の英大文字の最大 1.0em で数えて 259.2px、2 行（smoke の英大文字の Fail）
     const [card] = await cardsOf([synth(1, { areas: [["622", "4", "4"], ["620", "4", "4"], ["632", "4", "4"], ["760", "5-", "over"], ["631", "4", "4"], ["621", "4", "4"], ["630", "4", "4"]],
       body: (body) => cond("630", "W".repeat(9))(cond("621", "0".repeat(11))(cond("631", "0".repeat(12))(cond("632", "震".repeat(12))(cond("620", `${"震".repeat(8)}、`)(cond("622", "既に主要動到達と推測")(body)))))) })]);
     const of = (code: string) => (card.inner ?? []).flat().find((row) => row.token === "eew-area" && areaOf(row)[2] === NAME(code))!;
@@ -199,7 +199,7 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
   // 発表時刻の行の上端（492 − 枠 4 − 下 10 − 字の行 30）
   const AT_TOP = 448;
   const conditions = (...list: string[]) => (xml: string) => list.reduce((text, code) =>
-    text.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), "$1<Condition>既に主要動到達と推測</Condition>"), xml);
+    text.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`), "$1<ArrivalTime>2099-01-01T09:00:00+09:00</ArrivalTime><Condition>既に主要動到達と推測</Condition>"), xml);
 
   // 2 件のカードは DS の形（「最大予測震度」の字のある 80px の札の行、一覧の札 is-xs 64×40 で 1 行の行は 48、EewCardSmall の preview:83〜103）。表 §4.3 の「無いカード 3 行」と同じ
   it("40px の札の行だけの報は 3 行、75px の行を含む報は入るだけ、次の行を足すと発表時刻の上端を越える", async () => {
@@ -209,7 +209,7 @@ describe("P4-EEW2-T04 AC10: the area rows of the two-card form and the pages of 
     expect(bottom(only44)).toBeLessThanOrEqual(AT_TOP);
     expect(bottom(only44) + 8 + 40).toBeGreaterThan(AT_TOP);
     expect(bottom(only44)).toBe(442.5);
-    // Condition は時刻の列のある 264px（488−64−10−10−140）に入らず 2 行で、行は 3 行分。1 行だけ入り、下端は 419。ちょうど 448 になる組は宣言した高さの組では作れない（報告に記す）
+    // 到達予想時刻のある区域の Condition は 258px（488−64−10−10−146）に入らず 2 行で、行は 3 行分。1 行だけ入り、下端は 419。ちょうど 448 になる組は宣言した高さの組では作れない（報告に記す）
     const mixed = await twoCard(areas, conditions(areas[0][0], areas[1][0]));
     expect(areaRows(mixed).map((row) => row.height)).toEqual([8 + 3 * 37.5]);
     expect(bottom(mixed)).toBe(419);
@@ -468,5 +468,33 @@ describe("P4-EUA-T02 AC02 AC03: the region name and the mark of unlisted areas",
     expect(await table("通常")).toEqual([["", ""], ["区域不明 9", "区域不明 9"], ["区域不明10", "区域不明10"], ["区域不明99", "区域不明99"], ["区域不明100", "区域不明"]]);
     expect(await table("訓練")).toEqual([["訓練", "訓練"], ["区域不明 9／訓練", "不明／訓練"], ["区域不明10／訓練", "不明／訓練"], ["区域不明99／訓練", "不明／訓練"], ["区域不明100／訓練", "不明／訓練"]]);
     expect(await lineOf(1, "試験")).toEqual(["区域不明 1／試験", "不明／試験"]);
+  });
+});
+
+// P4-EEWC-T01 受入条件と境界（P4-EEWC-AC01・AC02・AC06）
+describe("P4-EEWC-T01 the area rows without an arrival time use the empty time column", () => {
+  const GUESS = "既に主要動到達と推測", FOLDED = "既に主要動到達と\n推測", FUJI = "山梨県東部・富士五湖", AT_TEXT = "2099-01-01T09:00:00+09:00", W14 = "W".repeat(14), ZERO19 = "0".repeat(19);
+  type Item = readonly [code: string, at: string | null, cd: string | null, kind?: string];
+  const pagesOf = async (two: boolean, items: readonly Item[], hypocenter = "豊後水道") => {
+    const body = (xml: string) => items.reduce((text, [code, at, cd]) => text.replace(new RegExp(`(<Code>${code}</Code>[\\s\\S]*?</ForecastInt>)`),
+      `$1${at == null ? "" : `<ArrivalTime>${at}</ArrivalTime>`}${cd == null ? "" : `<Condition>${cd}</Condition>`}`), xml);
+    const [card] = await cardsOf([synth(1, { areas: items.map(([code, , , kind]): EewArea => [code, "4", "4", kind]), body, hypocenter }), ...(two ? [synth(2)] : [])]);
+    return (card.inner ?? []).map((_, index) => areaRows(card, index).map((row) => [...areaOf(row).slice(2), row.height]));
+  };
+
+  it("時刻の無い・読めない・区分コード 19 の行は 1 行に収まり、時刻の出る行は 250・258px のまま折れる", async () => {
+    const table: readonly (readonly [name: string, two: boolean, items: readonly Item[], rows: readonly unknown[], hypocenter?: string])[] = [
+      ["(a)", false, [["412", null, GUESS], ["622", AT_TEXT, GUESS]], [[FUJI, GUESS, null, 87], [NAME("622"), FOLDED, "09:00:00", 124.5]]],
+      ["(b)", true, [["412", null, GUESS], ["622", AT_TEXT, null]], [[FUJI, GUESS, null, 83], [NAME("622"), null, "09:00:00", 48]], "W".repeat(16)],
+      ["(c)", false, [["620", null, W14], ["622", null, ZERO19]], [[NAME("620"), W14, null, 87], [NAME("622"), `${"0".repeat(18)}\n0`, null, 124.5]]],
+      ["(d)", true, [["622", null, ZERO19]], [[NAME("622"), ZERO19, null, 83]]],
+      ["(f)", false, [["412", AT_TEXT, null, "19"]], [[FUJI, null, null, 56]]],
+      ["(g)", false, [["412", "不明", null]], [[FUJI, null, null, 56]]],
+      ["(h)", true, [["622", AT_TEXT, GUESS]], [[NAME("622"), FOLDED, "09:00:00", 120.5]]],
+    ];
+    for (const [name, two, items, rows, hypocenter] of table) expect.soft([name, await pagesOf(two, items, hypocenter)]).toEqual([name, [rows]]);
+    // (e) 見出しの字が多い時に一覧へ残す高さは、時刻の無い 412 を広い幅で数えない。数えると震源の字が 1 行増え、区域が次のページへ押し出される
+    const long = async (at: string | null) => (await pagesOf(false, [...["622", "620", "621", "630"].map((code): Item => [code, AT_TEXT, null]), ["412", at, null]], "W".repeat(99))).map((rows) => rows.length);
+    expect.soft(["(e)", await long(null), await long(AT_TEXT)]).toEqual(["(e)", [2, 2, 1], [2, 2, 1]]);
   });
 });

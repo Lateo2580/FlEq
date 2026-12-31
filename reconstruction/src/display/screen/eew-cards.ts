@@ -115,21 +115,21 @@ const frameToken = (card: EewCard, size: "big" | "small"): string =>
   `eew-${size}${card.cancel != null ? "-cancel" : operationLabel(card) != null ? "-train" : card.warning ? "" : "-forecast"}`;
 
 // 区域の行（DS-EEW-03・06〜08・20〜22・25・26）。札・区域名・時刻の列、cd があれば 2 行目。高さは行の間（gap）を含む。
-// 一覧の置き場（room）に入らない cd は行の数を減らして「…」で切る（問い 2 A。区域名は切らない。切らないと 2 件のカードは一覧が 1 行も出ない）
-function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size: "small" | "xs", room: number): ShellRow {
+// 一覧の置き場（room）に入らない cd は行の数を減らして「…」で切る（問い 2 A。区域名は切らない。切らないと 2 件のカードは一覧が 1 行も出ない）。room が null なら、見出しの下に残す高さを数えるための行
+function areaRow(card: EewCard, item: EewAreaRow, id: string, gap: number, size: "small" | "xs", room: number | null): ShellRow {
   const training = operationLabel(card) != null;
   const label = card.assumed && (item.ks === 0 || item.ks === 1) ? pending(size, "−") : chip(size, item.f, item.t, training);
-  // 仮定震源要素の報は時刻の列を出さない。震源のある報で ks 9 の区域は列を空ける（P4-EEW2-D-PLUM-TIME-AT）
-  const time = card.assumed ? null : item.ks === 9 ? "" : clock(item.at);
-  // 区域名と cd は同じ列（札と時刻の列と行の中の間を除いた幅。震源のある報の大カードで 488−72−10−10−140 = 256、DS-EEW-26・DS-CSS-08）
-  const width = INNER - E.chip[size].w - E.row - (time == null ? 0 : E.row + E.area.time);
+  // 仮定震源要素の報は時刻の列を出さない。震源のある報でも、ks 9 の区域と、時刻が無いか読めない区域は出さない（P4-EEW2-D-PLUM-TIME-AT）
+  const time = card.assumed || item.ks === 9 ? null : clock(item.at) || null;
+  // 区域名と cd は同じ列（札と時刻の列と行の中の間を除いた幅。震源のある報の大カードで 488−72−10−10−146 = 250、DS-EEW-26・DS-CSS-08）。時刻の無い行は空いた列まで使う（P4-EEWC-AC01）。残す高さは列のある幅で数える。広い幅で数えると見出しの行が増え、区域が次のページへ押し出される（P4-EEWC-D-RESERVE）
+  const width = INNER - E.chip[size].w - E.row - (card.assumed || (time == null && room != null) ? 0 : E.row + E.area.time);
   const name = nameOf(item.c);
   // 「以上」の 2 段の札は高さ 60（DS-INT-10。is-xs の 2 段は DS に無く、同じ高さを当てる）
   const chipHeight = label.kind === "group" && label.texts.length === 2 ? E.chip.small.tall : E.chip[size].h;
   const nameLines = lines(name, E.font.body, width, 700); // 区域名は切らないので shown を通さない
   const height = (count: number) => gap + Math.max(chipHeight, (nameLines.length + count) * E.area.text);
   const cd = item.cd == null ? null : words(item.cd.text, E.font.body, width, 400, height);
-  if (cd != null) while (cd.count > 1 && cd.height(cd.count) > room) cd.count--;
+  if (cd != null) while (cd.count > 1 && cd.height(cd.count) > (room ?? 0)) cd.count--;
   const texts: ShellPart[] = [label, group("eew-col", [[nameLines.join("\n"), "eew-name"], ...(cd == null ? [] : [[shown(cd), "eew-cd"] as [string, string]])])];
   if (time != null) texts.push(text(time, "eew-time"));
   return row(height(cd?.count ?? 0), "eew-area", texts, id);
@@ -218,10 +218,10 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3): ShellRow[][]
   const footHeight = big ? E.big.text + E.big.bottom : E.at.line + E.at.bottom + E.line;
   // 行の id は区域コード（同じ報の同じコードは wire が 1 行にまとめている）
   // 一覧の札は大カードが is-small（72×44）、2 件のカードが is-xs（64×40、EewCardSmall の preview:99）
-  const area = (item: EewAreaRow, room: number) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs", room);
+  const area = (item: EewAreaRow, room: number | null) => areaRow(card, item, `${cardId(card)}:${item.c}`, gap, big ? "small" : "xs", room);
   // 一覧の 1 行（Condition は 1 行）の分を残して見出しの字の行を減らす（大カードは作者の裁定 2026-12-16 問い 2 A、2 件の形は 12:1x「2 件の形も 1 行は残す」）。残さないと一覧が出ない。
   // 大カードのページ割りは 1 ページに 1 行は置くので全部の行の最小の高さの最大（ヘルツの 5 巡目の P1）、2 件の形は先頭から入るだけ載せるので先頭の行の分
-  const reserve = listed ? Math.max(0, ...(big ? rows : rows.slice(0, 1)).map((item) => area(item, 0).height)) : 0;
+  const reserve = listed ? Math.max(0, ...(big ? rows : rows.slice(0, 1)).map((item) => area(item, null).height)) : 0;
   const head = fitted(buildHead, [maxWords, placeWords, hypoWords, mdWords], height - footHeight - reserve);
   const room = height - sum(head) - footHeight;
   const areas = listed ? rows.map((item) => area(item, room)) : [];
