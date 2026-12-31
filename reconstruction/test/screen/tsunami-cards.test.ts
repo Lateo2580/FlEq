@@ -182,6 +182,10 @@ describe("P4-TCD-T03 the edges of the card", () => {
     // (c) 切れて届いた高さは、同じ字でも別々に並ぶ
     const heights = show({ forecasts: [forecast("20:30", [warn(value(null, "NaN"), "200"), warn(null, "201"), warn(value("１０ｍ", "10", true), "202"), warn(value("１０ｍ", "10", true), "210"), warn(value(null, "4"), "220"), warn("１０ｍ", "230"), warn("１０ｍ超", "240"), warn("高い", "250"), warn("巨大", "300")])] });
     const names = (codes: readonly string[]) => codes.map((code) => areaName("tsunamiArea", code));
+    // 数が大きければ「超」の付く方より先（P4-TCD-AC03 (2)）
+    expect(areasIn(show({ forecasts: [forecast("20:30", [warn("１０ｍ超", "240"), warn(value("１０．０００００００５ｍ", "10.00000005"), "230")])] }).card).map(({ words }) => words[0])).toEqual(["230", "240"].map((code) => areaName("tsunamiArea", code)));
+    // 箱の横の名前は、折れるかを決めた字のまま。続く空白を戻すと「東」が枠の外に出る（P4-TCD-AC04）
+    expect(show({ forecasts: [NIGHT], observations: [observation("20:30", { ...WAJIMA, name: cut(`港${" ".repeat(60)}東`) })] }).pages[0][1]).toBe("1.2m|以上|港 東|最大 16:21");
     expect(areasIn(heights.card).map(({ box, words }) => [box, words[0]])).toEqual([["巨大", "300"], ["高い", "250"], ["10m超", "240"], ["10m", "230"], ["4m", "220"], ["", "200"], ["", "201"], ["10m…", "202"], ["10m…", "210"]].map(([box, code]) => [box, areaName("tsunamiArea", code)]));
     expect([heights.fixed, JSON.stringify(heights.pages).match(/NaN|不明/)]).toEqual([[`予想|巨大|${names(["300"])[0]}`], null]);
     // 途中で切れて届いた高さは、どの場所でも、届いた字の先頭と「…」の 1 語で 1 行。「m」を付けず、ページもまたがない
