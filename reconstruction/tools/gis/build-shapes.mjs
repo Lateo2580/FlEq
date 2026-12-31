@@ -5,7 +5,7 @@ import { spawnSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join, resolve } from "node:path";
-import { fileURLToPath } from "node:url";
+import { fileURLToPath } from "node:url"; import { buildTsunamiSea } from "./build-tsunami-sea.mjs";
 
 const repoRoot = join(dirname(fileURLToPath(import.meta.url)), "../../..");
 const assetsDir = join(repoRoot, "reconstruction/assets/gis");
@@ -119,7 +119,7 @@ function writeOutput(rel, text, extra) {
 }
 
 // 1 層の 1 LOD。面積（線は長さ）を向きを直す前（a0）・-simplify の直前（src）・最後（out）で量り、地物の属性で運ぶ
-function runLod(id, layer, lod, archiveDir, knownCodes) {
+function runLod(id, layer, lod, archiveDir, knownCodes, projection) {
   const poly = layer.geometryType === "polygon";
   const args = layer.transform.args[lod];
   const at = args.indexOf("-simplify");
@@ -177,7 +177,7 @@ function runLod(id, layer, lod, archiveDir, knownCodes) {
 
   kept.sort((a, b) => byCode(a.code, b.code)); // 同じコードの中は元の並び（sort は安定）
   const features = kept.map(({ code, f }) => ({ type: "Feature", properties: { code }, geometry: f.geometry }));
-  const output = writeOutput(`reconstruction/assets/gis/shapes/${id}.${lod}.v1.json`, JSON.stringify({ type: "FeatureCollection", features }) + "\n", {
+  const output = writeOutput(`reconstruction/assets/gis/shapes/${id}.${lod}.v1.json`, JSON.stringify({ type: "FeatureCollection", features, ...id === "tsunamiArea" && lod === "overview" ? { sea: buildTsunamiSea(features, projection.mainProjection) } : {} }) + "\n", { // sea: 津波の線を切る面（P4-TSUNAMI-LINE-001）
     codeCount: keptCodes.size,
     vertexCount,
   });
@@ -218,9 +218,9 @@ function buildLayer(id, layer, archiveDir, knownCodes, projection) {
   checkArchive(id, layer.source, archiveDir);
   checkControlPoints(id, layer, archiveDir);
   console.error(`[build-shapes] ${id} overview`);
-  const overview = runLod(id, layer, "overview", archiveDir, knownCodes);
+  const overview = runLod(id, layer, "overview", archiveDir, knownCodes, projection);
   console.error(`[build-shapes] ${id} zoom`);
-  const zoom = runLod(id, layer, "zoom", archiveDir, knownCodes);
+  const zoom = runLod(id, layer, "zoom", archiveDir, knownCodes, projection);
   sameList(`${id} の overview と zoom のコードの集合`, overview.keptCodes, zoom.keptCodes);
 
   // AC09 (2): 代表点と範囲は zoom から

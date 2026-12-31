@@ -1080,8 +1080,8 @@
       "outputs": {
         "overview": {
           "path": "reconstruction/assets/gis/shapes/tsunamiArea.overview.v1.json",
-          "sha256": "9da2dde49854b0aababbba0064023f9886221f7d8bd1593ebbe41df834f3653c",
-          "bytes": 202871,
+          "sha256": "9b5ed1c0b8966f6bf6dee7917c8ee123368080240a19dbf7540d38df4b91fae6",
+          "bytes": 289424,
           "codeCount": 66,
           "vertexCount": 9419
         },
