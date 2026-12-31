@@ -124,7 +124,7 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
   it("件数の箱（screenFrame）: 6 枚で omitted 1・10 の矩形、omitted 0 と 5 枚以下で null", async () => {
     const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
     const moreOf = async (count: number) => screenFrame({ state: { snapshot: await play(Array.from({ length: count }, (_, i) => synth(i + 1))), unsupported: false, changed: [], detail: null },
-      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false, map: null }).more;
+      nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false, map: null, tsunamiLines: null }).more;
     expect(await moreOf(7)).toEqual({ text: "緊急地震速報 ほか 1 件", rect: { x: 784.8, y: 863, w: 350.4, h: 80 } });
     const ten = await moreOf(16);
     expect([ten?.text, ten?.rect.x, ten?.rect.y, ten?.rect.w, ten?.rect.h].map((value) => (typeof value === "number" ? Math.round(value * 10) / 10 : value)))
@@ -365,7 +365,7 @@ describe("P4-CCD-T01 AC01 AC02: the cancel cards go down to the right column in 
   const WARNING: Input = [fixture("37_01_02_240613_VXSE43"), "VXSE43"], CANCEL: Input = [fixture("37_01_03_240613_VXSE43"), "VXSE43"];
   const cancelled = (index: number): Input => synth(index, { serial: 2, cancel: true });
   const shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
-  const frameOf = (snapshot: DisplayWireSnapshot) => screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false, map: null });
+  const frameOf = (snapshot: DisplayWireSnapshot) => screenFrame({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, innerPage: {}, shell, silent: false, map: null, tsunamiLines: null });
   const seen = (snapshot: DisplayWireSnapshot) => { const frame = frameOf(snapshot); return snapshot.current.eew.wire.cards.map((item) => {
     const card = frame.cards.find(({ id }) => id === `eew:${item.operation}:${item.eventId}`)!;
     expect(height(card.rows)).toBe(card.rect.h);

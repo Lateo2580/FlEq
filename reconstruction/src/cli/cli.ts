@@ -147,7 +147,7 @@ async function setConfig(context: Context, key: string, text: string): Promise<n
   checkEntry(context, key, value);
   const loaded = loadSettings(context);
   await commitSettings(loaded, checkWhole({ ...loaded.settings, [key]: value }));
-  out(`設定しました: ${key}`); if (region != null) out(region.line);
+  out(`設定しました: ${key}`); if (region != null) out(region.line); if (key === "tsunamiBlink") out("動いている FlEq では、起動し直すと替わります");
   return 0;
 }
 
@@ -380,7 +380,7 @@ async function startMonitor(options: RunOptions, context: Context): Promise<numb
       }
       host = await startP2Host({
         ...(replayWsFor(paths) ?? { dmdata: { apiKey: apiKey.value, appName, classifications: subscribed, testMode: resolved.testMode, ...(connectionLimit == null ? {} : { connectionLimit }) }, contracts: contractedClassifications, stopRequest: stopRequest.signal }), // 0 は読めた上限なので渡す（P3-DC3-AC01 (2)）
-        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }),
+        stateDirectory: paths.state, diagnosticDirectory: paths.diag, ...(home == null ? {} : { home }), ...(settings.tsunamiBlink === false ? { tsunamiBlink: false as const } : {}),
         displayPort: resolved.display ? resolved.port : null, notificationGate: createNotificationGate(notification, clock),
         clock, observe: null, terminal: terminal.sink, onDmdataTime: (asked, received, serverMs) => receiveDmdataTime(notification, asked, received, serverMs),
       });

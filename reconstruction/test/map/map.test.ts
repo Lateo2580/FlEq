@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 
 import type { DisplayPaint } from "../../contracts/p4-display-wire.types";
 import type { MapDisplayScale, MapForecastInput, MapForecastReport, MapView } from "../../contracts/p4-map.types";
-import { MAP_KINDS, forecastLayer, overviewView, project, readAnchors, readPref, readShapes } from "../../src/display/screen/map";
+import { MAP_KINDS, forecastLayer, linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "../../src/display/screen/map";
 
 const GIS = join(__dirname, "../../assets/gis");
 const json = (name: string): unknown => JSON.parse(readFileSync(join(GIS, name), "utf8"));
@@ -315,5 +315,39 @@ describe("P4-MAP-T09 表示種別×段の表（AC10）", () => {
       expect(row.question != null, `${row.no}`).toBe(row.status === "undecided");
     }
     expect(MAP_KINDS.slice(0, 12).some((row) => row.status === "undecided")).toBe(false);
+  });
+});
+
+// P4-TSL-T03 契約境界（P4-TSL-AC02 (1)(5)・AC05 (3)(6)）
+describe("P4-TSL-T03 津波予報区の線の file", () => {
+  type Item = { type: string; properties: { code: unknown }; geometry: { type: string; coordinates: unknown[] } };
+  type LineFile = { type: string; features: Item[]; sea?: { type: string; features: Item[] } };
+  const load = (): LineFile => JSON.parse(readFileSync(join(GIS, "shapes/tsunamiArea.overview.v1.json"), "utf8"));
+
+  it("66 予報区の線ができ、点を省かない。線は 1 つでも合わなければ file ごと読めず、sea は合わない予報区だけ切り抜きの形が無い", () => {
+    const file = load(), view = overviewView(100), lines = required(readLines(file)), paths = linePaths(lines, view);
+    const table: { tsunamiArea: { code: string }[] } = JSON.parse(readFileSync(join(GIS, "known-codes.v1.json"), "utf8"));
+    const all = table.tsunamiArea.map((area) => area.code).sort(), cutsOf = (value: unknown) => shapePaths(required(readLines(value)).sea, view).map((item) => item.code).sort();
+    expect([all.length, [...paths.keys()].sort(), cutsOf(file)]).toEqual([66, all, all]);
+    for (const [code, d] of paths) {
+      const want = file.features.filter((item) => item.properties.code === code).flatMap((item) => points(item.geometry.coordinates)).map(([lon, lat]) => toScreen(view, lon, lat));
+      const have = d.split(/[ML]/).filter(Boolean).map((text) => text.split(" ").map(Number));
+      expect([code, have.length]).toEqual([code, want.length]);
+      expect(have.every(([x, y], i) => Math.abs(x - want[i][0]) < 0.006 && Math.abs(y - want[i][1]) < 0.006), code).toBe(true);
+    }
+
+    const line = [[137, 37], [137.1, 37.1]], good: Item = { type: "Feature", properties: { code: "360" }, geometry: { type: "LineString", coordinates: line } };
+    const withItem = (extra: object) => readLines({ ...file, features: [...file.features, { ...good, ...extra }] });
+    expect(withItem({})).not.toBeNull();
+    const broken: readonly object[] = [{ geometry: { type: "Polygon", coordinates: [[...line, [137, 37.1], [137, 37]]] } }, { geometry: { type: "LineString", coordinates: [[137, 37]] } }, { geometry: { type: "MultiLineString", coordinates: [line, [[137, 37]]] } },
+      { geometry: { type: "LineString", coordinates: [[137, 37], [137.1, "37.1"]] } }, { geometry: { type: "LineString", coordinates: [[137, 37], [137, 46.1]] } }, { geometry: { type: "MultiLineString", coordinates: [] } }, { properties: { code: 360 } }];
+    for (const extra of broken) expect([JSON.stringify(extra), withItem(extra)]).toEqual([JSON.stringify(extra), null]);
+
+    // sea の不備では、線は 66 予報区とも読める
+    const bare = load(), ibaraki = load(), at = ibaraki.sea?.features.findIndex((item) => item.properties.code === "300") ?? -1;
+    delete bare.sea;
+    ibaraki.sea!.features[at].geometry = { type: "Polygon", coordinates: [[[141, 36], [156, 36], [156, 37], [141, 36]]] };
+    for (const [value, cuts] of [[bare, []], [ibaraki, all.filter((code) => code !== "300")]] as const)
+      expect([linePaths(required(readLines(value)), view).size, cutsOf(value)]).toEqual([66, cuts]);
   });
 });

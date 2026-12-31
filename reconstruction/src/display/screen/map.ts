@@ -2,7 +2,7 @@
 // DOM と形の file の取得は main.ts だけが行う（P4-MAP-AC01 (1)）。値の出どころは表 p4-map-tables.md。
 
 import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
-import type { AreaAnchorTable, AreaGeometry, AreaShapeLayer } from "../../../contracts/p4-gis-assets.types";
+import type { AreaAnchorTable, AreaGeometry, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types";
 import type { MapDisplayScale, MapForecastInput, MapForecastLayer, MapForecastReport, MapKindRow, MapView } from "../../../contracts/p4-map.types";
 import { LAYOUT } from "./tokens.js";
 
@@ -45,8 +45,8 @@ type Polygon = readonly (readonly Point[])[];
 const isRecord = (value: unknown): value is Readonly<Record<string, unknown>> => typeof value === "object" && value != null && !Array.isArray(value);
 const point = (value: unknown): Point | null =>
   Array.isArray(value) && value.length === 2 && typeof value[0] === "number" && typeof value[1] === "number" && value[0] >= 120 && value[0] <= 155 && value[1] >= 20 && value[1] <= 46 ? [value[0], value[1]] : null;
-function ring(value: unknown): Point[] | null {
-  if (!Array.isArray(value) || value.length < 3) return null;
+function ring(value: unknown, min = 3): Point[] | null {
+  if (!Array.isArray(value) || value.length < min) return null;
   const out: Point[] = [];
   for (const item of value) { const p = point(item); if (p == null) return null; out.push(p); }
   return out;
@@ -66,7 +66,7 @@ function polygons(geometry: AreaGeometry["geometry"]): Polygon[] | null {
   return out;
 }
 
-function readShapes(value: unknown): AreaShapeLayer | null {
+function readShapes(value: unknown, parts: (geometry: AreaGeometry["geometry"]) => readonly unknown[] | null = polygons): AreaShapeLayer | null {
   if (!isRecord(value) || value.type !== "FeatureCollection" || !Array.isArray(value.features) || value.features.length === 0) return null;
   const features: AreaGeometry[] = [];
   for (const item of value.features) {
@@ -74,7 +74,7 @@ function readShapes(value: unknown): AreaShapeLayer | null {
     const code = item.properties.code, type = item.geometry.type, coordinates = item.geometry.coordinates;
     if (typeof item.type !== "string" || typeof code !== "string" || typeof type !== "string" || !Array.isArray(coordinates)) return null;
     const geometry = { type, coordinates };
-    if (polygons(geometry) == null) return null;
+    if (parts(geometry) == null) return null;
     features.push({ type: item.type, properties: { code }, geometry });
   }
   return { type: value.type, features };
@@ -305,10 +305,10 @@ const MAP_KINDS: readonly MapKindRow[] = [
   { no: 30, kind: "津波予報", level: "大津波警報", target: "tsunamiArea", token: "tsunami-major", status: "paint", order: 3, question: null },
   { no: 31, kind: "津波予報", level: "津波警報", target: "tsunamiArea", token: "tsunami-warning", status: "paint", order: 2, question: null },
   { no: 32, kind: "津波予報", level: "津波注意報", target: "tsunamiArea", token: "tsunami-advisory", status: "paint", order: 1, question: null },
-  { no: 33, kind: "津波予報", level: "表に無いコード", target: "tsunamiArea", token: null, status: "undecided", order: null, question: "Q-MAP-LATER" },
+  { no: 33, kind: "津波予報", level: "表に無いコード", target: "tsunamiArea", token: "tsunami-warning", status: "paint", order: 2, question: null },
   { no: 34, kind: "津波予報", level: "津波予報（若干の海面変動）", target: "tsunamiArea", token: null, status: "undecided", order: null, question: "Q-MAP-LATER" },
-  { no: 35, kind: "津波予報", level: "解除", target: "tsunamiArea", token: null, status: "undecided", order: null, question: "Q-MAP-LATER" },
-  { no: 36, kind: "津波予報", level: "なし", target: "tsunamiArea", token: null, status: "undecided", order: null, question: "Q-MAP-LATER" },
+  { no: 35, kind: "津波予報", level: "解除", target: "tsunamiArea", token: null, status: "noPaint", order: null, question: null },
+  { no: 36, kind: "津波予報", level: "なし", target: "tsunamiArea", token: null, status: "noPaint", order: null, question: null },
   { no: 37, kind: "津波の観測", level: "予報区ごとの最大の高さ", target: "tsunamiArea", token: null, status: "undecided", order: null, question: "Q-MAP-LATER" },
   { no: 38, kind: "気象の警報・注意報", level: "レベル5（警戒レベルの無い特別警報を含む）", target: "weatherCity", token: "lv5", status: "paint", order: 4, question: null },
   { no: 39, kind: "気象の警報・注意報", level: "レベル4", target: "weatherCity", token: "lv4", status: "paint", order: 3, question: null },
@@ -361,4 +361,27 @@ const MAP_KINDS: readonly MapKindRow[] = [
   { no: 86, kind: "緊急地震速報の予測の長周期地震動階級", level: "表外（−2）", target: "-", token: null, status: "noPaint", order: null, question: null },
 ];
 
-export { MAP_KINDS, forecastLayer, overviewView, project, readAnchors, readPref, readShapes, shapePaths };
+// ---- 津波予報区の線の file（P4-TSUNAMI-LINE-001）----
+function lineStrings(geometry: AreaGeometry["geometry"]): Point[][] | null {
+  const list = geometry.type === "LineString" ? [geometry.coordinates] : geometry.type === "MultiLineString" ? geometry.coordinates : [];
+  const out: Point[][] = [];
+  for (const item of list) { const line = ring(item, 2); if (line == null) return null; out.push(line); }
+  return out.length === 0 ? null : out;
+}
+// 線は 1 つでも合わなければ file ごと拒む。切る面 sea は予報区ごとに読み、合わない予報区だけを除く（その線は切らずに出す。P4-TSL-AC05 (3)(6)）
+function readLines(value: unknown): TsunamiLineLayer | null {
+  const lines = readShapes(value, lineStrings), sea = isRecord(value) && isRecord(value.sea) ? value.sea : {};
+  const cuts: readonly unknown[] = Array.isArray(sea.features) ? sea.features : [];
+  return lines == null ? null : { ...lines, sea: { type: lines.type, features: cuts.flatMap((item) => readShapes({ ...sea, features: [item] })?.features ?? []) } };
+}
+// 予報区ごとの path の d（画面の px）。file の点を省かない（P4-TSL-AC02 (5)）
+function linePaths(shape: AreaShapeLayer, view: MapView): ReadonlyMap<string, string> {
+  const fix = (n: number) => Math.round(n * 100) / 100, paths = new Map<string, string>();
+  for (const { properties: { code }, geometry } of shape.features) for (const line of lineStrings(geometry) ?? []) {
+    const points = line.map(([lon, lat]) => { const [x, y] = project(lon, lat); return `${fix(view.scale * x + view.tx)} ${fix(view.scale * y + view.ty)}`; });
+    paths.set(code, `${paths.get(code) ?? ""}M${points.join("L")}`);
+  }
+  return paths;
+}
+
+export { MAP_KINDS, forecastLayer, linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths };

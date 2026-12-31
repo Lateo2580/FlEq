@@ -112,7 +112,7 @@ describe("P3-CLI-REPL-001 発注 1", () => {
     clear();
     expect(await runCli(["config", "keys"])).toBe(0);
     const keys = stdout.split("\n").filter((line) => /^\S/.test(line) && !line.endsWith(":"));
-    expect(keys).toHaveLength(15);
+    expect(keys).toHaveLength(16);
     expect(stdout).not.toMatch(/backup|tableWidth/);
     expect(stdout).toContain("sound\n  通知音の有効/無効 (true/false)\n");
     expect([sigintListeners().length, process.listenerCount("SIGTERM")]).toEqual(listeners);
@@ -1037,5 +1037,19 @@ describe("P4-REGION-READ-001 設定した地域", () => {
     expect(notices()).toEqual([]);
     expect("home" in await start()).toBe(false);
     expect(notices()).toEqual([]);
+  });
+});
+
+// P4-TSL-T06 acceptance (P4-TSL-AC11)
+describe("P4-TSUNAMI-LINE-001 津波の線の点滅の設定", () => {
+  it("config set tsunamiBlink は真偽だけを保存し、false の時だけ起動が host へ渡す", async () => {
+    const SETTINGS = { apiKey: "k0", appName: "fleq-new-test", classifications: ["telegram.earthquake"] };
+    const start = async (file: object) => { writeAt(join(tmp, "fleq-next"), file); expect(await ncStart()).toBe(0); return mocks.startP2Host.mock.calls[0][0]; };
+    expect(await runCli(["config", "set", "tsunamiBlink", "false"])).toBe(0);
+    expect([stdout, readConfig()]).toEqual(["設定しました: tsunamiBlink\n動いている FlEq では、起動し直すと替わります\n", { tsunamiBlink: false }]);
+    expect(await runCli(["config", "set", "tsunamiBlink", "3"])).toBe(1);
+    expect(readConfig()).toEqual({ tsunamiBlink: false });
+    expect((await start({ ...SETTINGS, tsunamiBlink: false })).tsunamiBlink).toBe(false);
+    for (const file of [SETTINGS, { ...SETTINGS, tsunamiBlink: true }]) expect("tsunamiBlink" in await start(file)).toBe(false);
   });
 });

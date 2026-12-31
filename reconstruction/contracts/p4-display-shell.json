@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ead43004a48a98292ae10eb6cb7ad7293c16085",
-    "sha256": "a891a4cebddd28ade967aaa3c56c8a75b640759703cf7a84d9fe27ba8a1ea8b4",
+    "sha256": "5c98a42d0a4c895234a980b26bc82465d8339ebfb0f36c2d7e8b3c946e00de58",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -213,7 +213,7 @@
         "status": "closed",
         "source": "統合担当の決め（本契約の配送、2026-11-26）。計画 §4.6 の表の spec:167 ほか・:1845 ほか・:1597 ほかの行の時期（S0 の凍結時）と、表 §12 の 9・15",
         "closed": "spec（docs/specs/reconstruction-p0-contracts.md）の本文は置き換えない。列の割当（:1597・:1601・:1615・:1617・:1619・:1624）と D-AC16（:1853）の配置は本契約の AC04 (1)・AC05 (4)・AC06 (1)〜(3)（D-AC16 は 2026-12-28 に足した。spec の行の末尾に注を 1 つ付け、場面は T0 が確かめる）、D-AC05（:1842）は AC13 (1)(2)(4)(5)、D-AC18（:1855）は AC13 (3) を真実源とする。D-AC08・D-AC10（:1845・:1847）の例外は表示設計 spec の DS-LAYER-10 と計画:137、検収端末（:167・:1688・:2959・:2961）は計画 §5.1 の P4-PLAN-D-SCREEN=A と計画:71 を指す。spec は変えない（行の数も被引用の anchor も変わらない）",
-        "remaining": "検収端末の行は PM の起草で本文を置き換えるかを決める。点滅（:1598）は T0 の凍結時"
+        "remaining": "検収端末の行は PM の起草で本文を置き換えるかを決める。点滅（:1598）は T0 の凍結時（→ 点滅は P4-TSUNAMI-LINE-001 で決まった。表示設計 spec §38）"
       }
     ],
     "operationContract": {

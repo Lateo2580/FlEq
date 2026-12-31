@@ -103,3 +103,8 @@ export interface CityTsunamiTable {
   readonly schemaVersion: number;
   readonly rows: readonly CityTsunamiArea[];
 }
+
+// 津波予報区の線の file（tsunamiArea.overview）。sea は、線の海の側を切る面（いちばん近い海岸の予報区ごと、P4-TSL-AC02 (6)(7)）。画面が読み戻した値では、読めた予報区の面だけが入る（P4-TSL-AC05 (6)）
+export interface TsunamiLineLayer extends AreaShapeLayer {
+  readonly sea: AreaShapeLayer;
+}

@@ -153,7 +153,7 @@ const FIELDS: Readonly<Record<keyof FleqSettings, Field>> = {
   display: { kind: "bool", description: "情報ディスプレイ (ブラウザ表示サーバ) の有効/無効 (true/false)", reason: BOOL,
     check: (v, o) => typeof v === "boolean" && put(o, "display", v) },
   displayPort: { kind: "number", description: "情報ディスプレイのポート (1〜65535、既定 7789)", reason: "1〜65535 の 10 進の整数",
-    check: (v, o) => isInt(v, 1, 65535) && put(o, "displayPort", v) },
+    check: (v, o) => isInt(v, 1, 65535) && put(o, "displayPort", v) }, tsunamiBlink: { kind: "bool", description: "情報ディスプレイの地図で、津波の線を点滅させるか (true/false、既定 true)。false なら点いたままにします。津波注意報の線と予測震度 7 の枠は同じ黄なので、点いたままでは見分けにくくなります", reason: BOOL, check: (v, o) => typeof v === "boolean" && put(o, "tsunamiBlink", v) }, // P4-TSL-AC11
   displayHost: { kind: "string", description: "情報ディスプレイのバインド先 (今は 127.0.0.1 だけ)", reason: "127.0.0.1 だけ",
     check: (v, o) => v === "127.0.0.1" && put(o, "displayHost", v) },
   displayToken: { kind: "string", description: "情報ディスプレイのアクセストークン（今は 127.0.0.1 からだけ開くので使われません）", reason: "空でない文字列",
