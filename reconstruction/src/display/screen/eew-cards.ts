@@ -4,7 +4,7 @@ import type { DisplayLevel, DisplayWireSnapshot, EewAreaRow, EewCard, EewMini } 
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
-import { LAYOUT } from "./tokens.js";
+import { formatJstTime } from "./time.js"; import { LAYOUT } from "./tokens.js";
 
 const E = LAYOUT.eewCard;
 const LABELS = ["0", "1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7"];
@@ -14,7 +14,7 @@ const INNER = LAYOUT.right.w - 2 * (E.padX + E.line);
 // 字の幅（em）。書体は字ごとに幅が違い（BIZ UDPGothic）、DOM を測らないので、字の幅から行を決める。
 // 量り方: 本物の書体（OFL の file）を Mac mini の Chrome に FontFace で入れ、2D の measureText（100px）で 1 字・1 文ずつ量った（2026-12-15）。
 // 字の決まった文はその幅（[400, 700]、小数 4 桁で切り上げ）。smoke が同じ書体で量り直し、表の値が実の幅以上かを確かめる
-type Weight = 400 | 700;
+type Weight = 400 | 700; const fits = (width: number, limit: number): boolean => Math.round(width * 1000) <= Math.round(limit * 1000); // 字の幅の和は、丸め誤差でちょうどの幅を越える（8×28.8＋27.6 が 258.00000000000006）。1/1000px に丸めて比べる（P4-EEWC-AC07）
 const FIXED: ReadonlyMap<string, readonly [number, number]> = new Map<string, readonly [number, number]>([
   ["緊急地震速報（警報）", [9, 9]], ["緊急地震速報（予報）", [9, 9]], ["訓練", [2, 2]], ["試験", [2, 2]], ["最大予測震度", [6, 6]],
   ["予測震度と到達予想時刻", [10.94, 10.96]], ["予測震度", [4, 4]], ["震源は調査中です", [7.9205, 7.9703]], ["最終報", [3, 3]],
@@ -34,12 +34,12 @@ const BREAKS = /(?<![ \u3000])(?=[ \u3000]+[^ \u3000、。，．・）」』］�
 const PIECES = /[ \u3000]*[^ \u3000](?:[ \u3000]*[、。，．・）」』］〕！？]){0,3}/gu;
 function lines(text: string, size: number, width: number, weight: Weight): string[] {
   const clean = text.replace(/[\t-\r \u0085\u2028\u2029]+/g, " ").replace(/^[ \u3000]+|(?<![ \u3000])[ \u3000]+$/g, ""); // 改行をそのまま渡すと計算に無い行が増える（P4-EEWL-AC02）
-  if (((FIXED.get(clean)?.[weight === 400 ? 0 : 1] ?? Infinity) + LAYOUT.letterSpacing * [...clean].length) * size <= width) return [clean];
+  if (fits(((FIXED.get(clean)?.[weight === 400 ? 0 : 1] ?? Infinity) + LAYOUT.letterSpacing * [...clean].length) * size, width)) return [clean];
   const end = (from: number, part: string): number => [...(from > 0 ? part : part.replace(/^[ \u3000]+/, ""))].reduce((total, ch) => total + (glyph(ch) + LAYOUT.letterSpacing) * size, from);
-  const split = (part: string, finer: RegExp): string[] => (end(0, part) <= width ? [part] : part.match(finer) ?? []);
+  const split = (part: string, finer: RegExp): string[] => (fits(end(0, part), width) ? [part] : part.match(finer) ?? []);
   const rows = [""]; let used = 0;
   for (const word of clean.split(BREAKS)) for (const [index, piece] of split(word, PIECES).flatMap((part) => split(part, /[ \u3000]*[^ \u3000]/gu)).entries()) {
-    if (used > 0 && end(used, index === 0 ? word : piece) > width) { rows.push(""); used = 0; } // 語の全体が行の残りに入らなければ、新しい行から始める
+    if (used > 0 && !fits(end(used, index === 0 ? word : piece), width)) { rows.push(""); used = 0; } // 語の全体が行の残りに入らなければ、新しい行から始める
     rows[rows.length - 1] += piece; used = end(used, piece);
   }
   return rows.map((line) => line.replace(/^[ \u3000]+/, ""));
@@ -79,8 +79,8 @@ const row = (height: number, token: string, texts: readonly ShellPart[], id: str
 const pad = (height: number): ShellRow => row(Math.max(height, 0), "eew-pad", []);
 const sum = (rows: readonly ShellRow[]): number => rows.reduce((total, item) => total + item.height, 0);
 
-// 時刻の字は電文の字の時分秒（JST のまま）。読めなければ空
-const clock = (raw: string | null, seconds = true): string => /T(\d\d:\d\d)(:\d\d)?/.exec(raw ?? "")?.slice(1, seconds ? 3 : 2).join("") ?? "";
+// 時刻の字は日本時間の時分秒。時刻が無いか、範囲の外（99:99:99）で読めなければ空
+const clock = (raw: string | null, seconds = true): string => formatJstTime(raw, seconds ? "second" : "minute").replace("時刻不明", "");
 
 // 段の札。to が over（10）なら from の段で 2 段、値が無いか不明・表外は破線の「不明」（DS-EEW-24、Q-EEW2-UNKNOWN-LEVEL-LABEL の仮の形）。
 // 0 ちょうどは実線の枠の「0」（DS-EEW-20）。訓練は塗らず枠だけ（DS-EEW-19）
@@ -326,4 +326,4 @@ function eewLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, nu
   return levels;
 }
 
-export { chip, eewCards, eewLevels, FIXED, lines };
+export { chip, eewCards, eewLevels, fits, FIXED, lines };

@@ -4,7 +4,7 @@ import type { DisplayWireSnapshot, EarthquakeRowWire, TsunamiForecastRow } from 
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
-import { chip, lines } from "./eew-cards.js";
+import { chip, fits, lines } from "./eew-cards.js";
 import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 
@@ -100,7 +100,7 @@ const NAME_WIDTHS: ReadonlyMap<string, number> = new Map([["カムチャツカ�
 function compactContent(quake: EarthquakeRowWire, clear: boolean): Content {
   const time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
   const full = nameOf(quake) ?? "震源は調査中です", room = inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time) - time.length * letterSpacing * C.text;
-  const name = (NAME_WIDTHS.get(full) ?? Infinity) + [...full].length * letterSpacing * Q.cname <= room ? [full] : lines(full, Q.cname, room, 700);
+  const name = fits((NAME_WIDTHS.get(full) ?? Infinity) + [...full].length * letterSpacing * Q.cname, room) ? [full] : lines(full, Q.cname, room, 700);
   return { height: (shown.length === 0 ? BOX.xs.h : Q.line) + (name.length - 1) * Q.line + badgesHeight(shown.length),
     parts: [box(quake, "xs"), group("quake-body", text(name.join("\n"), "quake-cname"), text(time, "quake-time"), ...shown)] };
 }

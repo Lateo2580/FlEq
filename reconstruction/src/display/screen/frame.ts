@@ -6,7 +6,7 @@ import type {
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiUnkeyedRow, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell } from "./layout.js";
-import { clockText, formatJstTime } from "./time.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
+import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import { MAP_KINDS } from "./map.js"; import { LAYOUT } from "./tokens.js";
 
 const EEW_LIMIT = 6;
@@ -286,7 +286,7 @@ function domainRow(label: string, names: readonly string[]): ShellRow[] {
   for (const [i, name] of names.entries()) {
     const last = i === names.length - 1;
     const w = name.length * status.char + (last ? 0 : status.dot) + (name.length + (last ? 0 : 1)) * letterSpacing * status.char;
-    if (width + w > status.names) { lines.push(""); width = 0; }
+    if (!fits(width + w, status.names)) { lines.push(""); width = 0; }
     lines[lines.length - 1] += last ? name : `${name}・`;
     width += w;
   }
@@ -383,7 +383,7 @@ function lineRows(state: ShellClientState, read: boolean | null, lineCount: numb
   const where = name == null ? `${count} 区域の` : count === 1 ? `${name}の` : `${name} ほか ${count - 1} 区域の`;
   // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分で、どちらにも字の間を足す（P4-LS-AC13）
   const width = [...where + LINES_FAILED].reduce((sum, char) => sum + ((/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1) + LAYOUT.letterSpacing) * LAYOUT.status.char, 2 * LAYOUT.space.s3);
-  return [width > LAYOUT.status.fold ? strong(where, LINES_FAILED) : strong(where + LINES_FAILED)];
+  return [fits(width, LAYOUT.status.fold) ? strong(where + LINES_FAILED) : strong(where, LINES_FAILED)];
 }
 
 export { receiveShell, screenFrame, shellSync, tsunamiAreas };

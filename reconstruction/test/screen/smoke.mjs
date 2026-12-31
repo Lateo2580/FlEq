@@ -609,12 +609,20 @@ async function run() {
     check(`P4-EEWL-T02 ${name}: 長さの変わる字だけが white-space: pre`, read != null && read.length === cards.length && read.every((card) => card.wrong.length === 0), JSON.stringify(read));
   }
 
-  // P4-LS-T02 (1)・T03 (1): 上の最後の場面（大カード）が出ている画面で、字の間がその字の大きさの割合で掛かり、時計の数字の箱が字の間 0 の「0」の幅より同じ量だけ狭い。期待の数は字で書く
-  const spacing = await probe(`(() => { const of = (selector) => { const s = getComputedStyle(document.querySelector(selector)); return [parseFloat(s.fontSize), parseFloat(s.letterSpacing)]; };
+  // P4-LS-T02 (1)・T03 (1): 大カードを描き、字の間がその字の大きさの割合で掛かり、時計の数字の箱が字の間 0 の「0」の幅より同じ量だけ狭い。期待の数は字で書く
+  // P4-EEWC-T02: 到達予想時刻は、短い字でも広い字でも、右端が行の内側の右端にそろう
+  sequence += 1;
+  server.publishWire(eewSnapshot(sequence, [eewCard(0, { rows: [["412", "11:11:11"], ["622", "00:00:00"]].map(([code, at]) => ({ ...area(code, 6), at: `2099-01-02T${at}+09:00` })) })], 0), true);
+  const bigPainted = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  const spacing = !bigPainted ? null : await probe(`(() => { const of = (selector) => { const s = getComputedStyle(document.querySelector(selector)); return [parseFloat(s.fontSize), parseFloat(s.letterSpacing)]; };
     const box = document.querySelector("#clock-time > .fx-d"), zero = document.createElement("span");
     zero.style.display = "inline-block"; zero.style.letterSpacing = "0"; zero.textContent = "0"; box.parentNode.append(zero);
     const narrower = zero.getBoundingClientRect().width - box.getBoundingClientRect().width; zero.remove();
-    return { read: [of(".fx-eew .fx-eew-name"), of("#clock-time > .fx-d"), of(".fx-eew .fx-int.is-large .fx-int-top")], narrower }; })()`);
+    return { read: [of(".fx-eew .fx-eew-name"), of("#clock-time > .fx-d"), of(".fx-eew .fx-int.is-large .fx-int-top")], narrower,
+      times: [...document.querySelectorAll(".fx-eew-arearow .fx-eewc-time")].map((time) => { const range = document.createRange(), row = time.closest(".row"); range.selectNodeContents(time);
+        return [time.textContent, row.getBoundingClientRect().right - parseFloat(getComputedStyle(row).paddingRight) - range.getBoundingClientRect().right]; }) }; })()`);
+  check("P4-EEWC-T02 到達予想時刻の右端が、行の内側の右端にそろう", spacing != null && JSON.stringify(spacing.times.map(([text]) => text)) === JSON.stringify(["11:11:11", "00:00:00"])
+    && spacing.times.every(([, gap]) => Math.abs(gap) <= 0.5), JSON.stringify(spacing));
   check("P4-LS-T02 30px・56px・84px の字の letter-spacing が −1.2px・−2.24px・−3.36px", spacing != null
     && [[30, -1.2], [56, -2.24], [84, -3.36]].every(([size, want], i) => spacing.read[i][0] === size && Math.abs(spacing.read[i][1] - want) < 0.005), JSON.stringify(spacing));
   check("P4-LS-T03 時計の時分の数字の箱が、字の間 0 の「0」の幅より 2.24px 狭い", spacing != null && Math.abs(spacing.narrower - 2.24) <= 0.1, JSON.stringify(spacing));

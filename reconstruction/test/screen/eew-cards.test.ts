@@ -489,8 +489,10 @@ describe("P4-EEWC-T01 the area rows without an arrival time use the empty time c
       ["(c)", false, [["620", null, W14], ["622", null, ZERO19]], [[NAME("620"), W14, null, 87], [NAME("622"), `${"0".repeat(18)}\n0`, null, 124.5]]],
       ["(d)", true, [["622", null, ZERO19]], [[NAME("622"), ZERO19, null, 83]]],
       ["(f)", false, [["412", AT_TEXT, null, "19"]], [[FUJI, null, null, 56]]],
-      ["(g)", false, [["412", "不明", null]], [[FUJI, null, null, 56]]],
+      ...["不明", "2099-01-01T09:99:00+09:00", "2099-01-01T99:99:99+09:00"].map((at) => [`(g) ${at}`, false, [["412", at, null]], [[FUJI, null, null, 56]]] as const),
       ["(h)", true, [["622", AT_TEXT, GUESS]], [[NAME("622"), FOLDED, "09:00:00", 120.5]]],
+      // 8×28.8＋27.6 は、ちょうど 258px。足し算の丸め誤差で折ると、次の区域が落ちる
+      ["(i)", true, [["622", AT_TEXT, "WWWWWWWWm"], ["620", AT_TEXT, null]], [[NAME("622"), "WWWWWWWWm", "09:00:00", 83], [NAME("620"), null, "09:00:00", 48]]],
     ];
     for (const [name, two, items, rows, hypocenter] of table) expect.soft([name, await pagesOf(two, items, hypocenter)]).toEqual([name, [rows]]);
     // (e) 見出しの字が多い時に一覧へ残す高さは、時刻の無い 412 を広い幅で数えない。数えると震源の字が 1 行増え、区域が次のページへ押し出される
