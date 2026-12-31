@@ -48,7 +48,10 @@ function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<strin
 function pressPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, press: PagePress): PageState {
   if (press.kind === "dot") {
     const id = pagedEew(frame);
-    return id == null ? last : { ...last, eew: { id, page: press.page, seconds: -1, level: levels.get(id) ?? -1 } };
+    if (id == null) return last;
+    // 比べる段は、1 つ前の処理が見た段と、描いてある段の低い方。描いてある段だけにすると、押す前に上がった事が消える。前の段だけにすると、下がって上がる間に押した時に戻らない（P4-SC2-AC04 (3)）
+    const drawn = levels.get(id) ?? -1;
+    return { ...last, eew: { id, page: press.page, seconds: -1, level: last.eew?.id === id ? Math.min(last.eew.level, drawn) : drawn } };
   }
   const mark = frame.cards.find((card) => card.column === press.column && card.mark != null)?.mark;
   if (mark == null) return last;

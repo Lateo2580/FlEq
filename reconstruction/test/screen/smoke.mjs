@@ -43,7 +43,7 @@ const t04 = ({ groups, collide }) => [
 const slots = (snapshot) => Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
   forms: [{ head: [head("緊急 " + i)], body: [], maxPages: null, minBodyRows: 0 }] }));
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [{ ...head("ほかのカード"), height: snapshot.smokeQuake.beside }], body: [], maxPages: null, minBodyRows: 0 }] })]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない） */ const source = (snapshot) => snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? eewCards(snapshot, 0) /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [{ ...head("ほかのカード"), height: snapshot.smokeQuake.beside }], body: [], maxPages: null, minBodyRows: 0 }] })]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない） */ const source = (snapshot) => snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
   { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
   ...slots(snapshot),
@@ -820,6 +820,12 @@ async function run() {
   mark = await boxOf(NUMBER); const slow = [...await slowTap(mark.x, mark.y, lastMark)], again = await boxOf(".mark.last .is-resume"); slow.push(...(again == null ? [] : await slowTap(again.x, again.y, lastMark)));
   const slowPage = (12 % Number(total)) + 1;
   check("P4-SC2-T04 (a) 送りと「再開」は押した時に効き、離しても番号は同じ", JSON.stringify(slow) === JSON.stringify([held(slowPage), held(slowPage), `${slowPage}/${total}`, `${slowPage}/${total}`]), JSON.stringify(slow));
+  // 受けてから描くまでの間の押下は効かない（P4-SC2-AC05 (5)）
+  const early = { before: await lastMark(), held: await hold() };
+  sequence += 1; early.received = await deliver(snapshot(sequence, plain(" 次の報"))); mark = await boxOf(NUMBER); await tap(mark.x, mark.y); early.released = await release();
+  await settle(); early.after = await lastMark(); mark = await boxOf(NUMBER); await tap(mark.x, mark.y); early.drawn = await lastMark();
+  const again2 = await boxOf(".mark.last .is-resume"); if (again2 != null) await tap(again2.x, again2.y);
+  check("P4-SC2-T04 (a) 新しい値を受けてから描くまでの間に番号を押しても変わらず、描いた後の押下で送る", early.held && early.received && early.released && early.before === `${slowPage}/${total}` && early.after === early.before && early.drawn === held((slowPage % Number(total)) + 1), JSON.stringify(early));
   // (e) キー
   await evaluate(`window.__page.right = 0; window.__requestFrame()`); await settle();
   const keys = [await chosen()];
@@ -837,6 +843,9 @@ async function run() {
   check("P4-SC2-T04 (f) 「停止中」「再開」「22/22」が 1 行に入り、「停止中」はカードの左端から 24px、「再開」との間は 12px、番号はカードの右端から 24px", wide.text === "停止中 再開 22/22" && Math.abs(wide.stopped.l - wide.sheet.l - 24) < 0.1
     && Math.abs(wide.resume.l - wide.stopped.r - 12) < 0.1 && Math.abs(wide.sheet.r - wide.number.r - 24) < 0.1 && wide.number.l - wide.resume.r >= 12 && Math.abs(wide.resume.b - wide.resume.t - 37.5) < 0.1 && wide.resume.b <= wide.sheet.b + 0.1, JSON.stringify(wide));
   results.push({ id: "P4-SC2-T04 (f) 「再開」と「22/22」の間（px）", status: "Record", detail: String(wide.number.l - wide.resume.r) });
+  // 止めた列が 1 ページに減ると、受信の描画で「停止中」が消え、次の処理では描き直さない。また増えた時は自動で 1 ページ目から（P4-SC2-AC02 (4)・AC06 (2)）
+  const shrunk = [await show(() => snapshot(sequence, ["一"])), await lastMark(), await turns(1), await show(() => snapshot(sequence, plain())), await lastMark()];
+  check("P4-SC2-T04 (a) 止めた列が 1 ページに減った後の 1 秒の処理で描き直さず、止めた事を忘れる", JSON.stringify(shrunk) === JSON.stringify([true, "", 0, true, `1/${total}`]), JSON.stringify(shrunk));
   // (g) 右ボタンで暗い右の列を押しても上がらず、字をなぞっても選ばれない
   await show(() => snapshot(sequence, plain(), 3));
   const dark = { before: await rightAt() };
@@ -881,6 +890,14 @@ async function run() {
   dot = await boxOf(".fx-eew-dots .dot", 0); dots.push(...await slowTap(dot.x, dot.y, big));
   dot = await boxOf(".fx-eew-dots .dot", 2); await tap(dot.l - 5, (await boxOf(".fx-eew-foot")).b - 6); dots.push(await big());
   check("P4-SC2-T04 (d) 大きいカードの 3 つ目の点と、その左の間を行の下の端で押すと 3 ページ目", JSON.stringify(dots) === JSON.stringify([["3", 2], ["1", 0], ["1", 0], ["3", 2]]), JSON.stringify(dots));
+  // 右の列を手前へ上げると、大きいカードは暗くなり、点は押せない。点の上を押すと、カードが戻るだけ（P4-SC2-AC04 (4)）
+  await show(() => ({ ...bigCard("20990101000095", 1)(), smokeUnder: true }));
+  const bigAt = `document.querySelector(".fx-eew")?.parentElement.id`;
+  await tap(1260, 85); const under = [await evaluate(bigAt), await evaluate(`document.querySelectorAll(".fx-eew-dots .dot").length > 2 && document.querySelectorAll(".fx-eew-dots button").length`), await big()];
+  dot = await boxOf(".fx-eew-dots .dot", -2); await tap(dot.x, dot.y); under.push(await evaluate(bigAt), await big());
+  dot = await boxOf(".fx-eew-dots .dot", 1); await tap(dot.x, dot.y); under.push(await big());
+  check("P4-SC2-T04 (d) 暗い大きいカードの点を押すと、カードが手前へ戻るだけでページは替わらず、戻った後は押せる", JSON.stringify(under) === JSON.stringify(["cards-middle", 0, ["1", 0], "cards-top", ["1", 0], ["2", 1]]), JSON.stringify(under));
+  await show(bigCard("20990101000097", 3));
   // (e) 点の選択は、同じ地震の続報では残り、別の地震のカードに替わったら残さない（Enter で、読んでいない地震のページを替えないため）
   const third = `[...document.querySelectorAll(".fx-eew-dots button")].indexOf(document.activeElement)`, swap = [];
   for (let i = 0; i < 20 && (await evaluate(third)) !== 2; i++) await key("Tab", 9);

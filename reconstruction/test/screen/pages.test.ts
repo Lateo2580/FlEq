@@ -183,5 +183,9 @@ describe("P4-SC2-T02 大きいカードの点を押すと、そのページか�
     const pressed = press(withMax(5), ticks(withMax(7), NONE, 1), 2);
     expect(pressed.eew?.page).toBe(2);
     expect(ticks(withMax(7), pressed, 1).eew?.page).toBe(0);
+    // 逆の順: 5弱 で処理 → 6弱 を描く → 押す（すぐ移る） → 次の処理で 1 ページ目
+    const raised = press(withMax(7), ticks(withMax(5), NONE, 1), 2);
+    expect(raised.eew?.page).toBe(2);
+    expect(ticks(withMax(7), raised, 1).eew?.page).toBe(0);
   });
 });

@@ -685,7 +685,8 @@ function turnPages(shown: ShellFrame): boolean {
   const last = pages, before = shownPages().stopped, counts = { ...shown.pageCount, eew: last.eew == null ? 1 : shown.innerPageCount[last.eew.id] ?? 1 };
   pages = nextPages(last, shown, frameLevels);
   const { stopped } = shownPages();
-  return before.left !== stopped.left || before.right !== stopped.right || (["left", "right", "eew"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
+  // 1 ページに減った列の「停止中」は、減った画面を描いた時に消えている
+  return (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
 }
 
 // ページの操作の上の押下なら、ページだけを替えて真を返す。新しい値を受けてから描くまでの間は、何も替えない（P4-SC2-AC05 (4)(5)）
