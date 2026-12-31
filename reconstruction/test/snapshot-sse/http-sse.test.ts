@@ -341,7 +341,7 @@ describe("P4-HTTP-HOST-001 contractBoundary", () => {
     writeFileSync(join(root, "index.html"), "<!doctype html>");
     writeFileSync(join(root, "app.js"), "1;");
     writeFileSync(join(root, "pref.overview.v1.json"), "{}");
-    const assets = { htmlPath: join(root, "index.html"), moduleDirectory: root }, detail = vi.fn<NonNullable<Parameters<typeof startDisplayServer>[0]["detail"]>>(() => { throw new Error("断った要求が詳細に届いた"); });
+    const assets = { htmlPath: join(root, "index.html"), moduleDirectory: root }, detail = vi.fn<NonNullable<Parameters<typeof startDisplayServer>[0]["detail"]>>(() => ({ response: Promise.resolve({ kind: "error", reason: "unavailable", revision: null }), done: () => {} }));
     const server = await startDisplayServer({ host, port: 0, worker: healthy, detail, browserAssets: assets, wireAssets: { ...assets, mapDirectory: root } });
     servers.push(server);
     return { server, detail };
@@ -354,15 +354,27 @@ describe("P4-HTTP-HOST-001 contractBoundary", () => {
       expect((await exchange(port, "/healthz", [`${host}:${port}`], "POST")).status, host).toBe(405);
     }
     const good = `127.0.0.1:${port}`, refused = { status: 403, body: JSON.stringify({ reason: "hostRejected" }) };
+    // 詳細の経路の全部に、受付まで届く正しいクエリを付ける（欠けた要求は受付の前に 400 で終わり、順の入れ替わりを見つけられない）
+    const query = "?streamId=s&part=index&revision=1&page=0", details = [`/api/display/domains/U-F/detail${query}`, `/api/display/domains/U-W/detail${query}`,
+      ...[["U-V", "VFVO51"], ["U-N", "VYSE50"], ["U-M", "VXSE56"]].map(([unit, family]) => `/api/display/domains/${unit}/detail?${new URLSearchParams({ streamId: "s", part: "text", id: `normal/${family}/x`, revision: JSON.stringify(["input", "", ""]) })}`), "/api/display/wire/detail?streamId=s&unit=U-Q&part=rows&revision=1&page=0"];
     const paths = ["/events", "/api/display/wire/events", "/snapshot", "/healthz", "/", "/display", "/chrome-eew/app.js", "/display/app.js", MAP_FILE,
-      ...["U-F", "U-W", "U-V"].map((unit) => `/api/display/domains/${unit}/detail`), "/api/display/wire/detail", "/no-such-path"];
-    for (const path of paths) expect(await exchange(port, path, ["rebound.example"]), path).toMatchObject(refused);
-    for (const hosts of [[`rebound.example:${port}`], [`127.0.0.1:${port + 1}`], ["127.0.0.1"], ["localhost"], [`127.0.0.1.:${port}`], [`localhost.:${port}`], [`user@${good}`], [`127.0.0.1.rebound.example:${port}`],
+      ...details, "/no-such-path"];
+    for (const path of paths) expect(await exchange(port, path, [`rebound.example:${port}`]), path).toMatchObject(refused);
+    expect(detail).not.toHaveBeenCalled();
+    for (const [index, path] of details.entries()) expect([(await exchange(port, path, [good])).status, detail.mock.calls.length], path).toEqual([503, index + 1]);
+    for (const hosts of [["rebound.example"], [`127.0.0.1:${port + 1}`], ["127.0.0.1"], ["localhost"], [`127.0.0.1.:${port}`], [`localhost.:${port}`], [`user@${good}`], [`127.0.0.1.rebound.example:${port}`],
       [`${good}.rebound.example`], [`${good},${good}`], [`${good}/`], [""], [good, "rebound.example"], ["rebound.example", good], [good, good]])
       for (const path of ["/events", "/api/display/wire/events", "/healthz"]) expect(await exchange(port, path, hosts), `${path} ${hosts.join(" + ")}`).toMatchObject(refused);
     expect(await exchange(port, "/healthz", [], "GET", "1.0")).toMatchObject(refused);
     expect(await exchange(port, "/healthz", ["rebound.example"], "POST")).toMatchObject(refused);
     expect(await exchange(port, "/healthz", ["rebound.example"], "HEAD")).toMatchObject({ status: 403, body: "" });
+    // 同じ接続の 2 つ目の要求も、その要求の Host で判定する
+    const agent = new Agent({ keepAlive: true, maxSockets: 1 }), reused: unknown[] = [];
+    onTestFinished(() => agent.destroy());
+    for (const host of [good, `rebound.example:${port}`]) reused.push(await new Promise((resolve, reject) => {
+      const sent = get({ host: "127.0.0.1", port, path: "/healthz", agent, headers: { host } }, (response) => { response.resume(); response.on("end", () => resolve([sent.reusedSocket, response.statusCode])); }).on("error", reject);
+    }));
+    expect(reused).toEqual([[false, 200], [true, 403]]);
     // 断った SSE は残らない: 8 本の上限の後でも、正しい 1 本が 1 本目として開く
     for (const path of ["/events", "/api/display/wire/events"]) {
       await Promise.all(Array.from({ length: 8 }, () => exchange(port, path, ["rebound.example"])));
@@ -372,7 +384,6 @@ describe("P4-HTTP-HOST-001 contractBoundary", () => {
       opened.on("error", () => {}); opened.destroy();
       await until(() => server.clientCount() + server.wireClientCount() === 0);
     }
-    expect(detail).not.toHaveBeenCalled();
   });
 
   it("P4-HH-T01: 測定用の IPv4 の起動はその IPv4 だけを受け、80 番の時だけ「:80」の無い形も受ける", async () => {
