@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "9e7e32d3043329343646e74496617b9ff5a1ab79",
-    "sha256": "f4b70a33162a55949c1daf0ea3c0d2b0844e177452ea4f3120b17500f0b44448",
+    "sha256": "363974fa123042af94914fff8e28a0b91c740688dfc8597793057560f26bffbe",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -142,7 +142,7 @@
     "contractId": "P4-LETTER-SPACING-001",
     "mode": "implementation",
     "objective": "情報ディスプレイの画面（reconstruction/src/display/screen/）の字の間を −0.04em にする（DS-TYPE-17、P4-LS-D-VALUE）。CSS の letter-spacing と、製品が前もって行う字の幅の計算を、同じ 1 つの値から同じ量だけ変える。CSS だけ変えると、入る字が次の行へ折れ、「…」で切れる。計算だけ変えると、描いた行が欄の右へはみ出す。変えないもの: 字の大きさ・行の高さ・カードの幅と高さの上限・段の幅の上限 420px・時計の 2 通りの矩形と件数の箱の矩形・電文から出す字・折れる所の決まりと空白の扱い（P4-EEW-LINES-001）・地図の縮尺",
-    "baseOid": "4f0227dfae8374b5ce29c3fc10d4b27af151df46",
+    "baseOid": "f9e4e4525bf5c467346cab0b878692b90371203f",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
