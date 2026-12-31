@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "2fc42f229f7102e27d63e548f0ace0b13ad6354cd068cff2ad843917d4962f75",
+    "sha256": "fdf69e2f35ed478d9419aa28dac708570453bd388d54c5e8856a846ccafa74b7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -355,7 +355,7 @@
     "persistenceUnits": [],
     "persistedFields": [],
     "nonPersistedFields": [
-      "カード・行・ページの割り（届いた値 1 つにつき 1 度作り、次の値で捨てる）",
+      "カードと行（届いた値 1 つにつき 1 度作り、次の値で捨てる）。列のページの割りは、列に出すカードの行と使える高さが同じ間は、値が替わっても前の割りを使う",
       "選んだ結果（採った値 1 つにつき 1 つ。次の値を採れば捨てる）",
       "1 つ前に採った値の組（発注 2。次の値を採れば捨てる）"
     ],
