@@ -1,0 +1,191 @@
+{
+  "meta": {
+    "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
+    "sha256": "3acdb11d6cf0ed9aa3c4b86e6a2de4682b0dcd6e65e7ef3f94caf4f64573a21c",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-HH-D-PORT",
+        "kind": "統合担当",
+        "A": "Host の port も、待ち受けている port と照らす",
+        "B": "名前だけを照らし、port は見ない",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "A の方が狭い。別の port へ転送して開く使い方だけが止まる（AC04 (1)）。npm run watch の口も同じ形（P3-REPLAY-WATCH-002 の AC03）"
+      },
+      {
+        "id": "P4-HH-D-FRAME",
+        "kind": "統合担当",
+        "A": "画面の埋め込みを全部断る（frame-ancestors 'none'）",
+        "B": "同じ機械の http://127.0.0.1 と http://localhost（どの port でも）のページだけに許す",
+        "ruling": "B",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "A だと npm run watch のページが真っ白になる。watch のページ（reconstruction/cli/watch.mjs の iframe）は、別の port から / を埋め込んでいる。B でも、別のサイトのページには埋め込めない。起動の種類で分ける形は、値が 2 つに増えるだけで、守れる物が増えない"
+      },
+      {
+        "id": "P4-HH-D-MEASURE",
+        "kind": "統合担当",
+        "A": "測定用の IPv4 で開いた server は、その IPv4 と port の Host だけを受ける",
+        "B": "測定用の起動では Host を見ない",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
+        "reason": "測定の道具は、渡した IPv4 をそのまま URL に使う（run.mjs・windows.mjs）。ほかの名前では開かない"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。表示の server が要求を受けるかだけを変え、電文の受信・判定・通知・保存・送る値は変わらない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-HTTP-HOST-001",
+    "mode": "implementation",
+    "objective": "表示の server が、自分の宛先でない Host の要求を断るようにする。今は 127.0.0.1 だけで待ち受けるが、Host を見ていない。同じ機械のブラウザで開いた別のサイトの名前が、後から 127.0.0.1 を指すように替わると、そのサイトのページが、画面へ送る値（設定した地域の番号を含む）を読める。直した後は、127.0.0.1・localhost・[::1] の名前と、待ち受けている port で来た要求だけに答える。一緒に、別のサイトのページが、この画面を中に埋め込んで押させる事も断る。設定を画面から変える契約（P4-SETTINGS-REGION-001）の前に入れる。発注は 1 回。残る差は AC04 だけに書く。",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "reconstruction/contracts/p4-http-host.json",
+      "reconstruction/contracts/p2-snapshot-sse.json",
+      "reconstruction/contracts/p3-pi-harness.json",
+      "reconstruction/contracts/p3-replay-watch-002.json",
+      "reconstruction/src/http-sse/http-sse.ts",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/cli/watch.mjs",
+      "reconstruction/test/snapshot-sse/http-sse.test.ts",
+      "reconstruction/test/map/smoke.mjs",
+      "reconstruction/test/eew-e01"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/http-sse/http-sse.ts（要求を受けた最初の確かめと、HTML 2 つの返事の header だけ）",
+      "reconstruction/test/snapshot-sse/http-sse.test.ts（T01・T02 を足すだけ）",
+      "reconstruction/test/map/smoke.mjs（中継の server が製品へ渡す Host を、製品の port に替える 1 か所だけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC05 の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "B08",
+      "B11"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P2-SNAPSHOT-SSE-001",
+      "P3-PI-HARNESS-001",
+      "P3-REPLAY-WATCH-002",
+      "P4-DISPLAY-WIRE-001",
+      "P4-MAP-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [
+      "startDisplayServer の引数と戻り値は変えない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [],
+    "outOfScope": [
+      "書き込みの経路と、Origin の確かめ（P4-SETTINGS-REGION-001）",
+      "別の端末から開く事と、合言葉（切替の後）",
+      "旧築の表示の server",
+      "npm run watch の口（もう Host と Origin を見ている、P3-REPLAY-WATCH-002）"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-HH-AC01",
+        "requirement": "Host。(1) 答えるのは、Host が 127.0.0.1・localhost・[::1] のどれかの名前（大文字と小文字は区別しない）で、port が実際に待ち受けている番号の要求だけ。80 番で待ち受けている時は、port の無い形も受ける (2) 測定用の IPv4 で開いた server は、その IPv4 と port の組だけ（P4-HH-D-MEASURE） (3) ほかの要求は、path と method に依らず 403 と {\"reason\":\"hostRejected\"}。画面の HTML・module・地図の file・healthz・snapshot・2 つの SSE・詳細の経路・無い path・GET 以外の、どれも同じ。値も、path が在るかどうかも分からない (4) 断った要求は、SSE の本数の上限と、詳細の受け付けの数に入らない (5) Host の合う要求への答えは、AC02 の header のほかは、今と 1 byte も変わらない (6) 場面: Pi のブラウザで、ある名前のサイトを開いている → その名前が 127.0.0.1 を指すように替わり、ページが /api/display/wire/events を読む → Host はそのサイトの名前なので 403 で、電文も設定した地域も渡らない",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/contracts/p3-pi-harness.json",
+          "reconstruction/contracts/p2-snapshot-sse.json"
+        ]
+      },
+      {
+        "id": "P4-HH-AC02",
+        "requirement": "埋め込み。(1) 画面の HTML 2 つ（/ と /display）の返事に、同じ機械のページ（http://127.0.0.1 と http://localhost、port は問わない）だけに埋め込みを許す header を付ける（Content-Security-Policy の frame-ancestors）。この header で、ほかの読み込みは制限しない (2) 別のサイトのページが /display を中に置いても、画面は出ない (3) npm run watch のページ（別の port）の右側には、今と同じに画面が出る",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts",
+          "reconstruction/cli/watch.mjs",
+          "reconstruction/contracts/p3-replay-watch-002.json"
+        ]
+      },
+      {
+        "id": "P4-HH-AC03",
+        "requirement": "止まる物が無い事。(1) この起草で数えた、表示の server を開く所の全部と、使う Host: 端末の案内の 1 行と利用者のブラウザ（127.0.0.1:port）、npm run watch の iframe（127.0.0.1:port）、画面・地図・chrome-eew の smoke と地図の測定（127.0.0.1:port）、測定の runner と窓の道具（既定は 127.0.0.1:port、--display-host の時はその IPv4:port）、Pi の測定（127.0.0.1:port）、試験の fetch と http.request（URL のとおり）。どれも AC01 で通る (2) 通らないのは 1 つ。地図の smoke の中継の server は、ブラウザから受けた Host（中継の port）をそのまま製品へ渡す。渡す Host を製品の port に替える (3) Pi の kiosk は旧築を開いているので、変わらない (4) 新しく見つかった、AC01 で通らない所は、AC01 を緩めずに報告する",
+        "evidenceRefs": [
+          "reconstruction/test/map/smoke.mjs",
+          "reconstruction/test/eew-e01/run.mjs",
+          "reconstruction/test/eew-e01/windows.mjs",
+          "reconstruction/cli/watch.mjs",
+          "reconstruction/src/cli/cli.ts"
+        ]
+      },
+      {
+        "id": "P4-HH-AC04",
+        "requirement": "残る差の全部。(1) SSH の転送で、手元の port と FlEq の port の番号が違うと、403 で開けなくなる（今は開ける）。例: ssh -L 9000:127.0.0.1:7789 の http://127.0.0.1:9000/ 。同じ番号で転送すれば、今と同じに開ける。作者が 2026-12-08 に決めた「events-watch は ssh -L で聴く」は、同じ番号で転送する (2) hosts の file などで付けた別の名前では開けない (3) 403 の画面には、理由の種類だけが出る。次にする事は書かない (4) ブラウザでない program は Host を自分で書けるので、同じ機械の program が値を読む事は止まらない (5) 同じ機械で動く別の server のページは、この画面を埋め込める",
+        "evidenceRefs": [
+          "reconstruction/src/http-sse/http-sse.ts"
+        ]
+      },
+      {
+        "id": "P4-HH-AC05",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) P2-SNAPSHOT-SSE-001 の AC14 と AC15 に、Host の確かめと埋め込みの header の注 (2) P3-REPLAY-WATCH-002 の「http-sse.ts は frame-ancestors も X-Frame-Options も付けない」の所 (3) p4-order-plan.md の R0 の行に commit と「実装済み」 (4) 作業ノート（repo 外）の events-watch の判断カードに、同じ番号で転送する事",
+        "evidenceRefs": [
+          "reconstruction/contracts/p2-snapshot-sse.json",
+          "reconstruction/contracts/p3-replay-watch-002.json",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-HH-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-HH-AC01"
+        ],
+        "behavior": "契約境界。本物の server へ、Host を自分で書いて送る。127.0.0.1・localhost・LOCALHOST・[::1] と実の port は今と同じ答え。別の名前・別の port・port 無し・127.0.0.1 で始まる長い名前は、SSE・/display・地図の file・無い path・POST のどれでも 403 で同じ本文。断った SSE を 8 本送った後も、正しい SSE が 1 本目として開く。測定用の IPv4 の起動は、その IPv4 だけを受け、localhost を断る"
+      },
+      {
+        "testId": "P4-HH-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-HH-AC02"
+        ],
+        "behavior": "契約境界。/ と /display の返事に frame-ancestors が在り、同じ機械の 2 つの名前だけを許す。地図の file と JSON の返事は、今と同じ header"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke と、地図の smoke を含む）、root の npm run build・npm test、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、http-sse.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "今ある試験の期待は変えない。変わるなら、変えずに止めて報告する（AC03 (4)）",
+      "足した試験が狙った理由で落ちるのを、Host の確かめを外す形と、SSE の経路だけ確かめを飛ばす形で確かめて報告する",
+      "http-sse.ts は、ほかの契約に行の番号で引かれている。行の中で書く",
+      "統合担当の確かめ: npm run watch を起こし、ページの右側に画面が出る事を見る（自動の試験は無い）",
+      "割り当ての時に統合担当が確かめる: 起草案の分岐 0 件、http-sse.ts を持つほかの契約の順（計画 §3.2）"
+    ],
+    "unresolvedQuestions": []
+  }
+}
