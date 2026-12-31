@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "ad953f760fc2f232fe4da5c4f3b58fc9b5ca85c835c7ff67036c4dd54c85be16",
+    "sha256": "e495c4f75f3168b79200cd002aa4a06dacc28158e48e0ecf6b31bec72c885bc3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -176,7 +176,7 @@
       "【発注 2】reconstruction/src/display/screen/settings-panel.ts（新しい file。枠に出す字と、出典の字）",
       "【発注 2】reconstruction/src/display/screen/main.ts・reconstruction/src/display/screen/frame.ts・reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（歯車と枠を描く・押す・閉じる所だけ）",
       "【発注 2】reconstruction/contracts/p4-display-shell.types.ts（ShellFrame に、歯車の場所の欄 1 つだけ。出さない時は null）",
-      "【発注 2】reconstruction/test/screen/settings-panel.test.ts（新しい file。T04）、reconstruction/test/screen/screen-fixture.ts（ShellFrame を組む所に欄を足すだけ）、reconstruction/test/screen/smoke.mjs（T05 の場面を足すだけ）",
+      "【発注 2】reconstruction/test/screen/settings-panel.test.ts（新しい file。T04）、reconstruction/test/screen/screen-fixture.ts（ShellFrame を組む所に欄を足すだけ）、reconstruction/test/screen/smoke.mjs（T05 の場面を足すだけ）、reconstruction/test/map/color.test.ts（色の数と、まだ無い色の一覧。open-edge を足した分だけ）",
       "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字、check-contract が FAIL にした行の引用の付け直し"
     ],
     "allowedGitCommands": [
@@ -329,7 +329,7 @@
       },
       {
         "id": "P4-SET-AC07",
-        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) p4-order-plan.md の C0・C1・C2・R0 の行は、この起草の commit で書いた。配送の時に、commit と「実装済み」を足す (2) 「起動し直すまで替わらない」と書く所のうち、画面から変えた時に当たらなくなる物: P4-TSUNAMI-LINE-001 の P4-TSL-AC11 (3)、P4-DISPLAY-SCALE-001 の AC02 (2)・AC05（値が替わるのは起動し直しの時だけ、の字）・残る差の (1)、表示設計 spec の DS-MAP-134。「画面の中に操作は無い」と書く、P4-TSUNAMI-LINE-001 の残る差 (21) と DS-MAP-132 の (4)、P4-HTTP-HOST-001 の AC04 (5) (3) 地域を変える所を P4-SETTINGS-REGION-001 と書く所（P4-REGION-READ-001・P4-EEW-DISPLAY-001 の P4-EEW-D-AREA-HALF・P4-EEW-DISPLAY-002 の P4-EEW2-D-REGION-R0）は、計画の R0 の 4 本目と読む注を足す (4) 表示設計 spec に、歯車と設定の枠の決まり（作者の答え 4 つと、統合担当の決め）。一緒に、例外を足す: アイコンを使わない（DS-ALL-17）に歯車、全部の字を 30px 以上（DS-TYPE-03）に出典の 24px、open-edge の使い道（DS-TOKEN-38）に設定の枠、列の上の余白（DS-LAYER-68）に歯車の場所、語の途中で折らない（DS-TYPE-07）と、折る所と行の数を先に決める（DS-FIT-02・03）に出典、押す操作の例外（DS-ALL-02）と押せる物の一覧（DS-LAYER-44）に歯車と枠。DS にも写す (4b) P4-DISPLAY-CAPACITY-001 の AC03 の、待たせずに公開する物の並びに、設定の値が替わった時 (4c) P4-REPL-SAVE-OVERLAY-001 と P3-CLI-REPL-001 の、保存の列が REPL の中に在ると読める所 (5) tsunamiBlink と displayScale の config set の後の 1 行は、そのまま正しい（端末から変えた時は起動し直しが要る）",
+        "requirement": "改める字（統合担当、配送の commit。行の中の置き換えで、行を足さない）: (1) p4-order-plan.md の C0・C1・C2・R0 の行は、この起草の commit で書いた。配送の時に、commit と「実装済み」を足す (2) 「起動し直すまで替わらない」と書く所のうち、画面から変えた時に当たらなくなる物: P4-TSUNAMI-LINE-001 の P4-TSL-AC11 (3)、P4-DISPLAY-SCALE-001 の AC02 (2)・AC05（値が替わるのは起動し直しの時だけ、の字）・残る差の (1)、表示設計 spec の DS-MAP-134。「画面の中に操作は無い」と書く、P4-TSUNAMI-LINE-001 の残る差 (21) と DS-MAP-132 の (4)、P4-HTTP-HOST-001 の AC04 (5) (3) 地域を変える所を P4-SETTINGS-REGION-001 と書く所（P4-REGION-READ-001・P4-EEW-DISPLAY-001 の P4-EEW-D-AREA-HALF・P4-EEW-DISPLAY-002 の P4-EEW2-D-REGION-R0）は、計画の R0 の 4 本目と読む注を足す (4) 表示設計 spec に、歯車と設定の枠の決まり（作者の答え 4 つと、統合担当の決め）。一緒に、例外を足す: アイコンを使わない（DS-ALL-17）に歯車、全部の字を 30px 以上（DS-TYPE-03）に出典の 24px、open-edge の使い道（DS-TOKEN-38）に設定の枠、列の上の余白（DS-LAYER-68）に歯車の場所、語の途中で折らない（DS-TYPE-07）と、折る所と行の数を先に決める（DS-FIT-02・03）に出典、押す操作の例外（DS-ALL-02）と押せる物の一覧（DS-LAYER-44）に歯車と枠。DS にも写す (4b) P4-DISPLAY-CAPACITY-001 の AC03 の、待たせずに公開する物の並びに、設定の値が替わった時 (4c) P4-REPL-SAVE-OVERLAY-001 と P3-CLI-REPL-001 の、保存の列が REPL の中に在ると読める所 (4d) P4-DISPLAY-COLOR-001 の AC01 (1)(2) と表の §1 の「38 色」「足さない 8 色」に、open-edge を足して 39 色・7 色になった事 (5) tsunamiBlink と displayScale の config set の後の 1 行は、そのまま正しい（端末から変えた時は起動し直しが要る）",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md",
           "reconstruction/contracts/p4-tsunami-line.json",
