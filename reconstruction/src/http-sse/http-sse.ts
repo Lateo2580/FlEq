@@ -148,7 +148,7 @@ type DisplayServerOptions = Readonly<{
   // AC15: A9 HTML entry and flat ES module directory, served same-origin; absent keeps the 3 endpoints only.
   browserAssets?: Readonly<{ htmlPath: string; moduleDirectory: string }>;
   // P3-UFP-AC08: 無ければ詳細の経路は出さない（404）。
-  detail?: DetailPort; wireAssets?: Readonly<{ htmlPath: string; moduleDirectory: string; mapDirectory?: string }>; // P4-DW-AC01: 新しい描画の骨組み（無ければ出さない）。P4-MAP-AC01 (2): mapDirectory は形の file の dir（無ければ /display/map/ は 404）
+  detail?: DetailPort; settings?: SettingsPort; /* P4-SET-AC01 (7): 無ければ書き込みの経路は 405 */ wireAssets?: Readonly<{ htmlPath: string; moduleDirectory: string; mapDirectory?: string }>; // P4-DW-AC01: 新しい描画の骨組み（無ければ出さない）。P4-MAP-AC01 (2): mapDirectory は形の file の dir（無ければ /display/map/ は 404）
 }>;
 
 // The Node http owner of the latest snapshot and the ServerResponse objects (B11).
@@ -193,7 +193,7 @@ async function startDisplayServer(options: DisplayServerOptions) {
 
   const server: Server = createServer((request: IncomingMessage, response: ServerResponse) => { const hosts = request.headersDistinct.host; if (hosts?.length !== 1 || !acceptedHosts(options.host, request.socket.localPort ?? 0).includes(hosts[0].toLowerCase())) return json(response, 403, JSON.stringify({ reason: "hostRejected" })); // P4-HH-AC01: どの経路の判定よりも先。headers.host は Host が 2 つの時に 1 つ目だけを見せるので、headersDistinct で数える
     const path = request.url?.split("?")[0];
-    if (request.method !== "GET") return json(response, 405, JSON.stringify({ reason: "methodNotAllowed" }));
+    if (request.method === "POST" && path === SETTINGS_PATH && options.settings != null && options.host === "127.0.0.1") return serveSetting(options.settings, request, response); if (request.method !== "GET") return json(response, 405, JSON.stringify({ reason: "methodNotAllowed" }));
     const assets = options.browserAssets;
     const wire = options.wireAssets, wireModule = wire == null || path == null ? null : WIRE_MODULE_PATH.exec(path)?.[1]; if (wire != null && path === WIRE_HTML_PATH) return asset(response, wire.htmlPath, "text/html; charset=utf-8"); if (wire != null && wireModule != null) return asset(response, join(wire.moduleDirectory, `${wireModule}.js`), "text/javascript; charset=utf-8"); const mapFile = wire?.mapDirectory == null || path == null ? null : WIRE_MAP_PATH.exec(path)?.[1]; if (wire?.mapDirectory != null && mapFile != null) return insideFile(wire.mapDirectory, mapFile, (file) => asset(response, file, "application/json; charset=utf-8"), () => json(response, 404, JSON.stringify({ reason: "notFound" }))); if (assets != null && path === "/") return asset(response, assets.htmlPath, "text/html; charset=utf-8"); // P4-DW-AC01: 新しい描画の path
     const moduleName = assets == null || path == null ? null : MODULE_PATH.exec(path)?.[1];
@@ -461,4 +461,51 @@ const FRAME_ANCESTORS = "frame-ancestors http://127.0.0.1:* http://localhost:*";
 function acceptedHosts(host: DisplayServerOptions["host"], port: number): readonly string[] {
   const names = typeof host === "string" ? ["127.0.0.1", "localhost", "[::1]"] : [host.measurementAddress];
   return names.flatMap((name) => port === 80 ? [name, `${name}:80`] : [`${name}:${port}`]);
+}
+
+// ---- P4-SETTINGS-REGION-001 発注 1 ----
+const SETTINGS_PATH = "/api/display/settings", SETTING_BYTES = 1_024, SETTING_MS = 2_000, SETTING_WAITING = 8;
+const SETTING_REFUSED = { invalid: [400, "invalidSetting"], failed: [500, "saveFailed"], unavailable: [503, "unavailable"] } as const;
+// waiting は保存が終わっていない件数。server ごとに数えると、display off → on の間に残った分が上限から外れるので、host が同じ object を渡し続ける（P4-SET-RES-02）。
+type SettingsPort = { waiting: number; save(key: string, value: unknown): Promise<"saved" | keyof typeof SETTING_REFUSED> };
+
+// P4-SET-AC01 (2) ハ: 組み直した字と byte で比べる。同じ欄の重なり・余分な欄・空き・不正な UTF-8 は、どれもここで外れる。
+function parseSetting(body: Buffer): Readonly<{ key: string; value: unknown }> | null {
+  let parsed: unknown;
+  try { parsed = JSON.parse(body.toString("utf8")); } catch { return null; }
+  if (parsed == null || typeof parsed !== "object" || !("key" in parsed) || typeof parsed.key !== "string" || !("value" in parsed)) return null;
+  const setting = { key: parsed.key, value: parsed.value };
+  return body.equals(Buffer.from(JSON.stringify(setting))) ? setting : null;
+}
+function serveSetting(settings: SettingsPort, request: IncomingMessage, response: ServerResponse): void {
+  // 断る時は本文を読み残しうるので、接続ごと閉じる。
+  const refuse = (status: number, reason: string): void => { if (response.destroyed) return; response.setHeader("connection", "close"); sendJson(response, status, JSON.stringify({ reason })); };
+  const { origin, "content-type": types } = request.headersDistinct;
+  if (request.socket.remoteAddress !== "127.0.0.1" || origin?.length !== 1 || origin[0] !== `http://${request.headers.host}`) return refuse(403, "originRejected");
+  if (types?.length !== 1 || types[0].split(";")[0].trim().toLowerCase() !== "application/json") return refuse(415, "contentTypeRejected");
+  const chunks: Buffer[] = [];
+  let bytes = 0;
+  const leave = () => { clearTimeout(timer); request.off("data", receive).off("end", finish); };
+  const receive = (chunk: Buffer) => {
+    bytes += chunk.byteLength;
+    if (bytes > SETTING_BYTES) { leave(); return refuse(413, "bodyTooLarge"); }
+    chunks.push(chunk);
+  };
+  // save まで await を挟まない。挟むと、後から来た REPL の変更が列で先に並ぶ（P4-SET-AC02 (4)）。
+  const finish = () => {
+    leave();
+    const setting = parseSetting(Buffer.concat(chunks));
+    if (setting == null) return refuse(...SETTING_REFUSED.invalid);
+    if (settings.waiting >= SETTING_WAITING) return refuse(429, "busy");
+    settings.waiting += 1;
+    // 数えを戻すのは保存の終わり。切れた時に戻すと、切って送り直すだけで上限を越える。
+    void settings.save(setting.key, setting.value).catch(() => "failed" as const).then((result) => {
+      settings.waiting -= 1;
+      if (result !== "saved") { const [status, reason] = SETTING_REFUSED[result]; return refuse(status, reason); }
+      if (!response.destroyed) sendJson(response, 200, JSON.stringify({ result }));
+    });
+  };
+  const timer = setTimeout(() => { leave(); refuse(408, "bodyTimeout"); }, SETTING_MS).unref();
+  request.on("data", receive).on("end", finish);
+  response.once("close", leave);
 }
