@@ -21,7 +21,7 @@ export type ShellCardForm = Readonly<{ head: readonly ShellRow[]; body: readonly
 // slot は最上層の緊急地震速報の場所の列と段の番号（右の列の段 0〜2 が 0〜2、左の列の段 0〜2 が 3〜5。P4-EEW2-AC04 (1)）で、null なら中間の層で列に入る。report が在って slot が null の物は、列へ下ろした取消のカード（P4-EEW-CANCEL-CARD-001）。
 // report は緊急地震速報のカードの報の区分（ほかのカードは null、P4-EEW2-AC07 (1)）、cancelHeight は取消のカードの中身の高さ（px。取消でないカードとほかのカードは null、AC04 (1)）。
 // mayHide は、どの形も入らないときに出さなくてよいカード（今日の地震だけ、DS-QROW-18）。
-// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、列の外に描くとき（緊急地震速報の場所・開いたカード）に番号のページを forms[0]・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。coveredName は、覆われて暗い間に縦書きの箱に出す名前（省ける。空でない字。省けば箱を出さない。左の列の slot の無いカードだけに効く。P4-COVERED-NAME-001）。staysRaised は、手前へ上げた後にもう 1 回押しても下げない印（省ける。省けば緊急地震速報のカードが手前へ戻る。P4-RAISE-AGAIN-001）。
+// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、緊急地震速報の場所と、開いたカードと、列の中の押して開けないカード（P4-TSUNAMI-CARD-001）を描くときに、番号のページを forms・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。coveredName は、覆われて暗い間に縦書きの箱に出す名前（省ける。空でない字。省けば箱を出さない。左の列の slot の無いカードだけに効く。P4-COVERED-NAME-001）。staysRaised は、手前へ上げた後にもう 1 回押しても下げない印（省ける。省けば緊急地震速報のカードが手前へ戻る。P4-RAISE-AGAIN-001）。
 export type ShellEewReport = "forecast" | "warning" | "cancel";
 export type ShellCard = Readonly<{
   id: string; column: ShellColumn; place: number; take: number; slot: number | null; mayHide: boolean; token: string | null; inner: readonly [readonly ShellRow[], ...(readonly ShellRow[])[]] | null;
