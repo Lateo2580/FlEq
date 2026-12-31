@@ -228,5 +228,8 @@ describe("P4-DSC-T07 the rows at the top centre while a tsunami line is drawn", 
     };
     expect([stack(8, shapes), stack(9, shapes)]).toEqual([["予測震度", 596, 88, 1017.5], ["予測震度", null, 80, 1009.5]]);
     expect([stack(9, null), stack(10, null)].map((item) => item.slice(0, 3))).toEqual([[null, 596, 88], [null, null, 80]]);
+    // 件数の箱（100% では上端 863）が下の中央に在る時は、その上端まで
+    const boxed = (count: number) => { const frame = drawn(sea(withEew(empty, Array.from({ length: 6 }, (_, i) => moved(one, i)), 2), 100, { notices: Array.from({ length: count }, () => notice()) }), { map: shapes }); return [frame.more?.rect.y, frame.mapTitle, frame.statusLeft == null, titleTop(frame.status, 100) + 41.5]; };
+    expect([boxed(7), boxed(8)]).toEqual([[863, "予測震度", false, 809.5], [863, "予測震度", true, 849.5]]);
   });
 });
