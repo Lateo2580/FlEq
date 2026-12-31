@@ -65,10 +65,10 @@ describe("P4-TSS-T02 観測点の表の要求と状態は、見出し・応答�
     // (d) 失敗（null は、通信の失敗・5 秒・200 のほかの応答）と、形の合わない 1 地点。30 秒の取り直し
     const broken = (change: object) => { const ask = { id: "A", revision: "1", page: 0 } as Ask, whole = answer(ask, 2); return { ...whole, items: [{ index: 0, item: station("0") }, { index: 1, item: { ...station("1"), ...change } }] }; };
     const bodies: readonly (readonly [string, unknown])[] = [["503", null], ["名前が無い", broken({ name: undefined })], ["高さの数が字", broken({ maxHeight: { dateTimeRaw: null, condition: null, height: { value: { kind: "number", value: "1", raw: "1" }, condition: null, description: null } } })],
-      ["知らない種類の値", broken({ maxHeight: { dateTimeRaw: null, condition: null, height: { value: { kind: "other", raw: "1" }, condition: null, description: null } } })], ["違う版", { ...answer({ id: "A", revision: "1", page: 0 } as Ask), revision: "9" }], ["409 の中身", { kind: "error", reason: "versionChanged", revision: null }]];
+      ["知らない種類の値", broken({ maxHeight: { dateTimeRaw: null, condition: null, height: { value: { kind: "other", raw: "1" }, condition: null, description: null } } })], ["違う版", { ...answer({ id: "A", revision: "1", page: 0 } as Ask, 2), revision: "9" }], ["409 の中身", { kind: "error", reason: "versionChanged", revision: null }]];
     for (const [name, body] of bodies) {
       const failed = line();
-      failed.follow([report("A", "1")]); failed.wait(3); failed.reply(body);
+      failed.follow([report("A", "1", 2)]); failed.wait(3); failed.reply(body);
       failed.wait(26);
       expect([name, failed.shown(), failed.asked.length]).toEqual([name, "取れない", 1]);
       failed.wait(1); // 前の要求を出してから 30 秒
@@ -120,5 +120,22 @@ describe("P4-TSS-T02 観測点の表の要求と状態は、見出し・応答�
     const twice = line();
     twice.follow([report("A", "1"), report("A", "1")]); twice.reply();
     expect([twice.asked, twice.shown()]).toEqual([["A1/0"], "そろった 1 1"]);
+  });
+
+  it("(i) 届いた番号が見出しの数まで 1 つずつ続かない応答は、欠けたまま完了にも、要求の繰り返しにもならない", () => {
+    const seats = (...indexes: readonly number[]) => indexes.map((index) => ({ index, item: station(String(index)) })), lost = (...indexes: readonly number[]) => indexes.map((index) => ({ index, reason: "pageBudget" }));
+    const rows: readonly (readonly [string, object, string])[] = [
+      ["空のページ", { items: [] }, "取れない"], ["空のページで、続きが在る", { items: [], pageCount: 1000 }, "取れない"], ["全部届いたのに、続きが在る", { items: seats(0, 1, 2), pageCount: 1000 }, "取れない"],
+      ["途中なのに、続きが無い", { items: seats(0, 1) }, "取れない"], ["見出しより多い", { items: seats(0, 1, 2, 3) }, "取れない"], ["重複", { items: seats(0, 1, 1) }, "取れない"], ["欠番", { items: seats(0, 2, 3) }, "取れない"],
+      ["落ちた地点と重なる", { items: seats(0, 1), omitted: lost(1) }, "取れない"], ["落ちた地点に番号が無い", { items: seats(0, 1), omitted: [{}] }, "取れない"], ["間の 1 地点が落ちた", { items: seats(0, 2), omitted: lost(1) }, "そろった 1 2"]];
+    for (const [name, change, want] of rows) {
+      const one = line();
+      one.follow([report("A", "1", 3)]); one.reply({ ...answer(one.ask, 3), ...change });
+      expect([name, one.shown(), one.asked]).toEqual([name, want, ["A1/0"]]);
+    }
+    // 2 ページ目が、1 ページ目の続きから始まらない
+    const again = line();
+    again.follow([report("A", "1", 150)]); again.reply(answer(again.ask, 150)); again.reply({ ...answer(again.ask, 150), items: seats(...Array.from({ length: 50 }, (_, i) => i)) });
+    expect([again.shown(), again.asked]).toEqual(["取れない", ["A1/0", "A1/1"]]);
   });
 });

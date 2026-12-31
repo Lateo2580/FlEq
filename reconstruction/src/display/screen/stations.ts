@@ -8,8 +8,8 @@ const RETRY_MS = 30_000;
 // カードが使う観測の見出し 1 つ。stations はその報の観測点の数
 type StationReport = Readonly<{ id: string; rev: string; stations: number }>;
 type StationAsk = Readonly<{ id: string; revision: string; page: number; streamId: string; at: number }>;
-// got は取りかけの観測点で、page は次に取る番号。done は今の版がそろった印、retryAt は次の要求を出してよい時刻
-type Entry = Readonly<{ id: string; rev: string; got: readonly TsunamiStation[]; omitted: number; page: number; done: boolean; retryAt: number; shown: ShellStationTable | null }>;
+// stations はその版の観測点の数。got は取りかけの観測点で、page は次に取る番号。done は今の版がそろった印、retryAt は次の要求を出してよい時刻
+type Entry = Readonly<{ id: string; rev: string; stations: number; got: readonly TsunamiStation[]; omitted: number; page: number; done: boolean; retryAt: number; shown: ShellStationTable | null }>;
 // entries の並びが待ちの順。tables は、中身が替わった時だけ別の object にする（カードの作り直しと描き直しの印を兼ねる）
 type StationState = Readonly<{ streamId: string; entries: readonly Entry[]; asking: StationAsk | null; tables: ShellStations }>;
 const NO_STATIONS: StationState = { streamId: "", entries: [], asking: null, tables: new Map() };
@@ -21,7 +21,7 @@ function settle(streamId: string, entries: readonly Entry[], asking: StationAsk 
 }
 
 // 1 ページ目から取る形。観測点が 0 の版は、要求なしでそろう
-const begin = ({ id, rev, stations }: StationReport, shown: ShellStationTable | null): Entry => ({ id, rev, got: [], omitted: 0, page: 0, done: stations === 0, retryAt: 0, shown: stations === 0 ? { kind: "ready", rev, stations: [], omitted: 0 } : shown });
+const begin = ({ id, rev, stations }: StationReport, shown: ShellStationTable | null): Entry => ({ id, rev, stations, got: [], omitted: 0, page: 0, done: stations === 0, retryAt: 0, shown: stations === 0 ? { kind: "ready", rev, stations: [], omitted: 0 } : shown });
 
 // 値を受けた時。要求の途中の見出しの版か streamId が替わるか、見出しが無くなれば、asking が替わる（呼ぶ側がその場で打ち切る）
 function followStations(state: StationState, streamId: string, reports: readonly StationReport[]): StationState {
@@ -52,8 +52,8 @@ function askStations(state: StationState, now: number): StationState {
 function answerStations(state: StationState, ask: StationAsk, body: unknown): StationState {
   const entry = state.entries.find(({ id }) => id === ask.id);
   if (state.asking !== ask || entry == null) return state;
-  const read = readPage(body, ask), page = ask.page + 1;
-  const got = [...entry.got, ...(read?.stations ?? [])], omitted = entry.omitted + (read?.omitted ?? 0), done = read != null && page >= read.pageCount;
+  const read = readPage(body, ask, entry), page = ask.page + 1;
+  const got = [...entry.got, ...(read?.stations ?? [])], omitted = entry.omitted + (read?.omitted ?? 0), done = got.length + omitted === entry.stations;
   const next: Entry = read == null ? { ...entry, got: [], omitted: 0, page: 0, retryAt: ask.at + RETRY_MS, shown: FAILED }
     : done ? { ...entry, got: [], done, shown: { kind: "ready", rev: entry.rev, stations: got, omitted } } : { ...entry, got, omitted, page };
   return settle(state.streamId, [...state.entries.filter((item) => item !== entry), next], null, state.tables);
@@ -88,11 +88,15 @@ function station(value: unknown): TsunamiStation {
     firstHeight: { arrivalTimeRaw: wordOrNull(first.arrivalTimeRaw), initial: wordOrNull(first.initial), condition: wordOrNull(first.condition) },
     maxHeight: { dateTimeRaw: wordOrNull(max.dateTimeRaw), condition: wordOrNull(max.condition), height: max.height === null ? null : height(max.height) } };
 }
-function readPage(body: unknown, { id, revision, page }: StationAsk): Readonly<{ stations: readonly TsunamiStation[]; omitted: number; pageCount: number }> | null {
+// 届いた地点と落ちた地点の番号は、合わせて、取りかけの続きから 1 つずつ続く。見出しの数にちょうど届いたページだけが最後のページ。どちらかが違えば、欠けた表か、終わらない要求になる
+function readPage(body: unknown, { id, revision, page }: StationAsk, entry: Entry): Readonly<{ stations: readonly TsunamiStation[]; omitted: number }> | null {
   try {
     const answer = record(body);
     if (answer.kind !== "ok" || answer.part !== "stations" || answer.id !== id || answer.revision !== revision || answer.page !== page) return null;
-    return { stations: list(answer.items).map((item) => station(record(item).item)), omitted: list(answer.omitted).length, pageCount: amount(answer.pageCount) };
+    const items = list(answer.items).map(record), omitted = list(answer.omitted).map(record), from = entry.got.length + entry.omitted, all = from + items.length + omitted.length;
+    for (let at = from, i = 0, k = 0; at < all; at++) if (items[i]?.index === at) i++; else if (omitted[k]?.index === at) k++; else return null;
+    if (all === from || all > entry.stations || (all === entry.stations) === (page + 1 < amount(answer.pageCount))) return null;
+    return { stations: items.map(({ item }) => station(item)), omitted: omitted.length };
   } catch { return null; }
 }
 

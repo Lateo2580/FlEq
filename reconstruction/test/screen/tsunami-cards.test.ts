@@ -9,6 +9,7 @@ import { stationReports, stationsFrom, tsunamiCards } from "../../src/display/sc
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { detailOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { executionPlaces, runtimeUnits } from "../../src/runtime/unit-coverage";
+import { recoveryChanges } from "../../src/units/tsunami/tsunami-unit";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { emptyTsunami, fixture, projected, wire } from "../display-wire/display-wire-fixture";
 import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture";
@@ -334,15 +335,21 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
       state = step.state; previous = result.state; sample = settled(result.snapshot);
     }
     const base = restoreOwner({ runId: "run", place: "urgent", clock: clock(seenAt), restored: Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === "urgent").map((unit) => [unit, { kind: "empty" }])) }, linkedUnitTable, linkedUnitCodecs).state;
-    const owner = { ...base, units: { ...base.units, "U-T": state } };
-    let taken = askStations(followStations(NO_STATIONS, sample.streamId, stationReports(sample)), 0);
-    for (let ask = taken.asking; ask != null; ask = taken.asking) taken = askStations(answerStations(taken, ask, JSON.parse(JSON.stringify(detailOwner(owner, { unit: "U-T", part: "stations", id: ask.id, revision: ask.revision, page: ask.page })))), 0);
+    const taking = (snapshot: DisplayWireSnapshot, owner: Parameters<typeof detailOwner>[0]): ShellStations => {
+      let taken = askStations(followStations(NO_STATIONS, snapshot.streamId, stationReports(snapshot)), 0);
+      for (let ask = taken.asking; ask != null; ask = taken.asking) taken = askStations(answerStations(taken, ask, JSON.parse(JSON.stringify(detailOwner(owner, { unit: "U-T", part: "stations", id: ask.id, revision: ask.revision, page: ask.page })))), 0);
+      return taken.tables;
+    };
     // 「観測中」の行は、5 字の名前から 1 行（492px）に入らない
-    const two = listed(sample, taken.tables, seenAt);
+    const two = listed(sample, taking(sample, { ...base, units: { ...base.units, "U-T": state } }), seenAt);
     expect(two.pages.flat().filter((words) => !/^(海岸|沖合)の観測/.test(words))).toEqual(["釜石　3.2m　重要　上昇中", "第1波 14:46 押し　最大 14:56", "むつ市関根浜　観測中", "第1波 14:48 押し", "宮古　観測中　第1波 14:48", "大船渡　観測中　第1波 14:46 引き", "石巻市鮎川　観測中", "第1波 14:46 押し",
       "青森八戸沖　1.0m　重要", "第1波 14:51 押し　最大 14:52", "岩手沖90kmA　0.5m　重要　上昇中", "第1波 14:48 押し　最大 14:52", "岩手釜石沖　観測中", "第1波 14:50 引き", "岩手宮古沖　観測中", "第1波 14:50 引き"]);
     expect(two.pages.flat().filter((words) => words.startsWith("沖合の観測")).every((words) => words === "沖合の観測|14:55 発表")).toBe(true);
     expect(two.base.pages.flat().filter((words) => words.startsWith("青森八戸沖"))).toHaveLength(1);
+    // 250 地点で、応答の大きさの上限で落ちる地点が在る時も、製品の応答の番号は見出しの数まで続く
+    const many = { ...state, observations: state.observations.map((item) => ({ ...item, stations: Array.from({ length: 250 }, (_, i) => ({ ...item.stations[0], code: String(i), name: i % 3 === 0 ? "長".repeat(700) : "短" })) })) };
+    const full = settled(projected(await wire({ tsunami: many }, recoveryChanges(emptyTsunami(), many), null)).snapshot), tables = taking(full, { ...base, units: { ...base.units, "U-T": many } });
+    expect(stationReports(full).map(({ id, stations: count }) => { const got = tables.get(id); return got?.kind === "ready" && got.omitted > 0 && [count, got.stations.length + got.omitted]; })).toEqual([[250, 250], [250, 250]]);
 
     // (d) 版の違う表・空の表
     for (const other of [ready(stations, 0, "old"), ready([])]) expect(listed(noto, new Map([["o", other]]), at("20:31")).full.card).toEqual(night.base.card);
@@ -350,5 +357,9 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
     const wrong = "観測点の一覧を表示できません", broken = new Proxy(stations[0], { get: () => { throw new Error("作り物"); } });
     for (const other of [{ kind: "failed" } as const, ready([broken])]) expect(listed(noto, new Map([["o", other]]), at("20:31")).pages).toEqual([[HEAD, wrong]]);
     expect(listed(noto, new Map([["o", ready(stations, 2)]]), at("20:31")).pages[0].slice(0, 3)).toEqual([HEAD, "ほか 2 地点は表示できません", "輪島港　1.2m以上"]);
-  });
+    // (f) 数の前後の空白・見出しの箱と同じ順（数にならない高さは、高さの無い地点より前）・改行の無い長い名前（全部の字から 1 字ずつ削ると約 29 秒で、この試験の時間の上限 5 秒を越える）
+    const raw = (name: string, value: string, condition: string | null = null): TsunamiStation => ({ ...sent({ name, first: null }), maxHeight: { dateTimeRaw: null, condition: null, height: { value: { kind: "text", value, raw: value }, condition, description: null } } });
+    const rows = listed(noto, new Map([["o", ready([sent({ name: "甲", cond: "観測中", first: null }), raw("乙", "NaN"), raw("丙", "1.2\n", "1.2m以上"), sent({ name: "丁".repeat(16_384), h: "３ｍ", first: null })])]]), at("20:31")).pages.flat().filter((words) => words !== HEAD);
+    expect(rows.map((words) => words.replace(/丁+/, "丁"))).toEqual(["丁", "丁…", "3m", "最大 16:40", "乙", "丙　1.2m以上", "甲　観測中"]);
+  }, 5_000);
 });

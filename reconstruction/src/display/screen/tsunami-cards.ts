@@ -39,8 +39,8 @@ function folded(value: string, first: number, rest: number): string[] {
 }
 // 名前は多くて max 行。越える時だけ最後の行の終わりを「…」で切る（AC07 (6)）
 function clipped(name: string, width: number, max: number): string[] {
-  const chars = [...name];
-  let rows = lines(name, SIZE, width, 700);
+  const chars = [...name].slice(0, 100); // 100 字は 2 行に入らない。先に切らないと、長い名前で字の数の 2 乗の計算になる
+  let rows = lines(chars.join(""), SIZE, width, 700);
   for (let k = chars.length - 1; rows.length > max && k > 0; k--) rows = lines(`${chars.slice(0, k).join("")}…`, SIZE, width, 700);
   return rows;
 }
@@ -68,7 +68,7 @@ function heightOf(height: DisplayValueText | null, condition: DisplayCutText | n
   if (height.cut) return cutHeight(height.v);
   if (height.v.trim() === "" || !Number.isFinite(Number(height.v))) return null;
   const over = has("以上", condition);
-  return { text: `${height.v}m${over ? "以上" : ""}`, cut: false, value: Number(height.v) + (over ? 1e-6 : 0) };
+  return { text: `${height.v.trim()}m${over ? "以上" : ""}`, cut: false, value: Number(height.v) + (over ? 1e-6 : 0) };
 }
 const valueOf = (height: Height | null): number => height?.value ?? -1;
 // 入らない時だけ、小数点より下の終わりの 0 を省く（P4-TCD-D-FIT）。切れた字の 0 は、続きが読めなかった字なので残す
@@ -315,10 +315,10 @@ const usedReports = (snapshot: DisplayWireSnapshot, picked: Picked) => [true, fa
   return (["VTSE51", "VTSE52"] as const).flatMap((family) => reports.filter((report) => report.family === family).map((report) => ({ report, other: !own }))); });
 const whole = (value: string | null): DisplayCutText | null => (value == null ? null : { text: value, cut: false });
 // 高さの字は見出しと同じ heightOf で読む。比べる数だけは、見出しの top の選び方（display-wire.ts の heightValue と openEnded）に合わせて、電文の数で見る（P4-TSO-AC02 (3)）
-function stationHeight(height: TsunamiHeight | null): Readonly<{ height: Height; value: number; open: boolean }> | null {
-  if (height == null || height.value.kind === "missing") return null;
+function stationHeight(height: TsunamiHeight | null): Readonly<{ height: Height | null; value: number; open: boolean }> | null {
+  if (height == null || height.value.kind === "missing" || (height.value.raw.trim() === "" && (height.description ?? "") === "")) return null; // 高さの無い地点の分け方も、見出しと同じ（display-wire.ts の blankHeight）
   const { value, condition, description } = height, read = heightOf({ v: value.raw, desc: description, cut: false }, whole(condition));
-  return read == null ? null : { height: read, value: value.kind === "number" ? value.value : value.kind === "range" ? value.value - (value.bound === "upper" ? 1e-9 : 0) : -Infinity, open: /以上|超/.test(description ?? "") };
+  return { height: read, value: value.kind === "number" ? value.value : value.kind === "range" ? value.value - (value.bound === "upper" ? 1e-9 : 0) : -Infinity, open: /以上|超/.test(description ?? "") };
 }
 const spaced = (...words: readonly string[]): string => words.filter((word) => word !== "").join("　"), inRow = (value: string): boolean => fits(wide(value, SIZE), INNER);
 function firstWave({ arrivalTimeRaw, initial, condition }: TsunamiStation["firstHeight"], today: string | null): string {
@@ -422,7 +422,7 @@ function cardOf(snapshot: DisplayWireSnapshot, picked: Picked, nowMs: number, ta
 const tsunamiCards: ShellCardSource = (snapshot, nowMs, tables = NO_TABLES) => {
   const picked = pick(snapshot);
   if (picked != null) return [() => cardOf(snapshot, picked, nowMs, tables).card];
-  const { progress, word } = stateOf(snapshot);
+  made = null; const { progress, word } = stateOf(snapshot); // カードが無くなれば、表も持たない（P4-TSS-AC02 (6)）
   return progress == null || word == null ? [] : [() => lowCard(word)];
 };
 
