@@ -178,11 +178,14 @@ describe("P4-TCD-T03 the edges of the card", () => {
     const names = (codes: readonly string[]) => codes.map((code) => areaName("tsunamiArea", code));
     expect(areasIn(heights.card).map(({ box, words }) => [box, words[0]])).toEqual([["巨大", "300"], ["高い", "250"], ["10m超", "240"], ["10m", "230"], ["4m", "220"], ["", "200"], ["", "201"], ["10m…", "202"], ["10m…", "210"]].map(([box, code]) => [box, areaName("tsunamiArea", code)]));
     expect([heights.fixed, JSON.stringify(heights.pages).match(/NaN|不明/)]).toEqual([[`予想|巨大|${names(["300"])[0]}`], null]);
-    // 説明の字が無く、数が途中で切れて届いた高さも、数として読まない（「3」と 0 が 32 個 → 0m に見える）。観測も同じ
-    const zeros = value(null, "0".repeat(32), true), torn = show({ forecasts: [forecast("16:35", [warn(zeros, "200"), warn("１ｍ", "340")])], observations: [observation("16:35", { ...WAJIMA, h: zeros })] });
-    expect([torn.fixed[0], torn.fixed.slice(1).join(""), JSON.stringify(torn.pages).match(/0m/)]).toEqual([`予想|1m|${names(["340"])[0]}`, `観測|${"0".repeat(32)}…`, null]);
-    // 切れた小数の 0 は、入らなくても省かない
-    expect(show({ forecasts: [forecast("16:35", [warn(value(null, `1.${"0".repeat(30)}`, true))])] }).pages[0].join("")).toContain(`1.${"0".repeat(30)}…`);
+    // 途中で切れて届いた高さは、どの場所でも、届いた字の先頭と「…」の 1 語で 1 行。「m」を付けず、ページもまたがない
+    for (const [sent, desc] of [["0".repeat(32), null], [`1.${"0".repeat(30)}`, null], [`3.${"0".repeat(94)}`, `3.${"0".repeat(94)}`]] as const) {
+      const torn = value(desc, sent, true), found = { ...WAJIMA, h: torn };
+      const item = show({ forecasts: [forecast("16:35", [warn(torn, "200"), warn("１ｍ", "340")])], observations: [observation("16:35", found), observation("16:36", found, { family: "VTSE52", estimations: [estimate("360", torn)] })] });
+      const words = (item.card.inner ?? []).flat().flatMap(textsOf).map(({ text }) => text).filter((word) => /\d{4}/.test(word)), whole = words.flatMap((word) => /[\d.]+…(?!\d)/.exec(word) ?? []);
+      expect([item.fixed[0], words.length >= 5, whole.length === words.length, whole.every((word) => sent.startsWith(word.slice(0, -1)) && word.length > 15), words.some((word) => word.includes("m"))]).toEqual([`予想|1m|${names(["340"])[0]}`, true, true, true, false]);
+      expect(show({ forecasts: [forecast("16:35", [warn(torn, "360")])] }).pages).toHaveLength(1);
+    }
     // 高さの字を作れない観測点は、固定の段に数えない（AC02 (2)）
     expect(show({ forecasts: [forecast("20:30", [area("340", "advisory", "１ｍ")])], observations: [observation("20:30", { ...WAJIMA, h: value(null, "NaN") })] }).fixed).toEqual([]);
     // (d)

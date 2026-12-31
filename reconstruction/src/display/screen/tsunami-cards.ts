@@ -28,6 +28,7 @@ const FAILED = "再取得失敗", RUNNING = "再取得中", UNVERIFIED = "情報
 // 太字の書体の file の幅（em、1/1000 で切り上げ）。lines の見積もりは数字のほかの半角を 1em と数えるので、「10m超」が箱に入らず、見出しのページの字が落ちる（表 §2.1）。表に無い字は 1em
 const WIDTHS: ReadonlyMap<string, number> = new Map([["1", 0.63], ["m", 0.96], ["k", 0.661], ["A", 0.78], [".", 0.331], ["/", 0.5], [":", 0.34], [" ", 0.334], ["\u3000", 0.667], ["・", 0.5]]);
 const wide = (value: string, size: number): number => [...value].reduce((sum, ch) => sum + ((WIDTHS.get(ch) ?? (/[0-9]/.test(ch) ? 0.76 : 1)) + letterSpacing) * size, 0);
+const LABEL = wide("予想", SIZE) + T.gap; // 固定の段の頭の「予想」「観測」
 // 字の間でだけ折る（箱にも段にも入らない高さの字。1 字も落とさない）
 function folded(value: string, first: number, rest: number): string[] {
   const rows = [""];
@@ -46,18 +47,24 @@ function clipped(name: string, width: number, max: number): string[] {
 const half = (value: string): string => value.replace(/[０-９Ａ-Ｚａ-ｚ．]/g, (ch) => String.fromCharCode(ch.charCodeAt(0) - 0xfee0));
 const cutWords = (value: DisplayCutText | null): string => (value == null || value.text.trim() === "" ? "" : half(value.text.trim()) + (value.cut ? "…" : ""));
 const has = (word: string, ...values: readonly (DisplayCutText | null)[]): boolean => values.some((value) => value?.text.includes(word) === true);
+// 途中で切れて届いた高さは、先頭から、固定の段の 1 行に入る所までの 1 語にする（AC03 (5)）。折らないので、続きのページに数の終わりだけが出る事も無い
+function cutHeight(value: string): Height {
+  const chars = [...value];
+  while (!fits(wide(`${chars.join("")}…`, SIZE), INNER - LABEL)) chars.pop();
+  return { text: `${chars.join("")}…`, cut: true, value: -1 };
+}
 // value は大小を比べる数。切れた字は、どの高さよりも後ろ（AC03 (2)(5)）
 type Height = Readonly<{ text: string; cut: boolean; value: number }>;
 function heightOf(height: DisplayValueText | null, condition: DisplayCutText | null = null): Height | null {
   if (height == null) return null;
   if (height.desc != null && height.desc.trim() !== "") {
     const text = half(height.desc.trim()), digits = /\d+(?:\.\d+)?/.exec(text);
-    if (height.cut) return { text: `${text}…`, cut: true, value: -1 };
+    if (height.cut) return cutHeight(text);
     return { text, cut: false, value: text.includes("巨大") ? Infinity : text.includes("高い") ? Number.MAX_VALUE : digits == null ? 0 : Number(digits[0]) + (/超|以上/.test(text) ? 1e-6 : 0) };
   }
   if (height.v.trim() === "" || !Number.isFinite(Number(height.v))) return null;
   // 切れて届いた数は、「3」と 31 個の 0 が 0m に見えるので、数として読まない
-  if (height.cut) return { text: `${height.v}…`, cut: true, value: -1 };
+  if (height.cut) return cutHeight(height.v);
   const over = has("以上", condition);
   return { text: `${height.v}m${over ? "以上" : ""}`, cut: false, value: Number(height.v) + (over ? 1e-6 : 0) };
 }
@@ -201,7 +208,6 @@ function whenOf(context: Context, report: TsunamiForecastWire | TsunamiObservati
 
 // ---- 固定の 2 段（AC02） ----
 type Size = keyof typeof T.num;
-const LABEL = wide("予想", SIZE) + T.gap;
 const label = (value: string): ShellText => text(value, "ink-muted");
 const strong = (value: string): ShellText => text(value, "tsunami-strong");
 const rest = (count: number): string => (count > 0 ? `ほか ${count}` : "");
