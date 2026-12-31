@@ -1496,6 +1496,13 @@ async function run() {
   await begin(); const longest = { open: gate() }; await tapOn(scaleAt(80)); longest.words = [await looks(want(100, SAVING, false))]; longest.saving = await spill(); longest.words.push(await looks(want(100, UNKNOWN), 5900)); longest.unknown = await spill(); longest.open("failed"); answer = async () => "failed"; await tapOn(scaleAt(90)); longest.words.push(await looks(want(100, REFUSED))); longest.refused = await spill(); await tapOn("#set-close");
   const inside = "P4-SET-T05 (l) 枠のどの字も左右の枠へ掛からず、枠の下端が 1080 を越えない。出典は 4 つ", fits = same(longest.words, [true, true, true]) && [idle.source, longest.saving, longest.unknown, longest.refused].every((page) => page.wrong.length === 0 && page.bottom <= 1080) && idle.source.sources === 4;
   if (FONT_DIR == null) results.push({ id: inside, status: "Record", detail: "代わりの書体なので確かめにならない" }); else check(inside, fits, JSON.stringify([idle.source, longest]));
+  // P4-WCD-T06（P4-WCD-AC11）: 警報の無い値で枠を開き、特別警報の在る値を受けて、描く前と描いた後を見る。解除だけの値では閉じない
+  await begin(); const calmWire = wire(); calmWire.current.weatherCurrent = { ...calmWire.current.weatherCurrent, contentRevision: "calm", wire: { items: [] } };
+  const rise = { calm: await deliver(calmWire) }; await settle(); rise.kept = [await look(), await evaluate(`document.querySelectorAll(".fx-warns").length`)]; rise.held = await hold(); rise.got = await deliver(wire());
+  rise.early = await look(); rise.released = await release(); await settle(); rise.late = await look();
+  rise.seen = await probe(`[...document.querySelectorAll(".fx-warns")].map((card) => { const r = card.getBoundingClientRect(); return [card.textContent.slice(0, 4), [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [r.left + 5, r.bottom - 5], [r.right - 5, r.bottom - 5], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].every(([x, y]) => card.contains(document.elementFromPoint(x, y)))]; })`);
+  check("P4-WCD-T06 設定の枠は、警報の解除だけでは閉じず、特別警報の値を受けると描く前に閉じ、描くとカードの全部が見える", rise.calm && same(rise.kept, [want(100), 0]) && rise.held && rise.got && rise.early == null && rise.released && rise.late == null
+    && rise.seen.length >= 2 && rise.seen[0][0] === "特別警報" && rise.seen.every(([, whole]) => whole), JSON.stringify(rise));
   await put({ displayScale: 100, tsunamiBlink: true, cards: [] });
   }
   await show(sea([])); // 次の場面は、緊急地震速報の無い時の時計の場所を、待たずに読む

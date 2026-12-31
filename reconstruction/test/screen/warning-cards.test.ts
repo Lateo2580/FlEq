@@ -3,11 +3,12 @@ import { beforeAll, describe, expect, it } from "vitest";
 import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { DisplaySeverity, DisplaySummaryItem } from "../../contracts/p2-snapshot-sse.types";
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
-import type { ShellCard, ShellFrame, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellClientState, ShellFrame, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot, VocabItemOf } from "../../contracts/p4-display-wire.types";
+import { acceptSnapshot } from "../../src/display/screen/client";
 import { screenFrame, shellSync } from "../../src/display/screen/frame";
 import { paginateColumn } from "../../src/display/screen/layout";
-import { warningCards } from "../../src/display/screen/warning-cards";
+import { addsWarning, warningCards } from "../../src/display/screen/warning-cards";
 import { warningsOf } from "../../src/display/screen/warnings";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
@@ -301,5 +302,70 @@ describe("P4-WCD-T07 the choice of the landslide kind from telegrams", () => {
     shellSync(inputOf(value).state, 0);
     expect(frameOf(value).cards.length).toBe(2);
     expect([reads, warningsOf(value)]).toEqual([once, chosen]);
+  });
+});
+
+// P4-WCD-T06 受入条件（P4-WCD-AC11）: 設定の枠を閉じるか。値は client が採る形で 1 つずつ渡す
+describe("P4-WCD-T06 closing the settings panel when the right column gains something", () => {
+  const NONE: ShellClientState = { snapshot: null, unsupported: false, changed: [], detail: null };
+  // revised が偽なら、気象と土砂の内容版は前の値のまま（送信の上限で要約に替わった時も、内容版は替わらない）
+  function receive(last: ShellClientState, input: Scene, { revised = true, streamId = "a" } = {}): ShellClientState {
+    const sequence = (last.snapshot?.sequence ?? 0) + 1, value = scene(input), revision = revised ? String(sequence) : last.snapshot?.current.weatherCurrent.contentRevision;
+    const next = acceptSnapshot(last, JSON.stringify({ ...value, streamId, sequence, current: { ...value.current, weatherCurrent: { ...value.current.weatherCurrent, contentRevision: revision }, landslide: { ...value.current.landslide, contentRevision: revision } } }));
+    expect(next.snapshot?.sequence).toBe(sequence);
+    return next;
+  }
+  // 1 つ目の値の後に枠を開いたとして、2 つ目から後の値を受けた時に閉じるか
+  function closes(...values: readonly Scene[]): boolean[] {
+    let last = receive(NONE, values[0]);
+    return values.slice(1).map((input) => { const before = last; last = receive(before, input); return addsWarning(before, last); });
+  }
+  const tokyo = (kinds: string, time = "12:30", more: Parameters<typeof area>[3] = {}) => area("13", T(time), [[OSHIMA, kinds]], more);
+  const land = (kind: string, time = "12:40", op: Operation = "normal") => office(TOKYO, T(time), [[kind, [OSHIMA]]], op);
+  const fukui = (kinds: string, ...upper: string[]) => area("18", T("12:30"), [["1820100", kinds]], { upper: upper.map((kind) => ["180000", kind] as const) });
+
+  it.each<readonly [string, Scene, Scene]>([
+    ["新しい警報", {}, { weather: [tokyo("05")] }],
+    ["04 だけ。特別警報はもう出ている", { weather: [tokyo("39")] }, { weather: [tokyo("39"), fukui("04")] }],
+    ["府県の層だけの特別警報（区域不明）", { weather: [fukui("05")] }, { weather: [fukui("05", "33")] }],
+    ["土砂災害のレベル5", { weather: [tokyo("49")] }, { weather: [tokyo("49")], land: [land("39")], national: T("12:30") }],
+    ["訓練の警報。通常の特別警報はもう出ている", { weather: [tokyo("39")] }, { weather: [tokyo("39"), tokyo("05", "12:30", { op: "training" })] }],
+    ["要約で初めて届いた特別警報", {}, { weather: "specialWarning" }],
+    ["気象の要約の危険警報 → 特別警報", { weather: "danger" }, { weather: "specialWarning" }],
+    ["気象の要約に加わった、同じ区分の土砂災害の要約", { weather: "specialWarning" }, { weather: "specialWarning", land: "specialWarning" }],
+    ["段が下がって別のカードへ移った市町村", { weather: [tokyo("39")] }, { weather: [tokyo("49")] }],
+    ["同じ種別に足された市町村", { weather: [tokyo("05")] }, { weather: [tokyo("05"), fukui("05")] }],
+  ])("closes: %s", (_, before, after) => { expect(closes(before, after)).toEqual([true]); });
+
+  it.each<readonly [string, Scene, Scene]>([
+    ["同じ組の続報（時刻だけの変化）", { weather: [tokyo("05 49")] }, { weather: [tokyo("05 49", "12:41")] }],
+    ["解除だけ", { weather: [tokyo("05 39"), fukui("05")] }, { weather: [tokyo("05")] }],
+    ["「再取得中」が消えただけ", { weather: [tokyo("05")], running: ["weatherCurrent"] }, { weather: [tokyo("05")] }],
+    ["注意報だけが増えた", { weather: [tokyo("05")] }, { weather: [tokyo("05 16"), fukui("16 29")] }],
+    ["同じ府県の「区域不明 1」→「区域不明 2」", { weather: [area("13", T("12:30"), [["1399800", "05"]])] }, { weather: [area("13", T("12:30"), [["1399800", "05"], ["1399900", "05"]])] }],
+  ])("stays open: %s", (_, before, after) => { expect(closes(before, after)).toEqual([false]); });
+
+  it("closes on a recurrence after the release, and only once for the scene of 2026-09-21", () => {
+    expect(closes({ weather: [tokyo("05")] }, {}, { weather: [tokyo("05")] })).toEqual([false, true]); // 1 つ前の値だけと比べる
+    // 12:39 → 12:40:12 土砂災害の報 → 12:51:07 全国の報（番号と時刻は実配信、値は手製）
+    const weather = [tokyo("49")], raised = [land("39")];
+    expect(closes({ weather, national: T("12:30") }, { weather, land: raised, national: T("12:30") }, { weather: [tokyo("39", "12:50")], land: raised, national: T("12:50") })).toEqual([true, false]);
+  });
+
+  it("compares by what is delivered, not only by the revision or the stream", () => {
+    const first = receive(NONE, { weather: [tokyo("39")] });
+    expect(addsWarning(first, receive(first, { weather: [tokyo("39")] }, { streamId: "b" }))).toBe(false); // streamId だけが替わった同じ中身
+    expect(addsWarning(first, receive(first, { weather: "specialWarning" }, { revised: false }))).toBe(true); // 内容版が同じまま要約に替わり、要約のカードが出る
+  });
+
+  it("does not read the values when neither changed, and closes when they cannot be compared", () => {
+    const first = receive(NONE, { weather: [tokyo("05")] }), next = receive(first, { weather: [tokyo("05")] }, { revised: false });
+    let reads = 0;
+    for (const { snapshot } of [first, next]) if (snapshot != null) { const { weatherCurrent } = snapshot.current; Reflect.set(snapshot.current, "weatherCurrent", new Proxy(weatherCurrent, { get: (target, key) => { if (key === "wire") reads++; return Reflect.get(target, key); } })); }
+    expect([addsWarning(first, next), reads]).toEqual([false, 0]);
+    expect([addsWarning(first, { ...next, changed: ["landslide"] }), reads > 0]).toEqual([false, true]);
+    const broken = receive(first, {});
+    if (broken.snapshot != null) Object.defineProperty(broken.snapshot, "current", { get: () => { throw new Error("test"); } });
+    expect(addsWarning(first, broken)).toBe(true);
   });
 });
