@@ -6,7 +6,7 @@ import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObse
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { eewLevels } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
-import { nextPages, pressPages, stationsMoved, type PagePress, type PageState } from "../../src/display/screen/pages";
+import { arrivePages, nextPages, pressPages, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "../../src/display/screen/pages";
 import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
@@ -250,5 +250,135 @@ describe("P4-TSS-T03 観測点のページが出ている時に見出しの組�
     expect(at(run(sixteenth, times(FULL, 1), moved(sixteenth, both, []) || moved(sixteenth, [], both, null)))).toEqual([0, 0]);
     // 1 秒の処理がカードの無い事を見ると、番号と同じに忘れる
     expect(run(sixteenth, [0], back).tsunami).toBeNull();
+  });
+});
+
+// P4-SC3-T02・T03 の画面。地震のカード 1 枚の左の列で、rows は新着の行の id と、その行のページ（0 から）。main.ts と同じ順に、仮に組む → 番号と明るい行を決める → 描く
+type Sheet = Readonly<{ rows: Readonly<Record<string, number>>; count?: number; dark?: boolean }>;
+function screen(sheet: Sheet = { rows: {} }) {
+  let pages = NONE, frame: ShellFrame | null = null;
+  const compose = (): ShellFrame => {
+    const { rows, count = 5, dark = false } = sheet, page = Math.min(pages.left?.page ?? 0, count - 1), base = frameOf(IDLE, { top: [], middle: [], cover: [] });
+    const rowPages = { ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`old-${i}`, i])), ...rows };
+    return { ...base, rowPages, pageCount: { left: count, right: 1 }, cards: [{ id: "quake", layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, dimmed: dark, shifted: dark, openable: false, under: [], token: null, column: "left",
+      rows: Object.entries(rowPages).filter(([, at]) => at === page).map(([id]) => ({ id, height: 1, token: null, texts: [], continuation: [] })), mark: count < 2 ? null : { text: "", page, pages: count, at: "head", stopped: null, resume: null } }] };
+  };
+  const self = {
+    paint: (next: Sheet = sheet) => { sheet = next; pages = settlePages(pages, frame, compose()); frame = compose(); return self; },
+    receive: (fresh: readonly string[], gone: readonly string[] = []) => { pages = arrivePages(pages, { fresh, gone }); return self; },
+    // 1 秒の処理だけ（描かない）と、処理のたびに描く形
+    turn: () => { if (frame != null) pages = nextPages(pages, frame, new Map()); return self; },
+    run: (times: number) => { for (let i = 0; i < times; i++) self.turn().paint(); return self; },
+    press: (kind: "next" | "resume" | "arrived") => { if (frame != null) pages = pressPages(pages, frame, new Map(), { kind, column: "left" }); return self.paint(); },
+    // 出ているページ・明るい行・「新着あり」・止まっているか
+    at: () => [(pages.left?.page ?? 0) + 1, (pages.news?.lit ?? []).map((item) => item.id).join(), frame != null && unseen(pages, frame), pages.left?.stopped != null],
+    page: () => (pages.left?.page ?? 0) + 1,
+  };
+  return self.paint();
+}
+// 3/5 の 9 秒目
+const third = () => screen().run(1 + 24 + 9);
+
+// P4-SC3-T02 受入条件（P4-SC3-AC01・AC03・AC04）
+describe("P4-SC3-T02 止めていない列は、新着のページへすぐ替わり、途中で替わったページの次へ進む", () => {
+  it("(a) 3/5 → 1/5 → 12 で 4/5。替わっている間にもう 1 件届いても、進む先は 4/5", () => {
+    const shown = third();
+    expect(shown.at()).toEqual([3, "", false, false]);
+    expect(shown.receive(["a"]).paint({ rows: { a: 0 } }).at()).toEqual([1, "a", false, false]);
+    expect([shown.run(12).page(), shown.run(1).page(), shown.run(12).page(), shown.run(12).page()]).toEqual([1, 4, 5, 1]);
+    const twice = third().receive(["a"]).paint({ rows: { a: 0 } }).run(5).receive(["b"]).paint({ rows: { a: 0, b: 1 } });
+    expect(twice.at()).toEqual([2, "b", false, false]);
+    expect([twice.run(12).page(), twice.run(1).page()]).toEqual([2, 4]);
+  });
+
+  it("(b) 20 回おきに届き続けても全部のページが描かれ、番号だけ進んで描かれないページは出たと数えない", () => {
+    const steady = screen(), seen = new Set<number>(), rows: Record<string, number> = {};
+    for (let i = 0; i < 100; i++) { if (i % 20 === 0) { rows[`q${i}`] = 0; steady.receive([`q${i}`]).paint({ rows }); } seen.add(steady.run(1).page()); }
+    expect([...seen].sort()).toEqual([1, 2, 3, 4, 5]);
+    // AC03 (10): 途中で替わったのは 2/5。番号が 3/5 へ進み、描く前に次の新着
+    const late = screen().run(13).receive(["a"]).paint({ rows: { a: 0 } }).run(12).turn();
+    expect(late.page()).toBe(3);
+    late.receive(["b"]).paint({ rows: { a: 0, b: 0 } });
+    expect([late.page(), late.run(12).page(), late.run(1).page()]).toEqual([1, 1, 3]);
+    // 途中で替わったページが、いま出ているページの前なら、いま出ているページの次
+    expect(screen().receive(["a"]).paint({ rows: { a: 1 } }).run(13).page()).toBe(3);
+  });
+
+  it("(c) 今のページの新着は秒だけ戻り、1 つの値で 2 つのページなら小さい番号。残りは順番で出て明るい", () => {
+    const same = third().receive(["a"]).paint({ rows: { a: 2 } });
+    expect([same.at(), same.run(12).page(), same.run(1).page()]).toEqual([[3, "a", false, false], 3, 4]);
+    const two = third().receive(["far", "near"]).paint({ rows: { far: 3, near: 1 } });
+    expect([two.at(), two.paint().run(12).at(), two.run(1).at()]).toEqual([[2, "near", true, false], [2, "", true, false], [4, "far", false, false]]);
+  });
+
+  it("(d) 明るいのは描いた後の処理 6 回まで、最初に出た時だけで、足された行は別に数える", () => {
+    const lit = third().receive(["a"]).paint({ rows: { a: 0 } });
+    expect([lit.run(6).at()[1], lit.run(1).at()[1], lit.run(6 + 24).at()]).toEqual(["a", "", [1, "", false, false]]);
+    const more = third().receive(["a"]).paint({ rows: { a: 0 } }).run(4).receive(["b"]).paint({ rows: { a: 0, b: 0 } });
+    expect([more.at()[1], more.run(3).at()[1], more.run(3).at()[1], more.run(1).at()[1]]).toEqual(["a,b", "b", "b", ""]);
+    // ページが替わればそこで終わる
+    expect(third().receive(["a"]).paint({ rows: { a: 0 } }).run(2).press("next").at()).toEqual([2, "", false, true]);
+    // 1 ページの列では、行が明るくなるだけ
+    expect(screen({ rows: {}, count: 1 }).receive(["a"]).paint({ rows: { a: 0 }, count: 1 }).at()).toEqual([1, "a", false, false]);
+  });
+
+  it("(e) 押した後・「再開」の後・1 ページになった後は、途中で替わったページを使わない", () => {
+    const cut = () => third().receive(["a"]).paint({ rows: { a: 0 } });
+    expect(cut().press("next").press("resume").run(13).page()).toBe(3);
+    expect(cut().press("resume").run(13).page()).toBe(2);
+    expect(cut().paint({ rows: { a: 0 }, count: 1 }).paint({ rows: { a: 0 } }).run(13).page()).toBe(2);
+  });
+
+  it("(f) まだ出ていない行は、消えて戻っても新着のまま。取消で外れ、描く前の値は合わせる", () => {
+    const lost = third().receive(["a"]).paint({ rows: {} });
+    expect([lost.at(), lost.paint({ rows: { a: 0 } }).at()]).toEqual([[3, "", false, false], [1, "a", false, false]]);
+    expect(third().receive(["a"]).paint({ rows: {} }).receive([], ["a"]).paint({ rows: { a: 0 } }).at()).toEqual([3, "", false, false]);
+    expect(third().receive(["a"]).receive(["b"]).receive([], ["b"]).paint({ rows: { a: 0, b: 1 } }).at()).toEqual([1, "a", false, false]);
+  });
+});
+
+// P4-SC3-T03 受入条件（P4-SC3-AC05〜AC07）
+describe("P4-SC3-T03 止めた列と、覆われて暗い列の新着", () => {
+  // 2/5 を押して 3/5 で止める
+  const held = () => screen().run(13).press("next");
+  const both = { rows: { a: 0, c: 2 } };
+
+  it("(a) 止めた列は替えずに「新着あり」を出し、押すと小さい番号のページへ移って止まったまま、そこから 10 分", () => {
+    const shown = held().receive(["a", "c"]).paint(both);
+    expect([shown.at(), shown.press("arrived").at(), shown.run(13).at()]).toEqual([[3, "c", true, true], [1, "a", false, true], [1, "", false, true]]);
+    const late = held().run(594).receive(["a"]).paint({ rows: { a: 0 } }).press("arrived");
+    expect([late.run(600).at(), late.run(1).at()]).toEqual([[1, "", false, true], [1, "", false, false]]);
+    // 残る間は出たままで、もう 1 度押すと次のページ。番号を押して着いても出た物になる
+    const two = held().receive(["e"]).paint({ rows: { e: 4 } }).receive(["b"]).paint({ rows: { e: 4, b: 1 } });
+    expect([two.press("arrived").at(), two.press("arrived").at()]).toEqual([[2, "b", true, true], [5, "e", false, true]]);
+    expect(held().receive(["d"]).paint({ rows: { d: 3 } }).press("next").at()).toEqual([4, "d", false, true]);
+  });
+
+  it("(b) 「再開」と 600 回の後は、いちばん小さい新着のページから番号の順。止めていない列で押しても止まらない", () => {
+    const waiting = () => held().receive(["a"]).paint({ rows: { a: 0 } });
+    const resumed = waiting().press("resume");
+    expect([resumed.at(), resumed.run(12).page(), resumed.run(1).page()]).toEqual([[1, "a", false, false], 1, 2]);
+    const timed = waiting().run(600);
+    expect([timed.at(), timed.run(1).at(), timed.run(11).page(), timed.run(1).page()]).toEqual([[3, "", true, true], [1, "a", false, false], 1, 2]);
+    const free = third().receive(["b", "e"]).paint({ rows: { b: 1, e: 4 } });
+    expect([free.at(), free.press("arrived").at(), free.run(13).page()]).toEqual([[2, "b", true, false], [5, "e", false, false], 1]);
+  });
+
+  it("(c) 覆われている間は出た物にならず、覆いが取れるか上げると替わる。止めた列は替えない", () => {
+    const dark = { rows: { a: 0 }, dark: true }, light = { rows: { a: 0 } };
+    // AC07 (5): 暗い 3/5 に新着 → 「再開」 → 12 で 4/5 → 覆いが取れて 1/5 → 12 で 5/5
+    const shown = held().receive(["a"]).paint(dark);
+    expect(shown.at().slice(0, 2)).toEqual([3, ""]);
+    expect([shown.press("resume").at(), shown.run(13).at()]).toEqual([[3, "", true, false], [4, "", true, false]]);
+    expect([shown.run(8).paint(light).at(), shown.run(13).at()]).toEqual([[1, "a", false, false], [5, "", false, false]]);
+    expect(held().receive(["a"]).paint(dark).paint(light).at()).toEqual([3, "", true, true]);
+    // 暗いまま 1 ページ目が出ても、出た物にならない
+    const passed = screen({ rows: {}, dark: true }).run(1).receive(["a"]).paint(dark).run(14);
+    expect([passed.page(), passed.paint(light).at()]).toEqual([2, [1, "a", false, false]]);
+    // 暗いまま 10 分
+    const timed = held().receive(["a"]).paint(dark).run(601);
+    expect([timed.at(), timed.paint(light).at()]).toEqual([[3, "", true, false], [1, "a", false, false]]);
+    // 覆われている間に 2 つの値 → 後の値のページ
+    expect(third().receive(["a"]).paint(dark).receive(["e"]).paint({ rows: { a: 0, e: 4 }, dark: true }).paint({ rows: { a: 0, e: 4 } }).at()).toEqual([5, "e", true, false]);
   });
 });

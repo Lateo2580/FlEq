@@ -5,7 +5,7 @@ import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFra
 import { receiveShell, screenFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
-import { reduceShell } from "../../src/display/screen/layout";
+import { reduceShell } from "../../src/display/screen/layout"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
 vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return registry.list; } }));
 
@@ -967,5 +967,38 @@ describe("P4-MRT-T01 the lines for unreadable map files", () => {
       for (const [missing, ...lines] of unread) // 値に緊急地震速報は無いので、替わるのは行だけ
         expect([name, lines, draw({ ...read, ...missing })]).toEqual([name, lines, { ...waiting, status: [...waiting.status, ...lines.map((text) => ({ id: null, height: 48, token: "status-strong", texts: [{ kind: "text", text, token: null }], continuation: [] }))] }]);
     }
+  });
+});
+
+// P4-SC3-T04 契約境界（P4-SC3-AC01・AC05・AC08）: 製品の地震のカード。先頭は訓練の行、2 件目は日付の区切りを持つ通常の行
+describe("P4-SC3-T04 行の id のページ・「新着あり」・明るい行", () => {
+  const nowMs = Date.parse("2024-01-02T00:10:00+09:00");
+  const quakes = Array.from({ length: 55 }, (_, i) => { const origin = i === 0 ? "2024-01-02T00:05:00+09:00" : new Date(Date.UTC(2024, 0, 1, 23, 50 - i)).toISOString().replace("Z", "+09:00");
+    return { eventId: `q${i}`, operation: i === 0 ? "training" : "normal", origin, reportTime: origin, hypo: { text: "石川県能登地方", cut: false }, mag: null, depth: null, depthBound: null, maxInt: 4, cancelled: false, overseas: false, maxLg: null, tsunami: null,
+      strongest: [], omittedStrongest: 0, tsunamiCodes: [], omittedTsunamiCodes: 0, marks: [], unknownAreas: 0, ref: { id: "x", rev: null } }; });
+  const wire = { ...snapshot, current: { ...snapshot.current, tsunami: {}, earthquake: { wire: { rows: quakes, daily: [{ operation: "normal", count: 54 }] } } } } as unknown as DisplayWireSnapshot;
+  const eew = Array.from({ length: 4 }, (_, i) => card(`e${i}`, "right", { slot: i, forms: [form(100, [])] }));
+  const show = (extra: Partial<ShellFrameInput> = {}) => screenFrame(input({ ...live, snapshot: wire }, { nowMs, ...extra }));
+  const headOf = (frame: ReturnType<typeof screenFrame>) => find(frame, "quake")?.rows[0].texts.map((part) => (part.kind === "text" ? part.text : null));
+
+  it("判定が返す id の行のあるページが返り、6 ページ目からの行は返らない。字と印だけが替わる", () => {
+    use({ source: quakeCards, max: 1, title: "地震" });
+    const plain = show(), pages = Array.from({ length: 5 }, (_, page) => find(show({ page: { left: page, right: 0 } }), "quake")?.rows.flatMap((line) => line.id ?? []) ?? []);
+    expect([plain.pageCount.left, Object.keys(plain.rowPages).length < 55]).toEqual([5, true]);
+    expect(plain.rowPages).toEqual(Object.fromEntries(pages.flatMap((ids, page) => ids.map((id) => [id, page]))));
+    const fresh = arrivals(null, wire, true, Date.parse("2024-01-01T22:00:00+09:00")).fresh;
+    expect([fresh.length, fresh.every((id) => id === "quake:normal:q54" || Number(id.slice(14)) > 0), fresh.slice(0, 3).map((id) => plain.rowPages[id])]).toEqual([54, true, [0, 0, 0]]);
+
+    const [, first] = pages[0], marked = show({ arrived: true, lit: [first] }), stopped = { left: true, right: false };
+    expect([headOf(plain), headOf(marked), headOf(show({ stopped })), headOf(show({ stopped, arrived: true }))]).toEqual([["地震 24時間", "54 件"], ["地震 24時間", "新着あり"], ["地震 24時間", "停止中"], ["地震 24時間", "新着あり"]]);
+    // 違いは、見出しの最後の字と、明るい行の印だけ。区切りと小見出しの字の token は替わらない
+    expect(marked).toEqual({ ...plain, cards: plain.cards.map((item) => ({ ...item, rows: item.rows.map((line, i) => i === 0 ? { ...line, texts: [line.texts[0], { kind: "text", text: "新着あり", token: "quake-arrived" }] }
+      : line.id === first ? { ...line, token: "quake-row-lit" } : line) })) });
+    const at = plain.cards[0].rows.find((line) => line.id === first)?.texts[0];
+    expect(at).toEqual({ kind: "text", text: "1月1日", token: "quake-day" });
+    // 緊急地震速報 4 件で暗いカード
+    use({ source: quakeCards, max: 1, title: "地震" }, cards(eew));
+    const dark = show({ stopped, arrived: true });
+    expect([find(dark, "quake")?.dimmed, headOf(dark)?.at(-1)]).toEqual([true, "停止中"]);
   });
 });

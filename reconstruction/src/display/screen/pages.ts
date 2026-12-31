@@ -1,32 +1,42 @@
 // P4-SCENE-001・002 列と、緊急地震速報の大きいカードの中のページを、時間と押下で替える純粋な関数。時刻は受けない（P4-SCN-D-TICK）。
 
-import type { ShellColumn, ShellFrame } from "../../../contracts/p4-display-shell.types"; import type { StationReport } from "./stations.js";
+import type { ShellColumn, ShellFrame } from "../../../contracts/p4-display-shell.types"; import type { StationReport } from "./stations.js"; import type { Arrived } from "./arrivals.js";
 
 const PAGE_SECONDS = 12; // 1 ページを出す秒（DS-PAGE-18・24）
 const STOP_TICKS = 600; // 止めた列を自動に戻すまでの、1 秒ごとの処理の回数。10 分は仮の値（P4-SC2-RES-01）
+const LIT_TICKS = 6; // 新着の行を明るくする、1 秒ごとの処理の回数。仮の値（P4-SC3-RES-03）
 
 type PageTurn = Readonly<{ page: number; seconds: number }>;
 // stopped は止めてからの 1 秒の処理の回数で、自動で送る間は null（P4-SC2-AC02 (2)）
 type ColumnTurn = PageTurn & Readonly<{ stopped: number | null }>;
+// 左の列の新着（P4-SCENE-003）。wait はまだ出ていない行で、value は持って来た値の順、due は、次に暗くない画面を描く時にその行のページへ替える印。
+// lit は明るい行と、描いた後の処理の回数。cut は途中で替わったページで、passed は、番号が時間でその次へ進んだ後（描かれたら忘れる。AC03 (4)(5)）
+type News = Readonly<{ wait: readonly Readonly<{ id: string; value: number; due: boolean }>[]; lit: readonly Readonly<{ id: string; ticks: number }>[]; cut: Readonly<{ page: number; passed: boolean }> | null }>;
 // null は 1 ページの相手で、番号を持たない（P4-SCN-AC02 (4)）。level は 1 つ前の処理が見た最大予測震度の段で、不明は -1
-type CardTurn = (PageTurn & Readonly<{ id: string; level: number }>) | null; type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: CardTurn; tsunami: CardTurn }>; // tsunami は左の列の津波のカードの中のページで、level はその順位（P4-TCD-AC05）
-// 押した操作（P4-SC2-AC01・AC02・AC04）。dot の page は点の番号
-type PagePress = Readonly<{ kind: "next" | "resume"; column: ShellColumn }> | Readonly<{ kind: "dot"; page: number }>;
+type CardTurn = (PageTurn & Readonly<{ id: string; level: number }>) | null; type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: CardTurn; tsunami: CardTurn; news?: News }>; // tsunami は左の列の津波のカードの中のページで、level はその順位（P4-TCD-AC05）
+// 押した操作（P4-SC2-AC01・AC02・AC04、P4-SC3-AC06）。dot の page は点の番号、arrived は左の列の「新着あり」
+type PagePress = Readonly<{ kind: "next" | "resume"; column: ShellColumn }> | Readonly<{ kind: "arrived"; column: "left" }> | Readonly<{ kind: "dot"; page: number }>;
 
-function turn(last: PageTurn | null, count: number): PageTurn | null {
+// 12 秒の後のページ。新着で替わっていた時は、途中で替わったページの次へ進む。それがいま出ているページなら、その次（P4-SC3-AC03 (4)）
+function following(page: number, count: number, cut: number | null): number {
+  const next = cut == null ? page : (Math.min(cut, count - 1) + 1) % count;
+  return cut == null || next === page ? (page + 1) % count : next;
+}
+
+function turn(last: PageTurn | null, count: number, cut: number | null = null): PageTurn | null {
   if (count < 2) return null;
   if (last == null) return { page: 0, seconds: 0 };
   // 描く側も越えた番号を最後のページに丸める。ここでも直さないと、12 秒の後に 1 ページ目へ戻らない（P4-SCN-AC02 (2)）
   const page = Math.min(last.page, count - 1), seconds = last.seconds + 1;
-  return seconds < PAGE_SECONDS ? { page, seconds } : { page: (page + 1) % count, seconds: 0 };
+  return seconds < PAGE_SECONDS ? { page, seconds } : { page: following(page, count, cut), seconds: 0 };
 }
 
-function columnTurn(last: ColumnTurn | null, count: number): ColumnTurn | null {
+function columnTurn(last: ColumnTurn | null, count: number, cut: number | null = null): ColumnTurn | null {
   if (last?.stopped != null && count > 1) {
     const stopped = last.stopped + 1;
     return { page: Math.min(last.page, count - 1), seconds: 0, stopped: stopped < STOP_TICKS ? stopped : null };
   }
-  const next = turn(last, count);
+  const next = turn(last, count, cut);
   return next == null ? null : { ...next, stopped: null };
 }
 
@@ -47,7 +57,7 @@ function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<strin
     const level = levels.get(id) ?? -1, next = turn(kept?.id === id && level <= kept.level ? kept : null, frame.innerPageCount[id] ?? 0);
     return next == null ? null : { ...next, id, level };
   };
-  return { left: columnTurn(last.left, frame.pageCount.left), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami) };
+  return { ...leftTurn(last, frame), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami) };
 }
 
 // 押した後の番号と秒。番号は、時間で進んだ状態ではなく、描いてある画面から数える（P4-SC2-D-FROM-DRAWN）。
@@ -62,9 +72,61 @@ function pressPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<stri
   }
   const mark = frame.cards.find((card) => card.column === press.column && card.mark != null)?.mark;
   if (mark == null) return last;
-  const pressed: ColumnTurn = press.kind === "next" ? { page: (mark.page + 1) % mark.pages, seconds: -1, stopped: -1 } : { page: mark.page, seconds: -1, stopped: null };
-  return { ...last, [press.column]: pressed };
+  // 「新着あり」と「再開」は、まだ出ていない新着のある、いちばん小さいページへ移る（P4-SC3-AC06 (1)(3)(4)）
+  const first = press.column === "left" && press.kind !== "next" ? firstNew(last, frame) : null;
+  const pressed: ColumnTurn = press.kind === "next" ? { page: (mark.page + 1) % mark.pages, seconds: -1, stopped: -1 } : { page: first ?? mark.page, seconds: -1, stopped: press.kind === "arrived" && last.left?.stopped != null ? -1 : null };
+  return { ...last, [press.column]: pressed, ...(press.column === "left" && last.news != null ? { news: { ...last.news, cut: null } } : {}) };
 }
 
-export { nextPages, pressPages, stationsMoved };
+// ---- 左の列の新着（P4-SCENE-003）。どれも、行の id とページの突き合わせは frame の rowPages で、行の数に比例 ----
+
+// 新着の行が入る「地震 24時間」のカード。無ければ undefined
+const newsCard = (frame: ShellFrame): ShellFrame["cards"][number] | undefined => frame.cards.find((card) => card.column === "left" && card.rows.some((row) => row.id != null && Object.hasOwn(frame.rowPages, row.id)));
+const drawnPage = (last: PageState, frame: ShellFrame): number => Math.min(last.left?.page ?? 0, frame.pageCount.left - 1);
+
+// 描いてある画面で、まだ出ていない新着のある、いちばん小さいページ。暗い間は替えないので null（P4-SC3-AC07 (4)）
+function firstNew({ news }: PageState, frame: ShellFrame): number | null {
+  const pages = news == null || newsCard(frame)?.dimmed !== false ? [] : news.wait.flatMap(({ id }) => frame.rowPages[id] ?? []);
+  return pages.length === 0 ? null : Math.min(...pages);
+}
+
+function leftTurn(last: PageState, frame: ShellFrame): Pick<PageState, "left" | "news"> {
+  const { news } = last, cut = news?.cut ?? null, left = columnTurn(last.left, frame.pageCount.left, cut == null || cut.passed ? null : cut.page);
+  if (news == null) return { left };
+  const back = last.left?.stopped != null && left?.stopped === null ? firstNew(last, frame) : null; // 10 分で自動に戻った時
+  const passed = last.left != null && last.left.seconds > 0 && left?.seconds === 0;
+  return { left: left == null || back == null ? left : { ...left, page: back },
+    news: { ...news, lit: news.lit.flatMap(({ id, ticks }) => (ticks + 1 < LIT_TICKS ? [{ id, ticks: ticks + 1 }] : [])), cut: cut == null || left == null ? null : { ...cut, passed: cut.passed || passed } } };
+}
+
+// 値を 1 つ採った後の状態。描く前に続けて届いた値は、ここで合わさる（P4-SC3-AC01 (6)）
+function arrivePages(last: PageState, { fresh, gone }: Arrived): PageState {
+  if (last.news == null && fresh.length === 0) return last;
+  const { wait, lit, cut } = last.news ?? { wait: [], lit: [], cut: null }, out = new Set([...fresh, ...gone]), value = Math.max(0, ...wait.map((item) => item.value)) + 1;
+  return { ...last, news: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit, cut } };
+}
+
+// 描く直前に、出すページと明るくする行を決める。next は last の番号で仮に組んだ画面、drawn は前に描いた画面。番号か明るい行が替わったら、呼ぶ側が組み直してから描くので、前のページは見えない（P4-SC3-AC03 (1)）
+function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellFrame): PageState {
+  const { news } = last;
+  if (news == null) return last;
+  const count = next.pageCount.left, dark = newsCard(next)?.dimmed !== false, before = drawn == null ? undefined : newsCard(drawn), from = before == null ? null : before.mark?.page ?? 0;
+  const pageOf = (id: string): number | undefined => next.rowPages[id];
+  // 止めた列と、暗いか無いカードは替えない（P4-SC3-AC05 (1)・AC07 (1)）
+  const due = dark || (count > 1 && last.left?.stopped != null) ? [] : news.wait.filter((item) => item.due && pageOf(item.id) != null), latest = Math.max(...due.map((item) => item.value));
+  const page = due.length === 0 ? drawnPage(last, next) : Math.min(...due.flatMap((item) => (item.value === latest ? pageOf(item.id) ?? [] : [])));
+  const kept = news.cut == null ? (from == null || from === page ? null : { page: from, passed: false }) : { ...news.cut, passed: false };
+  const cut = count < 2 ? null : due.length > 0 ? kept : news.cut?.passed === true ? null : news.cut;
+  const shown = dark ? [] : news.wait.filter((item) => pageOf(item.id) === page), again = new Set(shown.map((item) => item.id));
+  const lit = news.lit.filter((item) => from === page && pageOf(item.id) === page && !again.has(item.id));
+  // due が残るのは、暗い間と、行が送るページに無い間だけ。出したほかのページの新着は、順番か押下で出る（P4-SC3-AC01 (4)・AC07 (2)）
+  const wait = news.wait.filter((item) => !again.has(item.id)).map((item) => ({ ...item, due: dark || pageOf(item.id) == null }));
+  const after: News = { wait, lit: shown.length === 0 && lit.length === news.lit.length ? news.lit : [...lit, ...shown.map(({ id }) => ({ id, ticks: -1 }))], cut };
+  return { ...last, left: due.length > 0 && count > 1 ? { page, seconds: -1, stopped: null } : last.left, news: wait.length + after.lit.length === 0 && cut == null ? undefined : after };
+}
+
+// 出ているページのほかに、まだ出ていない新着の行が在るか（P4-SC3-AC05 (1)）
+const unseen = (last: PageState, frame: ShellFrame): boolean => last.news?.wait.some(({ id }) => (frame.rowPages[id] ?? drawnPage(last, frame)) !== drawnPage(last, frame)) ?? false;
+
+export { arrivePages, nextPages, pressPages, settlePages, stationsMoved, unseen };
 export type { PagePress, PageState };

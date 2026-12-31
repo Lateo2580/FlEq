@@ -1,0 +1,43 @@
+// P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
+import type { DisplayLevel, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
+import { formatJst } from "./time.js";
+
+const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
+
+// since は画面が最初の値を採った分（「YYYY/MM/DD HH:MM」）。quakes は行の id ごとの、これまでの最大の段と、行が無くなったのを見た時刻（在る間は null）
+type SeenQuakes = Readonly<{ since: string; quakes: ReadonlyMap<string, Readonly<{ max: number; goneAt: number | null }>> }>;
+// fresh は新しい地震、gone は新着から外す地震（取消・忘れた番号）の行の id
+type Arrived = Readonly<{ fresh: readonly string[]; gone: readonly string[] }>;
+
+// 段（AC02 (1)）: 取消 0、読めない値と「まだ」 1、震度 0 が 2、震度 1〜7 が 3〜11
+const rankOf = (level: DisplayLevel, cancelled: boolean): number => (cancelled ? 0 : level != null && Number.isInteger(level) && level >= 0 && level <= 9 ? level + 2 : 1);
+// どちらも桁のそろった日本時間の字なので、字の順が時刻の順。読めない時刻は「時刻不明」になり、数字で始まらない
+function notBefore(reportTime: string | null, since: string): boolean {
+  const at = formatJst(reportTime);
+  return /^\d/.test(at) && at >= since;
+}
+
+function arrivals(last: SeenQuakes | null, snapshot: DisplayWireSnapshot, changed: boolean, nowMs: number): Arrived & Readonly<{ seen: SeenQuakes }> {
+  const seen = last ?? { since: formatJst(nowMs).slice(0, 16), quakes: new Map() }, none = { seen, fresh: [], gone: [] };
+  if (!changed) return none;
+  // 分野の値が無い・型と違う時は 0 件で、覚えた物も変えない。例外のまま出すと、同じ値の緊急地震速報と取消まで描かれない（AC02 (6)、AC08 (6)）
+  try {
+    const quakes = new Map(seen.quakes), fresh: string[] = [], gone: string[] = [], rows = new Set<string>();
+    for (const [id, { goneAt }] of quakes) if (goneAt != null && nowMs - goneAt >= KEEP_MS) { quakes.delete(id); gone.push(id); }
+    for (const { eventId, operation, reportTime, maxInt, cancelled } of snapshot.current.earthquake.wire.rows) {
+      if (typeof eventId !== "string") throw new TypeError("eventId");
+      const id = `quake:${operation}:${eventId}`, rank = rankOf(maxInt, cancelled), max = quakes.get(id)?.max ?? 0; // id は quake-cards.ts の行の id と同じ字（T04 が照らす）
+      rows.add(id);
+      if (cancelled) gone.push(id);
+      if (operation === "normal" && rank > max && notBefore(reportTime, seen.since)) fresh.push(id);
+      quakes.set(id, { max: Math.max(max, rank), goneAt: null });
+    }
+    for (const [id, { max, goneAt }] of quakes) if (goneAt == null && !rows.has(id)) quakes.set(id, { max, goneAt: nowMs });
+    const over = quakes.size - KEEP_COUNT;
+    if (over > 0) for (const [id] of [...quakes].filter(([, { goneAt }]) => goneAt != null).sort(([, a], [, b]) => (a.goneAt ?? 0) - (b.goneAt ?? 0)).slice(0, over)) { quakes.delete(id); gone.push(id); }
+    return { seen: { since: seen.since, quakes }, fresh, gone };
+  } catch { return none; }
+}
+
+export { arrivals };
+export type { Arrived, SeenQuakes };

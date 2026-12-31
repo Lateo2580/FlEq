@@ -113,11 +113,11 @@ function moreBox(clock: ShellRect, omitted: number, scale: MapDisplayScale): She
   return { text: `緊急地震速報 ほか ${omitted} 件`, rect: taken ? { ...above, x: clock.x + clock.w + more.gap, y: clock.y } : above };
 }
 
-// 止めている間、左の列の見出しの件数（行の最後の字）を替える（P4-SC2-AC03 (2)(7)）
-const STOPPED = "停止中";
-function stoppedHead(rows: readonly ShellRow[]): readonly ShellRow[] {
+// 止めている間と新着が在る間、左の列の見出しの件数（行の最後の字）を替える（P4-SC2-AC03 (2)(7)、P4-SC3-AC05 (3)）
+const STOPPED = "停止中", ARRIVED = { text: "新着あり", token: "quake-arrived" };
+function headWord(rows: readonly ShellRow[], word: Readonly<{ text: string; token?: string }>): readonly ShellRow[] {
   const [head, ...body] = rows, count = head?.texts.at(-1);
-  return count?.kind !== "text" ? rows : [{ ...head, texts: [...head.texts.slice(0, -1), { ...count, text: STOPPED }] }, ...body];
+  return count?.kind !== "text" ? rows : [{ ...head, texts: [...head.texts.slice(0, -1), { ...count, ...word }] }, ...body];
 }
 
 // ---- 割りの使い回し（AC08 (12)）: 列ごとに最後の 1 組。入力の全部（カードと、割る範囲）が同じなら前の結果を返す。比べは行と字と束の数に比例 ----
@@ -186,7 +186,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
       const mark = page.mark, stopped = input.stopped[column];
       // 右の列は一番下のカードの最後の行、左の列は今日の地震の見出しの行に、字だけで置く（AC08 (11)）
       const owns = mark != null && (column === "right" ? slice.id === mark.cardId : slice.id === mayHide?.id);
-      slices.set(slice.id, { rows: column === "left" && owns && stopped ? stoppedHead(slice.rows) : slice.rows, mark: owns && mark != null
+      slices.set(slice.id, { rows: slice.rows, mark: owns && mark != null
         ? { text: `${mark.page + 1}/${mark.pages}`, page: mark.page, pages: mark.pages, at: column === "right" ? "last" : "head",
           stopped: column === "right" && stopped ? STOPPED : null, resume: column === "right" && stopped ? "再開" : null } : null });
     }
@@ -209,9 +209,9 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
   const draw = (placement: (typeof layers.top)[number]): ShellDrawCard => {
     const card = byId.get(placement.id);
     // 暗いカードと、カードを開いている間は「再開」を出さない（P4-SC2-D-DIM）
-    const slice = slices.get(placement.id), mark = slice?.mark ?? null;
+    const slice = slices.get(placement.id), mark = slice?.mark ?? null, word = mark?.at !== "head" ? null : input.arrived === true && !placement.dimmed ? ARRIVED : input.stopped.left ? { text: STOPPED } : null; // 「新着あり」は暗いカードに出さない（P4-SC3-AC05 (5)）
     const rows = card?.inner != null && (slice == null || card.opened == null) ? innerRows(card.id, card.inner)
-      : slice != null ? slice.rows
+      : slice != null ? litRows(word == null ? slice.rows : headWord(slice.rows, word), input.lit)
         : placement.id === opener?.id && opener?.opened != null ? opener.opened.rows
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
     return { id: placement.id, layer: placement.layer, rect: placement.rect, dimmed: placement.dimmed, shifted: placement.shifted,
@@ -227,7 +227,7 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), mapTitle: forecast.title,
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: rowPages(pages.left), innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), mapTitle: forecast.title,
     map: [...forecast.map, ...tsunami.map], marks: forecast.marks, diagnostics,
   };
 }
@@ -435,5 +435,10 @@ function nameBoxes(column: readonly ShellMiddle[], layers: ShellLayerResult, cov
   }
   return boxes;
 }
+
+// ---- 新着（P4-SCENE-003）----
+const rowPages = ({ pages }: ShellColumnPages): ShellFrame["rowPages"] => Object.fromEntries(pages.flatMap(({ cards }, page) => cards.flatMap(({ rows }) => rows.flatMap(({ id }) => (id == null ? [] : [[id, page] as const])))));
+// 明るい行は、行の class の鍵だけを替える。日付の区切りと小見出しも同じ行の中に在るので、明るくする範囲は index.html が地震 1 件分に絞る（P4-SC3-AC04 (1)）
+const litRows = (rows: readonly ShellRow[], lit: readonly string[] = []): readonly ShellRow[] => (lit.length === 0 ? rows : rows.map((row) => (row.id != null && lit.includes(row.id) ? { ...row, token: "quake-row-lit" } : row)));
 
 export { receiveShell, screenFrame, shellSync, tsunamiAreas };
