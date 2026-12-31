@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "4cc61cfdbfd50f357387ab95c3245d6fd20bc80b13254cd6b90843a6b7d59c5a",
+    "sha256": "02a22a20596f4d79c1e58b5566bd8997dd8ab0cae44c389d01fa01c5e8c0de66",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -127,9 +127,9 @@
       {
         "id": "P4-DSC-D-AFTER-HOME-ROW",
         "kind": "統合担当",
-        "ruling": "発注 2 は P4-EEW-HOME-ROW-001（設定した地域の欄の到達予想時刻、発表時刻の移動、2 件の一覧の下端。DS-EEW-31・DS-EEWS-48）の後に入れる。行の数は、その後の下端で書く",
+        "ruling": "発注 2 は P4-EEW-TWO-LIST-001（発表時刻の移動、2 件の一覧の下端。DS-EEW-31・DS-EEWS-48）の後に入れる。行の数は、その後の下端で書く",
         "status": "確定（統合担当の決め、2026-12-31。作者の答えではない）",
-        "reason": "発表時刻の移動と一覧の下端は一緒に変わる。逆の順で入った時は、一覧の行は発表時刻の上端までの今の決まりのままで、表 §3 の数は 100% から順に 3・4・5・7・10・14。P4-EEW-HOME-ROW-001 が直す"
+        "reason": "発表時刻の移動と一覧の下端は一緒に変わる。逆の順で入った時は、一覧の行は発表時刻の上端までの今の決まりのままで、表 §3 の数は 100% から順に 3・4・5・7・10・14。P4-EEW-TWO-LIST-001 が直す"
       },
       {
         "id": "P4-DSC-D-STATUS-TOP",
@@ -288,7 +288,10 @@
       "P4-QUAKE-CARD-001",
       "P4-TSUNAMI-LINE-001",
       "P4-DOMAIN-STATUS-001",
-      "P4-MAP-RETRY-001"
+      "P4-MAP-RETRY-001",
+      "P4-LETTER-SPACING-001",
+      "P4-SCENE-002",
+      "P4-EEW-TWO-LIST-001"
     ],
     "publicTypes": [
       "reconstruction/contracts/p4-display-wire.types.ts#DisplayHostView",
@@ -339,7 +342,7 @@
       "npm run watch と fleq replay で大きさを変える事",
       "Pi の画面での読みやすさの確かめと、段の値の決め直し（P4-PI-TUNE-001）",
       "緊急地震速報の 2 件のカードに、入らない区域が在る事を知らせる字（「ほか N 区域」など）と、区域の数で高さを替える事",
-      "緊急地震速報のカードの発表時刻の場所、設定した地域の欄の到達予想時刻、2 件の一覧の下端の決まり（P4-EEW-HOME-ROW-001）。全体図を動かして、先島をカードの下から出す事（DS-MAP-79）"
+      "緊急地震速報のカードの発表時刻の場所と 2 件の一覧の下端の決まり（P4-EEW-TWO-LIST-001）、設定した地域の欄の到達予想時刻（P4-EEW-HOME-ROW-001）。全体図を動かして、先島をカードの下から出す事（DS-MAP-79）"
     ],
     "acceptanceChecks": [
       {
@@ -509,7 +512,7 @@
     ],
     "artifactRequirements": [
       "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
-      "順は、発注 1（届ける側。済み、commit fcddc464）→ 発注 2（画面の側）。発注 1 だけを main へ push しない（P4-DSC-D-ONE-DELIVERY）。発注 2 は、P4-LETTER-SPACING-001（幅の数え方）・P4-SCENE-002（左右の列の操作）・緊急地震速報の札の図形の直し・P4-EEW-HOME-ROW-001（2 件の一覧の下端）が main に入った後。P4-COVERED-NAME-001 と P4-SETTINGS-REGION-001 は、この契約の後。P4-COVERED-NAME-001 が先に入った時は、縦書きの名前の箱も AC03 (1) の k 倍に入れ、T05 に箱の矩形を 1 つ足す",
+      "順は、発注 1（届ける側。済み、commit fcddc464）→ 発注 2（画面の側）。発注 1 だけを main へ push しない（P4-DSC-D-ONE-DELIVERY）。発注 2 は、P4-LETTER-SPACING-001（幅の数え方）・P4-SCENE-002（左右の列の操作）・緊急地震速報の札の図形の直し・P4-EEW-TWO-LIST-001（2 件の一覧の下端）が、土台の枝に入った後。P4-COVERED-NAME-001 と P4-SETTINGS-REGION-001 は、この契約の後。P4-COVERED-NAME-001 が先に入った時は、縦書きの名前の箱も AC03 (1) の k 倍に入れ、T05 に箱の矩形を 1 つ足す",
       "発注 2 は、この直しのレビュー（契約適合と、決まりの番号を通しで照らすレビュー）が閉じるまで始めない",
       "baseOid は、発注 2 の割り当ての時に統合担当が入れ直す。発注 1 の baseOid は 08fc258934033a9b440f8696573ab1362f23f364 だった",
       "Phase 0（発注 2）: 実装の前に、読んだ決まり（表示設計 spec の DS-SCALE-01〜05・DS-CLOCK-08・DS-LAYOUT-31・DS-EEW-02・DS-EEWS-02・DS-EEWS-43・45・48・52・DS-EEW-31・DS-MAP-79・128・DS-LAYER-21、P4-TSL-AC04、表 §1〜§5）と、100% に固定の数を読んでいる所の全部を file:line で申告する。後から入ったカードの file も含める",
@@ -520,7 +523,7 @@
       "統合担当の確かめ: 6 つの表示スケールで、表 §4 の場面を撮り、字の欠け・重なり・切れを見る。津波の線の場面では、行が隠す線の点を数え、表 §5 と照らす。作者には 80% と 100% を並べて見せる",
       "統合担当の確かめ（AC03 (7)）: 発注 2 の前と後で、同じ時刻・同じ値の画面を、欄の無い時と 100 の時で撮り、津波の線の無い場面で、画素の差が 0 である事を見る。線の在る場面では、違うのが、上の中央の行の前と後の場所と、「予測震度」の前と後の場所だけである事を見る（行が折れると「予測震度」が下がる）。試験の file には足さない",
       "配送の案内に 1 行: 前の版の FlEq を止めてから、displayScale を設定する",
-      "割り当ての時に統合担当が確かめる: dependsOnContractIds に P4-LETTER-SPACING-001・P4-SCENE-002・P4-EEW-HOME-ROW-001 を足す（この直しの時は main に契約が無い）、起草案の分岐 0 件、P4-DSC-RES-01 の数、表 §5 の行の幅と折る行が、字の間を詰めた後も同じか。main へ入れる前に: AC01 (5) の 2 つの字と、直した画面と、90% で「地震 24時間」が右へずれて先島の津波の線と予測震度の色が隠れる図（AC06 (22)。前に見せた時は「100% だけ」と書いた）を作者に見せる"
+      "割り当ての時に統合担当が確かめる: dependsOnContractIds に P4-LETTER-SPACING-001・P4-SCENE-002・P4-EEW-TWO-LIST-001 を足す（済み）、起草案の分岐 0 件、P4-DSC-RES-01 の数、表 §5 の行の幅と折る行が、字の間を詰めた後も同じか。main へ入れる前に: AC01 (5) の 2 つの字と、直した画面と、90% で「地震 24時間」が右へずれて先島の津波の線と予測震度の色が隠れる図（AC06 (22)。前に見せた時は「100% だけ」と書いた）を作者に見せる"
     ],
     "unresolvedQuestions": []
   }
