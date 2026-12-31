@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "c8172a6c6be87b18776864ed15d82fb721f0c938",
-    "sha256": "630c7758bb2242ae545c4ce0153a98487b822ce9a99cb5ab9cd8e74a9452b6f9",
+    "sha256": "c380ad0b6f1a13d473168632eec9c8ee9e12134c90feea9019dc3d9e666266ec",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -73,7 +73,7 @@
     "contractId": "P4-EEW-CONDITION-WIDE-001",
     "mode": "implementation",
     "objective": "緊急地震速報のカードの一覧で、到達予想時刻の出ない区域の行は、右の時刻の列が空いたまま、字が狭い欄（2 件の形で 264px、大カードで 256px）で折れている。この行は空いた列まで字を使い、「既に主要動到達と推測」を 1 行で出す（作者の答え 2026-12-20 09:2x「空いた時刻の欄まで使う」）。行が低くなる分、一覧に入る区域が増える。一緒に、時刻の列を 140px から 146px に広げ、時刻の字が列の右へ出ないようにする（P4-EEWC-D-TIMECOL）。字の間 −0.04em（P4-LETTER-SPACING-001）の実装の上に作る。main へ入るのは、その契約と同時か後。",
-    "baseOid": "unassigned",
+    "baseOid": "f4096d3db14fe53b5cbbac5e38548658d454b3ae",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
