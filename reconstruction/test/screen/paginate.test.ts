@@ -150,6 +150,11 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
       const cards = [...cancels.map(([head, first], i) => card(`cancel${i}`, "right", { place: i - 3, forms: [{ ...form(head, []), ...(first === 0 ? {} : { firstPage: [row(first, "文")] }) }] })),
         ...warningCards({ current: { weatherCurrent: weather, landslide } } as unknown as DisplayWireSnapshot, 0).map((make) => make())];
       const result = check("right", cards);
+      // カードは上から 17px おきに並び、下端は列の下端 1040 を越えない
+      for (const { cards: slices } of result.pages) for (const [at, { rect: { y, h } }] of slices.entries()) {
+        expect(y).toBe(at === 0 ? 40 : slices[at - 1].rect.y + slices[at - 1].rect.h + 17);
+        expect(y + h).toBeLessThanOrEqual(1040);
+      }
       // 本文の行は、順に 1 回ずつ
       for (const { id, forms: [{ body }] } of cards.filter((one) => one.forms[0].body.length > 0)) expect(result.pages.flatMap((page) => page.cards.filter((slice) => slice.id === id).flatMap((slice) => slice.rows.filter((one) => one.id != null)))).toEqual(body);
       return { cards, pages: result.pages };
@@ -171,7 +176,6 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const long = (length: number) => {
       const { pages } = column([B, B], full([item("40", ["33"], FUKUOKA, [["33", kindName(length)]])]), summary);
       for (const [i, page] of pages.entries()) {
-        for (const [at, slice] of page.cards.entries()) expect(slice.rect.y).toBe(at === 0 ? 40 : page.cards[at - 1].rect.y + page.cards[at - 1].rect.h + 17);
         expect([page.mark?.page, page.mark?.pages, page.mark?.cardId]).toEqual([i, pages.length, page.cards.at(-1)?.id]);
       }
       const found = pages.map((page) => page.cards.find((slice) => slice.id === "warning:normal:special")?.rows ?? []).filter((shown) => shown.length > 0);

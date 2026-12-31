@@ -286,9 +286,8 @@ describe("P4-WCD-T03 the classes agree with the summary of the server", () => {
 describe("P4-WCD-T07 the choice of the landslide kind from telegrams", () => {
   const oshima = (kinds: string) => [[OSHIMA, "大島町", kinds]] as const;
   it("keeps the national report's time after a prefectural report, and a drill does not move it", async () => {
-    // 府県の報の時刻 12:51 で比べると、全国の報のレベル4 が勝つ
-    const first = await play(report("VPWS50", T("12:30"), oshima("49")), report("VPWW56", T("12:40"), oshima("39")), report("VPWW55", T("12:51"), oshima("03")));
-    expect(seen(first)).toEqual([["特別警報", "12:51", "[レベル5土砂災害]　東京都"], ["特別警報", "12:51", "東京都", "[レベル5土砂災害]　大島町"], ["警報", "12:51", "東京都", "[レベル3大雨]　大島町"]]);
+    // 1 つ目は、全国の報の時刻 12:50 が無いと、土砂の報のレベル4 が勝つ。2 つ目は、府県の報の時刻 12:51 で比べると、全国の報のレベル4 が勝つ
+    for (const [older, newer] of [[report("VPWW56", T("12:20"), oshima("49")), report("VPWS50", T("12:50"), oshima("39"))], [report("VPWS50", T("12:30"), oshima("49")), report("VPWW56", T("12:40"), oshima("39"))]]) expect(seen(await play(older, newer, report("VPWW55", T("12:51"), oshima("03"))))).toEqual([["特別警報", "12:51", "[レベル5土砂災害]　東京都"], ["特別警報", "12:51", "東京都", "[レベル5土砂災害]　大島町"], ["警報", "12:51", "東京都", "[レベル3大雨]　大島町"]]);
     const second = await play(report("VPWS50", T("12:30"), oshima("49")), report("VPWW56", T("12:40"), oshima("39")), report("VPWS50", T("12:41"), oshima("49"), "訓練"));
     expect(seen(second)).toEqual([["特別警報", "12:40", "[レベル5土砂災害]　東京都"], ["特別警報", "12:40", "東京都", "[レベル5土砂災害]　大島町"], ["訓練　危険警報", "12:41", "東京都", "[レベル4土砂災害]　大島町"]]);
   });
