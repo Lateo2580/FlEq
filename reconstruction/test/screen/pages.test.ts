@@ -6,7 +6,7 @@ import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObse
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { eewLevels } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
-import { nextPages, pressPages, type PagePress, type PageState } from "../../src/display/screen/pages";
+import { nextPages, pressPages, stationsMoved, type PagePress, type PageState } from "../../src/display/screen/pages";
 import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
@@ -216,5 +216,39 @@ describe("P4-TCD-T04 津波のカードは、区分が重くなった時と最�
     expect(at(ticks(warning, { ...fourth, left: { page: 1, seconds: 3, stopped: 5 } }, 1))).toEqual([4, 0]);
     // 無い事を 1 秒の処理が見ると忘れる
     expect(at(ticks(warning, ticks(empty, fourth, 1), 1))).toEqual([0, 0]);
+  });
+});
+
+// P4-TSS-T03 契約境界（P4-TSS-AC03 (4)）
+describe("P4-TSS-T03 観測点のページが出ている時に見出しの組が替わると、次の処理で 1 ページ目へ戻る", () => {
+  it("(a)〜(g) 戻る時・続く時・印の残り方", () => {
+    const ID = "tsunami:normal", CARD = 11, FULL = 24;
+    // 津波のカードのページの数。0 はカードが無い画面
+    const frame = (count: number): ShellFrame => ({ ...frameOf(IDLE, { top: [], middle: [], cover: [] }), innerPageCount: count === 0 ? {} : { [ID]: count } });
+    const run = (pages: PageState, counts: readonly number[], back = false): PageState => counts.reduce((last, count, i) => nextPages(last, frame(count), new Map([[ID, 4]]), back && i === 0), pages);
+    const times = (count: number, length: number) => Array.from({ length }, () => count), at = ({ tsunami }: PageState) => [tsunami?.page, tsunami?.seconds];
+    const on = (page: number, seconds: number): PageState => run(NONE, times(FULL, 1 + (page - 1) * 12 + seconds));
+    const coast = { id: "coast", rev: "1" }, sea = { id: "sea", rev: "1" }, both = [coast, sea], next = [{ id: "coast", rev: "2" }, sea];
+    const moved = (pages: PageState, before: readonly { id: string; rev: string }[], after: readonly { id: string; rev: string }[], from: number | null = CARD) => stationsMoved(pages, before, after, () => from);
+    const sixteenth = on(16, 7), returned = [[0, 0], [0, 11], [1, 0]];
+    expect(at(sixteenth)).toEqual([15, 7]);
+    const back = moved(sixteenth, both, next);
+    // (a) 一覧が無くなった。途中で一覧がそろっても同じ (b) 次の処理の前に、もうそろっていた
+    for (const counts of [times(CARD, 13), [...times(CARD, 4), ...times(FULL, 9)], times(FULL, 13)]) expect([1, 12, 13].map((n) => at(run(sixteenth, counts.slice(0, n), back)))).toEqual(returned);
+    // (c) 沖合の一覧のページの時に、海岸の見出しだけが替わる
+    expect(at(run(on(23, 3), times(FULL, 1), moved(on(23, 3), both, next)))).toEqual([0, 0]);
+    // (d) 前のページの時は、番号と残りの秒が続く。一覧の前の最後の残り 1 秒で一覧が無くなれば、12 秒の後の 1 ページ目
+    for (const page of [5, 11]) { const shown = on(page, 7); expect([page, at(run(shown, times(CARD, 1), moved(shown, both, next)))]).toEqual([page, [page - 1, 8]]); }
+    const last = on(11, 11);
+    expect(at(run(last, times(CARD, 1), moved(last, both, next)))).toEqual([0, 0]);
+    // (e) 組が替わらなければ、「取れない」のページの時に一覧がそろっても続く。並びだけが替わった時も同じ
+    const twelfth = run(NONE, times(12, 1 + 11 * 12 + 7));
+    expect(at(run(twelfth, times(FULL, 1), moved(twelfth, both, [sea, coast])))).toEqual([11, 8]);
+    // (f) 同じ 1 秒の内に沖合の見出しが増えて消え、組も数も元のまま (g) 印が付いた後で、カードが消えて戻る
+    const extra = [...both, { id: "sea-2", rev: "1" }], added = moved(sixteenth, both, extra);
+    expect([added, at(run(sixteenth, times(FULL, 1), added || moved(sixteenth, extra, both, null)))]).toEqual([true, [0, 0]]);
+    expect(at(run(sixteenth, times(FULL, 1), moved(sixteenth, both, []) || moved(sixteenth, [], both, null)))).toEqual([0, 0]);
+    // 1 秒の処理がカードの無い事を見ると、番号と同じに忘れる
+    expect(run(sixteenth, [0], back).tsunami).toBeNull();
   });
 });

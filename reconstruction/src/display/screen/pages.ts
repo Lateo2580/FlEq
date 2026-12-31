@@ -1,6 +1,6 @@
 // P4-SCENE-001・002 列と、緊急地震速報の大きいカードの中のページを、時間と押下で替える純粋な関数。時刻は受けない（P4-SCN-D-TICK）。
 
-import type { ShellColumn, ShellFrame } from "../../../contracts/p4-display-shell.types";
+import type { ShellColumn, ShellFrame } from "../../../contracts/p4-display-shell.types"; import type { StationReport } from "./stations.js";
 
 const PAGE_SECONDS = 12; // 1 ページを出す秒（DS-PAGE-18・24）
 const STOP_TICKS = 600; // 止めた列を自動に戻すまでの、1 秒ごとの処理の回数。10 分は仮の値（P4-SC2-RES-01）
@@ -33,14 +33,21 @@ function columnTurn(last: ColumnTurn | null, count: number): ColumnTurn | null {
 // innerPageCount には開いたカードも入るが、時間でも点でも送らない（P4-SCN-AC03 (4)）ので、緊急地震速報のカードだけから探す
 const pagedEew = (frame: ShellFrame): string | undefined => frame.eew.find((card) => (frame.innerPageCount[card] ?? 0) > 1);
 
-// 1 秒ごとの処理 1 回分の後の番号と秒。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
-function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>): PageState {
+// 受けた値で観測の見出しの組が替わり、その時に観測点のページが出ていたか（P4-TSS-AC03 (4)）。from は観測点のページの始まりの番号を返し、組が替わった時だけ呼ぶ
+type StationKey = Pick<StationReport, "id" | "rev">;
+const stationKeys = (reports: readonly StationKey[]): string => reports.map(({ id, rev }) => `${id} ${rev}`).sort().join();
+function stationsMoved({ tsunami }: PageState, before: readonly StationKey[], after: readonly StationKey[], from: () => number | null): boolean {
+  return stationKeys(before) !== stationKeys(after) && (tsunami?.page ?? 0) >= (from() ?? Infinity);
+}
+
+// 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved が真の値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
+function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, back = false): PageState {
   const cardTurn = (id: string | undefined, kept: CardTurn): CardTurn => {
     if (id == null) return null;
     const level = levels.get(id) ?? -1, next = turn(kept?.id === id && level <= kept.level ? kept : null, frame.innerPageCount[id] ?? 0);
     return next == null ? null : { ...next, id, level };
   };
-  return { left: columnTurn(last.left, frame.pageCount.left), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), last.tsunami) };
+  return { left: columnTurn(last.left, frame.pageCount.left), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami) };
 }
 
 // 押した後の番号と秒。番号は、時間で進んだ状態ではなく、描いてある画面から数える（P4-SC2-D-FROM-DRAWN）。
@@ -59,5 +66,5 @@ function pressPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<stri
   return { ...last, [press.column]: pressed };
 }
 
-export { nextPages, pressPages };
+export { nextPages, pressPages, stationsMoved };
 export type { PagePress, PageState };

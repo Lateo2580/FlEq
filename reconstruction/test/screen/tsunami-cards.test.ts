@@ -1,9 +1,14 @@
 import { beforeAll, describe, expect, it, vi } from "vitest";
 
-import type { ShellCard, ShellRow, ShellText } from "../../contracts/p4-display-shell.types";
+import type { TsunamiStation } from "../../contracts/p3-tsunami-unit.types";
+import type { ShellCard, ShellRow, ShellStations, ShellStationTable, ShellText } from "../../contracts/p4-display-shell.types";
 import type { DisplayValueText, DisplayWireSnapshot, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation } from "../../contracts/p4-display-wire.types";
 import { areaName } from "../../src/display/screen/area-names";
-import { tsunamiCards } from "../../src/display/screen/tsunami-cards";
+import { answerStations, askStations, followStations, NO_STATIONS } from "../../src/display/screen/stations";
+import { stationReports, stationsFrom, tsunamiCards } from "../../src/display/screen/tsunami-cards";
+import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
+import { detailOwner, restoreOwner } from "../../src/runtime/owner-runtime";
+import { executionPlaces, runtimeUnits } from "../../src/runtime/unit-coverage";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { emptyTsunami, fixture, projected, wire } from "../display-wire/display-wire-fixture";
 import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture";
@@ -281,5 +286,69 @@ describe("P4-TCD-T03 the edges of the card", () => {
       expect([before?.height, card.forms[0].head[0].height]).toEqual([402.5, 421.5]);
       expect(lines(card)).toEqual(lines(before!.card));
     } finally { vi.doUnmock("../../src/display/screen/tokens"); vi.resetModules(); }
+  });
+});
+
+// ---- 観測点の一覧（P4-TSUNAMI-STATIONS-001） ----
+// 並びを確かめる 26 地点。高さ・名前・状態の字は能登の 20:30（表 §1）、並びは同じ高さの間だけ表と同じ。時刻は富山・金沢・輪島港・七尾港のほかは作り物
+type Sent = Readonly<{ name: string; h?: string; cond?: string; at?: string; first?: string | null; initial?: string | null; firstCond?: string }>;
+const sent = ({ name, h, cond, at: max = "16:40", first = "16:20", initial = "押し", firstCond }: Sent): TsunamiStation => ({ code: name, name, areaCode: null, areaName: null, sensor: null,
+  firstHeight: { arrivalTimeRaw: first == null ? null : `2024-01-01T${first}:00+09:00`, initial: first == null ? null : initial, condition: firstCond ?? null },
+  maxHeight: { dateTimeRaw: `2024-01-01T${max}:00+09:00`, condition: cond ?? null, height: h == null ? null : { value: { kind: "number", value: parseFloat(ascii(h).replace("．", ".")), raw: ascii(h).replace("．", ".").replace(/[^0-9.]/g, "") }, condition: null, description: h } } });
+const COAST: readonly Sent[] = [{ name: "小樽市忍路", cond: "微弱" }, { name: "岩内港", h: "０．２ｍ" }, { name: "奥尻島松江", cond: "微弱" }, { name: "奥尻島奥尻港", h: "０．５ｍ" }, { name: "瀬棚港", h: "０．６ｍ" }, { name: "江差", h: "０．３ｍ" }, { name: "深浦", h: "０．３ｍ" },
+  { name: "酒田", h: "０．８ｍ" }, { name: "飛島", h: "０．４ｍ" }, { name: "新潟", h: "０．３ｍ" }, { name: "柏崎市鯨波", h: "０．４ｍ" }, { name: "佐渡市鷲崎", h: "０．３ｍ" }, { name: "富山", h: "０．８ｍ", first: "16:13", initial: "引き", at: "16:35" }, { name: "七尾港", cond: "観測中", first: "16:37" },
+  { name: "輪島港", h: "１．２ｍ以上", first: "16:10", at: "16:21" }, { name: "金沢", h: "０．９ｍ", first: null, firstCond: "第１波識別不能", at: "19:09" }, { name: "敦賀港", h: "０．４ｍ" }, { name: "舞鶴", h: "０．３ｍ" }, { name: "豊岡市津居山", h: "０．４ｍ" }, { name: "隠岐西郷", h: "０．３ｍ" },
+  { name: "利尻島沓形港", h: "０．２ｍ" }, { name: "秋田", h: "０．２ｍ" }, { name: "岩美町田後", h: "０．２ｍ" }, { name: "境港市境", h: "０．２ｍ" }, { name: "対馬比田勝", h: "０．１ｍ" }, { name: "浜田", h: "０．２ｍ" }];
+const ORDER = ["輪島港　1.2m以上", "金沢　0.9m", "酒田　0.8m", "富山　0.8m", "瀬棚港　0.6m", "奥尻島奥尻港　0.5m", "飛島　0.4m", "柏崎市鯨波　0.4m", "敦賀港　0.4m", "豊岡市津居山　0.4m", "江差　0.3m", "深浦　0.3m", "新潟　0.3m", "佐渡市鷲崎　0.3m", "舞鶴　0.3m", "隠岐西郷　0.3m",
+  "岩内港　0.2m", "利尻島沓形港　0.2m", "秋田　0.2m", "岩美町田後　0.2m", "境港市境　0.2m", "浜田　0.2m", "対馬比田勝　0.1m"];
+const TIMES: Readonly<Record<string, string>> = { 輪島港: "第1波 16:10 押し　最大 16:21", 金沢: "第1波 識別不能　最大 19:09", 富山: "第1波 16:13 引き　最大 16:35" };
+
+// P4-TSS-T01 受入条件（P4-TSS-AC01・AC03・AC04）
+describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の後ろに、観測点を 1 回ずつ出す", () => {
+  const ready = (stations: readonly TsunamiStation[], omitted = 0, rev = "r"): ShellStationTable => ({ kind: "ready", rev, stations, omitted });
+  const listed = (snapshot: DisplayWireSnapshot, tables: ShellStations, nowMs: number) => {
+    const base = look(snapshot, nowMs), full = look(snapshot, nowMs, (value, now) => tsunamiCards(value, now, tables));
+    if (base == null || full == null) throw new Error("no card");
+    // 前のページは、ページの字のほかは表を渡さない時と同じ
+    expect([full.pages.slice(0, base.pages.length), full.fixed, full.name]).toEqual([base.pages, base.fixed, base.name]);
+    expect(stationsFrom(snapshot, nowMs, tables)).toBe(full.pages.length === base.pages.length ? null : base.pages.length);
+    return { base, full, pages: full.pages.slice(base.pages.length) };
+  };
+  it("(a)〜(e) 能登の 26 地点・日付・見本の 2 報・版の違う表・取れない時と落ちた数", async () => {
+    const noto = snap({ forecasts: [NIGHT], observations: [NIGHT_SEA] }), stations = COAST.map(sent), table: ShellStations = new Map([["o", ready(stations)]]);
+    // (a)
+    const night = listed(noto, table, at("20:31")), HEAD = "海岸の観測|20:30 発表";
+    expect(night.pages.every((page) => page[0] === HEAD)).toBe(true);
+    expect(night.pages.flat().filter((words) => words !== HEAD)).toEqual([...ORDER.flatMap((words) => [words, TIMES[words.split("　")[0]] ?? "第1波 16:20 押し　最大 16:40"]), "小樽市忍路　微弱　第1波 16:20 押し", "奥尻島松江　微弱　第1波 16:20 押し", "七尾港　観測中　第1波 16:37 押し"]);
+    // 1 地点の行はページをまたがない
+    for (const page of night.pages) expect(page[1]).toMatch(/[\d.]+m|微弱|観測中/);
+    // (b) 日が替わった後。2 行に入らない名前は 3 行
+    const later = listed(noto, table, at("02T00:01")).pages.flat();
+    const after = (words: string, count: number) => later.slice(later.indexOf(words), later.indexOf(words) + count);
+    expect([after("富山　0.8m　最大 1日 16:35", 2), after("奥尻島奥尻港　0.5m", 3)]).toEqual([["富山　0.8m　最大 1日 16:35", "第1波 1日 16:13 引き"], ["奥尻島奥尻港　0.5m", "最大 1日 16:40", "第1波 1日 16:20 押し"]]);
+
+    // (c) 見本の報を津波の分野と画面への射影へ通し、製品の詳細の応答から表を作る
+    const seenAt = Date.parse("2011-03-11T15:02:00+09:00"); let state = emptyTsunami(), previous: DisplayWireState | null = null, sample = noto;
+    for (const file of ["32-39_11_09_250206_VTSE41", "61_11_02_250206_VTSE52", "32-39_11_10_250206_VTSE51"]) {
+      const step = receive(state, decodeFixture(file, file.slice(-6)), clock(seenAt)), result = projected(await wire({ tsunami: step.state }, step.displayChanges, previous));
+      state = step.state; previous = result.state; sample = settled(result.snapshot);
+    }
+    const base = restoreOwner({ runId: "run", place: "urgent", clock: clock(seenAt), restored: Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === "urgent").map((unit) => [unit, { kind: "empty" }])) }, linkedUnitTable, linkedUnitCodecs).state;
+    const owner = { ...base, units: { ...base.units, "U-T": state } };
+    let taken = askStations(followStations(NO_STATIONS, sample.streamId, stationReports(sample)), 0);
+    for (let ask = taken.asking; ask != null; ask = taken.asking) taken = askStations(answerStations(taken, ask, JSON.parse(JSON.stringify(detailOwner(owner, { unit: "U-T", part: "stations", id: ask.id, revision: ask.revision, page: ask.page })))), 0);
+    // 「観測中」の行は、5 字の名前から 1 行（492px）に入らない
+    const two = listed(sample, taken.tables, seenAt);
+    expect(two.pages.flat().filter((words) => !/^(海岸|沖合)の観測/.test(words))).toEqual(["釜石　3.2m　重要　上昇中", "第1波 14:46 押し　最大 14:56", "むつ市関根浜　観測中", "第1波 14:48 押し", "宮古　観測中　第1波 14:48", "大船渡　観測中　第1波 14:46 引き", "石巻市鮎川　観測中", "第1波 14:46 押し",
+      "青森八戸沖　1.0m　重要", "第1波 14:51 押し　最大 14:52", "岩手沖90kmA　0.5m　重要　上昇中", "第1波 14:48 押し　最大 14:52", "岩手釜石沖　観測中", "第1波 14:50 引き", "岩手宮古沖　観測中", "第1波 14:50 引き"]);
+    expect(two.pages.flat().filter((words) => words.startsWith("沖合の観測")).every((words) => words === "沖合の観測|14:55 発表")).toBe(true);
+    expect(two.base.pages.flat().filter((words) => words.startsWith("青森八戸沖"))).toHaveLength(1);
+
+    // (d) 版の違う表・空の表
+    for (const other of [ready(stations, 0, "old"), ready([])]) expect(listed(noto, new Map([["o", other]]), at("20:31")).full.card).toEqual(night.base.card);
+    // (e) 取れない印と、行を作れない表と、応答の上限で落ちた地点
+    const wrong = "観測点の一覧を表示できません", broken = new Proxy(stations[0], { get: () => { throw new Error("作り物"); } });
+    for (const other of [{ kind: "failed" } as const, ready([broken])]) expect(listed(noto, new Map([["o", other]]), at("20:31")).pages).toEqual([[HEAD, wrong]]);
+    expect(listed(noto, new Map([["o", ready(stations, 2)]]), at("20:31")).pages[0].slice(0, 3)).toEqual([HEAD, "ほか 2 地点は表示できません", "輪島港　1.2m以上"]);
   });
 });

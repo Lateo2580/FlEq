@@ -56,7 +56,7 @@ const cardFault = (card: ShellCard, ids: ReadonlySet<string>): string | null =>
 // 集め方（screenFrame と shellSync が同じく使う、AC08 (3)）。snapshot が無いか unsupported ならカード無し。
 // source が max を越えて返したら前から max 枚だけを使い、診断を残す（黙って落とさない）。
 // 作れなかったカードは出さず、診断を残す（P4-SCF-AC01・AC02）。lostEew は、場所つきのカードを出した登録の作れなかった枚数（場所つきのカードを返す登録は緊急地震速報の 1 つだけ）
-function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; lostEew: number; diagnostics: ShellFrame["diagnostics"] } {
+function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInput["stations"]): { cards: ShellCard[]; lostEew: number; diagnostics: ShellFrame["diagnostics"] } {
   const cards: ShellCard[] = [];
   const ids = new Set<string>();
   let lostEew = 0;
@@ -65,7 +65,7 @@ function collect(state: ShellClientState, nowMs: number): { cards: ShellCard[]; 
   if (snapshot == null || state.unsupported) return { cards, lostEew, diagnostics };
   CARD_SOURCES.forEach((entry, index) => {
     let returned: ReturnType<ShellCardSource>;
-    try { returned = entry.source(snapshot, nowMs); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
+    try { returned = entry.source(snapshot, nowMs, stations); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
     if (!isList(returned)) { diagnostics.push({ reason: "cardInvalid", entry: index, index: null, field: "source" }); return; }
     if (returned.length > entry.max) diagnostics.push({ reason: "cardSourceOverMax", entry: index, returned: returned.length, max: entry.max });
     let lost = 0, slotted = false;
@@ -86,8 +86,8 @@ const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
 // frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す。取消のカードを列へ下ろしている間は、rightCards を偽にして右の列の上げた状態を終える（P4-CCD-D-RAISED）
-function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, { kind: "sync" }> {
-  const { cards } = collect(state, nowMs);
+function shellSync(state: ShellClientState, nowMs: number, stations?: ShellFrameInput["stations"]): Extract<ShellEvent, { kind: "sync" }> {
+  const { cards } = collect(state, nowMs, stations);
   const lowered = loweredCards(cards), eew = [...lowered, ...slotCards(cards)];
   return { kind: "sync", eew: eew.map((card) => card.id), report: eew.map((card) => card.report),
     left: cards.filter((card) => card.slot == null && card.column === "left").map((card) => card.id), openable: cards.some((card) => card.opened != null),
@@ -99,7 +99,7 @@ function shellSync(state: ShellClientState, nowMs: number): Extract<ShellEvent, 
 // （P4-EEW2-AC07 (3)(6)(7)、P4-EFR-AC01）。描く時に当てると、描く時機で結果が変わる（ヘルツの 5 巡目の P1）。
 // 受ける前の報は 1 回目の reduce で上書きされるので before で渡す（P4-EFR-D-BEFORE-REPORT）。組が変わった受信は 1 回目で全部空になり、ここで frame を組まない
 function receiveShell(input: ShellFrameInput): ShellState {
-  const sync = shellSync(input.state, input.nowMs);
+  const sync = shellSync(input.state, input.nowMs, input.stations);
   const shell = reduceShell(input.shell, sync);
   const covering = shell.base.length > 0 || shell.open || shell.rightRaised || shell.raised.length > 0;
   return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, frame: screenFrame({ ...input, shell }) });
@@ -153,7 +153,7 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[], box: She
 
 function screenFrame(input: ShellFrameInput): ShellFrame {
   const { state, nowMs, shell } = input, scale = scaleOf(state.snapshot);
-  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs), forecast = forecastOf(input, scale), tsunami = tsunamiLines(input), diagnostics = [...cardFaults, ...forecast.faults];
+  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs, input.stations), forecast = forecastOf(input, scale), tsunami = tsunamiLines(input), diagnostics = [...cardFaults, ...forecast.faults];
   const slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）

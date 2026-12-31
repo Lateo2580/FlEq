@@ -5,7 +5,7 @@ import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, Shell
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { tsunamiLevels } from "./tsunami-cards.js"; import { nextPages, pressPages, type PagePress, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { nextPages, pressPages, stationsMoved, type PagePress, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -207,7 +207,7 @@ function drawStatus(status: readonly ShellRow[]): void {
 
 function render(): void {
   const now = Date.now();
-  const next = screenFrame({ state: client, nowMs: now, ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead() });
+  const next = screenFrame({ state: client, nowMs: now, ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
   // キーで選んでいる操作。マウスで押した物は戻さない（枠を出さない、P4-SC2-AC05 (6)）
   const chosen = document.querySelector("button:focus-visible")?.id;
   clipMiddle(next.cover);
@@ -489,7 +489,7 @@ function checkNow(): void {
   const now = performance.now();
   const next = checkLink(now - heardAt, now - linkedAt, link?.source.readyState === EventSource.CLOSED);
   if (next.relink) connect();
-  if (next.silent !== silent) { silent = next.silent; requestFrame(); } watchMap(now);
+  if (next.silent !== silent) { silent = next.silent; requestFrame(); } watchMap(now); runStations(stations);
 }
 
 // 版違いの読み直し（P4-SR-AC04）。印は、読める値を採る前の 2 回目を止める。印を持てないブラウザでは、止められないので読み直さない
@@ -522,7 +522,7 @@ function connect(): void {
     if (next === client) return;
     if (next.unsupported && !client.unsupported) reloadOnce();
     const accepted = next.snapshot != null && next.snapshot !== client.snapshot ? `${next.snapshot.streamId}:${next.snapshot.sequence}` : null;
-    client = next;
+    const last = client; client = next; followReports(last);
     if (accepted != null) { forgetReload(); performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
     // 描画の止まる間（隠れた tab）も印を溜めない
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
@@ -681,7 +681,7 @@ function blink(lit: boolean): void {
 // 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は津波と地震 24時間で、津波のカードは中のどのページも同じ高さ〔P4-TCD-AC05 (6)〕、地震のカードはどのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
 function turnPages(shown: ShellFrame): boolean {
   const last = pages, before = shownPages().stopped, inner = (turn: PageState["eew"]) => (turn == null ? 1 : shown.innerPageCount[turn.id] ?? 1), counts = { ...shown.pageCount, eew: inner(last.eew), tsunami: inner(last.tsunami) };
-  pages = nextPages(last, shown, frameLevels);
+  pages = nextPages(last, shown, frameLevels, stationsBack); stationsBack = false;
   const { stopped } = shownPages();
   // 1 ページに減った列の「停止中」は、減った画面を描いた時に消えている
   return (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew", "tsunami"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
@@ -715,6 +715,44 @@ function drawNames(cards: readonly ShellDrawCard[]): void {
 }
 
 // 新しい値を受けた時と、日付が替わった時（P4-TCD-AC07 (3)）
-function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead() }) }; }
+function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables }) }; }
+
+// ---- 津波の観測点の表（P4-TSUNAMI-STATIONS-001）。順と状態は stations.ts が決め、ここは要求を出して止めるだけ ----
+const STATIONS_SLOW_MS = 5_000;
+let stations: StationState = NO_STATIONS, stationsRequest: AbortController | null = null;
+// 観測点のページが出ている時に見出しの組が替わった印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
+let stationsBack = false;
+
+// 要求が替わった時だけ、前の要求を打ち切って次を出す
+function runStations(next: StationState): void {
+  const { asking } = stations;
+  stations = askStations(next, performance.now());
+  if (stations.asking === asking) return;
+  stationsRequest?.abort();
+  if (stations.asking != null) void loadStations(stations.asking);
+}
+
+async function loadStations(ask: StationAsk): Promise<void> {
+  const controller = new AbortController(), drop = track(() => controller.abort()), signal = AbortSignal.any([controller.signal, AbortSignal.timeout(STATIONS_SLOW_MS)]);
+  stationsRequest = controller;
+  let body: unknown = null;
+  try {
+    const { id, revision, page, streamId } = ask, query = new URLSearchParams({ streamId, unit: client.snapshot?.current.tsunami.unit ?? "", part: "stations", id, revision, page: String(page) });
+    const response = await fetch(`/api/display/wire/detail?${query}`, { signal });
+    if (response.ok) body = await response.json(); else await response.body?.cancel(); // 失敗の本文を終わらせる（loadMap と同じ）
+  } catch { /* 通信の失敗・時間切れ・読めない本文は null のまま */ }
+  drop();
+  if (controller.signal.aborted) return; // 打ち切った要求と、ページを離れた後は、次も出さない
+  const { tables } = stations;
+  runStations(answerStations(stations, ask, body));
+  if (stations.tables !== tables) { syncShell(); requestFrame(); } // カードの高さが替わりうるので、受信と同じに扱う（P4-TSS-AC03 (3)）
+}
+
+// 値を受けた時。last は受ける前の状態
+function followReports(last: ShellClientState): void {
+  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
+  stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), stations.tables));
+  runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
+}
 
 boot();
