@@ -1118,16 +1118,22 @@ async function run() {
   await turns(1); raisedTo.push(await pageOf());
   check("P4-TCD-T05 (a) 2 ページ目を出している時に大津波警報へ上がると、次の処理で 1 ページ目へ戻る", raisedTo[0] && /^1\//.test(raisedTo[1] ?? ""), JSON.stringify(raisedTo));
 
+  // 左の列を押して止めても、津波のカードのページだけは進む（AC05 (2)）
+  const quakeHead = () => evaluate(`document.querySelector(".fx-quakes")?.textContent.slice(0, 20) ?? null`), stopped = [];
+  const next = await boxOf("#press-next-left"); await tap(next.x, next.y); stopped.push(await quakeHead(), await pageOf());
+  await turns(12); stopped.push(await quakeHead(), await pageOf());
+  check("P4-TCD-T05 (a) 地震の列を押して止めている間も、津波のカードのページは進む", /停止中/.test(stopped[0]) && stopped[2] === stopped[0] && /^1\//.test(stopped[1]) && /^2\//.test(stopped[3]), JSON.stringify(stopped));
+
   // 描いた DOM の字の大きさ・太さと、行からのはみ出し（AC07 (6)）。表示スケール 80%・50% でも、覆われても同じ形のまま縮む（AC07 (7)）
   const scaledSea = (scale, cards) => () => ({ ...sea([NIGHT], [seen(top())], cards)(), host: { failure: null, lostFrameAt: null, faults: [], scale } }), forms = [];
   for (const scale of [100, 80, 50]) for (const count of [0, 4]) {
     const painted = await show(scaledSea(scale, eews(count))); if (count === 0) { await show(sea([])); await turns(1); await show(scaledSea(scale, [])); }
     forms.push([scale, count, painted, await layerOf(), await evaluate(`(async () => { const card = document.querySelector("${CARD}"), k = ${scale / 100}, { num, boxText } = (await import("/display/tokens.js")).LAYOUT.tsunamiCard, style = (name) => { const node = card.querySelector(name); if (node == null) return null; const { fontSize, fontWeight } = getComputedStyle(node); return fontSize + " " + fontWeight; };
-      return [Math.round(card.getBoundingClientRect().height / k * 10) / 10, [...card.querySelectorAll(".row")].filter((row) => row.scrollWidth > row.clientWidth).length, style(".fx-tsunami-num.is-m") === num.m + "px 700", style(".fx-tsunami-box-l") === boxText + "px 700", style(".fx-tsunami-strong") === "30px 700", style(".fx-tsunami-name") === "30px 700"]; })()`), (await nameRead()).map((item) => item.text)]);
+      return [Math.round(card.getBoundingClientRect().height / k * 10) / 10, [...card.querySelectorAll(".row")].filter((row) => row.scrollWidth > row.clientWidth).length, style(".fx-tsunami-num.is-m") === num.m + "px 700", style(".fx-tsunami-box-l") === boxText + "px 700", style(".fx-tsunami-strong") === "30px 700", style(".fx-tsunami-name") === "30px 700"]; })()`), await nameRead()]);
   }
   results.push({ id: "P4-TCD-AC07 描いた字の大きさと、80%・50% の形", status: "Record", detail: JSON.stringify(forms) });
   check("P4-TCD-T05 (f) 100%・80%・50% で、覆われた時も、津波のカードの高さ（倍率で割った値）は 402.5px、行のはみ出し 0、字の大きさと太さは token のとおりで、覆われた時だけ縦書きの「津波警報」が出る",
-    forms.every(([, count, painted, layer, read, covered]) => painted && Math.abs(read[0] - 402.5) <= 0.3 && read[1] === 0 && same(read.slice(2), [true, true, true, true]) && layer === "cards-middle" && same(covered, count === 0 ? [] : ["津波警報"])), JSON.stringify(forms));
+    forms.every(([, count, painted, layer, read, covered]) => painted && Math.abs(read[0] - 402.5) <= 0.3 && read[1] === 0 && same(read.slice(2), [true, true, true, true]) && layer === "cards-middle" && same(covered.map((item) => [item.text, item.inside || FONT_DIR == null, item.front]), count === 0 ? [] : [["津波警報", true, true]])), JSON.stringify(forms));
 
   // 同じページのまま 0 時を過ぎると、日が付く。先にカードの無い画面で 1 回処理し、番号を 1 ページ目へ戻す
   const night = { first: [] };

@@ -178,9 +178,14 @@ describe("P4-TCD-T03 the edges of the card", () => {
     const names = (codes: readonly string[]) => codes.map((code) => areaName("tsunamiArea", code));
     expect(areasIn(heights.card).map(({ box, words }) => [box, words[0]])).toEqual([["巨大", "300"], ["高い", "250"], ["10m超", "240"], ["10m", "230"], ["4m", "220"], ["", "200"], ["", "201"], ["10m…", "202"], ["10m…", "210"]].map(([box, code]) => [box, areaName("tsunamiArea", code)]));
     expect([heights.fixed, JSON.stringify(heights.pages).match(/NaN|不明/)]).toEqual([[`予想|巨大|${names(["300"])[0]}`], null]);
-    // 説明の字が無く、数が途中で切れて届いた高さも、数として読まない（「3」と 0 が 32 個 → 0m に見える）。観測も同じ
-    const zeros = value(null, "0".repeat(32), true), torn = show({ forecasts: [forecast("16:35", [warn(zeros, "200"), warn("１ｍ", "340")])], observations: [observation("16:35", { ...WAJIMA, h: zeros })] });
-    expect([torn.fixed[0], torn.fixed.slice(1).join(""), JSON.stringify(torn.pages).match(/0m/)]).toEqual([`予想|1m|${names(["340"])[0]}`, `観測|${"0".repeat(32)}…`, null]);
+    // 途中で切れて届いた高さは、どの場所でも、届いた字の先頭と「…」の 1 語で 1 行。「m」を付けず、ページもまたがない
+    for (const [sent, desc] of [["0".repeat(32), null], [`1.${"0".repeat(30)}`, null], [`5.${"0".repeat(29)}e`, null], [`3.${"0".repeat(94)}`, `3.${"0".repeat(94)}`]] as const) {
+      const torn = value(desc, sent, true), found = { ...WAJIMA, h: torn };
+      const item = show({ forecasts: [forecast("16:35", [warn(torn, "200"), warn("１ｍ", "340")])], observations: [observation("16:35", found), observation("16:36", found, { family: "VTSE52", estimations: [estimate("360", torn)] })] });
+      const words = (item.card.inner ?? []).flat().flatMap(textsOf).map(({ text }) => text).filter((word) => /\d{4}/.test(word)), whole = words.flatMap((word) => /[\d.]+…(?!\d)/.exec(word) ?? []);
+      expect([item.fixed[0], words.length >= 5, whole.length === words.length, whole.every((word) => sent.startsWith(word.slice(0, -1)) && word.length > 15), words.some((word) => word.includes("m"))]).toEqual([`予想|1m|${names(["340"])[0]}`, true, true, true, false]);
+      expect(show({ forecasts: [forecast("16:35", [warn(torn, "360")])] }).pages).toHaveLength(1);
+    }
     // 高さの字を作れない観測点は、固定の段に数えない（AC02 (2)）
     expect(show({ forecasts: [forecast("20:30", [area("340", "advisory", "１ｍ")])], observations: [observation("20:30", { ...WAJIMA, h: value(null, "NaN") })] }).fixed).toEqual([]);
     // (d)
@@ -235,6 +240,10 @@ describe("P4-TCD-T03 the edges of the card", () => {
     expect(["１０．００ｍ", "１．０ｍ", "１０．５ｍ"].map((h) => show({ forecasts: [forecast("20:30", [warn(h)])] }).pages[0])).toEqual([["津波警報 1 区域|到達", "10m|新潟県上中下越|21:00"], ["津波警報 1 区域|到達", "1.0m|新潟県上中下越|21:00"], ["津波警報 1 区域|到達", "10.5m", "新潟県上中下越|21:00"]]);
     const digits = `１．${"０".repeat(24)}５ｍ`, tall = show({ forecasts: [forecast("20:30", [warn(digits)])] }), all = ascii(digits).replace("．", ".");
     expect([tall.fixed.join("").replace(/予想|\||新潟県上中下越/g, ""), tall.pages[0].slice(1, -1).join(""), tall.fixed.length, tall.pages[0].at(-1)]).toEqual([all, all, 2, "新潟県上中下越|21:00"]);
+    // 時刻なら小見出しに入り、「情報が未確認」なら入らない推定の高さでも、印の有無でページの区切りを替えない（AC01 (7)）
+    const apartEstimate = (unread: boolean) => show({ forecasts: [forecast("20:30", [warn("３ｍ")])], observations: [observation("20:40", null, { eventId: "B", family: "VTSE52", unread, estimations: ["100", "101", "102", "110"].map((c) => estimate(c, value("２０．５５ｍ以上"))) })] });
+    const plainEstimate = apartEstimate(false), markedEstimate = apartEstimate(true);
+    expect([markedEstimate.height, markedEstimate.pages.map((page) => page.slice(1))]).toEqual([plainEstimate.height, plainEstimate.pages.map((page) => page.slice(1))]);
     // 固定の段が 4 行に増え、訓練の行が在っても、小見出しと 2 行は同じページに残り、その分だけ上限を越える（AC07 (3)）
     const deep = look(snap({ forecasts: [forecast("20:30", [warn(`２．${"２".repeat(28)}ｍ`, "341")], { operation: "training" })], observations: [observation("20:30", { ...WAJIMA, h: value(`２．${"２".repeat(28)}ｍ`) }, { operation: "training" })] }), at("20:31"), tsunamiCards, 440);
     expect([deep?.fixed.length, deep?.height]).toEqual([4, 402.5 + 37.5]);
