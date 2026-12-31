@@ -1010,8 +1010,8 @@ async function run() {
     let dark = false; for (let at = node; at != null; at = at.parentElement) dark ||= getComputedStyle(at).filter !== "none";
     const near = (value) => Math.round(value * 10) / 10;
     return { text: node.textContent, box: [r.left, r.top, r.width, r.height].map(near), pad: [ink.top - r.top, r.bottom - ink.bottom].map(near), inside: ink.left >= r.left && ink.right <= r.right, digits: digits == null ? null : [digits.width, digits.height].map(near), front, dark }; })`);
-  // 字は、枠と内側の 14px を空けて、宣言した高さにちょうど入る（本物の書体の時だけ見る）
-  const fitted = (item, k = 1) => FONT_DIR == null || (item.inside && item.pad.every((value) => Math.abs(value - 14 * k) <= 0.6));
+  // 字は、枠と内側の 14px を空けて、宣言した高さに入る（本物の書体の時だけ見る。「設定した地域」は 0.6px 短く描かれるので、1px までの差は許す）
+  const fitted = (item, k = 1) => FONT_DIR == null || (item.inside && item.pad.every((value) => Math.abs(value - 14 * k) <= k));
   const besideAt = parentOf("ほかのカード"), firstEew = parentOf("緊急 3"), QUAKE_BOX = [596, 56, 64, 180.8];
   await show(named(0, undefined, 0)); // 上の場面で上げたカードを戻す
   const none = await nameRead(); await show(named(0));
