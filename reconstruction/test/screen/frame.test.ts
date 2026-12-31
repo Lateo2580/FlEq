@@ -984,8 +984,11 @@ describe("P4-SC3-T04 行の id のページ・「新着あり」・明るい行"
   it("判定が返す id の行のあるページが返り、6 ページ目からの行は返らない。字と印だけが替わる", () => {
     use({ source: quakeCards, max: 1, title: "地震" });
     const plain = show(), pages = Array.from({ length: 5 }, (_, page) => find(show({ page: { left: page, right: 0 } }), "quake")?.rows.flatMap((line) => line.id ?? []) ?? []);
-    expect([plain.pageCount.left, Object.keys(plain.rowPages).length < 55]).toEqual([5, true]);
-    expect(plain.rowPages).toEqual(Object.fromEntries(pages.flatMap((ids, page) => ids.map((id) => [id, page]))));
+    expect(plain.pageCount.left).toBe(5);
+    // 手で計算した境。1 ページ目は 90（見出し）＋151（訓練の小見出しの付く q0）＋157（日付の区切りの付く q1）＋107.5×4 で q5 まで、続きは 90＋49.5（日付）＋107.5×7 で 7 行ずつ、5 ページ目の q33 まで（上限 903）
+    const border = Object.fromEntries(Array.from({ length: 34 }, (_, i) => [`quake:${i === 0 ? "training" : "normal"}:q${i}`, i < 6 ? 0 : 1 + Math.floor((i - 6) / 7)]));
+    expect([plain.rowPages, Object.fromEntries(pages.flatMap((ids, page) => ids.map((id) => [id, page])))]).toEqual([border, border]);
+    expect(["q5", "q6", "q33", "q34"].map((id) => plain.rowPages[`quake:normal:${id}`])).toEqual([0, 1, 4, undefined]);
     const fresh = arrivals(null, wire, true, Date.parse("2024-01-01T22:00:00+09:00")).fresh;
     expect([fresh.length, fresh.every((id) => id === "quake:normal:q54" || Number(id.slice(14)) > 0), fresh.slice(0, 3).map((id) => plain.rowPages[id])]).toEqual([54, true, [0, 0, 0]]);
 

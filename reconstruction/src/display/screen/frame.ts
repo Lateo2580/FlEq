@@ -206,12 +206,12 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
     innerPageCount.push([id, inner.length]);
     return inner[Math.min(Math.max(k, 0), inner.length - 1)];
   };
-  const draw = (placement: (typeof layers.top)[number]): ShellDrawCard => {
+  const lit = new Set(input.lit), draw = (placement: (typeof layers.top)[number]): ShellDrawCard => {
     const card = byId.get(placement.id);
     // 暗いカードと、カードを開いている間は「再開」を出さない（P4-SC2-D-DIM）
     const slice = slices.get(placement.id), mark = slice?.mark ?? null, word = mark?.at !== "head" ? null : input.arrived === true && !placement.dimmed ? ARRIVED : input.stopped.left ? { text: STOPPED } : null; // 「新着あり」は暗いカードに出さない（P4-SC3-AC05 (5)）
     const rows = card?.inner != null && (slice == null || card.opened == null) ? innerRows(card.id, card.inner)
-      : slice != null ? litRows(word == null ? slice.rows : headWord(slice.rows, word), input.lit)
+      : slice != null ? litRows(word == null ? slice.rows : headWord(slice.rows, word), lit)
         : placement.id === opener?.id && opener?.opened != null ? opener.opened.rows
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
     return { id: placement.id, layer: placement.layer, rect: placement.rect, dimmed: placement.dimmed, shifted: placement.shifted,
@@ -439,6 +439,6 @@ function nameBoxes(column: readonly ShellMiddle[], layers: ShellLayerResult, cov
 // ---- 新着（P4-SCENE-003）----
 const rowPages = ({ pages }: ShellColumnPages): ShellFrame["rowPages"] => Object.fromEntries(pages.flatMap(({ cards }, page) => cards.flatMap(({ rows }) => rows.flatMap(({ id }) => (id == null ? [] : [[id, page] as const])))));
 // 明るい行は、行の class の鍵だけを替える。日付の区切りと小見出しも同じ行の中に在るので、明るくする範囲は index.html が地震 1 件分に絞る（P4-SC3-AC04 (1)）
-const litRows = (rows: readonly ShellRow[], lit: readonly string[] = []): readonly ShellRow[] => (lit.length === 0 ? rows : rows.map((row) => (row.id != null && lit.includes(row.id) ? { ...row, token: "quake-row-lit" } : row)));
+const litRows = (rows: readonly ShellRow[], lit: ReadonlySet<string>): readonly ShellRow[] => (lit.size === 0 ? rows : rows.map((row) => (row.id != null && lit.has(row.id) ? { ...row, token: "quake-row-lit" } : row)));
 
 export { receiveShell, screenFrame, shellSync, tsunamiAreas };

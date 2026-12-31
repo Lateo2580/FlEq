@@ -25,7 +25,7 @@ function arrivals(last: SeenQuakes | null, snapshot: DisplayWireSnapshot, change
     const quakes = new Map(seen.quakes), fresh: string[] = [], gone: string[] = [], rows = new Set<string>();
     for (const [id, { goneAt }] of quakes) if (goneAt != null && nowMs - goneAt >= KEEP_MS) { quakes.delete(id); gone.push(id); }
     for (const { eventId, operation, reportTime, maxInt, cancelled } of snapshot.current.earthquake.wire.rows) {
-      if (typeof eventId !== "string") throw new TypeError("eventId");
+      if (typeof eventId !== "string" || (reportTime != null && typeof reportTime !== "string")) throw new TypeError("quake row");
       const id = `quake:${operation}:${eventId}`, rank = rankOf(maxInt, cancelled), max = quakes.get(id)?.max ?? 0; // id は quake-cards.ts の行の id と同じ字（T04 が照らす）
       rows.add(id);
       if (cancelled) gone.push(id);

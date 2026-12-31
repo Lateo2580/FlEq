@@ -766,7 +766,7 @@ function noteArrivals(): void {
 // 仮に組んだ画面で、新着のページと明るい行を決め、替わった時だけ組み直す。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
 function composeFrame(nowMs: number): ShellFrame {
   const compose = (arrived: boolean): ShellFrame => screenFrame({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
-  const last = pages, waiting = (last.news?.wait.length ?? 0) > 0, next = compose(waiting);
+  const last = pages, waiting = frame != null && unseen(last, frame), next = compose(waiting);
   pages = settlePages(last, frame, next);
   const arrived = unseen(pages, next);
   return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? next : compose(arrived);

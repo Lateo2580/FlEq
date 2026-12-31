@@ -1336,7 +1336,7 @@ async function run() {
   // P4-SC3-T05（P4-SC3-AC03〜AC06）: 発表が画面を開いた後の地震を先頭に足した値を送る。区切りの日付が付くように、発生は前の日にする（合成）
   {
   const newer = (count, extra = {}) => { const base = quakeSnapshot(0), { earthquake } = base.current, rows = Array.from({ length: count }, (_, i) => ({ ...quakeRows[0], eventId: `new${count - i}`, origin: "2023-12-31T23:50:00+09:00", reportTime: "2099-01-01T00:00:00+09:00" }));
-    return { ...base, ...extra, sequence, current: { ...base.current, earthquake: { ...earthquake, wire: { ...earthquake.wire, rows: [...rows, ...quakeRows] } } } }; };
+    return { ...base, ...extra, sequence, current: { ...base.current, earthquake: { ...earthquake, wire: { ...earthquake.wire, rows: [...rows, ...quakeRows].slice(0, 55) } } } }; }; // 送る側の上限の 55 行
   // 明るい範囲（擬似要素）の矩形と色。左右と上下は、カードの面と、同じ行の日付の区切りからの間
   const lit = () => probe(`(() => { const rows = [...document.querySelectorAll(".fx-quakes .fx-quake-row")], at = rows.findIndex((row) => row.classList.contains("is-lit")), row = rows[at]; if (row == null) return null;
     const body = row.querySelector(".fx-quake-body"), style = getComputedStyle(body, "::before"), b = body.getBoundingClientRect(), chip = row.querySelector(".fx-int").getBoundingClientRect(), card = document.querySelector(".fx-quakes").getBoundingClientRect(), day = row.querySelector(".fx-quake-day"), dayBottom = day.getBoundingClientRect().bottom;
@@ -1364,6 +1364,15 @@ async function run() {
   sequence += 1; server.publishWire(newer(2, { streamId: "again" }), true);
   const again = [await until(`performance.getEntriesByName("fleq:s0:painted:again:${sequence}", "mark").length === 1`), await heads(), await lit()];
   check("P4-SC3-T05 (c) streamId の替わった同じ値では、ページも明るさも替わらない", JSON.stringify(again) === JSON.stringify([true, "地震 24時間 2/5 58 件", null]), JSON.stringify(again));
+  // (d) 緊急地震速報 4 件で暗い左の列（上に 293px の箱を置き、地震のカードの見出しを見せる）。上げた列は、「新着あり」を押しても戻らない（DS-LAYER-91）
+  const covered = (count) => () => { const base = newer(count); return { ...base, smokeSlots: 4, smokeQuake: { ...base.smokeQuake, beside: 293 } }; };
+  const layerNow = () => evaluate(`[document.querySelector(".fx-quakes").parentElement.id, document.querySelector(".fx-quakes").classList.contains("dim")]`), over = async () => [(await heads()).split(" ").slice(2).join(" "), ...await layerNow(), (await lit())?.count ?? 0];
+  await show(covered(2)); const raise = { all: (await heads()).split(" ")[2].split("/")[1], seen: [] };
+  await show(covered(3)); raise.seen.push(await over()); await press(LEFT); raise.seen.push(await over());
+  await press(LEFT); await press(LEFT); raise.seen.push(await over()); await show(covered(4)); raise.seen.push(await over()); await press(ARRIVED); raise.seen.push(await over());
+  check("P4-SC3-T05 (d) 暗い間の新着は明るくならず、カードを押して手前へ上げると 1 ページ目で明るい。上げたまま 3 ページ目で止め、次の新着の「新着あり」を押しても、列は手前のまま 1 ページ目が明るい", Number(raise.all) >= 3
+    && JSON.stringify(raise.seen.slice(1)) === JSON.stringify([[`1/${raise.all} 58 件`, "cards-top", false, 1], [`3/${raise.all} 停止中`, "cards-top", false, 0], [`3/${raise.all} 新着あり`, "cards-top", false, 0], [`1/${raise.all} 停止中`, "cards-top", false, 1]])
+    && raise.seen[0][1] === "cards-middle" && raise.seen[0][2] === true && raise.seen[0][3] === 0, JSON.stringify(raise));
   }
   await show(sea([])); // 次の場面は、緊急地震速報の無い時の時計の場所を、待たずに読む
   }

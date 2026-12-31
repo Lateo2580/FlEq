@@ -253,23 +253,26 @@ describe("P4-TSS-T03 観測点のページが出ている時に見出しの組�
   });
 });
 
-// P4-SC3-T02・T03 の画面。地震のカード 1 枚の左の列で、rows は新着の行の id と、その行のページ（0 から）。main.ts と同じ順に、仮に組む → 番号と明るい行を決める → 描く
-type Sheet = Readonly<{ rows: Readonly<Record<string, number>>; count?: number; dark?: boolean }>;
+// P4-SC3-T02・T03 の画面。地震のカード 1 枚（sea を渡すと、そのページ数の津波のカードも在る）の左の列で、rows は新着の行の id と、その行のページ（0 から）。main.ts と同じ順に、仮に組む → 番号と明るい行を決める → 描く
+type Sheet = Readonly<{ rows: Readonly<Record<string, number>>; count?: number; dark?: boolean; sea?: number }>;
 function screen(sheet: Sheet = { rows: {} }) {
   let pages = NONE, frame: ShellFrame | null = null;
   const compose = (): ShellFrame => {
-    const { rows, count = 5, dark = false } = sheet, page = Math.min(pages.left?.page ?? 0, count - 1), base = frameOf(IDLE, { top: [], middle: [], cover: [] });
+    const { rows, count = 5, dark = false, sea } = sheet, page = Math.min(pages.left?.page ?? 0, count - 1), base = frameOf(IDLE, { top: [], middle: [], cover: [] });
     const rowPages = { ...Object.fromEntries(Array.from({ length: count }, (_, i) => [`old-${i}`, i])), ...rows };
-    return { ...base, rowPages, pageCount: { left: count, right: 1 }, cards: [{ id: "quake", layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, dimmed: dark, shifted: dark, openable: false, under: [], token: null, column: "left",
+    return { ...base, rowPages, pageCount: { left: count, right: 1 }, innerPageCount: sea == null ? {} : { "tsunami:normal": sea }, resumeLeft: count > 1 && pages.left?.stopped != null ? { text: "", x: 0, y: 0 } : null, cards: [{ id: "quake", layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, dimmed: dark, shifted: dark, openable: false, under: [], token: null, column: "left",
       rows: Object.entries(rowPages).filter(([, at]) => at === page).map(([id]) => ({ id, height: 1, token: null, texts: [], continuation: [] })), mark: count < 2 ? null : { text: "", page, pages: count, at: "head", stopped: null, resume: null } }] };
   };
   const self = {
     paint: (next: Sheet = sheet) => { sheet = next; pages = settlePages(pages, frame, compose()); frame = compose(); return self; },
     receive: (fresh: readonly string[], gone: readonly string[] = []) => { pages = arrivePages(pages, { fresh, gone }); return self; },
     // 1 秒の処理だけ（描かない）と、処理のたびに描く形
-    turn: () => { if (frame != null) pages = nextPages(pages, frame, new Map()); return self; },
+    turn: (back = false) => { if (frame != null) pages = nextPages(pages, frame, new Map(), back); return self; },
     run: (times: number) => { for (let i = 0; i < times; i++) self.turn().paint(); return self; },
-    press: (kind: "next" | "resume" | "arrived") => { if (frame != null) pages = pressPages(pages, frame, new Map(), { kind, column: "left" }); return self.paint(); },
+    // 押すだけ（描かない）と、押して描く形
+    hit: (kind: "next" | "resume" | "arrived") => { if (frame != null) pages = pressPages(pages, frame, new Map(), kind === "arrived" ? { kind, column: "left" } : { kind, column: "left" }); return self; },
+    press: (kind: "next" | "resume" | "arrived") => self.hit(kind).paint(),
+    sea: () => (pages.tsunami?.page ?? 0) + 1,
     // 出ているページ・明るい行・「新着あり」・止まっているか
     at: () => [(pages.left?.page ?? 0) + 1, (pages.news?.lit ?? []).map((item) => item.id).join(), frame != null && unseen(pages, frame), pages.left?.stopped != null],
     page: () => (pages.left?.page ?? 0) + 1,
@@ -380,5 +383,33 @@ describe("P4-SC3-T03 止めた列と、覆われて暗い列の新着", () => {
     expect([timed.at(), timed.paint(light).at()]).toEqual([[3, "", true, false], [1, "a", false, false]]);
     // 覆われている間に 2 つの値 → 後の値のページ
     expect(third().receive(["a"]).paint(dark).receive(["e"]).paint({ rows: { a: 0, e: 4 }, dark: true }).paint({ rows: { a: 0, e: 4 } }).at()).toEqual([5, "e", true, false]);
+  });
+
+  // 実不具合の再発防止（1 巡目のレビューの H1・H2）: 値を受ける・毎秒の処理・押す・描く、が 1 回の描画の間に重なる
+  it("(d) 描く前に重なっても、行き先は描く割りで決まり、押した時に見えていた「止まっている」が残る", () => {
+    // 1 ページ目の新着 a を待たせて止めた 3/5。次の処理が、10 分で自動に戻る 601 回目
+    const due = () => held().receive(["a"]).paint({ rows: { a: 0 } }).run(600), moved = { rows: { a: 1 } }, still = [2, "a", false, true], moving = [2, "a", false, false];
+    const table: readonly (readonly [string, ReturnType<typeof screen>, readonly unknown[]])[] = [
+      ["受ける → 自動に戻る → 描く", due().receive([]).turn().paint(moved), moving],
+      ["自動に戻る → 受ける → 描く", due().turn().receive([]).paint(moved), moving],
+      ["「再開」→ 受ける → 描く", due().hit("resume").receive([]).paint(moved), moving],
+      ["「新着あり」→ 受ける → 描く", due().hit("arrived").receive([]).paint(moved), still],
+      ["「新着あり」→ 受ける → 毎秒の処理 → 描く", due().hit("arrived").receive([]).turn().paint(moved), still],
+      ["自動に戻る → 「新着あり」→ 描く", due().turn().hit("arrived").paint(), [1, "a", false, true]],
+    ];
+    // 11 回の処理では同じページで、次の 2 回の内に、止まっていない列だけが進む（自動に戻った処理は 0 回目に数える）
+    expect(table.map(([name, shown, want]) => [name, shown.at(), shown.run(11).page() === want[0], shown.run(2).page() === want[0]])).toEqual(table.map(([name, , want]) => [name, want, true, want[3]]));
+    // 行き先を決める印は、次の 1 回の描画で消える。残ると、後の新着で、いちばん後の値のページ（5）でなく小さい番号へ替わる
+    const both = { rows: { a: 0, e: 4 } }, dark = { ...both, dark: true };
+    for (const kind of ["resume", "arrived"] as const) {
+      expect([kind, held().receive(["a"]).receive(["e"]).paint(dark).press("resume").press(kind).paint(both).at()]).toEqual([kind, [5, "e", true, false]]);
+      const none = held().receive(["b"]).paint({ rows: { b: 1 } }).press("resume").run(13).hit(kind).receive([], ["b"]).paint({ rows: {} });
+      expect([kind, none.receive(["a"]).receive(["e"]).paint(both).at()]).toEqual([kind, [5, "e", true, false]]);
+    }
+    // 同じ公開で、津波のカードの 1 ページ目への戻しと新着が両方起きる
+    const sea = screen({ rows: {}, sea: 24 }).run(1 + 24 + 9);
+    expect([sea.page(), sea.sea()]).toEqual([3, 3]);
+    sea.receive(["a"]).turn(true).paint({ rows: { a: 0 }, sea: 24 });
+    expect([sea.at(), sea.sea()]).toEqual([[1, "a", false, false], 1]);
   });
 });
