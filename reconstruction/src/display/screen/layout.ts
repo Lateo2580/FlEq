@@ -171,16 +171,16 @@ function makePlan(card: ShellCard, index: number, formIndex: number): Plan {
 }
 
 // 形の選び（表 §4.1）: take の順に、先に選び終えたカードとこの形で 1 回流し、4 つの条件を見る。
-// 後のカードで条件を見直さない: 形を選ぶカードは左の列に 1 枚で take が最後（P4-DS-AC05 (7)(h)）
+// 後のカードで条件を見直さない: 形を選ぶカードは列に 1 枚で take が最後（P4-DS-AC05 (7)(h)）。右の列の 1 枚は本文が無く、1 ページ目に本文が 1 行出る形を先に見る（P4-WCD-AC04 (4)）
 function choose(cards: readonly ShellCard[], limit: number, markH: number): Plan[] {
   const chosen: Plan[] = [];
   const order = cards.map((card, index) => ({ card, index })).filter((item) => item.card.forms.length > 0)
     .sort((a, b) => a.card.take - b.card.take || a.index - b.index);
   for (const { card, index } of order) {
     let pick: Plan | null = null;
-    for (let f = 0; f < card.forms.length && pick == null; f++) {
+    for (const strict of card.forms.length > 1 && card.forms.every((form) => form.body.length === 0) ? [true, false] : [false]) for (let f = 0; f < card.forms.length && pick == null; f++) {
       const plan = makePlan(card, index, f);
-      if (formFits(plan, byPlace([...chosen, plan]), limit, markH)) pick = plan;
+      if (formFits(plan, byPlace([...chosen, plan]), limit, markH, strict)) pick = plan;
     }
     if (pick == null) {
       if (card.mayHide) continue;
@@ -191,9 +191,9 @@ function choose(cards: readonly ShellCard[], limit: number, markH: number): Plan
   return byPlace(chosen);
 }
 
-function formFits(plan: Plan, plans: readonly Plan[], limit: number, markH: number): boolean {
+function formFits(plan: Plan, plans: readonly Plan[], limit: number, markH: number, strict: boolean): boolean {
   const division = flow(plans, limit, markH, null);
-  if (division.overflow) return false;
+  if (division.overflow || (strict && !division.pages[0].some((item) => !plans[item.plan].bodyless))) return false;
   // 本文の無い形は全ページに出るので、出るページの数は列のページの数
   if (plan.bodyless) return plan.form.maxPages == null || division.pages.length <= plan.form.maxPages;
   const at = plans.indexOf(plan);

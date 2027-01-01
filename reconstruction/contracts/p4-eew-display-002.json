@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "139e0a3b8a710ed3cf3722337d3f60f8172ef233ce3195bbbbb9f81088f5b986",
+    "sha256": "8a3c11101d724ed22aff2406ebc990e856246ac5d15ce8206cef11a48fb4fca1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -564,7 +564,7 @@
           "docs/specs/reconstruction-display-design.md:927 «39ffa9ed13f6f7e7»",
           "docs/specs/reconstruction-display-design.md:912 «d26f1ae03d6fc2d1»",
           "docs/specs/reconstruction-display-design.md:904 «7a21dd42c8057ec7»",
-          "reconstruction/src/display/screen/cards.ts:5 «214ea19569c7bc6e»",
+          "reconstruction/src/display/screen/cards.ts:5 «2f1ac08c8d803e6d»",
           "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
           "reconstruction/src/view-projector/display-wire.ts:505 «c7d132a014276336»"
         ]
@@ -617,7 +617,7 @@
           "AGENTS.md:25 «c1288cfa5b0d16dc»",
           "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:27 «2c223bbb66635b53»",
-          "reconstruction/src/display/screen/frame.ts:59 «c95b7f5a44097916»"
+          "reconstruction/src/display/screen/frame.ts:59 «8363c22da5b79e67»"
         ]
       }
     ],

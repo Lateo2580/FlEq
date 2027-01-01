@@ -24,7 +24,7 @@ const isList = (value: unknown): boolean => Array.isArray(value);
 // 読めない file の代わりの空の形。その file で出す物だけが 0 件になる（P4-MRT-AC07 (1)）
 const NO_SHAPES: AreaShapeLayer = { type: "FeatureCollection", features: [] }, NO_ANCHORS: AreaAnchorTable = { schemaVersion: 1, layer: "", anchors: [] };
 
-function eewMap(snapshot: DisplayWireSnapshot, { areas, anchors, pref }: ShellMapShapes, scale: MapDisplayScale): MapForecastLayer {
+function eewMap(snapshot: DisplayWireSnapshot, { areas, anchors, pref }: ShellMapShapes, scale: MapDisplayScale, cardEdge: number): MapForecastLayer {
   const wire = snapshot.current.eew.wire, cards = wire?.cards, composites = wire?.composites;
   if (cards == null || composites == null) return { map: [], marks: [], title: null };
   if (!isList(cards) || !isList(composites)) throw new TypeError("eew wire: cards or composites is not a list");
@@ -37,7 +37,7 @@ function eewMap(snapshot: DisplayWireSnapshot, { areas, anchors, pref }: ShellMa
     reports: cards.filter((card) => card.operation !== "test").map((card) => ({
       id: `${card.operation}/${card.eventId}`, letter: card.letter, detectOnly: card.detectOnly, assumed: card.assumed, training: card.operation === "training",
       epi: epicenter(card.epi), name: card.hypo?.text || null })), // 空の震源名で空の名札を出さない
-    columnEdges: { left: column, right: LAYOUT.screen.w - column },
+    columnEdges: { left: column, right: Math.min(LAYOUT.screen.w - column, cardEdge) },
   }, overviewView(scale), areas ?? NO_SHAPES, anchors ?? NO_ANCHORS, pref ?? NO_SHAPES);
 }
 
