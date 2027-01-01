@@ -133,6 +133,9 @@ type Block = Readonly<{ over: readonly string[]; side: ShellGroup | null; items:
 type Section = Readonly<{ head: ShellRow | null; blocks: readonly Block[]; fresh?: boolean }>; // fresh はページを替えてから始める
 type Page = Readonly<{ rows: readonly ShellRow[]; height: number }>;
 
+// 同じ箱の 2 つ目からの区域は、上に線を引く。折れた到達を、隣の区域の物と読ませない（P4-TCD-AC03 (8)）。区域の行の最初の字は、いつも名前
+const ruled = ([[name, ...beside], ...below]: readonly Line[]): Line[] => [[{ ...name, token: "tsunami-name-next" }, ...beside], ...below];
+
 // 中のページの割り。続きのページでも、小見出しと箱と高さの字を出し直す（AC03 (3)(4)）
 function paginate(sections: readonly Section[], limit: number): Page[] {
   const pages: Page[] = [];
@@ -159,7 +162,7 @@ function paginate(sections: readonly Section[], limit: number): Page[] {
       } else if (taken < items.length) queue.unshift({ ...block, items: items.slice(taken) });
       const taking = items.slice(0, taken).flat();
       if (gap > 0) rows.push(row(gap, null));
-      rows.push(...heads, ...(side == null ? stacked(taking.map((texts) => ["tsunami-line", texts])) : [row(stack(count), "tsunami-group", side, group("tsunami-areas", ...taking.flat()))]));
+      rows.push(...heads, ...(side == null ? stacked(taking.map((texts) => ["tsunami-line", texts])) : [row(stack(count), "tsunami-group", side, group("tsunami-areas", ...items.slice(0, taken).flatMap((item, i) => (i === 0 ? item : ruled(item))).flat()))]));
       used += gap + heads.length * (L + G) + stack(count); shown = true;
     }
   }
@@ -214,6 +217,7 @@ type Size = keyof typeof T.num;
 const label = (value: string): ShellText => text(value, "ink-muted");
 const strong = (value: string): ShellText => text(value, "tsunami-strong");
 const rest = (count: number): string => (count > 0 ? `ほか ${count}` : "");
+const movedRest = (count: number): string => (count > 0 ? `ほか${count}区域` : ""); // 観測の左に出るので、観測の数と読ませない（AC02 (3)）
 const joinRest = (names: string, count: number): string => (count > 0 ? `${names}　${rest(count)}` : names);
 
 function fixedRows(areas: readonly Area[], observed: ReturnType<typeof coastTops>[number] | null, tone: string): Readonly<{ rows: readonly ShellRow[]; height: number }> {
@@ -239,14 +243,14 @@ function fixedRows(areas: readonly Area[], observed: ReturnType<typeof coastTops
   const options = [...Array.from({ length: most }, (_, i) => ({ shown: most - i, tail: false })), { shown: 1, tail: true }].flatMap((option) => (["m", "s"] as const).map((size) => ({ ...option, size })));
   const line = (option: (typeof options)[number]): string => joinRest(names.slice(0, option.shown).join("／"), option.tail ? 0 : names.length - option.shown);
   const chosen = options.find((option) => fits(taken(expected, option.size) + wide(line(option), SIZE), INNER));
-  if (chosen != null) { all.push([label("予想"), ...numbered(expected, chosen.size, tone), strong(line(chosen))]); if (chosen.tail) tail = rest(names.length - 1); }
+  if (chosen != null) { all.push([label("予想"), ...numbered(expected, chosen.size, tone), strong(line(chosen))]); if (chosen.tail) tail = movedRest(names.length - 1); }
   else {
     // 高さか名前が長い（合成だけ、AC02 (4)）: 高さを折り、名前は同じ行の残りか、次の行へ
     const pieces = folded(expected, INNER - LABEL, INNER), last = pieces[pieces.length - 1], left = INNER - (pieces.length === 1 ? LABEL : 0) - wide(last, SIZE) - T.gap;
     pieces.forEach((piece, i) => all.push([...(i === 0 ? [label("予想")] : []), ...numbered(piece, "s", tone)]));
     const same = [joinRest(names[0], names.length - 1), names[0]].find((value) => fits(wide(value, SIZE), left));
     if (same != null) all[all.length - 1].push(strong(same)); else all.push(...clipped(names[0], INNER, 2).map((value) => [strong(value)]));
-    if (same == null || same === names[0]) tail = rest(names.length - 1);
+    if (same == null || same === names[0]) tail = movedRest(names.length - 1);
   }
   if (observed != null) {
     const value = kept(heightOf(observed.h, observed.hCond)?.text ?? ""), name = cutWords(observed.name) || "観測点不明";
