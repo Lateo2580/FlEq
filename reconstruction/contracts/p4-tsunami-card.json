@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae8251c2478706a60088c24ceef48611bc44183f",
-    "sha256": "2a4d677fb0ab89ab639df19cb2ec30d7f765730a796e7b3e61739605c837a7e5",
+    "sha256": "3938d79ccb298952754641cca9ef484f33cd2553944b83a4bffeee31f73f4551",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -727,7 +727,7 @@
       "同じ file を触る契約（frame.ts・main.ts・tokens.ts・index.html・型）と同時に進めない。cards.ts・frame.ts・main.ts・index.html は、ほかの契約に行の番号で引かれている。行の中か、引かれている行より後ろに書ける所は、そうする",
       "注意: 時計が時刻だけの形の間（緊急地震速報 3 件以上など）は、時計の値の年月日が空の字になる。日付の替わり（AC07 (3)）は、時計の字の比べだけでは見つからない",
       "注意: 字の幅の見積もり（eew-cards.ts の lines）は数字を広めに数えるので、箱の「10m超」は、字の間 −0.04em でも入らない側（−3.6px）に出る。本物の書体では 0.3px 入る（表 §2.1）。箱の高さの字を lines に通さない",
-      "main へ入れる許しは、まだ無い（P4-LETTER-SPACING-001 と、配送の前に作者へ見せる物〔Q-TCD-WORDS〕を待つ。2026-12-31）。未決の欄に、割り当てを止める物は無い"
+      "main へ入れる許しは 2027-01-01 に出た（作者の答えは Q-TCD-WORDS と P4-LETTER-SPACING-001 の Q-LS-PI-VIEW の欄）。未決の欄に、割り当てを止める物は無い"
     ],
     "unresolvedQuestions": [
       {

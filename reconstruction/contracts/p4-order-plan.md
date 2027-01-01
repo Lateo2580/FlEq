@@ -1246,6 +1246,8 @@ P3 を閉じた後に、P3 の総合レビューの残りとペルソナ歩き�
 
 どれも手元の土台に入った。main への配送の commit は <配送の commit>。本文の行で「手元の土台に入った」と書いた契約も、同じ配送。
 
+契約に「配送の前に作者へ見せる・知らせる」と書いた物は、push の後に見せる。作者の答え「判断事項については、B,A,Bでお願いします！」（2027-01-01）の 1 つ目の B ＝「push まで進める: その図を見てもらう前に、GitHub の main に入る。」。答えが出るまで、その決めは統合担当の仮の決めのまま。当たる物: P4-TCD-D-TRAIN・D-SHAPE・Q-TCD-WORDS・Q-TCD-SHAPE、Q-TSS-WORDS、P4-EHR-D-FIRST-ROW・D-HOME-FINAL・Q-EHR-SHOW、P4-CVN-D-TRAIN・D-PRESS、P4-RNB-D-TRAIN・D-SUMMARY、P4-RAG-D-TWO、P4-WCD-D-SMALL-FORMS・AC09 (3)(14)(15)(20)、P4-NTM-AC04 (5)、Q-RFR-NOT-SHOWN。Pi の Chromium での字の幅の測り（P4-LS-AC09 (2)）と、Pi の画面で見る事（同 (3)）は、新しい画面を Pi へ入れる前に済ませる。
+
 | 契約 | 受ける物 |
 |---|---|
 | P4-CARD-HEIGHT-001 | カードの高さ（右の列の下の端を揃える、津波のカードを伸ばす、0211 の「津波情報あり」を外す） |
