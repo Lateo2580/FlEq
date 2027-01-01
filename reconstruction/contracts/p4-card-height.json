@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "b9ac54eca46d1da8b92c020c162500663615546a0a7741372c68d5ca7e10fea9",
+    "sha256": "6b57a0595f26d172c49d1521903d2cf690698b0daf61dff535efde8b9cd5c34e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -123,7 +123,7 @@
         "kind": "統合担当",
         "question": "右の列の下の端を揃えると、今は掛からない緊急地震速報のカードに掛かる日が在る。受け入れるか",
         "ruling": "受け入れる。残る差として AC07 (16) に書く（2027-01-01 の夜に、製品の画面の図で作者に見せた。答え「このまま入れる」）",
-        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "status": "確定（2027-01-01。初めは統合担当の決め。同じ日の 22:44 に、製品の画面の図で見せた作者の答え「このまま入れる」）",
         "reason": "作者の答え「B」（D-RIGHT）は、緊急地震速報の無い図への答え。掛かるページだけ伸ばさないと、下の端がページで動き、分岐が 1 つ増える"
       }
     ],
