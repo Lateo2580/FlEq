@@ -2,11 +2,16 @@
 paths:
   - src/config.ts
   - src/engine/cli/**
+  - src/engine/monitor/**
   - test/engine/cli-run.test.ts
   - test/engine/config.test.ts
 ---
 
 # CLI/設定ルール
+
+## 遅延ロード
+
+`cli.ts → cli-run.ts / cli-init.ts`、`monitor.ts → repl.ts` は dynamic import（メモリ最適化）。静的な import に変えない。
 
 ## 設定優先順位
 

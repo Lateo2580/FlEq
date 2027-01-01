@@ -78,7 +78,7 @@ FlEq における Claude Code 制御の設計方針と実装詳細。
 |------|---------|------|
 | `message-pipeline.md` | `src/dmdata/**`, `src/engine/messages/**`, `src/engine/presentation/**`, `test/` 対応パス | ルーティング優先順位、パーサ対応表、フレームレベル判定、テスト規約 |
 | `ui-output.md` | `src/ui/**`, `src/engine/presentation/**`, `test/` 対応パス | 表示変更時の docs 同期、compact モード対応、chalk バージョン制約 |
-| `cli-config.md` | `src/config.ts`, `src/engine/cli/**`, `test/` 対応パス | 設定優先順位、CLI オプション追加時の同期 |
+| `cli-config.md` | `src/config.ts`, `src/engine/cli/**`, `src/engine/monitor/**`, `test/` 対応パス | 遅延ロード、設定優先順位、CLI オプション追加時の同期 |
 
 **設計方針**: CLAUDE.md は常時読み込まれるため、パス固有の詳細情報は Rules に分離してコンテキスト消費を抑える。
 
@@ -93,17 +93,7 @@ FlEq における Claude Code 制御の設計方針と実装詳細。
 
 ## Codex 併用ルール
 
-| 変更規模 | Codex 利用 |
-|---------|-----------|
-| 小修正（typo、1-2行変更） | なし |
-| 中規模（新機能、リファクタ） | 実装後に `/codex-review` |
-| 高リスク（アーキテクチャ変更） | 実装前に `/codex-design` + 実装後に `/codex-review` |
-
-**原則**:
-- **独立性**: Claude の自己評価を Codex に見せない（盲点の多様性確保）
-- **スコープ**: repo 全体ではなく diff 単位に絞る
-- **形式**: file:line 付きの構造化出力を求める
-- **最終判断**: 人間が採否を決める
+担い手と依頼のしかたは `CLAUDE.md` §レビュー方針（2026-12-31 の決定）を真実源とする。ここには写さない。
 
 ## Skills 一覧
 
