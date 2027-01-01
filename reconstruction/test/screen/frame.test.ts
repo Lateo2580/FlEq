@@ -1,9 +1,12 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
-import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFrameInput, ShellMapShapes, ShellState } from "../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFrameInput, ShellMapShapes, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
 import { receiveShell, screenFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
+import { areaName } from "../../src/display/screen/area-names";
+import { TOKEN_CLASS } from "../../src/display/screen/tokens";
+import { tsunamiCards } from "../../src/display/screen/tsunami-cards";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
 import { emptyEew, emptyTsunami, eewStep, fixture, projected, wire } from "../display-wire/display-wire-fixture"; import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture"; import { reduceShell } from "../../src/display/screen/layout"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
@@ -1029,5 +1032,44 @@ describe("P4-SN-AC02 (7) a broken shared value keeps the cards and says so", () 
       ["3 つとも", { faults: {}, progress: {}, notices: {} }, [SOUND, FAILED, UNVERIFIED]], ["線の材料が物", { forecast: {} }, [FAULT, SOUND, LINES, UNVERIFIED, RUNNING, RED], 0], ["線の材料に null の項", { forecast: [null, ["210", "majorWarning"]] }, [FAULT, SOUND, LINES, UNVERIFIED, RUNNING, RED], 0]];
     const seen = table.map(([name, values]) => { try { return [name, shown(values)]; } catch (error) { return [name, String(error)]; } });
     expect(seen).toEqual(table.map(([name, , rows, lines = 23]) => [name, { cards: ["eew-big", "tsunami-card-tsunami-major"], clock: "21:34", faults: 0, lines, rows }]));
+  });
+});
+
+// P4-TSA-T04 契約境界（P4-TSA-AC01・AC03・AC06・AC08）: 製品の津波のカード
+describe("P4-TSA-T04 区域の id のページと、明るい区域", () => {
+  const FILE = "32-39_11_11_250206_VTSE41", KIND: Readonly<Record<string, boolean>> = { "51": true, "52": true, "53": true, "62": true };
+  const textsIn = (rows: readonly ShellRow[]) => rows.flatMap((line) => line.texts.flatMap((part) => (part.kind === "group" ? part.texts : [part])));
+  const frameOn = (shown: DisplayWireSnapshot, extra: Partial<ShellFrameInput> = {}) => screenFrame(input({ ...live, snapshot: shown }, extra));
+  const cardOn = (frame: ReturnType<typeof screenFrame>) => find(frame, "tsunami:normal")?.rows ?? [];
+  const real = async () => { const step = receive(emptyTsunami(), decodeFixture(FILE, "VTSE41"), clock(Date.parse("2011-03-11T15:14:01+09:00"))); return projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot; };
+
+  it("見本の全部の区域が、返ったページに在る。明るくしても、その区域の名前と到達の字の印しか替わらない", async () => {
+    use({ source: tsunamiCards, max: 1, title: "津波" });
+    const shown = await real(), plain = frameOn(shown), count = plain.innerPageCount["tsunami:normal"] ?? 0;
+    const warned = [...(/<Forecast>([\s\S]*?)<\/Forecast>/.exec(fixture(FILE))?.[1] ?? "").matchAll(/<Item>[\s\S]*?<\/Item>/g)].flatMap(([item]) => (KIND[/<Kind><Name>[^<]*<\/Name><Code>(\d+)/.exec(item)?.[1] ?? ""] ? [areaName("tsunamiArea", /<Area><Name>[^<]*<\/Name><Code>(\d+)/.exec(item)![1])!] : []));
+    expect([warned.length, Object.keys(plain.rowPages).sort()]).toEqual([36, warned.map((name) => `tsunami-area:${name}`).sort()]);
+    const pages = Array.from({ length: count }, (_, page) => cardOn(frameOn(shown, { innerPage: { "tsunami:normal": page } })));
+    for (const name of warned) expect([name, textsIn(pages[plain.rowPages[`tsunami-area:${name}`] ?? -1]).some(({ text, token }) => text === name && /^tsunami-name/.test(token ?? ""))]).toEqual([name, true]);
+
+    // 同じ箱の 2 つ目の区域だけ
+    const box = pages.findIndex((rows) => textsIn(rows).some(({ token }) => token === "tsunami-name-next")), target = textsIn(pages[box]).find(({ token }) => token === "tsunami-name-next")!, innerPage = { "tsunami:normal": box };
+    const lit = frameOn(shown, { innerPage, lit: [target.id!] }), before = textsIn(pages[box]), after = textsIn(cardOn(lit)), changed = after.filter((text, i) => text.token !== before[i].token);
+    expect(after.map(({ token, ...rest }) => rest)).toEqual(before.map(({ token, ...rest }) => rest));
+    expect(cardOn(lit).map(({ height }) => height)).toEqual(pages[box].map(({ height }) => height));
+    expect([changed.length > 1, changed.every(({ id }) => id === target.id), changed.map(({ token }) => token)[0], changed.length]).toEqual([true, true, "tsunami-name-next-lit", before.filter(({ id }) => id === target.id).length]);
+    for (const { token } of after) if (token != null) expect([token, Object.hasOwn(TOKEN_CLASS, token)]).toEqual([token, true]);
+  });
+
+  it("2 つの予報に在る区域は重い行、同じ重さなら高い行。2 ページに分かれた区域は始まりのページ", async () => {
+    use({ source: tsunamiCards, max: 1, title: "津波" });
+    const base = await real(), [model] = base.current.tsunami.wire.forecasts;
+    const area = (c: string, k: "majorWarning" | "warning", desc: string, cond: string | null = null) => ({ c, k, first: { raw: null, cond: cond == null ? null : { text: cond, cut: false } }, h: { v: "3", desc, cut: false } });
+    const two = (...reports: readonly (readonly ReturnType<typeof area>[])[]) => ({ ...base, current: { ...base.current, tsunami: { ...base.current.tsunami, wire: { ...base.current.tsunami.wire, observations: [], forecasts: reports.map((rows, i) => ({ ...model, eventId: `e${i}`, reportTime: `2024-01-01T16:${40 - i}:00+09:00`, rows, unkeyed: [], unknownAreas: 0 })) } } } }) as DisplayWireSnapshot;
+    const ID = "tsunami-area:石川県能登", where = (shown: DisplayWireSnapshot) => { const page = frameOn(shown).rowPages[ID] ?? -1, rows = cardOn(frameOn(shown, { innerPage: { "tsunami:normal": page } })); return [page, rows.filter((line) => textsIn([line]).some(({ id }) => id === ID)).map((line) => textsIn([line])[0].text)]; };
+    expect(where(two([area("360", "majorWarning", "５ｍ")], [area("360", "majorWarning", "１０ｍ")]))).toEqual([1, ["10m"]]);
+    expect(where(two([area("360", "warning", "３ｍ"), area("370", "majorWarning", "５ｍ")], [area("360", "majorWarning", "５ｍ")]))).toEqual([1, ["5m"]]);
+    const long = two([area("360", "majorWarning", "５ｍ", "到達の字".repeat(40))]), split = frameOn(long);
+    const parts = Array.from({ length: split.innerPageCount["tsunami:normal"] ?? 0 }, (_, page) => textsIn(cardOn(frameOn(long, { innerPage: { "tsunami:normal": page } }))).some(({ id }) => id === ID));
+    expect([parts.filter(Boolean).length > 1, split.rowPages[ID]]).toEqual([true, parts.indexOf(true)]);
   });
 });

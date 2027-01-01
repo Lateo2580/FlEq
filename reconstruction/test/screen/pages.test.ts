@@ -6,7 +6,7 @@ import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObse
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { eewLevels } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
-import { arrivePages, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "../../src/display/screen/pages";
+import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "../../src/display/screen/pages";
 import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
@@ -408,5 +408,135 @@ describe("P4-SC3-T03 止めた列と、覆われて暗い列の新着", () => {
     expect([sea.page(), sea.sea()]).toEqual([3, 3]);
     sea.receive(["a"]).turn(true).paint({ rows: { a: 0 }, sea: 24 });
     expect([sea.at(), sea.sea()]).toEqual([[1, "a", false, false], 1]);
+  });
+});
+
+// P4-TSA-T02・T03 の画面。津波のカード 1 枚と、3/5 の「地震 24時間」。rows は区域と、その区域のページ（1 から）。main.ts と同じ順に、受ける → 仮に組む → 番号と明るい区域を決める → 描く
+// level は津波のカードの段（区分×2＋海岸の観測の有無）、id は訓練のカードの時だけ替える
+type Sea = Readonly<{ rows?: Readonly<Record<string, number>>; count: number; level?: number; dark?: boolean; id?: string; quakes?: Readonly<Record<string, number>> }>;
+function tsunamiScreen(start: Sea, page = 1, left = NONE.left) {
+  let sheet = start, back = false, frame: ShellFrame | null = null, drawn: Sea = start;
+  let pages: PageState = { ...NONE, left, tsunami: page === 1 ? null : { id: start.id ?? "tsunami:normal", page: page - 1, seconds: 3, level: start.level ?? 6 } };
+  const levels = ({ id = "tsunami:normal", level = 6 }: Sea) => new Map([[id, level]]);
+  const compose = (): ShellFrame => {
+    const { rows = {}, count, dark = false, id = "tsunami:normal", quakes = {} } = sheet, base = frameOf(IDLE, { top: [], middle: [], cover: [] }), rowPages = { "old-0": 0, ...quakes };
+    const box = { layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, shifted: false, openable: false, under: [], token: null, column: "left", mark: null } as const, at = Math.min(pages.left?.page ?? 0, 4);
+    return { ...base, rowPages: { ...rowPages, ...Object.fromEntries(Object.entries(rows).map(([name, on]) => [name, on - 1])) }, pageCount: { left: 5, right: 1 }, innerPageCount: count === 0 ? {} : { [id]: count },
+      cards: [...(count === 0 ? [] : [{ ...box, id, dimmed: dark, rows: [] }]), { ...box, id: "quake", dimmed: false, rows: Object.keys(rowPages).map((name) => ({ id: name, height: 1, token: null, texts: [], continuation: [] })), mark: { text: "", page: at, pages: 5, at: "head", stopped: null, resume: null } }] };
+  };
+  const shown = () => (pages.tsunami == null ? 1 : Math.min(pages.tsunami.page, Math.max(sheet.count, 1) - 1) + 1);
+  const self = {
+    paint: (next: Sea = sheet) => { sheet = next; pages = settlePages(pages, frame, compose(), false, { back, level: levels(sheet).get("tsunami:normal"), drawnLevel: frame == null ? undefined : levels(drawn).get("tsunami:normal") }); frame = compose(); drawn = sheet; return self; },
+    // 受けるだけ。moved は、観測点のページが描いてある時に観測の見出しが替わった印（stationsMoved）
+    take: (next: Sea, fresh: readonly string[] = [], gone: readonly string[] = [], moved = false) => { sheet = next; back ||= moved; pages = arrivePages(pages, { fresh, gone }, "tsunamiNews"); return self; },
+    first: (next: Sea) => { sheet = next; pages = firstTsunami(pages); return self; },
+    quake: (id: string) => { pages = arrivePages(pages, { fresh: [id], gone: [] }); return self; },
+    turn: () => { if (frame != null) pages = nextPages(pages, frame, back ? levels(sheet) : levels(drawn), back); back = false; return self; },
+    run: (times: number) => { for (let i = 0; i < times; i++) self.turn().paint(); return self; },
+    at: () => [shown(), (pages.tsunamiNews?.lit ?? []).map(({ id }) => id).join()],
+    left: () => [(pages.left?.page ?? 0) + 1, pages.left?.stopped != null],
+  };
+  return self.paint();
+}
+// 能登 16:22 の新着のページ（P4-TSA-AC04 (7)）
+const NOTO_AREAS = { ishikawa: 1, yamagata: 2, fukui: 3, hokkaido: 5, fukuoka: 6, saga: 7 }, AREAS = Object.keys(NOTO_AREAS);
+const arrived = () => tsunamiScreen({ count: 7, level: 4 }, 5).take({ rows: NOTO_AREAS, count: 8 }, AREAS).paint();
+
+// P4-TSA-T02 受入条件（P4-TSA-AC02〜AC06）
+describe("P4-TSA-T02 津波のカードは、新着の区域のページへすぐ替わり、そこから番号の順に進む", () => {
+  it("(a) 行き先と、その後の番号", () => {
+    const shown = arrived();
+    expect([shown.at(), shown.run(12).at(), shown.run(1).at(), shown.run(11).at(), shown.run(1).at()]).toEqual([[1, "ishikawa"], [1, ""], [2, "yamagata"], [2, ""], [3, "fukui"]]);
+    // 残りは順番待ちで、次の新着の行き先にならない。3 秒で外れた石川県能登は、次に出た時にもう 1 度明るい
+    const last = arrived().run(3).take({ rows: { ...NOTO_AREAS, okinawa: 8 }, count: 8 }, ["okinawa"]).paint();
+    expect([last.at(), last.run(13).at(), last.run(12).at()]).toEqual([[8, "okinawa"], [1, "ishikawa"], [2, "yamagata"]]);
+    // 今のページの新着は、秒だけを戻す
+    const same = tsunamiScreen({ count: 7 }, 5).take({ rows: { a: 5 }, count: 7 }, ["a"]).paint();
+    expect([same.at(), same.run(12).at(), same.run(1).at()]).toEqual([[5, "a"], [5, ""], [6, ""]]);
+    // 同じ描画で両方が替わる。地震は途中で替わった 3/5 の次、津波は番号の順
+    const both = tsunamiScreen({ count: 7 }, 5, { page: 2, seconds: 3, stopped: null }).take({ rows: { a: 2 }, count: 7, quakes: { q: 0 } }, ["a"]).quake("q").paint();
+    expect([both.at(), both.left(), both.run(13).at(), both.left()]).toEqual([[2, "a"], [1, false], [3, ""], [4, false]]);
+  });
+
+  it("(b) 初めて出たカードは 1 ページ目から。訓練のカードの番号は続く", () => {
+    const again = arrived().run(20).take({ count: 0 }).first({ count: 7 }).paint();
+    expect([again.at(), again.run(1).at(), again.run(12).at()]).toEqual([[1, ""], [1, ""], [2, ""]]);
+    expect(tsunamiScreen({ count: 7, id: "tsunami:training" }, 5).first({ count: 7, id: "tsunami:training" }).paint().at()).toEqual([5, ""]);
+  });
+
+  it("(c) 区分の上がりでは戻り直さず、最初の海岸の観測は、明るさが終わってから 1 ページ目へ戻る", () => {
+    const raised = (level: number) => tsunamiScreen({ count: 7, level: 4 }, 5).take({ rows: { a: 3 }, count: 7, level }, ["a"]).paint(), seen = { rows: { a: 3 }, count: 7, level: 7 };
+    const plain = raised(6);
+    expect([plain.run(12).at(), plain.run(1).at()]).toEqual([[3, ""], [4, ""]]);
+    const together = raised(7), after = raised(6).run(2).paint(seen), dull = raised(6).run(10).paint(seen);
+    expect([together.run(7).at(), together.run(1).at(), together.run(11).at(), together.run(1).at()]).toEqual([[3, ""], [1, ""], [1, ""], [2, ""]]);
+    expect([after.run(4).at(), after.run(1).at(), after.run(1).at()]).toEqual([[3, "a"], [3, ""], [1, ""]]);
+    expect([dull.at(), dull.run(1).at()]).toEqual([[3, ""], [1, ""]]);
+  });
+
+  it("(d) 観測点のページで続報と新着が重なると、どの順でも 1 ページ目へ戻り、新着は順番で明るい", () => {
+    const on = (dark = false) => tsunamiScreen({ count: 24, dark }, 16), rows = { a: 5 };
+    type Play = (shown: ReturnType<typeof tsunamiScreen>, dark: boolean) => ReturnType<typeof tsunamiScreen>;
+    const orders: readonly (readonly [string, Play])[] = [
+      ["続報 → 新着", (shown, dark) => shown.take({ count: 24, dark }, [], [], true).take({ rows, count: 24, dark }, ["a"]).paint()],
+      ["続報 → 描く → 新着", (shown, dark) => shown.take({ count: 24, dark }, [], [], true).paint().take({ rows, count: 24, dark }, ["a"]).paint()],
+      ["新着 → 続報", (shown, dark) => shown.take({ rows, count: 24, dark }, ["a"]).take({ rows, count: 24, dark }, [], [], true).paint()],
+      ["描く前に 1 秒の処理", (shown, dark) => shown.take({ rows, count: 24, dark }, ["a"], [], true)],
+    ];
+    for (const dark of [false, true]) for (const [name, play] of orders) {
+      const shown = play(on(dark), dark);
+      expect([name, dark, shown.at(), shown.turn().paint({ rows, count: 24 }).at(), shown.run(47).at(), shown.run(1).at()]).toEqual([name, dark, [16, ""], [1, ""], [4, ""], [5, "a"]]);
+    }
+    // 新着を先に描いて 5/24 へ替わっていれば、続報では戻らない（印は付かない）
+    expect(on().take({ rows, count: 24 }, ["a"]).paint().take({ rows, count: 24 }).paint().run(1).at()).toEqual([5, "a"]);
+    // 暗い・戻し・最初の海岸の観測。戻した処理の 12 回後に 2 ページ目
+    const three = on(true).take({ rows, count: 24, dark: true, level: 7 }, ["a"], [], true).turn().paint({ rows, count: 24, level: 7 });
+    expect([three.at(), three.run(11).at(), three.run(1).at()]).toEqual([[1, ""], [1, ""], [2, ""]]);
+  });
+
+  it("(e) 明るさが終わる前にページから外れた区域は、どの理由でも、次に出た時に初めから明るい", () => {
+    const first = () => tsunamiScreen({ count: 8 }, 5).take({ rows: { a: 1 }, count: 8 }, ["a"]).paint(), moved = { rows: { a: 2, b: 5 }, count: 9 };
+    // 16:22:33.5 → 33.7。海岸の箱が 1 ページ目に入る
+    const pushed = first().paint({ ...moved, level: 7 });
+    expect([pushed.at(), pushed.run(1).at(), pushed.run(11).at(), pushed.run(1).at(), pushed.run(6).at(), pushed.run(1).at()]).toEqual([[1, ""], [1, ""], [1, ""], [2, "a"], [2, "a"], [2, ""]]);
+    const both = first().take(moved, ["b"]).paint();
+    expect([both.at(), both.run(13 + 48).at(), both.run(12).at()]).toEqual([[5, "b"], [1, ""], [2, "a"]]);
+    const next = first().take({ rows: { a: 1, b: 5 }, count: 8 }, ["b"]).paint();
+    expect([next.at(), next.run(13 + 36).at()]).toEqual([[5, "b"], [1, "a"]]);
+    const dark = { rows: { a: 1 }, count: 8, dark: true }, covered = () => first().run(2).paint(dark), light = { rows: { a: 1 }, count: 8 };
+    expect([covered().at(), covered().run(3).paint(light).run(6).at(), covered().run(12).paint(light).at()]).toEqual([[1, ""], [1, "a"], [2, ""]]);
+    // 替わった先のページにその区域も在れば、残りの長さだけ
+    const along = first().run(4).take({ rows: { a: 2, b: 2 }, count: 9 }, ["b"]).paint();
+    expect([along.at(), along.run(2).at(), along.run(1).at()]).toEqual([[2, "a,b"], [2, "a,b"], [2, "b"]]);
+    // 津波注意報より下になれば、もう明るくならない
+    expect(first().take({ count: 8 }, [], ["a"]).paint().run(13 + 84).at()).toEqual([1, ""]);
+    // 明るい間にもう 1 度上がれば、そこから数える
+    const single = tsunamiScreen({ rows: { a: 1 }, count: 1 }).take({ rows: { a: 1 }, count: 1 }, ["a"]).paint().run(6).take({ rows: { a: 1 }, count: 1 }, ["a"]).paint();
+    expect([single.run(6).at(), single.run(1).at()]).toEqual([[1, "a"], [1, ""]]);
+  });
+
+  it("(f) 暗い間に届いた新着", () => {
+    const dark = (rows: Sea["rows"]): Sea => ({ rows, count: 8, dark: true }), light = (rows: Sea["rows"]): Sea => ({ rows, count: 8 }), start = () => tsunamiScreen(dark({}), 5);
+    // 津波注意報 → 大津波警報 → 津波警報（2 つ目は新着でなく、やめもしない）
+    const fell = start().take(dark({ a: 1 }), ["a"]).paint().take(dark({ a: 2 })).paint();
+    expect([fell.at(), fell.paint(light({ a: 2 })).at()]).toEqual([[5, ""], [2, "a"]]);
+    expect(start().take(dark({ a: 1 }), ["a"]).paint().take(dark({ a: 1, b: 7 }), ["b"]).paint().paint(light({ a: 1, b: 7 })).at()).toEqual([1, "a"]);
+    expect(start().take(dark({ a: 1 }), ["a"]).paint().take(dark({}), [], ["a"]).paint().paint(light({})).at()).toEqual([5, ""]);
+  });
+});
+
+// P4-TSA-T03 受入条件（P4-TSA-AC06・AC07）
+describe("P4-TSA-T03 明るい長さ・暗い間・左の列を止めた時・1 ページのカード", () => {
+  it("順番で初めて出た時に明るくなり、7 回目の処理で終わって、次の周では明るくない", () => {
+    const shown = arrived().run(13);
+    expect([shown.run(6).at(), shown.run(1).at(), shown.run(5 + 12 * 7).at()]).toEqual([[2, "yamagata"], [2, ""], [2, ""]]);
+    const two = arrived().run(4).take({ rows: { ...NOTO_AREAS, b: 1 }, count: 8 }, ["b"]).paint();
+    expect([two.at(), two.run(2).at(), two.run(1).at(), two.run(3).at(), two.run(1).at()]).toEqual([[1, "ishikawa,b"], [1, "ishikawa,b"], [1, "b"], [1, "b"], [1, ""]]);
+    const dark = { rows: { a: 5 }, count: 8, dark: true };
+    const covered = tsunamiScreen(dark, 5).take(dark, ["a"]).paint();
+    expect([covered.at(), covered.run(3).at(), covered.paint({ ...dark, dark: false }).at()]).toEqual([[5, ""], [5, ""], [5, "a"]]);
+    const stopped = tsunamiScreen({ count: 7 }, 5, { page: 2, seconds: 0, stopped: 4 }).take({ rows: { a: 2 }, count: 7 }, ["a"]).paint();
+    expect([stopped.at(), stopped.left(), stopped.run(13).at(), stopped.left()]).toEqual([[2, "a"], [3, true], [3, ""], [3, true]]);
+    expect(tsunamiScreen({ count: 1 }).take({ rows: { a: 1 }, count: 1 }, ["a"]).paint().at()).toEqual([1, "a"]);
   });
 });

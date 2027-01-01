@@ -259,6 +259,7 @@
   .fx-tsunami-areas { flex: 1; min-width: 0; } .fx-tsunami-areas > *, .fx-tsunami-names > * { display: block; height: var(--quake-card-line); }
   .fx-tsunami-areas > * + *, .fx-tsunami-names > * + * { margin-top: var(--quake-card-stack); } .fx-tsunami-at, .fx-tsunami-beside { text-align: right; } .fx-tsunami-areas > .fx-tsunami-beside { margin-top: calc(-1 * var(--quake-card-line)); }
   /* 区域の間の線は、行の間の真ん中。高さは足さない */ .fx-tsunami-areas > .is-next { position: relative; } .fx-tsunami-areas > .is-next::before { content: ""; position: absolute; left: 0; right: 0; top: calc((var(--quake-card-stack) + var(--card-divider)) / -2); border-top: var(--card-divider) solid var(--c-ink-muted); }
+  /* 新着の区域（P4-TSA-AC06）。背景は行の間の真ん中まで。同じ行の到達は、後から来る字なので、名前の背景より手前に置く */ .fx-tsunami-areas > .is-lit { position: relative; } .fx-tsunami-areas > .is-lit:not(.fx-tsunami-beside) { background: var(--c-surface-edge); box-shadow: 0 0 0 calc(var(--quake-card-stack) / 2) var(--c-surface-edge); }
   .fx-tsunami-card .fx-tsunami-foot { position: absolute; right: 0; bottom: calc(var(--space-s4) + var(--tsunami-card-frame)); }
   .fx-tsunami-low .row { align-items: center; justify-content: space-between; padding: 0 calc(var(--space-s5) + var(--card-border)); font-weight: 700; }
   /* 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）。行の中は折らない。見出しの行の下の内側はカードの下端に出すので、本文の行をその分だけ上へずらす */

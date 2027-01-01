@@ -37,7 +37,7 @@ const list = (check: Check, min = 0): Check => (value) => {
   return null;
 };
 const isString = is((value) => typeof value === "string"), isNumber = is(Number.isFinite), isHeight = is((value) => typeof value === "number" && Number.isFinite(value) && value >= 0);
-const isText = fields<ShellText>({ kind: oneOf("text"), text: isString, token: orNull(isString) });
+const isText = fields<ShellText>({ kind: oneOf("text"), text: isString, token: orNull(isString), id: is((value) => value === undefined || typeof value === "string") });
 const isGroup = fields<ShellGroup>({ kind: oneOf("group"), token: orNull(isString), texts: list(isText) });
 const isPart: Check = (value) => (typeof value === "object" && value !== null && Reflect.get(value, "kind") === "group" ? isGroup : isText)(value);
 const isRow: Check = fields<ShellRow>({ id: orNull(isString), height: isHeight, token: orNull(isString), texts: list(isPart), continuation: (value) => isRows(value) });
@@ -198,19 +198,21 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
     raised: [...shell.raised.filter((id) => leftIds.has(id)), ...(shell.rightRaised ? middle.filter((card) => card.column === "right").map((card) => card.id) : [])], middle,
   });
   const byId = new Map(cards.map((card) => [card.id, card] as const));
-  const innerPageCount: [string, number][] = [], names = nameBoxes(middle.filter((card) => card.column === "left"), layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
+  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle.filter((card) => card.column === "left"), layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
   // 列の外に描くカード（緊急地震速報の場所・開いたカード）と、列に入る、押して開かないカード（P4-TCD-AC07 (4)）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
   const innerRows = (id: string, inner: NonNullable<ShellCard["inner"]>): readonly ShellRow[] => {
     const asked = Object.hasOwn(input.innerPage, id) ? input.innerPage[id] : undefined;
     const k = typeof asked === "number" && Number.isInteger(asked) ? asked : 0;
     innerPageCount.push([id, inner.length]);
+    // 2 ページに分かれた区域は、始まりのページ（P4-TSA-AC06 (5)）
+    for (const [page, rows] of inner.entries()) for (const area of textIds(rows)) if (!areaPages.has(area)) areaPages.set(area, page);
     return inner[Math.min(Math.max(k, 0), inner.length - 1)];
   };
   const lit = new Set(input.lit), draw = (placement: (typeof layers.top)[number]): ShellDrawCard => {
     const card = byId.get(placement.id);
     // 暗いカードと、カードを開いている間は「再開」を出さない（P4-SC2-D-DIM）
     const slice = slices.get(placement.id), mark = slice?.mark ?? null, word = mark?.at !== "head" ? null : input.arrived === true && !placement.dimmed ? ARRIVED : input.stopped.left ? { text: STOPPED } : null; // 「新着あり」は暗いカードに出さない（P4-SC3-AC05 (5)）
-    const rows = card?.inner != null && (slice == null || card.opened == null) ? innerRows(card.id, card.inner)
+    const rows = card?.inner != null && (slice == null || card.opened == null) ? litRows(innerRows(card.id, card.inner), lit)
       : slice != null ? litRows(word == null ? slice.rows : headWord(slice.rows, word), lit)
         : placement.id === opener?.id && opener?.opened != null ? opener.opened.rows
           : card?.forms[0] == null ? [] : [...card.forms[0].head, ...card.forms[0].body];
@@ -224,7 +226,7 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, gear: canSet(state) ? { x: LAYOUT.gear.x + boxes.right.x - LAYOUT.right.x, y: LAYOUT.gear.y, w: LAYOUT.gear.size, h: LAYOUT.gear.size } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: rowPages(pages.left), innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), diagnostics,
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: { ...Object.fromEntries(areaPages), ...rowPages(pages.left) }, innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), diagnostics,
   };
 }
 
@@ -448,8 +450,11 @@ function nameBoxes(column: readonly ShellMiddle[], layers: ShellLayerResult, cov
 
 // ---- 新着（P4-SCENE-003）----
 const rowPages = ({ pages }: ShellColumnPages): ShellFrame["rowPages"] => Object.fromEntries(pages.flatMap(({ cards }, page) => cards.flatMap(({ rows }) => rows.flatMap(({ id }) => (id == null ? [] : [[id, page] as const])))));
+const textIds = (rows: readonly ShellRow[]): string[] => rows.flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? part.texts.flatMap(({ id }) => id ?? []) : [])));
+// 津波の区域は、1 つの行の中の、その区域の字だけを明るくする（P4-TSA-AC06 (1)）
+const litTexts = (row: ShellRow, lit: ReadonlySet<string>): ShellRow => (textIds([row]).some((id) => lit.has(id)) ? { ...row, texts: row.texts.map((part) => (part.kind === "group" ? { ...part, texts: part.texts.map((text) => (text.id != null && lit.has(text.id) ? { ...text, token: `${text.token}-lit` } : text)) } : part)) } : row);
 // 明るい行は、行の class の鍵だけを替える。日付の区切りと小見出しも同じ行の中に在るので、明るくする範囲は index.html が地震 1 件分に絞る（P4-SC3-AC04 (1)）
-const litRows = (rows: readonly ShellRow[], lit: ReadonlySet<string>): readonly ShellRow[] => (lit.size === 0 ? rows : rows.map((row) => (row.id != null && lit.has(row.id) ? { ...row, token: "quake-row-lit" } : row)));
+const litRows = (rows: readonly ShellRow[], lit: ReadonlySet<string>): readonly ShellRow[] => (lit.size === 0 ? rows : rows.map((row) => (row.id != null && lit.has(row.id) ? { ...row, token: "quake-row-lit" } : litTexts(row, lit))));
 
 export { arrangeFrame, receiveShell, screenFrame, shellSync, tsunamiAreas };
 export type { ShellArranged };

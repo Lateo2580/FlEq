@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayLevel, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js";
+import { formatJst } from "./time.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, warnedAreas, type Height } from "./tsunami-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -39,5 +39,28 @@ function arrivals(last: SeenQuakes | null, snapshot: DisplayWireSnapshot, change
   } catch { return none; }
 }
 
-export { arrivals };
-export type { Arrived, SeenQuakes };
+// ---- 津波の区域（P4-TSUNAMI-ARRIVE-001）----
+// 1 つ前に読めた値の、区域ごとの重さと、最後に数で届いた高さ。null は、その値に通常の予報が無い（P4-TSA-AC02）
+type SeenTsunami = ReadonlyMap<string, Readonly<{ weight: number; height: Height | null }>> | null;
+
+// first は、通常の予報が初めて出た値。まだ出ていない新着も、ページの番号も忘れる（P4-TSA-D-BEFORE）
+function tsunamiArrivals(last: SeenTsunami, snapshot: DisplayWireSnapshot, changed: boolean): Arrived & Readonly<{ seen: SeenTsunami; first: boolean }> {
+  const none = { seen: last, fresh: [], gone: [], first: false };
+  if (!changed) return none;
+  try {
+    const areas = warnedAreas(snapshot);
+    if (areas == null) return { ...none, seen: null };
+    const now = new Map<string, Readonly<{ weight: number; height: Height | null }>>(), fresh: string[] = [];
+    for (const [id, { kind, height }] of areas) {
+      const before = last?.get(id), weight = lineWeight(kind), number = counted(height) ? height : null;
+      if (before == null || weight > before.weight || (weight === before.weight && number != null && before.height != null && byHeight(number, before.height) < 0)) fresh.push(id);
+      // 「巨大」「高い」は前の数を忘れ、高さ無し・読めない字の間は覚えておく（P4-TSA-D-HEIGHT-ORDER）
+      now.set(id, { weight, height: number ?? (height != null && !height.cut && height.value >= Number.MAX_VALUE ? null : before?.height ?? null) });
+    }
+    if (last == null) return { ...none, seen: now, first: true };
+    return { seen: now, fresh, gone: [...last.keys()].filter((id) => !now.has(id)), first: false };
+  } catch { return none; }
+}
+
+export { arrivals, tsunamiArrivals };
+export type { Arrived, SeenQuakes, SeenTsunami };
