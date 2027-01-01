@@ -110,7 +110,7 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(["title", "when", "page", "train", "fixed", "names", "split", "rule", "line", "strong", "group", "areas", "name", "beside", "at", "word", "box-l", "box-s", "box-open", "open-m", "open-s", "foot", "low"].map((part) => [`tsunami-${part}`, `fx-tsunami-${part}`])), "tsunami-name-next": "fx-tsunami-name is-next",
   ...Object.fromEntries(["name", "name-next", "beside", "at"].map((part) => [`tsunami-${part}-lit`, `fx-tsunami-${part.replace("-", " is-")} is-lit`])), // 新着の区域（P4-TSA-AC06）
   // 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）
-  "warn-card": "fx-warns", "warn-head": "r-head fx-warn-head", "warn-title": "fx-warn-title", "warn-level": "fx-warn-level", "warn-row": "fx-warn-row", "warn-pref": "fx-warn-pref", "warn-line": "fx-warn-line", "warn-first": "fx-warn-line is-first",
+  "warn-card": "fx-warns", "warn-head": "r-head fx-warn-head", "warn-title": "fx-warn-title", "warn-level": "fx-warn-level", "warn-row": "fx-warn-row", "warn-row-lit": "fx-warn-row is-lit", "warn-pref": "fx-warn-pref", "warn-line": "fx-warn-line", "warn-first": "fx-warn-line is-first",
   "warn-tag": "fx-warn-tag", ...Object.fromEntries(["lv3", "lv4", "lv5", "train"].map((kind) => [`warn-tag-${kind}`, `fx-warn-tag ${kind === "train" ? "is-train" : kind}`])),
 };
 

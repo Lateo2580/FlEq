@@ -4,10 +4,11 @@ import type { RuntimeDisplayChange } from "../../contracts/p2-shared-runtime.typ
 import type { ShellColumn, ShellDrawCard, ShellFrame, ShellState } from "../../contracts/p4-display-shell.types";
 import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObservationWire } from "../../contracts/p4-display-wire.types";
 import { acceptSnapshot } from "../../src/display/screen/client";
-import { tsunamiArrivals } from "../../src/display/screen/arrivals";
+import { tsunamiArrivals, warningArrivals } from "../../src/display/screen/arrivals";
 import { eewLevels } from "../../src/display/screen/eew-cards";
-import { screenFrame } from "../../src/display/screen/frame";
-import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "../../src/display/screen/pages";
+import { arrangeFrame, receiveShell, screenFrame } from "../../src/display/screen/frame";
+import { reduceShell } from "../../src/display/screen/layout";
+import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, unseenWarnings, type PagePress, type PageState } from "../../src/display/screen/pages";
 import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
@@ -272,11 +273,11 @@ function screen(sheet: Sheet = { rows: {} }) {
       rows: Object.entries(rowPages).filter(([, at]) => at === page).map(([id]) => ({ id, height: 1, token: null, texts: [], continuation: [] })), mark: count < 2 ? null : { text: "", page, pages: count, at: "head", stopped: null, resume: null } }] };
   };
   const self = {
-    paint: (next: Sheet = sheet, first = false) => { sheet = next; pages = settlePages(pages, frame, compose(), first); frame = compose(); return self; },
+    paint: (next: Sheet = sheet, first: readonly ShellColumn[] = []) => { sheet = next; pages = settlePages(pages, frame, compose(), first); frame = compose(); return self; },
     // 受けるだけ（描かない）。next は受けた値の画面
     receive: (fresh: readonly string[], gone: readonly string[] = [], next: Sheet = sheet) => { sheet = next; pages = arrivePages(pages, { fresh, gone }); return self; },
     // 1 秒の処理だけと、処理のたびに描く形。自動に戻る処理は、その中で描く
-    turn: (back = false) => { const last = pages; if (frame != null) pages = nextPages(pages, frame, new Map(), back); return returned(last, pages) ? self.paint(sheet, true) : self; },
+    turn: (back = false) => { const last = pages; if (frame != null) pages = nextPages(pages, frame, new Map(), back); const own = returned(last, pages); return own.length > 0 ? self.paint(sheet, own) : self; },
     run: (times: number) => { for (let i = 0; i < times; i++) self.turn().paint(); return self; },
     // 押す。「再開」と「新着あり」は、その中で描く
     press: (kind: "next" | "resume" | "arrived") => { const press: PagePress = kind === "arrived" ? { kind, column: "left" } : { kind, column: "left" }; if (frame != null) pages = pressPages(pages, frame, new Map(), press); return self.paint(sheet, jumps(press)); },
@@ -434,7 +435,7 @@ function tsunamiScreen(start: Sea, page = 1, left = NONE.left) {
   };
   const shown = () => (pages.tsunami == null ? 1 : Math.min(pages.tsunami.page, Math.max(sheet.count, 1) - 1) + 1);
   const self = {
-    paint: (next: Sea = sheet) => { sheet = next; pages = settlePages(pages, frame, compose(), false, back, levels(sheet).get("tsunami:normal")); frame = compose(); drawn = sheet; return self; },
+    paint: (next: Sea = sheet) => { sheet = next; pages = settlePages(pages, frame, compose(), [], back, levels(sheet).get("tsunami:normal")); frame = compose(); drawn = sheet; return self; },
     // 受けるだけ。moved は、1 ページ目へ戻す印（観測点のページの stationsMoved か、最初の海岸の観測）
     take: (next: Sea, fresh: readonly string[] = [], gone: readonly string[] = [], moved = false) => { sheet = next; back ||= moved; pages = arrivePages(pages, { fresh, gone }, "tsunamiNews"); return self; },
     first: (next: Sea) => { sheet = next; pages = firstTsunami(pages); return self; },
@@ -570,5 +571,221 @@ describe("P4-TSA-T03 明るい長さ・暗い間・左の列を止めた時・1 
     const stopped = tsunamiScreen({ count: 7 }, 5, { page: 2, seconds: 0, stopped: 4 }).take({ rows: { a: 2 }, count: 7 }, ["a"]).paint();
     expect([stopped.at(), stopped.left(), stopped.run(13).at(), stopped.left()]).toEqual([[2, "a"], [3, true], [3, ""], [3, true]]);
     expect(tsunamiScreen({ count: 1 }).take({ rows: { a: 1 }, count: 1 }, ["a"]).paint().at()).toEqual([1, "a"]);
+  });
+});
+
+// P4-WNA-T03・T04 の手製の画面。rows は右の列の、行の在る組と、そのページ（1 から）。無い組は据え置く。quakes は左の列の新着の行、areas は津波の区域（どちらもページは 1 から）
+type Right = Readonly<{ rows?: Readonly<Record<string, number>>; count?: number; hidden?: boolean; quakes?: Readonly<Record<string, number>>; areas?: Readonly<Record<string, number>> }>;
+function rightScreen(start: Right = {}, page = 1, seconds = 3) {
+  let sheet = start, frame: ShellFrame | null = null, pages: PageState = { ...NONE, left: { page: 2, seconds: 3, stopped: null }, right: (start.count ?? 7) < 2 ? null : { page: page - 1, seconds, stopped: null }, tsunami: start.areas == null ? null : { id: "tsunami:normal", page: 4, seconds: 3, level: 6 } };
+  const compose = (): ShellFrame => {
+    const { rows = {}, count = 7, hidden = false, quakes = {}, areas } = sheet, base = frameOf(IDLE, { top: [], middle: [], cover: [] });
+    const box = { layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, dimmed: false, shifted: false, openable: false, under: [], token: null, rows: [], mark: null } as const;
+    const mark = (column: ShellColumn, pagesOf: number, at: "head" | "last") => (pagesOf < 2 ? null : { text: "", page: Math.min(pages[column]?.page ?? 0, pagesOf - 1), pages: pagesOf, at, stopped: at === "last" && pages[column]?.stopped != null ? "停止中" : null, resume: null });
+    return { ...base, rightHidden: hidden, pageCount: { left: 5, right: count }, rowPages: Object.fromEntries(Object.entries({ "old-0": 1, ...quakes, ...areas, ...rows }).map(([id, at]) => [id, at - 1])), innerPageCount: areas == null ? {} : { "tsunami:normal": 7 },
+      resumeLeft: pages.left?.stopped != null ? { text: "", x: 0, y: 0 } : null, cards: [...(areas == null ? [] : [{ ...box, id: "tsunami:normal", column: "left" } as const]), { ...box, id: "quake", column: "left", rows: ["old-0", ...Object.keys(quakes)].map((id) => ({ id, height: 1, token: null, texts: [], continuation: [] })), mark: mark("left", 5, "head") }, { ...box, id: "warning", column: "right", mark: mark("right", count, "last") }] };
+  };
+  const draw = (first: readonly ShellColumn[]) => { pages = settlePages(pages, frame, compose(), first); frame = compose(); };
+  const self = {
+    paint: (next: Right = sheet) => { sheet = next; draw([]); return self; },
+    take: (next: Right, fresh: readonly string[] = [], gone: readonly string[] = [], key: "news" | "tsunamiNews" | "warningNews" = "warningNews") => { sheet = next; pages = arrivePages(pages, { fresh, gone }, key); return self; },
+    // 1 秒の処理と、その後の描画
+    run: (times: number) => { for (let i = 0; i < times; i++) { const last = pages; if (frame != null) pages = nextPages(pages, frame, new Map()); draw(returned(last, pages)); } return self; },
+    press: (kind: "next" | "resume" | "arrived", column: ShellColumn = "right") => { const press: PagePress = { kind, column }; if (frame != null) pages = pressPages(pages, frame, new Map(), press); draw(jumps(press)); return self; },
+    // 「ページ 明るい組」に、「新着あり」なら +、止まっていれば 停
+    at: () => `${Math.min(pages.right?.page ?? 0, (sheet.count ?? 7) - 1) + 1} ${(pages.warningNews?.lit ?? []).map(({ id }) => id).join()}${frame != null && unseenWarnings(pages, frame) ? "+" : ""}${pages.right?.stopped != null ? "停" : ""}`,
+    left: () => JSON.stringify([pages.left, pages.news]), right: () => JSON.stringify([pages.right, pages.warningNews]), state: () => pages,
+  };
+  draw([]);
+  return self;
+}
+// 1 回ずつ進めて、字が替わった回とその字
+function changes(shown: ReturnType<typeof rightScreen>, times: number): string[] {
+  const out = [`0: ${shown.at()}`];
+  for (let i = 1, last = shown.at(); i <= times; i++) { const now = shown.run(1).at(); if (now !== last) out.push(`${i}: ${now}`); last = now; }
+  return out;
+}
+
+// P4-WNA-T03 受入条件（P4-WNA-AC03・AC04・AC06）
+describe("P4-WNA-T03 右の列は、新着の警報のページへすぐ替わり、止めた列は押すまで替わらない", () => {
+  const two: Right = { rows: { a: 3, b: 5 } };
+  it("止まっていない列の行き先と、その後の番号", () => {
+    expect(changes(rightScreen({}, 6).take(two, ["a", "b"]).paint(), 73)).toEqual(["0: 3 a+", "7: 3 +", "13: 4 +", "25: 5 b", "32: 5 ", "37: 6 ", "49: 7 ", "61: 1 ", "73: 2 "]);
+    // 今のページの新着は、秒だけが戻る
+    expect(changes(rightScreen({}, 3, 9).take({ rows: { a: 3 } }, ["a"]).paint(), 13)).toEqual(["0: 3 a", "7: 3 ", "13: 4 "]);
+    // 3 秒で次の新着に替わった行は、次に出た時に初めから明るい（AC05 (5) と同じ形）
+    const pushed = rightScreen({}, 6).take({ rows: { a: 3 } }, ["a"]).paint().run(3).take({ rows: { a: 3, c: 6 } }, ["c"]).paint();
+    expect(changes(pushed, 56)).toEqual(["0: 6 c+", "7: 6 +", "13: 7 +", "25: 1 +", "37: 2 +", "49: 3 a", "56: 3 "]);
+    // 明るい組がもう 1 度新着になれば、そこで初めから数える。やめた組は、明るい行からも外れる
+    expect(changes(rightScreen({}, 6).take({ rows: { a: 3 } }, ["a"]).paint().run(5).take({ rows: { a: 3 } }, ["a"]).paint(), 13)).toEqual(["0: 3 a", "7: 3 ", "13: 4 "]);
+    expect(rightScreen({}, 6).take(two, ["a", "b"]).paint().take({}, [], ["a", "b"]).paint().at()).toBe("3 ");
+    expect(changes(rightScreen({ count: 1 }).take({ rows: { a: 1 }, count: 1 }, ["a"]).paint(), 7)).toEqual(["0: 1 a", "7: 1 "]);
+    // 途切れない新着の間は 3 ページ目が出ず、途切れると出る（AC09 (1)）
+    const three: Right = { count: 3, rows: { x: 1, y: 3 } }, busy = rightScreen({ count: 3 }).take(three, ["x", "y"]).paint(), seen: string[] = [];
+    for (let i = 0; i < 6; i++) { for (let t = 0; t < 20; t++) seen.push(busy.run(1).at()[0]); busy.take(three, ["x"]).paint(); }
+    expect([[...new Set(seen)], changes(busy, 25)]).toEqual([["1", "2"], ["0: 1 x+", "7: 1 +", "13: 2 +", "25: 3 y"]]);
+  });
+
+  it("止めた列の「新着あり」・「再開」・自動の戻り・「3/12」", () => {
+    const stopped = (rows: Readonly<Record<string, number>>, count = 12) => rightScreen({ count }, 2).press("next").take({ count, rows }, Object.keys(rows)).paint();
+    // AC06 (8)。押して外れた行は順番待ちへ戻らず、そこから 10 分
+    const scene = stopped({ shiga: 12, toyama: 9 });
+    expect([scene.at(), scene.press("arrived").at(), scene.run(2).press("arrived").at(), scene.run(7).at(), scene.run(593).at(), scene.run(1).at()]).toEqual(["3 +停", "9 toyama+停", "12 shiga停", "12 停", "12 停", "12 "]);
+    const each = stopped({ a: 4, b: 6, c: 8 });
+    expect([each.press("arrived").at(), each.run(2).press("arrived").at(), each.run(2).press("arrived").at()]).toEqual(["4 a+停", "6 b+停", "8 c停"]);
+    expect(changes(stopped({ a: 4, b: 2 }).press("resume"), 25)).toEqual(["0: 2 b+", "7: 2 +", "13: 3 +", "25: 4 a"]);
+    const returns = stopped({ a: 4, b: 2 });
+    expect([returns.run(600).at(), returns.run(1).at()]).toEqual(["3 +停", "2 b+"]);
+    expect(changes(stopped({}).press("resume"), 13)).toEqual(["0: 3 ", "13: 4 "]);
+    expect([stopped({ a: 4 }).press("next").at(), stopped({ a: 3, b: 5 }).at()]).toEqual(["4 a停", "3 a+停"]);
+    // 止めていない列で押しても止まらない
+    expect(changes(rightScreen({}, 6).take(two, ["a", "b"]).paint().run(2).press("arrived"), 13)).toEqual(["0: 5 b", "7: 5 ", "13: 6 "]);
+  });
+
+  it("押した事と自動の戻りは、その列だけに効く", () => {
+    const both: Right = { rows: { a: 4 }, quakes: { q: 1 } };
+    const fill = (shown: ReturnType<typeof rightScreen>) => shown.take(both, ["q"], [], "news").take(both, ["a"]).paint();
+    // 右を押した時の左と、左を押した時の右
+    for (const held of [[], ["left"], ["right"], ["left", "right"]] as const) for (const column of ["left", "right"] as const) for (const kind of ["arrived", "resume", "next"] as const) {
+      const start = rightScreen({}, 2);
+      for (const side of held) start.press("next", side);
+      fill(start);
+      const other = column === "right" ? "left" : "right", before = start[other](), was = start.state()[column]?.stopped != null;
+      start.press(kind, column);
+      expect([held, column, kind, start[other](), start.state()[column]?.stopped != null]).toEqual([held, column, kind, before, kind === "next" || (kind === "arrived" && was)]);
+    }
+    const auto = fill(rightScreen({}, 2).press("next").run(5).press("next", "left")).run(595), leftBefore = auto.state().left;
+    expect([auto.run(1).at(), auto.state().left]).toEqual(["4 a", { ...leftBefore, stopped: 595 }]);
+    // 同じ値の、地震・津波・警報の新着
+    const all: Right = { rows: { a: 4 }, quakes: { q: 1 }, areas: { s: 2 } }, three = rightScreen({ areas: {} }, 2).take(all, ["q"], [], "news").take(all, ["s"], [], "tsunamiNews").take(all, ["a"]).paint();
+    expect([three.at(), three.state().left?.page, three.state().news?.lit.length, three.state().tsunami?.page, three.state().tsunamiNews?.lit.length]).toEqual(["4 a", 0, 1, 1, 1]);
+  });
+});
+
+// P4-WNA-T04 受入条件（P4-WNA-AC03・AC07）
+describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", () => {
+  const B: Right = { rows: { b: 2 } }, hide = (sheet: Right): Right => ({ ...sheet, hidden: true });
+  it("見えていない間は番号・12 秒・明るさが止まり、見えた時に新着のページへ替わる", () => {
+    const shown = rightScreen({}, 4).paint(hide({})).take(hide(B), ["b"]).paint();
+    expect([shown.at(), shown.run(30).at(), shown.paint(B).at()]).toEqual(["4 ", "4 ", "2 b"]);
+    // 左の列は、右が見えていない間も同じに進む
+    expect(rightScreen({}, 4).paint(hide({})).run(30).left()).toBe(rightScreen({}, 4).run(30).left());
+    // 何通に分かれても 1 つの値と見る
+    const many = rightScreen({}, 4).paint(hide({})).take(hide({ rows: { a: 5 } }), ["a"]).paint().run(1).take(hide({ rows: { a: 5, b: 2 } }), ["b"]).paint();
+    expect([many.paint({ rows: { a: 5, b: 2 } }).at(), many.run(37).at()]).toEqual(["2 b+", "5 a"]);
+    // 覆いの間にやめた組は替わらない
+    expect(rightScreen({}, 4).paint(hide({})).take(hide(B), ["b"]).paint().take({}, [], ["b"]).paint().at()).toBe("4 ");
+    // AC07 (6)
+    const six = rightScreen({}, 4).take(B, ["b"]).paint().run(2).paint(hide(B)).run(123).paint(B);
+    expect(changes(six, 11)).toEqual(["0: 2 b", "5: 2 ", "11: 3 "]);
+    // AC07 (7)。14 秒ごとに 2 秒だけ見える
+    const three: Right = { count: 3, rows: { x: 1, y: 3 } }, seven = rightScreen({ count: 3 }, 2).take(three, ["x", "y"]).paint(), turns: string[] = [];
+    for (let t = 1, last = "1"; t <= 169; t++) { if (t % 14 === 3) seven.paint(hide(three)); if (t % 14 === 1) seven.paint(three); const now = seven.run(1).at(); if (now[0] !== last) turns.push(`${t}: ${now}`); last = now[0]; }
+    expect(turns).toEqual(["85: 2 +", "169: 3 y"]);
+    // AC09 (6)
+    const nine = rightScreen({}, 4).take(B, ["b"]).paint().run(2).paint(hide(B)).run(58).take(hide({ rows: { b: 2, c: 6 } }), ["c"]).paint().run(65).paint({ rows: { b: 2, c: 6 } });
+    expect(changes(nine, 37)).toEqual(["0: 6 c+", "7: 6 +", "13: 7 +", "25: 1 +", "37: 2 b"]);
+    // 止めた列の明るい途中と、600 回目。その間の「3/12」は次の番号で止まる
+    const held = rightScreen({}, 1).press("next").take(B, ["b"]).paint().run(2).paint(hide(B)).run(5);
+    expect([held.at(), held.paint(B).at(), held.paint(hide(B)).run(593).at(), held.run(1).at(), held.press("next").at(), held.press("resume").at()]).toEqual(["2 b停", "2 b停", "2 b停", "2 b", "3 停", "3 "]);
+    expect(held.paint(B).at()).toBe("3 ");
+    // 1 ページに縮めば、番号も止まっている事も忘れる
+    for (const start of [rightScreen({}, 4), rightScreen({}, 3).press("next")]) expect([start.paint({ count: 1, hidden: true }).run(1).state().right, start.paint({}).at()]).toEqual([null, "1 "]);
+    // 越えた番号は、見えていない間は直さない
+    expect(rightScreen({}, 6).paint({ count: 3, hidden: true }).run(3).paint({}).at()).toBe("6 ");
+  });
+
+  it("据え置く組は、候補か順番待ちか・明るさの残りが変わらない", () => {
+    const rows = { b: 2 };
+    // 明るい途中で速報、無くなる時だけ行が無い → 戻ると残りだけ明るい
+    const lit = rightScreen({}, 4).take({ rows }, ["b"]).paint().run(2).paint({ hidden: true }).run(9).paint({}).run(3);
+    expect([lit.at(), changes(lit.paint({ rows }), 8)]).toEqual(["2 b", ["0: 2 b", "5: 2 ", "8: 3 "]]);
+    // その間に時間でページが替われば、戻った描画で順番待ち
+    const gone = rightScreen({}, 4).take({ rows }, ["b"]).paint().run(2).paint({}).run(11);
+    expect([gone.at(), gone.paint({ rows }).at()]).toEqual(["3 b", "3 +"]);
+    // 止めた列の「新着あり」は出たままで、押しても番号は同じ。戻って解除なら消える
+    const held = rightScreen({}, 3).press("next").take({ rows }, ["b"]).paint().paint({});
+    expect([held.at(), held.press("arrived").at(), held.take({}, [], ["b"]).paint().at()]).toEqual(["4 +停", "4 +停", "4 停"]);
+    // 押した後に据え置きから戻った行は、ほかのページなら順番待ちへ戻らない
+    expect(rightScreen({}, 4).take({ rows }, ["b"]).paint().paint({}).press("next").paint({ rows }).at()).toBe("3 停");
+    // 「再開」を押しても番号が替わらなければ、後で時間か新着で替わった時に順番待ちへ戻る（据え置きの間・見えない間）
+    expect(rightScreen({}, 4).press("next").take({ rows: { b: 5 } }, ["b"]).paint().paint({}).press("resume").run(13).paint({ rows: { b: 5 } }).at()).toBe("6 +");
+    expect(rightScreen({}, 4).press("next").take({ rows: { b: 5 } }, ["b"]).paint().paint({ rows: { b: 5 }, hidden: true }).press("resume").take({ rows: { b: 5, c: 6 } }, ["c"]).paint().at()).toBe("6 c+");
+    // 番号を押して離れた行は、その後に「再開」を押しても順番待ちへ戻らない
+    expect(rightScreen({}, 4).take({ rows }, ["b"]).paint().paint({}).press("next").press("resume").paint({ rows }).at()).toBe("3 ");
+    // 10 分で自動に戻って替わっても、据え置く間の行は残り、戻ったら順番待ち
+    const auto = rightScreen({}, 1).press("next").run(598).take({ rows: { b: 2, c: 1 } }, ["b", "c"]).paint().paint({ rows: { c: 1 } }).run(3);
+    expect([auto.at(), auto.paint({ rows: { b: 2, c: 1 } }).at()]).toEqual(["1 b,c", "1 c+"]);
+    // 据え置く組が在っても、ほかの組の新着は替わって明るい
+    expect(rightScreen({}, 4).take({ rows: { c: 6 } }, ["b", "c"]).paint().at()).toBe("6 c+");
+  });
+
+  // ---- 製品の画面。値を受けるたびに main.ts と同じ順（受ける → 組 → 層 → 仮の画面 → 決める → 描く）に通す ----
+  const OSHIMA = "1336100", SLIDE = `warn:${OSHIMA}:9`;
+  // weather は大島町の種別の番号、eew は緊急地震速報の枚数（left は 3 枚目を左の列に置く）と取消か、special は大雨特別警報の都道府県の数。47 都道府県の暴風警報で、いつも 2 ページ以上になる
+  type Scene = Readonly<{ weather?: string; land?: string | "summary"; eew?: number; cancel?: boolean; left?: boolean; warning?: boolean; special?: number }>;
+  async function product() {
+    const [base] = await receive("77_01_26_240613_VXSE45"), { eew, weatherCurrent, landslide } = base.current, [model] = eew.wire.cards, blank = { time: "2026-09-21T12:00:00+09:00", op: "normal" };
+    const valueOf = ({ weather = "", land = "", eew: count = 0, cancel = false, left = false, warning = false, special = 0 }: Scene): DisplayWireSnapshot => {
+      const areas = Array.from({ length: 47 }, (_, i) => String(i + 1).padStart(2, "0")).map((pref) => ({ ...blank, k: "weatherCurrent.area", facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: [[`${pref}99900`, null, Number(pref) <= special ? "33" : "05"], ...(pref === "13" && weather !== "" ? [[OSHIMA, null, weather]] : [])] }] }));
+      const offices = land === "" || land === "summary" ? [] : [{ ...blank, time: "2026-09-21T12:10:00+09:00", k: "landslide.office", facts: [], lists: [{ role: "kinds", sys: "municipality", label: null, facts: [["code", land]], rows: [[OSHIMA, null]] }] }];
+      const cards = Array.from({ length: count }, (_, row) => ({ ...model, eventId: `e${row}`, warning, slot: left && row === 2 ? { column: "left", row: 0 } : { column: "right", row }, cancel: cancel ? { at: null, text: null, form: count === 1 ? "one" : "small" } : null }));
+      return { ...base, current: { ...base.current, eew: { ...eew, wire: { ...eew.wire, cards } }, weatherCurrent: { ...weatherCurrent, delivery: "full", nationalReportMs: { normal: Date.parse(blank.time) }, wire: { items: areas } },
+        landslide: land === "summary" ? { ...landslide, delivery: "summary" } : { ...landslide, delivery: "full", wire: { items: offices } } } } as unknown as DisplayWireSnapshot;
+    };
+    let pages = NONE, seen: Parameters<typeof warningArrivals>[0] = null, snapshot = valueOf({}), shell = IDLE, panel = false, frame: ShellFrame | null = null;
+    const input = () => ({ state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: {}, shell, silent: false, map: null, tsunamiLines: null, panel,
+      lit: (pages.warningNews?.lit ?? []).map(({ id }) => id) });
+    const draw = (first: readonly ShellColumn[] = []): ShellFrame => { const trial = arrangeFrame(input()); pages = settlePages(pages, frame, trial, first); frame = screenFrame({ ...input(), arrivedRight: unseenWarnings(pages, trial) }); return frame; };
+    const markOf = () => draw().cards.find((card) => card.column === "right" && card.mark != null)?.mark;
+    const self = {
+      take: (scene: Scene) => { snapshot = valueOf(scene); shell = receiveShell(input()); const found = warningArrivals(seen, snapshot); seen = found.seen; pages = arrivePages(pages, found, "warningNews"); draw(); return self; },
+      run: (times: number) => { for (let i = 0; i < times; i++) { const last = pages; pages = nextPages(pages, draw(), eewLevels(snapshot)); draw(returned(last, pages)); } return self; },
+      press: (kind: "next" | "arrived") => { const press: PagePress = { kind, column: "right" }; pages = pressPages(pages, draw(), new Map(), press); draw(jumps(press)); return self; },
+      // 右の列を押して手前へ上げる
+      raise: () => { const drawn = draw(), card = drawn.cards.find((item) => item.column === "right" && item.layer === "middle" && item.dimmed); if (card == null) throw new Error("no dimmed card"); shell = reduceShell(shell, { kind: "press", frame: drawn, x: card.rect.x + 2, y: card.rect.y + card.rect.h - 2 }); draw(); return self; },
+      panel: (open: boolean) => { panel = open; draw(); return self; },
+      at: () => { const mark = markOf(), drawn = draw(); return [drawn.rightHidden === true, (mark?.page ?? 0) + 1, drawn.cards.some((card) => card.rows.some((row) => row.token === "warn-row-lit")), mark?.arrived != null]; },
+      page: (id: string) => (draw().rowPages[id] ?? -1) + 1, state: () => pages, shell: () => shell, frame: () => draw(),
+    };
+    return self.take({});
+  }
+
+  it("製品の画面で、見えていない間を決める 4 つと、上げた列", async () => {
+    const plain = await product(), on = (await product()).take({ weather: "33" }), page = on.page(`warn:${OSHIMA}:3`);
+    expect([plain.at(), on.at()]).toEqual([[false, 1, false, false], [false, page, true, false]]);
+    // 速報・下のカードが 1 枚だけ暗い速報・取消 3 枚・設定の枠。新着が無くても、右だけが止まる
+    const covers: readonly (readonly [string, (shown: Awaited<ReturnType<typeof product>>) => unknown])[] = [["速報 1 枚", (shown) => shown.take({ eew: 1 })], ["速報 2 枚", (shown) => shown.take({ eew: 2 })], ["取消 3 枚", (shown) => shown.take({ eew: 3, cancel: true })], ["設定の枠", (shown) => shown.panel(true)]];
+    for (const [name, cover] of covers) { const shown = (await product()).run(5), before = shown.state().right; cover(shown); expect([name, shown.at(), shown.run(30).state().right]).toEqual([name, [true, 1, false, false], before]); }
+    // 3 枚目の速報が左の列に在ると、番号の在る下のカードは暗くないまま止まる
+    const lower = (await product()).take({ special: 4, eew: 3, left: true }), dims = lower.frame().cards.filter((card) => card.column === "right" && !card.id.startsWith("eew")).map((card) => [card.mark != null, card.dimmed]);
+    expect([dims, lower.at()[0]]).toEqual([[[false, true], [false, true], [true, false]], true]);
+    // 取消 3 枚の間の新着は待ち、2 枚に減って列へ下りると出る
+    const cancels = (await product()).run(13).take({ eew: 3, cancel: true }).take({ eew: 3, cancel: true, weather: "33" });
+    expect([cancels.at(), cancels.take({ eew: 2, cancel: true, weather: "33" }).at().slice(0, 3)]).toEqual([[true, 2, false, false], [false, cancels.page(`warn:${OSHIMA}:3`), true]]);
+    // 枠の間の「3/12」は次の番号で止まる
+    expect([plain.panel(true).press("next").state().right, plain.panel(false).at()]).toEqual([{ page: 1, seconds: -1, stopped: -1 }, [false, 2, false, false]]);
+    // 上げた列は見えている。「新着あり」を押しても手前のままで、同じ値で速報が警報に変わって下がれば待つ
+    const raised = (await product()).take({ eew: 1 }).raise();
+    expect([raised.at()[0], raised.shell().rightRaised]).toEqual([false, true]);
+    raised.press("next").press("next").take({ eew: 1, weather: "33" });
+    expect([raised.at(), raised.press("arrived").at(), raised.shell().rightRaised]).toEqual([[false, 3, false, true], [false, page, true, false], true]);
+    const lowered = (await product()).run(13).take({ eew: 1 }).raise().take({ eew: 1, warning: true, weather: "33" });
+    expect([lowered.shell().rightRaised, lowered.at()]).toEqual([false, [true, 2, false, false]]);
+  });
+
+  it("製品の画面で、土砂災害だけが読めない間の大島町", async () => {
+    // AC03 (5): 速報が無くなるのと同時に要約になる
+    const scene = (await product()).take({ weather: "49" }).run(20).take({ weather: "49", land: "39", eew: 1 }).take({ weather: "49", land: "summary" }), before = scene.at();
+    expect([before[0], before[2], before[3], scene.page(SLIDE)]).toEqual([false, false, true, 0]);
+    const back = scene.take({ weather: "49", land: "39" });
+    expect(back.at()).toEqual([false, back.page(SLIDE), true, false]);
+    // AC03 (6): 速報の間に上がって下がった組と、解除された組
+    const fell = (await product()).run(20).take({ eew: 1 }).take({ eew: 1, land: "39" }).take({ eew: 1, land: "49" }).take({ land: "49" });
+    expect(fell.at()).toEqual([false, fell.page(SLIDE), true, false]);
+    for (const land of ["", "09", "29"]) { const shown = (await product()).run(20).take({ eew: 1 }).take({ eew: 1, land: "39" }).take({ eew: 1, land }).take({ land }); expect([land, shown.at()[2]]).toEqual([land, land === "09"]); }
+    // 土砂災害だけが要約の間も、気象の新着は替わって明るい
+    const weather = (await product()).run(20).take({ weather: "49", land: "summary" }).take({ weather: "33 49", land: "summary" });
+    expect(weather.at()).toEqual([false, weather.page(`warn:${OSHIMA}:3`), true, false]);
   });
 });
