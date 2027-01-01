@@ -43,10 +43,10 @@ function arrivals(last: SeenQuakes | null, snapshot: DisplayWireSnapshot, change
 // 1 つ前に読めた値の、区域ごとの重さと、最後に数で届いた高さ。null は、その値に通常の予報が無い（P4-TSA-AC02）
 type SeenTsunami = ReadonlyMap<string, Readonly<{ weight: number; height: Height | null }>> | null;
 
-// 判定に効く欄の全部。読む前に見て、型と違う欄を「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）。通常のほかの報は、運用区分だけを読む
+// warnedAreas が読む欄の全部。読む前に見て、型と違う欄を「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）。通常のほかの報は、運用区分だけを読む
 const isFlag = oneOf(true, false), isCut = fields<DisplayCutText>({ text: isString, cut: isFlag }), isKind = is((value) => typeof value === "string" && Object.hasOwn(NAMES, value));
 const isNormal = fields<Pick<TsunamiForecastWire, "rows" | "unkeyed">>({
-  rows: list(fields<Omit<TsunamiForecastRow, "first">>({ c: isString, k: isKind, h: orNull(fields<DisplayValueText>({ v: isString, desc: orNull(isString), cut: isFlag })) })),
+  rows: list(fields<TsunamiForecastRow>({ c: isString, k: isKind, first: fields<TsunamiForecastRow["first"]>({ raw: orNull(isString), cond: orNull(isCut) }), h: orNull(fields<DisplayValueText>({ v: isString, desc: orNull(isString), cut: isFlag })) })),
   unkeyed: list(fields<TsunamiUnkeyedRow>({ name: isCut, k: isKind })),
 });
 const isOperation = fields<Pick<TsunamiForecastWire, "operation">>({ operation: oneOf("normal", "training", "test") });

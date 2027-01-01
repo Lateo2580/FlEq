@@ -123,15 +123,18 @@ describe("P4-TSA-T01 新着の区域の判定", () => {
     expect([goneOn(one("warning")), goneOn(one("forecast")), goneOn([report([row("370", "warning")])]), goneOn([])]).toEqual([[], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"]]);
     // 読む欄ごとに、型と違う値を 2 つの津波警報の間にはさむ。前の値を保つので、次の津波警報は 0 件、大津波警報は 1 件
     const good = one("warning", "５ｍ")[0], area = good.rows[0], height = { v: "NaN", desc: "１０ｍ", cut: false }, nameless = { name: { text: "石川県能登", cut: false }, k: "majorWarning" };
-    const rowsOf = (...changes: readonly object[]) => changes.map((change) => [{ ...good, rows: [{ ...area, ...change }] }]), unkeyedOf = (...changes: readonly object[]) => changes.map((change) => [{ ...good, unkeyed: [{ ...nameless, ...change }] }]);
+    // 津波注意報以上の行と、若干の海面変動だけの行（中を読まずに「予報が無い」と読める形）の両方で見る
+    const kinds = ["warning", "forecast"], rowsOf = (...changes: readonly object[]) => kinds.flatMap((k) => changes.map((change) => [{ ...good, rows: [{ ...area, k, ...change }] }])), unkeyedOf = (...changes: readonly object[]) => kinds.flatMap((k) => changes.map((change) => [{ ...good, rows: [{ ...area, k }], unkeyed: [{ ...nameless, k, ...change }] }]));
     const wrong: Readonly<Record<string, readonly unknown[]>> = {
       "報の並び": [null, "", {}], "報": [[null], [{}], [good, {}]], "operation": [[{ ...good, operation: ["normal"] }], [{ ...good, operation: "ほか" }]],
       "rows": [[{ ...good, rows: "" }], [{ ...good, rows: null }], [{ ...good, rows: [null] }]], "unkeyed": [[{ ...good, rows: [], unkeyed: "" }], [{ ...good, unkeyed: null }], [{ ...good, unkeyed: [null] }]],
       "c": rowsOf({ c: null }, { c: ["360"] }), "k": [...rowsOf({ k: ["majorWarning"] }, { k: "ほか" }, { k: null }), ...unkeyedOf({ k: ["majorWarning"] }, { k: null })],
       "h": rowsOf({ h: undefined }, { h: "１０ｍ" }, { h: { ...height, v: null } }, { h: { ...height, desc: 10 } }, { h: { ...height, cut: "true" } }),
-      "first": rowsOf({ first: null }), "name": unkeyedOf({ name: undefined }, { name: null }, { name: { text: null, cut: false } }, { name: { text: "石川県能登", cut: 0 } }),
+      "first": rowsOf({ first: undefined }, { first: null }, { first: { raw: 0, cond: null } }, { first: { raw: null, cond: "" } }, { first: { raw: null, cond: { text: "", cut: 0 } } }), "name": unkeyedOf({ name: undefined }, { name: null }, { name: { text: null, cut: false } }, { name: { text: "石川県能登", cut: 0 } }),
     };
     for (const [field, values] of Object.entries(wrong)) for (const [at, bad] of values.entries()) expect([field, at, play([good], bad, [good], one("majorWarning", "５ｍ"))]).toEqual([field, at, ["初", 0, 0, 1]]);
+    // 型で許される null は読める。若干の海面変動だけなら、カードが無いので初めから
+    expect(rowsOf({ h: null }, { h: { ...height, desc: null } }, { first: { raw: null, cond: null } }, { first: { raw: "", cond: { text: "", cut: false } } }).map((value) => play([good], value, [good]))).toEqual([...Array(4).fill(["初", 0, 0]), ...Array(4).fill(["初", 0, "初"])]);
     // 訓練の報の中は読まない
     expect(play([good], [{ ...report([], "training"), rows: null }, ...one("majorWarning")])).toEqual(["初", 1]);
     // 津波の分野が替わっていない値では、区域を読まない

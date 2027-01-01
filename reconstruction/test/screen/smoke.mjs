@@ -1176,6 +1176,10 @@ async function run() {
   // P4-TSA-T05: 明るい区域の無い 2 ページ目で最初の海岸の観測が届くと、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が段を渡している事。P4-TSA-AC05 (2)）
   await show(sea([])); await turns(1); const coast = [await show(sea([NIGHT]))]; await turns(13); coast.push(await pageOf(), await litNames(), await show(sea([NIGHT], [seen(top())])), await pageOf()); await turns(1); coast.push(await pageOf());
   check("P4-TSA-T05 明るい区域の無い 2 ページ目で、最初の海岸の観測が届くと、次の処理で 1 ページ目へ戻る", coast[0] && /^2\//.test(coast[1] ?? "") && same(coast[2], []) && coast[3] && /^2\//.test(coast[4] ?? "") && /^1\//.test(coast[5] ?? ""), JSON.stringify(coast));
+  // 同じ 2 ページ目で、石川県能登の引き上げと最初の海岸の観測が同じ値で届く。区域のページへは替えず、次の処理で 1 ページ目、その 12 回後に 2 ページ目で石川県能登が明るい（P4-TSA-D-COAST-FIRST）
+  await show(sea([])); await turns(1); await show(sea([NIGHT])); await turns(13); const first = [await show(sea([RAISED], [seen(top())])), await pageOf(), await litNames()];
+  for (const count of [1, 12]) { await turns(count); first.push(await pageOf(), await litNames()); }
+  check("P4-TSA-T05 区分の引き上げと最初の海岸の観測が同じ値で届くと、次の処理で 1 ページ目へ戻り、上がった区域は順番の 2 ページ目で明るい", same(first, [true, "2/12", [], "1/12", [], "2/12", ["石川県能登"]]), JSON.stringify(first));
   // P4-TSA-T05（P4-TSA-AC06・AC07 (3)）: 同じ箱の 2 つ目の区域（石川県加賀）と、到達が折れた区域（福井県）が上がる。背景と、到達の字が背景に隠れない事を、描いた DOM で見る
   const LONG = "第１波の到達を確認した後も高い波が続いている", before = ["360", "361", "370", "350"].map((c) => areaRow(c, "warning", "3m", null, "2024-01-01T20:40:00+09:00")), after = forecast([...before.filter(({ c }) => c === "360" || c === "350"), areaRow("361", "majorWarning", "5m", null, "2024-01-01T20:40:00+09:00"), areaRow("370", "majorWarning", "5m", LONG)]);
   const scaled = (scale, rows) => () => ({ ...sea([rows])(), host: { failure: null, lostFrameAt: null, faults: [], scale } }), bright = [];
