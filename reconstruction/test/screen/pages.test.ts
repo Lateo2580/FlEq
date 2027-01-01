@@ -687,7 +687,7 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     expect(changes(nine, 37)).toEqual(["0: 6 c+", "7: 6 +", "13: 7 +", "25: 1 +", "37: 2 b"]);
     // 止めた列の明るい途中と、600 回目。その間の「3/12」は次の番号で止まる
     const held = rightScreen({}, 1).press("next").take(B, ["b"]).paint().run(2).paint(hide(B)).run(5);
-    expect([held.at(), held.paint(B).at(), held.paint(hide(B)).run(593).at(), held.run(1).at(), held.press("next").at(), held.press("resume").at()]).toEqual(["2 b停", "2 b停", "2 b停", "2 b", "3 b停", "3 b"]);
+    expect([held.at(), held.paint(B).at(), held.paint(hide(B)).run(593).at(), held.run(1).at(), held.press("next").at(), held.press("resume").at()]).toEqual(["2 b停", "2 b停", "2 b停", "2 b", "3 停", "3 "]);
     expect(held.paint(B).at()).toBe("3 ");
     // 1 ページに縮めば、番号も止まっている事も忘れる
     for (const start of [rightScreen({}, 4), rightScreen({}, 3).press("next")]) expect([start.paint({ count: 1, hidden: true }).run(1).state().right, start.paint({}).at()]).toEqual([null, "1 "]);
@@ -711,6 +711,8 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     // 「再開」を押しても番号が替わらなければ、後で時間か新着で替わった時に順番待ちへ戻る（据え置きの間・見えない間）
     expect(rightScreen({}, 4).press("next").take({ rows: { b: 5 } }, ["b"]).paint().paint({}).press("resume").run(13).paint({ rows: { b: 5 } }).at()).toBe("6 +");
     expect(rightScreen({}, 4).press("next").take({ rows: { b: 5 } }, ["b"]).paint().paint({ rows: { b: 5 }, hidden: true }).press("resume").take({ rows: { b: 5, c: 6 } }, ["c"]).paint().at()).toBe("6 c+");
+    // 番号を押して離れた行は、その後に「再開」を押しても順番待ちへ戻らない
+    expect(rightScreen({}, 4).take({ rows }, ["b"]).paint().paint({}).press("next").press("resume").paint({ rows }).at()).toBe("3 ");
     // 据え置く組が在っても、ほかの組の新着は替わって明るい
     expect(rightScreen({}, 4).take({ rows: { c: 6 } }, ["b", "c"]).paint().at()).toBe("6 c+");
   });

@@ -1001,8 +1001,8 @@ async function run() {
     sc.shown && Number(total) >= 4 && JSON.stringify(sc.first) === JSON.stringify([held(2), "cards-middle", 0]) && sc.corner === held(3) && sc.edge === held(4) && sc.outside === held(4) && sc.right === held(4) && sc.resumed === `4/${total}`, JSON.stringify(sc));
   await evaluate(`window.__page.right = 0; window.__requestFrame()`); await settle();
   mark = await boxOf(NUMBER); await tap(mark.x, mark.y);
-  const wait = [await turns(300), await show(() => snapshot(sequence, plain(" 続報"))), await turns(300), await lastMark(), await turns(1), await lastMark()]; // 途中の受信は数えを変えない（P4-SC2-AC01 (5)）
-  check("P4-SC2-T04 (a) 途中で 1 通受けても、数え始めの 1 回と 599 回は止まったままで描き直さず、600 回目の後に「停止中」と「再開」が消えて番号は同じ", JSON.stringify(wait) === JSON.stringify([0, true, 0, held(2), 1, `2/${total}`]), JSON.stringify(wait));
+  const wait = [await turns(300), await show(() => snapshot(sequence, plain(" 続報"))), await turns(300), await lastMark(), await turns(1), await lastMark()]; // 途中の受信は数えを変えない（P4-SC2-AC01 (5)）。自動に戻った列はその場で描くので、予約は 0（P4-WNA-AC06 (6)）
+  check("P4-SC2-T04 (a) 途中で 1 通受けても、数え始めの 1 回と 599 回は止まったままで描き直さず、600 回目の後に「停止中」と「再開」が消えて番号は同じ", JSON.stringify(wait) === JSON.stringify([0, true, 0, held(2), 0, `2/${total}`]), JSON.stringify(wait));
   const calm = await evaluate(`window.__count()`);
   const cycles = [], expected = [];
   for (let i = 0; i < 10; i++) { const page = ((i + 2) % Number(total)) + 1; expected.push(held(page), `${page}/${total}`);
