@@ -246,26 +246,30 @@ describe("P4-MAP-T04 × 印と名札（AC05）", () => {
 
 // 受入条件（作者の答え 2027-01-01「A 画面の中へ寄せる」）
 describe("P4-EMAP-T04 画面の下の端を越える名札（P4-EMAP-AC09）", () => {
-  it("端から 8px 上へ上げ、× 印・ほかの名札・陸に重ねない。空きが無い時も上の端へは出さない", () => {
-    const at = (n: number, scale: MapDisplayScale, lat = 24, lon = 122.3) => {
-      const view = overviewView(scale), [mx, my] = toScreen(view, lon, lat), [w, h] = n === 1 ? [131.2, 41.5] : [199.2, 58];
-      const out = layer(input([], (["A", "B", "C", "D", "E", "F"] as const).slice(0, n).map((letter) => report(letter, letter, { epi: { lat, lon }, name: "台湾付近" })), n, scale), scale);
-      return { view, my, cross: nameBox({ x: mx, y: my }, 56, 56), boxes: out.marks.map((mark) => nameBox(mark.label ?? { x: NaN, y: NaN }, w, h)) };
+  it("端から 8px 上へ上げ、× 印・陸に重ねず、ほかの名札と 8px 空ける。収まる名札は動かさない。空きが無い時も上の端へは出さない", () => {
+    const at = (scale: MapDisplayScale, ...epis: readonly (readonly [number, number])[]) => {
+      const n = epis.length, view = overviewView(scale), [w, h] = n === 1 ? [131.2, 41.5] : [199.2, 58];
+      const out = layer(input([], epis.map(([lat, lon], i) => { const letter = (["A", "B", "C", "D", "E", "F"] as const)[i]; return report(letter, letter, { epi: { lat, lon }, name: "台湾付近" }); }), n, scale), scale);
+      const boxes = out.marks.flatMap((mark) => (mark.label == null ? [] : [nameBox(mark.label, w, h)]));
+      expect(boxes.length).toBe(n);
+      return { view, crosses: epis.map(([lat, lon]) => { const [x, y] = toScreen(view, lon, lat); return nameBox({ x, y }, 56, 56); }), boxes };
     };
-    const hit = (a: ReturnType<typeof nameBox>, b: ReturnType<typeof nameBox>) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 && b.y0 < a.y1;
+    const hit = (a: ReturnType<typeof nameBox>, b: ReturnType<typeof nameBox>, gap = 0) => a.x0 < b.x1 && b.x0 < a.x1 && a.y0 < b.y1 + gap - 1e-9 && b.y0 < a.y1 + gap - 1e-9;
+    const taiwan = [24, 122.3] as const;
     // 100% は画面に入るので、× 印の下端＋40px のまま。80% は 1063.2 から上がる
-    const full = at(1, 100);
-    expect(full.boxes[0].y0).toBeCloseTo(full.my + 28 + 40, 9);
-    expect(at(1, 80).boxes[0].y1).toBeCloseTo(1072, 9);
-    for (const [n, scale] of [[1, 80], [1, 70], [3, 80]] as const) {
-      const { view, cross, boxes } = at(n, scale);
-      boxes.forEach((box, i) => {
-        expect(box.y0 >= 0 && box.y1 <= 1080 && !hit(box, cross) && !onLand(view, box), `${n} 件 ${scale}% ${i}`).toBe(true);
-        expect(boxes.slice(0, i).some((other) => hit(box, other)), `${n} 件 ${scale}% ${i}`).toBe(false);
-      });
-    }
+    const full = at(100, taiwan);
+    expect(full.boxes[0].y0).toBeCloseTo(full.crosses[0].y1 + 40, 9);
+    expect(at(80, taiwan).boxes[0].y1).toBeCloseTo(1072, 9);
+    // 南の A だけが下へ越える 2 件: 上げた A は、収まっている B を動かさず、B の × 印も隠さない（総合レビューの場面）
+    const apart = at(100, [21, 137], [25.7, 137]);
+    expect(apart.boxes[1].y0).toBeCloseTo(apart.crosses[1].y1 + 40, 9);
+    // 最後の 2 件は、上げた B の下に、8px 空かない隙間が残る組
+    for (const [i, { view, crosses, boxes }] of [at(80, taiwan), at(70, taiwan), at(80, taiwan, taiwan, taiwan), apart, at(100, [25, 137], [18, 137])].entries()) boxes.forEach((box, k) => {
+      expect(box.y0 >= 0 && box.y1 <= 1080 && !crosses.some((cross) => hit(box, cross)) && !onLand(view, box), `場面 ${i} の ${k}`).toBe(true);
+      expect(boxes.slice(0, k).some((other) => hit(box, other, 8)), `場面 ${i} の ${k} の間`).toBe(false);
+    });
     // 本州の南の 6 件は、上の端まで探しても空きが足りない。入らない名札は下へ出たまま
-    const packed = at(6, 80, 24, 140).boxes;
+    const packed = at(80, ...Array.from({ length: 6 }, () => [24, 140] as const)).boxes;
     expect([packed.every((box) => box.y0 >= 0), packed.some((box) => box.y1 > 1080)]).toEqual([true, true]);
   });
 });

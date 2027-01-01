@@ -192,6 +192,24 @@ function segmentHitsBox(ax: number, ay: number, px: number, py: number, b: Box):
   return true;
 }
 
+// 画面の下の端を越える名札だけを、全部を下へ置いた後で上げる（P4-EMAP-AC09）。置きながら上げると、収まっていた後の名札を押して × 印を隠させる。
+// 返すのは、上げた名札の番号と箱の中心の y。上の端まで空きが無い名札は入らない。marks は区域の字と全部の × 印の箱
+function raiseNames(boxes: readonly Box[], marks: readonly Box[], onLand: (box: Box) => boolean): ReadonlyMap<number, number> {
+  const { gap } = LAYOUT.map.name, bottom = LAYOUT.screen.h, grow = (box: Box): Box => ({ ...box, y0: box.y0 - gap, y1: box.y1 + gap });
+  const blocks = [...marks, ...boxes.filter((box) => box.y1 <= bottom).map(grow)], raised = new Map<number, number>();
+  // 壊れた値で報が 6 件を越えても、探しは 6 枚 × 画面の高さの px 数まで
+  const over = boxes.flatMap((box, i) => (box.y1 > bottom ? [i] : [])).slice(0, LETTERS.length);
+  for (const i of over) {
+    const { x0, x1, y0, y1 } = boxes[i], h = y1 - y0;
+    for (let top = bottom - gap - h; top >= 0;) {
+      const box = { x0, x1, y0: top, y1: top + h }, hit = blocks.find((item) => overlaps(item, box));
+      if (hit == null && !onLand(box)) { raised.set(i, top + h / 2); blocks.push(grow(box)); break; }
+      top = Math.min(top - 1, hit == null ? top : hit.y0 - h); // 端数の丸めで同じ相手に当たり直しても、1px は進む
+    }
+  }
+  return raised;
+}
+
 // land は pref の形。名札が陸に掛かるかを見るのに使う（forecastLocalE の区域に無い北方領土も陸に数える）
 function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeLayer, anchors: AreaAnchorTable, land: AreaShapeLayer): MapForecastLayer {
   const areas = areasOf(shape), prefs = areasOf(land);
@@ -235,8 +253,7 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
   const placed: Box[] = [];
   const textBoxes = [...labels.values()].map((label) => label.box);
   const at = (epi: NonNullable<MapForecastReport["epi"]>): readonly [number, number] => { const [x, y] = project(epi.lon, epi.lat); return [view.scale * x + view.tx, view.scale * y + view.ty]; };
-  const crosses = shown.map((report) => boxAt(...at(report.epi), LAYOUT.map.mark.box, LAYOUT.map.mark.box));
-  const marks: ShellMapMark[] = shown.map((report) => {
+  const laid: ShellMapMark[] = shown.map((report) => {
     const token = report.training ? "ink-muted" : lettered ? `eq-${report.letter.toLowerCase()}` : "epicenter";
     const base = { id: report.id, lat: report.epi.lat, lon: report.epi.lon, token, kind: "eewEpicenter" as const, letter: lettered ? report.letter : null };
     if (report.name == null) return { ...base, label: null };
@@ -250,24 +267,20 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     let cy = my + LAYOUT.map.mark.box / 2 + n.below + h / 2;
     const previous = placed.at(-1);
     if (previous != null && overlaps(boxAt(cx, cy, w, h), previous)) cy = previous.y1 + n.gap + h / 2;
-    // dir の向きへ、ほかの名札は 8px 離して越え、marks（× 印の箱）・区域の字・区域・県の形は 1px ずつ越える。どれも限られた範囲にあり、y は毎回 1px 以上同じ向きへ動くので、必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
-    const clear = (from: number, dir: 1 | -1, marks: readonly Box[]): number => {
-      for (let y = from; ;) {
-        const box = boxAt(cx, y, w, h), other = placed.find((item) => overlaps(item, box));
-        if (other != null) y = (dir === 1 ? other.y1 : other.y0) + dir * (n.gap + h / 2);
-        else if (![...textBoxes, ...marks].some((item) => overlaps(item, box)) && !hitsLand(box, areas, view) && !hitsLand(box, prefs, view)) return y;
-        else y += dir;
-      }
-    };
-    cy = clear(cy, 1, []);
-    // 画面の下の端を越える時は、端から 8px 上の所から上へ探す。上げた名札が × 印を隠さないように、× 印もよける。上の端まで空きが無ければ、下へ置いたまま（P4-EMAP-AC09）
-    if (cy + h / 2 > LAYOUT.screen.h) {
-      const raised = clear(LAYOUT.screen.h - n.gap - h / 2, -1, crosses);
-      if (raised >= h / 2) cy = raised;
+    // 区域・県の形と字は限られた範囲にあり、cy は毎回 1px 以上増えるので、その下端を越えれば必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
+    for (;;) {
+      const box = boxAt(cx, cy, w, h), other = placed.find((item) => overlaps(item, box));
+      if (other != null) { cy = other.y1 + n.gap + h / 2; continue; }
+      if (!textBoxes.some((item) => overlaps(item, box)) && !hitsLand(box, areas, view) && !hitsLand(box, prefs, view)) break;
+      cy += 1;
     }
     placed.push(boxAt(cx, cy, w, h));
     return { ...base, label: { text: report.name, x: cx, y: cy, training: report.training } };
   });
+  const crosses = shown.map((report) => boxAt(...at(report.epi), LAYOUT.map.mark.box, LAYOUT.map.mark.box));
+  const raised = raiseNames(placed, [...textBoxes, ...crosses], (box) => hitsLand(box, areas, view) || hitsLand(box, prefs, view));
+  let named = 0; // placed と raised は、名札の在る報だけの順
+  const marks = laid.map((mark) => (mark.label == null ? mark : { ...mark, label: { ...mark.label, y: raised.get(named++) ?? mark.label.y } }));
 
   // 札「予測震度」（AC06 (1)）: 塗りがあるか、訓練でない報の × 印があるとき
   return { map, marks, title: map.length > 0 || shown.some((report) => !report.training) ? "予測震度" : null };
