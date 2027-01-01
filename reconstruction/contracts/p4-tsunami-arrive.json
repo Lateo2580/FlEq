@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a27e64b076d6629486f86f8b4910b8a6f93eea74",
-    "sha256": "635e3c964844a8731b5b78967a7eb5fa190b19d801a7e91ed338808b84344cb0",
+    "sha256": "c1c0aadc5d527590549d6aab458712667ab3f2ab22e3de9b6a3b7862b1cc03a0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -118,7 +118,7 @@
     "contractId": "P4-TSUNAMI-ARRIVE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の津波のカードで、新しく足された区域・区分が上がった区域・予想の高さが上がった区域をすぐ見えるようにする。今は、いちばん重い区分が前と同じなら、その区域のページの順番が来るまで出ず、出ても、どの区域が新しいか分からない。直した後は、その区域のページへすぐ替わり、名前と到達の行の背景が数秒明るくなる。その後は番号の順に進む。まだ出ていない新着・明るい行・行き先の選びは相手ごとに持つ形にし、気象の警報のカードの契約が後で同じ形を使う。残る差は AC09 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "42f06103e2cf6226f2e09dd249097d67c1aa8f47",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
