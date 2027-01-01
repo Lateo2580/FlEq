@@ -6,7 +6,7 @@ import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObse
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { eewLevels } from "../../src/display/screen/eew-cards";
 import { screenFrame } from "../../src/display/screen/frame";
-import { arrivePages, jumps, nextPages, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "../../src/display/screen/pages";
+import { arrivePages, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "../../src/display/screen/pages";
 import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { eewStep, emptyEew, fixture, wire } from "../display-wire/display-wire-fixture";
@@ -229,7 +229,7 @@ describe("P4-TSS-T03 観測点のページが出ている時に見出しの組�
     const times = (count: number, length: number) => Array.from({ length }, () => count), at = ({ tsunami }: PageState) => [tsunami?.page, tsunami?.seconds];
     const on = (page: number, seconds: number): PageState => run(NONE, times(FULL, 1 + (page - 1) * 12 + seconds));
     const coast = { id: "coast", rev: "1" }, sea = { id: "sea", rev: "1" }, both = [coast, sea], next = [{ id: "coast", rev: "2" }, sea];
-    const moved = (pages: PageState, before: readonly { id: string; rev: string }[], after: readonly { id: string; rev: string }[], from: number | null = CARD) => stationsMoved(pages, before, after, () => from);
+    const moved = (pages: PageState, before: readonly { id: string; rev: string }[], after: readonly { id: string; rev: string }[], count = FULL) => stationsMoved(onStations(pages, frame(count), count === CARD ? null : CARD), before, after);
     const sixteenth = on(16, 7), returned = [[0, 0], [0, 11], [1, 0]];
     expect(at(sixteenth)).toEqual([15, 7]);
     const back = moved(sixteenth, both, next);
@@ -243,11 +243,11 @@ describe("P4-TSS-T03 観測点のページが出ている時に見出しの組�
     expect(at(run(last, times(CARD, 1), moved(last, both, next)))).toEqual([0, 0]);
     // (e) 組が替わらなければ、「取れない」のページの時に一覧がそろっても続く。並びだけが替わった時も同じ
     const twelfth = run(NONE, times(12, 1 + 11 * 12 + 7));
-    expect(at(run(twelfth, times(FULL, 1), moved(twelfth, both, [sea, coast])))).toEqual([11, 8]);
+    expect(at(run(twelfth, times(FULL, 1), moved(twelfth, both, [sea, coast], 12)))).toEqual([11, 8]);
     // (f) 同じ 1 秒の内に沖合の見出しが増えて消え、組も数も元のまま (g) 印が付いた後で、カードが消えて戻る
     const extra = [...both, { id: "sea-2", rev: "1" }], added = moved(sixteenth, both, extra);
-    expect([added, at(run(sixteenth, times(FULL, 1), added || moved(sixteenth, extra, both, null)))]).toEqual([true, [0, 0]]);
-    expect(at(run(sixteenth, times(FULL, 1), moved(sixteenth, both, []) || moved(sixteenth, [], both, null)))).toEqual([0, 0]);
+    expect([added, at(run(sixteenth, times(FULL, 1), added || moved(sixteenth, extra, both, CARD)))]).toEqual([true, [0, 0]]);
+    expect(at(run(sixteenth, times(FULL, 1), moved(sixteenth, both, []) || moved(sixteenth, [], both, CARD)))).toEqual([0, 0]);
     // 1 秒の処理がカードの無い事を見ると、番号と同じに忘れる
     expect(run(sixteenth, [0], back).tsunami).toBeNull();
   });

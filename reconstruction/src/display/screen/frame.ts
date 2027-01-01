@@ -102,7 +102,7 @@ function receiveShell(input: ShellFrameInput): ShellState {
   const sync = shellSync(input.state, input.nowMs, input.stations);
   const shell = reduceShell(input.shell, sync);
   const covering = shell.base.length > 0 || shell.open || shell.rightRaised || shell.raised.length > 0;
-  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, frame: screenFrame({ ...input, shell }) });
+  return shell.eew.length === 0 || !covering ? shell : reduceShell(shell, { ...sync, before: input.shell.report, frame: screenFrame({ ...input, shell, map: null }) }); // 覆いは地図に依らないので、受信の処理では地図を作らない（P4-EMAP-AC06 (2)）
 }
 
 // 件数の箱の幅（DS-LAYOUT-31 の実測 2 点を 1 桁ごとの差で結んだ仮の式。Pi の段で決め直す、表 §7）。上端は時計の上端から gap 空けた上、左右の中央は時計の中央。そこが緊急地震速報の 6 枚の場所と重なる時（90%）は、時計の右隣で上端をそろえる（P4-DSC-AC03 (5)）
@@ -151,9 +151,9 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[], box: She
 
 // ---- screenFrame ----
 
-function screenFrame(input: ShellFrameInput): ShellFrame {
+function arrangeFrame(input: ShellFrameInput): ShellArranged {
   const { state, nowMs, shell } = input, scale = scaleOf(state.snapshot);
-  const { cards, lostEew, diagnostics: cardFaults } = collect(state, nowMs, input.stations), tsunami = tsunamiLines(input);
+  const { cards, lostEew, diagnostics } = collect(state, nowMs, input.stations);
   const slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
@@ -218,17 +218,27 @@ function screenFrame(input: ShellFrameInput): ShellFrame {
       openable: card?.opened != null, under: placement.under, rows,
       mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null, staysRaised: card?.staysRaised };
   };
-  const drawn = [...layers.top, ...layers.middle].map(draw), forecast = forecastOf(input, scale, Math.min(...drawn.flatMap((card) => (card.column === "right" && card.shifted ? [card.rect.x * scale / 100] : [])))), diagnostics = [...cardFaults, ...forecast.faults]; // 名札は、左へずれた右のカードの手前まで（P4-WCD-AC08 (2)）。ずれたカードが無ければ Infinity
-  const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
-  const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(added.failed ? [strong(STATUS_CARD_FAILED)] : []), ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...added.alerts, ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
+  const drawn = [...layers.top, ...layers.middle].map(draw);
   return {
     shell, scale, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, more,
-    ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale, lower: more == null ? [clock] : [clock, more.rect] }),
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, gear: canSet(state) ? { x: LAYOUT.gear.x + boxes.right.x - LAYOUT.right.x, y: LAYOUT.gear.y, w: LAYOUT.gear.size, h: LAYOUT.gear.size } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: rowPages(pages.left), innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), mapTitle: forecast.title,
-    map: [...forecast.map, ...tsunami.map], marks: forecast.marks, diagnostics,
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: rowPages(pages.left), innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), diagnostics,
+  };
+}
+
+// 地図と上の中央の行のほか。左のページと明るい行は、これだけで決まる（main.ts の composeFrame）
+type ShellArranged = Omit<ShellFrame, "status" | "statusLeft" | "map" | "marks" | "mapTitle">;
+// arranged は、同じ input で組んである時に渡す（省けばここで組む）。地図を作るのはここだけ（P4-EMAP-AC06 (2)）
+function screenFrame(input: ShellFrameInput, arranged?: ShellArranged): ShellFrame {
+  const { state, nowMs } = input, base = arranged ?? arrangeFrame(input), { scale, cards: drawn, more, clock: { rect: clock } } = base, tsunami = tsunamiLines(input);
+  const forecast = forecastOf(input, scale, Math.min(...drawn.flatMap((card) => (card.column === "right" && card.shifted ? [card.rect.x * scale / 100] : [])))), diagnostics = [...base.diagnostics, ...forecast.faults]; // 名札は、左へずれた右のカードの手前まで（P4-WCD-AC08 (2)）。ずれたカードが無ければ Infinity
+  const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
+  const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(added.failed ? [strong(STATUS_CARD_FAILED)] : []), ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...added.alerts, ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
+  return {
+    ...base, diagnostics, ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale, lower: more == null ? [clock] : [clock, more.rect] }),
+    mapTitle: forecast.title, map: [...forecast.map, ...tsunami.map], marks: forecast.marks,
   };
 }
 
@@ -441,4 +451,5 @@ const rowPages = ({ pages }: ShellColumnPages): ShellFrame["rowPages"] => Object
 // 明るい行は、行の class の鍵だけを替える。日付の区切りと小見出しも同じ行の中に在るので、明るくする範囲は index.html が地震 1 件分に絞る（P4-SC3-AC04 (1)）
 const litRows = (rows: readonly ShellRow[], lit: ReadonlySet<string>): readonly ShellRow[] => (lit.size === 0 ? rows : rows.map((row) => (row.id != null && lit.has(row.id) ? { ...row, token: "quake-row-lit" } : row)));
 
-export { receiveShell, screenFrame, shellSync, tsunamiAreas };
+export { arrangeFrame, receiveShell, screenFrame, shellSync, tsunamiAreas };
+export type { ShellArranged };

@@ -302,6 +302,8 @@ describe("P4-WCD-T07 the choice of the landslide kind from telegrams", () => {
     shellSync(inputOf(value).state, 0);
     expect(frameOf(value).cards.length).toBe(2);
     expect([reads, warningsOf(value)]).toEqual([once, chosen]);
+    // カードを組むのも、同じ値なら 1 度だけ
+    expect(warningCards(value, 0)[0]()).toBe(warningCards(value, 0)[0]());
   });
 });
 

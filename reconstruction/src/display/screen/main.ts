@@ -4,8 +4,8 @@
 import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
-import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
+import { arrangeFrame, receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -225,7 +225,7 @@ function render(first = false): void {
     const key = item.reason === "cardSourceOverMax" ? `${item.reason}:${item.entry}:${item.returned}:${item.max}` : item.reason === "mapThrew" ? item.reason : `card:${item.entry}:${item.index}`;
     if (!loggedDiagnostics.has(key)) { loggedDiagnostics.add(key); console.warn(item.reason, item); }
   }
-  frame = next; frameLevels = new Map([...eewLevels(client.snapshot), ...tsunamiLevels(client.snapshot)]);
+  frame = next; frameLevels = new Map([...eewLevels(client.snapshot), ...tsunamiLevels(client.snapshot)]); stationsShown = onStations(pages, next, stationsFrom(client.snapshot, now, stations.tables));
   // E04: 描いた後の最初の paint に印を置く（P4-DS-AC12）
   const version = received.pop();
   // 描く前に合流して消えた版の received は消す
@@ -720,8 +720,8 @@ function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: D
 // ---- 津波の観測点の表（P4-TSUNAMI-STATIONS-001）。順と状態は stations.ts が決め、ここは要求を出して止めるだけ ----
 const STATIONS_SLOW_MS = 5_000;
 let stations: StationState = NO_STATIONS, stationsRequest: AbortController | null = null;
-// 観測点のページが出ている時に見出しの組が替わった印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
-let stationsBack = false;
+// stationsShown は最後に描いた画面が観測点のページだった印、stationsBack はその時に見出しの組が替わった印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
+let stationsShown = false, stationsBack = false;
 
 // 要求が替わった時だけ、前の要求を打ち切って次を出す
 function runStations(next: StationState): void {
@@ -752,7 +752,7 @@ async function loadStations(ask: StationAsk): Promise<void> {
 function followReports(last: ShellClientState): void {
   // 前の値と今の値を、同じ読み方で比べる
   const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
-  stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), stations.tables)); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
+  stationsBack ||= stationsMoved(stationsShown, reportsOf(last), reports); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
 }
 
 // ---- 新着（P4-SCENE-003）----
@@ -763,13 +763,13 @@ function noteArrivals(): void {
   seen = found.seen; pages = arrivePages(pages, found);
 }
 
-// 仮に組んだ画面で、新着のページと明るい行を決め、替わった時だけ組み直す。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
+// 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
 function composeFrame(nowMs: number, first: boolean): ShellFrame {
-  const compose = (arrived: boolean): ShellFrame => screenFrame({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
-  const last = pages, waiting = frame != null && unseen(last, frame), next = compose(waiting);
-  pages = settlePages(last, frame, next, first);
-  const arrived = unseen(pages, next);
-  return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? next : compose(arrived);
+  const inputOf = (arrived: boolean) => ({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
+  const last = pages, waiting = frame != null && unseen(last, frame), input = inputOf(waiting), trial = arrangeFrame(input);
+  pages = settlePages(last, frame, trial, first);
+  const arrived = unseen(pages, trial);
+  return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
 }
 
 // その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "d9fd30ad3dfedaa1023d5c86f57468b61a8115c016f7d16624446a185fd146a0",
+    "sha256": "fdf69e2f35ed478d9419aa28dac708570453bd388d54c5e8856a846ccafa74b7",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -347,7 +347,7 @@
         "target": "【発注 2】設定の枠を閉じるかを決める時に比べる組",
         "limit": 1466,
         "unit": "組",
-        "scope": "見本の全国の報と福井の報の、市町村×種別の数。上の限りとして落とす物は無い。気象と土砂の値が替わっていない受信では 0。1 つ前の値の組だけを持つ",
+        "scope": "見本の全国の報と福井の報の、市町村×種別の数。上の限りとして落とす物は無い。比べるのは設定の枠が開いている間だけで、その間は、気象と土砂の値が替わっていない受信でも比べる（AC11 (5)）。枠が閉じていれば 0。1 つ前の値の組だけを使う",
         "source": "AC11 (3)(5)"
       }
     ],
@@ -355,7 +355,7 @@
     "persistenceUnits": [],
     "persistedFields": [],
     "nonPersistedFields": [
-      "カード・行・ページの割り（届いた値から毎回作る）",
+      "カードと行（届いた値 1 つにつき 1 度作り、次の値で捨てる）。列のページの割りは、列に出すカードの行と使える高さが同じ間は、値が替わっても前の割りを使う",
       "選んだ結果（採った値 1 つにつき 1 つ。次の値を採れば捨てる）",
       "1 つ前に採った値の組（発注 2。次の値を採れば捨てる）"
     ],
