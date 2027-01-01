@@ -1251,7 +1251,7 @@ async function run() {
     return { small, codes: codes.length, measured: seen.size, over: over.slice(0, 10), least: [...seen].sort((a, b) => a[1] - b[1]).slice(0, 10), asked }; })()`);
   results.push({ id: "P4-TCD-AC07 (7) 量った余り（px）の少ない順と、決めた組の字", status: "Record", detail: JSON.stringify(widths) });
   if (FONT_DIR != null) check("P4-TCD-AC07 (7) 予報区の名前の全部と決めた組で、製品のカードの行の字が、本物の書体で置き場に入る", widths != null && widths.codes >= 66 && widths.measured > 300 && widths.over.length === 0 && widths.small.length === 0
-    && same(widths.asked, { beside: [["3m|石川県能登|津波到達中と推測", 274], ["3m|大分県瀬戸内海沿岸|2日 06:30", 315.5]], fixed: ["予想|10m超|北海道太平洋沿岸東部", "ほか 28|観測|8.5m以上|輪島港"],
+    && same(widths.asked, { beside: [["3m|石川県能登|津波到達中と推測", 274], ["3m|大分県瀬戸内海沿岸|2日 06:30", 315.5]], fixed: ["予想|10m超|北海道太平洋沿岸東部", "ほか28区域|観測|8.5m以上|輪島港"],
       heads: ["津波注意報|07:30 発表|24/24", "大津波警報|情報が未確認|24/33", "大津波警報|再取得失敗|24/33", "大津波警報|20:44 発表", "訓練|大津波警報|07:13|訓練"], sea: ["推定　8.5m以上|28日 20:44", "岩手沖90kmA　0.5m　重要　上昇中", "最大 28日 20:44"] }), "上の行の値");
 
   // P4-TSS-T04（P4-TSS-AC02・AC03）: 観測点の表を、製品の配る側の詳細の経路から取る。main.ts の要求・打ち切り・描き直しは、ここだけが見る

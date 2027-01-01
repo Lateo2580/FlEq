@@ -43,7 +43,7 @@ function areasIn(card: ShellCard): Seen[] {
   for (const row of (card.inner ?? []).flat()) {
     const [side, areas] = row.texts;
     if (side?.kind !== "group" || side.token === "tsunami-box-open" || areas?.kind !== "group" || areas.token !== "tsunami-areas") continue;
-    for (const { text, token } of areas.texts) { if (token === "tsunami-name") seen.push({ box: side.texts.map((item) => item.text).join(""), words: [text] }); else seen[seen.length - 1].words.push(text); }
+    for (const [i, { text, token }] of areas.texts.entries()) { if (token === (i === 0 ? "tsunami-name" : "tsunami-name-next")) seen.push({ box: side.texts.map((item) => item.text).join(""), words: [text] }); else seen[seen.length - 1].words.push(text); }
   }
   return seen;
 }
@@ -154,7 +154,7 @@ describe("P4-TCD-T02 the words of Noto", () => {
     const seen = [show({ forecasts: [first] }, {}, "16:23"), show({ forecasts: [first], observations: [observation("16:35", WAJIMA)] }, {}, "16:36"), show({ forecasts: [NIGHT], observations: [NIGHT_SEA] }), show({ forecasts: [last], observations: [observation("02T01:15", WAJIMA)] }, {}, "02T01:16"), show({ forecasts: [last] }, {}, "02T01:16")];
     expect(seen.map((item) => [item.head.split("|").slice(0, 2).join("　"), ...item.fixed])).toEqual([
       ["大津波警報　16:22 発表", "予想|5m|石川県能登"], ["大津波警報　16:22 発表", "予想|5m|石川県能登", "観測|1.2m以上|輪島港"], ["津波警報　20:30 発表", "予想|3m|山形県　ほか 7", "観測|1.2m以上|輪島港"],
-      ["津波注意報　01:15 発表", "予想|1m|北海道太平洋沿岸西部", "ほか 20|観測|1.2m以上|輪島港"], ["津波注意報　01:15 発表"]]);
+      ["津波注意報　01:15 発表", "予想|1m|北海道太平洋沿岸西部", "ほか20区域|観測|1.2m以上|輪島港"], ["津波注意報　01:15 発表"]]);
     expect(areasIn(seen[2].card).slice(0, 8).map(({ box, words }) => [box, ...words])).toEqual(["山形県", "新潟県上中下越", "佐渡", "富山県", "石川県能登", "石川県加賀", "福井県", "兵庫県北部"].map((name) => ["3m", name, "第1波の到達を確認"]));
     expect([seen[2].height, seen[2].pages[0], seen[3].pages[0]]).toEqual([402.5, ["海岸の観測|20:30 発表", "1.2m|以上|輪島港|最大 16:21", "津波警報 8 区域|到達", "3m|山形県|第1波の到達を確認"], ["海岸の観測|01:15 発表", "1.2m|以上|輪島港|最大 1日 16:21"]]);
     expect(none({})).toBe(true);
@@ -231,7 +231,7 @@ describe("P4-TCD-T03 the edges of the card", () => {
     // (j)
     const good = warn("３ｍ", "341", "20:40"), odd = show({ forecasts: [forecast("20:30", [good, { ...warn("３ｍ", "340"), first: { raw: "読めない", cond: null } }], { unkeyed: [unkeyed(""), unkeyed("と".repeat(60))] })] });
     expect(boxes(odd).slice(0, 2)).toEqual(["3m|佐渡|20:40", "3m|新潟県上中下越"]);
-    expect(areasIn(odd.card).slice(2).map(({ words }) => words.join("|"))).toEqual(["区域不明", expect.stringMatching(/^と+$/), expect.stringMatching(/^と+…$/)]);
+    expect(areasIn(odd.card).slice(2).map(({ words }) => words.join("|"))).toEqual(["区域不明", expect.stringMatching(/^と+\|と+…$/)]);
     expect(show({ forecasts: [forecast(null, [good])] }).head).toBe("津波警報");
 
     // (k) 見出しの右の字
