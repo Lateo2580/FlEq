@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "7b6776a32a6ffc672e0723a174fae1411506519f4e19ae8f7d5465922db749a5",
+    "sha256": "d0ef6fc6be4fe8202ce0226cf09d4b27155f00bce61cae97bd056b301a7e72ca",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -60,14 +60,14 @@
         "id": "P4-RNB-D-PRESS",
         "kind": "統合担当",
         "ruling": "箱の在る所で、カードに当たらない時は、その箱のカードを押したのと同じにする。箱が別のカードの上に在る所は、今のまま、そのカードの押下",
-        "status": "起草案（起草の担い手の案、2027-01-01。統合担当がまだ決めていない。作者の答えでもない）",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
         "reason": "作者の答え（D-MERGE）は、箱も押せる物に数えている。無いと、特別警報が 1 府県の日、「特別警報」の箱の下の方（縦 175.5〜192.5）を押しても何も起きない。列で分けないので、左の列の箱が地図の上へ出た所も、押すとそのカードが手前へ出る。P4-CVN-D-PRESS はこの所だけ改まる。採らない時の形: 右の列の箱だけを押下の相手にする（左の列は今のまま。列の分岐が 1 つ増える）"
       },
       {
         "id": "P4-RNB-D-FOLD",
         "kind": "統合担当",
         "ruling": "中央に在る上の中央の行が、出ている名前の箱に横で掛かる時は、今ある切れ目で 2 行に折る。折る幅は箱の場所から決め、表示スケールごとの値も、列の区別も作らない",
-        "status": "起草案（起草の担い手の案、2027-01-01。統合担当がまだ決めていない。作者の答えでもない）",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
         "reason": "身を守る情報。折らないと、「特別警報」の箱の上の 2 字が行に隠れて「警報」と読める。訓練の緊急地震速報が警報に変わった行は 15 秒、日をまたいだ「切断中」の行は切れている間ずっと。草案は「右の箱が在る 100% だけ、560px で折る」だったが、作者の答え「機械的な判定を用いたほうが判断的にも実装的にも楽ですね。」（2027-01-01 17:41、カードの高さの問い）に合わせて 1 つの決まりにした。同じ決まりなので、左の列の箱に掛かる行も折れる（P4-CVN-AC05 (4) の差が減る）。採らない時の形: 草案のとおり、右の箱が在る 100% だけ折る（列と表示スケールの分岐が 1 つずつ増える）"
       },
       {
@@ -91,6 +91,8 @@
     "baseOid": "unassigned",
     "cleanTreeRequired": true,
     "readPaths": [
+      "reconstruction/contracts/p4-warning-arrive.json",
+      "reconstruction/contracts/p4-card-height.json",
       "AGENTS.md",
       "docs/specs/reconstruction-display-design.md",
       "reconstruction/contracts/p4-right-name-box.json",
@@ -137,6 +139,8 @@
     ],
     "integrationContractIds": [],
     "dependsOnContractIds": [
+      "P4-WARNING-ARRIVE-001",
+      "P4-CARD-HEIGHT-001",
       "P4-COVERED-NAME-001",
       "P4-WARNING-CARD-001",
       "P4-RAISE-AGAIN-001",
