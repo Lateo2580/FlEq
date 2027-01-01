@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "2c4e2bd8c5cc206495812e4478bff0ac275043bbfe47b4d9f3d326fdfd419527",
+    "sha256": "5ef8d329b4ca8f27542f76161889bb92bdf51785e96b89217e162d856c748412",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -238,7 +238,7 @@
           "reconstruction/contracts/p4-persona-walk-tools.json:317 «c313f376f5164a59»",
           "reconstruction/contracts/p4-display-shell-002-tables.md:312 «6108cda032b25025»",
           "reconstruction/contracts/p4-display-shell.types.ts:74 «4a7dcc1507ea4f93»",
-          "reconstruction/contracts/p4-display-shell.types.ts:87 «1b116f7538ff01ec»",
+          "reconstruction/contracts/p4-display-shell.types.ts:87 «82ab8714ca728562»",
           "reconstruction/test/disaster/runner.ts:392 «1df95ae4ab29d48f»",
           "reconstruction/src/runtime/composition-root.ts:144 «85f8cd15e6437efe»",
           "reconstruction/src/runtime/composition-root.ts:1002 «f64b7f7c7c80031d»",
@@ -249,7 +249,7 @@
           "reconstruction/test/display-wire/display-capacity-sse.test.ts:88 «dff3e360f8e59a27»",
           "reconstruction/test/disaster/runner.ts:401 «530cfdfd8636cbff»",
           "reconstruction/test/disaster/runner.ts:456 «0e2d24a71469892c»",
-          "reconstruction/src/display/screen/main.ts:158 «590e548c379ec224»",
+          "reconstruction/src/display/screen/main.ts:160 «590e548c379ec224»",
           "reconstruction/src/display/screen/layout.ts:89 «762f1f9b494d54c5»",
           "reconstruction/src/display/screen/index.html:22 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:25 «54a7602dc93dcf36»",
