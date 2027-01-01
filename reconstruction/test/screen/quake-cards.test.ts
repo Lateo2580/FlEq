@@ -122,8 +122,8 @@ describe("P4-QCD-T02 the rows of the card", () => {
     const lines = [["0211"], ["0211", "0212"], ["0211", "0212", "0217"], ["0217"], ["0211"], ["0211"], ["0211"], ["0215"]].map((tsunamiCodes, i) => quake(`2024-01-01T15:0${9 - i}:00+09:00`, { tsunamiCodes, ...(i === 4 ? { maxLg: 3 } : i === 5 ? { hypo: null } : i === 6 ? { operation: "training" } : {}) }));
     const LG = "長周期 階級3", made = [[], [INFO], [PENDING], [PENDING], [LG], [], [INFO], []], lifted = [...made.slice(0, 7), [SAFE]], kept = [[INFO], [INFO], [INFO], [PENDING], [INFO, LG], [INFO], [INFO], []];
     const tags = (value: DisplayWireSnapshot) => [0, 1].map((form) => body(cardOf(value, AT), form).map((row) => row.slice(1).filter((word) => [INFO, PENDING, SAFE, LG].includes(word as string))));
-    const cardsIn = (value: DisplayWireSnapshot) => screenFrame({ state: { snapshot: value, unsupported: false, changed: [], detail: null }, nowMs: AT, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
-      shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: false, map: null, tsunamiLines: null }).cards.map(({ id }) => id);
+    const frameIn = (value: DisplayWireSnapshot) => screenFrame({ state: { snapshot: value, unsupported: false, changed: [], detail: null }, nowMs: AT, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
+      shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: false, map: null, tsunamiLines: null }), cardsIn = (value: DisplayWireSnapshot) => frameIn(value).cards.map(({ id }) => id);
     const warned = snapshotOf(lines, { classes: ["warning"] }), swapped = (change: (report: TsunamiForecastWire) => unknown) => { const { tsunami } = warned.current; return { ...warned, current: { ...warned.current, tsunami: { ...tsunami, wire: { ...tsunami.wire, forecasts: tsunami.wire.forecasts.map(change) } } } } as DisplayWireSnapshot; };
     const WARN = "tsunami:normal", table: readonly (readonly [name: string, value: DisplayWireSnapshot, want: readonly (readonly string[])[], card: string | null])[] = [
       ["確認済み", warned, made, WARN], ["未確認", snapshotOf(lines, { classes: ["warning"], state: "partial" }), made, WARN], ["取り直し中", snapshotOf(lines, { classes: ["warning"], state: "partial", progress: "running" }), made, WARN], ["失敗", snapshotOf(lines, { classes: ["warning"], progress: "unsatisfied" }), made, WARN],
@@ -132,6 +132,10 @@ describe("P4-QCD-T02 the rows of the card", () => {
       ["区域の first が欠ける", swapped(({ rows: [{ first, ...rest }], ...report }) => ({ ...report, rows: [rest] })), kept, null], ["予報の marks が欠ける", swapped(({ marks, ...report }) => report), kept, null],
       ["津波の値が読めない", { ...warned, current: { ...warned.current, tsunami: { ...warned.current.tsunami, wire: null } } } as unknown as DisplayWireSnapshot, kept, null]];
     for (const [name, value, want, card] of table) expect([name, tags(value), cardsIn(value)]).toEqual([name, [want, want], [...(card == null ? [] : [card]), "quake"]]);
+    // 津波の値が読めない時の地震の行の並びとページは、津波のカードが無く、解除も確かめられない時と同じ
+    const [unreadable, usual] = [table[table.length - 1][1], snapshotOf(lines, { state: "partial" })].map(frameIn).map(({ cards, pageCount, rowPages }) => ({ cards: cards.map(({ id, rect, rows }) => [id, rect, rows]), left: pageCount.left, rowPages }));
+    expect(usual.left).toBeGreaterThan(1);
+    expect(unreadable).toEqual(usual);
     // どの欄が壊れても、カードが無いのに外れる事も、カードが在るのに残る事も無い
     const shape = snapshotOf(pair, { classes: ["warning"], unkeyed: [{ name: text("石川県能登"), k: "warning" }] }), torn = ["operation", "reportTime", "unread", "marks", "unknownAreas", "ref", "rows", "rows.0", "rows.0.c", "rows.0.k", "rows.0.first", "rows.0.first.raw", "rows.0.first.cond", "rows.0.h", "unkeyed", "unkeyed.0", "unkeyed.0.k", "unkeyed.0.name", "unkeyed.0.name.text"].map((key) => `${FORECAST}.${key}`);
     const both = [...torn, `${SEA}.wire.omittedEvents`, `${SEA}.wire.omittedObservations`, `${SEA}.items`].flatMap((path) => [undefined, null, "", "6", 1, {}, []].map((value) => {

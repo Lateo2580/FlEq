@@ -1165,12 +1165,13 @@ async function run() {
   for (const count of [1, 11, 1]) { await turns(count); paged.pages.push(await pageOf()); }
   paged.heights.push(await heightOf()); paged.after = await boxOf(".fx-quakes");
   check("P4-TCD-T05 (a) 津波のカードの中のページが 12 回の処理で替わり、高さ 651.5px のままで、地震のカードは動かない", paged.shown && same(paged.pages, ["1/5", "1/5", "2/5"]) && same(paged.heights, [651.5, 651.5]) && paged.quake?.t > 702 && same(paged.quake, paged.after), JSON.stringify(paged));
-  // 津波警報へ上がった鳥取県は 2 ページ目に在り、1 ページ目から、描いた最初の画面でそのページへ替わり、次の処理でも戻らない（P4-TSA-AC04・AC05 (1)）
+  // 大津波警報へ上がった石川県能登は 2 ページ目に在り、カード全体の区分も上がるが、描いた最初の画面からそのページで、次の処理でも戻らない（P4-TSA-AC04・AC05 (1)）。上がった区域が途中のページに在るように、330px のカードを上に置いて、上限を 402.5px にする
   const litNames = () => evaluate(`[...document.querySelectorAll("${CARD} .fx-tsunami-name.is-lit")].map((node) => node.textContent)`);
-  const RAISED = forecast(NIGHT.rows.map((row) => (row.c === "540" ? areaRow("540", "warning", "3m", REACHED) : row))), raisedTo = [];
-  await show(sea([])); await turns(1); raisedTo.push(await show(sea([NIGHT], [seen(top())])), await pageOf(), await show(sea([RAISED], [seen(top())])), await pageOf(), await litNames());
+  const RAISED = forecast(NIGHT.rows.map((row) => (row.c === "360" ? areaRow("360", "majorWarning", "5m", REACHED) : row))), capped = (...values) => () => ({ ...sea(...values)(), smokeAbove: 330 }), raisedTo = [];
+  await show(sea([])); await turns(1); raisedTo.push(await show(capped([NIGHT], [seen(top())])), await pageOf(), await show(capped([RAISED], [seen(top())])), await pageOf(), await litNames());
   await turns(1); raisedTo.push(await pageOf());
-  check("P4-TCD-T05 (a) 津波警報へ上がると、描いた最初の画面から上がった区域のページで、次の処理でも戻らない", same(raisedTo, [true, "1/5", true, "2/5", ["鳥取県"], "2/5"]), JSON.stringify(raisedTo));
+  check("P4-TCD-T05 (a) 大津波警報へ上がると、描いた最初の画面から上がった区域のページで、次の処理でも戻らない", same(raisedTo, [true, "1/11", true, "2/12", ["石川県能登"], "2/12"]), JSON.stringify(raisedTo));
+  await show(sea([RAISED], [seen(top())])); // 上のカードを外し、地震のカードを 2 ページ以上に戻す
 
   // 左の列を押して止めても、津波のカードのページだけは進む（AC05 (2)）
   const quakeHead = () => evaluate(`document.querySelector(".fx-quakes")?.textContent.slice(0, 20) ?? null`), stopped = [];
@@ -1181,10 +1182,10 @@ async function run() {
   // P4-TSA-T05: 明るい区域の無い 2 ページ目で最初の海岸の観測が届くと、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が最初の観測の印を渡している事。P4-TSA-AC05 (2)）
   await show(sea([])); await turns(1); const coast = [await show(sea([NIGHT]))]; await turns(13); coast.push(await pageOf(), await litNames(), await show(sea([NIGHT], [seen(top())])), await pageOf()); await turns(1); coast.push(await pageOf());
   check("P4-TSA-T05 明るい区域の無い 2 ページ目で、最初の海岸の観測が届くと、次の処理で 1 ページ目へ戻る", coast[0] && /^2\//.test(coast[1] ?? "") && same(coast[2], []) && coast[3] && /^2\//.test(coast[4] ?? "") && /^1\//.test(coast[5] ?? ""), JSON.stringify(coast));
-  // 同じ 2 ページ目で、鳥取県の引き上げと最初の海岸の観測が同じ値で届く。区域のページへは替えず、次の処理で 1 ページ目、その 12 回後に 2 ページ目で鳥取県が明るい（P4-TSA-D-COAST-FIRST）
-  await show(sea([])); await turns(1); await show(sea([NIGHT])); await turns(13); const first = [await show(sea([RAISED], [seen(top())])), await pageOf(), await litNames()];
+  // 同じ 2 ページ目で、石川県能登の引き上げと最初の海岸の観測が同じ値で届く。区域のページへは替えず、次の処理で 1 ページ目、その 12 回後に 2 ページ目で石川県能登が明るい（P4-TSA-D-COAST-FIRST）
+  await show(sea([])); await turns(1); await show(capped([NIGHT])); await turns(13); const first = [await show(capped([RAISED], [seen(top())])), await pageOf(), await litNames()];
   for (const count of [1, 12]) { await turns(count); first.push(await pageOf(), await litNames()); }
-  check("P4-TSA-T05 区分の引き上げと最初の海岸の観測が同じ値で届くと、次の処理で 1 ページ目へ戻り、上がった区域は順番の 2 ページ目で明るい", same(first, [true, "2/5", [], "1/5", [], "2/5", ["鳥取県"]]), JSON.stringify(first));
+  check("P4-TSA-T05 区分の引き上げと最初の海岸の観測が同じ値で届くと、次の処理で 1 ページ目へ戻り、上がった区域は順番の 2 ページ目で明るい", same(first, [true, "2/12", [], "1/12", [], "2/12", ["石川県能登"]]), JSON.stringify(first));
   // P4-TSA-T05（P4-TSA-AC06・AC07 (3)）: 同じ箱の 2 つ目の区域（石川県加賀）と、到達が折れた区域（福井県）が上がる。背景と、到達の字が背景に隠れない事を、描いた DOM で見る
   const LONG = "第１波の到達を確認した後も高い波が続いている", before = ["360", "361", "370", "350"].map((c) => areaRow(c, "warning", "3m", null, "2024-01-01T20:40:00+09:00")), after = forecast([...before.filter(({ c }) => c === "360" || c === "350"), areaRow("361", "majorWarning", "5m", null, "2024-01-01T20:40:00+09:00"), areaRow("370", "majorWarning", "5m", LONG)]);
   const scaled = (scale, rows) => () => ({ ...sea([rows])(), host: { failure: null, lostFrameAt: null, faults: [], scale } }), bright = [];
@@ -1213,8 +1214,8 @@ async function run() {
   // 同じページのまま 0 時を過ぎると、日が付く。先にカードの無い画面で 1 回処理し、番号を 1 ページ目へ戻す
   const night = { first: [] };
   await fire(LATE); await settle(); await show(sea([])); await turns(1); night.shown = await show(sea([NIGHT], [seen(top())]));
-  for (const ms of [LATE, NEXT]) { await fire(ms); await settle(); night.first.push([await pageOf(), /最大 (1日 )?16:21/.exec(await words())?.[0]]); }
-  check("P4-TCD-T05 (b) 0 時を過ぎると、同じページのまま観測の時刻に「1日」が付く", night.shown && same(night.first, [["1/5", "最大 16:21"], ["1/5", "最大 1日 16:21"]]), JSON.stringify(night));
+  for (const ms of [LATE, NEXT]) { await fire(ms); await settle(); night.first.push([await pageOf(), await heightOf(), /最大 (1日 )?16:21/.exec(await words())?.[0]]); }
+  check("P4-TCD-T05 (b) 0 時を過ぎると、同じページのまま観測の時刻に「1日」が付き、地震の日付の行の分だけ津波のカードが低くなる", night.shown && same(night.first, [["1/5", 651.5, "最大 16:21"], ["1/5", 606, "最大 1日 16:21"]]), JSON.stringify(night));
 
   // 日付が替わってから描くまでの押下は効かない。描いた後は前へ出て、もう 1 回で戻る
   const press = { at: [], names: [] };
