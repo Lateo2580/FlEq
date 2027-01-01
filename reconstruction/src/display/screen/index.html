@@ -46,6 +46,7 @@
   .is-resume { height: var(--page-mark-row); padding: 0 calc(var(--space-s5) - var(--card-border)); background: var(--c-surface); color: var(--c-ink); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--card-radius); line-height: 1; }
   .is-resume:hover { border-color: var(--c-ink); }
   .mark.last .is-resume { margin-left: var(--space-s3); }
+  .mark.last .is-arrived { line-height: var(--quake-card-line); } .mark.last .is-resume + .is-arrived { margin-left: var(--space-s3); } /* 「新着あり」（P4-WNA-D-MARK） */
   /* 番号だけを右端に残す。暗い間は「再開」が無いので、「停止中」が当たる */
   .mark.last > :nth-last-child(2) { margin-right: auto; }
   #screen > .is-resume { position: absolute; z-index: 3; }
@@ -272,6 +273,8 @@
   .fx-warn-pref { display: block; margin-top: var(--space-s2); padding-top: var(--space-s2); border-top: var(--card-divider) solid var(--c-divider); font-size: var(--warning-card-pref-text); font-weight: 700; line-height: var(--warning-card-pref-line); }
   .fx-warn-line { display: block; height: var(--quake-card-line); }
   .fx-warn-line.is-first { margin-top: var(--space-s2); }
+  /* 新着の行（P4-WNA-AC05）。字の行だけで、府県の見出しは入れない。左右へ広げた分は内側の余白で戻し、字の場所を保つ */
+  .fx-warn-row.is-lit > .fx-warn-line { margin-left: calc(-1 * var(--quake-card-lit-x)); margin-right: calc(-1 * var(--quake-card-lit-x)); padding: 0 var(--quake-card-lit-x); background: var(--c-surface-edge); }
   .fx-warn-tag { display: inline-block; margin-right: var(--warning-card-gap); padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-weight: 700; vertical-align: top; }
   .fx-warn-tag.lv3 { background: var(--c-lv3); }
   .fx-warn-tag.lv4 { background: var(--c-lv4); color: var(--c-ink); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-line); }

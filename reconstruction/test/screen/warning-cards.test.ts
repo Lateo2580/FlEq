@@ -5,6 +5,7 @@ import type { DisplaySeverity, DisplaySummaryItem } from "../../contracts/p2-sna
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { ShellCard, ShellClientState, ShellFrame, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot, VocabItemOf } from "../../contracts/p4-display-wire.types";
+import { warningArrivals } from "../../src/display/screen/arrivals";
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { screenFrame, shellSync } from "../../src/display/screen/frame";
 import { paginateColumn } from "../../src/display/screen/layout";
@@ -375,5 +376,53 @@ describe("P4-WCD-T06 closing the settings panel when the right column gains some
     const first = receive(NONE, { weather: [tokyo("05")] }), broken = receive(first, {});
     if (broken.snapshot != null) Object.defineProperty(broken.snapshot, "current", { get: () => { throw new Error("test"); } });
     expect(addsWarning(first, broken)).toBe(true);
+  });
+});
+
+// P4-WNA-T02 契約境界（P4-WNA-AC11）
+describe("P4-WNA-T02 the fields that the arrivals of warnings read", () => {
+  // 手で書き換える値。どの欄も外せる
+  type Raw = { [key: string | number]: Raw } & Raw[];
+  type Change = (snapshot: Raw) => void;
+  const land = (op: Operation, kind = "49") => { const item = office(TOKYO, T("12:40"), [[kind, [OSHIMA]], ["77", [OSHIMA]]], op); return { ...item, lists: [...item.lists, { ...item.lists[0], role: "unreadable" as const, sys: null, facts: [] }] }; }, weather = (op: Operation, kind = "43") => area("13", T("12:40"), [[OSHIMA, kind]], { op, upper: [["130000", kind]] });
+  const good = (kind = "43", slide = "49") => scene({ weather: [weather("training"), weather("normal", kind)], land: [land("training"), land("normal", slide)], national: T("12:40") });
+  const changed = (change: Change, base = good()): DisplayWireSnapshot => { const copy = structuredClone(base); change(copy as unknown as Raw); return copy; };
+  const readOf = (snapshot: DisplayWireSnapshot) => { const { read } = warningsOf(snapshot); return [read.weather, read.landslide]; };
+  // [欄, 欄の在る所, 欄の名前, 型の違う値]
+  type Field = readonly [name: string, at: (item: Raw) => Raw, key: string | number, wrong: unknown];
+  const COMMON: readonly Field[] = [["op", (item) => item, "op", "ほか"], ["time", (item) => item, "time", 5], ["facts", (item) => item, "facts", "字"], ["facts の 1 件", (item) => item.facts, 0, null], ["lists", (item) => item, "lists", "字"], ["rows", (item) => item.lists[0], "rows", "字"], ["行", (item) => item.lists[0].rows, 0, OSHIMA], ["role", (item) => item.lists[0], "role", "ほか"], ["sys", (item) => item.lists[0], "sys", "ほか"], ["k", (item) => item, "k", "flood.river"]];
+  const WEATHER: readonly Field[] = [...COMMON, ["prefecture", (item) => item.facts[0], 1, 13], ["市町村の番号", (item) => item.lists[0].rows[0], 0, 13], ["種別の番号の並び", (item) => item.lists[0].rows[0], 2, ["43"]], ["上の層の種別の番号の並び", (item) => item.lists[1].rows[0], 2, 43], ["上の層の行", (item) => item.lists[1].rows, 0, "字"],
+    ["種別の行", (item) => item.lists[2].rows, 0, "字"], ["種別の番号", (item) => item.lists[2].rows[0], 0, 43], ["種別の名前", (item) => item.lists[2].rows[0], 1, 5], ["切れた字の text", (item) => item.lists[2].rows[0][1], "text", null], ["切れた字の cut", (item) => item.lists[2].rows[0][1], "cut", "false"]];
+  const LANDSLIDE: readonly Field[] = [...COMMON, ["label", (item) => item.lists[0], "label", 5], ["一覧の facts", (item) => item.lists[0], "facts", "字"], ["一覧の facts の 1 件", (item) => item.lists[0].facts, 1, null], ["code", (item) => item.lists[0].facts[0], 1, 49], ["市町村の番号", (item) => item.lists[0].rows[0], 0, 13],
+    ["知らない種別の rows", (item) => item.lists[1], "rows", "字"], ["知らない種別の行", (item) => item.lists[1].rows, 0, OSHIMA], ["知らない種別の市町村の番号", (item) => item.lists[1].rows[0], 0, 13], ["読めない所の rows", (item) => item.lists[2], "rows", "字"], ["読めない所の行", (item) => item.lists[2].rows, 0, OSHIMA]];
+  const columns = (unit: Unit, fields: readonly Field[]) => [
+    ...[["delivery", "ほか"], ["wire", null]].map(([key, wrong]): readonly [string, Change] => [`${unit} ${key}`, (raw) => { raw.current[unit][key as string] = wrong as unknown as Raw; }]), [`${unit} items`, (raw: Raw) => { raw.current[unit].wire.items = "字" as unknown as Raw; }] as const, [`${unit} 項目`, (raw: Raw) => { raw.current[unit].wire.items[0] = null as unknown as Raw; }] as const,
+    ...[0, 1].flatMap((item) => fields.flatMap(([name, at, key, wrong]) => [undefined, wrong].map((value): readonly [string, Change] => [`${unit} ${item === 0 ? "訓練" : "通常"} ${name} ${value === undefined ? "無い" : "型が違う"}`, (raw) => { const place = at(raw.current[unit].wire.items[item]); if (value === undefined && !Array.isArray(place)) Reflect.deleteProperty(place, key); else place[key] = value as Raw; }]))),
+  ];
+  const time = (value: unknown): Change => (raw) => { raw.current.weatherCurrent.nationalReportMs = value as Raw; };
+  const TIMES = ([["字", { normal: "12:40" }], ["日時に直せない数", { normal: 1e20 }], ["中身が無い", {}], ["並び", []], ["欄が字", "12:40"]] as const).map(([name, value]): readonly [string, Change] => [`nationalReportMs ${name}`, time(value)]);
+
+  it("reads a domain only when every field has its type, and keeps the last stages over the values between", async () => {
+    const bad = [...columns("weatherCurrent", WEATHER), ...TIMES].map((column) => [...column, [false, true]] as const), slides = columns("landslide", LANDSLIDE).map((column) => [...column, [true, false]] as const);
+    expect([readOf(good()), readOf(await play(["VPWS50", fixture("15_18_01_250630_VPWS50")]))]).toEqual([[true, true], [true, true]]);
+    for (const [name, change, want] of [...bad, ...slides]) {
+      expect([name, readOf(changed(change))]).toEqual([name, want]);
+      // 読めない値も、次の同じ値も 0 件。その次に段が上がれば 1 件
+      let seen: Parameters<typeof warningArrivals>[0] = null;
+      const counts = [good(), changed(change), good(), want[0] ? good("43", "39") : good("33")].map((value) => { const found = warningArrivals(seen, value); seen = found.seen; return found.fresh.length; });
+      expect([name, counts.slice(0, 3), counts[3] > 0]).toEqual([name, [0, 0, 0], true]);
+    }
+    expect(readOf(changed((raw) => { bad[0][1](raw); slides[0][1](raw); }))).toEqual([false, false]);
+    // 読めた物: 前の FlEq の値・知らない番号・読めない時刻の字・無い名前
+    const fine: readonly Change[] = [time(null), (raw) => { Reflect.deleteProperty(raw.current.weatherCurrent, "nationalReportMs"); }, time({ normal: null }), ...([["time", "きのう"], ["time", null]] as const).map(([key, value]): Change => (raw) => { for (const unit of ["weatherCurrent", "landslide"]) raw.current[unit].wire.items[1][key] = value as unknown as Raw; }),
+      (raw) => { raw.current.weatherCurrent.wire.items[1].lists[0].rows[0][2] = "43 99" as unknown as Raw; }, (raw) => { raw.current.weatherCurrent.wire.items[1].lists[2].rows[0][1] = null as unknown as Raw; raw.current.landslide.wire.items[1].lists[0].label = null as unknown as Raw; }];
+    for (const [i, change] of fine.entries()) expect([i, readOf(changed(change))]).toEqual([i, [true, true]]);
+  });
+
+  it("keeps the cards when only a field that the cards do not read is wrong, and drops the domain when a row they read is not a list", () => {
+    const quiet: readonly Change[] = [(raw) => { raw.current.landslide.wire.items[1].lists[1].rows[0] = OSHIMA as unknown as Raw; }, (raw) => { raw.current.landslide.wire.items[1].lists[0].facts.push(null as unknown as Raw); }, (raw) => { raw.current.weatherCurrent.wire.items[1].lists[2].rows[0][1].cut = 0 as unknown as Raw; }, time({})];
+    for (const [i, change] of quiet.entries()) expect([i, seen(changed(change)), readOf(changed(change))]).toEqual([i, seen(good()), i < 2 ? [true, false] : [false, true]]);
+    const torn = changed((raw) => { raw.current.landslide.wire.items[1].lists[0].rows[0] = OSHIMA as unknown as Raw; });
+    expect([warningsOf(torn).faulty, warningsOf(torn).areas.filter((item) => item.operation === "normal").flatMap((item) => item.kinds.map((kind) => kind.code))]).toEqual([true, ["43"]]);
   });
 });

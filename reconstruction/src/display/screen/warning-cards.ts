@@ -8,7 +8,7 @@ import { areaName } from "./area-names.js"; import { progressOf } from "./client
 import { lines } from "./eew-cards.js";
 import { formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
-import { CLASSES, timeKey, warningsOf } from "./warnings.js";
+import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
 
 const { card: C, quakeCard: Q, space, warningCard: W } = LAYOUT;
@@ -22,8 +22,8 @@ const OPERATIONS: readonly (readonly [Operation, string])[] = [["normal", ""], [
 const PLACES: Readonly<Record<Operation, readonly number[]>> = { normal: [3, 5, 6], training: [7, 8, 9], test: [10, 11, 12] };
 
 type Tag = Readonly<{ code: string; text: string; token: string }>;
-type Line = { boxes: ShellText[]; names: string };
-type KindSet = Readonly<{ key: string; tags: readonly Tag[]; names: readonly string[] }>;
+type Line = { boxes: ShellText[]; names: string; at?: number[] }; // at は、この字の行に在る名前の番目
+type KindSet = Readonly<{ key: string; tags: readonly Tag[]; names: readonly string[]; groups: readonly (readonly string[])[] }>; // groups は names と同じ並びの、その名前が表す新着の組（P4-WNA-AC03 (1)）。通常の報だけ
 type Pref = Readonly<{ key: string; name: string; sets: readonly KindSet[] }>;
 
 const text = (value: string, token: string | null = null): ShellText => ({ kind: "text", text: value, token });
@@ -40,25 +40,26 @@ const sortTags = (tags: readonly Tag[], cls: WarningClass): Tag[] =>
 
 // 区分 1 つの府県と、種別の組。どこの市町村か分からない物は、その府県の最後に「区域不明」（P4-WCD-AC02 (5)〜(7)）
 function prefsOf(areas: readonly WarningArea[], operation: Operation, cls: WarningClass): Pref[] {
-  const prefs = new Map<string, Readonly<{ name: string; cities: { city: string; tags: readonly Tag[] }[]; upper: Map<string, Tag> }>>();
+  const prefs = new Map<string, Readonly<{ name: string; cities: { city: string; tags: readonly Tag[] }[]; upper: Map<string, Tag & Readonly<{ groups: string[] }>> }>>();
+  const groupsOf = (place: string, tags: readonly Tag[]) => (operation === "normal" ? tags.map((tag) => groupOf(place, tag.code)) : []);
   for (const area of areas) {
     if (area.operation !== operation) continue;
     const tags = sortTags(area.kinds.filter((kind) => cls.codes.includes(kind.code)).map((kind) => tagOf(kind, cls, operation)), cls);
     if (tags.length === 0) continue;
     const known = areaName("pref", area.pref), key = known == null ? UNKNOWN : area.pref;
     if (!prefs.has(key)) prefs.set(key, { name: known ?? UNKNOWN, cities: [], upper: new Map() });
-    if (area.city != null) prefs.get(key)?.cities.push({ city: area.city, tags }); else for (const tag of tags) prefs.get(key)?.upper.set(tag.code, tag);
+    if (area.city != null) prefs.get(key)?.cities.push({ city: area.city, tags }); else for (const tag of tags) { const upper = prefs.get(key)?.upper; upper?.set(tag.code, { ...tag, groups: [...upper.get(tag.code)?.groups ?? [], ...groupsOf(area.pref, [tag])] }); }
   }
   const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0); // 「区域不明」は数字より後ろに並ぶ
   return [...prefs].sort(([a], [b]) => order(a, b)).map(([key, { name, cities, upper }]) => {
-    const sets = new Map<string, { tags: readonly Tag[]; names: string[]; lost: number }>();
+    const sets = new Map<string, { tags: readonly Tag[]; names: string[]; groups: string[][]; lost: number; lostGroups: string[] }>();
     for (const { city, tags } of cities.sort((a, b) => order(a.city, b.city))) {
-      const id = tags.map((tag) => tag.code + tag.text).join(","), set = sets.get(id) ?? { tags, names: [], lost: 0 }, own = cityName(city);
+      const id = tags.map((tag) => tag.code + tag.text).join(","), set = sets.get(id) ?? { tags, names: [], groups: [], lost: 0, lostGroups: [] }, own = cityName(city);
       sets.set(id, set);
-      if (own == null) set.lost++; else set.names.push(own);
+      if (own == null) { set.lost++; set.lostGroups.push(...groupsOf(city, tags)); } else { set.names.push(own); set.groups.push(groupsOf(city, tags)); }
     }
-    return { key, name, sets: [...[...sets].map(([id, { tags, names, lost }]) => ({ key: id, tags, names: lost === 0 ? names : [...names, `${UNKNOWN} ${lost}`] })),
-      ...sortTags([...upper.values()], cls).map((tag) => ({ key: `upper:${tag.code}`, tags: [tag], names: [UNKNOWN] }))] };
+    return { key, name, sets: [...[...sets].map(([id, { tags, names, groups, lost, lostGroups }]) => ({ key: id, tags, names: lost === 0 ? names : [...names, `${UNKNOWN} ${lost}`], groups: [...groups, lostGroups] })),
+      ...sortTags([...upper.values()], cls).map((tag) => ({ key: `upper:${tag.code}`, tags: [tag], names: [UNKNOWN], groups: [upper.get(tag.code)?.groups ?? []] }))] };
   });
 }
 
@@ -72,7 +73,7 @@ function fold(tags: readonly Tag[], names: readonly string[]): Line[] {
   }
   for (const [i, name] of names.entries()) {
     const last = out[out.length - 1], joined = `${last.names}${i === 0 ? WIDE : " "}${name}`;
-    if (inLine(last.boxes, joined)) last.names = joined; else out.push({ boxes: [], names: name });
+    if (inLine(last.boxes, joined)) { last.names = joined; last.at = [...last.at ?? [], i]; } else out.push({ boxes: [], names: name, at: [i] });
   }
   return out;
 }
@@ -91,7 +92,9 @@ function bodyOf(prefs: readonly Pref[], prefix: string): ShellRow[] {
     return cuts.map((part, n) => {
       const start = from, [first, own] = start === 0 ? block(part) : [Q.line * part.length, part.map((line) => lineOf(line, false))], head = start === 0 && at === 0;
       from += part.length;
-      return row(`${prefix}:${pref.key}:${set.key}:${n}`, first + (head ? W.pref : 0), [...(head ? [text(pref.name, "warn-pref")] : []), ...own], head ? [] : start < tagged ? [again] : [again, tags]);
+      // 印は、この行に名前の在る組と、同じ種別の並びの行どうしを結ぶ字（P4-WNA-AC05 (1)）
+      return { ...row(`${prefix}:${pref.key}:${set.key}:${n}`, first + (head ? W.pref : 0), [...(head ? [text(pref.name, "warn-pref")] : []), ...own], head ? [] : start < tagged ? [again] : [again, tags]),
+        arrival: { set: `${prefix}:${pref.key}:${set.key}`, groups: part.flatMap(({ at = [] }) => at.flatMap((i) => set.groups[i])) } };
     });
   }));
 }

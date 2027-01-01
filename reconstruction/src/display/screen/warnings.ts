@@ -1,15 +1,15 @@
 // P4-WARNING-CARD-001 市町村ごとの警報の値。気象の値と土砂の値から、採った値 1 つにつき 1 回だけ選ぶ（P4-WCD-AC03 (7)）。
 // 注意報の番号も、訓練・試験の値も残す。区分に絞るのは読む側
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
-import type { DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
+import type { DisplayWireSnapshot, VocabItem, VocabItemOf } from "../../../contracts/p4-display-wire.types";
 import { formatJst } from "./time.js";
 
 type WarningKind = Readonly<{ code: string; name: string | null }>;
 // city が null の物は、市町村等の層に無い種別（P4-WCD-AC02 (6)）。pref は番号の先頭 2 桁
 type WarningArea = Readonly<{ operation: Operation; pref: string; city: string | null; kinds: readonly WarningKind[] }>;
 type WarningSummary = Readonly<{ domain: "weather" | "landslide"; severity: DisplayWireSnapshot["current"]["weatherCurrent"]["items"][0]["highestSeverity"]; updatedAt: number | null }>;
-// times は府県ごとの、いちばん新しい報の時刻。鍵は timeKey。faulty は、読めない値が在った事
-type Warnings = Readonly<{ areas: readonly WarningArea[]; times: ReadonlyMap<string, string>; summaries: readonly WarningSummary[]; faulty: boolean }>;
+// times は府県ごとの、いちばん新しい報の時刻。鍵は timeKey。faulty は、カードに使う値に読めない物が在った事。read は、新着の判定に使ってよい分野（P4-WNA-AC11 (4)）で、カードが読まない欄も見るので faulty より狭い
+type Warnings = Readonly<{ areas: readonly WarningArea[]; times: ReadonlyMap<string, string>; summaries: readonly WarningSummary[]; faulty: boolean; read: Readonly<{ weather: boolean; landslide: boolean }> }>;
 
 // 区分（表 §1）。段の在る番号は staged で、面の色は level
 type WarningClass = Readonly<{ key: string; title: string; severity: string; codes: readonly string[]; staged: readonly string[]; level: string }>;
@@ -26,6 +26,10 @@ const prefOf = (city: string): string => city.slice(0, 2);
 // 読めない時刻は null。JST の字は、字の比べが時刻の比べになる
 const jst = (value: number | string | null): string | null => { const at = formatJst(value); return /^\d/.test(at) ? at : null; };
 const minute = (at: string): string => at.slice(0, 16);
+// 新着を比べる組（P4-WNA-D-GROUP）: 市町村（市町村の分からない物は府県）と、種別の番号の 2 桁目
+const groupOf = (place: string, code: string): string => `warn:${place}:${code.slice(1)}`;
+// 土砂災害の組は、両方の分野から選んだ段なので、両方が読めた時だけ比べる（P4-WNA-AC01 (1)）
+const isCompared = ({ read }: Warnings, group: string): boolean => read.weather && (read.landslide || !group.endsWith(":9"));
 
 // 届いた値は client.ts が外形しか確かめていない。使う欄だけを、読む前に確かめる。違えば、その分野を読めない扱いにする（P4-WCD-AC06 (5)）
 function among<T>(value: T, ...known: readonly T[]): T { if (!known.includes(value)) throw new TypeError("warning word"); return value; }
@@ -38,6 +42,13 @@ type WeatherCity = Readonly<{ operation: Operation; city: string; kinds: readonl
 type Note = readonly [key: string, time: string | null];
 type Office = Readonly<{ operation: Operation; city: string; kind: WarningKind; time: string | null }>;
 type Domain<K extends "weatherCurrent" | "landslide"> = DisplayWireSnapshot["current"][K];
+// 読む欄だけの型。読む側も確かめの表もこの型を使うので、欄を足して読むと、確かめを足すまでコンパイラが止める（P4-WNA-AC11 (1)）
+type Read<K extends "weatherCurrent.area" | "landslide.office", Field extends "role" | "sys" | "rows" | "label" | "facts"> = Pick<VocabItemOf<K>, "op" | "time" | "facts"> & Readonly<{ lists: readonly Pick<VocabItemOf<K>["lists"][number], Field>[] }>;
+type WeatherItem = Read<"weatherCurrent.area", "role" | "sys" | "rows">;
+type LandslideItem = Read<"landslide.office", "role" | "sys" | "rows" | "label" | "facts">;
+function weatherItem(item: VocabItem): WeatherItem { if (item.k !== "weatherCurrent.area") throw new TypeError("warning kind"); return item; }
+function landslideItem(item: VocabItem): LandslideItem { if (item.k !== "landslide.office") throw new TypeError("warning kind"); return item; }
+const layerOf = (sys: WeatherItem["lists"][number]["sys"]) => among(sys, "prefecture", "primary", "municipalityGroup", "municipality", "stormSurge");
 
 function summaryOf(domain: WarningSummary["domain"], { items: [normal] }: Domain<"weatherCurrent"> | Domain<"landslide">): WarningSummary {
   among(normal.operation, "normal"); among(normal.highestSeverity, null, "none", "below", "forecast", "advisory", "warning", "danger", "specialWarning");
@@ -49,20 +60,19 @@ function readWeather(value: Domain<"weatherCurrent">): { cities: WeatherCity[]; 
   const cities: WeatherCity[] = [], uppers: WarningArea[] = [], notes: Note[] = [];
   among(value.delivery, "full", "summary");
   if (value.delivery === "summary") return { cities, uppers, notes, summary: summaryOf("weather", value) };
-  for (const item of list(value.wire.items)) {
-    if (item.k !== "weatherCurrent.area") throw new TypeError("warning kind");
+  for (const item of list(value.wire.items).map(weatherItem)) {
     const operation = operationOf(item.op), time = jst(text(item.time)), names = new Map<string, string | null>();
     const pref = str(list(item.facts).find(([key]) => key === "prefecture")?.[1]);
     const own: WeatherCity[] = [], upper = new Set<string>();
     for (const part of list(item.lists)) {
       among(part.role, "areas", "phenomena");
-      if (part.role === "phenomena") for (const [code, name] of list(part.rows)) names.set(str(code), name !== null && typeof name === "object" ? str(name.text) : text(name));
+      if (part.role === "phenomena") for (const [code, name] of list(part.rows).map((row) => list(row))) names.set(str(code), name !== null && typeof name === "object" ? str(name.text) : text(name));
     }
     const kind = (code: string): WarningKind => ({ code, name: names.get(code) ?? null });
     for (const part of list(item.lists)) {
       if (part.role !== "areas") continue;
-      const city = among(part.sys, "prefecture", "primary", "municipalityGroup", "municipality", "stormSurge") === "municipality";
-      for (const [code, , kinds] of list(part.rows)) {
+      const city = layerOf(part.sys) === "municipality";
+      for (const [code, , kinds] of list(part.rows).map((row) => list(row))) {
         const codes = str(kinds).split(" ");
         if (city) own.push({ operation, city: str(code), kinds: codes.map(kind) }); else for (const one of codes) if (CLASSES.some((cls) => cls.codes.includes(one))) upper.add(one);
       }
@@ -80,16 +90,15 @@ function readLandslide(value: Domain<"landslide">): { offices: Map<string, Offic
   const offices = new Map<string, Office>();
   among(value.delivery, "full", "summary");
   if (value.delivery === "summary") return { offices, summary: summaryOf("landslide", value) };
-  for (const item of list(value.wire.items)) {
-    if (item.k !== "landslide.office") throw new TypeError("warning kind");
+  for (const item of list(value.wire.items).map(landslideItem)) {
     const operation = operationOf(item.op), time = jst(text(item.time));
     for (const part of list(item.lists)) {
       among(part.role, "kinds", "unreadable");
       if (part.role !== "kinds") continue;
       among(part.sys, "municipality");
-      const kind = { code: str(list(part.facts).find(([key]) => key === "code")?.[1]), name: text(part.label) };
+      const kind = { code: str(list<readonly [string, unknown]>(part.facts).find(([key]) => key === "code")?.[1]), name: text(part.label) };
       if (level(kind) < 0) continue;
-      for (const [code] of list(part.rows)) {
+      for (const [code] of list(part.rows).map((row) => list(row))) {
         const city = str(code), key = cityKey(operation, city), other = offices.get(key);
         const newer = other?.time == null || time == null || minute(time) === minute(other.time) ? other == null || level(kind) > level(other.kind) : time > other.time;
         if (newer) offices.set(key, { operation, city, kind, time });
@@ -99,11 +108,45 @@ function readLandslide(value: Domain<"landslide">): { offices: Map<string, Offic
   return { offices, summary: null };
 }
 
+// ---- 新着の判定に使ってよい値か（P4-WNA-AC11 (1)〜(3)）。カードが読まない所の違いも「読めない」にする ----
+// frame.ts の fields は使えない（frame.ts → cards.ts → warning-cards.ts → この file の輪になる）
+type Checks<T> = { readonly [K in keyof T]-?: (value: T[K], whole: T) => unknown };
+function checkAll<T>(value: T, checks: Checks<T>): void { for (const key in checks) checks[key](value[key], value); }
+function checkFact(facts: readonly (readonly [string, unknown])[], name: string): void { str(list(facts).map((fact) => list<unknown>(fact)).find(([key]) => key === name)?.[1]); }
+function checkName(name: unknown): void {
+  if (typeof name !== "object" || name === null) { text(name); return; }
+  str(Reflect.get(name, "text")); among(Reflect.get(name, "cut"), true, false);
+}
+const WEATHER_LIST: Checks<WeatherItem["lists"][number]> = {
+  role: (role) => among(role, "areas", "phenomena"), sys: (sys, { role }) => role === "phenomena" || layerOf(sys),
+  rows: (rows, { role, sys }) => { for (const [code, name, kinds] of list(rows).map((row) => list(row))) if (role === "phenomena") { str(code); checkName(name); } else { str(kinds); if (sys === "municipality") str(code); } },
+};
+const LANDSLIDE_LIST: Checks<LandslideItem["lists"][number]> = {
+  role: (role) => among(role, "kinds", "unreadable"), sys: (sys, { role }) => role === "unreadable" || among(sys, "municipality"), label: (label, { role }) => role === "unreadable" || text(label),
+  facts: (facts, { role }) => role === "unreadable" || checkFact(facts, "code"),
+  rows: (rows, { role }) => { for (const [code] of list(rows).map((row) => list(row))) if (role === "kinds") str(code); },
+};
+const common = { op: operationOf, time: text };
+const WEATHER_ITEM: Checks<WeatherItem> = { ...common, facts: (facts) => checkFact(facts, "prefecture"), lists: (lists) => { for (const part of list(lists)) checkAll(part, WEATHER_LIST); } };
+const LANDSLIDE_ITEM: Checks<LandslideItem> = { ...common, facts: (facts) => { for (const fact of list(facts)) list(fact); }, lists: (lists) => { for (const part of list(lists)) checkAll(part, LANDSLIDE_LIST); } };
+function wholeWeather(value: Domain<"weatherCurrent">): void {
+  if (value.delivery !== "full") throw new TypeError("warning summary");
+  for (const item of list(value.wire.items)) checkAll(weatherItem(item), WEATHER_ITEM);
+  const at: unknown = value.nationalReportMs, normal: unknown = at == null ? null : Reflect.get(Object(at), "normal"); // 欄が無いのは前の版の FlEq（P4-WNA-AC11 (3)）
+  if (normal !== null && (typeof normal !== "number" || jst(normal) == null)) throw new TypeError("warning national time");
+}
+function wholeLandslide(value: Domain<"landslide">): void {
+  if (value.delivery !== "full") throw new TypeError("warning summary");
+  for (const item of list(value.wire.items)) checkAll(landslideItem(item), LANDSLIDE_ITEM);
+}
+const passes = (check: () => void): boolean => { try { check(); return true; } catch { return false; } };
+
 function build({ current }: DisplayWireSnapshot): Warnings {
   let faulty = false;
   // 片方が読めなければ、もう片方だけで決める（P4-WCD-AC06 (5)）
   const attempt = <T>(read: () => T): T | null => { try { return read(); } catch { faulty = true; return null; } };
   const weather = attempt(() => readWeather(current.weatherCurrent)), landslide = attempt(() => readLandslide(current.landslide));
+  const read = { weather: weather != null && passes(() => wholeWeather(current.weatherCurrent)), landslide: landslide != null && passes(() => wholeLandslide(current.landslide)) };
   const times = new Map<string, string>(), areas: WarningArea[] = [...weather?.uppers ?? []], offices = new Map(landslide?.offices);
   const note = (key: string, time: string | null) => { if (time != null && time > (times.get(key) ?? "")) times.set(key, time); };
   for (const [key, time] of weather?.notes ?? []) note(key, time);
@@ -124,7 +167,7 @@ function build({ current }: DisplayWireSnapshot): Warnings {
     note(timeKey(operation, pref), time);
     areas.push({ operation, pref, city, kinds: [kind] });
   }
-  return { areas, times, faulty, summaries: [weather?.summary, landslide?.summary].flatMap((summary) => (summary == null ? [] : [summary])) };
+  return { areas, times, faulty, read, summaries: [weather?.summary, landslide?.summary].flatMap((summary) => (summary == null ? [] : [summary])) };
 }
 
 // 同じ値は、受けた時も描く時も同じ object で来る
@@ -135,5 +178,5 @@ function warningsOf(snapshot: DisplayWireSnapshot): Warnings {
   return held;
 }
 
-export { CLASSES, timeKey, warningsOf };
+export { CLASSES, groupOf, isCompared, timeKey, warningsOf };
 export type { WarningArea, WarningClass, WarningKind, Warnings };
