@@ -236,7 +236,7 @@ function render(first: readonly ShellColumn[] = []): void {
     painted.push(version);
     const old = painted.length > MARK_KEEP ? painted.shift() : undefined;
     if (old != null) { performance.clearMarks(markName("received", old)); performance.clearMarks(markName("painted", old)); }
-    const mark = () => { performance.mark(markName("painted", version)); }; nextPaint(first ? () => nextPaint(mark) : mark); // コマの外で描いた時は、次のコマの処理が、画面へ出るより先に走る
+    const mark = () => { performance.mark(markName("painted", version)); }; nextPaint(first.length > 0 ? () => nextPaint(mark) : mark); // コマの外で描いた時は、次のコマの処理が、画面へ出るより先に走る
   }
 }
 

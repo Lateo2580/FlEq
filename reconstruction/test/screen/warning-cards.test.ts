@@ -410,7 +410,7 @@ describe("P4-WNA-T02 the fields that the arrivals of warnings read", () => {
       // 読めない値も、次の同じ値も 0 件。その次に段が上がれば 1 件
       let seen: Parameters<typeof warningArrivals>[0] = null;
       const counts = [good(), changed(change), good(), want[0] ? good("43", "39") : good("33")].map((value) => { const found = warningArrivals(seen, value); seen = found.seen; return found.fresh.length; });
-      expect([name, counts.slice(0, 3), counts[3] > 0]).toEqual([name, [0, 0, 0], true]);
+      expect([name, counts]).toEqual([name, [0, 0, 0, 1]]);
     }
     expect(readOf(changed((raw) => { bad[0][1](raw); slides[0][1](raw); }))).toEqual([false, false]);
     // 読めた物: 前の FlEq の値・知らない番号・読めない時刻の字・無い名前

@@ -708,6 +708,9 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     expect([held.at(), held.press("arrived").at(), held.take({}, [], ["b"]).paint().at()]).toEqual(["4 +停", "4 +停", "4 停"]);
     // 押した後に据え置きから戻った行は、ほかのページなら順番待ちへ戻らない
     expect(rightScreen({}, 4).take({ rows }, ["b"]).paint().paint({}).press("next").paint({ rows }).at()).toBe("3 停");
+    // 「再開」を押しても番号が替わらなければ、後で時間か新着で替わった時に順番待ちへ戻る（据え置きの間・見えない間）
+    expect(rightScreen({}, 4).press("next").take({ rows: { b: 5 } }, ["b"]).paint().paint({}).press("resume").run(13).paint({ rows: { b: 5 } }).at()).toBe("6 +");
+    expect(rightScreen({}, 4).press("next").take({ rows: { b: 5 } }, ["b"]).paint().paint({ rows: { b: 5 }, hidden: true }).press("resume").take({ rows: { b: 5, c: 6 } }, ["c"]).paint().at()).toBe("6 c+");
     // 据え置く組が在っても、ほかの組の新着は替わって明るい
     expect(rightScreen({}, 4).take({ rows: { c: 6 } }, ["b", "c"]).paint().at()).toBe("6 c+");
   });

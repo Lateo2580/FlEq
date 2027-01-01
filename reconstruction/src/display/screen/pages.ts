@@ -86,8 +86,9 @@ function pressPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<stri
   // 「新着あり」を押した列が止まっているかは、番号と同じに、描いてある画面のその列で決める（P4-SC3-AC06 (1)、P4-SC2-AC05 (5)、P4-WNA-AC06 (6)）
   const held = press.column === "left" ? frame.resumeLeft != null : mark.stopped != null;
   const pressed: ColumnTurn = press.kind === "next" ? { page: (mark.page + 1) % mark.pages, seconds: -1, stopped: -1 } : { page: mark.page, seconds: -1, stopped: press.kind === "arrived" && held ? -1 : null };
+  // 見えない間の「再開」は番号を替えないので、明るい行を順番待ちから外す印を付けない（P4-WNA-AC05 (2)）
   return { ...last, [press.column]: pressed, ...(press.column === "left" && last.news != null ? { news: { ...last.news, cut: null } } : {}),
-    ...(press.column === "right" && last.warningNews != null ? { warningNews: { ...last.warningNews, lit: last.warningNews.lit.map((item) => ({ ...item, pressed: true as const })) } } : {}) };
+    ...(press.column === "right" && last.warningNews != null && (press.kind === "next" || frame.rightHidden !== true) ? { warningNews: { ...last.warningNews, lit: last.warningNews.lit.map((item) => ({ ...item, pressed: true as const })) } } : {}) };
 }
 
 // ---- 左の列の新着（P4-SCENE-003）。どれも、行の id とページの突き合わせは frame の rowPages で、行の数に比例 ----
@@ -109,8 +110,8 @@ function leftTurn(last: PageState, frame: ShellFrame): Pick<PageState, "left" | 
 function arrivePages(last: PageState, { fresh, gone }: Arrived, key: "news" | "tsunamiNews" | "warningNews" = "news"): PageState {
   const kept = last[key];
   if (kept == null && fresh.length === 0) return last;
-  const { wait, lit, cut } = kept ?? { wait: [], lit: [], cut: null }, out = new Set([...fresh, ...gone]), value = Math.max(0, ...wait.map((item) => item.value)) + 1;
-  return { ...last, [key]: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit: key === "news" ? lit : lit.filter((item) => !gone.includes(item.id)), cut } };
+  const { wait, lit, cut } = kept ?? { wait: [], lit: [], cut: null }, ended = new Set(gone), out = new Set([...fresh, ...gone]), value = Math.max(0, ...wait.map((item) => item.value)) + 1;
+  return { ...last, [key]: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit: key === "news" ? lit : lit.filter((item) => !ended.has(item.id)), cut } };
 }
 // 通常の津波のカードが初めて出た（P4-TSA-AC02 (1)）。1 秒の処理は、処理と処理の間だけ消えたカードの番号を忘れないので、ここで忘れる。訓練・試験のカードの番号は残す
 const firstTsunami = (last: PageState): PageState => ({ ...last, tsunamiNews: undefined, tsunami: last.tsunami?.id === TSUNAMI ? null : last.tsunami });
@@ -167,10 +168,12 @@ function settleWarnings(last: PageState, next: ShellArranged, first: boolean): P
   const pageOf = (id: string): number | undefined => next.rowPages[id], count = next.pageCount.right, held = count > 1 && right?.stopped != null;
   // 止めた列は、押した時（first）だけ替える。押した時は、順番待ちも行き先にする（P4-WNA-AC04 (1)・AC06 (1)(3)(4)）
   const due = held && !first ? [] : news.wait.flatMap((item) => (first || item.due ? pageOf(item.id) ?? [] : [])), page = due.length > 0 ? Math.min(...due) : rightPage(last, next);
+  // 押しても同じページなら、押した印は要らない（P4-WNA-AC05 (2)）。残すと、後で時間で替わった時に順番待ちへ戻らない
+  const stayed = first && page === rightPage(last, next), spent = ({ id, pressed }: News["lit"][number]): boolean => pressed === true && (stayed || pageOf(id) != null);
   const { wait, lit } = lightRows(news, pageOf, page, false, (id) => (pageOf(id) ?? page) === page), on = new Set([...wait, ...lit].map(({ id }) => id));
   // 止めた列の残りは行き先の候補のまま。見えない間に 10 分で戻ると、次に見えた時に替わる（P4-WNA-AC07 (2)）
-  const waiting = [...wait.map((item) => (held || pageOf(item.id) == null ? item : { ...item, due: false })), ...news.lit.filter(({ id, pressed }) => !on.has(id) && pressed !== true).map(({ id }) => ({ id, value: 0, due: false }))];
-  const after: News = { wait: waiting, lit: lit.some(({ id, pressed }) => pressed === true && pageOf(id) != null) ? lit.map((item) => (pageOf(item.id) == null ? item : { id: item.id, ticks: item.ticks })) : lit, cut: null };
+  const waiting = [...wait.map((item) => (held || pageOf(item.id) == null ? item : { ...item, due: false })), ...news.lit.filter(({ id, pressed }) => !on.has(id) && (stayed || pressed !== true)).map(({ id }) => ({ id, value: 0, due: false }))];
+  const after: News = { wait: waiting, lit: lit.some(spent) ? lit.map((item) => (spent(item) ? { id: item.id, ticks: item.ticks } : item)) : lit, cut: null };
   return { ...last, right: due.length > 0 && count > 1 ? { page, seconds: -1, stopped: right?.stopped ?? null } : right, warningNews: waiting.length + lit.length === 0 ? undefined : after };
 }
 // 右の列の「新着あり」。据え置く組は、行が無くても数える（P4-WNA-AC06 (2)）
