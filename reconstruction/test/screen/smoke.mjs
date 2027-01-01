@@ -1129,8 +1129,9 @@ async function run() {
   await show(warned(100, redsOf(1, "training"))); const drillRow = await statusRead();
   check("P4-RNB-T05 (c) 訓練の赤い行は 2 行に折れ、右の端が箱の左の端より左に在る", drillRow.length === 1 && drillRow[0][0] === 88 && drillRow[0][1] < 1260, JSON.stringify(drillRow));
   await show(warned(100, redsOf(9, "normal"))); const crowd = { rows: await statusRead(), states: [await warnState()] };
+  crowd.between = await evaluate(`document.elementFromPoint(1266, 128)?.closest(".fx-namebox")?.textContent`);
   await tap(1266, 185); crowd.states.push(await warnState()); await tap(1266, 128); crowd.states.push(await warnState()); // 後ろは、行と行の間に見えている箱
-  check("P4-RNB-T05 (d) 折ると件数の箱を越える 9 行は折れず、赤い行に隠れた箱の所を押しても何も起きず、行の間に見えている箱は押せる", crowd.rows.length === 9 && crowd.rows.every(([height, right]) => height === 80 && right > 1266) && same80(crowd.states, [DARK, DARK, RAISED]), JSON.stringify(crowd));
+  check("P4-RNB-T05 (d) 折ると件数の箱を越える 9 行は折れず、赤い行に隠れた箱の所を押しても何も起きず、行の間に見えている箱は押せる", crowd.rows.length === 9 && crowd.rows.every(([height, right]) => height === 80 && right > 1266) && crowd.between === "特別警報" && same80(crowd.states, [DARK, DARK, RAISED]), JSON.stringify(crowd));
   await show(warned(100, [], [])); // 出ていない新着の組を、ほかの場面に残さない
   // P4-RAG-T03（P4-RAG-AC01 (2)・AC02 (2)）: 2 ページの右の列を上げた後の、ページの番号と、番号の外の面の押下
   await show(() => snapshot(sequence, plain().slice(0, 12), 3));

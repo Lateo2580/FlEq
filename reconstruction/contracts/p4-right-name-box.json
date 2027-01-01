@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "c6aa8899fc313c0c2fea0e3cb1479cb096b15a6f0a44157cd8662e69dc311664",
+    "sha256": "ab241aa484c4910177d4a6fd8ed82b4146ce00f4aa38d4576d5e413dfd6ad43f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -249,7 +249,7 @@
       },
       {
         "id": "P4-RNB-AC06",
-        "requirement": "変えない物と費用。(1) 画面へ送る値・版・保存・通知・音・端末・地図・古い画面（/）を変えない (2) 名前の箱が 1 つも無い画面は、1 か所も変わらない (3) 左の列の箱の有る無し・字・場所は変わらない（左の列に、同じ字の箱が続く組は無い） (4) 手間は、今のページのカードの数と最上層のカードの数で決まる。timer・購読・覚える値を足さない。DOM で大きさを測らない (5) 名前を渡さないカードと、形の違う名前のカードの扱いは P4-CVN-AC04 (3) のまま (6) 箱の側は、運用区分も、警報のカードかどうかも見ない",
+        "requirement": "変えない物と費用。(1) 画面へ送る値・版・保存・通知・音・端末・地図・古い画面（/）を変えない (2) 名前の箱が 1 つも無い画面は、見た目が 1 か所も変わらない。押下は、上の中央の行の間と、短い行の横の空いた所だけ、下に見えている操作へ届くようになる (3) 左の列の箱の有る無し・字・場所は変わらない（左の列に、同じ字の箱が続く組は無い） (4) 手間は、今のページのカードの数と最上層のカードの数で決まる。timer・購読・覚える値を足さない。DOM で大きさを測らない (5) 名前を渡さないカードと、形の違う名前のカードの扱いは P4-CVN-AC04 (3) のまま (6) 箱の側は、運用区分も、警報のカードかどうかも見ない",
         "evidenceRefs": [
           "reconstruction/src/display/screen/frame.ts",
           "reconstruction/contracts/p4-covered-name.json",

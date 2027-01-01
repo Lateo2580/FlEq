@@ -1011,6 +1011,7 @@ describe("P4-CVN-T01 P4-RNB-T01 the name boxes of the dark cards", () => {
       ["右の列を上げた時", [...eews(0), S], [], [], undefined, { rightRaised: true }],
       ["右の列の 80%", [...eews(0), S], [boxOf("S", "特別警報", 56, 1740)], [], undefined, { state: scaled }],
       ["左右の列が一緒に暗い", [...eews(0, 1, 2, 3), quake, right], [Q(56), W(56)]],
+      ["左右の列の、同じ字", [...eews(0, 1, 2, 3), named("quake", 2, 300, "訓練"), warn("W", 0, 543, "訓練")], [["quake", "訓練", 596, 56, 64, 85.6], ["W", "訓練", 1260, 56, 64, 85.6]]],
       ["(c) 5 件に 3 枚", [...eews(...FIVE), ...three], [H(56), T(275.5), Q(463.5)]],
       ["(c) 津波のカードを上げて左の 2 件が下がる", [...eews(...FIVE), ...three], [H(56), Q(461.5)], ["tsunami"]],
       ["(c) 6 件で 643・136・90", [...eews(...FIVE, 5), home(643), tsunami(136), named("quake", 2, 90, "地震 24時間")], [H(56), T(716), Q(904)]],

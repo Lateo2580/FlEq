@@ -439,7 +439,8 @@ function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, s
     const folded = rowsAt(LAYOUT.status.foldLeft[scale] ?? Infinity), statusLeft = (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4;
     if (fitsBelow(folded, statusLeft)) return { status: folded, statusLeft };
   }
-  // 中央の行が、いちばん近い箱に届かない幅の上限。箱が無ければ Infinity で、折らない
+  if (names.length === 0) return { status: plain, statusLeft: null };
+  // 中央の行が、いちばん近い箱に届かない幅の上限
   const reach = 2 * Math.min(...names.map(({ x, w }) => Math.max(x - centre, centre - x - w))), folded = rowsAt(reach);
   return { status: fitsBelow(folded, (centre - reach / 2) * scale / 100) ? folded : plain, statusLeft: null }; // 入らなければ折らない（P4-DSC-D-STATUS-OVERFLOW、P4-RNB-AC05 (3)）
 }

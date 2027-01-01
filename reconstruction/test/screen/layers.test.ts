@@ -305,7 +305,7 @@ describe("P4-RNB-T04 pressing a name box", () => {
       const name = hidden ? undefined : frame.cards.find(({ nameBox: box }) => box != null && x >= box.rect.x && x < box.rect.x + box.rect.w && y >= box.rect.y && y < box.rect.y + box.rect.h)?.id;
       return reduceShell(shell, { kind: "press", frame, x, y, name });
     };
-    const right: ShellState = { ...NONE, rightCards: true, eew: ["A"] }, up: ShellState = { ...right, rightRaised: true };
+    const right: ShellState = { ...NONE, rightCards: true, eew: ["A"], report: ["forecast"] }, up: ShellState = { ...right, rightRaised: true, base: [{ id: "A", report: "forecast" }] };
     const special = middle("special", "right", rect(1340, 40, 540, 135.5)), danger = middle("danger", "right", rect(1340, 192.5, 540, 300));
     const onRight = (shell: ShellState) => boxed(shell, { eew: eewOf(["A"]), middle: [special, danger], raised: shell.rightRaised ? ["special", "danger"] : [] }, { special: rect(1260, 56, 64, 143.2) });
     expect(press(right, onRight(right), 1290, 185)).toEqual(up); // カードの間
