@@ -1173,7 +1173,7 @@ async function run() {
   await turns(12); stopped.push(await quakeHead(), await pageOf());
   check("P4-TCD-T05 (a) 地震の列を押して止めている間も、津波のカードのページは進む", /停止中/.test(stopped[0]) && stopped[2] === stopped[0] && /^2\//.test(stopped[1]) && /^3\//.test(stopped[3]), JSON.stringify(stopped));
 
-  // P4-TSA-T05: 明るい区域の無い 2 ページ目で最初の海岸の観測が届くと、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が段を渡している事。P4-TSA-AC05 (2)）
+  // P4-TSA-T05: 明るい区域の無い 2 ページ目で最初の海岸の観測が届くと、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が最初の観測の印を渡している事。P4-TSA-AC05 (2)）
   await show(sea([])); await turns(1); const coast = [await show(sea([NIGHT]))]; await turns(13); coast.push(await pageOf(), await litNames(), await show(sea([NIGHT], [seen(top())])), await pageOf()); await turns(1); coast.push(await pageOf());
   check("P4-TSA-T05 明るい区域の無い 2 ページ目で、最初の海岸の観測が届くと、次の処理で 1 ページ目へ戻る", coast[0] && /^2\//.test(coast[1] ?? "") && same(coast[2], []) && coast[3] && /^2\//.test(coast[4] ?? "") && /^1\//.test(coast[5] ?? ""), JSON.stringify(coast));
   // 同じ 2 ページ目で、石川県能登の引き上げと最初の海岸の観測が同じ値で届く。区域のページへは替えず、次の処理で 1 ページ目、その 12 回後に 2 ページ目で石川県能登が明るい（P4-TSA-D-COAST-FIRST）

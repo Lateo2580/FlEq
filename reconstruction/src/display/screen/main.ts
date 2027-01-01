@@ -5,7 +5,7 @@ import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, Shell
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { arrangeFrame, receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, coastAppeared, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, tsunamiArrivals, type SeenQuakes, type SeenTsunami } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, tsunamiArrivals, type SeenQuakes, type SeenTsunami } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -752,8 +752,8 @@ async function loadStations(ask: StationAsk): Promise<void> {
 // 値を受けた時。last は受ける前の状態
 function followReports(last: ShellClientState): void {
   // 前の値と今の値を、同じ読み方で比べる
-  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client), levelOf = ({ snapshot }: ShellClientState) => tsunamiLevels(snapshot).get("tsunami:normal");
-  stationsBack ||= stationsMoved(stationsShown, reportsOf(last), reports) || coastAppeared(levelOf(last), levelOf(client)); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
+  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
+  stationsBack ||= stationsMoved(stationsShown, reportsOf(last), reports); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
 }
 
 // ---- 新着（P4-SCENE-003）----
@@ -763,7 +763,7 @@ function noteArrivals(): void {
   const found = arrivals(seen, client.snapshot, client.changed.includes("earthquake"), Date.now());
   seen = found.seen; pages = arrivePages(pages, found);
   const sea = tsunamiArrivals(seenTsunami, client.snapshot, client.changed.includes("tsunami"));
-  seenTsunami = sea.seen; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
+  seenTsunami = sea.seen; stationsBack ||= sea.coast; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
 }
 
 // 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）

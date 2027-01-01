@@ -50,13 +50,10 @@ const onStations = ({ tsunami }: PageState, drawn: ShellFrame, from: number | nu
 type StationKey = Pick<StationReport, "id" | "rev">;
 const stationKeys = (reports: readonly StationKey[]): string => reports.map(({ id, rev }) => `${id} ${rev}`).sort().join();
 const stationsMoved = (shown: boolean, before: readonly StationKey[], after: readonly StationKey[]): boolean => shown && stationKeys(before) !== stationKeys(after);
-// 受けた値で、最初の海岸の観測が出たか。新しい区域と重なっても観測を先に出すので、stationsMoved と同じ印で戻す（P4-TSA-D-COAST-FIRST）。before・after は通常のカードの段で、奇数なら観測が在る。区分が同時に軽くなった時は戻さない（P4-TCD-AC05 (3)）。
-// before が無いのは、カードが出た時と、前の値が読めない時で、どちらも 1 ページ目からでよい
-const coastAppeared = (before: number | undefined, after: number | undefined): boolean => after != null && after % 2 === 1 && (before == null || (before % 2 === 0 && after > before));
 
 // 1 秒ごとの処理 1 回分の後の、明るい行
 const faded = (lit: News["lit"]): News["lit"] => lit.flatMap(({ id, ticks }) => (ticks + 1 < LIT_TICKS ? [{ id, ticks: ticks + 1 }] : []));
-// 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved か coastAppeared が真の値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
+// 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved が真か、最初の海岸の観測が出た値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
 function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, back = false): PageState {
   const { tsunamiNews } = last;
   const cardTurn = (id: string | undefined, kept: CardTurn): CardTurn => {
@@ -162,5 +159,5 @@ const unseen = (last: PageState, frame: ShellArranged): boolean => last.news?.wa
 const jumps = (press: PagePress): boolean => (press.kind === "resume" || press.kind === "arrived") && press.column === "left";
 const returned = (before: PageState, after: PageState): boolean => before.left?.stopped != null && after.left?.stopped === null;
 
-export { arrivePages, coastAppeared, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen };
+export { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen };
 export type { PagePress, PageState };

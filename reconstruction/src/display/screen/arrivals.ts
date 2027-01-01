@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
-import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, warnedAreas, type Height } from "./tsunami-cards.js";
+import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -40,35 +40,42 @@ function arrivals(last: SeenQuakes | null, snapshot: DisplayWireSnapshot, change
 }
 
 // ---- 津波の区域（P4-TSUNAMI-ARRIVE-001）----
-// 1 つ前に読めた値の、区域ごとの重さと、最後に数で届いた高さ。null は、その値に通常の予報が無い（P4-TSA-AC02）
-type SeenTsunami = ReadonlyMap<string, Readonly<{ weight: number; height: Height | null }>> | null;
+// 1 つ前に読めた値の、区域ごとの重さと最後に数で届いた高さ、通常のカードに海岸の観測が在ったか。null は、その値に通常の予報が無い（P4-TSA-AC02）
+type SeenTsunami = Readonly<{ areas: ReadonlyMap<string, Readonly<{ weight: number; height: Height | null }>>; coast: boolean }> | null;
 
-// warnedAreas が読む欄の全部。読む前に見て、型と違う欄を「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）。通常のほかの報は、運用区分だけを読む
+// normalCard が読む欄の全部。読む前に見て、型と違う欄を「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）。通常のほかの報は、運用区分だけを読む
 const isFlag = oneOf(true, false), isCut = fields<DisplayCutText>({ text: isString, cut: isFlag }), isKind = is((value) => typeof value === "string" && Object.hasOwn(NAMES, value));
-const isNormal = fields<Pick<TsunamiForecastWire, "rows" | "unkeyed">>({
-  rows: list(fields<TsunamiForecastRow>({ c: isString, k: isKind, first: fields<TsunamiForecastRow["first"]>({ raw: orNull(isString), cond: orNull(isCut) }), h: orNull(fields<DisplayValueText>({ v: isString, desc: orNull(isString), cut: isFlag })) })),
+const isValue = fields<DisplayValueText>({ v: isString, desc: orNull(isString), cut: isFlag });
+const isForecast = fields<Pick<TsunamiForecastWire, "eventId" | "reportTime" | "rows" | "unkeyed">>({
+  eventId: isString, reportTime: orNull(isString),
+  rows: list(fields<TsunamiForecastRow>({ c: isString, k: isKind, first: fields<TsunamiForecastRow["first"]>({ raw: orNull(isString), cond: orNull(isCut) }), h: orNull(isValue) })),
   unkeyed: list(fields<TsunamiUnkeyedRow>({ name: isCut, k: isKind })),
 });
 const isOperation = fields<Pick<TsunamiForecastWire, "operation">>({ operation: oneOf("normal", "training", "test") });
-const isForecasts = list((report) => isOperation(report) ?? (Object(report).operation === "normal" ? isNormal(report) : null));
+const isObservation = fields<Pick<TsunamiObservationWire, "eventId" | "family" | "top">>({
+  eventId: isString, family: oneOf("VTSE51", "VTSE52"), top: orNull(fields<Pick<TsunamiTopStation, "h" | "hCond">>({ h: isValue, hCond: orNull(isCut) })),
+});
+const normals = (check: typeof isFlag) => list((report) => isOperation(report) ?? (Object(report).operation === "normal" ? check(report) : null));
+const isWire = fields<Pick<DisplayWireSnapshot["current"]["tsunami"]["wire"], "forecasts" | "observations">>({ forecasts: normals(isForecast), observations: normals(isObservation) });
 
-// first は、通常の予報が初めて出た値。まだ出ていない新着も、ページの番号も忘れる（P4-TSA-D-BEFORE）
-function tsunamiArrivals(last: SeenTsunami, snapshot: DisplayWireSnapshot, changed: boolean): Arrived & Readonly<{ seen: SeenTsunami; first: boolean }> {
-  const none = { seen: last, fresh: [], gone: [], first: false };
+// first は、通常の予報が初めて出た値。まだ出ていない新着も、ページの番号も忘れる（P4-TSA-D-BEFORE）。coast は、出ていた通常のカードに最初の海岸の観測が出た値（P4-TSA-D-COAST-FIRST）
+function tsunamiArrivals(last: SeenTsunami, snapshot: DisplayWireSnapshot, changed: boolean): Arrived & Readonly<{ seen: SeenTsunami; first: boolean; coast: boolean }> {
+  const none = { seen: last, fresh: [], gone: [], first: false, coast: false };
   if (!changed) return none;
   try {
-    if (isForecasts(snapshot.current.tsunami.wire.forecasts) != null) return none;
-    const areas = warnedAreas(snapshot);
-    if (areas == null) return { ...none, seen: null, gone: [...(last?.keys() ?? [])] };
+    if (isWire(snapshot.current.tsunami.wire) != null) return none;
+    const card = normalCard(snapshot);
+    if (card == null) return { ...none, seen: null, gone: [...(last?.areas.keys() ?? [])] };
     const now = new Map<string, Readonly<{ weight: number; height: Height | null }>>(), fresh: string[] = [];
-    for (const [id, { kind, height }] of areas) {
-      const before = last?.get(id), weight = lineWeight(kind), number = counted(height) ? height : null;
+    for (const [id, { kind, height }] of card.areas) {
+      const before = last?.areas.get(id), weight = lineWeight(kind), number = counted(height) ? height : null;
       if (before == null || weight > before.weight || (weight === before.weight && number != null && before.height != null && byHeight(number, before.height) < 0)) fresh.push(id);
       // 「巨大」「高い」は前の数を忘れ、高さ無し・読めない字の間は覚えておく（P4-TSA-D-HEIGHT-ORDER）
       now.set(id, { weight, height: number ?? (height != null && !height.cut && height.value >= Number.MAX_VALUE ? null : before?.height ?? null) });
     }
-    if (last == null) return { ...none, seen: now, first: true };
-    return { seen: now, fresh, gone: [...last.keys()].filter((id) => !now.has(id)), first: false };
+    const seen = { areas: now, coast: card.coast };
+    if (last == null) return { ...none, seen, first: true };
+    return { seen, fresh, gone: [...last.areas.keys()].filter((id) => !now.has(id)), first: false, coast: card.coast && !last.coast };
   } catch { return none; }
 }
 

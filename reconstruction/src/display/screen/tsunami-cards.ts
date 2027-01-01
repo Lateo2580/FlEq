@@ -106,6 +106,7 @@ function pick({ current: { tsunami: { wire } } }: DisplayWireSnapshot): Picked |
 const observationsOf = ({ current: { tsunami: { wire } } }: DisplayWireSnapshot, { operation, main }: Picked, own: boolean): TsunamiObservationWire[] =>
   wire.observations.filter((report) => report.operation === operation && (report.eventId === main.eventId) === own);
 const coastTops = (reports: readonly TsunamiObservationWire[]) => reports.flatMap(({ family, top }) => (family === "VTSE51" && top != null && heightOf(top.h, top.hCond) != null ? [top] : []));
+const hasCoast = (snapshot: DisplayWireSnapshot, picked: Picked): boolean => coastTops(observationsOf(snapshot, picked, true)).length > 0;
 
 // 到達の早い順の鍵: 時刻が無く字だけ → 時刻 → どちらも無い（AC03 (2)）
 const arrival = ({ raw, condition }: Area): number => (timeOf(raw) != null ? Date.parse(raw ?? "") : condition === "" ? Infinity : -Infinity);
@@ -128,10 +129,10 @@ function topAreas(areas: readonly Area[]): ReadonlyMap<string, Area> {
   }
   return tops;
 }
-// 新着の判定に渡す区域。通常の予報が無ければ null
-function warnedAreas({ current: { tsunami: { wire } } }: DisplayWireSnapshot): ReadonlyMap<string, Area> | null {
-  const reports = cardReports(wire, "normal");
-  return reports.length === 0 ? null : topAreas(reports.flatMap(readAreas));
+// 新着の判定に渡す、通常のカードの区域と、海岸の観測が在るか。通常の予報が無ければ null
+function normalCard(snapshot: DisplayWireSnapshot): Readonly<{ areas: ReadonlyMap<string, Area>; coast: boolean }> | null {
+  const picked = cardReports(snapshot.current.tsunami.wire, "normal").length === 0 ? null : pick(snapshot);
+  return picked == null ? null : { areas: topAreas([picked.main, ...picked.others].flatMap(readAreas)), coast: hasCoast(snapshot, picked) };
 }
 // 大小を比べられる、切れずに届いた数か。heightOf は数の無い字を 0 と返す（P4-TSA-D-HEIGHT-ORDER）
 const counted = (height: Height | null): boolean => height != null && !height.cut && height.value < Number.MAX_VALUE && /\d/.test(height.text);
@@ -469,11 +470,11 @@ const tsunamiCards: ShellCardSource = (snapshot, nowMs, tables = NO_TABLES) => {
   return progress == null || word == null ? [] : [() => lowCard(word)];
 };
 
-// 1 ページ目へ戻すかを決める順位。区分が重くなった時と、同じ区分で海岸の観測が出た時だけ上がる（AC05 (3)）。eewLevels と同じ理由で例外にしない
+// 1 ページ目へ戻すかを決める順位。区分が重くなった時に上がる（AC05 (3)）。最初の海岸の観測は、通常のカードでは tsunamiArrivals が見るので（P4-TSA-D-COAST-FIRST）、訓練・試験のカードだけ数に入れる。eewLevels と同じ理由で例外にしない
 function tsunamiLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, number> {
   try {
     const picked = snapshot == null ? null : pick(snapshot);
-    return new Map(snapshot == null || picked == null ? [] : [[`tsunami:${picked.operation}`, lineWeight(picked.kind) * 2 + (coastTops(observationsOf(snapshot, picked, true)).length > 0 ? 1 : 0)]]);
+    return new Map(snapshot == null || picked == null ? [] : [[`tsunami:${picked.operation}`, lineWeight(picked.kind) * 2 + (picked.operation !== "normal" && hasCoast(snapshot, picked) ? 1 : 0)]]);
   } catch { return new Map(); }
 }
 
@@ -492,5 +493,5 @@ function stationsFrom(snapshot: DisplayWireSnapshot | null, nowMs: number, table
   } catch { return null; }
 }
 
-export { NAMES, byHeight, counted, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, warnedAreas, wide };
+export { NAMES, byHeight, counted, normalCard, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, wide };
 export type { Height };
