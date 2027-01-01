@@ -7,6 +7,9 @@ import { clockText, formatJst } from "../../src/display/screen/time";
 import { areaName } from "../../src/display/screen/area-names";
 import { TOKEN_CLASS } from "../../src/display/screen/tokens";
 import { tsunamiCards } from "../../src/display/screen/tsunami-cards";
+import { warningArrivals } from "../../src/display/screen/arrivals";
+import { arrivePages, nextPages, settlePages, type PageState } from "../../src/display/screen/pages";
+import { warningCards } from "../../src/display/screen/warning-cards";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
 import { reduceShell } from "../../src/display/screen/layout"; import { eewCards } from "../../src/display/screen/eew-cards"; import { toEewView } from "../../src/units/eew/eew-unit"; import { projectDisplayWire } from "../../src/view-projector/display-wire"; import type { DisplayWireState } from "../../src/view-projector/display-wire"; import { baseInput, emptyEew, emptyTsunami, eewStep, eewXml, fixture, projected, quietLosses, wire } from "../display-wire/display-wire-fixture"; import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
@@ -1150,5 +1153,88 @@ describe("P4-TSA-T04 区域の id のページと、明るい区域", () => {
     const long = two([area("360", "majorWarning", "５ｍ", "到達の字".repeat(40))]), split = frameOn(long);
     const parts = Array.from({ length: split.innerPageCount["tsunami:normal"] ?? 0 }, (_, page) => textsIn(cardOn(frameOn(long, { innerPage: { "tsunami:normal": page } }))).some(({ id }) => id === ID));
     expect([parts.filter(Boolean).length > 1, split.rowPages[ID]]).toEqual([true, parts.indexOf(true)]);
+  });
+});
+
+// P4-WNA-T05 契約境界（P4-WNA-AC03・AC05・AC06・AC08）
+describe("P4-WNA-T05 警報の組の在るページと、明るい行", () => {
+  // 市町村の番号 → 種別の番号の並び。upper は府県の層だけの種別
+  type Cities = ReadonlyMap<string, string> | Readonly<Record<string, string>>;
+  const KINDS: Readonly<Record<string, string>> = { "03": "レベル３大雨警報", "05": "暴風警報", "07": "波浪警報", "08": "レベル３高潮警報", "09": "レベル３土砂災害警報", "33": "レベル５大雨特別警報", "38": "レベル５高潮特別警報", "39": "レベル５土砂災害特別警報", "43": "レベル４大雨危険警報", "49": "レベル４土砂災害危険警報" };
+  function value(cities: Cities, upper: Readonly<Record<string, string>> = {}): DisplayWireSnapshot {
+    const prefs = new Map<string, { city: string[][]; upper: string[][] }>(), at = (code: string) => { const held = prefs.get(code.slice(0, 2)) ?? { city: [], upper: [] }; prefs.set(code.slice(0, 2), held); return held; };
+    for (const [code, kinds] of cities instanceof Map ? cities : Object.entries(cities)) at(code).city.push([code, "", kinds]);
+    for (const [code, kinds] of Object.entries(upper)) at(code).upper.push([code, "", kinds]);
+    const items = [...prefs].map(([pref, rows]) => ({ k: "weatherCurrent.area", op: "normal", time: "2026-09-21T12:40:00+09:00", facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: rows.city }, { role: "areas", sys: "prefecture", rows: rows.upper }, { role: "phenomena", sys: null, rows: Object.entries(KINDS) }] }));
+    return { ...snapshot, connection: { state: "connected" }, current: { ...snapshot.current, weatherCurrent: { unit: "U-W", contentRevision: "r", delivery: "full", items: [], wire: { items } }, landslide: { unit: "U-L", contentRevision: "r", delivery: "full", items: [], wire: { items: [] } } } } as unknown as DisplayWireSnapshot;
+  }
+  // 見本の市町村等の一覧。電文の字から読む
+  function sample(): Map<string, string> {
+    const xml = fixture("15_18_01_250630_VPWS50"), start = xml.indexOf('<Information type="気象警報・注意報（市町村等）">'), out = new Map<string, string>();
+    for (const [item] of xml.slice(start, xml.indexOf("</Information>", start)).matchAll(/<Item>[\s\S]*?<\/Item>/g)) {
+      const kinds = [...item.matchAll(/<Kind>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)].map(([, code]) => code).filter((code) => code in KINDS);
+      if (kinds.length > 0) for (const [, code] of item.matchAll(/<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)) out.set(code, kinds.join(" "));
+    }
+    return out;
+  }
+  const show = (shown: DisplayWireSnapshot, right = 0, lit: readonly string[] = []) => { use({ source: warningCards, max: 12, title: "警報" }); return screenFrame(input({ ...live, snapshot: shown }, { page: { left: 0, right }, lit })); };
+  const rowsOf = (frame: ReturnType<typeof show>) => frame.cards.flatMap((item) => item.rows), lineText = (line: ShellRow) => line.texts.flatMap((part) => (part.kind === "text" ? [part] : part.texts)).map(({ text }) => text).join("");
+  const litOf = (frame: ReturnType<typeof show>) => rowsOf(frame).filter((line) => line.token === "warn-row-lit").map(lineText);
+  const group = (code: string, kind: string) => `warn:${code}:${kind}`;
+
+  it("見本の全部の組が、返ったページに名前で在り、明るくしても、その行の印のほかは何も替わらない", () => {
+    const cities = sample(), shown = value(cities), first = show(shown), frames = Array.from({ length: first.pageCount.right }, (_, page) => show(shown, page));
+    const wrong = [...cities].flatMap(([code, kinds]) => kinds.split(" ").filter((kind) => { const page = first.rowPages[group(code, kind[1])], name = areaName("weatherCity", code) ?? areaName("floodCity", code) ?? "?"; return page == null || !rowsOf(frames[page]).some((line) => line.arrival?.groups.includes(group(code, kind[1])) && lineText(line).includes(name)); }).map((kind) => `${code} ${kind}`));
+    expect([cities.size > 100, frames.length > 5, wrong]).toEqual([true, true, []]);
+    // 2 ページに分かれた行は、そのページの分だけ。「（続き）」と、出し直した種別の字は明るくない
+    const setsOf = (frame: ReturnType<typeof show>) => rowsOf(frame).flatMap(({ arrival }) => (arrival == null ? [] : [arrival.set]));
+    const split = frames.findIndex((frame, page) => page > 0 && setsOf(frames[page - 1]).some((set) => setsOf(frame).includes(set))), target = rowsOf(frames[split]).find(({ arrival }) => arrival != null && setsOf(frames[split - 1]).includes(arrival.set))!.arrival!;
+    const before = rowsOf(frames[split]), after = show(shown, split, [target.groups[0]]), changed = rowsOf(after).filter((line, i) => line.token !== before[i].token);
+    expect([after.pageCount, after.rowPages, rowsOf(after).map(({ token, ...rest }) => rest)]).toEqual([frames[split].pageCount, frames[split].rowPages, before.map(({ token, ...rest }) => rest)]);
+    expect([changed.length > 0, changed.every(({ token, arrival }) => token === "warn-row-lit" && arrival?.set === target.set), changed.length]).toEqual([true, true, before.filter(({ arrival }) => arrival?.set === target.set).length]);
+    expect([before.some((line) => lineText(line).endsWith("（続き）")), changed.some((line) => lineText(line).includes("（続き）"))]).toEqual([true, false]);
+    expect(litOf(show(shown, split - 1, [target.groups[0]]))).toEqual([]);
+    expect(Object.hasOwn(TOKEN_CLASS, "warn-row-lit")).toBe(true);
+  });
+
+  it("折り返した行の全部・区域不明・小さいカード・2 枚が並ぶページ・別の行へ移った組", () => {
+    // 東京都の大雨と、静岡県の暴風。静岡県は 3 行より多く折り返す
+    const shizuoka = [...sample().keys()].filter((code) => code.startsWith("22")).slice(0, 24), many = value({ "1336100": "03", ...Object.fromEntries(shizuoka.map((code) => [code, "05"])) });
+    const plain = rowsOf(show(many)).filter(({ arrival }) => arrival != null), last = plain.at(-1)!, own = plain.filter(({ arrival }) => arrival?.set === last.arrival?.set);
+    expect([own.length >= 3, litOf(show(many, 0, [last.arrival!.groups[0]]))]).toEqual([true, own.map(lineText)]);
+    // 表に無い市町村と、府県の層だけの種別。通常の報のほかの行には印が無い
+    const unknown = value({ "1399900": "05", "1336100": "05" }, { "180000": "33" });
+    expect([litOf(show(unknown, 0, [group("1399900", "5")])).map((text) => text.includes("区域不明 1")), litOf(show(unknown, 0, [group("18", "3")])).map((text) => text.includes("区域不明"))]).toEqual([[true], [true]]);
+    // 特別警報の小さいカードは明るくならず、2 枚が並ぶページでは上のカードの行も下のカードの行もそのページに在る
+    const pair = value({ "1336100": "33", "1820100": "05" }), both = show(pair, 0, [group("1336100", "3"), group("1820100", "5")]);
+    expect([both.rowPages, both.cards.map(({ id, rows: lines }) => [id, lines.filter(({ token }) => token === "warn-row-lit").length])]).toEqual([{ [group("1336100", "3")]: 0, [group("1820100", "5")]: 0 }, [["warning:small", 0], ["warning:normal:special", 1], ["warning:normal:warning", 1]]]);
+    // 字の同じ「区域不明 1」でも、市町村が替われば新しい組で在る
+    const ids = ["1399900", "1399800"].map((code) => Object.keys(show(value({ [code]: "05" })).rowPages));
+    expect(ids).toEqual([[group("1399900", "5")], [group("1399800", "5")]]);
+    // 種別が足されて別の行へ移れば、移った先が明るい
+    expect(litOf(show(value({ "1336100": "05", "1336200": "05" }), 0, [group("1336100", "5")])).length).toBe(1);
+    const moved = value({ "1336100": "03 05", "1336200": "05" });
+    expect(litOf(show(moved, 0, [group("1336100", "5")]))).toEqual([rowsOf(show(moved)).filter(({ arrival }) => arrival?.groups.includes(group("1336100", "5"))).map(lineText)[0]]);
+  });
+
+  it("14:00:00.5 と 14:00:04.5 に同じ行へ足された 2 市。上のカードの行も、終わりまで明るい", () => {
+    const steps = [value({ "1820100": "05" }), value({ "1336100": "33", "1820100": "05" }), value({ "1336100": "33", "1336200": "33", "1820100": "05" })];
+    let pages: PageState = { left: null, right: null, eew: null, tsunami: null }, seen: Parameters<typeof warningArrivals>[0] = null, shown = steps[0];
+    const draw = () => show(shown, pages.right?.page ?? 0, (pages.warningNews?.lit ?? []).map(({ id }) => id)), paint = () => { const frame = draw(); pages = settlePages(pages, frame, frame, []); };
+    const take = (next: DisplayWireSnapshot) => { shown = next; const found = warningArrivals(seen, next); seen = found.seen; pages = arrivePages(pages, found, "warningNews"); paint(); };
+    take(steps[0]); take(steps[1]);
+    const lit = [litOf(draw()).length];
+    for (let second = 1; second <= 11; second++) { if (second === 5) take(steps[2]); pages = nextPages(pages, draw(), new Map()); paint(); lit.push(litOf(draw()).length); }
+    expect(lit).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]);
+  });
+
+  it("右の「新着あり」は下端の 4 つの字の 1 つで、見えていない間は無い。行と割りは同じ", () => {
+    use(cards([card("long", "right", { forms: [form(90, rows(30))] })]));
+    const at = (extra: Partial<ShellFrameInput>) => screenFrame(input(live, { stopped: { left: false, right: true }, ...extra })), [plain, mark, hidden] = [at({}), at({ arrivedRight: true }), at({ arrivedRight: true, panel: true })];
+    expect([mark.cards[0].mark, hidden.cards[0].mark, hidden.rightHidden, plain.rightHidden]).toEqual([{ ...plain.cards[0].mark, arrived: "新着あり" }, plain.cards[0].mark, true, false]);
+    expect([mark.cards[0].rows, mark.cards[0].rect, mark.pageCount]).toEqual([plain.cards[0].rows, plain.cards[0].rect, plain.pageCount]);
+    // 押して開いたカードが在る間も、見えていない（P4-WNA-D-HIDDEN）
+    use(cards([card("quake", "left", { mayHide: true, forms: [form(90, rows(2))], opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } }), card("long", "right", { forms: [form(90, rows(30))] })]));
+    expect([true, false].map((open) => at({ shell: { ...IDLE, open } }).rightHidden)).toEqual([true, false]);
   });
 });

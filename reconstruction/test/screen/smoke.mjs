@@ -66,7 +66,7 @@ patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(
 // P4-SR-T03: 描いた状態の行の字の記録
 patch(/drawStatus\(next\.status\);/, (call) => `(window.__statuses ??= []).push(next.status.map((row) => row.texts.map((part) => part.text).join(""))); ${call}`);
 // P4-DS4-T03 の計器（写しの module だけ、製品は変えない）: render() の入口の数と、計算・描画の関数の入口の数
-patch(/function render\(first = false\) \{/, "function render(first = false) { window.__renders = (window.__renders ?? 0) + 1;");
+patch(/function render\(first = \[\]\) \{/, "function render(first = []) { window.__renders = (window.__renders ?? 0) + 1;");
 const tally = (name) => (head) => `${head} window.__calls = window.__calls ?? {}; window.__calls.${name} = (window.__calls.${name} ?? 0) + 1;`;
 for (const name of ["clipMiddle", "drawCards", "drawStatus"]) patch(new RegExp(`function ${name}\\([^)]*\\) \\{`), tally(name));
 for (const [file, names] of [["frame.js", ["screenFrame", "shellSync"]], ["layout.js", ["reduceShell"]], ["eew-map.js", ["eewMap"]]]) {
@@ -805,17 +805,18 @@ async function run() {
         if (Math.max(r.right, own.right) > right + 0.5 || r.left < c.left + 25.5) wrong.push("右の余白 " + el.textContent); if (next != null && el.parentElement.matches(".fx-warn-line") && ink(next).left < own.right + 5.5) wrong.push("重なり " + el.textContent + next.textContent); }
       for (const el of card.querySelectorAll(".fx-warn-tag, .fx-warn-level")) { const s = getComputedStyle(el); (tags[el.className] ??= {})[[s.backgroundColor, s.color, s.boxShadow, s.borderRadius, Math.round((box(el).bottom - box(el).top) * 10) / 10].join(" / ")] = true; }
       const mark = card.querySelector(".mark"), rows = [...card.querySelectorAll(".fx-warn-line, .fx-warn-pref")].map((el) => box(el).bottom); if (Math.max(...rows) > (mark == null ? c.bottom - 19.5 : ink(mark).top + 0.5)) wrong.push("ページの字 " + card.textContent.slice(0, 20)); }
-    return { k, cards: cards.length, mark: document.querySelector(".fx-warns .mark")?.textContent ?? null, wrong, tags: Object.fromEntries(Object.entries(tags).map(([name, seen]) => [name, Object.keys(seen)])) }; })()`;
+    return { k, cards: cards.length, mark: [...(document.querySelector(".fx-warns .mark")?.children ?? [])].map((node) => node.textContent).join(" ").replace("新着あり ", ""), wrong, tags: Object.fromEntries(Object.entries(tags).map(([name, seen]) => [name, Object.keys(seen)])) }; })()`;
   const warnPages = [];
+  const putWarn = (scale, items) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (list) => ({ delivery: "full", wire: { items: list } });
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(items) }, landslide: { ...base.current.landslide, ...full([]) } } }, true);
+    return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
   for (const scale of [100, 80]) for (let page = 0, total = 1; page < total; page++) {
-    sequence += 1;
-    const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items } });
     await evaluate(`window.__page.right = ${page}; true`);
-    server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(warnItems) }, landslide: { ...base.current.landslide, ...full([]) } } }, true);
-    const read = await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`) ? await probe(warnRead) : null;
+    const read = await putWarn(scale, warnItems) ? await probe(warnRead) : null;
     if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
     warnPages.push({ ...read, scale, ok: read != null && read.mark === `${page + 1}/${total}` && read.cards >= 2 && Math.abs(read.k * 100 - scale) < 0.1 });
   }
+  await putWarn(100, []); // 出ていない新着の組は、解除の値で外す。残すと、ほかの場面の右の列にも「新着あり」が出る（P4-WNA-AC03 (2)(4)）
   await evaluate(`window.__page.right = 0; true`);
   const warnTags = {}, warnCounts = [100, 80].map((scale) => warnPages.filter((page) => page.scale === scale).length), warnDrawn = warnPages.every((page) => page.ok) && warnCounts[0] === 27 && warnCounts[1] > 1 && warnCounts[1] < 27;
   for (const page of warnPages) for (const [name, seen] of Object.entries(page.tags ?? {})) warnTags[name] = [...new Set([...warnTags[name] ?? [], ...seen])];
@@ -1000,8 +1001,8 @@ async function run() {
     sc.shown && Number(total) >= 4 && JSON.stringify(sc.first) === JSON.stringify([held(2), "cards-middle", 0]) && sc.corner === held(3) && sc.edge === held(4) && sc.outside === held(4) && sc.right === held(4) && sc.resumed === `4/${total}`, JSON.stringify(sc));
   await evaluate(`window.__page.right = 0; window.__requestFrame()`); await settle();
   mark = await boxOf(NUMBER); await tap(mark.x, mark.y);
-  const wait = [await turns(300), await show(() => snapshot(sequence, plain(" 続報"))), await turns(300), await lastMark(), await turns(1), await lastMark()]; // 途中の受信は数えを変えない（P4-SC2-AC01 (5)）
-  check("P4-SC2-T04 (a) 途中で 1 通受けても、数え始めの 1 回と 599 回は止まったままで描き直さず、600 回目の後に「停止中」と「再開」が消えて番号は同じ", JSON.stringify(wait) === JSON.stringify([0, true, 0, held(2), 1, `2/${total}`]), JSON.stringify(wait));
+  const wait = [await turns(300), await show(() => snapshot(sequence, plain(" 続報"))), await turns(300), await lastMark(), await turns(1), await lastMark()]; // 途中の受信は数えを変えない（P4-SC2-AC01 (5)）。自動に戻った列はその場で描くので、予約は 0（P4-WNA-AC06 (6)）
+  check("P4-SC2-T04 (a) 途中で 1 通受けても、数え始めの 1 回と 599 回は止まったままで描き直さず、600 回目の後に「停止中」と「再開」が消えて番号は同じ", JSON.stringify(wait) === JSON.stringify([0, true, 0, held(2), 0, `2/${total}`]), JSON.stringify(wait));
   const calm = await evaluate(`window.__count()`);
   const cycles = [], expected = [];
   for (let i = 0; i < 10; i++) { const page = ((i + 2) % Number(total)) + 1; expected.push(held(page), `${page}/${total}`);
@@ -1436,9 +1437,9 @@ async function run() {
   }
   // P4-SET-T05（P4-SET-AC04・AC05）: 設定の歯車と枠。右の列は警報のカード。desk は FlEq の保存の列の代わりで、届いた順に 1 件ずつ保存し、保存できたら公開する
   {
-  const now = { displayScale: 100, tsunamiBlink: true, cards: [] }, sent = [], asked = [], saved = [], scaleAt = (value) => `#set-displayScale-${value}`, GEAR = "#set-gear", PANEL = "#settings";
+  const now = { displayScale: 100, tsunamiBlink: true, cards: [], warned: warnItems }, sent = [], asked = [], saved = [], scaleAt = (value) => `#set-displayScale-${value}`, GEAR = "#set-gear", PANEL = "#settings";
   const wire = (version = "p4-display-wire-v3") => { const base = sea([], [], now.cards)(), full = (items) => ({ delivery: "full", wire: { items } }); sequence += 1;
-    return { ...base, schemaVersion: version, sequence, host: { ...HOST, scale: now.displayScale, ...(now.tsunamiBlink ? {} : { tsunamiBlink: false }) }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(warnItems) }, landslide: { ...base.current.landslide, ...full([]) } } }; };
+    return { ...base, schemaVersion: version, sequence, host: { ...HOST, scale: now.displayScale, ...(now.tsunamiBlink ? {} : { tsunamiBlink: false }) }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(now.warned) }, landslide: { ...base.current.landslide, ...full([]) } } }; };
   const put = (values = {}) => { Object.assign(now, values); server.publishWire(wire(), true); return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
   // answer は次に届く 1 件の答え方。hush が真の間は、保存しても公開しない（公開が遅れる場面）
   let line = Promise.resolve(), answer = async () => "saved", hush = false;
@@ -1516,9 +1517,9 @@ async function run() {
   check("P4-SET-T05 (n) 受けた時の処理が途中で止まり、残った歯車を押しても、緊急地震速報のカードの上に枠を描かない", cutOff.got && same(cutOff.pressed, [1, true, true]), JSON.stringify(cutOff));
 
   // 枠の裏の右の列。歯車を Enter で開き、描く前と描いた後に、右の番号をキーで押す
-  await begin(); await tapOn("#set-close"); const behind = { before: await lastMark(), gear: await choose("set-gear"), held: await hold() }; await key("Enter", 13, "\r"); behind.early = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.released = await release(); await settle();
-  behind.open = (await look()) != null; behind.late = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.keyed = await lastMark();
-  await tapOn(NUMBER); behind.mouse = [await lastMark(), (await look()) != null]; await tapOn("#set-close"); await choose("press-next-right"); await key("Enter", 13, "\r"); behind.closed = await lastMark();
+  await begin(); await tapOn("#set-close"); const plainMark = async () => (await lastMark()).replace("新着あり ", ""), behind = { before: await plainMark(), gear: await choose("set-gear"), held: await hold() }; await key("Enter", 13, "\r"); behind.early = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.released = await release(); await settle();
+  behind.open = (await look()) != null; behind.late = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.keyed = await plainMark();
+  await tapOn(NUMBER); behind.mouse = [await plainMark(), (await look()) != null]; await tapOn("#set-close"); await choose("press-next-right"); await key("Enter", 13, "\r"); behind.closed = await plainMark();
   check("P4-SET-T05 (o) 枠が開いている間は、描く前も後も、右の列の番号をキーで押しても進まず、止まらない。枠の下に見えている番号はマウスで進み、枠を閉じるとキーでも進む", behind.before === "1/27" && behind.gear === "set-gear" && behind.held && behind.early === "press-next-right" && behind.released && behind.open && behind.late === "press-next-right" && behind.keyed === behind.before
     && same(behind.mouse, ["停止中 再開 2/27", true]) && behind.closed === "停止中 再開 3/27", JSON.stringify(behind));
   await evaluate(`window.__page.right = 0; true`);
@@ -1538,6 +1539,50 @@ async function run() {
   await begin(); const longest = { open: gate() }; await tapOn(scaleAt(80)); longest.words = [await looks(want(100, SAVING, false))]; longest.saving = await spill(); longest.words.push(await looks(want(100, UNKNOWN), 5900)); longest.unknown = await spill(); longest.open("failed"); answer = async () => "failed"; await tapOn(scaleAt(90)); longest.words.push(await looks(want(100, REFUSED))); longest.refused = await spill(); await tapOn("#set-close");
   const inside = "P4-SET-T05 (l) 枠のどの字も左右の枠へ掛からず、枠の下端が 1080 を越えない。出典は 4 つ", fits = same(longest.words, [true, true, true]) && [idle.source, longest.saving, longest.unknown, longest.refused].every((page) => page.wrong.length === 0 && page.bottom <= 1080) && idle.source.sources === 4;
   if (FONT_DIR == null) results.push({ id: inside, status: "Record", detail: "代わりの書体なので確かめにならない" }); else check(inside, fits, JSON.stringify([idle.source, longest]));
+  // P4-WNA-T06（P4-WNA-AC02〜AC07）: 福井の値の、後ろのページに在る市町村の大雨警報（03）を危険警報（43）へ上げて送る。ほかの市町村は替えない
+  {
+  const up = (...codes) => warnItems.map((item) => ({ ...item, lists: item.lists.map((list) => (list.role !== "areas" ? list : { ...list, rows: list.rows.map(([code, name, kinds]) => [code, name, codes.includes(code) ? kinds.replace("03", "43") : kinds]) })) }));
+  const marks = `[...document.querySelectorAll(".mark.last > *")].map((node) => node.textContent)`, litRows = `[...document.querySelectorAll(".fx-warn-row.is-lit > .fx-warn-line")].map((node) => node.textContent)`;
+  const shownNow = () => evaluate(`[${marks}, ${litRows}]`), pageTo = async (page) => { await evaluate(`window.__page.right = ${page}; window.__requestFrame(); true`); await settle(); };
+  // 背景の色と幅、背景の在る行の数、ほかの要素に隠れた字の箱・名前・見出し・線（見出しの上端の点）
+  const litLook = () => probe(`(() => { const lines = [...document.querySelectorAll(".fx-warn-line")], lit = lines.filter((node) => getComputedStyle(node).backgroundColor !== "rgba(0, 0, 0, 0)"), k = document.querySelector(".fx-warns").getBoundingClientRect().width / 540;
+    const hidden = [...document.querySelectorAll(".fx-warn-line > *, .fx-warn-pref")].filter((node) => { const r = node.getBoundingClientRect(), at = (y) => document.elementFromPoint((r.left + r.right) / 2, y); return at((r.top + r.bottom) / 2) !== node || (node.matches(".fx-warn-pref") && at(r.top + 0.5) !== node); });
+    return { lit: lit.map((node) => [node.textContent, node.parentElement.classList.contains("is-lit"), getComputedStyle(node).backgroundColor, Math.round(node.getBoundingClientRect().width / k)]), all: lines.length, hidden: hidden.map((node) => node.textContent) }; })()`);
+  // 下端の字が 1 行に並び、重ならず、カードからはみ出さない
+  const fits = () => probe(`(() => { const nodes = [...document.querySelectorAll(".mark.last > *")], words = nodes.map((node) => { const range = document.createRange(); range.selectNodeContents(node); return range.getBoundingClientRect(); }), card = nodes[0].closest(".fx-warns").getBoundingClientRect(), k = card.width / 540;
+    return [words.every((r, i) => i === 0 || nodes[i].getBoundingClientRect().left - nodes[i - 1].getBoundingClientRect().right > -0.1 && r.left - words[i - 1].right >= 11.9 * k), words.every((r) => r.left >= card.left + 23.9 * k && r.right <= card.right - 23.9 * k), words.map((r) => Math.round((r.top + r.bottom) * 5 / k) / 10)]; })()`);
+  // 押した処理の中（次のコマの前）で読む。押す直前に描画を 1 つ予約しておく
+  const spotOn = async (type, act) => { await evaluate(`(() => { let renders = 0; const before = () => { window.__requestFrame(); renders = window.__renders; }, after = () => { window.__spot = [${marks}, ${litRows}, window.__renders - renders, window.__count().frames]; window.removeEventListener("${type}", before, true); window.removeEventListener("${type}", after); };
+    window.addEventListener("${type}", before, true); window.addEventListener("${type}", after); return true; })()`); await act(); return evaluate(`window.__spot`); };
+  await put({ displayScale: 100, tsunamiBlink: true, cards: [], warned: warnItems });
+  for (let i = 0; i < 40 && (await shownNow())[0].includes("新着あり"); i++) await turns(12); // 福井の値の最初の新着を、順番で全部出す
+  await turns(7);
+  const scenes = [];
+  for (const scale of [100, 80, 50]) {
+    await put({ displayScale: scale, tsunamiBlink: true, cards: [], warned: warnItems }); await pageTo(0);
+    const one = { scale, before: await shownNow() };
+    await evaluate(`window.__drawn = []; window.__watch = new MutationObserver(() => window.__drawn.push([${marks}.at(-1), ${litRows}.length])); window.__watch.observe(document.getElementById("cards-middle"), { childList: true, subtree: true }); true`);
+    await put({ warned: up("1320800") }); one.drawn = await evaluate(`window.__watch.disconnect(), window.__drawn`); one.after = await shownNow(); one.look = await litLook();
+    await turns(7); one.dark = (await shownNow())[1];
+    const all = Number(one.after[0].at(-1).split("/")[1]); await pageTo(all - 2); await tapOn(NUMBER); one.stopped = (await shownNow())[0].join(" ") === `停止中 再開 ${all}/${all}`;
+    await put({ warned: up("1320800", "1322400") }); one.arrived = await shownNow(); one.fits = await fits();
+    one.pressed = scale === 80 ? await spotOn("click", async () => { await choose("press-arrived-right"); await key("Enter", 13, "\r"); }) : await spotOn("pointerdown", () => tapOn(".mark.last .is-arrived"));
+    one.again = await litLook(); await tapOn(".mark.last .is-resume"); await turns(7); scenes.push(one);
+  }
+  const LIT = (...names) => ["レベル4大雨レベル4土砂災害", names.join(" ")], bright = (look, names) => same(look.lit, LIT(...names).map((text) => [text, true, "rgb(59, 65, 82)", 516])) && look.all > 2 && look.hidden.length === 0;
+  check("P4-WNA-T06 後ろのページの調布市の大雨が危険警報に上がると、描いた最初の画面がそのページで、その行だけが surface-edge（幅 516px）。背景は字・種別の箱・見出しの線を隠さず、7 回目の処理で消える。100%・80%・50%", scenes.every((one) => /^1\/\d+$/.test(one.before[0].join()) && one.before[1].length === 0
+    && one.after[0].length === 1 && !/^1\//.test(one.after[0][0]) && same([...new Set(one.drawn.map(String))], [`${one.after[0][0]},2`]) && same(one.after[1], LIT("調布市")) && bright(one.look, ["調布市"]) && one.dark.length === 0), JSON.stringify(scenes));
+  const atFoot = "P4-WNA-T06 最後のページで止めた列に多摩市の危険警報が届くと、下端に「停止中」「再開」「新着あり」と番号が 1 行に並び、重ならず、左右 24px の内に入る。100%・80%・50%";
+  check("P4-WNA-T06 止めた列の「新着あり」をマウスか Enter で押した処理の中で、番号が替わり、その行が明るい。描くのは 1 回で、予約は残らない", scenes.every((one) => one.stopped && same(one.arrived, [["停止中", "再開", "新着あり", one.arrived[0].at(-1)], []]) && /^(\d+)\/\1$/.test(one.arrived[0].at(-1))
+    && same(one.pressed, [["停止中", "再開", one.after[0][0]], LIT("調布市", "多摩市"), 1, 0]) && bright(one.again, ["調布市", "多摩市"])), JSON.stringify(scenes));
+  if (FONT_DIR == null) results.push({ id: atFoot, status: "Record", detail: "代わりの書体なので確かめにならない" }); else check(atFoot, scenes[0].arrived[0].at(-1) === "27/27" && scenes.every(({ fits: [apart, inside2, at] }) => apart && inside2 && Math.max(...at) - Math.min(...at) < 1), JSON.stringify(scenes.map((one) => one.fits)));
+  // 設定の枠。開いている間に届いた新しい警報で閉じる。枠の間に番号を押すのは、10 分で自動に戻るのを、枠が閉じるより後にするため。止めた列の「新着あり」は枠の間は出ず、操作の無いまま閉じると、次の値を待たずに戻る
+  now.warned = warnItems; await begin(); await pageTo(0); const pane = { before: [await look() != null, await shownNow()] }; await put({ warned: up("1320800") }); pane.after = [await look(), await shownNow()];
+  await turns(7); await tapOn(NUMBER); await put({ warned: up("1320800", "1322400") }); pane.waiting = (await shownNow())[0]; await tapOn(GEAR); pane.open = [await look() != null, (await shownNow())[0]]; await turns(300); await tapOn(NUMBER); await turns(300); pane.still = [await look() != null, (await shownNow())[0]]; await turns(1); pane.closed = [await look(), (await shownNow())[0]];
+  check("P4-WNA-T06 設定の枠は、開いている間に届いた新しい危険警報で閉じ、そのページが明るい。止めた列の「新着あり」は枠の間は出ず、枠が操作の無いまま 600 回目に閉じると、次の値を待たずに戻る", pane.before[0] && pane.after[0] == null && same(pane.after[1], scenes[0].after) && pane.waiting.includes("新着あり")
+    && pane.open[0] && pane.still[0] && same(pane.open[1], pane.waiting.filter((text) => text !== "新着あり")) && same(pane.still[1], ["停止中", "再開", "7/27"]) && pane.closed[0] == null && same(pane.closed[1], ["停止中", "再開", "新着あり", "7/27"]), JSON.stringify(pane));
+  await tapOn(".mark.last .is-resume"); await put({ warned: warnItems }); await pageTo(0);
+  }
   // P4-WCD-T06（P4-WCD-AC11）: 警報の無い値で枠を開き、特別警報の在る値を受けて、描く前と描いた後を見る。解除だけの値では閉じない
   await begin(); const calmWire = wire(); calmWire.current.weatherCurrent = { ...calmWire.current.weatherCurrent, contentRevision: "calm", wire: { items: [] } };
   const rise = { calm: await deliver(calmWire) }; await settle(); rise.kept = [await look(), await evaluate(`document.querySelectorAll(".fx-warns").length`)]; rise.held = await hold(); rise.got = await deliver(wire());
@@ -1545,7 +1590,7 @@ async function run() {
   rise.seen = await probe(`[...document.querySelectorAll(".fx-warns")].map((card) => { const r = card.getBoundingClientRect(); return [card.textContent.slice(0, 4), [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [r.left + 5, r.bottom - 5], [r.right - 5, r.bottom - 5], [(r.left + r.right) / 2, (r.top + r.bottom) / 2]].every(([x, y]) => card.contains(document.elementFromPoint(x, y)))]; })`);
   check("P4-WCD-T06 設定の枠は、警報の解除だけでは閉じず、特別警報の値を受けると描く前に閉じ、描くとカードの全部が見える", rise.calm && same(rise.kept, [want(100), 0]) && rise.held && rise.got && rise.early == null && rise.released && rise.late == null
     && rise.seen.length >= 2 && rise.seen[0][0] === "特別警報" && rise.seen.every(([, whole]) => whole), JSON.stringify(rise));
-  await put({ displayScale: 100, tsunamiBlink: true, cards: [] });
+  await put({ displayScale: 100, tsunamiBlink: true, cards: [], warned: [] }); // 出ていない新着の組も外す
   }
   await show(sea([])); // 次の場面は、緊急地震速報の無い時の時計の場所を、待たずに読む
   }

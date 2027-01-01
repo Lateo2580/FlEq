@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -79,5 +79,24 @@ function tsunamiArrivals(last: SeenTsunami, snapshot: DisplayWireSnapshot, chang
   } catch { return none; }
 }
 
-export { arrivals, tsunamiArrivals };
-export type { Arrived, SeenQuakes, SeenTsunami };
+// ---- 気象と土砂災害の警報の組（P4-WARNING-ARRIVE-001）----
+type SeenWarnings = ReadonlyMap<string, number>; // 組ごとの、最後に比べた値の段（警報 1・危険警報 2・特別警報 3）
+const stageOf = (code: string): number => { const at = CLASSES.findIndex(({ codes }) => codes.includes(code)); return at < 0 ? 0 : CLASSES.length - at; };
+
+// 値の中を直接読まず、カードと同じ選びの結果だけを見る（P4-WNA-AC11 (4)）。比べない組は、覚えた段も新着も変えない（P4-WNA-D-FREEZE）。
+// 内容版が替わらない値でも通す。要約との行き来では版が替わらない（P4-WNA-D-EVERY）
+function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenWarnings }> {
+  const held: SeenWarnings = last ?? new Map();
+  try {
+    const warnings = warningsOf(snapshot), now = new Map<string, number>();
+    for (const { operation, pref, city, kinds } of warnings.areas) if (operation === "normal") for (const { code } of kinds) {
+      const group = groupOf(city ?? pref, code), stage = stageOf(code);
+      if (stage > 0 && isCompared(warnings, group)) now.set(group, Math.max(stage, now.get(group) ?? 0));
+    }
+    return { seen: new Map([...[...held].filter(([group]) => !isCompared(warnings, group)), ...now]),
+      fresh: last == null ? [] : [...now].filter(([group, stage]) => stage > (held.get(group) ?? 0)).map(([group]) => group), gone: [...held.keys()].filter((group) => isCompared(warnings, group) && !now.has(group)) };
+  } catch { return { seen: held, fresh: [], gone: [] }; }
+}
+
+export { arrivals, tsunamiArrivals, warningArrivals };
+export type { Arrived, SeenQuakes, SeenTsunami, SeenWarnings };
