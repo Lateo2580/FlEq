@@ -1,0 +1,342 @@
+{
+  "meta": {
+    "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
+    "sha256": "fd91361faa06db0cf9dc6c80e77a227f566b683f9fc7146abedeab2c801e2c65",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-ECM-D-VALUE",
+        "kind": "統合担当",
+        "question": "画面へ何を送るか",
+        "A": "画面へ送る値の host に、手元の時計を確かめ終えていない間だけ在る欄 clock を 1 つ足す。カードごとの欄は足さない",
+        "B": "報を受けた時の時計の状態を、カードごとに覚えて送る",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2027-01-02。作者の答えではない）",
+        "ruling": "A",
+        "reason": "P4-EEW-D-CLOCK-MARK=A（作者 2026-12-10）は、受けた時の印を残す B を選んでいない。P0 spec §16.5 も「確かめられない間は「時計未確認」の印を出す」。欄が無いと、画面は時計の状態を知れず、印を出せない"
+      },
+      {
+        "id": "P4-ECM-D-WHICH",
+        "kind": "統合担当",
+        "question": "印を出すのは、確かめ終える前に受けたカードだけか",
+        "A": "確かめ終えていない間は、出ている生きたカードの全部に出す",
+        "B": "確かめ終える前に受けたカードだけに出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "確定（統合担当の決め 2027-01-02。作者の答えではない）",
+        "ruling": "A",
+        "reason": "差が出るのは、確かめ終えた後に受けたカードがあり、その後の繋ぎ直しで時計が合わなくなった時だけ。その時は、手元の時計がいつからずれたか分からない。緊急地震速報の現況は保存しないので、前の起動のカードに出る事は無い。作者の答えの場面では A と B は同じ。計画の行の「間に受けた」の字は AC07 で改める"
+      },
+      {
+        "id": "P4-ECM-D-CANCEL",
+        "kind": "作者",
+        "question": "取消のカードに印を出すか",
+        "A": "出さない",
+        "B": "出す",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "仮（作者に聞く。答えが出るまで発注しない）",
+        "ruling": "未（作者の答え待ち。条文は仮に A で書く）",
+        "reason": "D-PLACE の A の行が取消のカードに無い。B の場所なら取消のカードにも出せる。P0 spec §16.5 の「届いた EEW は、印を付けて表示し」の例外になり、画面に見える差なので、D-PLACE の問いの中で、見えなくなる物として一緒に見せる"
+      },
+      {
+        "id": "P4-ECM-D-PLACE",
+        "kind": "作者",
+        "question": "印の場所",
+        "A": "「最大予測震度」の字の行の右端（「訓練」「試験」があればその左）。形は「区域不明」の印と同じ",
+        "B": "カードの上の枠線の左寄りに、24px の字の小さな箱（高さ 28px、上の枠の外へ 14px・内へ 14px）を重ねる",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "仮（作者に聞く。答えが出るまで発注しない）",
+        "ruling": "未（作者の答え待ち。条文は仮に A で書く）",
+        "reason": "A は今在る行と今在る見た目だけで出せる。B は、行が込んだ報でも必ず出るが、カードの外へはみ出す絵を描く仕組みが新しく要る（カードは、はみ出した字を切る）。空きの数は Q-ECM-ROOM"
+      },
+      {
+        "id": "P4-ECM-D-NO-ROOM",
+        "kind": "作者",
+        "question": "（D-PLACE が A の時）行の右端に入らない組で、どちらの印を残すか",
+        "A": "「区域不明」「訓練」「試験」を残し、時計の印を出さない",
+        "B": "時計の印を残し、「区域不明」を出さない",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "仮（作者に聞く。答えが出るまで発注しない）",
+        "ruling": "未（作者の答え待ち。条文は仮に A で書く）",
+        "reason": "「訓練」と「区域不明」は作者が場所と字を決めた物で、その報の中身を表す。区域不明の報は手元の実の電文に無い。D-PLACE の問いの中で、見えなくなる物として一緒に見せる"
+      },
+      {
+        "id": "P4-ECM-D-WORD",
+        "kind": "作者",
+        "question": "印の字",
+        "A": "時計未確認",
+        "B": "時計確認中",
+        "recommended": "A",
+        "provisional": "A",
+        "status": "仮（作者に聞く。答えが出るまで発注しない）",
+        "ruling": "未（作者の答え待ち。条文は仮に A で書く）",
+        "reason": "「時計未確認」は 2026-12-10 の問いの文に在った字（作者の字ではない）。「時計確認中」は、30 秒を過ぎると問い合わせが 10 分に 1 回になるので、確かめていない間も「中」と出る。3 つ目の「時刻未確認」は、すぐ下の発表時刻が確かでないと読める。3 つとも 5 字で幅は同じ"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "Q-ECM-ROOM",
+        "source": "tokens.ts と index.html の値からの計算（字の間 −0.04em。図の撮影と書体での実測はしていない）",
+        "closed": "「時計未確認」の箱は 174px（30px の 5 字 144、左右の内側 24、枠 6）。「最大予測震度」の字は 172.8px、印の前の空きは 10px。行の内側の幅は、1 件 488px、2 件以上 376px。時計の印を足した後の余り: 1 件の通常 131.2px、1 件の訓練・試験 39.6px、1 件で「区域不明 1」がある報 −54.4px、2 件以上の通常 19.2px、2 件以上の訓練・試験 −72.4px、2 件以上で「区域不明 1」がある報は −166.4px。ほかの置き場: 見出しの行は第N報の右か左が 49px（2 件以上、2 桁の報）で入らない。右下の発表時刻の行は、2 件の形と、「設定した地域」の欄がある 3 件以上の形で行そのものが無い。B の形は、カードの上の内側 16px（枠 4px を含む）の中に 14px 入り、カードどうしの間 16px・17px へ 14px 出るので、隣のカードとの間が 2〜3px 残る"
+      },
+      {
+        "id": "Q-ECM-CLOCK-FACE",
+        "source": "画面のコードの「未確認」の字を全部引いた（2027-01-02、f89699f0）",
+        "closed": "画面の左下の時計（年月日・時分・秒）の側に、確かめていない事を示す表示は無い。重なりも無い。画面に今在る「未確認」は、上の中央の「緊急地震速報 HH:MM–HH:MM は未確認」（切れていた間の報）と「情報が未確認」（分野の名前。緊急地震速報の名前も出る）と、津波のカードの「情報が未確認」の 3 つで、どれも別の事を言う。印の字に「時計」を入れて分ける"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。時計の状態は区分で分けない"
+    }
+  },
+  "contract": {
+    "contractId": "P4-EEW-CLOCK-MARK-001",
+    "mode": "implementation",
+    "objective": "手元の時計を確かめ終えていない間に緊急地震速報を受けると、FlEq は、報の古さを手元の時計で判じずに、表示して鳴らす（P3-CK-D-UNVERIFIED-EEW=A）。その時、古い報かもしれない事を画面で知らせる決まり（P0 spec §16.5「印を付けて表示し、鳴らす」）がまだ入っていない。今は、停電の後の Pi が時計を合わせる前に受けた報も、ふだんの報と同じカードで出る。本契約は、確かめ終えていない間だけ、カードに印を出す（身を守る情報）。場面（作者の答え 2026-12-10「09:20:35 に消す (Recommended)」の問い）: 09:20:05 に受けたカードに印が出て、時計を確かめ終えた 09:20:35 に消える。カードは残る。最小実装・最小テスト（AGENTS.md §コーディング規約）",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-eew-clock-mark.json",
+      "reconstruction/contracts/p3-clock-check.json",
+      "reconstruction/contracts/p4-eew-display.json",
+      "reconstruction/contracts/p4-eew-display-002.json",
+      "reconstruction/contracts/p4-status-notices.json",
+      "reconstruction/contracts/p4-eew-unknown-area.json",
+      "reconstruction/contracts/p4-wire-version.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire-max.mjs",
+      "reconstruction/src/host/host.ts",
+      "reconstruction/src/view-projector/display-wire.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/test/host/host.test.ts",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/display-wire/wire-version.test.ts",
+      "reconstruction/test/screen/smoke.mjs"
+    ],
+    "allowedPaths": [
+      "reconstruction/contracts/p4-display-wire.types.ts（DisplayHostView に省ける欄 clock。版の字は変えない）",
+      "reconstruction/contracts/p4-display-wire-max.mjs（host の最大の形に clock を足す）",
+      "reconstruction/src/host/host.ts（画面へ渡す host の値に clock を足す所だけ。時計の確かめの規則は変えない）",
+      "reconstruction/src/view-projector/display-wire.ts（host の値を写す所と、host の値が替わったかを比べる所）",
+      "reconstruction/src/display/screen/eew-cards.ts（「最大予測震度」の字の行の印）",
+      "reconstruction/test/host/host.test.ts（T01 と AC05 (1)）",
+      "reconstruction/test/screen/eew-cards.test.ts（T02）",
+      "reconstruction/test/display-wire/wire-version.test.ts（型の指紋の取り直し）",
+      "reconstruction/test/screen/smoke.mjs（T03 の 1 場面）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: AC07 の字と meta.sha256、check-contract が FAIL にした «» の付け直し"
+    ],
+    "allowedGitCommands": [
+      "git status --porcelain",
+      "git rev-parse HEAD",
+      "git cat-file -e <oid>:reconstruction/contracts/p4-eew-clock-mark.json",
+      "git diff --binary --no-ext-diff -- <allowed_paths>",
+      "git diff --check -- <allowed_paths>",
+      "git show <required-path-or-object>",
+      "git ls-files <required-path>"
+    ],
+    "moduleIds": [
+      "D05",
+      "D07"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-CLOCK-CHECK-001",
+      "P4-EEW-DISPLAY-001",
+      "P4-EEW-DISPLAY-002",
+      "P4-EEW-EXPIRY-001",
+      "P4-EEW-UNKNOWN-AREA-001",
+      "P4-STATUS-NOTICES-001",
+      "P4-WIRE-VERSION-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayHostView"
+    ],
+    "publicFunctions": [
+      "export を足さない。保存の形は変えない。画面へ送る値は、欄を足すだけで版の字を上げない（P4-WIRE-VERSION-001 の AC01 (5)）"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__37_01_02_240613_VXSE43"
+    ],
+    "sequenceIds": [
+      "O01"
+    ],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-ECM-RES-01",
+        "target": "新しい経路の snapshot の、保護 3 分野・お知らせ・共通部の和（newPath.sum と NEW_PATH_FIXED_BOUND）",
+        "limit": 588831,
+        "unit": "byte",
+        "scope": "変わらない。欄は 21 byte で、共通部の最大は 62,093 → 62,114 になり、予約の 65,536 に収まる。全体の余り 424,705 も同じ。落ちる物は無い。古い経路には載らない",
+        "source": "p4-display-wire-max.mjs の写しに欄を足して流した値（2027-01-02、f89699f0）。script を直した後の値が違ったら、担い手は報告して止める"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "host.clock（起動ごとに確かめ直す）"
+    ],
+    "outOfScope": [
+      "時計を確かめる規則・回数・幅、確かめる前の受理・通知・カードの残る時間（P3-CLOCK-CHECK-001、P4-EEW-DISPLAY-001、P4-EEW-EXPIRY-001 のまま）",
+      "緊急地震速報のほかの分野の、確かめ終えていない間の印（P0 spec §16.5 は分野を限っていない。計画の E0 発注 1c は緊急地震速報のカードだけ）",
+      "画面の左下の時計と、端末・通知の字に、確かめていない事を出す事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-ECM-AC01",
+        "requirement": "送る値。(1) 画面へ送る値の host に、手元の時計を確かめ終えていない間だけ、欄 clock（値は \"unverified\"）が在る。確かめ終えた間は欄そのものが無い。起動から 30 秒の内か後かで分けない (2) 見るのは、いちばん新しい確かめが合ったか（P3-CK-AC01 の (3) の、締切の印を反映しない状態。報の受理と期限が使う物と同じ）。復元した通知が使う、30 秒を過ぎたら戻らない方ではない。境界: 起動から 30 秒までに 1 度も合わず、10 分 30 秒後に合った時も、欄は消える (3) 確かめ終えた後でも、繋ぎ直しで合わなくなれば、欄はまた在る。確かめにならない応答（時刻が無い、往復が 5 秒を越えるなど）では変わらない (4) この欄を作る事で、時計の状態・30 秒の締切・通知は変わらない (5) 起動の最初の公開から在る。host を通さず runtime だけを起こす試験では無い。fleq replay と npm run watch は host を通すが、開始の知らせに合う時刻を送るので、ほかの起動と同じに、合った後は無い",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-display-wire.types.ts",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/contracts/p3-clock-check.json"
+        ]
+      },
+      {
+        "id": "P4-ECM-AC02",
+        "requirement": "届く時。(1) 欄が現れた時と消えた時は、それだけで、電文が 1 通も来なくても次の公開が出る (2) 遅れは、どちらの向きも 2 秒まで（host の 1 秒ごとの処理と、急がない公開をまとめる 1 秒の和。P4-SN-AC01 (2) と同じ）。場面: 09:20:35 に確かめ終え、ほかに何も変わらない → 09:20:37 までに画面の印が消える (3) 緊急地震速報のカードと、受けた時の欄は、同じ 1 回の公開で届く。印の無いカードが先に出る事は無い (4) 状態が変わらない間は、この欄を理由に公開しない",
+        "evidenceRefs": [
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/contracts/p4-status-notices.json"
+        ]
+      },
+      {
+        "id": "P4-ECM-AC03",
+        "requirement": "印（場所・字・取消・入らない組は仮。P4-ECM-D-PLACE・D-CANCEL・D-NO-ROOM・D-WORD）。(1) 欄 clock が \"unverified\" の間、生きている緊急地震速報のカードの全部に「時計未確認」を 1 つ出す。1 件・2 件・3 件以上の形、左右どちらの列、仮定震源要素の報、最大予測震度のみの報、続報、最終報で同じ。取消のカード（どの形も）には出さない (2) 場所は「最大予測震度」の字の行の右端。訓練・試験の報では「訓練」「試験」が右端のままで、その左に 10px 空けて置く。形は「区域不明」の印と同じ（3px の破線の枠、30px、太さ 400、高さ 37.5px） (3) 出さない組は、行に入らない次の 2 つ: 「区域不明」の印がある報（どの形も）、2 件以上の時の訓練・試験の報 (4) 欄が無くなれば、次に描く時に全部のカードから消え、カードは残る。欄 host が無い値、clock がほかの字の値では出さない。場面: 09:20:05 に A を受けて 1 件、09:20:20 に別の地震 B が加わって 2 件 → 2 枚とも印が出て、09:20:35 に 2 枚とも消える。09:20:25 に A が取り消されると、取消のカードになった A には出ず、B には残る",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/contracts/p4-eew-unknown-area.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-ECM-AC04",
+        "requirement": "変わらない物。(1) 印の有無で、カードの行の数・高さ・字・「…」の場所・一覧に出る区域・ページの数、カードの場所と層は変わらない (2) 印が現れる時と消える時に、音・通知・カードの並べ替え・前へ戻す動きは起きない (3) 欄 clock が無い値では、カードの出力は今と同じ (4) 受理・通知・カードの残る時間・端末の表示は変わらない",
+        "evidenceRefs": [
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/view-projector/display-wire.ts"
+        ]
+      },
+      {
+        "id": "P4-ECM-AC05",
+        "requirement": "今の試験の改め（ほかが落ちたら変えずに止めて報告する）。(1) host.test.ts の、開始の知らせを受ける前の host の値の期待 5 つ（P4-SN-T04 (a) の 3 つ、P4-RGN-T04 の 1 つ、P4-DSC-T02 の 1 つ。同じ空の値から作っている）に、clock の欄を足す。起動の後に初めて合った時に公開が 1 回増えるので、公開の数を数える試験が落ちたら、期待を変えずに報告する (2) wire-version.test.ts の型の指紋を取り直す。版の字は上げない (3) p4-display-wire-max.mjs に欄を足し、P4-ECM-RES-01 の数を確かめる",
+        "evidenceRefs": [
+          "reconstruction/test/host/host.test.ts",
+          "reconstruction/test/display-wire/wire-version.test.ts",
+          "reconstruction/contracts/p4-display-wire-max.mjs",
+          "reconstruction/contracts/p4-status-notices.json"
+        ]
+      },
+      {
+        "id": "P4-ECM-AC06",
+        "requirement": "残る差の全部（見えなくなる・遅れる・違って見える物）。(1) 時計が直っても、印はすぐには消えない。FlEq が接続先の時刻で確かめるのは、繋いだ時、起動の 15 秒後に 1 回、起動の 30 秒の後は 10 分に 1 回まで（作者の裁定で、尋ねる回数は少なくしている）。例: 09:19:40 に起動し、09:19:55 の確かめで合わず、09:20:20 に Pi の時計が直った → 繋ぎ直しが無ければ、印は 09:30:10 まで出る。その前にカードが期限で消える事が多い (2) 2 件以上の訓練・試験の報と、「区域不明」の印がある報では、確かめていない事がカードに出ない（D-PLACE が A の時） (3) 取消のカードには出ない（D-PLACE が A の時）。確かめ終える前に届いた古い取消でも、ふだんと同じに見える (4) 確かめ終えた後に受けたカードにも、繋ぎ直しで時計が合わなくなると印が付く (5) 確かめ終えた後に手元の時計が飛んでも、次に確かめるまで印は出ない（P3-CLOCK-CHECK-001 の残存リスク (2)） (6) 左下の時計は、その時も、ずれているかもしれない時刻をそのまま出す (7) この契約より前の画面を開いたままだと、読み直すまで印は出ない (8) 印が出ても、報が古いかどうかは分からない。発表時刻はカードに今と同じに出る",
+        "evidenceRefs": [
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/src/host/host.ts",
+          "reconstruction/src/display/screen/eew-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-ECM-AC07",
+        "requirement": "【配送の commit、統合担当】改める字（行の中の置き換えで、行を足さない）: p4-eew-display.json の P4-EEW-D-CLOCK-MARK（「発注 1b が描く」の 2 か所）、p4-eew-display-tables.md の同じ決めの行、p4-eew-display-002.json の範囲外の行、p3-clock-check.json の Q-CK-MARK の remaining と範囲外の行と残存リスク (7)、p4-status-notices.json の P4-SN-AC01 の (1)・(3)、P0 spec §16.5 の「印を付けて表示し、鳴らす」の行、計画の E0 発注 1c の行。表示設計 spec には、作者の答えの後に決まりを 1 つ足す。前と後の字は起草の記録（作業の記録〔repo 外〕の clkm.md）の表",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-eew-display.json",
+          "reconstruction/contracts/p4-eew-display-002.json",
+          "reconstruction/contracts/p3-clock-check.json",
+          "reconstruction/contracts/p4-status-notices.json",
+          "docs/specs/reconstruction-p0-contracts.md",
+          "reconstruction/contracts/p4-order-plan.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-ECM-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ECM-AC01",
+          "P4-ECM-AC02"
+        ],
+        "behavior": "host.test.ts に it を 1 つ。製品の host を、試験の時計と偽の接続先で起こし、画面へ渡す値を読む。起動の最初の公開に欄が在る → 30 秒を過ぎるまで合わない確かめだけ（欄は在るまま）→ その後の合う確かめの後、電文を 1 通も送らずに、欄の無い公開が届く → 繋ぎ直しの合わない確かめの後、また欄の在る公開が届く。欄を足すだけで、替わったかの比べに入れない木と、30 秒で戻らなくなる方の状態を見る木では落ちる"
+      },
+      {
+        "testId": "P4-ECM-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ECM-AC03",
+          "P4-ECM-AC04"
+        ],
+        "behavior": "eew-cards.test.ts に表の it を 1 つ。1 件の通常は、見本 37_01_02 の報から作る。欄の在る値と無い値で同じカードを作り、印の数・場所と、ほかの行の字・高さが同じ事を照らす。1 件・2 件・3 件の通常、1 件の訓練（印が「訓練」の左）、2 件の訓練（出ない）、1 件の「区域不明 1」（出ない）、2 件のうち 1 枚が取消（生きている側だけ）、最大予測震度のみの報"
+      },
+      {
+        "testId": "P4-ECM-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-ECM-AC03"
+        ],
+        "behavior": "画面の smoke に 1 場面（本物の書体。統合担当が流す）。2 件の通常の報で欄が在る時、印の箱がカードの内側に収まり、「最大予測震度」の字の右端より 10px 以上右で、字が切れない。余りがいちばん小さい組（計算で 19.2px）"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。担い手が手元で流すのは、型検査と host.test.ts・wire-version.test.ts・eew-cards.test.ts"
+      }
+    ],
+    "artifactRequirements": [
+      "発注の前（統合担当）: Q-ECM-PLACE と Q-ECM-WORD の答えを条文に当てる。B の場所になった時は、AC03・AC04 と変えてよい file を書き直してから発注する。発注は 1 つ",
+      "最初の作業: 試験を先に足し、直す前の木で落ちるのを確かめて報告する",
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-ECM-PLACE",
+        "owner": "user",
+        "blocks": [
+          "発注"
+        ],
+        "resolveBy": "作者が図を見る日",
+        "requiredEvidence": [
+          "P4-ECM-D-PLACE の A・B を、80% と 100%、1 件・2 件・3 件以上・訓練の図で見せた答え。A では、2 件以上の訓練・試験の報と「区域不明」の報に印が出ない事（D-NO-ROOM）と、取消のカードに出ない事（D-CANCEL）を一緒に見せる"
+        ]
+      },
+      {
+        "id": "Q-ECM-WORD",
+        "owner": "user",
+        "blocks": [
+          "発注"
+        ],
+        "resolveBy": "Q-ECM-PLACE と同じ日",
+        "requiredEvidence": [
+          "「時計未確認」「時計確認中」「時刻未確認」のどれか、作者の答え（P4-ECM-D-WORD）"
+        ]
+      }
+    ]
+  }
+}
