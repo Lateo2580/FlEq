@@ -784,9 +784,9 @@ class RuntimeCompositionRoot {
       this.enqueueDiagnostic(completeDiagnostic({ level: "WARN", component: this.refusalComponent(place), reason: "ownerStopped",
         inputId }, clock, this.state.runId));
     }
-    // P3-REC-AC02 (1): host が断った入力（穴 b）は取り直しのきっかけ（停止した owner の unit は requestRecovery が外す）。
+    // P3-REC-AC02 (1): host が断った入力（穴 b）は取り直しのきっかけ（停止した owner の unit は requestRecovery が外す）。P4-RFR-AC01・AC02: 取り直す間は確認済みと見せない。予約の無い unit は、外すと戻す回が無い。もう未確認なら、前の理由を残し、断りが続いても公開を組み直さない。
     this.recoveryRefused(headType); const row = classifyHeadType(headType); if (row.status === "ready" && row.unit === "U-E") this.holdEew(clock); // P3-ECF-AC02: 断った U-E の入力
-    return true;
+    else if (row.status === "ready" && this.wanted.has(row.unit) && this.state.confirmation.units[row.unit].normal.whole == null) this.dispatch({ kind: "freshnessSuspected", runId: this.state.runId, epoch: this.state.confirmation.epoch, clock, scopes: [{ unit: row.unit, kind: "unit", operation: "normal" }] }); return true;
   }
 
   private refusalComponent(place: ExecutionPlace): string {

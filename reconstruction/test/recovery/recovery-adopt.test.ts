@@ -2931,3 +2931,121 @@ describe("P4-BODY-RETRY-001: a unit that could not be fetched is recovered once 
     }
   });
 });
+
+// P4-REFUSED-RETRY-001: 応答しない処理あての報を断ったら、取り直しが済むまでその分野の確認を外す。断りは製品の入口（refuseInput）から。
+describe("P4-REFUSED-RETRY-001: a refused report leaves its unit unconfirmed until the recovery", () => {
+  type World = Awaited<ReturnType<typeof setup>>;
+  const E = (n: number) => `2099123100100${n}`;
+  const tsunami = (n: number, atMs: number) => report(E(n), atMs, [{ code: "311", name: "a", kind: "51" }]);
+  const step = async (t: World, ms: number) => { t.advance(ms); t.h.root.tick(t.now); t.h.root.monitorOwners(t.now); await t.drive(); };
+  const seen = (t: World, unit: RuntimeUnitId = "U-T") => [t.whole(unit), t.progress(unit)?.state];
+  // 起動の取り直しで units が確認済みになった所から始める。
+  async function world(units: readonly RuntimeUnitId[] = ["U-T"]): Promise<World> {
+    const t = await setup(undefined, undefined, true, ["telegram.earthquake", "telegram.volcano", "telegram.weather"]);
+    t.h.root.recordConnected(t.now.wallTimeMs);
+    t.h.root.attachRecovery(t.io, Object.fromEntries(units.map((unit) => [unit, walkStart(null, "empty", t.now.wallTimeMs)])),
+      Promise.resolve(units.map((unit) => ({ unit, kind: "listed" as const, heads: [] }))));
+    await t.drive();
+    expect(units.map((unit) => seen(t, unit))).toEqual(units.map(() => [null, "recovered"]));
+    return t;
+  }
+  // 処理の返信を止め、1 秒の tick を 7 回で応答しないと判じさせる。戻り値は、返信を戻して healthy にする口。
+  async function hang(t: World, unit: RuntimeUnitId = "U-T") {
+    const unhold = t.h.hold((place) => place === executionPlaces[unit]);
+    for (let second = 0; second < 7; second += 1) { t.advance(1_000); t.h.root.tick(t.now); t.h.root.monitorOwners(t.now); await t.h.settle(); }
+    return async () => { unhold(); t.h.release(); await step(t, 0); };
+  }
+  // host の断りの行と同じ順。本文は読まれない。
+  function refuse(t: World, headType = "VTSE41") {
+    const sequence = t.next(), inputId = `input-${sequence}`;
+    const { item } = envelope(t.h.root.state.runId, headType, inputId, Buffer.from(tsunami(9, t.now.wallTimeMs)), t.now, sequence).payload;
+    expect(t.h.root.refuseInput(inputId, headType, t.now)).toBe(true);
+    t.h.root.checkpoint.boundaries.refused(item, null);
+  }
+
+  // [分野, 断る電文, 画面へ渡す値の欄, 比べる相手（地震と気象警報だけは、同じ処理に別の分野が無い）]
+  it.each([
+    ["U-T", "VTSE41", "tsunami", "U-V"], ["U-V", "VFVO50", "volcano", "U-T"], ["U-Q", "VXSE53", "earthquake", "U-T"], ["U-N", "VYSE50", "nankai", "U-T"],
+    ["U-W", "VPWW57", "weatherCurrent", "U-L"], ["U-L", "VPWW56", "landslide", "U-R"], ["U-R", "VXKO50", "flood", "U-L"], ["U-B", "VPOA50", "briefing", "U-L"],
+    ["U-M", "VPHW50", "localBulletins", "U-L"], ["U-Y", "VPTW60", "typhoon", "U-L"],
+  ] as const)("P4-RFR-T01 acceptance / AC01・AC02・AC03: %s (%s) is unconfirmed and running by the next tick, and confirmed by the recovery", async (unit, headType, domain, peer) => {
+    const t = await world([unit, peer]), before = t.h.root.state.confirmation.units[peer];
+    const shown = () => t.snapshots.at(-1)?.current[domain].items.find((item) => item.operation === "normal")?.confirmation.state;
+    const resume = await hang(t, unit);
+    expect(shown()).toBe("confirmed");
+    refuse(t, headType);
+    t.advance(1_000);
+    t.h.root.tick(t.now);
+    expect([shown(), t.progress(unit)?.state]).toEqual(["unconfirmed", "running"]);
+    expect(t.h.root.state.confirmation.units[peer]).toBe(before);
+    await resume();
+    if (unit === "U-T") { // 取り直しの本文を待つ間に、もう 1 通断る。1 回目の一覧は、その報を見ていない
+      let release = () => {};
+      t.bodies.set("a1", () => new Promise((done) => { release = () => done(xml(tsunami(1, T0))); }));
+      t.listed = (plan) => plan.map((item) => ({ unit: item.unit, kind: "listed", heads: [head("a1", E(1), T0)] }));
+      await step(t, MINUTE);
+      expect(t.fetched).toEqual(["a1"]);
+      const again = await hang(t);
+      refuse(t);
+      t.bodies.set("a1", xml(tsunami(1, T0)));
+      release();
+      await again();
+      expect([t.recoveryReplies().filter((reply) => reply.result.kind === "adopted").length, t.walks.length, ...seen(t), shown()]).toEqual([3, 1, "freshnessSuspect", "running", "unconfirmed"]);
+    }
+    await step(t, MINUTE);
+    expect([...seen(t, unit), shown()]).toEqual([null, "recovered", "confirmed"]);
+  });
+
+  it("P4-RFR-T02 contractBoundary / AC01 (3), AC02 (2), AC03: which states a refusal takes the confirmation from", async () => {
+    // (a) 切れる前に番号を取った津波の報が、確認の後に処理された: その津波だけが未確認。
+    const a = await world(), sequence = a.next();
+    a.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: a.sequence, clock: a.now });
+    a.h.root.recordConnected(a.now.wallTimeMs);
+    await step(a, MINUTE);
+    await submit(a.h, envelope(a.h.root.state.runId, "VTSE41", `input-${sequence}`, Buffer.from(tsunami(1, T0)), a.now, sequence));
+    const scopes = () => a.h.root.state.confirmation.units["U-T"].normal.scopes.map((item) => item.confirmedAt != null);
+    expect([a.whole("U-T"), scopes()]).toEqual([null, [false]]);
+    const back = await hang(a);
+    refuse(a);
+    await back();
+    await a.live(tsunami(1, T0 + MINUTE));
+    expect([scopes(), ...seen(a)], "(a)").toEqual([[true], "freshnessSuspect", "running"]);
+    await step(a, MINUTE);
+    expect(seen(a)).toEqual([null, "recovered"]);
+
+    // (b) 確認済みのまま取り直しが取れず、やり直しを待っている時。(e) やり直しも取れなかった時。
+    for (const [name, runs, state] of [["(b)", 1, "running"], ["(e)", 2, "unsatisfied"]] as const) {
+      const t = await world();
+      t.listed = (plan) => plan.map(({ unit }) => ({ unit, kind: "listed", heads: [head("gone", E(2), T0)] }));
+      t.h.root.recoveryRefused("VTSE41"); // 受信の列があふれた時の入口。確認は外れない
+      for (let run = 0; run < runs; run += 1) await step(t, MINUTE);
+      expect([t.walks.length, ...seen(t)], name).toEqual([runs, null, state]);
+      await hang(t);
+      refuse(t);
+      expect(seen(t), name).toEqual(["freshnessSuspect", "running"]);
+    }
+
+    // (c) 止まった処理には、戻す取り直しが無い。
+    const c = await world(), confirmation = c.h.root.state.confirmation;
+    c.h.root.ownerFailed("urgent", new Error("stopped"));
+    refuse(c);
+    expect(c.h.root.state.confirmation, "(c)").toBe(confirmation);
+
+    // (d) 切断で外れている間は、理由も切断のまま。
+    const d = await world();
+    d.h.root.dispatch({ kind: "connectionLost", acceptedThroughSequence: d.sequence, clock: d.now });
+    d.h.root.recordConnected(d.now.wallTimeMs);
+    await hang(d);
+    refuse(d);
+    expect(seen(d), "(d)").toEqual(["disconnected", "running"]);
+  });
+
+  it("P4-RFR-T03 contractBoundary / AC04 (3): 21 refusals in a row rebuild the published value once", async () => {
+    const t = await world();
+    await hang(t);
+    const projected = vi.spyOn(t.h.root as unknown as { project: (...args: unknown[]) => void }, "project");
+    for (let index = 0; index < 21; index += 1) refuse(t);
+    expect(projected).toHaveBeenCalledTimes(1);
+    projected.mockRestore();
+  });
+});
