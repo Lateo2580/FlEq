@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "9a1c51dc9bb224f2a05efc001dec5a9c9a41ddd7dc9628a5fc9012bf01ed9b7d",
+    "sha256": "9cd0a0e27927cabffa2136852deba700a829dfda686c1d7aa2e6b9d80dc5f8c9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -137,7 +137,7 @@
     "contractId": "P4-CARD-HEIGHT-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）のカードの高さを、中身と、同じ列のほかのカードに合わせて決める。右の列は、2 ページ以上の時の 1000px をやめ、下の端をいちばん高いページに揃える。左の列は、津波のカードを、地震 24時間に下の表示の無い地震 2 件（下の表示の付く地震なら 1 件）を残す所まで伸ばし、通常の津波のカードが在る間は、地震の行の「津波情報あり」（固定付加文 0211 の分）を外す。",
-    "baseOid": "unassigned",
+    "baseOid": "d050c1677903369ec5564fff282b8cc977521412",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -148,6 +148,7 @@
       "reconstruction/contracts/p4-quake-card.json",
       "reconstruction/contracts/p4-quake-card-tables.md",
       "reconstruction/contracts/p4-tsunami-arrive.json",
+      "reconstruction/contracts/p4-warning-arrive.json",
       "reconstruction/contracts/p4-tsunami-stations.json",
       "reconstruction/contracts/p4-tsunami-stations-tables.md",
       "reconstruction/contracts/p4-display-shell-002.json",
@@ -210,6 +211,7 @@
       "P4-TSUNAMI-CARD-001",
       "P4-TSUNAMI-STATIONS-001",
       "P4-TSUNAMI-ARRIVE-001",
+      "P4-WARNING-ARRIVE-001",
       "P4-QUAKE-CARD-001",
       "P4-WARNING-CARD-001",
       "P4-EEW-FRONT-001",
@@ -311,7 +313,7 @@
       },
       {
         "id": "P4-CHT-AC06",
-        "requirement": "変えない所と手間。(1) 画面へ送る値・版・保存・通知・音・端末・古い画面（/）を変えない (2) 緊急地震速報のカード・取消のカードの中身・地図・上の中央の行・時計の場所と高さを変えない。「覆い」の判定は、左の列も右の列も、伸びた後の矩形で、今の決まりのまま（P4-EEW-FRONT-001・P4-RAISE-AGAIN-001）。決まりは同じでも、新しく掛かる速報が出る（AC07 (1)(2)(16)）。前へ出した津波のカードが伸びて、緊急地震速報のカードを新しく覆い、予報だったその速報が後で警報になった時は、今の決まり（P4-EEW-FRONT-001 の AC01 (1)(2)、DS-LAYER-63）のまま、速報が前へ戻る。覆われた時にもう警報だった速報は戻らない（AC01 (2) の F4） (3) 受信 1 回・描画 1 回でカードを組む回数は増えない（上げた状態の受信 1 回で 3 回のまま。P4-EEW2-T03 の期待を変えない）。津波のカードの区域と観測点を割り直すのは、値・日付・観測点の表・上限のどれかが替わった時だけで、ページ送り・分の替わり・押下では割り直さない。上限が替わった時に、前の上限の割りを返さない。高さを決めるのに読む地震の行は、先頭 10 行まで (4) 同じ値・同じ日付・同じ表示スケールなら、いつも同じ高さ。前の高さを覚えない (5) px の数は tokens.ts と、今ある行の高さの値から計算し、402.5・132・1000 を新しい所に書かない。表示スケールごとの値・分岐を足さない",
+        "requirement": "変えない所と手間。(1) 画面へ送る値・版・保存・通知・音・端末・古い画面（/）を変えない (2) 緊急地震速報のカード・取消のカードの中身・地図・上の中央の行・時計の場所と高さを変えない。「覆い」の判定は、左の列も右の列も、伸びた後の矩形で、今の決まりのまま（P4-EEW-FRONT-001・P4-RAISE-AGAIN-001）。決まりは同じでも、新しく掛かる速報が出る（AC07 (1)(2)(16)(20)）。前へ出した津波のカードが伸びて、緊急地震速報のカードを新しく覆い、予報だったその速報が後で警報になった時は、今の決まり（P4-EEW-FRONT-001 の AC01 (1)(2)、DS-LAYER-63）のまま、速報が前へ戻る。覆われた時にもう警報だった速報は戻らない（AC01 (2) の F4） (3) 受信 1 回・描画 1 回でカードを組む回数は増えない（上げた状態の受信 1 回で 3 回のまま。P4-EEW2-T03 の期待を変えない）。津波のカードの区域と観測点を割り直すのは、値・日付・観測点の表・上限のどれかが替わった時だけで、ページ送り・分の替わり・押下では割り直さない。上限が替わった時に、前の上限の割りを返さない。高さを決めるのに読む地震の行は、先頭 10 行まで (4) 同じ値・同じ日付・同じ表示スケールなら、いつも同じ高さ。前の高さを覚えない (5) px の数は tokens.ts と、今ある行の高さの値から計算し、402.5・132・1000 を新しい所に書かない。表示スケールごとの値・分岐を足さない",
         "evidenceRefs": [
           "reconstruction/src/display/screen/frame.ts",
           "reconstruction/src/display/screen/layout.ts",
@@ -401,7 +403,7 @@
       "仕組みは最小にする。足すのは、残りの高さを津波のカードへ渡す 1 本と、カードを作れたかの関数 1 つと、画面の値の欄 1 つだけ。状態は足さない",
       "契約の適合のレビューは Claude の子・Codex・Gemini、コードの品質のレビューは Claude の子・Codex（覆いと押下の判定が、伸びた矩形で動くため）。互いの結果を見せない",
       "配送の前に、統合担当が、能登の 16:22・20:30・01:58 と、特別警報の 2 ページを、100% と 80% の製品の画面で撮って見る",
-      "統合担当が、配送の前までに作者に見せる物: AC07 (1)（緊急地震速報 5 件以上の時の覆い）と、AC07 (16)（右の列が、緊急地震速報に新しく掛かる日。図で）"
+      "統合担当が、配送の前までに作者に見せる物: AC07 (1)（緊急地震速報 5 件以上の時の覆い）と、AC07 (16)（右の列が、緊急地震速報に新しく掛かる日。図で）と、AC07 (20)（前へ出した地震 24時間の覆い）"
     ],
     "unresolvedQuestions": []
   }
