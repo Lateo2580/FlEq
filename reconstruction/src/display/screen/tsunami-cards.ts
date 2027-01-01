@@ -133,7 +133,7 @@ type Block = Readonly<{ over: readonly string[]; side: ShellGroup | null; items:
 type Section = Readonly<{ head: ShellRow | null; blocks: readonly Block[]; fresh?: boolean }>; // fresh はページを替えてから始める
 type Page = Readonly<{ rows: readonly ShellRow[]; height: number }>;
 
-// 同じ箱の 2 つ目からの区域は、上に線を引く。折れた到達を、隣の区域の物と読ませない（P4-TCD-AC03 (8)）。区域の行の最初の字は、いつも名前
+// 同じ箱の 2 つ目からの区域は、上に線を引く。折れた到達を、隣の区域の物と読ませない（P4-TCD-AC03 (6)）。区域の行の最初の字は、いつも名前
 const ruled = ([[name, ...beside], ...below]: readonly Line[]): Line[] => [[{ ...name, token: "tsunami-name-next" }, ...beside], ...below];
 
 // 中のページの割り。続きのページでも、小見出しと箱と高さの字を出し直す（AC03 (3)(4)）
