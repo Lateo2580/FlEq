@@ -5,6 +5,7 @@ import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types"
 import { screenFrame } from "../../src/display/screen/frame";
 import { paginateColumn } from "../../src/display/screen/layout";
 import { warningCards } from "../../src/display/screen/warning-cards";
+import { fixture } from "../display-wire/display-wire-fixture";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
 
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
@@ -71,7 +72,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(p6.pages[0].cards.map((slice) => slice.id)).toEqual(["A"]);
   });
 
-  it("P7・P8・P9: 右の列は 1 ページなら伸ばさず、2 ページ以上は表示の行を数え、1 枚だけのページは列いっぱい。8 ページ以上は点なし", () => {
+  it("P7・P8・P9: 右の列は 1 ページなら伸ばさず、2 ページ以上は表示の行を数え、どのページも下の端を揃える。8 ページ以上は点なし", () => {
     const p7 = check("right", [card("Y", "right", { forms: [form(90, rows(3))] })]);
     expect(p7.pages[0].cards[0].rect).toEqual(rect(1340, 40, 540, 390));
     expect(p7.pages[0].mark).toBeNull();
@@ -82,7 +83,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(counts(p8, "Y")).toEqual([5, 8, 7]);
     expect(p8.pages.map((page) => page.cards.map((slice) => slice.id))).toEqual([["X", "Y"], ["Y"], ["Y"]]);
     expect(p8.pages[0].cards.map((slice) => slice.rect)).toEqual([rect(1340, 40, 540, 290), rect(1340, 347, 540, 635.5)]);
-    expect(p8.pages[1].cards[0].rect).toEqual(rect(1340, 40, 540, 1000));
+    expect(p8.pages[1].cards[0].rect).toEqual(rect(1340, 40, 540, 942.5));
     expect(p8.pages.map((page) => page.mark)).toEqual([0, 1, 2].map((page) => ({ cardId: "Y", page, pages: 3 })));
 
     const p9 = check("right", [card("Y", "right", { forms: [form(90, rows(70))] })]);
@@ -100,6 +101,29 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(p11.pages[0].cards.map((slice) => [slice.id, slice.rect])).toEqual([["A", rect(40, 40, 540, 700)]]);
   });
 
+  // P4-CHT-T01 受入条件（P4-CHT-AC01）: 製品の気象の警報のカード。区域は福井県の電文の、市町村等の並びから
+  it("P4-CHT-T01: 2 ページ以上の右の列は、いちばん下のカードだけが伸びて下の端が揃い、1 ページなら中身の高さ", () => {
+    const xml = fixture("synthetic_VPWS50_fukui_base"), start = xml.indexOf('<Information type="気象警報・注意報（市町村等）">'), NAMES = { "03": "レベル３大雨警報", "05": "暴風警報", "07": "波浪警報", "08": "レベル３高潮警報", "33": "大雨特別警報", "43": "大雨危険警報" };
+    const cities = [...xml.slice(start, xml.indexOf("</Information>", start)).matchAll(/<Item>[\s\S]*?<\/Item>/g)].flatMap(([item]) => {
+      const kinds = [...item.matchAll(/<Kind>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)].map(([, code]) => code).filter((code) => ["03", "05", "07", "08"].includes(code));
+      return kinds.length === 0 ? [] : [...item.matchAll(/<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)].map(([, code]) => [code, kinds] as const);
+    });
+    // extra は、前の n 件に足す種別
+    const look = (count: number, extra = "", n = 0) => {
+      const prefs = new Map<string, string[][]>();
+      for (const [i, [code, kinds]] of cities.slice(0, count).entries()) prefs.set(code.slice(0, 2), [...(prefs.get(code.slice(0, 2)) ?? []), [code, "", [...kinds, ...(i < n ? [extra] : [])].join(" ")]]);
+      const items = [...prefs].map(([pref, areas]) => ({ k: "weatherCurrent.area", op: "normal", time: "2026-09-21T12:40:00+09:00", facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: areas }, { role: "phenomena", rows: Object.entries(NAMES) }] }));
+      const full = (list: readonly unknown[]) => ({ delivery: "full", wire: { items: list } }), made = warningCards({ current: { weatherCurrent: full(items), landslide: full([]) } } as unknown as DisplayWireSnapshot, 0).map((make) => make());
+      // [上の端, 高さ, 本文の行の数]
+      return check("right", made).pages.map((page) => page.cards.map((slice) => [slice.rect.y, slice.rect.h, slice.rows.filter((item) => item.id != null).length]));
+    };
+    expect(cities.length).toBeGreaterThanOrEqual(195);
+    const seen = [look(1), look(51), look(51, "43", 3), look(51, "33", 3)];
+    expect(seen).toEqual([[[[40, 196, 1]]], [[[40, 965.5, 13]], [[40, 965.5, 3]]], [[[40, 196, 1], [253, 716, 10]], [[40, 929, 6]]],
+      [[[40, 135.5, 0], [192.5, 196, 1], [405.5, 535, 7]], [[40, 135.5, 0], [192.5, 748, 9]]]]);
+    for (const pages of seen.slice(1)) expect(new Set(pages.map((page) => page[page.length - 1]).map(([y, h]) => y + h)).size).toBe(1);
+  });
+
   // P4-CCD-T02 契約境界（P4-CCD-AC03）: 列の 1 ページ目だけの行
   it("P4-CCD-T02: firstPage の行は 1 ページ目に 1 回だけ出て、その分の行は次のページへ送られ、2 ページ目から後に空きを残さない", () => {
     const low = (id: string, place: number, head: number, first: number) => card(id, "right", { place, forms: [{ ...form(head, []), firstPage: [row(first, `${id} の文`)] }] });
@@ -110,7 +134,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
       [["A", 200.5, ["head", "A の文"]], ...[1, 2, 3, 4].map(() => ["A", 151, ["head"]])]);
     // いちばん高い 2 枚と本文の無い 264px の 1 枚: 1 ページ目に本文の行は入らず、2 ページ目から全部出る（P4-CCD-RES-01）
     const full = check("right", [low("A", -3, 188.5, 124.5), low("B", -2, 188.5, 124.5), card("S", "right", { forms: [form(264, [])] }), long]);
-    expect(full.pages[0].cards.map((slice) => [slice.id, slice.rect.y, slice.rect.h])).toEqual([["A", 40, 313], ["B", 370, 313], ["S", 700, 309.5]]);
+    expect(full.pages[0].cards.map((slice) => [slice.id, slice.rect.y, slice.rect.h])).toEqual([["A", 40, 313], ["B", 370, 313], ["S", 700, 317.5]]);
     expect(full.pages[1].cards.map((slice) => slice.id)).toEqual(["A", "B", "S", "W"]);
   });
 
