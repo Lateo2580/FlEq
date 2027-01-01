@@ -43,7 +43,7 @@ const t04 = ({ groups, collide }) => [
 const slots = (snapshot) => Array.from({ length: snapshot.smokeSlots ?? 0 }, (_, i) => ({ id: "e" + i, column: "right", place: 0, take: 0, slot: i, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
   forms: [{ head: [head("緊急 " + i)], body: [], maxPages: null, minBodyRows: 0 }] }));
 // 本文の字と slot のカードの数は snapshot の欄から取る（同じ構造・同じ件数で字だけを替える、AC09 (2)）
-const besideCard = (height, coveredName) => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, coveredName, forms: [{ head: [{ ...head("ほかのカード"), height }], body: [], maxPages: null, minBodyRows: 0 }] }); const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => besideCard(snapshot.smokeQuake.beside, snapshot.smokeQuake.name)]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない）と、その箱の覆われた時の名前（省ける、P4-CVN-T02） */ /* P4-TCD-T05: 製品の津波・地震・緊急地震速報のカード */ const source = (snapshot, nowMs, stations) => snapshot.smokeTsunami === true ? [...(snapshot.smokeAbove == null ? [] : [() => besideCard(snapshot.smokeAbove)]), ...tsunamiCards(snapshot, nowMs, stations), ...quakeCards(snapshot, nowMs), ...eewCards(snapshot, nowMs)] : snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
+const besideCard = (height, coveredName) => ({ id: "beside", column: "left", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, coveredName, forms: [{ head: [{ ...head("ほかのカード"), height }], body: [], maxPages: null, minBodyRows: 0 }] }); const quake = (snapshot) => [...quakeCards(snapshot, snapshot.smokeQuake.now), ...(snapshot.smokeQuake.beside === 0 ? [] : [() => besideCard(snapshot.smokeQuake.beside, snapshot.smokeQuake.name)]), ...slots(snapshot).map((card) => () => card)]; /* P4-QCD-T04: 製品の地震 24時間のカード。smokeQuake は画面の時計と、左の列で先に高さを取る箱の高さ（0 なら置かない）と、その箱の覆われた時の名前（省ける、P4-CVN-T02） */ /* P4-TCD-T05: 製品の津波・地震・緊急地震速報のカード */ const source = (snapshot, nowMs, stations) => snapshot.smokeTsunami === true ? [...(snapshot.smokeAbove == null ? [] : [() => besideCard(snapshot.smokeAbove)]), ...quakeCards(snapshot, nowMs, stations), ...eewCards(snapshot, nowMs)] : snapshot.smokeQuake != null ? quake(snapshot) : snapshot.smokeEew === true ? [...eewCards(snapshot, 0), ...(snapshot.smokeUnder === true ? [() => ({ id: "under", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null, forms: [{ head: [head("下のカード")], body: [], maxPages: null, minBodyRows: 0 }] })] : [])] /* P4-EEW2-AC08: 製品の緊急地震速報の source に current.eew.wire の手製の wire */ : (snapshot.smokeT04 != null ? t04(snapshot.smokeT04) : [
   { id: "t1", column: "right", place: 0, take: 0, slot: null, mayHide: false, opened: null, token: null, inner: null, report: null, cancelHeight: null,
     forms: [{ head: [head("見出し")], body: (snapshot.smokeTexts ?? []).map((text, i) => row(100, text, i % 2 === 0 ? "ink" : "bogus-token")), maxPages: null, minBodyRows: 1 }] },
   ...slots(snapshot),
@@ -51,7 +51,9 @@ const besideCard = (height, coveredName) => ({ id: "beside", column: "left", pla
 // P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
 const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
 const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
-import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); export { CARD_SOURCES };
+import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" });
+// 津波のカードの上限は、先に集めたカードから決まる（P4-CHT-AC02）。製品と同じく、地震と緊急地震速報より後の登録にする
+CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeTsunami === true ? tsunamiCards(snapshot, nowMs, stations, room) : []), max: 2, title: "津波情報" }); export { CARD_SOURCES };
 `);
 const mainPath = join(modules, "main.js");
 let main = readFileSync(mainPath, "utf8");
@@ -395,7 +397,7 @@ async function run() {
   const behind = (x, y) => evaluate(`document.elementsFromPoint(${x}, ${y}).some((node) => node.closest("#cards-middle .card")?.textContent.startsWith("見出し"))`);
   const same80 = (got, want) => JSON.stringify(got) === JSON.stringify(want);
   server.publishWire(scaled(80, 1), true);
-  const dsc = { painted: await dscPainted(), clock: await boxOf(CLOCK), eew: await boxOf(FIRST), behind: await behind(1400, 1040) };
+  const dsc = { painted: await dscPainted(), clock: await boxOf(CLOCK), eew: await boxOf(FIRST), behind: await behind(1400, 1000) };
   check("P4-DSC-T05 80% の時計とカードの矩形、後ろの層のカードが縮める前の 1080 を越えた所でも切れずに出る", dsc.painted && same80(dsc.clock, [32, 984, 432, 64]) && same80(dsc.eew, [1456, 32, 432, 1016]) && dsc.behind, JSON.stringify(dsc));
   // 張り直しの次の 1 通で行が消える前に、同じ evaluate の中で描いて測る
   await until(`window.__count().frames === 0`, 3000);
@@ -406,11 +408,11 @@ async function run() {
   check("P4-DSC-T05 80% の「画面の更新が止まっています」は高さ 38.4・上端 32・左右の中央 960", same80(stopped, ["画面の更新が止まっています", 32, 38.4, 960]), JSON.stringify(stopped));
   await until(`document.getElementById("status") == null && window.__count().frames === 0`, 5000);
   const swap = { held: await hold(), received: await deliver(scaled(90, 1)) };
-  await click(1400, 1040);
+  await click(1400, 1000);
   Object.assign(swap, { released: await release(), before: await rightAt() });
   server.publishWire(scaled(80, 1), true);
   Object.assign(swap, { painted: await dscPainted(), still: await rightAt() });
-  await click(1400, 1040);
+  await click(1400, 1000);
   swap.after = await until(`(${parentOf("見出し")}) === "cards-top"`, 3000);
   check("P4-DSC-T05 表示スケールの替わった値を描く前の押下は効かず、描いた後の押下は見えているカードに当たる", swap.held && swap.received && swap.released && swap.before === "cards-middle" && swap.painted && swap.still === "cards-middle" && swap.after, JSON.stringify(swap));
   server.publishWire(scaled(90, 6, 1), true);
@@ -421,7 +423,7 @@ async function run() {
   await send("Emulation.setDeviceMetricsOverride", { width: 960, height: 540, deviceScaleFactor: 1, mobile: false });
   await sleep(300);
   Object.assign(half, { clock: await boxOf(CLOCK), before: await rightAt() });
-  await click(700, 520);
+  await click(700, 500);
   half.after = await until(`(${parentOf("見出し")}) === "cards-top"`, 3000);
   check("P4-DSC-T05 960×540 の窓の 80% で、時計の左上が (16, 492)、押した点は窓の縮めと表示スケールの両方で割る", half.painted && same80(half.clock?.slice(0, 2), [16, 492]) && half.before === "cards-middle" && half.after, JSON.stringify(half));
   await send("Emulation.setDeviceMetricsOverride", { width: 1920, height: 1080, deviceScaleFactor: 1, mobile: false });
@@ -838,7 +840,7 @@ async function run() {
   results.push({ id: "P4-WCD-AC07 (3) 量った幅（px）", status: "Record", detail: JSON.stringify(warnWidths) });
   if (FONT_DIR != null) check("P4-WCD-AC07 (3) 市町村の名前と種別の字の見積もりが実の幅より小さくなく、見出しの行と「（続き）」が 488px に入る", warnWidths != null && warnWidths.names > 1700 && warnWidths.short.length === 0 && warnWidths.widest <= 488 && warnWidths.heads.every((value) => value <= 488), "上の行の値");
 
-  // P4-QCD-T04（P4-QCD-AC01・AC07）: 能登の 2024-01-01 20:30 の先頭 55 行に当たる手製の値。ふつうの形と、残りが 344.5px の圧縮の形
+  // P4-QCD-T04（P4-QCD-AC01・AC07）: 能登の 2024-01-01 20:30 の先頭 55 行に当たる手製の値。ふつうの形と、残りが 344.5px の圧縮の形。津波の予報は区域の first が欠けていて津波のカードを作れないので、「津波情報あり」が残り、その字の幅も見る（P4-CHT-AC03）
   const QUAKES = [["石川県能登地方", "3.5", "+0", 2, "0211"], [null, null, null, 3, null], ["佐渡付近", "4.1", "-10000", 3, "0211"], ["能登半島沖", "3.6", "-10000", 4, "0211", 1], ["石川県能登地方", "7.6", "+0", 9, "0211", 4], ["石川県能登地方", "6.1", "-10000", 6, "0211", 2]];
   const quakeRows = Array.from({ length: 55 }, (_, i) => { const [hypo, mag, depth, maxInt, code, maxLg = null] = QUAKES[i % QUAKES.length], origin = new Date(Date.UTC(2024, 0, 1, 20, 25 - 3 * i)).toISOString().replace("Z", "+09:00");
     const value = (v) => (v == null ? null : { v, desc: null, cut: false });
@@ -1152,6 +1154,7 @@ async function run() {
     return { ...base, notices, smokeTsunami: true, current: { ...base.current, eew: { ...eew, wire: { cards, composites: [], omitted: 0 } }, tsunami: { ...tsunami, wire: { forecasts, omittedEvents: 0, observations, omittedObservations: 0, composites: [], closed: [] } } } }; };
   const eews = (count, fifth = {}) => Array.from({ length: count }, (_, i) => eewCard(i, { warning: false, ...(i === 4 ? fifth : {}) }));
   const CARD = ".fx-tsunami-card", layerOf = () => evaluate(`document.querySelector("${CARD}")?.parentElement.id ?? null`), pageOf = () => evaluate(`document.querySelector(".fx-tsunami-page")?.textContent ?? null`), words = () => evaluate(`document.querySelector("${CARD}")?.textContent ?? ""`);
+  const layerOfF = () => evaluate(`[...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("F"))?.closest("#cards-top, #cards-middle")?.id ?? null`);
   const layerOfE = () => evaluate(`[...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("E"))?.closest("#cards-top, #cards-middle")?.id ?? null`);
   const heightOf = async () => { const box = await boxOf(CARD); return box == null ? null : Math.round((box.b - box.t) * 10) / 10; }, same = (got, want) => JSON.stringify(got) === JSON.stringify(want);
   const LATE = JST(2024, 1, 1, 23, 59, 55, 500), NEXT = JST(2024, 1, 2, 0, 0, 0, 500);
@@ -1161,12 +1164,14 @@ async function run() {
   const paged = { shown: await show(sea([NIGHT], [seen(top())])), quake: await boxOf(".fx-quakes"), heights: [await heightOf()], pages: [] };
   for (const count of [1, 11, 1]) { await turns(count); paged.pages.push(await pageOf()); }
   paged.heights.push(await heightOf()); paged.after = await boxOf(".fx-quakes");
-  check("P4-TCD-T05 (a) 津波のカードの中のページが 12 回の処理で替わり、高さ 402.5px のままで、地震のカードは動かない", paged.shown && same(paged.pages, ["1/11", "1/11", "2/11"]) && same(paged.heights, [402.5, 402.5]) && paged.quake?.t > 442.5 && same(paged.quake, paged.after), JSON.stringify(paged));
-  // 大津波警報へ上がった石川県能登は 2 ページ目に在り、描いた最初の画面からそのページで、次の処理でも戻らない（P4-TSA-AC04・AC05 (1)）
+  check("P4-TCD-T05 (a) 津波のカードの中のページが 12 回の処理で替わり、高さ 651.5px のままで、地震のカードは動かない", paged.shown && same(paged.pages, ["1/5", "1/5", "2/5"]) && same(paged.heights, [651.5, 651.5]) && paged.quake?.t > 702 && same(paged.quake, paged.after), JSON.stringify(paged));
+  // 大津波警報へ上がった石川県能登は 2 ページ目に在り、カード全体の区分も上がるが、描いた最初の画面からそのページで、次の処理でも戻らない（P4-TSA-AC04・AC05 (1)）。上がった区域が途中のページに在るように、330px のカードを上に置いて、上限を 402.5px にする
   const litNames = () => evaluate(`[...document.querySelectorAll("${CARD} .fx-tsunami-name.is-lit")].map((node) => node.textContent)`);
-  const RAISED = forecast(NIGHT.rows.map((row) => (row.c === "360" ? areaRow("360", "majorWarning", "5m", REACHED) : row))), raisedTo = [await show(sea([RAISED], [seen(top())])), await pageOf(), await litNames()];
+  const RAISED = forecast(NIGHT.rows.map((row) => (row.c === "360" ? areaRow("360", "majorWarning", "5m", REACHED) : row))), capped = (...values) => () => ({ ...sea(...values)(), smokeAbove: 330 }), raisedTo = [];
+  await show(sea([])); await turns(1); raisedTo.push(await show(capped([NIGHT], [seen(top())])), await pageOf(), await show(capped([RAISED], [seen(top())])), await pageOf(), await litNames());
   await turns(1); raisedTo.push(await pageOf());
-  check("P4-TCD-T05 (a) 大津波警報へ上がると、描いた最初の画面から上がった区域のページで、次の処理でも戻らない", same(raisedTo, [true, "2/12", ["石川県能登"], "2/12"]), JSON.stringify(raisedTo));
+  check("P4-TCD-T05 (a) 大津波警報へ上がると、描いた最初の画面から上がった区域のページで、次の処理でも戻らない", same(raisedTo, [true, "1/11", true, "2/12", ["石川県能登"], "2/12"]), JSON.stringify(raisedTo));
+  await show(sea([RAISED], [seen(top())])); // 上のカードを外し、地震のカードを 2 ページ以上に戻す
 
   // 左の列を押して止めても、津波のカードのページだけは進む（AC05 (2)）
   const quakeHead = () => evaluate(`document.querySelector(".fx-quakes")?.textContent.slice(0, 20) ?? null`), stopped = [];
@@ -1178,7 +1183,7 @@ async function run() {
   await show(sea([])); await turns(1); const coast = [await show(sea([NIGHT]))]; await turns(13); coast.push(await pageOf(), await litNames(), await show(sea([NIGHT], [seen(top())])), await pageOf()); await turns(1); coast.push(await pageOf());
   check("P4-TSA-T05 明るい区域の無い 2 ページ目で、最初の海岸の観測が届くと、次の処理で 1 ページ目へ戻る", coast[0] && /^2\//.test(coast[1] ?? "") && same(coast[2], []) && coast[3] && /^2\//.test(coast[4] ?? "") && /^1\//.test(coast[5] ?? ""), JSON.stringify(coast));
   // 同じ 2 ページ目で、石川県能登の引き上げと最初の海岸の観測が同じ値で届く。区域のページへは替えず、次の処理で 1 ページ目、その 12 回後に 2 ページ目で石川県能登が明るい（P4-TSA-D-COAST-FIRST）
-  await show(sea([])); await turns(1); await show(sea([NIGHT])); await turns(13); const first = [await show(sea([RAISED], [seen(top())])), await pageOf(), await litNames()];
+  await show(sea([])); await turns(1); await show(capped([NIGHT])); await turns(13); const first = [await show(capped([RAISED], [seen(top())])), await pageOf(), await litNames()];
   for (const count of [1, 12]) { await turns(count); first.push(await pageOf(), await litNames()); }
   check("P4-TSA-T05 区分の引き上げと最初の海岸の観測が同じ値で届くと、次の処理で 1 ページ目へ戻り、上がった区域は順番の 2 ページ目で明るい", same(first, [true, "2/12", [], "1/12", [], "2/12", ["石川県能登"]]), JSON.stringify(first));
   // P4-TSA-T05（P4-TSA-AC06・AC07 (3)）: 同じ箱の 2 つ目の区域（石川県加賀）と、到達が折れた区域（福井県）が上がる。背景と、到達の字が背景に隠れない事を、描いた DOM で見る
@@ -1203,14 +1208,14 @@ async function run() {
       return [Math.round(card.getBoundingClientRect().height / k * 10) / 10, [...card.querySelectorAll(".row")].filter((row) => row.scrollWidth > row.clientWidth).length, style(".fx-tsunami-num.is-m") === num.m + "px 700", style(".fx-tsunami-box-l") === boxText + "px 700", style(".fx-tsunami-strong") === "30px 700", style(".fx-tsunami-name") === "30px 700"]; })()`), await nameRead()]);
   }
   results.push({ id: "P4-TCD-AC07 描いた字の大きさと、80%・50% の形", status: "Record", detail: JSON.stringify(forms) });
-  check("P4-TCD-T05 (f) 100%・80%・50% で、覆われた時も、津波のカードの高さ（倍率で割った値）は 402.5px、行のはみ出し 0、字の大きさと太さは token のとおりで、覆われた時だけ縦書きの「津波警報」が出る",
-    forms.every(([, count, painted, layer, read, covered]) => painted && Math.abs(read[0] - 402.5) <= 0.3 && read[1] === 0 && same(read.slice(2), [true, true, true, true]) && layer === "cards-middle" && same(covered.map((item) => [item.text, item.inside || FONT_DIR == null, item.front]), count === 0 ? [] : [["津波警報", true, true]])), JSON.stringify(forms));
+  check("P4-TCD-T05 (f) 100%・80%・50% で、覆われた時も、津波のカードの高さ（倍率で割った値）は 651.5px・896.5px・1734.5px、行のはみ出し 0、字の大きさと太さは token のとおりで、覆われた時だけ縦書きの「津波警報」が出る",
+    forms.every(([scale, count, painted, layer, read, covered]) => painted && Math.abs(read[0] - { 100: 651.5, 80: 896.5, 50: 1734.5 }[scale]) <= 0.3 && read[1] === 0 && same(read.slice(2), [true, true, true, true]) && layer === "cards-middle" && same(covered.map((item) => [item.text, item.inside || FONT_DIR == null, item.front]), count === 0 ? [] : [["津波警報", true, true]])), JSON.stringify(forms));
 
   // 同じページのまま 0 時を過ぎると、日が付く。先にカードの無い画面で 1 回処理し、番号を 1 ページ目へ戻す
   const night = { first: [] };
   await fire(LATE); await settle(); await show(sea([])); await turns(1); night.shown = await show(sea([NIGHT], [seen(top())]));
-  for (const ms of [LATE, NEXT]) { await fire(ms); await settle(); night.first.push([await pageOf(), /最大 (1日 )?16:21/.exec(await words())?.[0]]); }
-  check("P4-TCD-T05 (b) 0 時を過ぎると、同じページのまま観測の時刻に「1日」が付く", night.shown && same(night.first, [["1/11", "最大 16:21"], ["1/11", "最大 1日 16:21"]]), JSON.stringify(night));
+  for (const ms of [LATE, NEXT]) { await fire(ms); await settle(); night.first.push([await pageOf(), await heightOf(), /最大 (1日 )?16:21/.exec(await words())?.[0]]); }
+  check("P4-TCD-T05 (b) 0 時を過ぎると、同じページのまま観測の時刻に「1日」が付き、地震の日付の行の分だけ津波のカードが低くなる", night.shown && same(night.first, [["1/5", 651.5, "最大 16:21"], ["1/5", 606, "最大 1日 16:21"]]), JSON.stringify(night));
 
   // 日付が替わってから描くまでの押下は効かない。描いた後は前へ出て、もう 1 回で戻る
   const press = { at: [], names: [] };
@@ -1234,14 +1239,14 @@ async function run() {
   }
   check("P4-TCD-T05 (d) 訓練・試験のカードが、緊急地震速報 4 件・5 件とお知らせの行 2 つに覆われても、下の行の「訓練」「試験」の全部が見える", same(drills, ["訓練", "訓練", "試験", "試験"].map((word) => [true, 398.5, "cards-middle", 2, [word, true, 24]])), JSON.stringify(drills));
 
-  // 前に出した津波のカードが低くなり、E が警報に上がり、0 時の日付で高くなってまた E に重なる
-  const LOW = [[forecast([areaRow("360", "warning", "3m", REACHED)])], [seen(top({ name: cut("とても長い名前の観測点一"), cond: cut("重要"), hCond: cut("上昇中") }))]], over = { heights: [], at: [] };
-  const note = async () => { await settle(); over.heights.push(await heightOf()); over.at.push([await layerOf(), await layerOfE()]); };
-  await fire(LATE); await settle(); await show(sea([NIGHT], [seen(top())], eews(6)));
+  // 前に出した津波のカードが低くなって F から離れ、F が警報に上がり、0 時の日付で高くなってまた F に重なる。低い時に離れるように、設定した地域のカードの代わりの 330px を上に置く（上限は下の限りの 402.5px）
+  const LOW = [[forecast([areaRow("360", "warning", "3m", REACHED)])], [seen(top({ name: cut("とても長い名前の観測点一"), cond: cut("重要"), hCond: cut("上昇中") }))]], over = { heights: [], at: [] }, six = (values, warning = false) => () => ({ ...sea(...values, eews(6).map((card, i) => (i === 5 ? { ...card, warning } : card)))(), smokeAbove: 330 });
+  const note = async () => { await settle(); over.heights.push(await heightOf()); over.at.push([await layerOf(), await layerOfF()]); };
+  await fire(LATE); await settle(); await show(six([[NIGHT], [seen(top())]]));
   const covered = await boxOf(CARD); await tap(covered.r - 12, covered.t + 300); await note();
-  await show(sea(...LOW, eews(6))); await note(); await show(sea(...LOW, eews(6, { warning: true }))); await note();
+  await show(six(LOW)); await note(); await show(six(LOW, true)); await note();
   await fire(NEXT); await note();
-  check("P4-TCD-T05 (e) 低くなった間に警報へ上がった E に、0 時の日付で高くなった津波のカードがまた重なると、次の受信を待たずに津波のカードが下がる", same(over.heights, [402.5, 315.5, 315.5, 357]) && same(over.at, [["cards-top", "cards-middle"], ["cards-top", "cards-top"], ["cards-top", "cards-top"], ["cards-middle", "cards-top"]]), JSON.stringify(over));
+  check("P4-TCD-T05 (e) 低くなった間に警報へ上がった F に、0 時の日付で高くなった津波のカードがまた重なると、次の受信を待たずに津波のカードが下がる", same(over.heights, [402.5, 315.5, 315.5, 357]) && same(over.at, [["cards-top", "cards-middle"], ["cards-top", "cards-top"], ["cards-top", "cards-top"], ["cards-middle", "cards-top"]]), JSON.stringify(over));
 
   // AC07 (7): 製品のカードの行の字を、本物の書体と字の間で量り、置き場と比べる
   const widths = await evaluate(`(async () => { const { tsunamiCards, wide } = await import("/display/tsunami-cards.js"), { areaName } = await import("/display/area-names.js"), { LAYOUT } = await import("/display/tokens.js"), T = LAYOUT.tsunamiCard, ctx = document.createElement("canvas").getContext("2d");
@@ -1296,22 +1301,22 @@ async function run() {
 
   // (a) 一覧がそろうとページが増える。見出しを採ってから増えたページが描かれるまでの長さも 1 回量る
   let from = await count(); detailAnswer = noto;
-  await evaluate(`(() => { new MutationObserver((_, watch) => { if (document.querySelector(".fx-tsunami-page")?.textContent === "1/24") { window.__listed = performance.now(); watch.disconnect(); } }).observe(document.body, { subtree: true, childList: true, characterData: true }); return true; })()`);
-  wave.first = [await show(sea([NIGHT], [report(1, 1, 26)])), await pageIs("1/24"), await asked(from)];
+  await evaluate(`(() => { new MutationObserver((_, watch) => { if (document.querySelector(".fx-tsunami-page")?.textContent === "1/10") { window.__listed = performance.now(); watch.disconnect(); } }).observe(document.body, { subtree: true, childList: true, characterData: true }); return true; })()`);
+  wave.first = [await show(sea([NIGHT], [report(1, 1, 26)])), await pageIs("1/10"), await asked(from)];
   results.push({ id: "P4-TSS-AC05 (1) 見出しを採ってから、一覧の在るページが描かれるまで（26 地点、手元の smoke、ms）", status: "Record", detail: String(await evaluate(`window.__listed - performance.getEntriesByName("fleq:s0:received:smoke:${sequence}", "mark")[0].startTime`)) });
   // 観測点のページの時に次の版。遅い答えの間は一覧が無く、次の処理で 1 ページ目へ戻り、届くとその場で描き直す
-  await turns(15 * 12 + 1); from = await count(); await evaluate(SHUT_ASKS);
-  wave.next = [await pageOf(), await show(sea([NIGHT], [report(1, 2, 26)])), await pageOf()]; await turns(1); wave.next.push(await pageOf()); await open(); wave.next.push(await pageIs("1/24"), await asked(from));
+  await turns(5 * 12 + 1); from = await count(); await evaluate(SHUT_ASKS);
+  wave.next = [await pageOf(), await show(sea([NIGHT], [report(1, 2, 26)])), await pageOf()]; await turns(1); wave.next.push(await pageOf()); await open(); wave.next.push(await pageIs("1/10"), await asked(from));
   // 版の替わりと同時の 503。30 秒の前は要求せず、後の 1 秒の処理で取り直す。画面の時計は、止めて手で進める
   from = await count(); detailAnswer = refuse("unavailable"); await evaluate(`(window.__still = performance.now(), true)`);
-  wave.fault = [await show(sea([NIGHT], [report(1, 3, 26)])), await pageIs("1/12"), await noDetailFault()]; await turns(11 * 12); wave.fault.push(await pageOf(), (await words()).includes(faultWords));
-  detailAnswer = noto; await later(29_900); wave.fault.push((await asked(from)).length); await later(200); wave.fault.push(await pageIs("12/24"), (await words()).includes(faultWords), await asked(from), await noDetailFault(), (await asks(from)).map(({ streamId }) => streamId)); await evaluate(`(window.__skew += 31_000, window.__still = null, true)`);
+  wave.fault = [await show(sea([NIGHT], [report(1, 3, 26)])), await pageIs("1/6"), await noDetailFault()]; await turns(5 * 12); wave.fault.push(await pageOf(), (await words()).includes(faultWords));
+  detailAnswer = noto; await later(29_900); wave.fault.push((await asked(from)).length); await later(200); wave.fault.push(await pageIs("6/10"), (await words()).includes(faultWords), await asked(from), await noDetailFault(), (await asks(from)).map(({ streamId }) => streamId)); await evaluate(`(window.__skew += 31_000, window.__still = null, true)`);
   check("P4-TSS-T04 (a) 一覧がそろうとページが増え、次の版で 1 ページ目へ戻り、503 で 1 行に替わり、30 秒の後の取り直しで一覧が出る", same(wave, {
-    first: [true, true, [[1, 1, 0, false]]], next: ["16/24", true, "11/11", "1/11", true, [[1, 2, 0, false]]], fault: [true, true, true, "12/12", true, 1, true, false, [[1, 3, 0, false], [1, 3, 0, false]], true, ["smoke", "smoke"]] }), JSON.stringify(wave));
+    first: [true, true, [[1, 1, 0, false]]], next: ["6/10", true, "5/5", "1/5", true, [[1, 2, 0, false]]], fault: [true, true, true, "6/6", true, 1, true, false, [[1, 3, 0, false], [1, 3, 0, false]], true, ["smoke", "smoke"]] }), JSON.stringify(wave));
 
   // P4-SET-T05 (p): 版が字でない見出しをはさんでも、次の正しい版で 1 ページ目へ戻る
-  const mend = [await show(sea([NIGHT], [report(1, 4, 26)])), await pagesAre(24)]; await turns(1); await turns(15 * 12); mend.push(await pageOf(), await show(sea([NIGHT], [{ ...report(1, 5, 26), ref: { id: hex(1), rev: { toString: null } } }])), (await words()).includes("輪島港"), await show(sea([NIGHT], [report(1, 6, 26)])), await pagesAre(24)); await turns(1); mend.push(await pageOf());
-  check("P4-SET-T05 (p) 観測点の一覧を見ている時に、版が壊れた見出しと正しい新しい版が続いても、一覧がそろい、1 ページ目へ戻る。壊れた見出しの間も輪島港の観測は出ている", same(mend, [true, true, "16/24", true, true, true, true, "1/24"]), JSON.stringify(mend));
+  const mend = [await show(sea([NIGHT], [report(1, 4, 26)])), await pagesAre(10)]; await turns(1); await turns(5 * 12); mend.push(await pageOf(), await show(sea([NIGHT], [{ ...report(1, 5, 26), ref: { id: hex(1), rev: { toString: null } } }])), (await words()).includes("輪島港"), await show(sea([NIGHT], [report(1, 6, 26)])), await pagesAre(10)); await turns(1); mend.push(await pageOf());
+  check("P4-SET-T05 (p) 観測点の一覧を見ている時に、版が壊れた見出しと正しい新しい版が続いても、一覧がそろい、1 ページ目へ戻る。壊れた見出しの間も輪島港の観測は出ている", same(mend, [true, true, "6/10", true, true, true, true, "1/10"]), JSON.stringify(mend));
 
   // 要求の順と打ち切り: 250 地点は 3 回、見出し 2 つは 1 つずつ、途中の版の替わりは前の要求をその場で切る、409 の後の版の替わりはすぐ
   const many = pageOk(Array.from({ length: 250 }, (_, i) => station([`観測点${i}`, "0.5m"], i))), order = {};
@@ -1319,23 +1324,23 @@ async function run() {
   order.pages = [await show(sea([NIGHT], [report(2, 1, 250), report(3, 1, 26, top(), "VTSE52")])), await arrives(from + 4), await until(`window.__asks.every(({ live }) => !live)`), await asked(from)];
   from = await count(); await evaluate(SHUT_ASKS);
   order.cut = [await show(sea([NIGHT], [report(2, 2, 250)])), await arrives(from + 1)]; detailAnswer = refuse("versionChanged"); await drop();
-  order.cut.push(await show(sea([NIGHT], [report(2, 3, 250)])), await arrives(from + 2), await pagesAre(12), await asked(from));
-  detailAnswer = noto; order.after409 = [await show(sea([NIGHT], [report(2, 4, 26)])), await pagesAre(24), (await asked(from)).length];
+  order.cut.push(await show(sea([NIGHT], [report(2, 3, 250)])), await arrives(from + 2), await pagesAre(6), await asked(from));
+  detailAnswer = noto; order.after409 = [await show(sea([NIGHT], [report(2, 4, 26)])), await pagesAre(10), (await asked(from)).length];
   check("P4-TSS-T04 複数ページと 2 つの見出しは 1 要求ずつ、版の替わりで前の要求が切れ、409 の後は次の版ですぐ取る", same(order, {
     pages: [true, true, true, [[2, 1, 0, false], [3, 1, 0, false], [2, 1, 1, false], [2, 1, 2, false]]], cut: [true, true, true, true, true, [[2, 2, 0, true], [2, 3, 0, false]]], after409: [true, true, 3] }), JSON.stringify(order));
 
   // 描く前に値を 2 つ受けても、1 つ目で付いた「1 ページ目へ戻る」印は残る
-  await turns(15 * 12 + 1); const twice = [await pageOf(), await hold()];
+  await turns(5 * 12 + 1); const twice = [await pageOf(), await hold()];
   for (let i = 0; i < 2; i++) twice.push(await deliver({ ...sea([NIGHT], [report(2, 5, 0)])(), sequence: ++sequence }));
   twice.push(await release()); await settle(); twice.push(await pageOf()); await turns(1); twice.push(await pageOf());
-  check("P4-TSS-T04 描く前に値を 2 つ受けても、次の 1 秒の処理で 1 ページ目へ戻る", same(twice, ["16/24", true, true, true, true, "11/11", "1/11"]), JSON.stringify(twice));
+  check("P4-TSS-T04 描く前に値を 2 つ受けても、次の 1 秒の処理で 1 ページ目へ戻る", same(twice, ["6/10", true, true, true, true, "5/5", "1/5"]), JSON.stringify(twice));
 
   // 2/2 の観測点のページを見ている間に、同じ区分の区域の追加（一覧が 2 ページ目から 3 ページ目へずれる）と観測の続報が、描く前に続けて届く。逆の順、間に津波の替わらない値をはさむ列、左の列を止めた時も同じ。
   // 区域のページを見ている間に、描く前に続報が届いた時は、1 ページ目へ戻らず、足された区域の在る 2 ページ目へ替わって、そこから 12 秒を数える（P4-TSS-AC03 (4)、P4-TSA-AC04）
   detailAnswer = pageOk([station(["海岸の観測点", "0.5m"], 0)]);
-  const spread = (count, rev) => sea([forecast(["360", "361", "350", "370"].slice(0, count).map((c) => areaRow(c, "warning", "3m")))], [report(7, rev, 1)]), seen2 = {};
-  for (const [name, page, held, steps] of [["追加→続報", 2, false, [[4, 1], [4, 2]]], ["続報→追加", 2, false, [[1, 2], [4, 2]]], ["追加→同じ値→続報", 2, false, [[4, 1], [4, 1], [4, 2]]], ["止めた列", 2, true, [[4, 1], [4, 2]]], ["区域のページ", 1, false, [[4, 1], [4, 2]]]]) {
-    await show(sea([])); await turns(1); await show(spread(1, 1)); await pageIs("1/2"); await turns(page === 1 ? 5 : 13);
+  const spread = (count, rev) => sea([forecast(["360", "361", "350", "370", "340", "341", "240", "520"].slice(0, count).map((c) => areaRow(c, "warning", "3m")))], [report(7, rev, 1)]), seen2 = {};
+  for (const [name, page, held, steps] of [["追加→続報", 2, false, [[8, 1], [8, 2]]], ["続報→追加", 2, false, [[7, 2], [8, 2]]], ["追加→同じ値→続報", 2, false, [[8, 1], [8, 1], [8, 2]]], ["止めた列", 2, true, [[8, 1], [8, 2]]], ["区域のページ", 1, false, [[8, 1], [8, 2]]]]) {
+    await show(sea([])); await turns(1); await show(spread(7, 1)); await pageIs("1/2"); await turns(page === 1 ? 5 : 13);
     if (held) { const next = await boxOf("#press-next-left"); await tap(next.x, next.y); }
     const got = [await pageOf(), await hold()];
     for (const step of steps) { sequence += 1; got.push(await deliver({ ...spread(...step)(), sequence })); } // 番号を進めてから値を作る。先に作ると、1 つ目の値が前と同じ内容版になり、区域の追加が判定に入らない
@@ -1348,11 +1353,10 @@ async function run() {
 
   // 5 秒: 下の限りは画面の時計で、上の限りは製品が渡す値で見る
   from = await count(); await evaluate(SHUT_ASKS);
-  const late = [await show(sea([NIGHT], [report(2, 6, 26)])), await until(`window.__asks.at(-1).dropped`, 60_000), await pagesAre(12)], [{ ms: held }] = await asks(from); await drop();
+  const late = [await show(sea([NIGHT], [report(2, 6, 26)])), await until(`window.__asks.at(-1).dropped`, 60_000), await pagesAre(6)], [{ ms: held }] = await asks(from); await drop();
   check("P4-TSS-T04 答えの来ない要求は 5 秒で切れて、1 行が出る", same(late, [true, true, true]) && held >= 4_900 && (await evaluate(`window.__limit`)) === 5_000, JSON.stringify([late, held]));
 
   // (b) 覆いと、描くまでの押下
-  const layerOfF = () => evaluate(`[...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("F"))?.closest("#cards-top, #cards-middle")?.id ?? null`);
   const quiet = pageOk(["七尾港", "輪島港", "富山", "金沢"].map((name, i) => station([name, "観測中"], i))), one = [forecast([areaRow("360", "warning", "3m", "津波到達中と推測")])];
   const six = (warning) => Array.from({ length: 6 }, (_, i) => eewCard(i, { warning: warning && i === 5 })), under = (rev, warning) => () => ({ ...sea(one, [report(4, rev, 4, null)], six(warning))(), smokeAbove: 376 });
   const over = []; const note = async () => { await settle(); over.push([await heightOf(), await layerOf(), await layerOfF()]); };
@@ -1371,7 +1375,7 @@ async function run() {
   const five = (warning) => sea(one, [report(4, 3, 4, null)], six(false).slice(0, 5).map((card, i) => (i === 4 ? { ...card, warning } : card))), grown = [];
   const grow = async () => { await settle(); grown.push([await layerOf(), await layerOfE(), await probe(`[document.querySelector("${CARD}"), [...document.querySelectorAll(".fx-eewc")].find((node) => node.textContent.startsWith("E"))].map((node) => { const r = node.getBoundingClientRect(); return [r.top, r.bottom, node.closest(".dim") != null]; })`)]); };
   await show(sea([])); await evaluate(SHUT_ASKS); await show(five(false)); await pressCard(); await grow(); await show(five(true)); await grow(); await open(); await until(`document.querySelector(".fx-tsunami-page") != null`); await grow();
-  check("P4-TSS-T04 (b) 手前の津波のカードは、一覧がそろって伸びると、先に警報になった E の上端 26px を覆い、E の全体が暗くなる", same(grown, [["cards-top", "cards-top", [[40, 314, false], [379, 701, false]]], ["cards-top", "cards-top", [[40, 314, false], [379, 701, false]]], ["cards-top", "cards-middle", [[40, 405, false], [379, 701, true]]]]), JSON.stringify(grown));
+  check("P4-TSS-T04 (b) 手前の津波のカードは、一覧がそろって伸びると、先に警報になった E の上端 71.5px を覆い、E の全体が暗くなる", same(grown, [["cards-top", "cards-top", [[40, 314, false], [379, 701, false]]], ["cards-top", "cards-top", [[40, 314, false], [379, 701, false]]], ["cards-top", "cards-middle", [[40, 450.5, false], [379, 701, true]]]]), JSON.stringify(grown));
   check("P4-TSS-T04 同時に出ている要求は、いつも 1 つまで", (await evaluate(`window.__most`)) === 1, String(await evaluate(`window.__most`)));
   closing = sea([NIGHT], [report(5, 1, 26), report(6, 1, 26, top(), "VTSE52")])();
   detailAnswer = refuse("unavailable");
