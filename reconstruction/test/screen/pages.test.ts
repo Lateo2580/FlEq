@@ -497,6 +497,12 @@ describe("P4-TSA-T02 津波のカードは、新着の区域のページへす�
     // 新着の無いまま区分だけが上がれば、次の処理で戻る（P4-TCD-AC05 (3)）。明るい途中の区域は順番
     const nameless = lit(4).run(1).paint(on(6)), after = lit(4).run(10).paint(on(6));
     expect([nameless.at(), nameless.run(1).at(), nameless.run(24).at(), after.at(), after.run(1).at()]).toEqual([[3, "a"], [1, ""], [3, "a"], [3, ""], [1, ""]]);
+    // 実不具合（2027-01-01 の総合レビュー）: 描画より 1 秒の処理が先でも、明るい途中の区域は順番待ちへ戻る。7 回目の処理をまたいでも同じ
+    for (const before of [6, 7]) {
+      const order = (painted: boolean) => { const screen = arrived().run(before).take({ rows: NOTO_AREAS, count: 8 }, [], [], true); return (painted ? screen.paint() : screen).run(1); };
+      expect(order(false).at(), String(before)).toEqual([1, before === 6 ? "ishikawa" : ""]);
+      expect([order(false).at(), order(false).run(12).at()], String(before)).toEqual([order(true).at(), order(true).run(12).at()]);
+    }
   });
 
   it("(d) 観測点のページで続報と新着が重なると、どの順でも 1 ページ目へ戻り、新着は順番で明るい", () => {

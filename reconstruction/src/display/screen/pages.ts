@@ -55,6 +55,7 @@ const stationsMoved = (shown: boolean, before: readonly StationKey[], after: rea
 
 // 1 秒ごとの処理 1 回分の後の、明るい行
 const faded = (lit: News["lit"]): News["lit"] => lit.flatMap((item) => (item.ticks + 1 < LIT_TICKS ? [{ ...item, ticks: item.ticks + 1 }] : []));
+const queued = ({ wait, lit }: News): News["wait"] => [...wait.map((item) => ({ ...item, due: false })), ...lit.filter(({ id }) => !wait.some((item) => item.id === id)).map(({ id }) => ({ id, value: 0, due: false }))];
 // 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved が真か、最初の海岸の観測が出た値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
 function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, back = false): PageState {
   const { tsunamiNews, warningNews } = last, hidden = frame.rightHidden === true;
@@ -66,8 +67,8 @@ function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<strin
   return { ...leftTurn(last, frame), right: columnTurn(last.right, frame.pageCount.right, null, hidden), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami),
     // 据え置く組は、明るさの残りも数えない（P4-WNA-AC03 (4)）
     ...(warningNews == null ? {} : { warningNews: hidden ? warningNews : { ...warningNews, lit: warningNews.lit.flatMap((item) => (frame.rowPages[item.id] == null ? [item] : faded([item]))) } }),
-    // 1 ページ目へ戻したら、そこまでの新着は順番待ち（P4-TSA-AC05 (3)）
-    ...(tsunamiNews == null ? {} : { tsunamiNews: { ...tsunamiNews, lit: faded(tsunamiNews.lit), wait: back ? tsunamiNews.wait.map((item) => ({ ...item, due: false })) : tsunamiNews.wait } }) };
+    // 1 ページ目へ戻したら、そこまでの新着は、明るい途中の区域も順番待ち（P4-TSA-AC05 (3)）。描画より先にこの処理が動いても、描画が先の時（settleTsunami）と同じにする
+    ...(tsunamiNews == null ? {} : { tsunamiNews: back ? { ...tsunamiNews, lit: [], wait: queued(tsunamiNews) } : { ...tsunamiNews, lit: faded(tsunamiNews.lit) } }) };
 }
 
 // 押した後の番号と秒。番号は、時間で進んだ状態ではなく、描いてある画面から数える（P4-SC2-D-FROM-DRAWN）。
