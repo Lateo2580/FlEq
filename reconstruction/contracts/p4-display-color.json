@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "874b73b69468eec61304dd07e105e7a5ac8b9c5e0aace78d13ab0e178a2155c5",
+    "sha256": "cc1aaf869ee14414234dd3f1a5ee63618cce0253411dacf717be36e3c31ac10c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -254,7 +254,7 @@
           "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
           "reconstruction/src/display/screen/main.ts:57 «1708cb05cc38a26b»",
           "reconstruction/src/display/screen/main.ts:160 «590e548c379ec224»",
-          "reconstruction/src/display/screen/main.ts:470 «b29c9f2ef273c7b5»",
+          "reconstruction/src/display/screen/main.ts:470 «c8ad71d452f27d1d»",
           "reconstruction/src/display/screen/index.html:22 «ad38a13e13fba024»",
           "reconstruction/src/display/screen/index.html:25 «54a7602dc93dcf36»"
         ]
