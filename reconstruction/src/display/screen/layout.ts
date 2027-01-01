@@ -254,14 +254,14 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: S
 function build(column: ShellColumn, solved: Solved, box: ShellRect, multi: boolean): ShellColumnPages {
   const { plans, division } = solved;
   const count = division.pages.length;
+  // 右の列の 2 ページ以上は、どのページも下の端を、いちばん下まで届くページに揃える。ページが替わるたびに下の端が動かない（P4-CHT-AC01 (1)）
+  const bottomY = multi && column === "right" ? Math.max(...division.pages.flatMap((page) => page.slice(-1).map((item) => item.y + item.height))) : null;
   const pages: ShellColumnPage[] = division.pages.map((page, p) => {
-    const alone = multi && column === "right" && page.length === 1;
-    const cardsOut: ShellCardSlice[] = page.map((item) => {
+    const cardsOut: ShellCardSlice[] = page.map((item, k) => {
       const { card, form } = plans[item.plan];
       const body = form.body.slice(item.from, item.to);
       const rows = [...form.head, ...(p === 0 ? form.firstPage ?? [] : []), ...(item.cont ? form.body[item.from].continuation : []), ...body];
-      const y = alone ? box.y : item.y;
-      return { id: card.id, rect: rect(box.x, y, box.w, alone ? box.h : item.height), form: card.forms.indexOf(form), rows };
+      return { id: card.id, rect: rect(box.x, item.y, box.w, bottomY != null && k === page.length - 1 ? bottomY - item.y : item.height), form: card.forms.indexOf(form), rows };
     });
     const bottom = cardsOut[cardsOut.length - 1];
     return { cards: cardsOut, mark: multi && bottom != null ? { cardId: bottom.id, page: p, pages: count } : null };

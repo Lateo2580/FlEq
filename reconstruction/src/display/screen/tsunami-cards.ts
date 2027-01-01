@@ -16,7 +16,7 @@ const { letterSpacing, quakeCard: { line: L, stack: G, padY, time: CLOCK }, spac
 const SIZE = C.text, INNER = LAYOUT.left.w - 2 * s5;
 const stack = (count: number): number => count * L + Math.max(count - 1, 0) * G;
 const RULE = s3 + C.divider + s3, FRAME = 2 * T.frame + T.band + s3 + s4;
-// カードの高さの上限（P4-TCD-D-HEIGHT）: 固定の 2 段の下に、小見出し 1 行と 4 行。固定の 2 段が無い日も同じ
+// カードの高さの上限の、下の限り（P4-CHT-D-FLOOR）: 固定の 2 段の下に、小見出し 1 行と 4 行。固定の 2 段が無い日も同じ
 const LIMIT = FRAME + stack(2) + RULE + L * 5 + G * 3 + Math.max(G, s2);
 
 type Kind = TsunamiUnkeyedRow["k"];
@@ -413,7 +413,7 @@ function forecastSections(context: Context, report: TsunamiForecastWire, areas: 
   return [...sections, ...(slight.length === 0 ? [] : [{ head: headOf("forecast", ""), blocks: [{ over: [], side: null, items: slight.map((names) => [[text(names, null)]]) }] }])];
 }
 
-function pagesOf(context: Context, snapshot: DisplayWireSnapshot, areas: readonly Area[], limit: number): Page[] {
+function frontSections(context: Context, snapshot: DisplayWireSnapshot, areas: readonly Area[]): Section[] {
   const { picked: { operation, main, others }, picked } = context, { wire } = snapshot.current.tsunami;
   const own = observationSections(context, observationsOf(snapshot, picked, true), false), far = observationSections(context, observationsOf(snapshot, picked, false), true);
   const rest = others.map((report) => [report, areasOf(report)] as const), tops = new Set(topAreas([...areas, ...rest.flatMap(([, list]) => list)]).values());
@@ -422,8 +422,8 @@ function pagesOf(context: Context, snapshot: DisplayWireSnapshot, areas: readonl
   const [otherFirst, ...otherLater] = [...far.coast, ...far.sea, ...rest.flatMap(([report, list]) => forecastSections(context, report, unique(list), true))];
   const unknown = wire.forecasts.filter((report) => report.operation === operation).reduce((sum, report) => sum + report.unknownAreas, 0);
   const counts = [...(unknown > 0 ? [`区域不明 ${unknown}`] : []), ...(wire.omittedObservations > 0 ? [`ほかの観測の報 ${wire.omittedObservations}`] : [])];
-  return paginate([...own.coast, ...own.sea, { ...first, fresh: own.sea.length > 0 }, ...later, ...(otherFirst == null ? [] : [{ ...otherFirst, fresh: true }, ...otherLater]),
-    ...(counts.length === 0 ? [] : [{ head: null, blocks: [{ over: [], side: null, items: counts.map((value) => [[text(value, null)]]) }] }])], limit);
+  return [...own.coast, ...own.sea, { ...first, fresh: own.sea.length > 0 }, ...later, ...(otherFirst == null ? [] : [{ ...otherFirst, fresh: true }, ...otherLater]),
+    ...(counts.length === 0 ? [] : [{ head: null, blocks: [{ over: [], side: null, items: counts.map((value) => [[text(value, null)]]) }] }])];
 }
 
 // ---- カード ----
@@ -431,44 +431,60 @@ function pagesOf(context: Context, snapshot: DisplayWireSnapshot, areas: readonl
 const shell = (id: string, token: string, height: number, inner: ShellCard["inner"], rows: readonly ShellRow[]): ShellCard =>
   ({ id, column: "left", place: 1, take: 0, slot: null, mayHide: false, token, inner, report: null, cancelHeight: null, forms: [{ head: rows, body: [], maxPages: null, minBodyRows: 0 }], opened: null });
 
-// from は観測点のページの始まりの番号で、無ければ null。一覧は、前のページの数も中身も替えないように、別に割って後ろに足す（P4-TSS-AC01 (2)）
-function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: string | null, tables: ShellStations): Readonly<{ card: ShellCard; from: number | null }> {
+// from は観測点のページの始まりの番号で、無ければ null。most はカードの高さの上限。
+// 値を読む所（例外になりうる所）は全部、返す関数の前に置く。作れるかを、上限が決まる前に地震のカードが見る（P4-CHT-AC03 (4)）
+type Fitted = Readonly<{ most: number; card: ShellCard; from: number | null }>;
+function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: string | null, tables: ShellStations): (most: number) => Fitted {
   const context: Context = { picked, state: stateOf(snapshot), today }, { main, kind, operation } = picked, train = drill(context), tone = toneOf(kind, train), areas = areasOf(main);
   const top = coastTops(observationsOf(snapshot, picked, true)).reduce<ReturnType<typeof coastTops>[number] | null>((best, item) => (best == null || byHeight(heightOf(item.h, item.hCond), heightOf(best.h, best.hCond)) < 0 ? item : best), null);
   const held = areas.filter((area) => area.kind === kind), fixed = lineWeight(kind) > 1 || top != null ? fixedRows(held, top, tone) : null;
   // 固定の段が折れて増えても、小見出しと 2 行（観測点の箱）は残し、その分だけ上限を越える（AC07 (3)、合成だけ）
   const chrome = FRAME + (fixed == null ? 0 : fixed.height + RULE) + (train === "" ? 0 : L + G);
-  const limit = Math.max(LIMIT - chrome, L + G + stack(2)), front = pagesOf(context, snapshot, areas, limit), listed = paginate(usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables)), limit);
-  const pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
+  const sections = frontSections(context, snapshot, areas), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
   // 見出しの時刻には日を付けない（AC10 (12)）
   const when = train === "" ? context.state.word ?? (!context.state.mute && flagged(main) ? UNVERIFIED : null) : null, at = timeOf(main.reportTime), right = when ?? (at == null ? "" : `${at.clock}${train === "" ? " 発表" : ""}`);
   const lead = (train === "" ? 0 : wide(train, C.headText) + 2 * T.gap + T.train) + wide(NAMES[kind], C.headText) + T.gap + wide(right, SIZE) + T.wide;
-  const drawn = pages.map((page, i): readonly ShellRow[] => {
-    const number = train !== "" ? train : pages.length > 1 ? `${i + 1}/${pages.length}` : "";
-    return [row(T.frame + T.band + s3, `tsunami-head-${tone}`, group("tsunami-title", ...(train === "" ? [] : [text(train, "tsunami-train")]), text(NAMES[kind], null)),
-      group("tsunami-when", text(right, null), ...(number !== "" && fits(lead + wide(number, SIZE), INNER) ? [text(number, "tsunami-page")] : []))),
-    ...(fixed == null ? [] : [...fixed.rows, row(s3 + C.divider, "tsunami-rule"), row(s3, null)]), ...page.rows, ...(train === "" ? [] : [row(L, "tsunami-foot", text(train, "tsunami-strong"))])];
-  });
-  const [page, ...more] = drawn;
-  return { card: { ...shell(`tsunami:${operation}`, `tsunami-card-${tone}`, height, [page, ...more], [row(height, null)]), coveredName: train === "" ? NAMES[kind] : train }, from: listed.length === 0 ? null : front.length };
+  return (most) => {
+    // 一覧は、前のページの数も中身も替えないように、別に割って後ろに足す（P4-TSS-AC01 (2)）
+    const limit = Math.max(most - chrome, L + G + stack(2)), front = paginate(sections, limit), listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
+    const [page, ...more] = pages.map((page, i): readonly ShellRow[] => {
+      const number = train !== "" ? train : pages.length > 1 ? `${i + 1}/${pages.length}` : "";
+      return [row(T.frame + T.band + s3, `tsunami-head-${tone}`, group("tsunami-title", ...(train === "" ? [] : [text(train, "tsunami-train")]), text(NAMES[kind], null)),
+        group("tsunami-when", text(right, null), ...(number !== "" && fits(lead + wide(number, SIZE), INNER) ? [text(number, "tsunami-page")] : []))),
+      ...(fixed == null ? [] : [...fixed.rows, row(s3 + C.divider, "tsunami-rule"), row(s3, null)]), ...page.rows, ...(train === "" ? [] : [row(L, "tsunami-foot", text(train, "tsunami-strong"))])];
+    });
+    return { most, card: { ...shell(`tsunami:${operation}`, `tsunami-card-${tone}`, height, [page, ...more], [row(height, null)]), coveredName: train === "" ? NAMES[kind] : train }, from: listed.length === 0 ? null : front.length };
+  };
 }
 // カードが無い時の 1 段（AC01 (10)）。暗い時に「津波」の箱だけが見えると、津波が出ていると読まれるので、名前を渡さない（P4-TCD-D-ROW-COVER）
 const lowCard = (word: string): ShellCard => { const height = 2 * (C.border + padY) + L; return shell("tsunami-state", "tsunami-low", height, null, [row(height, null, text("津波", "ink"), text(word, "ink-muted"))]); };
 
-// 同じ値で日付も同じ描き直し（ページ送り・分の替わり・押下）では、区域を数え直さない
-let made: Readonly<{ snapshot: DisplayWireSnapshot; today: string | null; tables: ShellStations; card: ShellCard; from: number | null }> | null = null;
+// 同じ値で日付も同じ描き直し（ページ送り・分の替わり・押下）では、区域を数え直さない。last は最後に割った物で、上限が替わった時だけ割り直す（P4-CHT-AC06 (3)）
+let made: { readonly snapshot: DisplayWireSnapshot; readonly today: string | null; readonly tables: ShellStations; readonly fit: (most: number) => Fitted; last: Fitted | null } | null = null;
 const NO_TABLES: ShellStations = new Map();
-function cardOf(snapshot: DisplayWireSnapshot, picked: Picked, nowMs: number, tables: ShellStations): NonNullable<typeof made> {
+function contentOf(snapshot: DisplayWireSnapshot, picked: Picked, nowMs: number, tables: ShellStations): NonNullable<typeof made> {
   const today = timeOf(nowMs)?.day ?? null;
-  if (made?.snapshot !== snapshot || made.today !== today || made.tables !== tables) made = { snapshot, today, tables, ...tsunamiCard(snapshot, picked, today, tables) };
+  if (made?.snapshot !== snapshot || made.today !== today || made.tables !== tables) made = { snapshot, today, tables, fit: tsunamiCard(snapshot, picked, today, tables), last: null };
   return made;
 }
-const tsunamiCards: ShellCardSource = (snapshot, nowMs, tables = NO_TABLES) => {
+const tsunamiCards: ShellCardSource = (snapshot, nowMs, tables = NO_TABLES, room) => {
   const picked = pick(snapshot);
-  if (picked != null) return [() => cardOf(snapshot, picked, nowMs, tables).card];
+  if (picked != null) return [() => {
+    const content = contentOf(snapshot, picked, nowMs, tables), most = Math.max(LIMIT, room?.() ?? 0);
+    if (content.last?.most !== most) content.last = content.fit(most);
+    return content.last.card;
+  }];
   made = null; const { progress, word } = stateOf(snapshot); // カードが無くなれば、表も持たない（P4-TSS-AC02 (6)）
   return progress == null || word == null ? [] : [() => lowCard(word)];
 };
+
+// 通常の津波のカードを作れたか（P4-CHT-D-BADGE-MADE）。作った中身は、すぐ後の tsunamiCards が使う。ここで例外にすると、地震のカードまで消える
+function normalMade(snapshot: DisplayWireSnapshot, nowMs: number, tables: ShellStations = NO_TABLES): boolean {
+  try {
+    const picked = pick(snapshot);
+    return picked?.operation === "normal" && contentOf(snapshot, picked, nowMs, tables) != null;
+  } catch { return false; }
+}
 
 // 1 ページ目へ戻すかを決める順位。区分が重くなった時に上がる（AC05 (3)）。最初の海岸の観測は、通常のカードでは tsunamiArrivals が見るので（P4-TSA-D-COAST-FIRST）、訓練・試験のカードだけ数に入れる。eewLevels と同じ理由で例外にしない
 function tsunamiLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, number> {
@@ -485,13 +501,8 @@ function stationReports(snapshot: DisplayWireSnapshot | null): StationReport[] {
     return snapshot == null || picked == null ? [] : usedReports(snapshot, picked).map(({ report: { ref, stations } }) => ({ id: ref.id, rev: ref.rev, stations }));
   } catch { return []; }
 }
-// 観測点のページの始まりの番号。無い時と作れない時は null（受けた値の描き直しを止めない）
-function stationsFrom(snapshot: DisplayWireSnapshot | null, nowMs: number, tables: ShellStations): number | null {
-  try {
-    const picked = snapshot == null ? null : pick(snapshot);
-    return snapshot == null || picked == null ? null : cardOf(snapshot, picked, nowMs, tables).from;
-  } catch { return null; }
-}
+// 集めたカードの中の津波のカードの、観測点のページの始まりの番号。描く割りの物で、計算し直さない（P4-CHT-D-STATIONS-FROM）。カードか一覧が無ければ null
+const stationsFrom = (cards: readonly ShellCard[]): number | null => (made?.last != null && cards.includes(made.last.card) ? made.last.from : null);
 
-export { NAMES, byHeight, counted, normalCard, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, wide };
+export { NAMES, byHeight, counted, normalCard, normalMade, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, wide };
 export type { Height };

@@ -373,8 +373,8 @@ describe("P4-DS-T07 formatJst・clockText", () => {
 describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ", () => {
   const slot = (id: string, i: number) => card(id, "right", { slot: i, forms: [form(100, [])] });
   const S = card("S", "right", { place: 0, take: 0, forms: [form(90, [])] });
-  const W1 = card("W1", "right", { place: 1, take: 1, forms: [form(90, [row(200)])] });
-  const W2 = card("W2", "right", { place: 2, take: 2, forms: [form(90, [row(650)])] });
+  const W1 = card("W1", "right", { place: 1, take: 1, forms: [form(90, [row(400)])] });
+  const W2 = card("W2", "right", { place: 2, take: 2, forms: [form(90, [row(410)])] });
   const at = (frame: ReturnType<typeof screenFrame>, layer: "top" | "middle") => frame.cards.filter((item) => item.layer === layer).map((item) => item.id);
 
   it("(a)〜(d) 右の列のずれて出た所を押すと今のページの右の列が全部上がり A〜C が全部下がり、ページを送っても上がったまま、左の列は raised の id だけ", () => {
@@ -382,7 +382,7 @@ describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ",
     const idle = reduceShell(IDLE, shellSync(live, NOW));
     expect(idle).toEqual({ ...IDLE, rightCards: true, eew: ["A", "B", "C"], report: [null, null, null] });
     const first = screenFrame(input(live, { shell: idle }));
-    expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 335.5)]);
+    expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 545.5)]);
     const up = reduceShell(idle, { kind: "press", frame: first, x: 1260, y: 300 });
     expect(up).toEqual({ ...idle, rightRaised: true });
 
@@ -392,7 +392,7 @@ describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ",
     for (const id of ["A", "B", "C"]) expect(find(page1, id)).toMatchObject({ layer: "middle", under: ["S", "W1"] });
 
     const page2 = screenFrame(input(live, { shell: up, page: { left: 0, right: 1 } }));
-    expect(find(page2, "W2")?.rect).toEqual(rect(1244, 147, 540, 785.5));
+    expect(find(page2, "W2")?.rect).toEqual(rect(1244, 147, 540, 545.5));
     expect(at(page2, "top")).toEqual(["S", "W2"]);
     for (const id of ["A", "B", "C"]) expect(find(page2, id)).toMatchObject({ layer: "middle", under: ["S", "W2"] });
 
@@ -1150,7 +1150,7 @@ describe("P4-TSA-T04 区域の id のページと、明るい区域", () => {
     const ID = "tsunami-area:石川県能登", where = (shown: DisplayWireSnapshot) => { const page = frameOn(shown).rowPages[ID] ?? -1, rows = cardOn(frameOn(shown, { innerPage: { "tsunami:normal": page } })); return [page, rows.filter((line) => textsIn([line]).some(({ id }) => id === ID)).map((line) => textsIn([line])[0].text)]; };
     expect(where(two([area("360", "majorWarning", "５ｍ")], [area("360", "majorWarning", "１０ｍ")]))).toEqual([1, ["10m"]]);
     expect(where(two([area("360", "warning", "３ｍ"), area("370", "majorWarning", "５ｍ")], [area("360", "majorWarning", "５ｍ")]))).toEqual([1, ["5m"]]);
-    const long = two([area("360", "majorWarning", "５ｍ", "到達の字".repeat(40))]), split = frameOn(long);
+    const long = two([area("360", "majorWarning", "５ｍ", "到達の字".repeat(80))]), split = frameOn(long);
     const parts = Array.from({ length: split.innerPageCount["tsunami:normal"] ?? 0 }, (_, page) => textsIn(cardOn(frameOn(long, { innerPage: { "tsunami:normal": page } }))).some(({ id }) => id === ID));
     expect([parts.filter(Boolean).length > 1, split.rowPages[ID]]).toEqual([true, parts.indexOf(true)]);
   });

@@ -6,6 +6,7 @@ import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.ty
 import { areaName } from "./area-names.js";
 import { chip, fits, lines } from "./eew-cards.js";
 import { formatJst, formatJstTime } from "./time.js";
+import { normalMade } from "./tsunami-cards.js"; // 互いに読み込む。どちらも関数の中でだけ使う
 import { LAYOUT } from "./tokens.js";
 
 const { letterSpacing, quakeCard: Q, space, card: C, eewCard: { chip: BOX } } = LAYOUT;
@@ -62,16 +63,19 @@ function noTsunami({ current, recovery }: DisplayWireSnapshot): boolean {
 
 const INVESTIGATING = ["0216", "0217", "0229"], SEA_CHANGE = ["0212", "0213", "0214", "0221", "0222", "0223", "0224", "0225", "0226", "0227", "0228"], NO_WORRY = ["0215", "0203"];
 const ABOUT_TSUNAMI = ["0211", ...INVESTIGATING, ...SEA_CHANGE, ...NO_WORRY, "0230"]; // 津波の事を書いた番号。0230 は「日本への津波の影響はありません」で、調査中ではない
+// clear は津波の警報・注意報が出ていないと言えるか、card は通常の津波のカードが左の列に在るか
+type Sea = Readonly<{ clear: boolean; card: boolean }>;
 // 津波と長周期の表示（AC03）。取消の行には出さない。届かなかった番号（omittedTsunamiCodes）に 0211 が在るかは分からないので、在れば「津波の心配はありません」を出さない
-function badges(quake: EarthquakeRowWire, clear: boolean): ShellText[] {
+function badges(quake: EarthquakeRowWire, { clear, card }: Sea): ShellText[] {
   if (quake.cancelled === true) return [];
   if (!quake.tsunamiCodes.every((code) => typeof code === "string")) throw new TypeError("tsunamiCodes"); // 字でない番号を読み飛ばすと、0211 が在っても「津波の心配はありません」が出る
   const normal = quake.operation === "normal", has = (codes: readonly string[]): boolean => quake.tsunamiCodes.some((code) => codes.includes(code));
-  const lifted = clear && normal, issued = has(["0211"]), train = normal ? "" : "-train", felt = quake.maxInt; // felt は 3〜9 が震度 3〜7。10 は段の無い「over」で、箱は「不明」
+  // 津波のカードが在る間は、0211 の分を外す（P4-CHT-AC03 (1)）。「津波の心配はありません」の条件には混ぜない
+  const issued = has(["0211"]), lifted = normal && (clear || card), train = normal ? "" : "-train", felt = quake.maxInt; // felt は 3〜9 が震度 3〜7。10 は段の無い「over」で、箱は「不明」
   const tsunami = issued && !lifted ? text("津波情報あり", `quake-badge${train}`)
     : has(INVESTIGATING) || (nameOf(quake) == null && !has(ABOUT_TSUNAMI)) ? text("津波　調査中", `quake-badge-pending${train}`)
       : has(SEA_CHANGE) ? text("津波情報あり", `quake-badge${train}`)
-        : has(NO_WORRY) && lifted && !issued && quake.omittedTsunamiCodes === 0 && quake.overseas === false && quake.cancelled === false && felt != null && Number.isInteger(felt) && felt >= 3 && felt <= 9 ? text("津波の心配はありません", "quake-badge-plain") : null;
+        : has(NO_WORRY) && normal && clear && !issued && quake.omittedTsunamiCodes === 0 && quake.overseas === false && quake.cancelled === false && felt != null && Number.isInteger(felt) && felt >= 3 && felt <= 9 ? text("津波の心配はありません", "quake-badge-plain") : null;
   const level = quake.maxLg ?? 0;
   return [...(tsunami == null ? [] : [tsunami]), ...(level >= 1 && level <= 4 ? [text(`長周期 階級${level}`, normal ? `quake-badge-lg${level}` : "quake-badge-train")] : [])];
 }
@@ -87,8 +91,8 @@ const RULE = space.s3 + C.divider + space.s3; // 行の上の間、線、線の�
 const badgesHeight = (count: number): number => (count === 0 ? 0 : Q.stack + count * Q.badge + (count - 1) * Q.badgeGap);
 type Content = Readonly<{ height: number; parts: readonly ShellPart[] }>;
 // 地震 1 件の、線より下の中身と高さ（表 §2）
-function normalContent(quake: EarthquakeRowWire, clear: boolean): Content {
-  const name = lines(nameOf(quake) ?? "震源は調査中です", Q.name, inner(BOX.mid.w), 700), sub = subLines(quake), time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
+function normalContent(quake: EarthquakeRowWire, sea: Sea): Content {
+  const name = lines(nameOf(quake) ?? "震源は調査中です", Q.name, inner(BOX.mid.w), 700), sub = subLines(quake), time = formatJstTime(quake.origin, "minute"), shown = badges(quake, sea);
   const drop = sub.rows.length > 0 && (sub.drop || time === UNKNOWN_TIME);
   return { height: name.length * Q.nameLine + Q.stack + Math.max(sub.rows.length + (drop ? 1 : 0), 1) * Q.line + badgesHeight(shown.length),
     parts: [box(quake, "mid"), group(drop ? "quake-body-drop" : "quake-body", text(name.join("\n"), "quake-name"), ...(sub.rows.length === 0 ? [] : [text(sub.rows.join("\n"), "quake-sub")]), text(time, "quake-time"), ...shown)] };
@@ -97,8 +101,8 @@ function normalContent(quake: EarthquakeRowWire, clear: boolean): Content {
 // eew-cards.ts の FIXED に足すと、緊急地震速報のカードの折り方も変わる（AC08 (2)）。字の間 0 の値で、時刻の幅 Q.time と同じく、比べる所で字の間を字の数だけ足す（P4-LS-D-CALC）
 const NAME_WIDTHS: ReadonlyMap<string, number> = new Map([["カムチャツカ半島付近", 288], ["ニュージーランド付近", 282]]);
 // 圧縮の形（AC05 (1)(ロ)）。震源の名前と時刻の 1 行と、在れば表示
-function compactContent(quake: EarthquakeRowWire, clear: boolean): Content {
-  const time = formatJstTime(quake.origin, "minute"), shown = badges(quake, clear);
+function compactContent(quake: EarthquakeRowWire, sea: Sea): Content {
+  const time = formatJstTime(quake.origin, "minute"), shown = badges(quake, sea);
   const full = nameOf(quake) ?? "震源は調査中です", room = inner(BOX.xs.w) - space.s4 - (time === UNKNOWN_TIME ? UNKNOWN_TIME.length * C.text : Q.time) - time.length * letterSpacing * C.text;
   const name = fits((NAME_WIDTHS.get(full) ?? Infinity) + [...full].length * letterSpacing * Q.cname, room) ? [full] : lines(full, Q.cname, room, 700);
   return { height: (shown.length === 0 ? BOX.xs.h : Q.line) + (name.length - 1) * Q.line + badgesHeight(shown.length),
@@ -127,18 +131,26 @@ function quakeRows(quakes: readonly EarthquakeRowWire[], today: string | null, c
   });
 }
 
-const quakeCards: ShellCardSource = (snapshot, nowMs) => {
+const quakeCards: ShellCardSource = (snapshot, nowMs, stations) => {
   const { rows, daily } = snapshot.current.earthquake.wire;
   if (rows.length === 0) return [];
   return [(): ShellCard => {
-    const count = daily.find((item) => item.operation === "normal")?.count ?? 0, clear = noTsunami(snapshot), today = dayOf(nowMs);
+    const count = daily.find((item) => item.operation === "normal")?.count ?? 0, sea: Sea = { clear: noTsunami(snapshot), card: normalMade(snapshot, nowMs, stations) }, today = dayOf(nowMs);
     const head = [row(null, Q.head, "quake-head", [text("地震 24時間", "text-head"), text(`${count} 件`, "text-sub")])];
-    const paged = (content: (quake: EarthquakeRowWire, clear: boolean) => Content, minBodyRows: number): ShellCardForm =>
-      ({ head, body: quakeRows(rows, today, (quake) => content(quake, clear)), maxPages: null, minBodyRows, keepPages: KEEP_PAGES });
+    const paged = (content: (quake: EarthquakeRowWire, sea: Sea) => Content, minBodyRows: number): ShellCardForm =>
+      ({ head, body: quakeRows(rows, today, (quake) => content(quake, sea)), maxPages: null, minBodyRows, keepPages: KEEP_PAGES });
     // 見出しだけの形は、「0 件」だけのカードになる時は使わない（AC01 (6)）
     const forms = [paged(normalContent, 2), paged(compactContent, 1), ...(count === 0 ? [] : [{ head, body: [], maxPages: 1, minBodyRows: 0 }])];
     return { id: "quake", column: "left", place: 2, take: 2, slot: null, mayHide: true, token: "quake-card", inner: null, report: null, cancelHeight: null, forms, opened: null, coveredName: "地震 24時間", staysRaised: true };
   }];
 };
 
-export { packed, quakeCards };
+// 津波のカードが伸びる時に、このカードへ残す高さ（P4-CHT-D-KEEP・D-KEEP-DAY）: 見出しと、下の表示の無い 2 件（日付の行が在れば足す）か、いちばん高い 1 件の、高い方。
+// 読むのは、送るページへ出る先頭 10 行まで。出し直す行を足さないと、ページの先頭に来た高い 1 件が入らず、見出しだけになる
+function quakeKeep({ forms: [, compact] }: ShellCard): number {
+  const sum = (rows: readonly ShellRow[]): number => rows.reduce((total, { height }) => total + height, 0), first = compact.body.slice(0, 2 * KEEP_PAGES);
+  const plain = 2 * (RULE + BOX.xs.h) + (first.some(({ texts: [head] }) => head.token === "quake-day") ? space.s3 + Q.line : 0);
+  return sum(compact.head) + Math.max(plain, ...first.map((item) => sum(item.continuation) + item.height));
+}
+
+export { packed, quakeCards, quakeKeep };

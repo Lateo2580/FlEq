@@ -1,9 +1,10 @@
-import { beforeAll, describe, expect, it, vi } from "vitest";
+import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TsunamiHeight, TsunamiStation } from "../../contracts/p3-tsunami-unit.types";
-import type { ShellCard, ShellRow, ShellStations, ShellStationTable, ShellText } from "../../contracts/p4-display-shell.types";
-import type { DisplayValueText, DisplayWireSnapshot, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation } from "../../contracts/p4-display-wire.types";
+import type { ShellCard, ShellCardEntry, ShellFrameInput, ShellRow, ShellStations, ShellStationTable, ShellText } from "../../contracts/p4-display-shell.types";
+import type { DisplayValueText, DisplayWireSnapshot, EarthquakeRowWire, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation } from "../../contracts/p4-display-wire.types";
 import { areaName } from "../../src/display/screen/area-names";
+import { screenFrame } from "../../src/display/screen/frame";
 import { answerStations, askStations, followStations, NO_STATIONS } from "../../src/display/screen/stations";
 import { stationReports, stationsFrom, tsunamiCards } from "../../src/display/screen/tsunami-cards";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
@@ -13,6 +14,14 @@ import { recoveryChanges } from "../../src/units/tsunami/tsunami-unit";
 import type { DisplayWireState } from "../../src/view-projector/display-wire";
 import { emptyTsunami, fixture, projected, wire } from "../display-wire/display-wire-fixture";
 import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture";
+import { card as shellCard, form, rows as shellRows } from "./screen-fixture";
+
+const registry = vi.hoisted(() => ({ list: [] as readonly ShellCardEntry[], product: [] as readonly ShellCardEntry[] }));
+vi.mock("../../src/display/screen/cards", async (importOriginal) => {
+  registry.product = (await importOriginal<typeof import("../../src/display/screen/cards")>()).CARD_SOURCES;
+  return { get CARD_SOURCES() { return registry.list; } };
+});
+beforeEach(() => { registry.list = registry.product; });
 
 // ---- カードの読み方 ----
 const textsOf = (row: ShellRow): readonly ShellText[] => row.texts.flatMap((part) => (part.kind === "text" ? [part] : part.texts));
@@ -316,7 +325,7 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
     if (base == null || full == null) throw new Error("no card");
     // 前のページは、ページの字のほかは表を渡さない時と同じ
     expect([full.pages.slice(0, base.pages.length), full.fixed, full.name]).toEqual([base.pages, base.fixed, base.name]);
-    expect(stationsFrom(snapshot, nowMs, tables)).toBe(full.pages.length === base.pages.length ? null : base.pages.length);
+    expect(stationsFrom([full.card])).toBe(full.pages.length === base.pages.length ? null : base.pages.length);
     return { base, full, pages: full.pages.slice(base.pages.length) };
   };
   it("(a)〜(f) 能登の 26 地点・日付・見本の 2 報・版の違う表・取れない時と落ちた数・字と並びの境界", async () => {
@@ -381,5 +390,47 @@ describe("P4-TSS-T01 観測点の一覧は、カードのページの全部の�
       expect([pages.map((page) => page.slice(0, 2)), full.fixed, stationReports(snapshot)]).toEqual([[["沖合の観測|20:30 発表", "沖　第1波 16:20 押し"]], ["予想|3m|山形県　ほか 7", "観測|1.2m以上|輪島港"], [{ id: "s", rev: "r", stations: 1 }]]);
       expect(full.pages.flat().join()).toContain("海岸の観測|20:30 発表");
     }
+  });
+});
+
+// P4-CHT-T02 受入条件と契約境界（P4-CHT-AC02）、P4-CHT-T04（観測点のページの始まりの番号、AC05 (6)）: 製品の津波と地震のカードを、画面の割りに通す
+describe("P4-CHT-T02 津波のカードは、地震 24時間に 1 件を残す所まで伸びる", () => {
+  const quake = (origin: string, extra: Partial<EarthquakeRowWire> = {}): EarthquakeRowWire => ({ eventId: `${origin}${extra.operation ?? ""}`, operation: "normal", origin: `2024-01-${origin}:00+09:00`, reportTime: null, hypo: cut("石川県能登地方"), mag: null, depth: null, depthBound: null, maxInt: 4,
+    cancelled: false, overseas: false, maxLg: null, tsunami: null, strongest: [], omittedStrongest: 0, tsunamiCodes: [], omittedTsunamiCodes: 0, marks: [], unknownAreas: 0, ref: { id: "x", rev: null }, ...extra });
+  const BOTH = { tsunamiCodes: ["0217"], maxLg: 3 }, DRILL = { operation: "training" } as const;
+  // 01-01 の 20 時から前へ 1 分おき。extra は [番目, 中身]
+  const plain = (count: number, ...extra: readonly (readonly [number, Partial<EarthquakeRowWire>])[]) => Array.from({ length: count }, (_, i) => quake(`01T20:${59 - i}`, extra.find(([at]) => at === i + 1)?.[1]));
+  type Scene = Readonly<{ sea?: Values; quakes?: readonly EarthquakeRowWire[] | null; now?: string; home?: number; scale?: 80; boxed?: boolean; stations?: ShellStations }>;
+  // [津波のカードの高さ, 中のページの数, 左の列のページごとの、地震の行の数（見出しだけは 0、地震のカードが無ければ null）]
+  function see({ sea = { forecasts: [NIGHT], observations: [NIGHT_SEA] }, quakes = plain(12), now = "01T21:00", home, scale, boxed = false, stations }: Scene) {
+    const base = snap(sea), { earthquake, eew } = base.current, rows = quakes ?? [{}];
+    const snapshot = { ...base, host: { failure: null, lostFrameAt: null, faults: [], scale: scale ?? 100 }, current: { ...base.current, eew: { ...eew, wire: { ...eew.wire, omitted: boxed ? 1 : 0 } },
+      earthquake: { ...earthquake, wire: { ...earthquake.wire, rows, daily: earthquake.wire.daily.map((item) => ({ ...item, count: rows.length })) } } } } as unknown as DisplayWireSnapshot;
+    const stand = [...(home == null ? [] : [shellCard("home", "left", { forms: [form(home, [])] })]), ...(boxed ? [0, 1, 2, 3, 4, 5].map((slot) => shellCard(`e${slot}`, slot < 3 ? "right" : "left", { slot, report: "forecast", forms: [form(100, [])] })) : [])];
+    registry.list = [{ source: () => stand.map((item) => () => item), max: 7, title: "作り物" }, ...registry.product];
+    const draw = (left: number, inner: number) => { const input: ShellFrameInput = { state: { snapshot, unsupported: false, changed: [], detail: null }, nowMs: at(now), page: { left, right: 0 }, stopped: { left: false, right: false }, innerPage: { "tsunami:normal": inner, "tsunami:training": inner },
+      shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: false, map: null, tsunamiLines: null, stations }; return screenFrame(input); };
+    const first = draw(0, 0), [inner] = Object.values(first.innerPageCount), heightIn = (frame: typeof first) => frame.cards.find((item) => item.id.startsWith("tsunami:"))?.rect.h;
+    const lefts = Array.from({ length: first.pageCount.left }, (_, left) => draw(left, 0)), heights = [...lefts, ...Array.from({ length: inner ?? 0 }, (_, page) => draw(0, page))].map(heightIn);
+    expect(new Set(heights).size).toBe(1);
+    return { seen: [heights[0], inner, lefts.map((frame) => frame.cards.find((item) => item.id === "quake")?.rows.filter((row) => row.id != null).length ?? null)], from: first.stationsFrom };
+  }
+  const calm = { forecasts: [forecast("20:30", [area("340", "warning", "３ｍ", "21:00")])] }, drill = { forecasts: [{ ...NIGHT, operation: "training" as const }], observations: [{ ...NIGHT_SEA, operation: "training" as const }] };
+  const long = `２．${"２".repeat(28)}ｍ`, deep = { forecasts: [forecast("20:30", [area("341", "warning", long, "21:00")], DRILL)], observations: [observation("20:30", { ...WAJIMA, h: value(long) }, DRILL)] };
+  const yesterday = [quake("02T00:05"), quake("01T23:50"), quake("01T23:40", BOTH), quake("01T23:30"), quake("01T23:20")], now = "02T00:20";
+  it("残す高さと上限の表", () => {
+    const table: readonly (readonly [name: string, scene: Scene, want: unknown])[] = [
+      ["中身が上限に届かない", { sea: calm }, [274, 1, [4, 4, 4]]], ["下の表示の無い地震だけ", {}, [651.5, 5, [2, 2, 2, 2, 2]]], ["10 行目に下の表示 2 つ", { quakes: plain(12, [10, BOTH]) }, [606, 5, [2, 2, 2, 2, 1]]], ["11 行目に下の表示 2 つ", { quakes: plain(12, [11, BOTH]) }, [651.5, 5, [2, 2, 2, 2, 2]]],
+      ["6 行目に日付の行と長周期", { quakes: [..."54321"].map((m) => quake(`02T00:0${m}`)).concat(quake("01T23:50", { maxLg: 3 })), now }, [606, 5, [2, 2, 1, 1]]], ["日付の行", { quakes: [quake("02T00:05"), quake("01T23:50"), quake("01T23:40")], now }, [606, 5, [2, 1]]],
+      ["前の日の 2 件目に下の表示 2 つ", { quakes: yesterday, now }, [568.5, 6, [2, 1, 2]]], ["訓練の 2 件目に下の表示 2 つ", { quakes: [quake("02T00:15"), quake("02T00:10", DRILL), quake("02T00:05", { ...DRILL, tsunamiCodes: ["0217"], maxLg: 3 })], now }, [564.5, 6, [2, 1]]],
+      ["行が 1 本", { quakes: plain(1) }, [651.5, 5, [1]]], ["行が 0 本", { quakes: [] }, [896.5, 3, [null]]], ["地震の値が読めない", { quakes: null }, [896.5, 3, [null]]],
+      ["202.5px", { home: 202.5 }, [444, 9, [2, 2, 2, 2, 2]]], ["376px", { home: 376 }, [402.5, 11, [0]]], ["376px と、固定の段が 4 行の訓練", { home: 376, sea: deep }, [440, 4, [null]]],
+      ["80%", { scale: 80 }, [896.5, 3, [2, 2, 2, 2, 2]]], ["80% で、ほか 1 件の箱", { scale: 80, boxed: true }, [817.5, 3, [2, 2, 2, 2, 2]]], ["訓練の津波", { sea: drill }, [647.5, 5, [2, 2, 2, 2, 2]]]];
+    expect(table.map(([name, scene]) => [name, see(scene).seen])).toEqual(table.map(([name, , want]) => [name, want]));
+  });
+  it("P4-CHT-T04: 観測点のページの始まりの番号は、いま描いた割りの番号", () => {
+    const stations: ShellStations = new Map([["o", { kind: "ready", rev: "r", stations: COAST.map(sent), omitted: 0 }]]);
+    const shown = see({ stations });
+    expect([shown.seen, shown.from, see({}).from]).toEqual([[663.5, 10, [2, 2, 2, 2, 2]], 5, null]);
   });
 });

@@ -198,7 +198,7 @@ describe("P4-TCD-T04 津波のカードは、区分が重くなった時と最�
   it("戻る 2 つの時・続く時・消えて戻った時", async () => {
     const [empty] = await receive("77_01_04_240613_VXSE45");
     type Sea = Readonly<{ k: TsunamiForecastRow["k"]; h?: string; count?: number; seen?: string }>;
-    const sea = ({ k, h = "３ｍ", count = 34, seen }: Sea): DisplayWireSnapshot => {
+    const sea = ({ k, h = "３ｍ", count = 120, seen }: Sea): DisplayWireSnapshot => {
       const { tsunami } = empty.current, common = { eventId: "A", operation: "normal", reportTime: "2024-01-01T16:22:00+09:00", unread: false, marks: [], unknownAreas: 0, ref: { id: "t", rev: "r" } } as const;
       const observations: TsunamiObservationWire[] = seen == null ? [] : [{ ...common, family: "VTSE51", stations: 1, estimations: [], top: { name: { text: "輪島港", cut: false }, h: { v: seen, desc: null, cut: false }, hCond: null, cond: null, at: null } }];
       const rows = Array.from({ length: count }, (): TsunamiForecastRow => ({ c: "340", k, first: { raw: "2024-01-01T16:40:00+09:00", cond: null }, h: { v: "3", desc: h, cut: false } }));
@@ -212,7 +212,7 @@ describe("P4-TCD-T04 津波のカードは、区分が重くなった時と最�
     const returned = [[3, 11], [0, 0], [0, 11], [1, 0]], kept = [[3, 11], [4, 0], [4, 11], [5, 0]];
     expect([back(advisory, warning), back(warning, sea({ k: "warning", seen: "0.5" })), back(warning, sea({ k: "advisory", seen: "0.5" }))]).toEqual([returned, returned, returned]);
     const continued: readonly (readonly [string, DisplayWireSnapshot, DisplayWireSnapshot])[] = [["警報 → 注意報", warning, advisory], ["3m → 高い", warning, sea({ k: "warning", h: "高い" })],
-      ["区域が増えた", warning, sea({ k: "warning", count: 40 })], ["2 通目の観測", sea({ k: "warning", seen: "0.5" }), sea({ k: "warning", seen: "1.2" })]];
+      ["区域が増えた", warning, sea({ k: "warning", count: 130 })], ["2 通目の観測", sea({ k: "warning", seen: "0.5" }), sea({ k: "warning", seen: "1.2" })]];
     for (const [name, from, to] of continued) expect([name, back(from, to)]).toEqual([name, kept]);
     // 訓練のカードは、段だけで、最初の観測でも戻る
     const drill = (snapshot: DisplayWireSnapshot): DisplayWireSnapshot => JSON.parse(JSON.stringify(snapshot).replaceAll('"operation":"normal"', '"operation":"training"'));

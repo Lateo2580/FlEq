@@ -7,7 +7,7 @@ import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.ty
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
-import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js"; import { isCompared, warningsOf } from "./warnings.js";
+import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js"; import { isCompared, warningsOf } from "./warnings.js"; import { quakeKeep } from "./quake-cards.js"; import { stationsFrom } from "./tsunami-cards.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
@@ -66,7 +66,7 @@ function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInp
   if (snapshot == null || state.unsupported) return { cards, lostEew, diagnostics };
   CARD_SOURCES.forEach((entry, index) => {
     let returned: ReturnType<ShellCardSource>;
-    try { returned = entry.source(snapshot, nowMs, stations); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
+    try { returned = entry.source(snapshot, nowMs, stations, () => leftRoom(state, cards, lostEew)); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
     if (!isList(returned)) { diagnostics.push({ reason: "cardInvalid", entry: index, index: null, field: "source" }); return; }
     if (returned.length > entry.max) diagnostics.push({ reason: "cardSourceOverMax", entry: index, returned: returned.length, max: entry.max });
     let lost = 0, slotted = false;
@@ -85,6 +85,12 @@ function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInp
 
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
+
+// 左の列の津波のカードに残る高さ（P4-CHT-AC02 (2)）: 使える高さから、先に集めた左の列のカードの分と間を引く。津波の登録は、左の列のほかのカードと緊急地震速報の登録より後に置く
+function leftRoom(state: ShellClientState, cards: readonly ShellCard[], lostEew: number): number {
+  const own = cards.filter((card) => card.slot == null && card.column === "left");
+  return own.reduce((rest, card) => rest - LAYOUT.gap - (card.mayHide ? quakeKeep(card) : card.forms[0].head.reduce((sum, { height }) => sum + height, 0)), placeEew(state, cards, lostEew).boxes.left.h);
+}
 
 // frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す。取消のカードを列へ下ろしている間は、rightCards を偽にして右の列の上げた状態を終える（P4-CCD-D-RAISED）
 function shellSync(state: ShellClientState, nowMs: number, stations?: ShellFrameInput["stations"]): Extract<ShellEvent, { kind: "sync" }> {
@@ -152,17 +158,15 @@ function paginateMemo(column: ShellColumn, cards: readonly ShellCard[], box: She
 
 // ---- screenFrame ----
 
-function arrangeFrame(input: ShellFrameInput): ShellArranged {
-  const { state, nowMs, shell } = input, scale = scaleOf(state.snapshot);
-  const { cards, lostEew, diagnostics } = collect(state, nowMs, input.stations);
-  const slotted = slotCards(cards), lowered = loweredCards(cards);
+// 緊急地震速報のカード・時計・件数の箱の場所と、列を割る範囲
+function placeEew(state: ShellClientState, cards: readonly ShellCard[], lostEew: number) {
+  const scale = scaleOf(state.snapshot), slotted = slotCards(cards), lowered = loweredCards(cards);
   const slotNumbers = slotted.map((card) => card.slot ?? 0);
   // 形は作れなかったカードと、列へ下ろした取消のカード（P4-CCD-AC04 (2)）も数えて決める。行は届いた件数の形の高さで作られている（P4-SCF-D-KEEP-SHAPE）
   const eewCount = slotted.length === 0 ? 0 : slotted.length + lowered.length + lostEew;
   const slots = eewSlots(eewCount, slotNumbers, scale);
   // 場所の列は slot だけで決まり、取消のカードの高さは中身の高さ（P4-EEW2-AC04 (1)）
   const eew: ShellMiddle[] = slotted.map((card, i) => ({ id: card.id, column: slotNumbers[i] < 3 ? "right" : "left", rect: { ...slots[i], h: card.cancelHeight ?? slots[i].h } }));
-  const opener = shell.open ? cards.find((card) => card.opened != null) ?? null : null;
   // 6 件の時は、どのカードが作れなくても、6 件とも作れた時の時計と箱の場所にする（P4-SCF-AC02 (3)）
   const clock = clockRect(eewCount >= EEW_LIMIT ? eewSlots(EEW_LIMIT, undefined, scale) : eew.map((slot) => slot.rect), scale);
   // N は wire の omitted（カードに出ていない EventID の数、P4-EEW2-AC08 (2)）と作れなかった枚数の和。slot のカードがあるなら snapshot はある
@@ -170,7 +174,13 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
   const boxes: Record<ShellColumn, ShellRect> = { left: columnBox("left", scale), right: columnBox("right", scale) };
   // 件数の箱が左の列の下に出ている間は、列を箱の上までにする。縮めないと、箱がカードの下端の行を隠す（P4-DSC-AC03 (12)）
   if (more != null && more.rect.x < boxes.left.x + boxes.left.w) boxes.left = { ...boxes.left, h: more.rect.y - LAYOUT.gap - boxes.left.y };
+  return { slotted, lowered, eew, clock, more, boxes };
+}
 
+function arrangeFrame(input: ShellFrameInput): ShellArranged {
+  const { state, nowMs, shell } = input, scale = scaleOf(state.snapshot);
+  const { cards, lostEew, diagnostics } = collect(state, nowMs, input.stations);
+  const { slotted, lowered, eew, clock, more, boxes } = placeEew(state, cards, lostEew), opener = shell.open ? cards.find((card) => card.opened != null) ?? null : null;
   const pages: Record<ShellColumn, ShellColumnPages> = { left: { pages: [] }, right: { pages: [] } };
   const middle: ShellMiddle[] = [];
   const slices = new Map<string, { rows: readonly ShellRow[]; mark: ShellDrawCard["mark"] }>();
@@ -229,7 +239,7 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, gear: canSet(state) ? { x: LAYOUT.gear.x + boxes.right.x - LAYOUT.right.x, y: LAYOUT.gear.y, w: LAYOUT.gear.size, h: LAYOUT.gear.size } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
-    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: { ...Object.fromEntries(areaPages), ...rowPages(pages.left), ...groupPages(pages.right, state.snapshot) }, innerPageCount: Object.fromEntries(innerPageCount), eew: [...lowered, ...slotted].map((card) => card.id), rightHidden, diagnostics,
+    pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: { ...Object.fromEntries(areaPages), ...rowPages(pages.left), ...groupPages(pages.right, state.snapshot) }, innerPageCount: Object.fromEntries(innerPageCount), stationsFrom: stationsFrom(cards), eew: [...lowered, ...slotted].map((card) => card.id), rightHidden, diagnostics,
   };
 }
 
