@@ -12,8 +12,7 @@ type ColumnTurn = PageTurn & Readonly<{ stopped: number | null }>;
 // 左の列の新着（P4-SCENE-003）。wait はまだ出ていない行で、value は持って来た値の順、due は、次に暗くない画面を描く時にその行のページへ替える印。
 // lit は明るい行と、描いた後の処理の回数。cut は途中で替わったページで、passed は、番号が時間でその次へ進んだ後（描かれたら忘れる。AC03 (4)(5)）
 // tsunamiNews は津波のカードの新着、warningNews は右の列の警報の新着で、同じ形を使う。value と cut は見ない。due が偽の行は順番待ち（P4-TSA-D-UNSEEN・P4-WNA-D-UNSEEN）
-// pressed は、右の列の「再開」「新着あり」を押してから、その場で描くまでの印。押して外れた行は順番待ちへ戻さない（P4-WNA-AC05 (2)）
-type News = Readonly<{ wait: readonly Readonly<{ id: string; value: number; due: boolean }>[]; lit: readonly Readonly<{ id: string; ticks: number; pressed?: true }>[]; cut: Readonly<{ page: number; passed: boolean }> | null }>;
+type News = Readonly<{ wait: readonly Readonly<{ id: string; value: number; due: boolean }>[]; lit: readonly Readonly<{ id: string; ticks: number }>[]; cut: Readonly<{ page: number; passed: boolean }> | null }>;
 // null は 1 ページの相手で、番号を持たない（P4-SCN-AC02 (4)）。level は 1 つ前の処理が見た最大予測震度の段で、不明は -1
 type CardTurn = (PageTurn & Readonly<{ id: string; level: number }>) | null; type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: CardTurn; tsunami: CardTurn; news?: News; tsunamiNews?: News; warningNews?: News }>; // tsunami は左の列の津波のカードの中のページで、level はその順位（P4-TCD-AC05）
 // 押した操作（P4-SC2-AC01・AC02・AC04、P4-SC3-AC06）。dot の page は点の番号、arrived は「新着あり」
@@ -86,9 +85,9 @@ function pressPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<stri
   // 「新着あり」を押した列が止まっているかは、番号と同じに、描いてある画面のその列で決める（P4-SC3-AC06 (1)、P4-SC2-AC05 (5)、P4-WNA-AC06 (6)）
   const held = press.column === "left" ? frame.resumeLeft != null : mark.stopped != null;
   const pressed: ColumnTurn = press.kind === "next" ? { page: (mark.page + 1) % mark.pages, seconds: -1, stopped: -1 } : { page: mark.page, seconds: -1, stopped: press.kind === "arrived" && held ? -1 : null };
-  // 押してページを離れたら、明るさはそこで終わる（P4-WNA-AC05 (2)）。番号は必ず替わるので、ここで外す。「再開」「新着あり」は、その場の描画（settleWarnings）が替わったかを見て外し、印を後へ残さない。見えない間は番号が替わらない
+  // 押してページを離れたら、明るさはそこで終わる（P4-WNA-AC05 (2)）。番号は必ず替わるので、ここで外す。「再開」「新着あり」は、替わるかが描く時に決まるので settleWarnings が外す
   return { ...last, [press.column]: pressed, ...(press.column === "left" && last.news != null ? { news: { ...last.news, cut: null } } : {}),
-    ...(press.column === "right" && last.warningNews != null && (press.kind === "next" || frame.rightHidden !== true) ? { warningNews: { ...last.warningNews, lit: press.kind === "next" ? [] : last.warningNews.lit.map((item) => ({ ...item, pressed: true as const })) } } : {}) };
+    ...(press.column === "right" && press.kind === "next" && last.warningNews != null ? { warningNews: { ...last.warningNews, lit: [] } } : {}) };
 }
 
 // ---- 左の列の新着（P4-SCENE-003）。どれも、行の id とページの突き合わせは frame の rowPages で、行の数に比例 ----
@@ -168,7 +167,7 @@ function settleWarnings(last: PageState, next: ShellArranged, first: boolean): P
   const pageOf = (id: string): number | undefined => next.rowPages[id], count = next.pageCount.right, held = count > 1 && right?.stopped != null;
   // 止めた列は、押した時（first）だけ替える。押した時は、順番待ちも行き先にする（P4-WNA-AC04 (1)・AC06 (1)(3)(4)）
   const due = held && !first ? [] : news.wait.flatMap((item) => (first || item.due ? pageOf(item.id) ?? [] : [])), page = due.length > 0 ? Math.min(...due) : rightPage(last, next);
-  const moved = page !== rightPage(last, next), shown = news.lit.some(({ pressed }) => pressed === true) ? news.lit.filter(({ id, pressed }) => pressed !== true || !moved || pageOf(id) === page).map(({ id, ticks }) => ({ id, ticks })) : news.lit;
+  const shown = first && page !== rightPage(last, next) ? news.lit.filter(({ id }) => pageOf(id) === page) : news.lit;
   const { wait, lit } = lightRows({ ...news, lit: shown }, pageOf, page, false, (id) => (pageOf(id) ?? page) === page), on = new Set([...wait, ...lit].map(({ id }) => id));
   // 止めた列の残りは行き先の候補のまま。見えない間に 10 分で戻ると、次に見えた時に替わる（P4-WNA-AC07 (2)）
   const waiting = [...wait.map((item) => (held || pageOf(item.id) == null ? item : { ...item, due: false })), ...shown.filter(({ id }) => !on.has(id)).map(({ id }) => ({ id, value: 0, due: false }))];
