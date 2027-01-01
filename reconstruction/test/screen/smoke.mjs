@@ -1173,9 +1173,13 @@ async function run() {
   await turns(12); stopped.push(await quakeHead(), await pageOf());
   check("P4-TCD-T05 (a) 地震の列を押して止めている間も、津波のカードのページは進む", /停止中/.test(stopped[0]) && stopped[2] === stopped[0] && /^2\//.test(stopped[1]) && /^3\//.test(stopped[3]), JSON.stringify(stopped));
 
-  // P4-TSA-T05: 明るい区域の無い 2 ページ目で最初の海岸の観測が届くと、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が段を渡している事。P4-TSA-AC05 (2)）
+  // P4-TSA-T05: 明るい区域の無い 2 ページ目で最初の海岸の観測が届くと、次の 1 秒の処理で 1 ページ目へ戻る（main.ts が最初の観測の印を渡している事。P4-TSA-AC05 (2)）
   await show(sea([])); await turns(1); const coast = [await show(sea([NIGHT]))]; await turns(13); coast.push(await pageOf(), await litNames(), await show(sea([NIGHT], [seen(top())])), await pageOf()); await turns(1); coast.push(await pageOf());
   check("P4-TSA-T05 明るい区域の無い 2 ページ目で、最初の海岸の観測が届くと、次の処理で 1 ページ目へ戻る", coast[0] && /^2\//.test(coast[1] ?? "") && same(coast[2], []) && coast[3] && /^2\//.test(coast[4] ?? "") && /^1\//.test(coast[5] ?? ""), JSON.stringify(coast));
+  // 同じ 2 ページ目で、石川県能登の引き上げと最初の海岸の観測が同じ値で届く。区域のページへは替えず、次の処理で 1 ページ目、その 12 回後に 2 ページ目で石川県能登が明るい（P4-TSA-D-COAST-FIRST）
+  await show(sea([])); await turns(1); await show(sea([NIGHT])); await turns(13); const first = [await show(sea([RAISED], [seen(top())])), await pageOf(), await litNames()];
+  for (const count of [1, 12]) { await turns(count); first.push(await pageOf(), await litNames()); }
+  check("P4-TSA-T05 区分の引き上げと最初の海岸の観測が同じ値で届くと、次の処理で 1 ページ目へ戻り、上がった区域は順番の 2 ページ目で明るい", same(first, [true, "2/12", [], "1/12", [], "2/12", ["石川県能登"]]), JSON.stringify(first));
   // P4-TSA-T05（P4-TSA-AC06・AC07 (3)）: 同じ箱の 2 つ目の区域（石川県加賀）と、到達が折れた区域（福井県）が上がる。背景と、到達の字が背景に隠れない事を、描いた DOM で見る
   const LONG = "第１波の到達を確認した後も高い波が続いている", before = ["360", "361", "370", "350"].map((c) => areaRow(c, "warning", "3m", null, "2024-01-01T20:40:00+09:00")), after = forecast([...before.filter(({ c }) => c === "360" || c === "350"), areaRow("361", "majorWarning", "5m", null, "2024-01-01T20:40:00+09:00"), areaRow("370", "majorWarning", "5m", LONG)]);
   const scaled = (scale, rows) => () => ({ ...sea([rows])(), host: { failure: null, lostFrameAt: null, faults: [], scale } }), bright = [];
@@ -1326,7 +1330,7 @@ async function run() {
   check("P4-TSS-T04 描く前に値を 2 つ受けても、次の 1 秒の処理で 1 ページ目へ戻る", same(twice, ["16/24", true, true, true, true, "11/11", "1/11"]), JSON.stringify(twice));
 
   // 2/2 の観測点のページを見ている間に、同じ区分の区域の追加（一覧が 2 ページ目から 3 ページ目へずれる）と観測の続報が、描く前に続けて届く。逆の順、間に津波の替わらない値をはさむ列、左の列を止めた時も同じ。
-  // 区域のページを見ている間に、描く前に続報が届いた時は、番号が続く（P4-TSS-AC03 (4)）
+  // 区域のページを見ている間に、描く前に続報が届いた時は、1 ページ目へ戻らず、足された区域の在る 2 ページ目へ替わって、そこから 12 秒を数える（P4-TSS-AC03 (4)、P4-TSA-AC04）
   detailAnswer = pageOk([station(["海岸の観測点", "0.5m"], 0)]);
   const spread = (count, rev) => sea([forecast(["360", "361", "350", "370"].slice(0, count).map((c) => areaRow(c, "warning", "3m")))], [report(7, rev, 1)]), seen2 = {};
   for (const [name, page, held, steps] of [["追加→続報", 2, false, [[4, 1], [4, 2]]], ["続報→追加", 2, false, [[1, 2], [4, 2]]], ["追加→同じ値→続報", 2, false, [[4, 1], [4, 1], [4, 2]]], ["止めた列", 2, true, [[4, 1], [4, 2]]], ["区域のページ", 1, false, [[4, 1], [4, 2]]]]) {
@@ -1337,8 +1341,8 @@ async function run() {
     got.push(await release()); await settle(); await pagesAre(3); await turns(1); got.push(await pageOf()); await turns(page === 1 ? 6 : 11); got.push(await pageOf()); await turns(1); got.push(await pageOf()); seen2[name] = [got[0], got.slice(1, -3).every(Boolean), ...got.slice(-3)];
     if (held) { const back = await boxOf(".is-resume"); if (back != null) await tap(back.x, back.y); }
   }
-  check("P4-TSS-T04 観測点のページを見ている間に、描く前に区域の追加と観測の続報が続けて届いても、1 ページ目へ戻る。区域のページを見ている時は番号が続く", same(seen2, {
-    "追加→続報": ["2/2", true, "1/3", "1/3", "2/3"], "続報→追加": ["2/2", true, "1/3", "1/3", "2/3"], "追加→同じ値→続報": ["2/2", true, "1/3", "1/3", "2/3"], "止めた列": ["2/2", true, "1/3", "1/3", "2/3"], "区域のページ": ["1/2", true, "1/3", "1/3", "1/3"] }), JSON.stringify(seen2));
+  check("P4-TSS-T04 観測点のページを見ている間に、描く前に区域の追加と観測の続報が続けて届いても、1 ページ目へ戻る。区域のページを見ている時は、足された区域の在る 2 ページ目へ替わり、戻らない", same(seen2, {
+    "追加→続報": ["2/2", true, "1/3", "1/3", "2/3"], "続報→追加": ["2/2", true, "1/3", "1/3", "2/3"], "追加→同じ値→続報": ["2/2", true, "1/3", "1/3", "2/3"], "止めた列": ["2/2", true, "1/3", "1/3", "2/3"], "区域のページ": ["1/2", true, "2/3", "2/3", "2/3"] }), JSON.stringify(seen2));
   detailAnswer = noto; await show(sea([])); await turns(1); await show(sea([NIGHT], [report(2, 5, 0)]));
 
   // 5 秒: 下の限りは画面の時計で、上の限りは製品が渡す値で見る

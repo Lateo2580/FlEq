@@ -721,7 +721,7 @@ function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: D
 // ---- 津波の観測点の表（P4-TSUNAMI-STATIONS-001）。順と状態は stations.ts が決め、ここは要求を出して止めるだけ ----
 const STATIONS_SLOW_MS = 5_000;
 let stations: StationState = NO_STATIONS, stationsRequest: AbortController | null = null;
-// stationsShown は最後に描いた画面が観測点のページだった印、stationsBack はその時に見出しの組が替わった印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
+// stationsShown は最後に描いた画面が観測点のページだった印、stationsBack はその時に見出しの組が替わったか、最初の海岸の観測が出た印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
 let stationsShown = false, stationsBack = false;
 
 // 要求が替わった時だけ、前の要求を打ち切って次を出す
@@ -763,16 +763,16 @@ function noteArrivals(): void {
   const found = arrivals(seen, client.snapshot, client.changed.includes("earthquake"), Date.now());
   seen = found.seen; pages = arrivePages(pages, found);
   const sea = tsunamiArrivals(seenTsunami, client.snapshot, client.changed.includes("tsunami"));
-  seenTsunami = sea.seen; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
+  seenTsunami = sea.seen; stationsBack ||= sea.coast; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
 }
 
 // 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
 function composeFrame(nowMs: number, first: boolean): ShellFrame {
   const inputOf = (arrived: boolean) => ({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
   const last = pages, waiting = frame != null && unseen(last, frame), input = inputOf(waiting), trial = arrangeFrame(input);
-  pages = settlePages(last, frame, trial, first, last.tsunamiNews == null ? {} : { back: stationsBack, level: tsunamiLevels(client.snapshot).get("tsunami:normal"), drawnLevel: frameLevels.get("tsunami:normal") });
+  pages = settlePages(last, frame, trial, first, stationsBack, last.tsunamiNews == null ? -1 : tsunamiLevels(client.snapshot).get("tsunami:normal"));
   const arrived = unseen(pages, trial);
-  return pages.left === last.left && pages.tsunami === last.tsunami && pages.news?.lit === last.news?.lit && pages.tsunamiNews?.lit === last.tsunamiNews?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
+  return pages.left === last.left && pages.tsunami?.page === last.tsunami?.page && pages.news?.lit === last.news?.lit && pages.tsunamiNews?.lit === last.tsunamiNews?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
 }
 
 // その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す

@@ -8,7 +8,7 @@ import { areaName } from "../../src/display/screen/area-names";
 import { TOKEN_CLASS } from "../../src/display/screen/tokens";
 import { tsunamiCards } from "../../src/display/screen/tsunami-cards";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
-import { emptyEew, emptyTsunami, eewStep, fixture, projected, wire } from "../display-wire/display-wire-fixture"; import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture"; import { reduceShell } from "../../src/display/screen/layout"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
+import { reduceShell } from "../../src/display/screen/layout"; import { eewCards } from "../../src/display/screen/eew-cards"; import { toEewView } from "../../src/units/eew/eew-unit"; import { projectDisplayWire } from "../../src/view-projector/display-wire"; import type { DisplayWireState } from "../../src/view-projector/display-wire"; import { baseInput, emptyEew, emptyTsunami, eewStep, eewXml, fixture, projected, quietLosses, wire } from "../display-wire/display-wire-fixture"; import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
 vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return registry.list; } }));
 
@@ -898,6 +898,85 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
   it("P4-CCD-T02: 1 ページ目だけの行の字が替わると、前の割りを使い回さない", () => {
     const shownOf = (text: string) => { use(cards([lowered("A", text)])); return find(screenFrame(input(live)), "A")?.rows.map(textOf); };
     expect([shownOf("前の文"), shownOf("後の文")]).toEqual([["head", "前の文"], ["head", "後の文"]]);
+  });
+
+  // P4-EHR-T03 受入条件（P4-EHR-AC05）。1 枚は「地震・設定した地域の段（無しは -）・w 警報か c 取消」の字で、| の後は左の列。並びが段の順
+  const homed = (text: string): ShellCard[] => text.split(" | ").flatMap((column, left) => column.split(" ").map((word, row) =>
+    ({ ...eewCard(word[0], left * 3 + row, word[2] === "w" ? "warning" : "forecast", word[2] === "c" ? SHORT_CANCEL : null), ...(word[1] === "-" ? {} : { homeLevel: Number(word[1]) }) })));
+  const PRESS = "press";
+  it.each<readonly [name: string, first: string, steps: readonly (typeof PRESS | readonly [cards: string, lowered: boolean])[]]>([
+    ["4 → 3 → 4 は戻らず、5弱 で戻る", "A4 B-", [["A3 B-", true], ["A4 B-", true], ["A5 B-", false]]],
+    ["無し → 3 で戻る", "A4 B-", [["A4 B3", false]]],
+    ["4 → 無し → 4 は戻らず、5弱 で戻る", "A4 B-", [["A- B-", true], ["A4 B-", true], ["A5 B-", false]]],
+    ["警報の時に下げたカードは、予報 → 警報では戻らず、段が上がれば戻る", "A4w B-", [["A4 B-", true], ["A4w B-", true], ["A5w B-", false]]],
+    ["取消の続報では戻らず、その後に段が上がれば戻る", "A4 B4", [["A-c B4", true], ["A5 B4", false]]],
+    ["押して下げた時に取消だったカードは戻らない", "A-c B4", [["A5 B4", true]]],
+    ["もう 1 度下げたら、その時の報が新しい相手", "A4 B-", [["A5 B-", false], PRESS, ["A4 B-", true], ["A5 B-", true], ["A6 B-", false]]],
+    ["手前に出ている間に上がった段も、押して下げた時の相手になる", "A4 B-", [["A5 B-", false], ["A6 B-", false], PRESS, ["A6 B-", true], ["A7 B-", false]]],
+    ["左の列のカードの段が上がっても、右の列は戻らない", "A4 B4 C4 | D3", [["A4 B4 C4 | D5", true]]],
+    ["切断の間に左の列の D が右の列へ移り、段が上がった", "B4 C4 | D3", [["B-c C-c D5", false]]],
+    ["移った公開で段が同じ D は、後で上がれば戻る", "B4 C4 | D3", [["B-c C-c D3", true], ["B-c C-c D4", false]]],
+    ["段の順が入れ替わっても、別の地震の段とは比べない", "A5 B3", [["B3 A5", true]]],
+  ])("P4-EHR-T03: %s", (_name, first, steps) => {
+    let text = first;
+    const screen = run(() => [...homed(text), warnCard]);
+    screen.sync();
+    expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true });
+    for (const step of steps) {
+      if (step === PRESS) { expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true }); continue; }
+      text = step[0];
+      expect([text, screen.sync().rightRaised]).toEqual(step);
+      expect(screen.at("B")?.layer).toBe(step[1] ? "middle" : "top");
+      // 同じ公開をもう 1 回受けても変わらない
+      const held = screen.shell();
+      expect(screen.sync()).toBe(held);
+    }
+  });
+
+  it("P4-EHR-T03: 左の列で津波のカードに覆われた D は、段が上がっても下がったまま", () => {
+    let level = 3;
+    const screen = run(() => [...homed(`A4 B4 C4 | D${level} E-`), home, tsunami, quake, warnCard]);
+    screen.sync();
+    expect(screen.press(600, 500)).toMatchObject({ raised: ["tsunami"] });
+    level = 5;
+    expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
+    expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
+  });
+
+  it("P4-EHR-T03: 届いた値から、欄の札の段で比べる。5弱 → 5弱以上 は戻らず 5強 で戻り、「−」→ 4 で戻る。設定が無ければ段の欄を付けない", async () => {
+    const { input: base } = await baseInput(), host = { failure: null, lostFrameAt: null, faults: [] };
+    const screenOf = (code: string | null) => {
+      let eew = emptyEew(), wire: DisplayWireState | null = null, shell = IDLE, serial = 0;
+      const publish = (from: string, to: string, assumed = false) => {
+        serial++;
+        const xmls = ["1", ...(serial === 1 ? ["2"] : [])].map((id) => eewXml({ eventId: `2099010100000${id}`, at: `2099-01-01T09:00:0${serial}+09:00`, serial, areas: [["622", "3", "3"], ...(id === "1" ? [["770", from, to] as const] : [])] }));
+        const displayChanges = xmls.flatMap((xml) => { const step = eewStep(eew, xml); eew = step.state; return step.displayChanges; });
+        wire = projectDisplayWire({ projection: { ...base, displayChanges }, views: { ...base, eew: toEewView(eew) }, confirmation: base.confirmation, notices: [], removalLoss: quietLosses,
+          host: { ...host, ...(code == null ? {} : { home: { pref: "46", city: "4621500", weather: null, eew: code, tsunami: [] } }) } }, wire).state;
+        const shown = wire.snapshot!, { eew: domain } = shown.current;
+        // 仮定震源要素の報は、届いたカードの assumed だけを替えて作る
+        const next: DisplayWireSnapshot = { ...shown, current: { ...shown.current, eew: { ...domain, wire: { ...domain.wire, cards: domain.wire.cards.map((item) => ({ ...item, assumed })) } } } };
+        use({ source: eewCards, max: 6, title: "緊急地震速報" }, cards([warnCard]));
+        const state = { ...live, snapshot: next };
+        shell = receiveShell(input(state, { shell }));
+        return { state, shell };
+      };
+      const press = (state: ShellClientState) => { shell = reduceShell(shell, { kind: "press", frame: screenFrame(input(state, { shell })), x: 1260, y: 300 }); return shell; };
+      return { publish, press };
+    };
+    const over = screenOf("770");
+    expect(over.press(over.publish("5-", "5-").state)).toMatchObject({ rightRaised: true, homeLevels: [5, null] });
+    expect(over.publish("5-", "over").shell.rightRaised).toBe(true);
+    expect(over.publish("5+", "5+").shell.rightRaised).toBe(false);
+    const dash = screenOf("770");
+    expect(dash.press(dash.publish("4", "4", true).state)).not.toHaveProperty("homeLevels");
+    expect(dash.publish("4", "4", true).shell.rightRaised).toBe(true);
+    expect(dash.publish("4", "4").shell.rightRaised).toBe(false);
+    const unset = screenOf(null), first = unset.publish("3", "3");
+    expect(eewCards(first.state.snapshot!, NOW).some((make) => "homeLevel" in make())).toBe(false);
+    unset.press(first.state);
+    const last = unset.publish("6+", "6+").shell;
+    expect([last.rightRaised, "homeLevels" in last, last.base.some((item) => "homeLevel" in item)]).toEqual([true, false, false]);
   });
 });
 

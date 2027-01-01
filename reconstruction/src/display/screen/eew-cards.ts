@@ -114,9 +114,13 @@ const reportOf = (card: EewCard): ShellEewReport => (card.cancel != null ? "canc
 const frameToken = (card: EewCard, size: "big" | "small"): string =>
   `eew-${size}${card.cancel != null ? "-cancel" : operationLabel(card) != null ? "-train" : card.warning ? "" : "-forecast"}`;
 
+// 仮定震源要素の報で、予測震度の札を「−」にする区域
+const isDashed = (card: EewCard, item: EewAreaRow): boolean => card.assumed && (item.ks === 0 || item.ks === 1);
+// 設定した地域の行。全部の区域の行があればそこから、無ければ届いた欄から引く。枚数では決めない（P4-EHR-AC02 (0)）
+const homeItemOf = (card: EewCard, homeCode: string | null): EewAreaRow | undefined => ("rows" in card ? card.rows.find((item) => item.c === homeCode) : card.home);
 // 区域の札とその高さ、到達予想時刻の字。一覧の行と「設定した地域」の欄が同じ決まりで出す
 function areaParts(card: EewCard, item: EewAreaRow, size: "small" | "xs"): Readonly<{ label: ShellPart; chipHeight: number; time: string | null }> {
-  const label = card.assumed && (item.ks === 0 || item.ks === 1) ? pending(size, "−") : chip(size, item.f, item.t, operationLabel(card) != null);
+  const label = isDashed(card, item) ? pending(size, "−") : chip(size, item.f, item.t, operationLabel(card) != null);
   // 「以上」の 2 段の札は高さ 60（DS-INT-10。is-xs の 2 段は DS に無く、同じ高さを当てる）
   const chipHeight = label.kind === "group" && label.texts.length === 2 ? E.chip.small.tall : E.chip[size].h;
   // 仮定震源要素の報は時刻の列を出さない。震源のある報でも、ks 9 の区域と、時刻が無いか読めない区域は出さない（P4-EEW2-D-PLUM-TIME-AT）
@@ -168,6 +172,11 @@ function stage(from: DisplayLevel, to: DisplayLevel): number | null {
   const level = to === 10 ? from : to ?? from;
   return level == null || level < 0 || level > 9 ? null : to === 10 ? level + 10 : level;
 }
+// 下げたカードを戻す比べに使う、「設定した地域」の欄の札の段（「以上」は下の段）。欄が無い・札が「−」か「不明」・取消は段なしで、欄を付けない（P4-EHR-D-LEVEL）
+function homeLevelOf(card: EewCard, homeCode: string | null): Pick<ShellCard, "homeLevel"> {
+  const item = card.cancel != null || homeCode == null ? undefined : homeItemOf(card, homeCode), level = item == null || isDashed(card, item) ? null : stage(item.f, item.t);
+  return level == null ? {} : { homeLevel: level % 10 };
+}
 // 区域の表に無い区域がある報の印の [字, token]（P4-EUA-AC03）。2 枚以上のカードは行が狭く、訓練・試験の報と 100 以上では件数が入らない
 function unknownMark(card: EewCard, big: boolean): [string, string] | null {
   const count = card.unknownAreas;
@@ -184,8 +193,7 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3, homeCode: str
   const size = big ? E.big : E.small;
   const gap = shape === 2 ? E.small.twoGap : size.gap;
   const training = operationLabel(card);
-  // 設定した地域の行。全部の区域の行があればそこから、無ければ届いた欄から引く。枚数では決めない（P4-EHR-AC02 (0)）
-  const homeItem = "rows" in card ? card.rows.find((item) => item.c === homeCode) : card.home, home = homeItem == null ? null : homeRows(card, homeItem, shape);
+  const homeItem = homeItemOf(card, homeCode), home = homeItem == null ? null : homeRows(card, homeItem, shape);
   const rows = "rows" in card ? strongFirst(card.rows) : card.top ?? [];
   const minis = "mini" in card ? [...card.mini].sort((a, b) => ((b[1] ?? -3) % 10) - ((a[1] ?? -3) % 10)) : [];
   // 地域は、最大予測震度と同じ字になる区域のうち電文で先の物の名前（P4-EUA-AC02）。top は 23 行で切れているので、全部の区域から探す。
@@ -328,7 +336,7 @@ const eewCards: ShellCardSource = (snapshot) => {
   const host = snapshot.host?.home, homeCode = typeof host === "object" ? host?.eew ?? null : null; // host の中身は client.ts が確かめていない。番号が無ければ欄を出さない
   return cards.map((card) => (): ShellCard => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
-    const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null };
+    const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null, ...homeLevelOf(card, homeCode) };
     if (card.cancel != null) {
       // place はほかの右の列のカード（0 から）より上で、段の順
       if (lowering && base.column === "right") return { ...base, slot: null, place: card.slot.row - 3, token: frameToken(card, "small"), inner: null, forms: [lowForm(card)], cancelHeight: null };
