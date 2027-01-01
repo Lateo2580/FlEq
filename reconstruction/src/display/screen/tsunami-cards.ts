@@ -104,12 +104,14 @@ const coastTops = (reports: readonly TsunamiObservationWire[]) => reports.flatMa
 
 // 到達の早い順の鍵: 時刻が無く字だけ → 時刻 → どちらも無い（AC03 (2)）
 const arrival = ({ raw, condition }: Area): number => (timeOf(raw) != null ? Date.parse(raw ?? "") : condition === "" ? Infinity : -Infinity);
-function areasOf(report: TsunamiForecastWire): Area[] {
+// 届いた順のまま
+function readAreas(report: TsunamiForecastWire): Area[] {
   const idOf = (name: string, kind: Kind): string | undefined => (report.operation === "normal" && name !== "" && lineWeight(kind) >= lineWeight("advisory") ? `tsunami-area:${name}` : undefined);
   const keyed = report.rows.map((row): Area => ({ id: idOf(areaName("tsunamiArea", row.c) ?? row.c, row.k), name: areaName("tsunamiArea", row.c) ?? "区域不明", kind: row.k, height: heightOf(row.h), raw: row.first.raw, condition: cutWords(row.first.cond) }));
   const unkeyed = report.unkeyed.map((row): Area => ({ id: idOf(cutWords(row.name), row.k), name: cutWords(row.name) || "区域不明", kind: row.k, height: null, raw: null, condition: "" }));
-  return [...keyed, ...unkeyed].sort((a, b) => rank(b.kind) - rank(a.kind) || byHeight(a.height, b.height) || arrival(a) - arrival(b));
+  return [...keyed, ...unkeyed];
 }
+const areasOf = (report: TsunamiForecastWire): Area[] => readAreas(report).sort((a, b) => rank(b.kind) - rank(a.kind) || byHeight(a.height, b.height) || arrival(a) - arrival(b));
 
 // 区域ごとに、判定・行き先・明るくする行に使う 1 つ。重い区分 → 高い予想の高さ → 先に並ぶ方（P4-TSA-D-ONE-ROW）
 function topAreas(areas: readonly Area[]): ReadonlyMap<string, Area> {
@@ -121,10 +123,11 @@ function topAreas(areas: readonly Area[]): ReadonlyMap<string, Area> {
   }
   return tops;
 }
-// 新着の判定に渡す区域。通常の予報が無ければ null
+// 新着の判定に渡す区域。通常の予報が無ければ null。判定に使う欄が型と違えば例外にし、「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）
 function warnedAreas({ current: { tsunami: { wire } } }: DisplayWireSnapshot): ReadonlyMap<string, Area> | null {
   const reports = wire.forecasts.filter(({ operation }) => operation === "normal");
-  return reports.length === 0 ? null : topAreas(reports.flatMap(areasOf));
+  if (!wire.forecasts.every(({ operation }) => Object.hasOwn(OPERATIONS, operation)) || !reports.every(({ rows, unkeyed }) => rows.every(({ c }) => typeof c === "string") && [...rows, ...unkeyed].every(({ k }) => Object.hasOwn(NAMES, k)))) throw new Error("tsunami forecast shape");
+  return reports.length === 0 ? null : topAreas(reports.flatMap(readAreas));
 }
 // 大小を比べられる、切れずに届いた数か。heightOf は数の無い字を 0 と返す（P4-TSA-D-HEIGHT-ORDER）
 const counted = (height: Height | null): boolean => height != null && !height.cut && height.value < Number.MAX_VALUE && /\d/.test(height.text);

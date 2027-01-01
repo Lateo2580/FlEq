@@ -49,7 +49,7 @@ function tsunamiArrivals(last: SeenTsunami, snapshot: DisplayWireSnapshot, chang
   if (!changed) return none;
   try {
     const areas = warnedAreas(snapshot);
-    if (areas == null) return { ...none, seen: null };
+    if (areas == null) return { ...none, seen: null, gone: [...(last?.keys() ?? [])] };
     const now = new Map<string, Readonly<{ weight: number; height: Height | null }>>(), fresh: string[] = [];
     for (const [id, { kind, height }] of areas) {
       const before = last?.get(id), weight = lineWeight(kind), number = counted(height) ? height : null;

@@ -472,6 +472,10 @@ describe("P4-TSA-T02 津波のカードは、新着の区域のページへす�
     expect([together.run(7).at(), together.run(1).at(), together.run(11).at(), together.run(1).at()]).toEqual([[3, ""], [1, ""], [1, ""], [2, ""]]);
     expect([after.run(4).at(), after.run(1).at(), after.run(1).at()]).toEqual([[3, "a"], [3, ""], [1, ""]]);
     expect([dull.at(), dull.run(1).at()]).toEqual([[3, ""], [1, ""]]);
+    // 大津波警報（12）→ 津波警報（10）。観測が先に出て戻るのを待っていれば、後で軽くなっても戻る。軽くなるのと同時に出れば戻らない（P4-TCD-AC05 (3)）
+    const major = (level: number) => tsunamiScreen({ count: 7, level: 12 }, 5).take({ rows: { a: 3 }, count: 7, level }, ["a"]).paint(), fallen = { rows: { a: 3 }, count: 7, level: 11 };
+    for (const waiting of [major(13).run(2).paint(fallen).run(5), major(13).paint(fallen).run(7), major(12).run(2).paint({ ...fallen, level: 13 }).run(2).paint(fallen).run(3)]) expect([waiting.at(), waiting.run(1).at()]).toEqual([[3, ""], [1, ""]]);
+    for (const kept of [major(11).run(7), major(12).run(2).paint(fallen).run(5)]) expect([kept.at(), kept.run(5).at(), kept.run(1).at()]).toEqual([[3, ""], [3, ""], [4, ""]]);
   });
 
   it("(d) 観測点のページで続報と新着が重なると、どの順でも 1 ページ目へ戻り、新着は順番で明るい", () => {
@@ -487,6 +491,9 @@ describe("P4-TSA-T02 津波のカードは、新着の区域のページへす�
       const shown = play(on(dark), dark);
       expect([name, dark, shown.at(), shown.turn().paint({ rows, count: 24 }).at(), shown.run(47).at(), shown.run(1).at()]).toEqual([name, dark, [16, ""], [1, ""], [4, ""], [5, "a"]]);
     }
+    // 戻る前に、新しい区域が出ているページに入っても、まだ明るくしない。戻った後、順番で明るい
+    const here = on().take({ rows: { a: 16 }, count: 24 }, ["a"], [], true).paint();
+    expect([here.at(), here.run(1).at(), here.run(15 * 12).at()]).toEqual([[16, ""], [1, ""], [16, "a"]]);
     // 新着を先に描いて 5/24 へ替わっていれば、続報では戻らない（印は付かない）
     expect(on().take({ rows, count: 24 }, ["a"]).paint().take({ rows, count: 24 }).paint().run(1).at()).toEqual([5, "a"]);
     // 暗い・戻し・最初の海岸の観測。戻した処理の 12 回後に 2 ページ目

@@ -115,14 +115,16 @@ describe("P4-TSA-T01 新着の区域の判定", () => {
       ["AC02 (6) 全部解除の後の出し直し", [one("warning"), empty, one("warning")], ["初", 0, "初"]],
       ["訓練だけの値をはさむ", [FIRST, drill, SECOND, one("majorWarning")], ["初", 0, "初", 0]],
       ["型と違う値をはさむ", [FIRST, null, [null], [{ operation: "normal", rows: [...SECOND[0].rows, null], unkeyed: [] }], SECOND], ["初", 0, 0, 0, 9]],
+      ["判定に使う欄（運用区分・区分・番号）が型と違う値をはさむ", [one("warning"), [{}], [...one("majorWarning"), {}], [report([row("360", "ほか")])], one("warning"), [report([{ ...row("360", "warning"), c: null as unknown as string }])], one("majorWarning")], ["初", 0, 0, 0, 0, 0, 1]],
     ];
     for (const [name, values, want] of table) expect([name, play(...values)]).toEqual([name, want]);
     // 大津波警報 → 津波警報（下がっただけ）ではやめず、津波注意報より下と、無くなった時にやめる
     const high = tsunamiArrivals(null, value(one("majorWarning")), true).seen, goneOn = (forecasts: unknown) => tsunamiArrivals(high, value(forecasts), true).gone;
-    expect([goneOn(one("warning")), goneOn(one("forecast")), goneOn([report([row("370", "warning")])])]).toEqual([[], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"]]);
+    expect([goneOn(one("warning")), goneOn(one("forecast")), goneOn([report([row("370", "warning")])]), goneOn([])]).toEqual([[], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"]]);
     // 津波の分野が替わっていない値では、区域を読まない
-    const shut = { current: { get tsunami(): never { throw new Error("read"); } } } as unknown as DisplayWireSnapshot;
-    expect(tsunamiArrivals(seen, shut, false)).toEqual({ seen, fresh: [], gone: [], first: false });
+    let reads = 0;
+    const counted = { current: { get tsunami() { reads += 1; return value(SECOND).current.tsunami; } } } as unknown as DisplayWireSnapshot;
+    expect([tsunamiArrivals(seen, counted, false), reads]).toEqual([{ seen, fresh: [], gone: [], first: false }, 0]);
   });
   const SAMPLE = ["岩手県", "宮城県", "福島県", "茨城県", "千葉県九十九里・外房", "北海道太平洋沿岸東部", "千葉県内房", "北海道太平洋沿岸西部", "青森県日本海沿岸", "小笠原諸島", "東京湾内湾", "陸奥湾", "伊勢・三河湾", "北海道日本海沿岸南部", "淡路島南部", "愛媛県宇和海沿岸", "大分県豊後水道沿岸", "鹿児島県東部", "鹿児島県西部", "大東島地方", "大分県瀬戸内海沿岸", "沖縄本島地方", "宮古島・八重山地方"];
 });
