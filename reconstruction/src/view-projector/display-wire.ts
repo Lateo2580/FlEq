@@ -155,7 +155,7 @@ const normalFirst = (left: Readonly<{ operation: Operation }>, right: Readonly<{
 const bySubject = (left: Readonly<{ subject: string }>, right: Readonly<{ subject: string }>) => left.subject < right.subject ? -1 : left.subject > right.subject ? 1 : 0;
 
 // ---- EEW ----
-const leadsOf = (current: EewCurrent, home: string | null): boolean => current.warningClass === "warning" || home != null && current.operation === "normal" && current.cancel == null && !current.terminal && current.prediction.areas.some((area) => area.code === home); // 7 件目と待ちの順でふつうの予報より先に出す報: 警報か、「家の報」（予測の一覧に設定した地域が在る、続いている通常の報。最終報と取消は数えない。P4-EHR-AC04）。home は設定した地域の区域の番号で、設定が無ければ null
+const leadsOf = (current: EewCurrent, home: string | null): boolean => current.cancel == null && (current.warningClass === "warning" || home != null && current.operation === "normal" && !current.terminal && current.prediction.areas.some((area) => area.code === home)); // 7 件目と待ちの順でふつうの予報より先に出す報: 警報か、「家の報」（予測の一覧に設定した地域が在る、続いている通常の報。最終報は数えない）。取消は、元の報が警報でも数えない（P4-EHR-AC04）。home は設定した地域の区域の番号で、設定が無ければ null
 type EewEntry = Readonly<{ subject: string; key: string; operation: Operation; reportMs: number; family: string; terminal: boolean; leads: boolean;
   paints: readonly (readonly [string, number])[]; header: Omit<EewCardHeader, "letter" | "cancel" | "slot"> & Readonly<{ cancel: Omit<EewCancelWire, "form"> | null }>;
   rows: readonly EewAreaRow[]; mini: readonly EewMini[]; top: readonly EewAreaRow[] }>;
@@ -260,6 +260,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     for (const item of subjectsOf(key).map(liteOf)) if (item != null && outranks(item, best)) best = item;
     return best;
   };
+  const sortOf = (item: EewLite | null) => item == null ? null : item.kind === "cancel" ? "cancel" : `${item.kind}/${leadRank(item)}`;
   // (m) の 8: U-E と U-Q の差分を受けた順に 1 つずつ見て、鍵の閉じた印を畳み込む（P4-EEW-D-CLOSED-FOLD）。この時点の entries は公開の前の物。U-Q の差分は地震の記録でなくても（VXSE62 も）その鍵の差分に数える（鍵の最初・最後の差分、表 §4.2・§9.1 (h)、AC03 (8)）。閉じる元は地震の記録だけ。
   sequence.forEach((change, index) => {
     if (change.unit !== "U-E" && change.unit !== "U-Q") return;
@@ -277,7 +278,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     touch.last = index;
     const subjects = subjectsOf(key);
     // 閉じている間の勝ち手は警報でない扱い（段 4 の位置、r20）。家の報は予報と警報の間に数える（P4-EHR-AC04 (6)）。
-    const warned = state.closed.has(key) ? 0 : leadRank(winnerOf(key));
+    const sortBefore = state.closed.has(key) ? null : sortOf(winnerOf(key));
     if (change.unit === "U-E") {
       const after = change.after?.unit === "U-E" ? change.after.current : null;
       overlay.set(change.subject, after == null ? null : { kind: after.cancel != null ? "cancel" : after.terminal ? "final" : "live", terminal: after.terminal,
@@ -294,8 +295,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     const terminal = subjects.find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     if (terminal == null) state.closed.delete(key);
     else if (!state.closed.has(key) && state.quake.has(key)) state.closed.set(key, terminal);
-    // 勝ち手が家の報か警報に上がった差分の位置（最後の物）。昇格するかは公開の始まりと終わりの勝ち手で決め、位置は順にだけ使う（下の畳み込みの後）。
-    if (!state.closed.has(key) && leadRank(winnerOf(key)) > warned) touch.warnAt = index;
+    // 勝ち手の区分（sortOf）が最後に替わった差分の位置で、終わりの区分になった所。昇格するかは公開の始まりと終わりの勝ち手で決め、位置は順にだけ使う（下の畳み込みの後）。
+    if (!state.closed.has(key) && sortOf(winnerOf(key)) !== sortBefore) touch.warnAt = index;
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     // current が全部無くなった差分では消さない（終端 → null → 同じ種類の終端は最初の終端で数える、r19）。取消でない報が勝ち手になった時と閉じている間は持たない（r20）。
     // 公開の途中で閉じた鍵も、戻った後の終端で数え、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26、r20）。
@@ -307,15 +308,14 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
   // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19。公開の前か途中で閉じた鍵は除く、r20）、
   // ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
   // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別か、続いている予報が家の報かどうか（P4-EHR-AC04 (6)）が変わった公開だけ。閉じる・消えるだけの地震は並びを崩さず、空いた段は枚数で分かる（P4-ER-AC04 (5)）。
-  const sortOf = (item: EewLite | null) => item == null ? null : item.kind === "cancel" ? "cancel" : `${item.kind}/${leadRank(item)}`;
   let resorted = false;
   const warnFinals: string[] = [];
   for (const [key, touch] of touched) {
     const { start } = touch, end = state.closed.has(key) ? null : winnerOf(key);
     if (end?.kind !== "live" || start != null && start.kind !== "live" || leadRank(start) >= leadRank(end)) touch.warnAt = -1;
-    if (end != null && sortOf(start) !== sortOf(end)) resorted = true;
     // 取消から始まった鍵は、元の報が警報でも警報でなかったと数える（P4-ER-AC03 (1)）。
     const warnFinal = !isTrainingKey(key) && end?.kind === "final" && end.warning && !(start?.warning === true && start.kind !== "cancel");
+    if (end != null && sortOf(start) !== sortOf(end) && !(start?.kind === "final" && warnFinal)) resorted = true; // 最終報のまま警報に替わっただけなら、外せるカードは増えない
     if (end != null && !isTrainingKey(key) && !state.letters.has(key)) {
       if (warnFinal) warnFinals.push(key);
       // 外れた地震は、カードにも待ちにも無い事で分かる。最終報でも取消でもない報か、上の警報の最終報が届いたら待ちに戻す（P4-ER-AC01・AC03）。
@@ -323,8 +323,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     }
     const terminal = subjectsOf(key).find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     const ended = terminal == null || state.closed.has(key) ? undefined : touch.startEnded?.cancel === (kindOf(terminal) === "cancel") ? touch.startEnded : touch.ended;
-    // 印は警報の最終報の間だけ持つ。次の版も警報の最終報なら、前の公開の印を保つ。
-    if (ended == null) state.ended.delete(key); else state.ended.set(key, { cancel: ended.cancel, seq: ended.seq, lateWarning: warnFinal || end?.kind === "final" && end.warning && ended.lateWarning === true });
+    // 印は警報の最終報の間だけ持つ。公開の始まりの印は、途中で閉じても、終わりも警報の最終報なら保つ（順の ended とは別に見る）。
+    if (ended == null) state.ended.delete(key); else state.ended.set(key, { cancel: ended.cancel, seq: ended.seq, lateWarning: warnFinal || end?.kind === "final" && end.warning && state.ended.get(key)?.lateWarning === true });
     if (touch.back >= 0 && !state.closed.has(key)) state.arrival.set(key, touch.back);
     else if (touch.arrival >= 0) state.arrival.set(key, touch.arrival);
   }
@@ -445,7 +445,7 @@ function rebalance(state: EewProjection): void {
 }
 const leadRank = (item: Readonly<{ warning: boolean; leads: boolean }> | null): number => item?.leads !== true ? 0 : item.warning ? 2 : 1; // 警報 2、家の報 1、ほか 0（P4-EHR-D-WARNING-FIRST）
 // 出ているカードを外す順（表 §4.2 の段 1〜4、P4-EHR-AC04 (1)）。数の小さい物から外す。warning は外さない。
-// 家の報と、最終報で初めて警報になったカードの前後は仮の決め（P4-EHR-D-HOME-OR-FINAL）。逆にする時は home と lateWarning の数だけを入れ替える。
+// 家の報を、最終報で初めて警報になったカードより先に外すのは、作者の答え（P4-EHR-D-HOME-OR-FINAL）。
 const HOLD = { cancel: 0, final: 1, training: 2, forecast: 3, home: 4, lateWarning: 5, warning: 6 } as const;
 function holdOf(state: EewProjection, key: string): number {
   const mark = state.ended.get(key), entry = cardEntry(state, key);
@@ -479,7 +479,7 @@ function placeEew(state: EewProjection, key: string, keep: (item: string) => boo
 function waitRank(state: EewProjection, key: string): number {
   if (isTrainingKey(key)) return 4;
   const entry = cardEntry(state, key);
-  return entry?.leads !== true || entry.header.cancel != null ? 3 : entry.header.final ? 2 : entry.header.warning ? 0 : 1;
+  return entry?.leads !== true ? 3 : entry.header.final ? 2 : entry.header.warning ? 0 : 1;
 }
 function waitOrder(state: EewProjection, left: string, right: string): number {
   return waitRank(state, left) - waitRank(state, right) || (state.arrival.get(left) ?? 0) - (state.arrival.get(right) ?? 0);
