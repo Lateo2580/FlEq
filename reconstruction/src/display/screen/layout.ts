@@ -5,7 +5,7 @@ import type {
   ShellBase, ShellCard, ShellCardForm, ShellCardSlice, ShellColumn, ShellColumnPage, ShellColumnPages, ShellDrawCard, ShellEvent, ShellLayerInput, ShellLayerResult,
   ShellMiddle, ShellPlacement, ShellRect, ShellRow, ShellState,
 } from "../../../contracts/p4-display-shell.types";
-import { LAYOUT } from "./tokens.js";
+import { LAYOUT } from "./tokens.js"; import type { DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types"; import type { MapDisplayScale } from "../../../contracts/p4-map.types";
 
 const rect = (x: number, y: number, w: number, h: number): ShellRect => ({ x, y, w, h });
 const overlaps = (a: ShellRect, b: ShellRect): boolean => a.x < b.x + b.w && b.x < a.x + a.w && a.y < b.y + b.h && b.y < a.y + a.h;
@@ -24,25 +24,25 @@ function covered(r: ShellRect, rects: readonly ShellRect[]): boolean {
 }
 
 // slot の番号（0〜2 が右の列の段、3〜5 が左の列の段）の場所。省くと 0 から count−1。上端は形（カードの数 count、1・2・3 以上。作れなかったカードも数える、P4-SCF-AC02 (2)）と列と段だけで決まる（P4-EEW2-AC04 (1)(2)）。
-// 高さは取消でないカードの形の高さで、取消のカードの中身の高さは frame.ts が当てる。
+// 高さは取消でないカードの形の高さで、取消のカードの中身の高さは frame.ts が当てる。1 件と 2 件は、表示スケールで伸びた高さを使い切る（P4-DSC-AC03 (3)）。
 const firstSlots = (count: number): number[] => Array.from({ length: count }, (_, i) => i);
-function eewSlots(count: number, slots: readonly number[] = firstSlots(count)): readonly ShellRect[] {
+function eewSlots(count: number, slots: readonly number[] = firstSlots(count), scale: MapDisplayScale = 100): readonly ShellRect[] {
   const n = Math.min(Math.max(Math.trunc(count), 0), 6);
-  const { right, left, eew } = LAYOUT;
+  const { right, left, eew } = LAYOUT, extra = extraOf(scale), two = eew.two.h + extra.h / 2;
   return slots.slice(0, n).map((slot) => {
-    const x = slot < 3 ? right.x : left.x, row = slot % 3;
-    if (n === 1) return rect(x, right.top, right.w, eew.one.h);
-    if (n === 2) return rect(x, row === 0 ? right.top : right.top + eew.two.h + eew.two.gap, right.w, eew.two.h);
+    const x = slot < 3 ? right.x + extra.w : left.x, row = slot % 3;
+    if (n === 1) return rect(x, right.top, right.w, eew.one.h + extra.h);
+    if (n === 2) return rect(x, row === 0 ? right.top : right.top + two + eew.two.gap, right.w, two);
     return rect(x, eew.small.tops[row], right.w, eew.small.h);
   });
 }
 
 // 緊急地震速報のカード（取消は中身の高さ）のどれかが左下の時計と面で重なる間は、下の中央の時刻だけの形（P4-EEW2-AC04 (5)、DS-CLOCK-12、
-// 面の重なりで読むのは作者の裁定 2026-12-16 問い 3 A〔2026-12-15 夜 e0-left-clock の問い 1 A の字は左の列のカード〕。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる。表示スケール 100% だけ）。6 件の時は、frame.ts が 6 件とも作れた時の場所を渡す（P4-SCF-AC02 (3)）
-function clockRect(eew: readonly ShellRect[]): ShellRect {
-  const { clock } = LAYOUT;
-  const corner = rect(clock.x, clock.y, clock.w, clock.h);
-  return eew.some((item) => overlaps(item, corner)) ? rect(clock.sixX, clock.y, clock.sixW, clock.h) : corner;
+// 面の重なりで読むのは作者の裁定 2026-12-16 問い 3 A〔2026-12-15 夜 e0-left-clock の問い 1 A の字は左の列のカード〕。3 件以上の左の列の段 2、2 件の段 1、1 件の左の列のカード〔取消から生きた報に戻ったときなど〕が当たる）。3 件以上で重なるのは表示スケール 100% だけ（P4-DSC-AC03 (4)）。6 件の時は、frame.ts が 6 件とも作れた時の場所を渡す（P4-SCF-AC02 (3)）
+function clockRect(eew: readonly ShellRect[], scale: MapDisplayScale = 100): ShellRect {
+  const { clock } = LAYOUT, extra = extraOf(scale), y = clock.y + extra.h;
+  const corner = rect(clock.x, y, clock.w, clock.h);
+  return eew.some((item) => overlaps(item, corner)) ? rect(clock.sixX + extra.w / 2, y, clock.sixW, clock.h) : corner;
 }
 
 const shiftOf = (column: ShellColumn, r: ShellRect): ShellRect => rect(column === "left" ? r.x + LAYOUT.shift : r.x - LAYOUT.shift, r.y, r.w, r.h);
@@ -171,16 +171,16 @@ function makePlan(card: ShellCard, index: number, formIndex: number): Plan {
 }
 
 // 形の選び（表 §4.1）: take の順に、先に選び終えたカードとこの形で 1 回流し、4 つの条件を見る。
-// 後のカードで条件を見直さない: 形を選ぶカードは左の列に 1 枚で take が最後（P4-DS-AC05 (7)(h)）
+// 後のカードで条件を見直さない: 形を選ぶカードは列に 1 枚で take が最後（P4-DS-AC05 (7)(h)）。右の列の 1 枚は本文が無く、1 ページ目に本文が 1 行出る形を先に見る（P4-WCD-AC04 (4)）
 function choose(cards: readonly ShellCard[], limit: number, markH: number): Plan[] {
   const chosen: Plan[] = [];
   const order = cards.map((card, index) => ({ card, index })).filter((item) => item.card.forms.length > 0)
     .sort((a, b) => a.card.take - b.card.take || a.index - b.index);
   for (const { card, index } of order) {
     let pick: Plan | null = null;
-    for (let f = 0; f < card.forms.length && pick == null; f++) {
+    for (const strict of card.forms.length > 1 && card.forms.every((form) => form.body.length === 0) ? [true, false] : [false]) for (let f = 0; f < card.forms.length && pick == null; f++) {
       const plan = makePlan(card, index, f);
-      if (formFits(plan, byPlace([...chosen, plan]), limit, markH)) pick = plan;
+      if (formFits(plan, byPlace([...chosen, plan]), limit, markH, strict)) pick = plan;
     }
     if (pick == null) {
       if (card.mayHide) continue;
@@ -191,9 +191,9 @@ function choose(cards: readonly ShellCard[], limit: number, markH: number): Plan
   return byPlace(chosen);
 }
 
-function formFits(plan: Plan, plans: readonly Plan[], limit: number, markH: number): boolean {
+function formFits(plan: Plan, plans: readonly Plan[], limit: number, markH: number, strict: boolean): boolean {
   const division = flow(plans, limit, markH, null);
-  if (division.overflow) return false;
+  if (division.overflow || (strict && !division.pages[0].some((item) => !plans[item.plan].bodyless))) return false;
   // 本文の無い形は全ページに出るので、出るページの数は列のページの数
   if (plan.bodyless) return plan.form.maxPages == null || division.pages.length <= plan.form.maxPages;
   const at = plans.indexOf(plan);
@@ -228,18 +228,18 @@ function sameSplit(a: Solved, b: Solved): boolean {
 
 // 数えない割り 1 回と、2 ページ以上の列は数える回（右の列は表示の行 45.5px、固定は 2 回目から）を K＋1 回まで。合わせて K＋2 回（P4-DS-RES-02）。
 // K は cards.length（登録の max で切った後の枚数で、K 以下。統合担当の決め 2026-11-25 21:04）。
-function paginateColumn(column: ShellColumn, cards: readonly ShellCard[]): ShellColumnPages {
-  const limit = column === "left" ? LAYOUT.left.usable : LAYOUT.right.h;
+function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
+  const limit = box.h;
   const markH = column === "right" ? LAYOUT.pageMarkRow + LAYOUT.pageMarkGap : 0;
   // 形の選びは固定に依らないので、数えない割りと数える割りの 2 回だけ選ぶ。固定の組み直しは選んだ形で flow だけ回す
   let plans = choose(cards, limit, 0);
   let current: Solved = { plans, division: flow(plans, limit, 0, null) };
-  if (current.division.pages.length < 2) return build(column, current, limit, false);
+  if (current.division.pages.length < 2) return build(column, current, box, false);
   let counted = 1;
   if (markH > 0) {
     plans = choose(cards, limit, markH);
     current = { plans, division: flow(plans, limit, markH, null) };
-    if (current.division.pages.length < 2) return build(column, current, limit, false);
+    if (current.division.pages.length < 2) return build(column, current, box, false);
   }
   while (counted < cards.length + 1) {
     const next: Solved = { plans, division: flow(plans, limit, markH, groupMax(current)) };
@@ -248,24 +248,23 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[]): Shell
     current = next;
     if (same) break;
   }
-  return build(column, current, limit, true);
+  return build(column, current, box, true);
 }
 
-function build(column: ShellColumn, solved: Solved, limit: number, multi: boolean): ShellColumnPages {
-  const x = column === "left" ? LAYOUT.left.x : LAYOUT.right.x;
+function build(column: ShellColumn, solved: Solved, box: ShellRect, multi: boolean): ShellColumnPages {
   const { plans, division } = solved;
   const count = division.pages.length;
+  // 右の列の 2 ページ以上は、どのページも下の端を、いちばん下まで届くページに揃える。ページが替わるたびに下の端が動かない（P4-CHT-AC01 (1)）
+  const bottomY = multi && column === "right" ? Math.max(...division.pages.flatMap((page) => page.slice(-1).map((item) => item.y + item.height))) : null;
   const pages: ShellColumnPage[] = division.pages.map((page, p) => {
-    const alone = multi && column === "right" && page.length === 1;
-    const cardsOut: ShellCardSlice[] = page.map((item) => {
+    const cardsOut: ShellCardSlice[] = page.map((item, k) => {
       const { card, form } = plans[item.plan];
       const body = form.body.slice(item.from, item.to);
       const rows = [...form.head, ...(p === 0 ? form.firstPage ?? [] : []), ...(item.cont ? form.body[item.from].continuation : []), ...body];
-      const y = alone ? LAYOUT.right.top : item.y;
-      return { id: card.id, rect: rect(x, y, LAYOUT.right.w, alone ? limit : item.height), form: card.forms.indexOf(form), rows };
+      return { id: card.id, rect: rect(box.x, item.y, box.w, bottomY != null && k === page.length - 1 ? bottomY - item.y : item.height), form: card.forms.indexOf(form), rows };
     });
     const bottom = cardsOut[cardsOut.length - 1];
-    return { cards: cardsOut, mark: multi && bottom != null ? { cardId: bottom.id, page: p, pages: count, dots: count <= 7 } : null };
+    return { cards: cardsOut, mark: multi && bottom != null ? { cardId: bottom.id, page: p, pages: count } : null };
   });
   return { pages };
 }
@@ -274,6 +273,8 @@ function build(column: ShellColumn, solved: Solved, limit: number, multi: boolea
 
 const sameIds = (a: readonly string[], b: readonly string[]): boolean => a.length === b.length && a.every((id) => b.includes(id));
 const reportOf = (state: ShellState, id: string): ShellState["report"][number] => state.report[state.eew.indexOf(id)] ?? null;
+// 報の区分と同じ所で採る、設定した地域の段。段なしなら欄を付けない（P4-EHR-AC05）
+const levelAt = (levels: ShellState["homeLevels"], i: number): Pick<ShellBase, "homeLevel"> => { const homeLevel = levels?.[i]; return homeLevel == null ? {} : { homeLevel }; };
 
 // 緊急地震速報のカードを今覆っている物: 右の列の上げた状態、開いたカード、左の列の上げたカードの id（下がっていなければ空）
 type ShellCover = "right" | "open" | readonly string[];
@@ -300,9 +301,10 @@ const eewOfFrame = (state: ShellState, cards: readonly ShellDrawCard[]) => cards
 
 function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   if (event.kind === "sync") {
-    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew, report: event.report, base: [] };
+    if (!sameIds(event.eew, state.eew)) return { open: false, raised: [], rightRaised: false, rightCards: event.rightCards, eew: event.eew, report: event.report, base: [], ...(event.homeLevels == null ? {} : { homeLevels: event.homeLevels }) };
     const report = state.eew.map((id) => event.report[event.eew.indexOf(id)] ?? null);
-    const reportChanged = report.some((value, i) => value !== (state.report[i] ?? null));
+    const { homeLevels: held, ...rest } = state, levels = event.homeLevels == null ? undefined : state.eew.map((id) => event.homeLevels?.[event.eew.indexOf(id)] ?? null);
+    const reportChanged = report.some((value, i) => value !== (state.report[i] ?? null)) || state.eew.some((_, i) => (levels?.[i] ?? null) !== (held?.[i] ?? null));
     // 右の列のカードが 0 枚になれば右の列を戻す（P4-DS2-D-EMPTY-SYNC=A）
     let open = state.open && event.openable, rightRaised = event.rightCards && state.rightRaised;
     // 消えたカードの id は raised から外す（S4 の「状態から消すのは S1・E0」。今のページに無いだけの id は残す、P4-DS2-D-LEFT-PAGE=A）
@@ -320,15 +322,15 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     const hasBase = new Set(frame == null ? [] : state.base.map((item) => item.id));
     const taken = frame == null ? [] : state.eew.flatMap((id, i): ShellBase[] => {
       const was = before[i] ?? null;
-      return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was }];
+      return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was, ...levelAt(event.homeLevelsBefore, i) }];
     });
     const all = taken.length === 0 ? state.base : [...state.base, ...taken];
-    // 基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
+    // 右の列は、設定した地域の段が基準より上がるか、新しく出た時も戻す（P4-EHR-AC05。押して下げた取消のカードは除く）。基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
     const fired = new Set<string>();
     if (frame != null) for (const item of all) {
       const i = at.get(item.id) ?? -1;
-      if (item.report !== "forecast" || report[i] !== "warning") continue;
-      const cover = covers[i] ?? [];
+      const cover = covers[i] ?? [], level = levels?.[i], rose = cover === "right" && item.report !== "cancel" && level != null && level > (item.homeLevel ?? -1);
+      if (!rose && (item.report !== "forecast" || report[i] !== "warning")) continue;
       // 今覆う物が無ければ下ろす物も無いので、基準は残す（また覆われた時に戻す、S31）
       if (!isCovered(cover)) continue;
       fired.add(item.id);
@@ -341,9 +343,9 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
     const dropped = new Set([...fired, ...taken.filter((item) => !stillCovered(covers[at.get(item.id) ?? -1] ?? [])).map((item) => item.id)]);
     const raised = lowered.size === 0 ? state.raised : state.raised.filter((id) => !lowered.has(id));
     const base = frame == null ? state.base : liveBase(dropped.size === 0 ? all : all.filter((item) => !dropped.has(item.id)), frame.cards, open, rightRaised, raised);
-    // 組・右の列のカードの有無・報の区分のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
+    // 組・右の列のカードの有無・報の区分・設定した地域の段のどれかが変われば新しい object にして、旧い frame への押下を止める（P4-DS2-D-NEW-RIGHT=C、P4-EEW2-AC07 (1)）
     if (!reportChanged && event.rightCards === state.rightCards && open === state.open && rightRaised === state.rightRaised && raised === state.raised && base === state.base) return state;
-    return { ...state, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base };
+    return { ...rest, open, rightRaised, raised, rightCards: event.rightCards, report: reportChanged ? report : state.report, base, ...(levels == null ? {} : { homeLevels: levels }) };
   }
   // 描いた frame を組んだ時の状態と違えば効かない（R2、表 §5.2 の 1 行目）
   if (event.frame.shell !== state) return state;
@@ -351,21 +353,21 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   const hit = (card: { rect: ShellRect }) => contains(card.rect, event.x, event.y);
   // 開いている間は、開いたカードの外を押すと閉じる（暗いカードやずれた緊急地震速報のカードの上でも、DS-LAYER-09、P4-EEW2-AC06 (5)）
   if (state.open) return cards.length > 0 && hit(cards[0]) ? state : { ...state, open: false, base: liveBase(state.base, cards, false, state.rightRaised, state.raised) };
-  // 一番手前の面: 最上層は前から奥、中間の層は手前から奥。中間の層は cover の中なら当たらない
-  const target = cards.find((card) => card.layer === "top" && hit(card))
+  // 一番手前の面: 最上層は前から奥、中間の層は手前から奥。中間の層は cover の中なら当たらない。手前が縦書きの名前の箱なら、その箱のカード（P4-RNB-D-PRESS）
+  const target = event.name != null ? cards.find((card) => card.id === event.name) : cards.find((card) => card.layer === "top" && hit(card))
     ?? [...cards].reverse().find((card) => card.layer === "middle" && hit(card) && !cover.some((q) => contains(q, event.x, event.y)));
-  if (target == null || target.layer === "top") return state;
+  if (target == null) return state; // 上げたカードをもう 1 回押した時は、そのカードのために下がっているカードの全部を押したのと同じにする（P4-RAG-D-SAME）。同じカードに重なるほかの上げたカードも下がる
   // 右の列は列ごと上げ下げし、左の列は押した 1 枚（DS-LAYER-41）。下がったカードは押した場所の列だけを戻す（P4-DS2-D-FALLEN-COLUMN=A）
-  if (target.under.length > 0) {
+  const under = new Set((target.layer === "middle" ? [target] : target.staysRaised ? [] : cards.filter((card) => card.under.includes(target.id))).flatMap((card) => card.under));
+  if (under.size > 0) {
     if (target.column === "right") return state.rightRaised ? { ...state, rightRaised: false, base: liveBase(state.base, cards, state.open, false, state.raised) } : state;
-    const under = new Set(target.under);
     const raised = state.raised.filter((id) => !under.has(id));
     return raised.length === state.raised.length ? state : { ...state, raised, base: liveBase(state.base, cards, state.open, state.rightRaised, raised) };
-  }
+  } if (target.layer === "top") return state;
   const eew = eewOfFrame(state, cards);
   // 押下で新しく下がるカード（押す前に最上層）は、その時の報で基準を上書きする。下がり続けているカードの基準は替えない（P4-EEW2-AC07 (2)(7)）。報の区分が分からないカードは採らない
   const fresh = (items: readonly (typeof eew)[number][], base: readonly ShellBase[] = state.base): ShellBase[] => {
-    const taken = items.flatMap((item): ShellBase[] => { const report = reportOf(state, item.id); return item.fallen || report == null ? [] : [{ id: item.id, report }]; });
+    const taken = items.flatMap((item): ShellBase[] => { const report = reportOf(state, item.id); return item.fallen || report == null ? [] : [{ id: item.id, report, ...levelAt(state.homeLevels, state.eew.indexOf(item.id)) }]; });
     return [...base.filter((entry) => !taken.some((item) => item.id === entry.id)), ...taken];
   };
   if (target.dimmed && target.column === "right") {
@@ -395,4 +397,24 @@ function groupOf(plans: readonly Plan[], page: readonly Placed[], at: number): s
   return at === 0 && page.some((item) => plans[item.plan].firstH > 0) ? ids + SEP : ids;
 }
 
-export { clockRect, eewSlots, paginateColumn, placeLayers, reduceShell };
+// ---- 表示スケール（P4-DISPLAY-SCALE-001）。カードの層は縮める前の px で組み、main.ts が k 倍（表示スケール÷100）に縮めて描く ----
+const SCALES: readonly MapDisplayScale[] = [100, 90, 80, 70, 60, 50];
+// 届いた値から表示スケールを読むのはここだけ。host の中身は client.ts が確かめていないので、6 つの数のほかは 100% にする（P4-DSC-AC02 (3)）
+const scaleOf = (snapshot: DisplayWireSnapshot | null): MapDisplayScale => SCALES.find((item) => item === snapshot?.host?.scale) ?? 100;
+// 縮めた後にちょうど 1920×1080 になる、縮める前の層の大きさ。先に 100 を掛けて、90% の 1200 などを端数なしで出す
+const layerSize = (scale: MapDisplayScale): Readonly<{ w: number; h: number }> => ({ w: LAYOUT.screen.w * 100 / scale, h: LAYOUT.screen.h * 100 / scale });
+// tokens.ts の場所と高さは 100% の値。それに足す分（100% では 0）
+function extraOf(scale: MapDisplayScale): Readonly<{ w: number; h: number }> {
+  const { w, h } = layerSize(scale);
+  return { w: w - LAYOUT.screen.w, h: h - LAYOUT.screen.h };
+}
+// 列のカードを割る範囲
+function columnBox(column: ShellColumn, scale: MapDisplayScale = 100): ShellRect {
+  const { left, right } = LAYOUT, extra = extraOf(scale);
+  return column === "left" ? rect(left.x, left.top, left.w, left.usable + extra.h) : rect(right.x + extra.w, right.top, right.w, right.h + extra.h);
+}
+// 上の中央の行の、一番下の行の下端と、札「予測震度」の上端（画面の px）。行は縮み、札と、札の上の間は縮まない（P4-DSC-D-STATUS-TOP）
+const statusBottom = (rows: readonly ShellRow[], scale: MapDisplayScale): number => (LAYOUT.status.top - LAYOUT.status.gap + sumHeights(rows) + rows.length * LAYOUT.status.gap) * scale / 100;
+const titleTop = (rows: readonly ShellRow[], scale: MapDisplayScale): number => (rows.length === 0 ? LAYOUT.status.top : statusBottom(rows, scale) + LAYOUT.map.title.below);
+
+export { clockRect, columnBox, eewSlots, layerSize, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom, titleTop };

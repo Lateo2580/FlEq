@@ -120,7 +120,7 @@ export type DisplaySnapshot = Readonly<{
   channels: Readonly<Record<"desktop" | "sound", DisplayChannelView>>;
   current: Readonly<{
     eew: DisplayDomainView<EewUnitView>;
-    weatherCurrent: DisplayDomainView<WeatherCurrentUnitView>;
+    weatherCurrent: DisplayDomainView<Omit<WeatherCurrentUnitView, "nationalReportMs">>; // P4-NTM-AC03 (4)
     weatherTimeseries: DisplayDomainView<WeatherTimeseriesUnitView>;
     tsunami: DisplayDomainView<TsunamiUnitView>;
     earthquake: DisplayDomainView<SeismicUnitView>;
@@ -186,7 +186,7 @@ export type SnapshotProjectionState = Readonly<{
       // P2-A8-NOTICE: at most 1024 operation/event keys; avoids cross-family view searches.
       eventRefs: ReadonlyMap<string, Readonly<{ forecast: number; warning: number }>>;
     }>;
-    weatherCurrent: DisplayDomainProjection<WeatherCurrentUnitView>;
+    weatherCurrent: DisplayDomainProjection<Omit<WeatherCurrentUnitView, "nationalReportMs">>;
     weatherTimeseries: DisplayDomainProjection<WeatherTimeseriesUnitView>;
     tsunami: DisplayDomainProjection<TsunamiUnitView>;
     earthquake: DisplayDomainProjection<SeismicUnitView>;

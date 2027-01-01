@@ -1,11 +1,17 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
-import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFrameInput, ShellMapShapes, ShellState } from "../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFrameInput, ShellMapShapes, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
 import { receiveShell, screenFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
+import { areaName } from "../../src/display/screen/area-names";
+import { TOKEN_CLASS } from "../../src/display/screen/tokens";
+import { tsunamiCards } from "../../src/display/screen/tsunami-cards";
+import { warningArrivals } from "../../src/display/screen/arrivals";
+import { arrivePages, nextPages, settlePages, type PageState } from "../../src/display/screen/pages";
+import { warningCards } from "../../src/display/screen/warning-cards";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
-import { reduceShell } from "../../src/display/screen/layout";
+import { reduceShell } from "../../src/display/screen/layout"; import { eewCards } from "../../src/display/screen/eew-cards"; import { toEewView } from "../../src/units/eew/eew-unit"; import { projectDisplayWire } from "../../src/view-projector/display-wire"; import type { DisplayWireState } from "../../src/view-projector/display-wire"; import { baseInput, emptyEew, emptyTsunami, eewStep, eewXml, fixture, projected, quietLosses, wire } from "../display-wire/display-wire-fixture"; import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
 vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return registry.list; } }));
 
@@ -14,7 +20,7 @@ const snapshot = { schemaVersion: "p4-display-wire-v3", streamId: "a", sequence:
 const live: ShellClientState = { snapshot, unsupported: false, changed: [], detail: null };
 const IDLE: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 const NOW = Date.UTC(2026, 10, 25, 12, 34);
-const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines: null, ...extra });
+const input = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}): ShellFrameInput => ({ state, nowMs: NOW, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: IDLE, silent: false, map: null, tsunamiLines: null, ...extra });
 const use = (...sources: ShellCardEntry[]) => { registry.list = sources; };
 const from = (source: (snapshot: DisplayWireSnapshot) => readonly ShellCard[], max: number): ShellCardEntry => ({ source: (snap) => source(snap).map((item) => () => item), max, title: "試験" }); const cards = (list: readonly ShellCard[], max = list.length): ShellCardEntry => from(() => list, max);
 const find = (frame: ReturnType<typeof screenFrame>, id: string) => frame.cards.find((item) => item.id === id); const statusOf = (state: ShellClientState, extra: Partial<ShellFrameInput> = {}) => screenFrame(input(state, extra)).status.map(textOf);
@@ -97,9 +103,40 @@ describe("P4-DS-T06 screenFrame・shellSync", () => {
     const quake = card("quake", "left", { place: 1, take: 1, mayHide: true, forms: [form(90, rows(10))] });
     use(cards([right, home, quake]));
     const frame = screenFrame(input(live));
-    expect(find(frame, "right")?.mark).toMatchObject({ text: "1/4", at: "last", dots: true });
-    expect(find(frame, "quake")?.mark).toMatchObject({ text: "1/2", at: "head", dots: false });
+    expect(find(frame, "right")?.mark).toMatchObject({ text: "1/4", at: "last" });
+    expect(find(frame, "quake")?.mark).toMatchObject({ text: "1/2", at: "head" });
     expect(find(frame, "home")?.mark).toBeNull();
+  });
+
+  // P4-SC2-T03 受入条件（P4-SC2-AC01 (3)・AC03）
+  it("P4-SC2-T03 止めた列は「停止中」と「再開」の字と左のボタンだけが違い、暗い間と開いている間は「再開」が無い", () => {
+    const quake = (extra: Partial<ShellCard> = {}) => card("quake", "left", { place: 1, take: 1, mayHide: true, ...extra,
+      forms: [{ ...form(90, rows(20)), head: [{ ...row(90), texts: [{ kind: "text", text: "地震 24時間", token: "text-head" }, { kind: "text", text: "25 件", token: "text-sub" }] }] }] });
+    const right = card("right", "right", { forms: [form(90, rows(30))] }), BOTH = { left: true, right: true }, RESUME = { text: "地震の送りを再開", x: 247.4, y: 1.25 };
+    const headOf = (frame: ReturnType<typeof screenFrame>) => find(frame, "quake")?.rows[0].texts.map((part) => (part.kind === "text" ? part.text : null));
+    use(cards([right, quake()]));
+    const moving = screenFrame(input(live)), held = screenFrame(input(live, { stopped: BOTH }));
+    expect(headOf(moving)).toEqual(["地震 24時間", "25 件"]);
+    expect(find(moving, "right")?.mark).toEqual({ text: "1/4", page: 0, pages: 4, at: "last", stopped: null, resume: null });
+    expect(moving.resumeLeft).toBeNull();
+    // 違いは、右の印、左の見出しの最後の字、左のボタンの 3 つだけ
+    expect(held).toEqual({ ...moving, resumeLeft: RESUME, cards: moving.cards.map((item) => item.id === "right" ? { ...item, mark: { ...item.mark, stopped: "停止中", resume: "再開" } }
+      : { ...item, rows: item.rows.map((line, i) => (i > 0 ? line : { ...line, texts: [line.texts[0], { kind: "text", text: "停止中", token: "text-sub" }] })) }) });
+
+    // 緊急地震速報 4 件で左右とも暗い
+    const eew = Array.from({ length: 4 }, (_, i) => card(`e${i}`, "right", { slot: i, forms: [form(100, [])] }));
+    use(cards([right, quake(), ...eew]));
+    const dark = screenFrame(input(live, { stopped: BOTH }));
+    expect([find(dark, "right"), find(dark, "quake")].map((item) => item?.dimmed)).toEqual([true, true]);
+    expect(find(dark, "right")?.mark).toMatchObject({ text: "1/4", stopped: "停止中", resume: null });
+    expect([headOf(dark)?.at(-1), dark.resumeLeft]).toEqual(["停止中", RESUME]);
+    // 地震のカードを開いている間
+    use(cards([right, quake({ opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } })]));
+    const open = screenFrame(input(live, { stopped: BOTH, shell: { ...IDLE, open: true } }));
+    expect([find(open, "right")?.mark?.stopped, find(open, "right")?.mark?.resume, open.resumeLeft]).toEqual(["停止中", null, null]);
+    // 1 ページの列に止めた印を渡しても出さない
+    use(cards([card("right", "right", { forms: [form(90, rows(1))] }), card("quake", "left", { mayHide: true, forms: [form(90, rows(1))] })]));
+    expect(screenFrame(input(live, { stopped: BOTH }))).toEqual(screenFrame(input(live)));
   });
 
   it("(h) 同じ入力は割りを組み直さず、place と take だけ入れ替えると順が変わる", () => {
@@ -295,7 +332,7 @@ describe("P4-DR-T01 the domain rows", () => {
       ["緊急地震速報の起動・切断・記録の片づけの理由だけ", shown({ eew: [null, "unconfirmed"] }, { startup: 1, disconnected: 1, scopeCapacity: 1, scopeRetired: 1 }), []],
       ["10 分野が確認済みで緊急地震速報だけ", shown(same(TEN, ["recovered", "confirmed"]), LOST), [EEW_ROW]],
       ["11 個で 4 段", shown(same(TEN, ["recovered", "unconfirmed"]), LOST),
-        [UNVERIFIED(168, "緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・", "土砂災害・洪水・気象防災速報・", "地方の情報・台風")]],
+        [UNVERIFIED(168, "緊急地震速報・津波・火山・地震・", "南海トラフ・気象警報・土砂災害・", "洪水・気象防災速報・地方の情報・", "台風")]],
       // 届いた値に欄が無い時は、その分野の失敗のほかだけが出ない（P4-DR-AC01 (7)）
       ...([["items が無い", undefined], ["確認の欄が無い", [{}, item("unconfirmed"), item("unconfirmed")]]] as const).flatMap(([name, items]) => [
         [`${name}分野`, without(shown({ flood: ["running", "unconfirmed"], typhoon: ["running", "unconfirmed"] }), items), [RUNNING(48, "台風")]],
@@ -336,8 +373,8 @@ describe("P4-DS-T07 formatJst・clockText", () => {
 describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ", () => {
   const slot = (id: string, i: number) => card(id, "right", { slot: i, forms: [form(100, [])] });
   const S = card("S", "right", { place: 0, take: 0, forms: [form(90, [])] });
-  const W1 = card("W1", "right", { place: 1, take: 1, forms: [form(90, [row(200)])] });
-  const W2 = card("W2", "right", { place: 2, take: 2, forms: [form(90, [row(650)])] });
+  const W1 = card("W1", "right", { place: 1, take: 1, forms: [form(90, [row(400)])] });
+  const W2 = card("W2", "right", { place: 2, take: 2, forms: [form(90, [row(410)])] });
   const at = (frame: ReturnType<typeof screenFrame>, layer: "top" | "middle") => frame.cards.filter((item) => item.layer === layer).map((item) => item.id);
 
   it("(a)〜(d) 右の列のずれて出た所を押すと今のページの右の列が全部上がり A〜C が全部下がり、ページを送っても上がったまま、左の列は raised の id だけ", () => {
@@ -345,7 +382,7 @@ describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ",
     const idle = reduceShell(IDLE, shellSync(live, NOW));
     expect(idle).toEqual({ ...IDLE, rightCards: true, eew: ["A", "B", "C"], report: [null, null, null] });
     const first = screenFrame(input(live, { shell: idle }));
-    expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 335.5)]);
+    expect([find(first, "S")?.rect, find(first, "W1")?.rect]).toEqual([rect(1244, 40, 540, 90), rect(1244, 147, 540, 545.5)]);
     const up = reduceShell(idle, { kind: "press", frame: first, x: 1260, y: 300 });
     expect(up).toEqual({ ...idle, rightRaised: true });
 
@@ -355,7 +392,7 @@ describe("P4-DS2-T03 screenFrame の右の列の上がった状態とページ",
     for (const id of ["A", "B", "C"]) expect(find(page1, id)).toMatchObject({ layer: "middle", under: ["S", "W1"] });
 
     const page2 = screenFrame(input(live, { shell: up, page: { left: 0, right: 1 } }));
-    expect(find(page2, "W2")?.rect).toEqual(rect(1244, 147, 540, 785.5));
+    expect(find(page2, "W2")?.rect).toEqual(rect(1244, 147, 540, 545.5));
     expect(at(page2, "top")).toEqual(["S", "W2"]);
     for (const id of ["A", "B", "C"]) expect(find(page2, id)).toMatchObject({ layer: "middle", under: ["S", "W2"] });
 
@@ -666,6 +703,8 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     { name: "S39 ヘルツ 6 巡目: 津波で D・E を下げ、300px の今日の地震を開いて D だけ覆い、817px と E の警報が同時", steps: [[600, 500], openTo(300), [600, 800], openTo(817, "E")], end: { open: false, layer: { E: "top" } } },
     { name: "S37 津波と X を上げ、津波が消えて D が見え、D が警報、X が D を覆うと X が下りる", other: true,
       steps: [[600, 800], [600, 500], (env) => { env.tsunami = false; env.homeHeight = 400; }, warn("D"), grow(258.5, "D")], end: { raised: [], layer: { D: "top" } } },
+    { name: "P4-RAG-T02 設定した地域と津波を上げ、設定した地域をもう 1 回押して D を戻した後、D が警報になり、津波が D に重なると津波が下りる", steps: [grow(323), [600, 100], [600, 500], [600, 100], warn("D"), grow(258.5, "D")],
+      mid: { 2: { raised: ["home", "tsunami"], layer: { D: "middle", E: "middle" } }, 3: { raised: ["tsunami"], layer: { D: "top", E: "middle", home: "middle" } }, 4: { raised: ["tsunami"] } }, end: { raised: [], layer: { D: "top", tsunami: "middle" } } },
     // P4-EFR-T01〜T04（表 §2.2 の F 列）。mid は step の番号の後の状態
     { name: "P4-EFR-T01 F2: 300px で開いて D だけを覆い、817px への伸びと E の警報が同じ公開で、開いたカードが閉じる", steps: [openTo(300), [600, 800], openTo(817, "E")],
       end: { open: false, layer: { D: "top", E: "top" } } },
@@ -863,6 +902,136 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     const shownOf = (text: string) => { use(cards([lowered("A", text)])); return find(screenFrame(input(live)), "A")?.rows.map(textOf); };
     expect([shownOf("前の文"), shownOf("後の文")]).toEqual([["head", "前の文"], ["head", "後の文"]]);
   });
+
+  // P4-EHR-T03 受入条件（P4-EHR-AC05）。1 枚は「地震・設定した地域の段（無しは -）・w 警報か c 取消」の字で、| の後は左の列。並びが段の順
+  const homed = (text: string): ShellCard[] => text.split(" | ").flatMap((column, left) => column.split(" ").map((word, row) =>
+    ({ ...eewCard(word[0], left * 3 + row, word[2] === "w" ? "warning" : "forecast", word[2] === "c" ? SHORT_CANCEL : null), ...(word[1] === "-" ? {} : { homeLevel: Number(word[1]) }) })));
+  const PRESS = "press";
+  it.each<readonly [name: string, first: string, steps: readonly (typeof PRESS | readonly [cards: string, lowered: boolean])[]]>([
+    ["4 → 3 → 4 は戻らず、5弱 で戻る", "A4 B-", [["A3 B-", true], ["A4 B-", true], ["A5 B-", false]]],
+    ["無し → 3 で戻る", "A4 B-", [["A4 B3", false]]],
+    ["4 → 無し → 4 は戻らず、5弱 で戻る", "A4 B-", [["A- B-", true], ["A4 B-", true], ["A5 B-", false]]],
+    ["警報の時に下げたカードは、予報 → 警報では戻らず、段が上がれば戻る", "A4w B-", [["A4 B-", true], ["A4w B-", true], ["A5w B-", false]]],
+    ["取消の続報では戻らず、その後に段が上がれば戻る", "A4 B4", [["A-c B4", true], ["A5 B4", false]]],
+    ["押して下げた時に取消だったカードは戻らない", "A-c B4", [["A5 B4", true]]],
+    ["もう 1 度下げたら、その時の報が新しい相手", "A4 B-", [["A5 B-", false], PRESS, ["A4 B-", true], ["A5 B-", true], ["A6 B-", false]]],
+    ["手前に出ている間に上がった段も、押して下げた時の相手になる", "A4 B-", [["A5 B-", false], ["A6 B-", false], PRESS, ["A6 B-", true], ["A7 B-", false]]],
+    ["左の列のカードの段が上がっても、右の列は戻らない", "A4 B4 C4 | D3", [["A4 B4 C4 | D5", true]]],
+    ["切断の間に左の列の D が右の列へ移り、段が上がった", "B4 C4 | D3", [["B-c C-c D5", false]]],
+    ["移った公開で段が同じ D は、後で上がれば戻る", "B4 C4 | D3", [["B-c C-c D3", true], ["B-c C-c D4", false]]],
+    ["段の順が入れ替わっても、別の地震の段とは比べない", "A5 B3", [["B3 A5", true]]],
+  ])("P4-EHR-T03: %s", (_name, first, steps) => {
+    let text = first;
+    const screen = run(() => [...homed(text), warnCard]);
+    screen.sync();
+    expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true });
+    for (const step of steps) {
+      if (step === PRESS) { expect(screen.press(1260, 300)).toMatchObject({ rightRaised: true }); continue; }
+      text = step[0];
+      expect([text, screen.sync().rightRaised]).toEqual(step);
+      expect(screen.at("B")?.layer).toBe(step[1] ? "middle" : "top");
+      // 同じ公開をもう 1 回受けても変わらない
+      const held = screen.shell();
+      expect(screen.sync()).toBe(held);
+    }
+  });
+
+  it("P4-EHR-T03: 左の列で津波のカードに覆われた D は、段が上がっても下がったまま", () => {
+    let level = 3;
+    const screen = run(() => [...homed(`A4 B4 C4 | D${level} E-`), home, tsunami, quake, warnCard]);
+    screen.sync();
+    expect(screen.press(600, 500)).toMatchObject({ raised: ["tsunami"] });
+    level = 5;
+    expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
+    expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
+  });
+
+  it("P4-EHR-T03: 届いた値から、欄の札の段で比べる。5弱 → 5弱以上 は戻らず 5強 で戻り、「−」→ 4 で戻る。設定が無ければ段の欄を付けない", async () => {
+    const { input: base } = await baseInput(), host = { failure: null, lostFrameAt: null, faults: [] };
+    const screenOf = (code: string | null) => {
+      let eew = emptyEew(), wire: DisplayWireState | null = null, shell = IDLE, serial = 0;
+      const publish = (from: string, to: string, assumed = false) => {
+        serial++;
+        const xmls = ["1", ...(serial === 1 ? ["2"] : [])].map((id) => eewXml({ eventId: `2099010100000${id}`, at: `2099-01-01T09:00:0${serial}+09:00`, serial, areas: [["622", "3", "3"], ...(id === "1" ? [["770", from, to] as const] : [])] }));
+        const displayChanges = xmls.flatMap((xml) => { const step = eewStep(eew, xml); eew = step.state; return step.displayChanges; });
+        wire = projectDisplayWire({ projection: { ...base, displayChanges }, views: { ...base, eew: toEewView(eew) }, confirmation: base.confirmation, notices: [], removalLoss: quietLosses,
+          host: { ...host, ...(code == null ? {} : { home: { pref: "46", city: "4621500", weather: null, eew: code, tsunami: [] } }) } }, wire).state;
+        const shown = wire.snapshot!, { eew: domain } = shown.current;
+        // 仮定震源要素の報は、届いたカードの assumed だけを替えて作る
+        const next: DisplayWireSnapshot = { ...shown, current: { ...shown.current, eew: { ...domain, wire: { ...domain.wire, cards: domain.wire.cards.map((item) => ({ ...item, assumed })) } } } };
+        use({ source: eewCards, max: 6, title: "緊急地震速報" }, cards([warnCard]));
+        const state = { ...live, snapshot: next };
+        shell = receiveShell(input(state, { shell }));
+        return { state, shell };
+      };
+      const press = (state: ShellClientState) => { shell = reduceShell(shell, { kind: "press", frame: screenFrame(input(state, { shell })), x: 1260, y: 300 }); return shell; };
+      return { publish, press };
+    };
+    const over = screenOf("770");
+    expect(over.press(over.publish("5-", "5-").state)).toMatchObject({ rightRaised: true, homeLevels: [5, null] });
+    expect(over.publish("5-", "over").shell.rightRaised).toBe(true);
+    expect(over.publish("5+", "5+").shell.rightRaised).toBe(false);
+    const dash = screenOf("770");
+    expect(dash.press(dash.publish("4", "4", true).state)).not.toHaveProperty("homeLevels");
+    expect(dash.publish("4", "4", true).shell.rightRaised).toBe(true);
+    expect(dash.publish("4", "4").shell.rightRaised).toBe(false);
+    const unset = screenOf(null), first = unset.publish("3", "3");
+    expect(eewCards(first.state.snapshot!, NOW).some((make) => "homeLevel" in make())).toBe(false);
+    unset.press(first.state);
+    const last = unset.publish("6+", "6+").shell;
+    expect([last.rightRaised, "homeLevels" in last, last.base.some((item) => "homeLevel" in item)]).toEqual([true, false, false]);
+  });
+});
+
+// P4-CVN-T01 受入条件（P4-CVN-AC01・AC02・AC04 (3)）・P4-RNB-T01 受入条件（P4-RNB-AC01・AC02・AC04）: 覆われて暗いカードの、縦書きの名前の箱の有無・字・場所
+describe("P4-CVN-T01 P4-RNB-T01 the name boxes of the dark cards", () => {
+  it("覆われて暗く、名前を渡した列のカードにだけ、決まった場所の箱が出る", () => {
+    const named = (id: string, place: number, height: number, coveredName?: string): ShellCard => card(id, "left", { place, take: place, forms: [form(height, [])], coveredName });
+    const eews = (...slots: readonly number[]) => slots.map((slot) => ({ ...eewCard(`e${slot}`, slot), coveredName: "緊急地震速報" })), cancelled = (slot: number) => eewCard(`e${slot}`, slot, "cancel", SHORT_CANCEL);
+    const quake = named("quake", 2, 300, "地震 24時間"), home = (height: number) => named("home", 0, height, "設定した地域"), tsunami = (height: number) => named("tsunami", 1, height, "津波注意報");
+    const FIVE = [0, 1, 2, 3, 4], three = [home(202.5), tsunami(169), quake], moved = [home(258.5), tsunami(169), quake];
+    const right = card("W", "right", { forms: [form(543, [])], coveredName: "警報" }), Q = (y: number) => ["quake", "地震 24時間", 596, y, 64, 180.8];
+    const T = (y: number) => ["tsunami", "津波注意報", 596, y, 64, 172], H = (y: number) => ["home", "設定した地域", 596, y, 64, 200.8];
+    const warn = (id: string, place: number, height: number, coveredName: string) => card(id, "right", { place, take: place, forms: [form(height, [])], coveredName });
+    const S = warn("S", 0, 135.5, "特別警報"), W = (y: number, x = 1260) => ["W", "警報", x, y, 64, 85.6], boxOf = (id: string, name: string, y: number, x = 1260) => [id, name, x, y, 64, 143.2];
+    const scaled: ShellClientState = { ...live, snapshot: { ...snapshot, host: { failure: null, lostFrameAt: null, faults: [], scale: 80 } } as unknown as DisplayWireSnapshot };
+    const table: readonly (readonly [name: string, list: readonly ShellCard[], want: readonly unknown[], raised?: readonly string[], failed?: string, extra?: Readonly<{ state?: ShellClientState; rightRaised?: boolean }>])[] = [
+      ["(a) 緊急地震速報 3 件", [...eews(0, 1, 2), quake], []],
+      ["(a) 4 件", [...eews(0, 1, 2, 3), quake], [Q(56)]],
+      ["(a) 右 2 件・左 1 件", [...eews(0, 1, 3), quake], [Q(56)]],
+      ["(a) 左に取消の 1 件だけ", [cancelled(3), quake], [Q(56)]],
+      ["(a) 中の段だけ", [...eews(0, 1, 2, 4), named("quake", 2, 600, "地震 24時間")], [Q(395)]],
+      ["(a) 押して上げた時", [...eews(0, 1, 2, 3), quake], [], ["quake"]],
+      ["(b) 名前を渡さないカードと、名前を渡す右の列のカード・緊急地震速報のカード", [...eews(0, 1, 2, 3), named("quake", 2, 300), right], [W(56)]],
+      ["(b) 下がって暗い緊急地震速報のカード", [...eews(0, 1, 2, 3), quake, right], [W(56)], ["quake"]],
+      ["右の列の、同じ字が続く 2 枚と別の字", [...eews(0), S, warn("S2", 1, 196, "特別警報"), warn("D", 2, 200, "危険警報")], [boxOf("S", "特別警報", 56), boxOf("D", "危険警報", 421.5)]],
+      ["右の列の、前の箱から 16 空ける 2 枚", [...eews(0), S, warn("W", 1, 200, "警報")], [boxOf("S", "特別警報", 56), W(215.2)]],
+      ["右の列の、間に別の字が在る同じ字", [...eews(0), S, warn("W", 1, 135.5, "警報"), warn("S2", 2, 196, "特別警報")], [boxOf("S", "特別警報", 56), W(215.2), boxOf("S2", "特別警報", 361)]],
+      ["右の中の段だけで、上の同じ字のカードは明るい", [...eews(1, 3, 4), S, warn("S2", 1, 196, "特別警報")], [boxOf("S2", "特別警報", 395)]],
+      ["右の列を上げた時", [...eews(0), S], [], [], undefined, { rightRaised: true }],
+      ["右の列の 80%", [...eews(0), S], [boxOf("S", "特別警報", 56, 1740)], [], undefined, { state: scaled }],
+      ["左右の列が一緒に暗い", [...eews(0, 1, 2, 3), quake, right], [Q(56), W(56)]],
+      ["左右の列の、同じ字", [...eews(0, 1, 2, 3), named("quake", 2, 300, "訓練"), warn("W", 0, 543, "訓練")], [["quake", "訓練", 596, 56, 64, 85.6], ["W", "訓練", 1260, 56, 64, 85.6]]],
+      ["(c) 5 件に 3 枚", [...eews(...FIVE), ...three], [H(56), T(275.5), Q(463.5)]],
+      ["(c) 津波のカードを上げて左の 2 件が下がる", [...eews(...FIVE), ...three], [H(56), Q(461.5)], ["tsunami"]],
+      ["(c) 6 件で 643・136・90", [...eews(...FIVE, 5), home(643), tsunami(136), named("quake", 2, 90, "地震 24時間")], [H(56), T(716), Q(904)]],
+      ["(c) D が在る間", [...eews(0, 1, 2, 3), home(258.5), tsunami(169)], [H(56), T(331.5)]],
+      ["(c) D が取消で低くなる", [...eews(0, 1, 2), cancelled(3), home(258.5), tsunami(169)], [H(56)]],
+      ["(c) 5 件で 258.5・169・地震", [...eews(...FIVE), ...moved], [H(56), T(331.5), Q(519.5)]],
+      ["(c) 5 件で D が取消で低くなる", [...eews(0, 1, 2, 4), cancelled(3), ...moved], [H(56), T(395), Q(583)]],
+      ["(c) 2 件の形で左の下の段だけ", [...eews(0, 4), named("quake", 2, 900, "地震 24時間")], [Q(564)]],
+      ["(d) 名前が空の字", [...eews(0, 1, 2, 3), named("quake", 2, 300, "")], [], [], ".coveredName"],
+    ];
+    const boxesOf = (frame: ReturnType<typeof screenFrame>) => frame.cards.flatMap(({ id, nameBox }) => (nameBox == null ? [] : [[id, nameBox.texts.map((text) => text.text).join(""), ...[nameBox.rect.x, nameBox.rect.y, nameBox.rect.w, nameBox.rect.h].map((value) => Math.round(value * 1000) / 1000)]]));
+    for (const [name, list, want, raised = [], failed, { state = live, rightRaised = false } = {}] of table) {
+      use(cards(list));
+      const frame = screenFrame(input(state, { shell: { ...IDLE, raised, rightRaised } }));
+      expect([name, boxesOf(frame), frame.diagnostics.map((item) => (item.reason === "cardInvalid" ? item.field : item.reason))]).toEqual([name, want, failed == null ? [] : [failed]]);
+    }
+    // 同じページの番号のまま、届いた値で特別警報のカードが加わって無くなる（P4-RNB-AC04 (3)(4)）
+    const only = warn("W", 1, 200, "警報");
+    expect([[only], [S, only], [only]].map((list) => { use(cards([...eews(0), ...list])); return boxesOf(screenFrame(input(live))); })).toEqual([[W(56)], [boxOf("S", "特別警報", 56), W(215.2)], [W(56)]]);
+  });
 });
 
 // P4-MRT-T01 契約境界（P4-MRT-AC04）: 地図の file を読めない事を知らせる、上の中央の一番下の行
@@ -882,7 +1051,7 @@ describe("P4-MRT-T01 the lines for unreadable map files", () => {
         ["表示できない情報があります（試験）", "緊急地震速報 03:12–03:12 は未確認", "status-alert", "status-alert"], {}, true],
     ];
     const areas = { type: "FeatureCollection", features: [] }, anchors = { schemaVersion: 1, layer: "forecastLocalE", anchors: [] };
-    const read: ShellMapShapes = { scale: 100, areas, anchors, pref: areas };
+    const read: ShellMapShapes = { areas, anchors, pref: areas };
     const COLOR = "予測震度の色を表示できません", LAND = "地図の陸を表示できません", LABEL = "予測震度の数字を表示できません";
     const unread: readonly (readonly [Partial<ShellMapShapes>, ...string[]])[] = [
       [{}], [{ areas: null }, COLOR], [{ pref: null }, LAND], [{ anchors: null }, LABEL],
@@ -897,5 +1066,189 @@ describe("P4-MRT-T01 the lines for unreadable map files", () => {
       for (const [missing, ...lines] of unread) // 値に緊急地震速報は無いので、替わるのは行だけ
         expect([name, lines, draw({ ...read, ...missing })]).toEqual([name, lines, { ...waiting, status: [...waiting.status, ...lines.map((text) => ({ id: null, height: 48, token: "status-strong", texts: [{ kind: "text", text, token: null }], continuation: [] }))] }]);
     }
+  });
+});
+
+// P4-SC3-T04 契約境界（P4-SC3-AC01・AC05・AC08）: 製品の地震のカード。先頭は訓練の行、2 件目は日付の区切りを持つ通常の行
+describe("P4-SC3-T04 行の id のページ・「新着あり」・明るい行", () => {
+  const nowMs = Date.parse("2024-01-02T00:10:00+09:00");
+  const quakes = Array.from({ length: 55 }, (_, i) => { const origin = i === 0 ? "2024-01-02T00:05:00+09:00" : new Date(Date.UTC(2024, 0, 1, 23, 50 - i)).toISOString().replace("Z", "+09:00");
+    return { eventId: `q${i}`, operation: i === 0 ? "training" : "normal", origin, reportTime: origin, hypo: { text: "石川県能登地方", cut: false }, mag: null, depth: null, depthBound: null, maxInt: 4, cancelled: false, overseas: false, maxLg: null, tsunami: null,
+      strongest: [], omittedStrongest: 0, tsunamiCodes: [], omittedTsunamiCodes: 0, marks: [], unknownAreas: 0, ref: { id: "x", rev: null } }; });
+  const wire = { ...snapshot, current: { ...snapshot.current, tsunami: {}, earthquake: { wire: { rows: quakes, daily: [{ operation: "normal", count: 54 }] } } } } as unknown as DisplayWireSnapshot;
+  const eew = Array.from({ length: 4 }, (_, i) => card(`e${i}`, "right", { slot: i, forms: [form(100, [])] }));
+  const show = (extra: Partial<ShellFrameInput> = {}) => screenFrame(input({ ...live, snapshot: wire }, { nowMs, ...extra }));
+  const headOf = (frame: ReturnType<typeof screenFrame>) => find(frame, "quake")?.rows[0].texts.map((part) => (part.kind === "text" ? part.text : null));
+
+  it("判定が返す id の行のあるページが返り、6 ページ目からの行は返らない。字と印だけが替わる", () => {
+    use({ source: quakeCards, max: 1, title: "地震" });
+    const plain = show(), pages = Array.from({ length: 5 }, (_, page) => find(show({ page: { left: page, right: 0 } }), "quake")?.rows.flatMap((line) => line.id ?? []) ?? []);
+    expect(plain.pageCount.left).toBe(5);
+    // 手で計算した境。1 ページ目は 90（見出し）＋151（訓練の小見出しの付く q0）＋157（日付の区切りの付く q1）＋107.5×4 で q5 まで、続きは 90＋49.5（日付）＋107.5×7 で 7 行ずつ、5 ページ目の q33 まで（上限 903）
+    const border = Object.fromEntries(Array.from({ length: 34 }, (_, i) => [`quake:${i === 0 ? "training" : "normal"}:q${i}`, i < 6 ? 0 : 1 + Math.floor((i - 6) / 7)]));
+    expect([plain.rowPages, Object.fromEntries(pages.flatMap((ids, page) => ids.map((id) => [id, page])))]).toEqual([border, border]);
+    expect(["q5", "q6", "q33", "q34"].map((id) => plain.rowPages[`quake:normal:${id}`])).toEqual([0, 1, 4, undefined]);
+    const fresh = arrivals(null, wire, true, Date.parse("2024-01-01T22:00:00+09:00")).fresh;
+    expect([fresh.length, fresh.every((id) => id === "quake:normal:q54" || Number(id.slice(14)) > 0), fresh.slice(0, 3).map((id) => plain.rowPages[id])]).toEqual([54, true, [0, 0, 0]]);
+
+    const [, first] = pages[0], marked = show({ arrived: true, lit: [first] }), stopped = { left: true, right: false };
+    expect([headOf(plain), headOf(marked), headOf(show({ stopped })), headOf(show({ stopped, arrived: true }))]).toEqual([["地震 24時間", "54 件"], ["地震 24時間", "新着あり"], ["地震 24時間", "停止中"], ["地震 24時間", "新着あり"]]);
+    // 違いは、見出しの最後の字と、明るい行の印だけ。区切りと小見出しの字の token は替わらない
+    expect(marked).toEqual({ ...plain, cards: plain.cards.map((item) => ({ ...item, rows: item.rows.map((line, i) => i === 0 ? { ...line, texts: [line.texts[0], { kind: "text", text: "新着あり", token: "quake-arrived" }] }
+      : line.id === first ? { ...line, token: "quake-row-lit" } : line) })) });
+    const at = plain.cards[0].rows.find((line) => line.id === first)?.texts[0];
+    expect(at).toEqual({ kind: "text", text: "1月1日", token: "quake-day" });
+    // 緊急地震速報 4 件で暗いカード
+    use({ source: quakeCards, max: 1, title: "地震" }, cards(eew));
+    const dark = show({ stopped, arrived: true });
+    expect([find(dark, "quake")?.dimmed, headOf(dark)?.at(-1)]).toEqual([true, "停止中"]);
+  });
+});
+
+// 契約の境界（P4-SN-AC02 (7)、P4-DR-AC01 (7)）: 画面へ届いた共通部の値の型が違う時
+describe("P4-SN-AC02 (7) a broken shared value keeps the cards and says so", () => {
+  it("取り直しの進み・停止した処理・お知らせ・津波の線の材料の型が違う時も、緊急地震速報と津波のカード・時計・ほかのまとまりの行は出たままで、表示できない事を 1 行で知らせる", async () => {
+    const { CARD_SOURCES } = await vi.importActual<typeof import("../../src/display/screen/cards")>("../../src/display/screen/cards");
+    use(...CARD_SOURCES);
+    const eew = eewStep(emptyEew(), fixture("37_01_02_240613_VXSE43")), sea = receive(emptyTsunami(), decodeFixture("32-39_11_02_250206_VTSE41", "VTSE41"), clock(NOW));
+    const { snapshot: base } = projected(await wire({ eew: eew.state, tsunami: sea.state }, [...eew.displayChanges, ...sea.displayChanges], null));
+    const [normal, ...drills] = base.current.tsunami.items, progress = [{ unit: base.current.tsunami.unit, state: "running" }], faults = [{ place: "seismic", kind: "unresponsive" }], notices = [{ kind: "eewWarning", operation: "normal", text: "赤い 1 行", source: null }];
+    const shown = (values: Readonly<{ progress?: unknown; faults?: unknown; notices?: unknown; state?: string; forecast?: unknown }>) => {
+      const { wire: sea } = base.current.tsunami, sent = { progress, faults, notices, state: "connected", forecast: sea.composites[0].forecast, ...values };
+      const frame = screenFrame(input({ ...live, snapshot: { ...base, connection: { state: sent.state }, channels: { sound: "failing" }, host: { faults: sent.faults }, notices: sent.notices, recovery: { progress: sent.progress, eewUnverified: { fromWallMs: NOW, toWallMs: NOW } },
+        current: { ...base.current, tsunami: { ...base.current.tsunami, wire: { ...sea, composites: [{ ...sea.composites[0], forecast: sent.forecast }] }, items: [{ ...normal, confirmation: { state: "partial" } }, ...drills] } } } as unknown as DisplayWireSnapshot }, { tsunamiLines: true }));
+      return { cards: frame.cards.map((item) => item.token), clock: frame.clock.time, faults: frame.diagnostics.length, lines: frame.map.length, rows: frame.status.map((item) => item.texts.map((part) => (part.kind === "text" ? part.text : part.texts.map((text) => text.text).join("")))).map((texts) => texts.join("|")) };
+    };
+    const FAULT = "地震の処理が応答していません", SOUND = "サウンドの問題が発生しています", UNVERIFIED = "緊急地震速報 21:34–21:34 は未確認", RUNNING = "再取得中|津波", RED = "赤い 1 行";
+    // 読めないまとまりは、黙って省かずに FAILED で知らせる。何か所が壊れても 1 行
+    const FAILED = "表示できない情報があります", LINES = "津波の線を表示できません", CUT = "dmdata.jp に繋がりません・接続を試行中|ネットワークの接続を確かめてください", stop = { place: "urgent", kind: "stopped" };
+    const table: readonly (readonly [name: string, values: Parameters<typeof shown>[0], rows: readonly string[], lines?: number])[] = [["全部が良い値", {}, [FAULT, SOUND, UNVERIFIED, RUNNING, RED]], ["進みが物", { progress: {} }, [FAULT, SOUND, FAILED, UNVERIFIED, RED]], ["進みに null の項", { progress: [null, ...progress] }, [FAULT, SOUND, UNVERIFIED, RUNNING, RED]],
+      ["停止した処理が物で、切断中", { faults: {}, state: "reconnecting" }, [CUT, SOUND, FAILED, UNVERIFIED, RED]], ["停止した処理に null の項", { faults: [null, stop] }, [SOUND, FAILED, UNVERIFIED, RUNNING, RED]],
+      ["お知らせが物", { notices: {} }, [FAULT, SOUND, FAILED, UNVERIFIED, RUNNING]], ["お知らせに null の項", { notices: [null, ...notices] }, [FAULT, SOUND, FAILED, UNVERIFIED, RUNNING]], ["赤い行の本文が物", { notices: [{ ...notices[0], text: {} }] }, [FAULT, SOUND, FAILED, UNVERIFIED, RUNNING]],
+      ["3 つとも", { faults: {}, progress: {}, notices: {} }, [SOUND, FAILED, UNVERIFIED]], ["線の材料が物", { forecast: {} }, [FAULT, SOUND, LINES, UNVERIFIED, RUNNING, RED], 0], ["線の材料に null の項", { forecast: [null, ["210", "majorWarning"]] }, [FAULT, SOUND, LINES, UNVERIFIED, RUNNING, RED], 0]];
+    const seen = table.map(([name, values]) => { try { return [name, shown(values)]; } catch (error) { return [name, String(error)]; } });
+    expect(seen).toEqual(table.map(([name, , rows, lines = 23]) => [name, { cards: ["eew-big", "tsunami-card-tsunami-major"], clock: "21:34", faults: 0, lines, rows }]));
+  });
+});
+
+// P4-TSA-T04 契約境界（P4-TSA-AC01・AC03・AC06・AC08）: 製品の津波のカード
+describe("P4-TSA-T04 区域の id のページと、明るい区域", () => {
+  const FILE = "32-39_11_11_250206_VTSE41", KIND: Readonly<Record<string, boolean>> = { "51": true, "52": true, "53": true, "62": true };
+  const textsIn = (rows: readonly ShellRow[]) => rows.flatMap((line) => line.texts.flatMap((part) => (part.kind === "group" ? part.texts : [part])));
+  const frameOn = (shown: DisplayWireSnapshot, extra: Partial<ShellFrameInput> = {}) => screenFrame(input({ ...live, snapshot: shown }, extra));
+  const cardOn = (frame: ReturnType<typeof screenFrame>) => find(frame, "tsunami:normal")?.rows ?? [];
+  const real = async () => { const step = receive(emptyTsunami(), decodeFixture(FILE, "VTSE41"), clock(Date.parse("2011-03-11T15:14:01+09:00"))); return projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot; };
+
+  it("見本の全部の区域が、返ったページに在る。明るくしても、その区域の名前と到達の字の印しか替わらない", async () => {
+    use({ source: tsunamiCards, max: 1, title: "津波" });
+    const shown = await real(), plain = frameOn(shown), count = plain.innerPageCount["tsunami:normal"] ?? 0;
+    const warned = [...(/<Forecast>([\s\S]*?)<\/Forecast>/.exec(fixture(FILE))?.[1] ?? "").matchAll(/<Item>[\s\S]*?<\/Item>/g)].flatMap(([item]) => (KIND[/<Kind><Name>[^<]*<\/Name><Code>(\d+)/.exec(item)?.[1] ?? ""] ? [areaName("tsunamiArea", /<Area><Name>[^<]*<\/Name><Code>(\d+)/.exec(item)![1])!] : []));
+    expect([warned.length, Object.keys(plain.rowPages).sort()]).toEqual([36, warned.map((name) => `tsunami-area:${name}`).sort()]);
+    const pages = Array.from({ length: count }, (_, page) => cardOn(frameOn(shown, { innerPage: { "tsunami:normal": page } })));
+    for (const name of warned) expect([name, textsIn(pages[plain.rowPages[`tsunami-area:${name}`] ?? -1]).some(({ text, token }) => text === name && /^tsunami-name/.test(token ?? ""))]).toEqual([name, true]);
+
+    // 同じ箱の 2 つ目の区域だけ
+    const box = pages.findIndex((rows) => textsIn(rows).some(({ token }) => token === "tsunami-name-next")), target = textsIn(pages[box]).find(({ token }) => token === "tsunami-name-next")!, innerPage = { "tsunami:normal": box };
+    const lit = frameOn(shown, { innerPage, lit: [target.id!] }), before = textsIn(pages[box]), after = textsIn(cardOn(lit)), changed = after.filter((text, i) => text.token !== before[i].token);
+    expect(after.map(({ token, ...rest }) => rest)).toEqual(before.map(({ token, ...rest }) => rest));
+    expect(cardOn(lit).map(({ height }) => height)).toEqual(pages[box].map(({ height }) => height));
+    expect([changed.length > 1, changed.every(({ id }) => id === target.id), changed.map(({ token }) => token)[0], changed.length]).toEqual([true, true, "tsunami-name-next-lit", before.filter(({ id }) => id === target.id).length]);
+    for (const { token } of after) if (token != null) expect([token, Object.hasOwn(TOKEN_CLASS, token)]).toEqual([token, true]);
+  });
+
+  it("2 つの予報に在る区域は重い行、同じ重さなら高い行。2 ページに分かれた区域は始まりのページ", async () => {
+    use({ source: tsunamiCards, max: 1, title: "津波" });
+    const base = await real(), [model] = base.current.tsunami.wire.forecasts;
+    const area = (c: string, k: "majorWarning" | "warning", desc: string, cond: string | null = null) => ({ c, k, first: { raw: null, cond: cond == null ? null : { text: cond, cut: false } }, h: { v: "3", desc, cut: false } });
+    const two = (...reports: readonly (readonly ReturnType<typeof area>[])[]) => ({ ...base, current: { ...base.current, tsunami: { ...base.current.tsunami, wire: { ...base.current.tsunami.wire, observations: [], forecasts: reports.map((rows, i) => ({ ...model, eventId: `e${i}`, reportTime: `2024-01-01T16:${40 - i}:00+09:00`, rows, unkeyed: [], unknownAreas: 0 })) } } } }) as DisplayWireSnapshot;
+    const ID = "tsunami-area:石川県能登", where = (shown: DisplayWireSnapshot) => { const page = frameOn(shown).rowPages[ID] ?? -1, rows = cardOn(frameOn(shown, { innerPage: { "tsunami:normal": page } })); return [page, rows.filter((line) => textsIn([line]).some(({ id }) => id === ID)).map((line) => textsIn([line])[0].text)]; };
+    expect(where(two([area("360", "majorWarning", "５ｍ")], [area("360", "majorWarning", "１０ｍ")]))).toEqual([1, ["10m"]]);
+    expect(where(two([area("360", "warning", "３ｍ"), area("370", "majorWarning", "５ｍ")], [area("360", "majorWarning", "５ｍ")]))).toEqual([1, ["5m"]]);
+    const long = two([area("360", "majorWarning", "５ｍ", "到達の字".repeat(80))]), split = frameOn(long);
+    const parts = Array.from({ length: split.innerPageCount["tsunami:normal"] ?? 0 }, (_, page) => textsIn(cardOn(frameOn(long, { innerPage: { "tsunami:normal": page } }))).some(({ id }) => id === ID));
+    expect([parts.filter(Boolean).length > 1, split.rowPages[ID]]).toEqual([true, parts.indexOf(true)]);
+  });
+});
+
+// P4-WNA-T05 契約境界（P4-WNA-AC03・AC05・AC06・AC08）
+describe("P4-WNA-T05 警報の組の在るページと、明るい行", () => {
+  // 市町村の番号 → 種別の番号の並び。upper は府県の層だけの種別
+  type Cities = ReadonlyMap<string, string> | Readonly<Record<string, string>>;
+  const KINDS: Readonly<Record<string, string>> = { "03": "レベル３大雨警報", "05": "暴風警報", "07": "波浪警報", "08": "レベル３高潮警報", "09": "レベル３土砂災害警報", "33": "レベル５大雨特別警報", "38": "レベル５高潮特別警報", "39": "レベル５土砂災害特別警報", "43": "レベル４大雨危険警報", "49": "レベル４土砂災害危険警報" };
+  function value(cities: Cities, upper: Readonly<Record<string, string>> = {}): DisplayWireSnapshot {
+    const prefs = new Map<string, { city: string[][]; upper: string[][] }>(), at = (code: string) => { const held = prefs.get(code.slice(0, 2)) ?? { city: [], upper: [] }; prefs.set(code.slice(0, 2), held); return held; };
+    for (const [code, kinds] of cities instanceof Map ? cities : Object.entries(cities)) at(code).city.push([code, "", kinds]);
+    for (const [code, kinds] of Object.entries(upper)) at(code).upper.push([code, "", kinds]);
+    const items = [...prefs].map(([pref, rows]) => ({ k: "weatherCurrent.area", op: "normal", time: "2026-09-21T12:40:00+09:00", facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: rows.city }, { role: "areas", sys: "prefecture", rows: rows.upper }, { role: "phenomena", sys: null, rows: Object.entries(KINDS) }] }));
+    return { ...snapshot, connection: { state: "connected" }, current: { ...snapshot.current, weatherCurrent: { unit: "U-W", contentRevision: "r", delivery: "full", items: [], wire: { items } }, landslide: { unit: "U-L", contentRevision: "r", delivery: "full", items: [], wire: { items: [] } } } } as unknown as DisplayWireSnapshot;
+  }
+  // 見本の市町村等の一覧。電文の字から読む
+  function sample(): Map<string, string> {
+    const xml = fixture("15_18_01_250630_VPWS50"), start = xml.indexOf('<Information type="気象警報・注意報（市町村等）">'), out = new Map<string, string>();
+    for (const [item] of xml.slice(start, xml.indexOf("</Information>", start)).matchAll(/<Item>[\s\S]*?<\/Item>/g)) {
+      const kinds = [...item.matchAll(/<Kind>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)].map(([, code]) => code).filter((code) => code in KINDS);
+      if (kinds.length > 0) for (const [, code] of item.matchAll(/<Area>\s*<Name>[^<]*<\/Name>\s*<Code>(\d+)<\/Code>/g)) out.set(code, kinds.join(" "));
+    }
+    return out;
+  }
+  const show = (shown: DisplayWireSnapshot, right = 0, lit: readonly string[] = []) => { use({ source: warningCards, max: 12, title: "警報" }); return screenFrame(input({ ...live, snapshot: shown }, { page: { left: 0, right }, lit })); };
+  const rowsOf = (frame: ReturnType<typeof show>) => frame.cards.flatMap((item) => item.rows), lineText = (line: ShellRow) => line.texts.flatMap((part) => (part.kind === "text" ? [part] : part.texts)).map(({ text }) => text).join("");
+  const litOf = (frame: ReturnType<typeof show>) => rowsOf(frame).filter((line) => line.token === "warn-row-lit").map(lineText);
+  const group = (code: string, kind: string) => `warn:${code}:${kind}`;
+
+  it("見本の全部の組が、返ったページに名前で在り、明るくしても、その行の印のほかは何も替わらない", () => {
+    const cities = sample(), shown = value(cities), first = show(shown), frames = Array.from({ length: first.pageCount.right }, (_, page) => show(shown, page));
+    const wrong = [...cities].flatMap(([code, kinds]) => kinds.split(" ").filter((kind) => { const page = first.rowPages[group(code, kind[1])], name = areaName("weatherCity", code) ?? areaName("floodCity", code) ?? "?"; return page == null || !rowsOf(frames[page]).some((line) => line.arrival?.groups.includes(group(code, kind[1])) && lineText(line).includes(name)); }).map((kind) => `${code} ${kind}`));
+    expect([cities.size > 100, frames.length > 5, wrong]).toEqual([true, true, []]);
+    // 2 ページに分かれた行は、そのページの分だけ。「（続き）」と、出し直した種別の字は明るくない
+    const setsOf = (frame: ReturnType<typeof show>) => rowsOf(frame).flatMap(({ arrival }) => (arrival == null ? [] : [arrival.set]));
+    const split = frames.findIndex((frame, page) => page > 0 && setsOf(frames[page - 1]).some((set) => setsOf(frame).includes(set))), target = rowsOf(frames[split]).find(({ arrival }) => arrival != null && setsOf(frames[split - 1]).includes(arrival.set))!.arrival!;
+    const before = rowsOf(frames[split]), after = show(shown, split, [target.groups[0]]), changed = rowsOf(after).filter((line, i) => line.token !== before[i].token);
+    expect([after.pageCount, after.rowPages, rowsOf(after).map(({ token, ...rest }) => rest)]).toEqual([frames[split].pageCount, frames[split].rowPages, before.map(({ token, ...rest }) => rest)]);
+    expect([changed.length > 0, changed.every(({ token, arrival }) => token === "warn-row-lit" && arrival?.set === target.set), changed.length]).toEqual([true, true, before.filter(({ arrival }) => arrival?.set === target.set).length]);
+    expect([before.some((line) => lineText(line).endsWith("（続き）")), changed.some((line) => lineText(line).includes("（続き）"))]).toEqual([true, false]);
+    expect(litOf(show(shown, split - 1, [target.groups[0]]))).toEqual([]);
+    expect(Object.hasOwn(TOKEN_CLASS, "warn-row-lit")).toBe(true);
+  });
+
+  it("折り返した行の全部・区域不明・小さいカード・2 枚が並ぶページ・別の行へ移った組", () => {
+    // 東京都の大雨と、静岡県の暴風。静岡県は 3 行より多く折り返す
+    const shizuoka = [...sample().keys()].filter((code) => code.startsWith("22")).slice(0, 24), many = value({ "1336100": "03", ...Object.fromEntries(shizuoka.map((code) => [code, "05"])) });
+    const plain = rowsOf(show(many)).filter(({ arrival }) => arrival != null), last = plain.at(-1)!, own = plain.filter(({ arrival }) => arrival?.set === last.arrival?.set);
+    expect([own.length >= 3, litOf(show(many, 0, [last.arrival!.groups[0]]))]).toEqual([true, own.map(lineText)]);
+    // 表に無い市町村と、府県の層だけの種別。通常の報のほかの行には印が無い
+    const unknown = value({ "1399900": "05", "1336100": "05" }, { "180000": "33" });
+    expect([litOf(show(unknown, 0, [group("1399900", "5")])).map((text) => text.includes("区域不明 1")), litOf(show(unknown, 0, [group("18", "3")])).map((text) => text.includes("区域不明"))]).toEqual([[true], [true]]);
+    // 特別警報の小さいカードは明るくならず、2 枚が並ぶページでは上のカードの行も下のカードの行もそのページに在る
+    const pair = value({ "1336100": "33", "1820100": "05" }), both = show(pair, 0, [group("1336100", "3"), group("1820100", "5")]);
+    expect([both.rowPages, both.cards.map(({ id, rows: lines }) => [id, lines.filter(({ token }) => token === "warn-row-lit").length])]).toEqual([{ [group("1336100", "3")]: 0, [group("1820100", "5")]: 0 }, [["warning:small", 0], ["warning:normal:special", 1], ["warning:normal:warning", 1]]]);
+    // 字の同じ「区域不明 1」でも、市町村が替われば新しい組で在る
+    const ids = ["1399900", "1399800"].map((code) => Object.keys(show(value({ [code]: "05" })).rowPages));
+    expect(ids).toEqual([[group("1399900", "5")], [group("1399800", "5")]]);
+    // 種別が足されて別の行へ移れば、移った先が明るい
+    expect(litOf(show(value({ "1336100": "05", "1336200": "05" }), 0, [group("1336100", "5")])).length).toBe(1);
+    const moved = value({ "1336100": "03 05", "1336200": "05" });
+    expect(litOf(show(moved, 0, [group("1336100", "5")]))).toEqual([rowsOf(show(moved)).filter(({ arrival }) => arrival?.groups.includes(group("1336100", "5"))).map(lineText)[0]]);
+  });
+
+  it("14:00:00.5 と 14:00:04.5 に同じ行へ足された 2 市。上のカードの行も、終わりまで明るい", () => {
+    const steps = [value({ "1820100": "05" }), value({ "1336100": "33", "1820100": "05" }), value({ "1336100": "33", "1336200": "33", "1820100": "05" })];
+    let pages: PageState = { left: null, right: null, eew: null, tsunami: null }, seen: Parameters<typeof warningArrivals>[0] = null, shown = steps[0];
+    const draw = () => show(shown, pages.right?.page ?? 0, (pages.warningNews?.lit ?? []).map(({ id }) => id)), paint = () => { const frame = draw(); pages = settlePages(pages, frame, frame, []); };
+    const take = (next: DisplayWireSnapshot) => { shown = next; const found = warningArrivals(seen, next); seen = found.seen; pages = arrivePages(pages, found, "warningNews"); paint(); };
+    take(steps[0]); take(steps[1]);
+    const lit = [litOf(draw()).length];
+    for (let second = 1; second <= 11; second++) { if (second === 5) take(steps[2]); pages = nextPages(pages, draw(), new Map()); paint(); lit.push(litOf(draw()).length); }
+    expect(lit).toEqual([1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 0]);
+  });
+
+  it("右の「新着あり」は下端の 4 つの字の 1 つで、見えていない間は無い。行と割りは同じ", () => {
+    use(cards([card("long", "right", { forms: [form(90, rows(30))] })]));
+    const at = (extra: Partial<ShellFrameInput>) => screenFrame(input(live, { stopped: { left: false, right: true }, ...extra })), [plain, mark, hidden] = [at({}), at({ arrivedRight: true }), at({ arrivedRight: true, panel: true })];
+    expect([mark.cards[0].mark, hidden.cards[0].mark, hidden.rightHidden, plain.rightHidden]).toEqual([{ ...plain.cards[0].mark, arrived: "新着あり" }, plain.cards[0].mark, true, false]);
+    expect([mark.cards[0].rows, mark.cards[0].rect, mark.pageCount]).toEqual([plain.cards[0].rows, plain.cards[0].rect, plain.pageCount]);
+    // 押して開いたカードが在る間も、見えていない（P4-WNA-D-HIDDEN）
+    use(cards([card("quake", "left", { mayHide: true, forms: [form(90, rows(2))], opened: { rect: rect(40, 145, 540, 717), rows: [row(50, "open")] } }), card("long", "right", { forms: [form(90, rows(30))] })]));
+    expect([true, false].map((open) => at({ shell: { ...IDLE, open } }).rightHidden)).toEqual([true, false]);
   });
 });

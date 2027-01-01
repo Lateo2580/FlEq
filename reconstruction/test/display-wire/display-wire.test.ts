@@ -14,7 +14,7 @@ import type {
   EewMini, EewWire, LongPeriodWire, TsunamiClosedWire, TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
-import { currentSubject, reduceEewUnit } from "../../src/units/eew/eew-unit";
+import { currentSubject, reduceEewUnit, toEewView } from "../../src/units/eew/eew-unit";
 import { reduceSeismicUnit, seismicUnitCodec, toSeismicView } from "../../src/units/seismic/seismic-unit";
 import { reduceTsunamiUnit, toTsunamiView, tsunamiUnitCodec } from "../../src/units/tsunami/tsunami-unit";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root"; import { confirmOutput, initialConfirmation } from "../../src/runtime/shared-runtime";
@@ -54,7 +54,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const mini: readonly EewMini[] = Array.from({ length: subareas }, () => ["622", null] as const);
     const eewBytes = Math.max(...[1, 2, WIRE_COUNTS.eewCards].map((count): number => {
       const cards = Array.from({ length: count }, () => count === 1 ? { ...header, letter: "A" as const, rows: Array.from({ length: subareas }, () => row) }
-        : count === 2 ? { ...header, letter: "A" as const, mini, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini });
+        : count === 2 ? { ...header, letter: "A" as const, mini, home: row, top: Array.from({ length: WIRE_COUNTS.topRows }, () => row) } : { ...header, letter: "A" as const, mini, home: row });
       const eew: EewWire = { cards, composites: [paint("622", subareas)], omitted: MS };
       return Buffer.byteLength(JSON.stringify(eew));
     }));
@@ -127,7 +127,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
       semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
       channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: Object.fromEntries(Object.entries(removalNames).map(([unit, name]) => [unit, { items: Array.from({ length: 4 }, () => ({ ...removal, name })), omitted: MS }])),
-      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] }, tsunamiBlink: false } };
+      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] }, tsunamiBlink: false, scale: 100 } };
     const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
     const { removals: _removals, losses: _losses, host: _host, ...rest } = shell;
     const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) };
@@ -140,6 +140,20 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
 
 // 受入条件 P4-DW-AC02（区域の規則）。
 describe("P4-DW-T03 acceptance: the area rule", () => {
+  // P4-EEWC-T03 実不具合の再発防止（P4-EEWC-AC07 (3)）
+  it("keeps the readable arrival time when a repeated area has an unreadable one, in either order", async () => {
+    const GOOD = "2099-01-01T09:00:20+09:00", LATER = "2099-01-01T09:00:30+09:00";
+    const kept = async (...times: readonly string[]) => {
+      const rest = [...times], body = (xml: string) => xml.replaceAll("</ForecastInt></Area>", () => `</ForecastInt><ArrivalTime>${rest.shift()}</ArrivalTime></Area>`);
+      const eew = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: times.map(() => ["622", "4", "4"]), body }));
+      const card = projected(await wire({ eew: eew.state }, eew.displayChanges, null)).snapshot.current.eew.wire.cards[0];
+      return "rows" in card ? card.rows.map((row) => row.at) : null;
+    };
+    for (const bad of ["2099-13-31T09:00:10+09:00", "2099-02-30T09:00:10+09:00", "不明"])
+      expect([bad, await kept(bad, GOOD), await kept(GOOD, bad)]).toEqual([bad, [GOOD], [GOOD]]);
+    expect([await kept(LATER, GOOD), await kept(GOOD, LATER)]).toEqual([[GOOD], [GOOD]]);
+  });
+
   it("paints known codes once at the heaviest level, counts duplicates and unknown codes, for EEW, tsunami and earthquake", async () => {
     const eew = eewStep(emptyEew(), eewXml({ eventId: eewId(1), at: AT, areas: [["622", "5-", "5-", "11"], ["632", "4", "4"], ["622", "6-", "6-"], ["998", "7", "7"]] }));
     // U-T の parser は同じコードの重なりを断るので、津波の dupAreas は受理の経路では 0。
@@ -685,7 +699,7 @@ type EewScreen = Readonly<{
   tick: (seconds: number) => readonly RuntimeDisplayChange[];
   publish: (changes: readonly RuntimeDisplayChange[]) => Promise<Shown>;
 }>;
-async function eewScreen(): Promise<EewScreen> {
+async function eewScreen(home?: string): Promise<EewScreen> { // home は設定した地域の区域の番号（P4-EHR-AC04）
   let shown: Shown | null = null;
   let previous: Shown["state"] | null = null;
   let eew = emptyEew(), quake = emptyQuake();
@@ -718,7 +732,9 @@ async function eewScreen(): Promise<EewScreen> {
     tick: (seconds) => { const step = reduceEewUnit(eew, { kind: "deadline", clock: { wallTimeMs: Date.parse(at(seconds)), monotonicMs: 0 } }); eew = step.state; return step.displayChanges; },
     // 前と同じ snapshot なら wire は unchanged を返すので、前の projected の snapshot を今の state と組んで返す。
     publish: async (changes) => {
-      const result = await wire({ eew, quake }, changes, previous);
+      const { input } = await baseInput(), views = { ...input, eew: toEewView(eew), earthquake: toSeismicView(quake) };
+      const result: Awaited<ReturnType<typeof wire>> = home == null ? await wire({ eew, quake }, changes, previous) : projectDisplayWire({ projection: { ...input, displayChanges: changes }, views, confirmation: input.confirmation, notices: [], removalLoss: quietLosses,
+        host: { failure: null, lostFrameAt: null, faults: [], home: { pref: "46", city: "4621500", weather: null, eew: home, tsunami: [] } } }, previous);
       shown = result.kind === "projected" ? result : { ...shown!, state: result.state };
       previous = result.state;
       return shown;
@@ -1187,7 +1203,7 @@ describe("P4-EEW-T05・T03 acceptance / P4-EEW-AC05・AC03: ヘルツ 01a25d88 �
 });
 
 // 予報（VXSE45、最大 3・Kind/Code 00）の最終報。
-const forecastFinal = (index: number, seconds: number, serial: number) => forecastOf(index, seconds, { serial, body: (body: string) => finalBody(body.replace(
+const forecastFinal = (index: number, seconds: number, serial: number, options: Partial<Parameters<typeof eewXml>[0]> = {}) => forecastOf(index, seconds, { ...options, serial, body: (body: string) => finalBody(body.replace(
   "<ForecastInt><From>5-</From><To>5-</To></ForecastInt><ForecastLgInt>", "<ForecastInt><From>3</From><To>3</To></ForecastInt><ForecastLgInt>")) });
 
 describe("P4-EEW-T05 acceptance / P4-EEW-AC05: 字の無かった 3 マスの決め", () => {
@@ -1534,6 +1550,16 @@ describe("P4-ER-T03 regression / P4-ER-AC02・AC01: a waiting warning takes the 
   ])("%s", async (_name, setup, steps) => follow(setup, steps));
 });
 
+// setup を 1 手ずつ公開した後、orders のそれぞれを 1 回の公開で流し、出ている地震と待つ地震の番号を見る。
+async function settle(setup: readonly Scene[], orders: readonly (readonly Scene[])[], shown: string, waiting: string, home?: string): Promise<void> {
+  const ids = (keys: Iterable<string>) => [...keys].map((key) => key.slice(-1)).sort().join("");
+  for (const order of orders) {
+    const screen = await eewScreen(home);
+    for (const scene of setup) await screen.publish(scene(screen));
+    const eew = (await screen.publish(order.flatMap((scene) => scene(screen)))).state.eew!;
+    expect([ids(eew.shown), ids(eew.waiting.keys())]).toEqual([shown, waiting]);
+  }
+}
 describe("P4-ER-T04 contractBoundary / P4-ER-AC04・AC03: several reports in one publish", () => {
   const forecasts = [fc(1, 0), fc(2, 1), fc(3, 2), fc(4, 2), fc(5, 3), fc(6, 3)];
   it.each<readonly [name: string, setup: readonly Scene[], orders: readonly (readonly Scene[])[], shown: string, waiting: string]>([
@@ -1546,22 +1572,18 @@ describe("P4-ER-T04 contractBoundary / P4-ER-AC04・AC03: several reports in one
       [[cancelled(1, 10), warnFinal(9, 11, 3)], [warnFinal(9, 11, 3), cancelled(1, 12)]], "234567", "9"],
     ["例 4: the warning final 8 takes the slot of 2, the final 3 stays, the forecast 1 waits", [...forecasts, fcFinal(1, 4), fc(7, 5), fc(8, 6), fcFinal(2, 7), fcFinal(3, 8)],
       [[closing(2, 10), fc(1, 11, 3), warnFinal(8, 12)], [warnFinal(8, 12), fc(1, 13, 3), closing(2, 14)]], "345678", "1"],
+    ["AC04 (4): the new 8 is a warning only in the middle of the publish and does not take the slot of the new final 9", [fc(1, 0), ...[2, 3, 4, 5, 6].map((index) => fc(index, 500)), fc(7, 501)],
+      [[fc(8, 590), expiring(601), fcFinal(9, 602, 1), warn(8, 603, 2), fc(8, 604, 3)]], "234569", "78"],
+    ["P4-EHR-AC04 (2): the new 7, a warning cancelled in the same publish, takes no forecast", forecasts, [[warn(7, 10), cancelled(7, 11)]], "123456", "7"],
     ["two waiting forecasts turned warning finals do not take each other's slot", [...forecasts, fc(7, 5), fc(8, 6)],
       [[warnFinal(7, 10), warnFinal(8, 11)], [warnFinal(8, 11), warnFinal(7, 12)]], "345678", "12"],
-  ])("%s", async (_name, setup, orders, shown, waiting) => {
-    const ids = (keys: Iterable<string>) => [...keys].map((key) => key.slice(-1)).sort().join("");
-    for (const order of orders) {
-      const screen = await eewScreen();
-      for (const scene of setup) await screen.publish(scene(screen));
-      const eew = (await screen.publish(order.flatMap((scene) => scene(screen)))).state.eew!;
-      expect([ids(eew.shown), ids(eew.waiting.keys())]).toEqual([shown, waiting]);
-    }
-  });
+  ])("%s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting));
 
   it.each<readonly [name: string, scenes: readonly Scene[]]>([
     ["one of six warnings gets an update", [...[1, 2, 3, 4, 5, 6, 7].map((index) => warn(index, index)), warn(3, 20, 2)]],
+    ["a final card turns into a warning final", [...forecasts, fc(7, 4), fcFinal(2, 5), warnFinal(2, 6, 3)]],
     ["a final taken off its card closes", [...forecasts, fcFinal(1, 4), ...[2, 3, 4, 5, 6].map((index) => warn(index, 5, 2)), warn(7, 6), warn(8, 7), closing(1, 20)]],
-  ])("reads no waiting entry while a warning waits behind six warnings: %s", async (_name, scenes) => {
+  ])("reads no waiting entry while a report waits behind six cards: %s", async (_name, scenes) => {
     const result = await play(scenes, true);
     expect([result.state.eew?.costs.waitReads, result.snapshot.current.eew.wire.omitted]).toEqual([0, 1]);
   });
@@ -1614,6 +1636,34 @@ it("P4-RGN-T03 contractBoundary / AC04: home goes out as given, is absent when n
     expect(first.snapshot.host).toStrictEqual(home == null ? none : { ...none, home });
     expect(step(first.state).kind).toBe("unchanged");
   }
+});
+
+// P4-EHR-T01 受入条件（P4-EHR-AC03）: 2 枚以上の時だけ、設定した地域の行が欄 home で届く。期待は 77_01_26 の電文の値。
+it("P4-EHR-T01 acceptance / AC03: a card among two or more carries the home area row, whatever its rank, and nothing else changes", async () => {
+  const { input } = await baseInput(), host: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] };
+  const cards = (count: number, code: string | null, cancel = false) => {
+    const home: DisplayHostView["home"] = code == null ? undefined : code === "notFound" ? code : { pref: "46", city: "4621500", weather: null, eew: code, tsunami: [] };
+    let eew = emptyEew(), state: DisplayWireState | null = null;
+    const others = Array.from({ length: count - 1 }, (_, index) => eewXml({ eventId: eewId(index + 1), at: AT, areas: [["622", "3", "3"]] }));
+    for (const xmls of [[], [fixture("77_01_26_240613_VXSE45"), ...others], ...(cancel ? [[eewXml({ eventId: "20240417231454", at: AT, serial: 99, cancel: true })]] : [])]) {
+      const displayChanges: RuntimeDisplayChange[] = [];
+      for (const [index, xml] of xmls.entries()) { const step = eewStep(eew, xml, index === 0 ? "VXSE45" : "VXSE43"); eew = step.state; displayChanges.push(...step.displayChanges); }
+      state = projectDisplayWire({ projection: { ...input, displayChanges }, views: { ...input, eew: toEewView(eew) }, confirmation: input.confirmation, notices: [], removalLoss: quietLosses, host: { ...host, ...(home == null ? {} : { home }) } }, state).state;
+    }
+    return state!.snapshot!.current.eew.wire.cards;
+  };
+  const json = (value: unknown) => JSON.stringify(value, (key, item: unknown) => (key === "ref" ? undefined : item)); // ref は電文を読んだ回数で替わる
+  for (const [code, f, at] of [["770", 4, "2024-04-17T23:15:45+09:00"], ["731", 3, "2024-04-17T23:15:44+09:00"]] as const) for (const count of [2, 3]) {
+    const [card, ...rest] = cards(count, code), [single] = cards(1, null);
+    if (!("mini" in card) || !("rows" in single)) throw new Error("mini");
+    const { home, ...others } = card;
+    expect(home).toMatchObject({ c: code, f, t: 4, cd: null, ks: 0, at });
+    expect(single.rows.find((row) => row.c === code)).toEqual(home);
+    expect(card.top?.some((row) => row.c === code) ?? false).toBe(false);
+    expect(json([others, ...rest])).toBe(json(cards(count, null)));
+  }
+  // 1 枚の形・表に無い設定・一覧に無い番号・取消のカードは、設定が無い時と同じ字
+  for (const [count, code, cancel] of [[1, "770", false], [2, "notFound", false], [2, "100", false], [2, "770", true]] as const) expect(json(cards(count, code, cancel))).toBe(json(cards(count, null, cancel)));
 });
 
 // 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001）。1 つの射影の state に 1 通ずつ届けて、公開された津波の値を返す。
@@ -1802,5 +1852,66 @@ describe("P4-TSO-T03 contractBoundary: when a heading leaves, which ones are kep
     const few = await costs(1);
     expect(few.hashed).toBe(1);
     expect((await costs(100)).read).toBe(few.read);
+  });
+});
+
+// P4-SET-T03 acceptance (P4-SET-AC03 (1)(3)): 比べを飛ばすのは、設定を保存した後の作り直しだけ。
+it("P4-SET-T03: publishes an unchanged value at once only when the projection is forced", async () => {
+  const { input, old } = await baseInput(), step = (previous: DisplayWireState | null, extra: { forced?: boolean; host?: DisplayHostView } = {}) =>
+    projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, ...extra }, previous);
+  const host: DisplayHostView = { failure: null, lostFrameAt: null, faults: [], scale: 80 };
+  const first = projected(await wire({}, input.displayChanges, null));
+  expect([step(first.state).kind, step(first.state, { host }).kind]).toEqual(["unchanged", "unchanged"]);
+  const saved = projected(step(first.state, { host, forced: true })), again = projected(step(saved.state, { host, forced: true }));
+  expect([saved, again].map(({ snapshot, urgent }) => [snapshot.sequence - first.snapshot.sequence, snapshot.host.scale, urgent])).toEqual([[1, 80, true], [2, 80, true]]);
+});
+
+// P4-EHR-T02 受入条件（P4-EHR-AC04）: 続いている警報 → 設定した地域（770）に予測がある続いている予報 → ふつうの予報、の順に先に出す。場面はどれも合成
+describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area comes after the continuing warnings and before the other forecasts", () => {
+  const AREAS = { areas: [["622", "3", "3", "00"], ["770", "3", "3", "00"]] } as const;
+  const home = (index: number, seconds: number, serial = 1): Scene => (screen) => screen.eew(forecastOf(index, seconds, { ...AREAS, serial }), "VXSE45");
+  const homeFinal = (index: number, seconds: number, serial = 2): Scene => (screen) => screen.eew(forecastFinal(index, seconds, serial, AREAS), "VXSE45");
+  const homeWarn = (index: number, seconds: number): Scene => (screen) => screen.eew(live(index, seconds, { family: "VXSE45", areas: [["770", "3", "3"]] }), "VXSE45");
+  const forecasts = [1, 2, 3, 4, 5, 6].map((index) => fc(index, index)), five = [1, 2, 3, 4, 5].map((index) => warn(index, index));
+  // 1・2 が先に期限で消える。待ちは届いた順に、予報 7・家の報の最終報 8・家の報 9。
+  const queue = (second: number): readonly Scene[] => [warn(1, 0), warn(2, second), ...[3, 4, 5, 6].map((index) => warn(index, 500)), fc(7, 501), home(8, 502), homeFinal(8, 503), home(9, 504)];
+  it.each<readonly [name: string, setup: readonly Scene[], orders: readonly (readonly Scene[])[], shown: string, waiting: string]>([
+    ["場面 1: the seventh forecast 7 has the home area and takes the oldest forecast 1", forecasts, [[home(7, 10)]], "234567", "1"],
+    ["the home forecast 6 loses the home area, and the waiting home forecast 7 comes out", [...five, home(6, 6), home(7, 7)], [[fc(6, 10, 2)]], "123457", "6"],
+    ["a warning 6 that loses the home area stays as a warning without the home area", [...five, homeWarn(6, 6), warn(7, 7)], [[warn(6, 10, 2)]], "123456", "7"],
+    ["場面 2: a new warning takes the home forecast 6, a new home report waits", [...five, home(6, 6)], [[warn(7, 10), home(8, 11)], [home(8, 10), warn(7, 11)]], "123457", "68"],
+    ["a warning that falls to a home forecast gives its slot to the waiting warning", [...five, warn(6, 6), warn(7, 7)], [[home(6, 10, 2)]], "123457", "6"],
+    ["the waiting home forecast 7 turns into a warning and takes the oldest home forecast 5", [...five.slice(0, 4), home(5, 5), home(6, 6), home(7, 7)], [[warn(7, 10, 2)]], "123467", "5"],
+    ["the waiting home forecast 7 turns into a warning before the new warning 8 arrives in the same publish", [...five, home(6, 6), home(7, 7)], [[warn(7, 10, 2), warn(8, 11)]], "123457", "68"],
+    ["the waiting forecast 7 is a warning in the middle of the publish and ends as a home forecast after the new home forecast 8", [...five, fc(6, 6), fc(7, 7)], [[warn(7, 10, 2), home(8, 11), home(7, 12, 3)]], "123458", "67"],
+    ["the home forecast 7 waits, and comes out as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10)]], "234567", ""],
+    ["the waiting forecast 7 gets the home area", [...forecasts, fc(7, 7)], [[home(7, 10, 2)]], "234567", "1"],
+    ["the waiting forecast 7 gets the home area in its final, and keeps waiting", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "123456", "7"],
+    ["the seventh is a home final, and waits", forecasts, [[homeFinal(7, 10, 1)]], "123456", "7"],
+    ["a forecast taken off its card comes in as a home final with the first warning of the shown 5: the warning final 5 stays", [warn(1, 1), warn(2, 2), warn(3, 3), warn(4, 4), fc(5, 5), fc(6, 6), fcFinal(6, 7), fc(7, 8)], [[warnFinal(5, 10), homeFinal(6, 11, 3)], [homeFinal(6, 10, 3), warnFinal(5, 11)]], "123457", ""],
+    ["the waiting home forecast 7 turns warning final as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10), warnFinal(7, 11)], [warnFinal(7, 10), cancelled(1, 11)]], "234567", ""],
+    ["one free slot goes to the later warning 0 before the home forecast 9", [...queue(500), warn(10, 505)], [[expiring(601)]], "023456", "789"],
+    ["two free slots go to the home forecast 9 and the earlier forecast 7, before the home final 8", queue(0), [[expiring(601)]], "345679", "8"],
+  ])("%s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
+
+  // 最終報で初めて警報になったカード（作者の答え 2027-01-01「外さない」）。6 を外せるのは続いている警報だけで、ほかに外せるカードが無い時だけ。
+  const quiet = (setup: readonly Scene[], index: number, seconds: number) => [...setup, warnFinal(index, seconds)], alone = quiet([...five, fc(6, 6)], 6, 8);
+  it.each<readonly [name: string, setup: readonly Scene[], orders: readonly (readonly Scene[])[], shown: string, waiting: string]>([
+    ["1 comes back as a warning final and takes the oldest forecast 3, not the warning final 2", quiet([...forecasts, home(7, 10)], 2, 14), [[warnFinal(1, 18)]], "124567", "3"],
+    ["1 takes the later forecast final 4, not the warning final 2", [...quiet([...forecasts, home(7, 10)], 2, 14), fcFinal(4, 15)], [[warnFinal(1, 18)]], "123567", ""],
+    ["a forecast final that turns into a warning final is kept too", [...forecasts, fcFinal(2, 8), warnFinal(2, 9, 3)], [[warn(7, 10)]], "234567", "1"],
+    ["a new home report in the same publish as the warning final of 1 takes 2", forecasts, [[warnFinal(1, 10), home(7, 11)], [home(7, 10), warnFinal(1, 11)]], "134567", "2"],
+    ["1 closes, reopens and gets a new version in one publish, and is still kept", [...quiet(forecasts, 1, 10), (screen) => [...screen.quake(eewId(1), 15), ...screen.quake(eewId(1), 17, true), ...warnFinal(1, 130, 3)(screen)]], [[home(7, 135)]], "134567", "2"],
+    ["only the warning final 6 is not a continuing warning: a new warning takes it", alone, [[warn(7, 10)]], "123457", ""],
+    ["a new forecast, a new home report and a warning final that comes back wait", [...five.slice(1), fc(1, 5), fc(6, 6), fcFinal(1, 7), warn(8, 8), warnFinal(6, 9)], [[fc(7, 10), home(9, 11), warnFinal(1, 12, 3)]], "234568", "179"],
+    // 作者の答え 2027-01-01「設定した地域の予報を外す」（P4-EHR-D-HOME-OR-FINAL = A）
+    ["a new warning takes the home forecast 5 before the warning final 6", quiet([...five.slice(0, 4), home(5, 5), fc(6, 6)], 6, 8), [[warn(7, 10)]], "123467", "5"],
+  ])("warning only in the final: %s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
+
+  it("reads no waiting entry when an update changes neither the kind nor the home area", async () => {
+    const screen = await eewScreen("770");
+    for (const scene of [...five, home(6, 6), warn(7, 7)]) await screen.publish(scene(screen));
+    const { eew } = (await screen.publish(home(6, 10, 2)(screen))).state;
+    expect([eew?.costs.waitReads, eew?.waiting.size]).toEqual([0, 1]);
   });
 });

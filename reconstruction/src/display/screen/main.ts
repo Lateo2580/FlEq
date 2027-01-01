@@ -1,13 +1,13 @@
 // P4-DISPLAY-SHELL-001（S0）DOM の入口。ここだけが DOM・EventSource・performance・timer を触る（P4-DS-AC01 (1)）。
 // 描くのは screenFrame が返した値だけで、行の字と矩形を DOM の側で作らない（P4-DS-AC08 (2)）。
 
-import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
+import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellMapShapes, ShellRect, ShellRow, ShellState, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
-import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { reduceShell } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { nextPages, type PageState } from "./pages.js"; // P4-SCENE-001（行を足さない書き方）
-import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapDisplayScale, MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
-import { clockText } from "./time.js";
+import { arrangeFrame, receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, unseenWarnings, type PagePress, type PageState } from "./pages.js"; import { arrivals, tsunamiArrivals, warningArrivals, type SeenQuakes, type SeenTsunami, type SeenWarnings } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
+import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
+import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
 function track(release: () => void): () => void {
@@ -42,9 +42,10 @@ function cssVariables(): void {
   const kebab = (name: string) => name.replace(/[A-Z]/g, (letter) => `-${letter.toLowerCase()}`);
   const put = (name: string, value: string) => document.documentElement.style.setProperty(name, value);
   const walk = (prefix: string, value: unknown): void => {
-    if (typeof value === "number") put(`--${prefix}`, prefix === "dim" ? String(value) : `${value}px`);
+    if (typeof value === "number") put(`--${prefix}`, prefix === "dim" || prefix === "letter-spacing" ? String(value) : `${value}px`);
     else if (typeof value === "object" && value !== null && !Array.isArray(value))
       for (const [key, inner] of Object.entries(value)) walk(prefix === "" ? kebab(key) : `${prefix}-${kebab(key)}`, inner);
+    else if (typeof value === "string") put(`--${prefix}`, value);
   };
   walk("", LAYOUT);
   for (const [name, color] of Object.entries(COLORS)) put(`--c-${name}`, color);
@@ -60,11 +61,11 @@ function readViewport(): void {
 // ---- 状態 ----
 let client: ShellClientState = { snapshot: null, unsupported: false, changed: [], detail: null };
 let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
-// ページの番号と秒（P4-SCENE-001）。替えるのは 1 秒ごとの処理（turnPages）だけで、描く処理と受信の処理は読むだけ（P4-SCN-AC02 (4)）
+// ページの番号と秒（P4-SCENE-001）。替えるのは 1 秒ごとの処理（turnPages）と押下（pressPage）と、新着を描く直前（render の settlePages、P4-SC3-AC03 (1)）だけで、受信の処理は新着を足すだけ（P4-SCN-AC02 (4)）
 // shell とは別に持つ。shell は替わると描く前の押下を捨てる印を兼ねるので、番号を入れると 12 秒ごとに押下が効かなくなる（P4-SCN-D-STATE）
-let pages: PageState = { left: null, right: null, eew: null };
-const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, innerPage: pages.eew == null ? {} : { [pages.eew.id]: pages.eew.page } });
-let frame: ShellFrame | null = null, frameLevels: ReturnType<typeof eewLevels> = new Map(); // frameLevels は frame を描いた値の段。受けただけの値の段を使うと、段が下がって上がる間に 1 秒の処理が重なり、1 ページ目へ戻らない（P4-SCN-AC03 (1)）
+let pages: PageState = { left: null, right: null, eew: null, tsunami: null }; let seenTsunami: SeenTsunami = null, seenWarnings: SeenWarnings | null = null; let seen: SeenQuakes | null = null; // seen は見た地震の番号（P4-SC3-AC02）
+const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: Object.fromEntries([pages.eew, pages.tsunami].flatMap((turn) => (turn == null ? [] : [[turn.id, turn.page]]))), lit: [...(pages.news?.lit ?? []), ...(pages.tsunamiNews?.lit ?? []), ...(pages.warningNews?.lit ?? [])].map((item) => item.id) });
+let day = clockText(Date.now(), false).date; let frame: ShellFrame | null = null, frameLevels: ReturnType<typeof eewLevels> = new Map(); // frameLevels は frame を描いた値の段。受けただけの値の段を使うと、段が下がって上がる間に 1 秒の処理が重なり、1 ページ目へ戻らない（P4-SCN-AC03 (1)）
 // 接続（P4-SCREEN-RECONNECT-001）。時刻はブラウザの単調な時計で、heardAt の 0 はページを開いた時（P4-SR-AC01 (3)）
 let link: Readonly<{ source: EventSource; end: () => void }> | null = null;
 let heardAt = 0, linkedAt = 0, silent = false;
@@ -77,7 +78,7 @@ const markName = (kind: "received" | "painted", version: string) => `fleq:s0:${k
 
 // ---- 描画 ----
 type Drawn = { node: HTMLElement; key: string };
-let clipKey = "";
+let clipKey = ""; const CLIP = layerSize(50); // 切り抜きの外枠（clipMiddle）
 const drawn = new Map<string, Drawn>();
 const loggedDiagnostics = new Set<string>();
 let statusEl: HTMLElement | null = null;
@@ -103,54 +104,68 @@ function textNode(text: ShellText): HTMLElement {
   return span;
 }
 
-function partNode(part: ShellPart): HTMLElement {
+// ページの操作（P4-SC2-AC05）。押した相手はこの表で引く。id は、描き直しで要素を作り直した後に、キーで選んでいた操作を戻すため。点の id にはカードの id を入れ、別の地震のカードの点へは戻さない
+const presses = new WeakMap<Element, PagePress>();
+function pressNode(press: PagePress, id: string, name: string, inner: HTMLElement): HTMLButtonElement {
+  const node = Object.assign(document.createElement("button"), { type: "button", className: `fx-press is-${press.kind}`, id: `press-${press.kind}-${id}` });
+  node.setAttribute("aria-label", name);
+  node.append(inner);
+  presses.set(node, press);
+  return node;
+}
+function dotNode(text: ShellText, page: number, card: string): HTMLElement {
+  const node = pressNode({ kind: "dot", page }, `${card}-${page}`, `${page + 1} ページ目`, textNode(text));
+  if (text.token === "eew-dot-on") node.setAttribute("aria-current", "page");
+  return node;
+}
+
+// live は、ページの操作を押せるカードの id で、押せない間は null（P4-SC2-D-DIM）
+function partNode(part: ShellPart, live: string | null): HTMLElement {
   switch (part.kind) {
-    case "text": return textNode(part);
+    case "text": return live != null && part.token === "quake-arrived" ? pressNode({ kind: "arrived", column: "left" }, "left", "新着のページへ移る", textNode(part)) : textNode(part);
     case "group": {
       const span = document.createElement("span");
       const name = tokenClass(part.token);
       if (name != null) span.className = name;
-      span.append(...part.texts.map(textNode));
+      span.append(...part.texts.map((text, page) => (live != null && part.token === "eew-dots" ? dotNode(text, page, live) : textNode(text))));
       return span;
     }
   }
 }
 
-function rowNode(row: ShellRow): HTMLElement {
+function rowNode(row: ShellRow, live: string | null): HTMLElement {
   const node = document.createElement("div");
   const name = tokenClass(row.token);
   node.className = name != null ? `row ${name}` : "row";
   node.style.height = px(row.height);
-  node.append(...row.texts.map(partNode));
+  node.append(...row.texts.map((part) => partNode(part, live)));
   return node;
 }
 
-function markNode(card: ShellDrawCard): HTMLElement | null {
+function markNode(card: ShellDrawCard, live: boolean): HTMLElement | null {
   const mark = card.mark;
   if (mark == null) return null;
   const node = document.createElement("div");
   node.className = `mark ${mark.at}`;
-  const label = document.createElement("span");
-  label.textContent = mark.text;
-  node.append(label);
-  if (mark.dots) for (let i = 0; i < mark.pages; i++) {
-    const dot = document.createElement("span");
-    dot.className = i === mark.page ? "dot on" : "dot";
-    node.append(dot);
-  }
+  const label = (text: string) => textNode({ kind: "text", text, token: null });
+  if (mark.stopped != null) node.append(label(mark.stopped));
+  if (mark.resume != null) node.append(pressNode({ kind: "resume", column: card.column }, card.column, mark.resume, label(mark.resume)));
+  // 出すのは右の列が見えている間だけなので、いつも押せる（P4-WNA-AC06 (2)）
+  if (mark.arrived != null) node.append(pressNode({ kind: "arrived", column: card.column }, card.column, "新着のページへ移る", textNode({ kind: "text", text: mark.arrived, token: "quake-arrived" })));
+  node.append(live ? pressNode({ kind: "next", column: card.column }, card.column, `次のページへ進めて止める、今は ${mark.text}`, label(mark.text)) : label(mark.text));
   return node;
 }
 
-// 中間の層は cover（最上層のカードの矩形）の中を描かない（AC06 (9)）。layout は読まず、frame の矩形から切り抜きの字を作る
+// 中間の層は cover（最上層のカードの矩形）の中を描かない（AC06 (9)）。layout は読まず、frame の矩形から切り抜きの字を作る。座標は縮める前の px。外枠は層より小さいとカードの下端と右端を切るので、いちばん広い 50% の層の大きさにする（P4-DSC-AC03 (8)）
 function clipMiddle(cover: readonly ShellRect[]): void {
   const hole = (r: ShellRect) => `M${r.x} ${r.y}h${r.w}v${r.h}h${-r.w}Z`;
-  const key = cover.length === 0 ? "none" : `path(evenodd, "M0 0H${LAYOUT.screen.w}V${LAYOUT.screen.h}H0Z ${cover.map(hole).join(" ")}")`;
+  const key = cover.length === 0 ? "none" : `path(evenodd, "M0 0H${CLIP.w}V${CLIP.h}H0Z ${cover.map(hole).join(" ")}")`;
   if (key === clipKey) return;
   clipKey = key;
   middleEl.style.clipPath = key === "none" ? "none" : key;
 }
 
-function drawCards(cards: readonly ShellDrawCard[]): void {
+function drawCards(cards: readonly ShellDrawCard[], open: boolean): void {
   const topCount = cards.filter((card) => card.layer === "top").length;
   let topIndex = 0, middleIndex = 0;
   const seen = new Set<string>();
@@ -165,11 +180,12 @@ function drawCards(cards: readonly ShellDrawCard[]): void {
     // 最上層と中間の層は別の container。層が替わったカードは移す
     const container = card.layer === "top" ? topEl : middleEl;
     if (entry.node.parentElement !== container) container.append(entry.node);
-    const key = `${rowsKey(card.rows)}\u0004${card.mark == null ? "" : `${card.mark.text}|${card.mark.dots}|${card.mark.at}`}`;
+    const live = !card.dimmed && !open;
+    const key = `${live}|${rowsKey(card.rows)}\u0004${card.mark == null ? "" : `${card.mark.text}|${card.mark.at}|${card.mark.stopped}|${card.mark.resume}|${card.mark.arrived}`}`;
     if (key !== entry.key) {
       entry.key = key;
-      const children: HTMLElement[] = card.rows.map(rowNode);
-      const mark = markNode(card);
+      const children: HTMLElement[] = card.rows.map((row) => rowNode(row, live ? card.id : null));
+      const mark = markNode(card, live);
       if (mark != null) { if (card.mark?.at === "head") children[0]?.firstElementChild?.after(mark); else children.push(mark); } // 左の列は見出しの字と件数の間（P4-QCD-AC01 (4)）
       entry.node.replaceChildren(...children);
     }
@@ -187,27 +203,31 @@ function drawCards(cards: readonly ShellDrawCard[]): void {
 function drawStatus(status: readonly ShellRow[]): void {
   if (status.length === 0) { statusEl?.remove(); statusEl = null; return; }
   statusEl ??= Object.assign(document.createElement("div"), { id: "status" });
-  statusEl.replaceChildren(...status.map(rowNode));
+  statusEl.replaceChildren(...status.map((row) => rowNode(row, null)));
   screenEl.append(statusEl);
 }
 
-function render(): void {
+function render(first: readonly ShellColumn[] = []): void {
   const now = Date.now();
-  const next = screenFrame({ state: client, nowMs: now, ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead() });
+  const next = composeFrame(now, first);
+  // キーで選んでいる操作。マウスで押した物は戻さない（枠を出さない、P4-SC2-AC05 (6)）
+  const chosen = document.querySelector("button:focus-visible")?.id;
   clipMiddle(next.cover);
-  drawCards(next.cards);
-  const { rect } = next.clock;
-  clockEl.style.left = px(rect.x); clockEl.style.top = px(rect.y); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
+  drawCards(next.cards, next.shell.open); drawNames(next.cards);
+  const { rect } = next.clock, k = next.scale / 100; // 大きさは index.html が --k で縮める。場所はここで縮めた後の px にする（P4-DSC-AC03 (1)）
+  screenEl.style.setProperty("--k", String(k));
+  clockEl.style.left = px(rect.x * k); clockEl.style.top = px(rect.y * k); clockEl.style.width = px(rect.w); clockEl.style.height = px(rect.h);
   // 時計の字は frame の年月日・時分・秒を数字の箱へ入れるだけ
   writeClock(next.clock);
-  drawStatus(next.status); drawMore(next.more);
+  drawStatus(next.status); alignStatus(next.statusLeft); drawMore(next.more, k); drawResume(next.resumeLeft, k); drawGear(next.gear, k); drawPanel();
+  if (chosen != null && document.activeElement?.id !== chosen) document.getElementById(chosen)?.focus({ preventScroll: true });
   drawMap(next);
   for (const item of next.diagnostics) {
     // 作れなかったカードは登録と番目ごとに 1 回、地図は 1 回（P4-EMAP-AC04 (5)）。例外の字や理由を鍵に入れると、長時間の表示で増え続ける（P4-SCF-RES-01）
     const key = item.reason === "cardSourceOverMax" ? `${item.reason}:${item.entry}:${item.returned}:${item.max}` : item.reason === "mapThrew" ? item.reason : `card:${item.entry}:${item.index}`;
     if (!loggedDiagnostics.has(key)) { loggedDiagnostics.add(key); console.warn(item.reason, item); }
   }
-  frame = next; frameLevels = eewLevels(client.snapshot);
+  frame = next; frameLevels = new Map([...eewLevels(client.snapshot), ...tsunamiLevels(client.snapshot)]); stationsShown = onStations(pages, next, next.stationsFrom);
   // E04: 描いた後の最初の paint に印を置く（P4-DS-AC12）
   const version = received.pop();
   // 描く前に合流して消えた版の received は消す
@@ -216,7 +236,7 @@ function render(): void {
     painted.push(version);
     const old = painted.length > MARK_KEEP ? painted.shift() : undefined;
     if (old != null) { performance.clearMarks(markName("received", old)); performance.clearMarks(markName("painted", old)); }
-    nextPaint(() => { performance.mark(markName("painted", version)); });
+    const mark = () => { performance.mark(markName("painted", version)); }; nextPaint(first.length > 0 ? () => nextPaint(mark) : mark); // コマの外で描いた時は、次のコマの処理が、画面へ出るより先に走る
   }
 }
 
@@ -225,7 +245,7 @@ function requestFrame(): void {
   if (frameRelease != null) return;
   const id = requestAnimationFrame(() => { const drop = frameRelease; frameRelease = null; drop?.(); render(); });
   const drop = track(() => cancelAnimationFrame(id));
-  frameRelease = drop;
+  frameRelease = () => { drop(); cancelAnimationFrame(id); };
 }
 function nextPaint(task: () => void): void {
   const id = requestAnimationFrame(() => { drop(); task(); });
@@ -236,8 +256,6 @@ function nextPaint(task: () => void): void {
 const SVG_NS = "http://www.w3.org/2000/svg";
 const mapEl = requireElement("map");
 const mapMarksEl = requireElement("map-marks");
-// 表示スケール（DS-SCALE-05）。値を届ける契約が決まるまでは 100（P4-MAP-AC02 (5)、Q-MAP-SCALE-SOURCE）
-let mapScale: MapDisplayScale = 100;
 let mapView: MapView | null = null, mapOrder = "";
 type MapFiles = { pref: AreaShapeLayer | null; areas: AreaShapeLayer | null; anchors: AreaAnchorTable | null }; type MapLayers = { land: SVGPathElement; regions: SVGGElement; top: SVGGElement;
   outside: SVGGElement; inside: SVGGElement; labels: SVGGElement; links: SVGGElement; region: Map<string, { group: SVGGElement; path: SVGPathElement }> };
@@ -309,9 +327,9 @@ function shapeMap(layers: MapLayers, view: MapView): void {
 
 function drawMap(next: ShellFrame): void {
   const layers = mapLayers;
-  const view = overviewView(mapScale);
+  const view = overviewView(next.scale);
   if (layers != null && !sameView(mapView, view)) shapeMap(layers, view);
-  drawTitle(next.mapTitle, next.status); drawLines(next.map, view);
+  drawTitle(next.mapTitle, titleTop(next.status, next.scale)); drawLines(next.map, view);
   if (layers == null) return;
   const painted = new Map(next.map.filter((item) => item.layer === "forecastLocalE").map((item) => [item.code, item] as const));
   const outside: SVGElement[] = [], inside: SVGElement[] = [], owns: SVGElement[] = [], labels: SVGElement[] = [], edge = LAYOUT.map.int7.edge, line = LAYOUT.map.int7.line;
@@ -368,11 +386,9 @@ function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView)
     name.style.left = px(mark.label.x);
     name.style.top = px(mark.label.y);
     if (mark.letter != null) {
-      const color = mapColor(`eq-${mark.letter.toLowerCase()}`) ?? "";
-      if (!mark.label.training) name.style.borderColor = color;
-      const chip = Object.assign(document.createElement("span"), { className: "map-eq", textContent: mark.letter });
-      chip.style.background = color;
-      name.append(chip);
+      const token = `eq-${mark.letter.toLowerCase()}`;
+      if (!mark.label.training) name.style.borderColor = mapColor(token) ?? "";
+      name.append(textNode({ kind: "text", text: mark.letter, token })); // カードの札と同じ class（DS-MAP-17）
     }
     if (mark.label.training) name.append(Object.assign(document.createElement("span"), { className: "map-training", textContent: "訓練" }));
     name.append(Object.assign(document.createElement("span"), { textContent: mark.label.text }));
@@ -383,12 +399,11 @@ function drawMarks(layers: MapLayers, marks: ShellFrame["marks"], view: MapView)
 }
 
 // 札「予測震度」（表 §3 の 7）: 上の中央。状態の行が出ている間は、一番下の行の下端＋16px（P4-SN-AC04 (5)）
-function drawTitle(title: string | null, status: readonly ShellRow[]): void {
+function drawTitle(title: string | null, top: number): void {
   if (title == null) { mapTitleEl?.remove(); mapTitleEl = null; return; }
   mapTitleEl ??= Object.assign(document.createElement("div"), { id: "map-title" });
   mapTitleEl.textContent = title;
-  mapTitleEl.style.top = px(status.length === 0 ? LAYOUT.status.top
-    : status.reduce((bottom, row) => bottom + LAYOUT.status.gap + row.height, LAYOUT.status.top - LAYOUT.status.gap) + LAYOUT.map.title.below);
+  mapTitleEl.style.top = px(top);
   if (mapTitleEl.parentNode !== mapMarksEl) mapMarksEl.append(mapTitleEl);
 }
 
@@ -433,11 +448,11 @@ function armClock(now: number): void {
     const at = Date.now();
     armClock(at);
     checkNow();
-    if (frame == null) return;
+    if (frame == null) return; const today = clockText(at, false).date; if (today !== day) { day = today; syncShell(); requestFrame(); } // 日付が替わると津波のカードの高さが替わりうるので、受信と同じに扱う（P4-TCD-AC07 (3)）。時刻だけの形の時計は年月日が空なので、時計の字とは別に比べる
     const clock = clockText(at, frame.clock.rect.w === LAYOUT.clock.sixW);
     const changed = clock.date !== clockDate.textContent || clock.time !== ownText(clockTime);
-    writeClock(clock); const turned = turnPages(frame);
-    if (changed || turned) requestFrame();
+    writeClock(clock); const last = pages; const turned = turnPages(frame);
+    const back = returned(last, pages); if (back.length > 0) renderNow(back); else if (changed || turned) requestFrame();
   }, 1000 - (((now % 1000) + 1000) % 1000) + 20);
   const drop = track(() => clearTimeout(id));
 }
@@ -446,12 +461,17 @@ function boot(): void {
   cssVariables();
   readViewport();
   listen(window, "resize", readViewport);
-  // 押した点は画面の倍率で割って 1920×1080 の座標にし、いま描いている frame と一緒に reduceShell へ渡す
+  // 押した点は、窓の倍率と、いま描いている frame の表示スケールで割って縮める前の座標にし、その frame と一緒に reduceShell へ渡す（P4-DSC-AC05 (4)）
   listen(window, "pointerdown", (event) => {
-    if (!(event instanceof PointerEvent) || frame == null) return;
-    const next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale, y: event.clientY / scale });
+    // 右ボタンの押下で、気付かないまま列が止まらないようにする（P4-SC2-D-LEFT-ONLY）
+    if (!(event instanceof PointerEvent) || frame == null || (event.pointerType === "mouse" && event.button !== 0)) return;
+    // キーで選んだ操作をそのまま押すと、枠が残る。選択を外してから、ブラウザに押した物として選ばせる（P4-SC2-AC05 (6)）
+    if (pressSettings(event.target, true) || pressPage(event.target, true)) return;
+    const k = frame.scale / 100, next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale / k, y: event.clientY / scale / k, name: event.target instanceof Element ? event.target.closest<HTMLElement>(".fx-namebox")?.dataset.card : undefined });
     if (next !== shell) { shell = next; requestFrame(); }
   });
+  // キーの押下だけ。マウスと指は pointerdown で済んでいて、その後の click は detail が 1 以上（P4-SC2-AC05 (3)(6)）
+  listen(window, "click", (event) => { if (event instanceof MouseEvent && event.detail === 0 && !pressSettings(event.target)) pressPage(event.target); });
   listen(window, "pagehide", teardown);
   // 隠れた tab の時計は遅れるので、前に出た時は次の 1 秒を待たない（P4-SR-AC02 (3)）
   listen(document, "visibilitychange", () => { if (document.visibilityState !== "visible") return; checkNow(); if (blinkStop != null) blink(true); }); // 点滅は点灯から（P4-TSL-AC10 (7)）
@@ -471,7 +491,7 @@ function checkNow(): void {
   const now = performance.now();
   const next = checkLink(now - heardAt, now - linkedAt, link?.source.readyState === EventSource.CLOSED);
   if (next.relink) connect();
-  if (next.silent !== silent) { silent = next.silent; requestFrame(); } watchMap(now);
+  if (next.silent !== silent) { silent = next.silent; requestFrame(); } watchMap(now); runStations(stations);
 }
 
 // 版違いの読み直し（P4-SR-AC04）。印は、読める値を採る前の 2 回目を止める。印を持てないブラウザでは、止められないので読み直さない
@@ -504,13 +524,13 @@ function connect(): void {
     if (next === client) return;
     if (next.unsupported && !client.unsupported) reloadOnce();
     const accepted = next.snapshot != null && next.snapshot !== client.snapshot ? `${next.snapshot.streamId}:${next.snapshot.sequence}` : null;
-    client = next;
-    if (accepted != null) { forgetReload(); performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
+    const last = client; client = next; followSettings(last); try { followReports(last); } catch { /* 津波の観測の見出しが壊れていても、同じ値の緊急地震速報と取消を描く（P4-SET-AC04 (3)） */ }
+    if (accepted != null) { noteArrivals(); forgetReload(); performance.mark(markName("received", accepted), { startTime: receivedAt }); received.push(accepted); }
     // 描画の止まる間（隠れた tab）も印を溜めない
     const dropped = received.length > MARK_KEEP ? received.shift() : undefined;
     if (dropped != null) performance.clearMarks(markName("received", dropped));
     // snapshot を採るたびに sync を当てる（合流しない。D3）。client が変わった受信は shell を新しい object にし、次に描くまで押下を止める（P4-EFR-AC02、DS-LAYER-23）
-    shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead() }) };
+    syncShell();
     requestFrame();
   });
   link = { source, end: () => { dropClose(); close(); offHeartbeat(); offSnapshot(); } };
@@ -518,17 +538,28 @@ function connect(): void {
 
 // 時計の上の件数の箱（P4-EEW2-AC08 (2)）。出さない間は外す
 let moreEl: HTMLElement | null = null;
-function drawMore(more: ShellFrame["more"]): void {
+function drawMore(more: ShellFrame["more"], k: number): void {
   if (more == null) { moreEl?.remove(); moreEl = null; return; }
   moreEl ??= Object.assign(document.createElement("div"), { className: "fx-clock-more" });
   moreEl.textContent = more.text;
-  moreEl.style.left = px(more.rect.x); moreEl.style.top = px(more.rect.y); moreEl.style.width = px(more.rect.w); moreEl.style.height = px(more.rect.h);
+  moreEl.style.left = px(more.rect.x * k); moreEl.style.top = px(more.rect.y * k); moreEl.style.width = px(more.rect.w); moreEl.style.height = px(more.rect.h);
   screenEl.append(moreEl);
+}
+
+// 「地震の送りを再開」（P4-SC2-AC03 (3)）。描くたびに要素を置き直すと、キーで選んだ事が外れる
+let resumeEl: HTMLElement | null = null;
+function drawResume(resume: ShellFrame["resumeLeft"], k: number): void {
+  if (resume == null) { resumeEl?.remove(); resumeEl = null; return; }
+  if (resumeEl == null) {
+    resumeEl = pressNode({ kind: "resume", column: "left" }, "left", resume.text, textNode({ kind: "text", text: resume.text, token: null }));
+    screenEl.append(resumeEl);
+  }
+  resumeEl.style.left = px(resume.x * k); resumeEl.style.top = px(resume.y * k);
 }
 
 // 陸を描く形と同じ組を frame へ渡す（P4-EMAP-AC05 (3)）。区切りの前なら null（P4-MRT-AC01 (4)）
 function mapShapes(): ShellMapShapes | null {
-  return landSet.shown ? { scale: mapScale, ...mapFiles } : null;
+  return landSet.shown ? { ...mapFiles } : null;
 }
 
 // 陸で切り抜く属性。陸の形が無い間に付けると、塗りが全部切り落とされる（P4-MRT-D-CLIP）
@@ -647,13 +678,212 @@ function blink(lit: boolean): void {
   blinkStop = () => { drop(); clearTimeout(id); blinkStop = null; };
 }
 
-// 1 秒ごとの処理 1 回分だけページを進め、出すページが替わったかを返す（P4-SCN-AC01 (5)）。
+// 1 秒ごとの処理 1 回分だけページを進め、出すページか、止めた印が替わったかを返す（P4-SCN-AC01 (5)、P4-SC2-AC06 (2)）。
 // 比べる前の側は、画面に出ている番号。描く側が越えた番号を先に丸めているので、覚えた番号と比べると、見た目の替わらない描き直しが増える
-// 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は地震 24時間の 1 枚で、どのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
+// 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は津波と地震 24時間で、津波のカードは中のどのページも同じ高さ〔P4-TCD-AC05 (6)〕、地震のカードはどのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
 function turnPages(shown: ShellFrame): boolean {
-  const last = pages, counts = { ...shown.pageCount, eew: last.eew == null ? 1 : shown.innerPageCount[last.eew.id] ?? 1 };
-  pages = nextPages(last, shown, frameLevels);
-  return (["left", "right", "eew"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
+  const closed = panel != null && ++panelIdle >= IDLE_TICKS; if (closed) closePanel(); const last = pages, before = shownPages().stopped, inner = (turn: PageState["eew"]) => (turn == null ? 1 : shown.innerPageCount[turn.id] ?? 1), counts = { ...shown.pageCount, eew: inner(last.eew), tsunami: inner(last.tsunami) };
+  // 1 ページ目へ戻す時は、まだ描いていない値の段も見た事にする。描いた後に、同じ観測でもう 1 度戻らない（P4-TSA-AC05 (3)）
+  const back = stationsBack; pages = nextPages(last, shown, back ? new Map([...frameLevels, ...tsunamiLevels(client.snapshot)]) : frameLevels, back); stationsBack = false;
+  const { stopped } = shownPages();
+  // 1 ページに減った列の「停止中」は、減った画面を描いた時に消えている
+  return closed /* 枠の間は替えなかった右の列を、次の値を待たずに描く（P4-WNA-AC07 (2)） */ || last.warningNews?.lit.length !== pages.warningNews?.lit.length || last.news?.lit.length !== pages.news?.lit.length || last.tsunamiNews?.lit.length !== pages.tsunamiNews?.lit.length || (back && pages.tsunamiNews != null) /* 戻る前は明るくしていないので、番号が同じでも描き直す */ || (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew", "tsunami"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== Math.min(pages[key]?.page ?? 0, counts[key] - 1)); // 見えていない右の列は、越えた番号を直さない
+}
+
+// ページの操作の上の押下なら、ページだけを替えて真を返す。新しい値を受けてから描くまでの間は、何も替えない（P4-SC2-AC05 (4)(5)）
+function pressPage(target: EventTarget | null, pointer = false): boolean {
+  const node = target instanceof Element ? target.closest("button") : null, press = node == null ? undefined : presses.get(node);
+  if (press == null) return false; if (pointer && document.activeElement instanceof HTMLElement) document.activeElement.blur(); // 描くより先。後だと、描き直しが選択を新しいボタンへ戻す
+  if (!pointer && panel != null && "column" in press && press.column === "right") return true; if (frame != null && frame.shell === shell) { pages = pressPages(pages, frame, frameLevels, press); const at = jumps(press); if (at.length > 0) renderNow(at); else requestFrame(); } // 前の条件: 設定の枠の裏の右の列を、キーで見えないまま進めない（P4-SET-AC06 (1)）
+  return true;
+}
+
+// 上の中央の行を寄せる・中央へ戻す（P4-DSC-AC03 (10)）。left は寄せる時の左の端
+function alignStatus(left: number | null): void {
+  if (statusEl == null) return;
+  statusEl.className = left == null ? "" : "is-left";
+  statusEl.style.left = left == null ? "" : px(left);
+}
+
+// 縦書きの名前の箱（P4-CVN-AC02 (6)）。中間の層の、どのカードよりも手前。押した点で手前に在れば、card に入れた id のカードの押下になる（P4-RNB-D-PRESS）
+function drawNames(cards: readonly ShellDrawCard[]): void {
+  for (const node of [...middleEl.children]) if (node.className === "fx-namebox") node.remove();
+  for (const { id, nameBox } of cards) {
+    if (nameBox == null) continue;
+    const node = Object.assign(document.createElement("div"), { className: "fx-namebox" }), { rect } = nameBox;
+    node.dataset.card = id; node.append(...nameBox.texts.map(textNode));
+    Object.assign(node.style, { left: px(rect.x), top: px(rect.y), width: px(rect.w), height: px(rect.h), zIndex: String(cards.length + 1) });
+    middleEl.append(node);
+  }
+}
+
+// 新しい値を受けた時と、日付が替わった時（P4-TCD-AC07 (3)）
+function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: Date.now(), ...shownPages(), shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables }) }; }
+
+// ---- 津波の観測点の表（P4-TSUNAMI-STATIONS-001）。順と状態は stations.ts が決め、ここは要求を出して止めるだけ ----
+const STATIONS_SLOW_MS = 5_000;
+let stations: StationState = NO_STATIONS, stationsRequest: AbortController | null = null;
+// stationsShown は最後に描いた画面が観測点のページだった印、stationsBack はその時に見出しの組が替わったか、最初の海岸の観測が出た印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
+let stationsShown = false, stationsBack = false;
+
+// 要求が替わった時だけ、前の要求を打ち切って次を出す
+function runStations(next: StationState): void {
+  const { asking } = stations;
+  stations = askStations(next, performance.now());
+  if (stations.asking === asking) return;
+  stationsRequest?.abort();
+  if (stations.asking != null) void loadStations(stations.asking);
+}
+
+async function loadStations(ask: StationAsk): Promise<void> {
+  const controller = new AbortController(), drop = track(() => controller.abort()), signal = AbortSignal.any([controller.signal, AbortSignal.timeout(STATIONS_SLOW_MS)]);
+  stationsRequest = controller;
+  let body: unknown = null;
+  try {
+    const { id, revision, page, streamId } = ask, query = new URLSearchParams({ streamId, unit: client.snapshot?.current.tsunami.unit ?? "", part: "stations", id, revision, page: String(page) });
+    const response = await fetch(`/api/display/wire/detail?${query}`, { signal });
+    if (response.ok) body = await response.json(); else await response.body?.cancel(); // 失敗の本文を終わらせる（loadMap と同じ）
+  } catch { /* 通信の失敗・時間切れ・読めない本文は null のまま */ }
+  drop();
+  if (controller.signal.aborted) return; // 打ち切った要求と、ページを離れた後は、次も出さない
+  const { tables } = stations;
+  runStations(answerStations(stations, ask, body));
+  if (stations.tables !== tables) { syncShell(); requestFrame(); } // カードの高さが替わりうるので、受信と同じに扱う（P4-TSS-AC03 (3)）
+}
+
+// 値を受けた時。last は受ける前の状態
+function followReports(last: ShellClientState): void {
+  // 前の値と今の値を、同じ読み方で比べる
+  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
+  stationsBack ||= stationsMoved(stationsShown, reportsOf(last), reports); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
+}
+
+// ---- 新着（P4-SCENE-003）----
+// 採った値 1 つに 1 回だけ通す（P4-SC3-AC02 (6)）
+function noteArrivals(): void {
+  if (client.snapshot == null) return;
+  const found = arrivals(seen, client.snapshot, client.changed.includes("earthquake"), Date.now());
+  seen = found.seen; pages = arrivePages(pages, found);
+  const sea = tsunamiArrivals(seenTsunami, client.snapshot, client.changed.includes("tsunami"));
+  seenTsunami = sea.seen; stationsBack ||= sea.coast; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
+  const warned = warningArrivals(seenWarnings, client.snapshot);
+  seenWarnings = warned.seen; pages = arrivePages(pages, warned, "warningNews");
+}
+
+// 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
+function composeFrame(nowMs: number, first: readonly ShellColumn[]): ShellFrame {
+  const inputOf = (arrived: boolean, arrivedRight: boolean) => ({ state: client, nowMs, ...shownPages(), arrived, arrivedRight, panel: panel != null, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
+  const last = pages, waiting = frame != null && unseen(last, frame), waitingRight = frame != null && unseenWarnings(last, frame), input = inputOf(waiting, waitingRight), trial = arrangeFrame(input);
+  pages = settlePages(last, frame, trial, first, stationsBack, last.tsunamiNews == null ? -1 : tsunamiLevels(client.snapshot).get("tsunami:normal"));
+  const arrived = unseen(pages, trial), arrivedRight = unseenWarnings(pages, trial);
+  return pages.left === last.left && pages.tsunami?.page === last.tsunami?.page && pages.news?.lit === last.news?.lit && pages.tsunamiNews?.lit === last.tsunamiNews?.lit && arrived === waiting
+    && pages.right === last.right && pages.warningNews?.lit === last.warningNews?.lit && arrivedRight === waitingRight ? screenFrame(input, trial) : screenFrame(inputOf(arrived, arrivedRight));
+}
+
+// その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す
+function renderNow(first: readonly ShellColumn[]): void { frameRelease?.(); frameRelease = null; render(first); }
+
+// ---- 設定の歯車と枠（P4-SETTINGS-REGION-001）----
+const SETTINGS_PATH = "/api/display/settings", SAVE_SLOW_MS = 5_000;
+// ほかのページに埋め込まれた画面では出さない（P4-SET-AC04 (3c)）
+const embedded = window.parent !== window;
+let panel: "top" | "source" | null = null, panelIdle = 0, panelKey = "";
+let panelEl: HTMLElement | null = null, gearEl: HTMLElement | null = null;
+// saving は送っている 1 件の項目で、枠を閉じても続く。note は終わった要求の字（P4-SET-AC05 (4)(5)）
+let saving: string | null = null, note: Readonly<{ key: string; word: string }> | null = null;
+const settingActs = new WeakMap<Element, () => void>();
+
+function settingButton(id: string, act: () => void, ...inner: (Node | string)[]): HTMLButtonElement {
+  const node = Object.assign(document.createElement("button"), { type: "button", id: `set-${id}`, className: "fx-press fx-set" });
+  node.append(...inner);
+  settingActs.set(node, act);
+  return node;
+}
+function settingBox(name: string, ...inner: (Node | string)[]): HTMLElement {
+  const node = Object.assign(document.createElement("div"), { className: name });
+  node.append(...inner);
+  return node;
+}
+
+function drawGear(gear: ShellFrame["gear"], k: number): void {
+  if (gear == null || embedded) { gearEl?.remove(); gearEl = null; return; }
+  if (gearEl == null) {
+    const icon = svg("svg", { viewBox: "0 0 24 24" });
+    icon.append(svg("circle", { cx: 12, cy: 12, r: 3.2 }), svg("path", { d: GEAR, transform: "translate(0 -.4) scale(1 .985)" }));
+    gearEl = settingButton("gear", () => { if (panel == null) panel = "top"; else closePanel(); }, icon);
+    gearEl.setAttribute("aria-label", "設定");
+    gearEl.classList.add("fx-gear");
+    screenEl.append(gearEl);
+  }
+  Object.assign(gearEl.style, { left: px(gear.x * k), top: px(gear.y * k), width: px(gear.w), height: px(gear.h) });
+}
+
+// 描くのを待たずに消す。描く時に閉じると、続けて届いた 2 つの値で緊急地震速報のカードが出て消えた事を見落とす（P4-SET-AC04 (3)）
+function closePanel(): void {
+  panelEl?.remove();
+  panel = panelEl = note = null;
+}
+
+function drawPanel(): void {
+  if (embedded || !canSet(client)) closePanel(); // 受けた時の処理が途中で止まっても、緊急地震速報のカードの上に枠を描かない
+  if (panel == null) return;
+  const { snapshot } = client, key = JSON.stringify([panel, saving, note, ...SETTINGS.map((item) => item.now(snapshot))]);
+  if (panelEl == null) { panelEl = Object.assign(document.createElement("div"), { id: "settings" }); screenEl.append(panelEl); }
+  else if (key === panelKey) return;
+  panelKey = key;
+  if (panel === "source") {
+    panelEl.replaceChildren(settingBox("fx-set-head", settingBox("fx-set-name", "地図の出典"), settingButton("back", () => { panel = "top"; }, "戻る")), ...MAP_SOURCES.map((text) => settingBox("fx-set-source", text)));
+    return;
+  }
+  panelEl.replaceChildren(settingBox("fx-set-head", settingBox("fx-set-name", "設定"), settingButton("close", closePanel, "閉じる")), ...SETTINGS.map((item) => {
+    const now = item.now(snapshot), choices = item.choices.map(([value, text]) => {
+      const node = settingButton(`${item.key}-${value}`, () => { if (saving == null) void saveSetting(item.key, value); }, text);
+      node.setAttribute("aria-pressed", String(value === now));
+      node.setAttribute("aria-disabled", String(saving != null)); // disabled にすると、キーで選んでいた事が外れる
+      return node;
+    });
+    return settingBox("fx-set-item", settingBox("fx-set-title", item.title), settingBox(`fx-set-choices${choices.length > 2 ? " is-three" : ""}`, ...choices),
+      settingBox("fx-set-word", saving === item.key ? SETTING_WORDS.saving : note?.key === item.key ? note.word : ""));
+  }), settingBox("fx-set-item is-one", settingBox("fx-set-title", "地図の出典"), settingButton("source", () => { panel = "source"; }, "見る")));
+}
+
+// 歯車か枠の上の押下なら真を返し、後ろのカードへ通さない。受けてから描くまでの間は、何も替えない（P4-SET-AC04 (6)(8)）
+function pressSettings(target: EventTarget | null, pointer = false): boolean {
+  if (!(target instanceof Element) || target.closest("#settings, #set-gear") == null) return false;
+  if (pointer && document.activeElement instanceof HTMLElement) document.activeElement.blur(); // pressPage と同じ
+  if (frame == null || frame.shell !== shell) return true;
+  if (shell.open) shell = reduceShell(shell, { kind: "press", frame, x: -1, y: -1 }); // 開いたカードの外の押下（同 (6)）
+  const button = target.closest("button"), act = button == null ? undefined : settingActs.get(button);
+  panelIdle = -1; // 押した後の最初の処理を 0 と数える（ページを止める操作と同じ）
+  if (act != null && panel === "top") note = null; // 出典のページで押しても、まだ見せていない字は残す
+  act?.();
+  requestFrame();
+  return true;
+}
+
+// 終わった要求の返事は後から来ない（5 秒で打ち切る）。打ち切っても、届いた要求の保存は FlEq の側で続く（P4-SET-AC05 (5)(5b)）
+async function saveSetting(key: string, value: number | boolean): Promise<void> {
+  const controller = new AbortController(), drop = track(() => controller.abort());
+  let word: string | null = SETTING_WORDS.unknown;
+  saving = key;
+  try {
+    const response = await fetch(SETTINGS_PATH, { method: "POST", headers: { "content-type": "application/json" }, body: JSON.stringify({ key, value }), signal: AbortSignal.any([controller.signal, AbortSignal.timeout(SAVE_SLOW_MS)]) });
+    await response.text(); // 途中で切れた返事は、返事が無いのと同じに数える
+    word = response.ok ? null : SETTING_WORDS.refused;
+  } catch { /* 繋がらない・時間切れ・途中で切れた */ }
+  drop();
+  if (controller.signal.aborted) return; // ページを離れた後は描かない
+  saving = null;
+  if (panel == null) return; // 枠を閉じている間に終わった要求の字は、後で開いても出さない
+  if (word != null) note = { key, word };
+  requestFrame();
+}
+
+// 値を受けた時。last は受ける前の状態。ほかの処理の例外で閉じ損ねないよう、受けた時の処理の最初に呼ぶ
+function followSettings(last: ShellClientState): void {
+  if (!canSet(client) || (panel != null && addsWarning(last, client))) closePanel(); // 後ろは P4-WCD-AC11
+  const item = SETTINGS.find(({ key }) => key === note?.key);
+  if (note?.word === SETTING_WORDS.unknown && item?.now(last.snapshot) !== item?.now(client.snapshot)) note = null;
 }
 
 boot();

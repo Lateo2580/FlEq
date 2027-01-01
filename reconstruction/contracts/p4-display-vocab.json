@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3434966e629f0c704447c8521ad897604ee285fd",
-    "sha256": "72d6f226ee3aee049d3eae5926f60e1350e47f48095b1b8ac79cc0e3e0db89b1",
+    "sha256": "15de584da492ba580c5cb67ceb84fa8ed47fdbca845b56e9f42830e3f5b16500",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -646,7 +646,7 @@
         "blocks": [
           "C0 発注 1 の気象の警報のカードの区域名の描画"
         ],
-        "resolveBy": "G0 の既知コードの表（known-codes.v1.json）は forecastLocalE・city・tsunamiArea・tsunamiAreaGroup だけで、U-W の区域の 5 層（prefecture・primary・municipalityGroup・municipality・stormSurge）が無い。G0 発注 2 の区域コードの表（reconstruction/assets/gis/area-codes.v1.json）で 4 層は名前つきで揃った: 府県予報区等 weatherPrefecture 64・一次細分区域等 weatherPrimary 142・市町村等をまとめた地域等 weatherGroup 375・市町村等 weatherCity 1,805（どれも全行に名前がある）。残るのは 2 つ: (1) 高潮予報区間の層は表に無く、型 AreaCodeTable にも欄が無い (2) 市町村等の weatherCity は市全体のコード（1410000 横浜市など）を持たず分けたコード（1410011 横浜市北部など）だけで、VPWS50 の fixture（15_18_01_250630_VPWS50）の市町村等のコード 15 個が表に無い（15 個とも floodCity にはある）（発注前点検 2026-11-22、表 §12）。計画 §5.3 の即断候補 C=A（描画が G0 の表から引く）の表を G0 の後の発注で足すか、C を B（wire に区域名）に替えるかを、C0 発注 1 の起草の前に統合担当が決める。本契約は C=A のまま Code だけを載せる",
+        "resolveBy": "G0 の既知コードの表（known-codes.v1.json）は forecastLocalE・city・tsunamiArea・tsunamiAreaGroup だけで、U-W の区域の 5 層（prefecture・primary・municipalityGroup・municipality・stormSurge）が無い。G0 発注 2 の区域コードの表（reconstruction/assets/gis/area-codes.v1.json）で 4 層は名前つきで揃った: 府県予報区等 weatherPrefecture 64・一次細分区域等 weatherPrimary 142・市町村等をまとめた地域等 weatherGroup 375・市町村等 weatherCity 1,805（どれも全行に名前がある）。残るのは 2 つ: (1) 高潮予報区間の層は表に無く、型 AreaCodeTable にも欄が無い (2) 市町村等の weatherCity は市全体のコード（1410000 横浜市など）を持たず分けたコード（1410011 横浜市北部など）だけで、VPWS50 の fixture（15_18_01_250630_VPWS50）の市町村等のコード 15 個が表に無い（15 個とも floodCity にはある）（発注前点検 2026-11-22、表 §12）。計画 §5.3 の即断候補 C=A（描画が G0 の表から引く）の表を G0 の後の発注で足すか、C を B（wire に区域名）に替えるかを、C0 発注 1 の起草の前に統合担当が決める。本契約は C=A のまま Code だけを載せる。→ 閉じた（P4-WARNING-CARD-001 の同じ番号）: 区域名は画面の表から引く。気象の市町村等の表に無い番号は、洪水の市町村の表で引き、それにも無ければ「区域不明 N」（P4-WCD-D-NAMES、AC02 (5)）。高潮予報区間は、名前を出さない（市町村等の層から作る。P4-WCD-D-LAYER、AC02 (6)）。画面へ送る値に名前を足さない",
         "requiredEvidence": [
           "気象の区域の 5 層のコード表の出どころと件数",
           "C=B に替えるなら U-W の公開形と本契約の一覧 areas の rows の名前の欄の上限"

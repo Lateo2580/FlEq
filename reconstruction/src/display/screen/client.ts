@@ -82,4 +82,10 @@ function heartbeatCounts(data: unknown): boolean {
   } catch { return false; }
 }
 
-export { acceptSnapshot, checkLink, checkMap, detailAnswered, detailRequested, heartbeatCounts };
+// 1 つの分野の、取り直しの進み。外形の確かめは recovery を見ないので、並びでない値は無いのと同じにし、null の項は飛ばす（P4-SN-AC02 (7)・P4-DR-AC01 (7)）
+function progressOf({ recovery }: DisplayWireSnapshot, unit: string) {
+  const progress = recovery?.progress, entries: NonNullable<typeof progress> = Array.isArray(progress) ? progress : [];
+  return entries.find((entry) => entry?.unit === unit)?.state ?? null;
+}
+
+export { acceptSnapshot, checkLink, checkMap, detailAnswered, detailRequested, heartbeatCounts, progressOf };

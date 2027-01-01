@@ -40,8 +40,8 @@
 | 秒 28px は 30px の決まりの例外 4 | docs/specs/reconstruction-display-design.md:151 «dd81d38fc947f4c7» | AC02 |
 | 時刻だけの箱（左の列が 3 枚で、かつ F が時計に重なる表示スケール。6 段では 100% だけ）: 中心 x 960・上 960・幅 272（x 824〜1096）・左右の余白 14・高さ 80 | docs/specs/reconstruction-display-design.md:815 «eacd5c23c3f9ffa2»、:368 «e1f6feffbd76ba71»、:214 «45523828c5bf80e1» | AC04 |
 | `.fx-clock.is-time` は幅 272px・左右の内側 14px | docs/specs/reconstruction-display-design.md:854 «004f8a3edb13b6b7» | AC04（§2 の D-SIX-PAD） |
-| 倍率（表示スケール）の基点と、F が時計に重ならない段では動かさない決まり。DS-GAP-12（問い 4 が DS に写っていない食い違い）は r8 で解消 | docs/specs/reconstruction-display-design.md:722 «e0c991e1f0f9bb3d»、:865 «d2fe73eafb20f0e7» | 範囲の外（§6） |
-| 表示スケールの欄と段（100・90・80・70・60・50%） | docs/specs/reconstruction-display-design.md:885 «4f48ccf8f5ef446a»、:886 «2dacbb8fd8244c4f» | 範囲の外（§6）。本契約は 100% |
+| 倍率（表示スケール）の基点と、F が時計に重ならない段では動かさない決まり。DS-GAP-12（問い 4 が DS に写っていない食い違い）は r8 で解消 | docs/specs/reconstruction-display-design.md:722 «3fb949ae9d827bd6»、:865 «d2fe73eafb20f0e7» | 範囲の外（§6） |
+| 表示スケールの欄と段（100・90・80・70・60・50%） | docs/specs/reconstruction-display-design.md:885 «4f48ccf8f5ef446a»、:886 «7e3f79f33aaf3785» | 範囲の外（§6）。本契約は 100% |
 
 - 40912e50 と事実集めの基点 7820715c の差は 13 file（spec 1・契約 12）だけで、screen/** と test/screen/** は同じ（git diff --stat 7820715c 40912e50）。事実:57〜:133 のコードと試験の行番号はそのまま使える。r1 の基点 8ccf2795 と 40912e50 の差は 8 file（spec 1・契約 5・新築の試験 2〔test/host・test/terminal〕）で、screen/** と test/screen/** は同じ（git diff --stat 40912e50 8ccf2795）。
 - 秒の 28px と 6 件の 272px の token は DS の tokens.json に無い（事実:46）。`space-2` 8px はある（事実:44）。

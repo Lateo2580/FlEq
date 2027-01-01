@@ -130,7 +130,7 @@ type EventTransition = { operation: Operation; eventId: string; before: "forecas
   after: "forecast" | "warning" | null; warningSource: ReportRef | null; anySource: ReportRef | null; accepted: boolean };
 type Change = Readonly<{ unit: RuntimeUnitId; operation: Operation; subject: string;
   before: RuntimeDisplaySubject | null; after: RuntimeDisplaySubject | null }>;
-type AnyView = RuntimeUnitView;
+type AnyView = RuntimeUnitView | LegacyWeather;
 type Meta = Readonly<{ confirmation: RuntimeConfirmation["units"][RuntimeUnitId] }>;
 // Keys JSON.stringify([unit, operation, subject]) of this step's accepted semantic A1 outcomes.
 type Gates = ReadonlySet<string>;
@@ -789,6 +789,14 @@ function emptyItems(unit: RuntimeUnitId): Items {
   const empty = (operation: Operation) => buildItem(unit, operation, rowFromItem(null), null, { confirmation: { normal: slot, training: slot, test: slot } }, new Map());
   return [empty("normal"), empty("training"), empty("test")];
 }
+// P4-NTM-AC03 (4): 古い画面（/）へ送る値に全国の報の時刻を載せない。同じ view には同じ object を返す（毎回作ると、変わらない公開でも projectDomain が索引を写し直す）。
+type LegacyWeather = Omit<Extract<RuntimeUnitView, { unit: "U-W" }>, "nationalReportMs">;
+const legacyWeathers = new WeakMap<LegacyWeather, LegacyWeather>();
+function legacyWeather(view: SnapshotProjectionInput["weatherCurrent"]): LegacyWeather {
+  let found = legacyWeathers.get(view);
+  if (found == null) { const { nationalReportMs: _, ...rest } = view; legacyWeathers.set(view, found = rest); }
+  return found;
+}
 type CurrentViews = Pick<SnapshotProjectionInput, keyof DisplaySnapshot["current"]>;
 type SnapshotFaults = Readonly<{ failed: ViewFailed; empty: () => CurrentViews }>; // empty: 12 分野の空の view（まだ送っていない分野を止める時だけ読む）
 // stopped: 表示を止めた分野と、止めた時に送っていた形（要約で止まった分野は要約のまま、P4-RF-AC06 (4)）。1 つも無ければ欄が無い。
@@ -843,8 +851,8 @@ function projectSnapshot(input: SnapshotProjectionInput, previous: StoppableStat
   };
   const eew = domain("U-E", previous?.domains.eew, sent?.eew, (views) => views.eew, (last) =>
     projectDomain("U-E", last, input.eew, byUnit("U-E"), meta("U-E"), previous?.domains.eew.eventRefs ?? noEvents, gates, eewTally));
-  const weatherCurrent = domain("U-W", previous?.domains.weatherCurrent, sent?.weatherCurrent, (views) => views.weatherCurrent, (last) =>
-    projectDomain("U-W", last, input.weatherCurrent, byUnit("U-W"), meta("U-W"), noEvents, gates, weatherTally));
+  const weatherCurrent = domain("U-W", previous?.domains.weatherCurrent, sent?.weatherCurrent, (views) => legacyWeather(views.weatherCurrent), (last) =>
+    projectDomain("U-W", last, legacyWeather(input.weatherCurrent), byUnit("U-W"), meta("U-W"), noEvents, gates, weatherTally));
   const weatherTimeseries = domain("U-F", previous?.domains.weatherTimeseries, sent?.weatherTimeseries, (views) => views.weatherTimeseries, (last) =>
     projectDomain("U-F", last, input.weatherTimeseries, byUnit("U-F"), meta("U-F"), noEvents, gates, timeseriesTally));
   const tsunami = domain("U-T", previous?.domains.tsunami, sent?.tsunami, (views) => views.tsunami, (last) =>

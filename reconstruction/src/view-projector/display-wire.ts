@@ -15,7 +15,7 @@ import type {
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
 import { knownStage } from "../domains/seismic/seismic";
-import { KIND_CLASS } from "../domains/tsunami/tsunami";
+import { KIND_CLASS } from "../domains/tsunami/tsunami"; import { formatJst } from "../display/screen/time";
 import { WIRE_LIMITS, cutText, vocabItem } from "./display-vocab";
 import { attempt, briefingTally, eewTally, emptyItems, floodTally, landslideTally, localBulletinsTally, nankaiTally, projectDomain, seismicTally, stoppedItems, timeseriesTally, tsunamiTally,
   typhoonTally, volcanoTally, weatherTally } from "./view-projector"; import type { ViewFailed } from "./view-projector";
@@ -155,8 +155,8 @@ const normalFirst = (left: Readonly<{ operation: Operation }>, right: Readonly<{
 const bySubject = (left: Readonly<{ subject: string }>, right: Readonly<{ subject: string }>) => left.subject < right.subject ? -1 : left.subject > right.subject ? 1 : 0;
 
 // ---- EEW ----
-
-type EewEntry = Readonly<{ subject: string; key: string; operation: Operation; reportMs: number; family: string; terminal: boolean;
+const leadsOf = (current: EewCurrent, home: string | null): boolean => current.cancel == null && (current.warningClass === "warning" || home != null && current.operation === "normal" && !current.terminal && current.prediction.areas.some((area) => area.code === home)); // 7 件目と待ちの順でふつうの予報より先に出す報: 警報か、「家の報」（予測の一覧に設定した地域が在る、続いている通常の報。最終報は数えない）。取消は、元の報が警報でも数えない（P4-EHR-AC04）。home は設定した地域の区域の番号で、設定が無ければ null
+type EewEntry = Readonly<{ subject: string; key: string; operation: Operation; reportMs: number; family: string; terminal: boolean; leads: boolean;
   paints: readonly (readonly [string, number])[]; header: Omit<EewCardHeader, "letter" | "cancel" | "slot"> & Readonly<{ cancel: Omit<EewCancelWire, "form"> | null }>;
   rows: readonly EewAreaRow[]; mini: readonly EewMini[]; top: readonly EewAreaRow[] }>;
 type EewCancelWire = NonNullable<EewCardHeader["cancel"]>;
@@ -173,7 +173,7 @@ type EewProjection = {
   // P4-EEW-DISPLAY-001（表 §4・§9.1、保存しない）: 列ごとの段・合成に入れた subject・初めて受けた順・終端になった順と種類・取消の形・
   // U-Q の記録に震度速報・地震情報がある鍵・閉じた印（鍵 → 閉じた時の勝ち手の subject）・この公開の一覧と計数。
   right: string[]; left: string[]; readonly painted: Set<string>; readonly arrival: Map<string, number>;
-  readonly ended: Map<string, Readonly<{ cancel: boolean; seq: number }>>; readonly forms: Map<string, EewCancelWire["form"]>;
+  readonly ended: Map<string, EewEnded>; readonly forms: Map<string, EewCancelWire["form"]>;
   readonly quake: Set<string>; readonly closed: Map<string, string>; seq: number; removals: readonly EewRemoval[]; costs: EewCosts;
   touched: ReadonlyMap<string, EewTouch>; // この公開で差分のあった鍵。計算が途中で投げた時に、公開の始まりの閉じた印を引く（P4-RF-AC06 (3)）
 };
@@ -181,7 +181,7 @@ const freshEew = (): EewProjection => ({ entries: new Map(), events: new Map(), 
   values: new Map(), paints: [], built: null, right: [], left: [], painted: new Set(), arrival: new Map(), ended: new Map(), forms: new Map(),
   quake: new Set(), closed: new Map(), seq: 0, removals: [], costs: { diffs: 0, keys: 0, folds: 0, waitReads: 0 }, touched: new Map() });
 const slotOf = (value: DisplayLevel): number => value != null && value >= 0 && value <= 9 ? value : 10;
-function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
+function eewEntry(current: EewCurrent, counts: Counts, home: string | null): EewEntry {
   // 同じ報の中の同じコードは最も重い段で 1 回数え、1 行にまとめる（同じ段なら到達予想時刻の早い行）。既知でないコードは件数だけ（P4-DW-AC02）。
   const byCode = new Map<string, Readonly<{ row: EewAreaRow; mini: number | null; paint: DisplayLevel; order: number }>>();
   let unknownAreas = 0, rowsSeen = 0;
@@ -194,9 +194,9 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
     const row: EewAreaRow = { c: area.code, f: level(area.intensity.from), t: level(area.intensity.to), cd: conditionText(area.intensity.condition),
       ks: arrival(report?.kindCodeRaw ?? null), at: bounded(report?.arrivalTimeRaw, WIRE_LIMITS.time),
       lg: { f: lgLevel(report?.lgInt?.from ?? null), t: lgLevel(report?.lgInt?.to ?? null) } };
-    const found = byCode.get(area.code);
+    const found = byCode.get(area.code), arrivalMs = (at: string | null): number => (formatJst(at) === "時刻不明" ? Infinity : Date.parse(at ?? "")); // 画面が読めない時刻は、無い時刻と同じ（P4-EEWC-AC07 (3)）
     const heavier = found == null || (paint ?? -3) > (found.paint ?? -3)
-      || paint === found.paint && row.at != null && (found.row.at == null || Date.parse(row.at) < Date.parse(found.row.at));
+      || paint === found.paint && arrivalMs(row.at) < arrivalMs(found.row.at);
     if (heavier) byCode.set(area.code, { row, mini: miniLevel(area.intensity.from, area.intensity.to), paint, order: found?.order ?? index });
   });
   const kept = [...byCode.values()].sort((left, right) => left.order - right.order);
@@ -205,7 +205,7 @@ function eewEntry(current: EewCurrent, counts: Counts): EewEntry {
   const maximum: EewPredictionIntensity = current.prediction.maximum;
   return {
     subject: current.subject, key: `${current.operation}/${current.eventId}`, operation: current.operation, reportMs: Date.parse(current.source.reportDateTimeRaw),
-    family: current.family, terminal: current.terminal, paints: kept.map((item) => [item.row.c, slotOf(item.paint)] as const),
+    family: current.family, terminal: current.terminal, leads: leadsOf(current, home), paints: kept.map((item) => [item.row.c, slotOf(item.paint)] as const),
     header: {
       eventId: current.eventId, operation: current.operation, warning: current.warningClass === "warning", serial: current.serial, final: current.terminal && current.cancel == null,
       reportTime: bounded(current.cancel?.reportDateTimeRaw ?? current.source.reportDateTimeRaw, WIRE_LIMITS.time), max: { f: level(maximum.from), t: level(maximum.to) },
@@ -231,9 +231,9 @@ function nextLetter(letters: ReadonlyMap<string, EewCardLetter>, last: number): 
 // 鍵は subject の運用区分と EventID（U-E は `${operation}/${family}/${eventId}`、U-Q の地震は `${operation}/earthquake/${eventId}`）。
 const eewKeyOf = (subject: string): string => { const parts = subject.split("/"); return `${parts[0]}/${parts[2]}`; };
 const QUAKE_CLOSERS = new Set(["VXSE51", "VXSE52", "VXSE53"]);
-type EewEnded = Readonly<{ cancel: boolean; seq: number }>;
+type EewEnded = Readonly<{ cancel: boolean; seq: number; lateWarning?: boolean }>; // lateWarning は、最終報で初めて警報になった通常の地震（P4-EHR-D-LATE-WARNING）
 type EewKind = "live" | "final" | "cancel";
-type EewLite = WinnerFacts & Readonly<{ kind: EewKind; warning: boolean }>;
+type EewLite = WinnerFacts & Readonly<{ kind: EewKind; warning: boolean; leads: boolean }>;
 // 鍵ごとの公開の始まりの状態と、差分の列の中の候補（番号は差分の位置で予約する）。畳み込みの中で state に書くのは quake と closed だけで、
 // 届いた順・終端の順・段 4・取消の形は公開の末尾で始まりと末尾を比べて決める（途中の区切りで書くと公開の途中だけの閉じや null が残る、r20）。start は公開の始まりのカードの報で、無い鍵と閉じていた鍵は null。
 type EewTouch = { first: number; last: number; back: number; arrival: number; warnAt: number; start: EewLite | null; startEnded: EewEnded | undefined;
@@ -241,7 +241,7 @@ type EewTouch = { first: number; last: number; back: number; arrival: number; wa
   lost: Readonly<{ subject: string; removal: Extract<RuntimeDisplayChange, { after: null }>["removal"]; before: RuntimeDisplaySubject | null }> | null };
 // 読むのは owner の表示差分だけ（view の object は worker を越えるたびに別の参照になるので、参照で比べない、P4-DW-AC05）。
 // changes は subject ごとにまとめた U-E の差分、sequence は公開の差分の列そのまま（閉じた印の畳み込みと鍵の決めの順、表 §9.1 (m) の 8・9）。
-function projectEew(projection: EewProjection | null, changes: readonly Change[], sequence: readonly RuntimeDisplayChange[], counts: Counts): EewProjection {
+function projectEew(projection: EewProjection | null, changes: readonly Change[], sequence: readonly RuntimeDisplayChange[], counts: Counts, home: string | null): EewProjection {
   const state: EewProjection = projection ?? freshEew(), touched = new Map<string, EewTouch>();
   state.touched = touched;
   state.removals = [];
@@ -250,7 +250,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
   const liteOf = (subject: string): EewLite | null => {
     if (overlay.has(subject)) return overlay.get(subject) ?? null;
     const entry = state.entries.get(subject);
-    return entry == null ? null : { kind: entry.header.cancel != null ? "cancel" : entry.terminal ? "final" : "live", terminal: entry.terminal, warning: entry.header.warning, reportMs: entry.reportMs, family: entry.family };
+    return entry == null ? null : { kind: entry.header.cancel != null ? "cancel" : entry.terminal ? "final" : "live", terminal: entry.terminal, warning: entry.header.warning, leads: entry.leads, reportMs: entry.reportMs, family: entry.family };
   };
   const kindOf = (subject: string): EewKind | null => liteOf(subject)?.kind ?? null;
   // この差分の時点の勝ち手（cardEntry と同じ outranks）。
@@ -260,6 +260,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     for (const item of subjectsOf(key).map(liteOf)) if (item != null && outranks(item, best)) best = item;
     return best;
   };
+  const sortOf = (item: EewLite | null) => item == null ? null : item.kind === "cancel" ? "cancel" : `${item.kind}/${leadRank(item)}`;
   // (m) の 8: U-E と U-Q の差分を受けた順に 1 つずつ見て、鍵の閉じた印を畳み込む（P4-EEW-D-CLOSED-FOLD）。この時点の entries は公開の前の物。U-Q の差分は地震の記録でなくても（VXSE62 も）その鍵の差分に数える（鍵の最初・最後の差分、表 §4.2・§9.1 (h)、AC03 (8)）。閉じる元は地震の記録だけ。
   sequence.forEach((change, index) => {
     if (change.unit !== "U-E" && change.unit !== "U-Q") return;
@@ -276,12 +277,12 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     }
     touch.last = index;
     const subjects = subjectsOf(key);
-    // 閉じている間の勝ち手は警報でない扱い（段 4 の位置、r20）。
-    const warned = winnerOf(key)?.warning === true && !state.closed.has(key);
+    // 閉じている間の勝ち手は警報でない扱い（段 4 の位置、r20）。家の報は予報と警報の間に数える（P4-EHR-AC04 (6)）。
+    const sortBefore = state.closed.has(key) ? null : sortOf(winnerOf(key));
     if (change.unit === "U-E") {
       const after = change.after?.unit === "U-E" ? change.after.current : null;
       overlay.set(change.subject, after == null ? null : { kind: after.cancel != null ? "cancel" : after.terminal ? "final" : "live", terminal: after.terminal,
-        warning: after.warningClass === "warning", reportMs: Date.parse(after.source.reportDateTimeRaw), family: after.family });
+        warning: after.warningClass === "warning", leads: leadsOf(after, home), reportMs: Date.parse(after.source.reportDateTimeRaw), family: after.family });
       // 待ちの順の「初めて受けた順」は、差分の列でその鍵の current が初めてできた位置（P4-EEW-D-WAIT-ORDER）。
       if (after != null && touch.arrival < 0 && !state.arrival.has(key)) touch.arrival = ++state.seq;
       if (after == null && subjects.every((subject) => kindOf(subject) == null))
@@ -294,8 +295,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     const terminal = subjects.find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     if (terminal == null) state.closed.delete(key);
     else if (!state.closed.has(key) && state.quake.has(key)) state.closed.set(key, terminal);
-    // 勝ち手が警報になった差分の位置（最後の物）。昇格するかは公開の始まりと終わりの勝ち手で決め、位置は順にだけ使う（下の畳み込みの後）。
-    if (!warned && winnerOf(key)?.warning === true && !state.closed.has(key)) touch.warnAt = index;
+    // 勝ち手の区分（sortOf）が最後に替わった差分の位置で、終わりの区分になった所。昇格するかは公開の始まりと終わりの勝ち手で決め、位置は順にだけ使う（下の畳み込みの後）。
+    if (!state.closed.has(key) && sortOf(winnerOf(key)) !== sortBefore) touch.warnAt = index;
     // 取消・最終報になった順（7 件目で外す順、表 §4.2 の段 1・段 2）: カードを取消（最終報）にした差分そのものの順で数え、同じ種類のまま続く報は進めない。
     // current が全部無くなった差分では消さない（終端 → null → 同じ種類の終端は最初の終端で数える、r19）。取消でない報が勝ち手になった時と閉じている間は持たない（r20）。
     // 公開の途中で閉じた鍵も、戻った後の終端で数え、公開の始まりの順を引き継がない（作者 2026-12-10 15:25〜15:26、r20）。
@@ -306,24 +307,24 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
   // 段 1〜4 の昇格を差分の列の所で当てるのは、公開の始まりが予報か無し（閉じていた鍵を含む）で終わりが続いている警報の鍵だけ（途中で current が無くなっても、勝ち手でない古い警報では動かない。P4-ER-AC04 (1)）。
   // 終端の順は、末尾で閉じていない終端の鍵だけが持つ。始まりと終わりで終端の種類が同じなら前の番号（作者の答え、r19。公開の前か途中で閉じた鍵は除く、r20）、
   // ほかは列の中の候補（7 件目の placeEew が読むので段の前に決める）。
-  // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別が変わった公開だけ。閉じる・消えるだけの地震は並びを崩さず、空いた段は枚数で分かる（P4-ER-AC04 (5)）。
-  const sortOf = (item: EewLite | null) => item?.kind === "live" && item.warning ? "warning" : item?.kind;
+  // 出ているカードと待ちの並びが崩れうるのは、新しい地震があるか、警報・予報・最終報・取消の別か、続いている予報が家の報かどうか（P4-EHR-AC04 (6)）が変わった公開だけ。閉じる・消えるだけの地震は並びを崩さず、空いた段は枚数で分かる（P4-ER-AC04 (5)）。
   let resorted = false;
   const warnFinals: string[] = [];
   for (const [key, touch] of touched) {
     const { start } = touch, end = state.closed.has(key) ? null : winnerOf(key);
-    if (sortOf(end) !== "warning" || start != null && (start.kind !== "live" || start.warning)) touch.warnAt = -1;
-    if (end != null && sortOf(start) !== sortOf(end)) resorted = true;
+    if (end?.kind !== "live" || start != null && start.kind !== "live" || leadRank(start) >= leadRank(end)) touch.warnAt = -1;
+    // 取消から始まった鍵は、元の報が警報でも警報でなかったと数える（P4-ER-AC03 (1)）。
+    const warnFinal = !isTrainingKey(key) && end?.kind === "final" && end.warning && !(start?.warning === true && start.kind !== "cancel");
+    if (end != null && sortOf(start) !== sortOf(end) && !(start?.kind === "final" && warnFinal)) resorted = true; // 最終報のまま警報に替わっただけなら、外せるカードは増えない
     if (end != null && !isTrainingKey(key) && !state.letters.has(key)) {
-      // 取消から始まった鍵は、元の報が警報でも警報でなかったと数える（P4-ER-AC03 (1)）。
-      const warnFinal = end.kind === "final" && end.warning && !(start?.warning === true && start.kind !== "cancel");
       if (warnFinal) warnFinals.push(key);
       // 外れた地震は、カードにも待ちにも無い事で分かる。最終報でも取消でもない報か、上の警報の最終報が届いたら待ちに戻す（P4-ER-AC01・AC03）。
       if (start != null && (warnFinal || end.kind === "live")) state.waiting.set(key, true);
     }
     const terminal = subjectsOf(key).find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     const ended = terminal == null || state.closed.has(key) ? undefined : touch.startEnded?.cancel === (kindOf(terminal) === "cancel") ? touch.startEnded : touch.ended;
-    if (ended == null) state.ended.delete(key); else state.ended.set(key, ended);
+    // 印は警報の最終報の間だけ持つ。公開の始まりの印は、途中で閉じても、終わりも警報の最終報なら保つ（順の ended とは別に見る）。
+    if (ended == null) state.ended.delete(key); else state.ended.set(key, { cancel: ended.cancel, seq: ended.seq, lateWarning: warnFinal || end?.kind === "final" && end.warning && state.ended.get(key)?.lateWarning === true });
     if (touch.back >= 0 && !state.closed.has(key)) state.arrival.set(key, touch.back);
     else if (touch.arrival >= 0) state.arrival.set(key, touch.arrival);
   }
@@ -343,7 +344,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
       state.events.get(before.key)?.delete(change.subject);
       continue;
     }
-    const entry = eewEntry(current, counts);
+    const entry = eewEntry(current, counts, home);
     state.entries.set(change.subject, entry);
     const subjects = state.events.get(entry.key);
     if (subjects != null) subjects.add(change.subject);
@@ -372,16 +373,16 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
       removals.push({ operation: operation as Operation, subject: touch.lost.subject, reason: touch.lost.removal,
         updatedAt: touch.lost.removal === "expired" && touch.lost.before != null ? updatedAtOf(touch.lost.before) : null });
   });
-  // 全部の鍵を当てた後に、空いた段を待ちの順に埋め、続いている警報が残れば 1 枚ずつ入れ替える（P4-ER-AC02・AC04 (3)）。
+  // 全部の鍵を当てた後に、空いた段を待ちの順に埋め、続いている警報か家の報が残れば 1 枚ずつ入れ替える（P4-ER-AC02・AC04 (3)）。
   while (state.waiting.size !== 0 && (state.shown.length < WIRE_COUNTS.eewCards || resorted)) {
     let best: string | null = null;
     for (const key of state.waiting.keys()) { state.costs.waitReads++; if (best == null || waitOrder(state, key, best) < 0) best = key; }
-    if (state.shown.length >= WIRE_COUNTS.eewCards && waitRank(state, best!) !== 0) break;
+    if (state.shown.length >= WIRE_COUNTS.eewCards && waitRank(state, best!) > 1) break;
     placeEew(state, best!);
     if (state.waiting.has(best!)) break;
   }
   // 残る警報の最終報は、この公開で入れた警報の最終報を外さずに入れる（P4-ER-AC03 (3)）。
-  const entered = (key: string): boolean => !shownBefore.has(key) && waitRank(state, key) === 1;
+  const entered = (key: string): boolean => !shownBefore.has(key) && waitRank(state, key) === 2;
   for (const key of warnFinals.sort((left, right) => waitOrder(state, left, right))) if (state.waiting.has(key)) placeEew(state, key, entered);
   for (const key of touched.keys()) {
     const winner = cardEntry(state, key);
@@ -442,37 +443,43 @@ function rebalance(state: EewProjection): void {
     state.right.splice(at < 0 ? state.right.length : at, 0, key);
   }
 }
-// 段 4 で外せる「警報でない通常の生きているカード」のうち出た順の最も古いもの（設定した地域の分は常に偽、P4-EEW-D-AREA-HALF）。
-function demotable(state: EewProjection): string | null {
-  return state.shown.find((key) => { const entry = cardEntry(state, key); return entry != null && !isTrainingKey(key) && !entry.terminal && !entry.header.warning; }) ?? null;
+const leadRank = (item: Readonly<{ warning: boolean; leads: boolean }> | null): number => item?.leads !== true ? 0 : item.warning ? 2 : 1; // 警報 2、家の報 1、ほか 0（P4-EHR-D-WARNING-FIRST）
+// 出ているカードを外す順（表 §4.2 の段 1〜4、P4-EHR-AC04 (1)）。数の小さい物から外す。warning は外さない。
+// 家の報を、最終報で初めて警報になったカードより先に外すのは、作者の答え（P4-EHR-D-HOME-OR-FINAL）。
+const HOLD = { cancel: 0, final: 1, training: 2, forecast: 3, home: 4, lateWarning: 5, warning: 6 } as const;
+function holdOf(state: EewProjection, key: string): number {
+  const mark = state.ended.get(key), entry = cardEntry(state, key);
+  if (mark != null) return mark.cancel ? HOLD.cancel : mark.lateWarning === true ? HOLD.lateWarning : HOLD.final;
+  if (isTrainingKey(key) && !isCancelKey(state, key)) return HOLD.training;
+  // この公開で消える・閉じる地震は、自分の最後の差分で外れるので、ここでは外さない。
+  if (entry == null || entry.terminal) return HOLD.warning;
+  return !entry.leads ? HOLD.forecast : entry.header.warning ? HOLD.warning : HOLD.home;
 }
-// 7 件目と、待ちの警報の入れ替え（表 §4.2 の段 0〜5、P4-ER-AC02・AC03）。段 0 は訓練・試験の 7 件目を待ちへ、段 1・2 は取消・最終報になった順の最も早いもの、段 3 は出た順の最も古い訓練・試験、
-// 段 4 は警報の 7 件目で demotable を待ちへ回す。外した訓練・試験・取消・最終報は件数の箱に数え、通常の地震だけが続きの報で待ちに戻る（P4-ER-AC01）。keep のカードは外さない。
+// 7 件目と、待ちの報の入れ替え（表 §4.2、P4-ER-AC02・AC03、P4-EHR-AC04 (2)）。訓練・試験の 7 件目は待つ。通常の地震は、続いている警報なら warning でない物まで、警報の最終報と家の報は
+// ふつうの予報まで、ほかは訓練・試験までを外す。同じ順位の中は、終端になった順、無ければ出た順。外した予報だけが待ちに回り、最終報・取消・訓練・試験は件数の箱に数える（P4-ER-AC01）。keep のカードは外さない。
 function placeEew(state: EewProjection, key: string, keep: (item: string) => boolean = () => false): void {
   state.waiting.delete(key);
   if (state.shown.length < WIRE_COUNTS.eewCards) { showEew(state, key); return; }
   if (isTrainingKey(key)) { state.waiting.set(key, true); return; }
-  const earliest = (cancel: boolean) => {
-    let found: string | null = null;
-    for (const item of state.shown) {
-      const mark = state.ended.get(item), best = found == null ? undefined : state.ended.get(found);
-      if (mark != null && mark.cancel === cancel && (best == null || mark.seq < best.seq) && !keep(item)) found = item;
-    }
-    return found;
-  };
-  const victim = earliest(true) ?? earliest(false) ?? state.shown.find((item) => isTrainingKey(item) && !isCancelKey(state, item))
-    ?? (cardEntry(state, key)?.header.warning === true ? demotable(state) : null);
+  const entry = cardEntry(state, key);
+  // 外せるのは自分より小さい順位だけ。同じ順位まで外せる形にすると、外した予報が待ちから戻って、入れ替えが終わらない。
+  const below = entry?.leads !== true ? HOLD.forecast : entry.header.warning && !entry.terminal ? HOLD.warning : HOLD.forecast + 1;
+  let victim: string | null = null, hold: number = below, seq = 0;
+  for (const item of state.shown) {
+    const itemHold = holdOf(state, item), itemSeq = state.ended.get(item)?.seq ?? 0;
+    if ((itemHold < hold || victim != null && itemHold === hold && itemSeq < seq) && !keep(item)) { victim = item; hold = itemHold; seq = itemSeq; }
+  }
   if (victim == null) { state.waiting.set(key, true); return; }
   const demoted = !isTrainingKey(victim) && !state.ended.has(victim);
   unshowEew(state, victim);
   if (demoted) state.waiting.set(victim, true);
   showEew(state, key);
 }
-// 待ちの順（P4-ER-AC01 (4)）: 続いている警報 0 → 警報の最終報 1 → ほかの通常（予報と取消）2 → 訓練・試験 3、同じなら初めて受けた順。
+// 待ちの順（P4-ER-AC01 (4)、P4-EHR-AC04 (5)）: 続いている警報 0 → 家の報 1 → 警報の最終報 2 → ほかの通常（予報と取消）3 → 訓練・試験 4、同じなら初めて受けた順。
 function waitRank(state: EewProjection, key: string): number {
-  if (isTrainingKey(key)) return 3;
-  const header = cardEntry(state, key)?.header;
-  return header?.warning !== true || header.cancel != null ? 2 : header.final ? 1 : 0;
+  if (isTrainingKey(key)) return 4;
+  const entry = cardEntry(state, key);
+  return entry?.leads !== true ? 3 : entry.header.final ? 2 : entry.header.warning ? 0 : 1;
 }
 function waitOrder(state: EewProjection, left: string, right: string): number {
   return waitRank(state, left) - waitRank(state, right) || (state.arrival.get(left) ?? 0) - (state.arrival.get(right) ?? 0);
@@ -493,14 +500,14 @@ function cardSlot(projection: EewProjection, key: string): EewCardHeader["slot"]
   const right = projection.right.indexOf(key), row = right >= 0 ? right : projection.left.indexOf(key);
   return { column: right >= 0 ? "right" : "left", row: row === 0 ? 0 : row === 1 ? 1 : 2 };
 }
-function eewWire(projection: EewProjection): EewWire {
+function eewWire(projection: EewProjection, home: DisplayHostView["home"]): EewWire { // home は起動の時に決まり、動いている間は替わらないので、built は作り直さない
   if (projection.built != null) return projection.built;
   const count = projection.shown.length;
   const cards = projection.shown.flatMap((key): EewCard[] => {
     const entry = cardEntry(projection, key), letter = projection.letters.get(key);
     if (entry == null || letter == null) return [];
-    const header = { ...entry.header, letter, slot: cardSlot(projection, key), cancel: entry.header.cancel == null ? null : { ...entry.header.cancel, form: projection.forms.get(key) ?? "small" } };
-    return [count === 1 ? { ...header, rows: entry.rows } : count === 2 ? { ...header, mini: entry.mini, top: entry.top } : { ...header, mini: entry.mini }];
+    const header = { ...entry.header, letter, slot: cardSlot(projection, key), cancel: entry.header.cancel == null ? null : { ...entry.header.cancel, form: projection.forms.get(key) ?? "small" } }; const row = typeof home === "object" ? entry.rows.find((item) => item.c === home.eew) : undefined, own = row == null ? {} : { home: row }; // P4-EHR-AC03。取消の報は区域を持たないので当たらない
+    return [count === 1 ? { ...header, rows: entry.rows } : count === 2 ? { ...header, mini: entry.mini, top: entry.top, ...own } : { ...header, mini: entry.mini, ...own }];
   });
   // 閉じた鍵は件数に入れない（表 §4.3）。待ちと 7 件目で外した鍵は current が残るので数える。
   projection.built = { cards, composites: [projection.paints], omitted: projection.events.size - projection.closed.size - cards.length };
@@ -892,7 +899,7 @@ type DisplayWireInput = Readonly<{
   // 包みの items の確認の状態（P4-DV-AC11。旧の射影の state は読まない）。
   confirmation: RuntimeConfirmation;
   // 画面のお知らせは旧の射影の state から写す（本契約の範囲外、表 §12.5）。
-  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; // removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
+  notices: readonly VisibleNotice[]; removalLoss: RemovalLossSource; host?: DisplayHostView; forced?: boolean; // forced: 設定を保存した後の作り直し。sameHost は設定の項目を見ないので、比べずに待たせず公開する（P4-SET-AC03 (1)）。removalLoss: P4-REMOVAL-LOSS-001 の材料（file の末尾の RemovalLossSource）。host: 渡さない起動（replay・試験）では hostWire の空の形
 }>;
 // seen は公開した snapshot を作った欄（参照の比べにだけ使い、snapshot には載せない）。
 // 共通部と読めない報のカードも worker を越えて来るので、参照ではなく欄で比べる（どちらも件数の上限が決まっている）。
@@ -965,9 +972,14 @@ function itemRuns(previous: Partial<Domains> | null, views: DisplayWireViews, by
 }
 type Items = readonly [DisplaySummaryItem, DisplaySummaryItem, DisplaySummaryItem];
 const sameItems = (left: Items, right: Items): boolean => left === right || JSON.stringify(left) === JSON.stringify(right);
+// P4-NTM-AC01: weatherCurrent の包みだけが持つ欄。full・要約・止めた時の包みの全部に同じ物を載せる。
+type OwnFields = Readonly<{ nationalReportMs?: Current["weatherCurrent"]["nationalReportMs"] }>;
+type VocabDomain<Unit extends VocabUnit> = DisplayVocabDomain<Unit> & OwnFields;
+const ownFields = ({ nationalReportMs }: Readonly<{ unit: VocabUnit }> & OwnFields): OwnFields => nationalReportMs == null ? {} : { nationalReportMs };
+const hasNational = (domain: VocabDomain<"U-W">): domain is Current["weatherCurrent"] => domain.nationalReportMs != null;
 // 9 分野の full の包みの byte（語彙の形、表 §4.2）。項目は足し引きした和を使い、包みの残り（items 3 行・分野の値・空の配列）だけを直列化する。
-function fullBytes(unit: VocabUnit, contentRevision: string, items: Items, projection: VocabProjection): number {
-  return utf8({ unit, contentRevision, items, delivery: "full", wire: { items: [], facts: projection.facts }, cards: [] })
+function fullBytes(unit: VocabUnit, contentRevision: string, items: Items, projection: VocabProjection, own: OwnFields): number {
+  return utf8({ unit, contentRevision, items, delivery: "full", wire: { items: [], facts: projection.facts }, cards: [], ...own })
     + projection.itemBytes + commas(projection.sorted.length) + projection.cardsBytes - 2;
 }
 // 共通部と分野の包みの比べ（全体を直列化しない、P4-DW-AC05）。比べないのは sequence と generatedAt。
@@ -991,28 +1003,28 @@ function sameSnapshot(left: DisplayWireSnapshot, right: Omit<DisplayWireSnapshot
     && VOCAB_KEYS.every((key) => left.current[key] === right.current[key])
     && left.notices.length === right.notices.length && left.notices.every((notice, index) => notice === right.notices[index]) && left.removals === right.removals && left.losses === right.losses && sameHost(left.host, right.host); // 一覧と H39 の欄は参照（P4-RL-AC08 (5)）
 }
-const sameUnit = <Unit extends VocabUnit>(domain: DisplayVocabDomain<VocabUnit>, unit: Unit): domain is DisplayVocabDomain<Unit> => domain.unit === unit;
+const sameUnit = <Unit extends VocabUnit>(domain: VocabDomain<VocabUnit>, unit: Unit): domain is VocabDomain<Unit> => domain.unit === unit;
 // 9 分野の 1 つの、この公開の材料。止めた分野（stop がある）は、止めた時に作った包みを送る。
-type VocabPart = Readonly<{ stop: VocabStop | null; contentRevision: string; items: Items; projection: VocabProjection; bytes: number }>;
-const summaryDomain = <Unit extends VocabUnit>(unit: Unit, contentRevision: string, items: Items, originalBytes: number): DisplayVocabDomain<Unit> =>
-  ({ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes: DOMAIN_BUDGET });
-// 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。
-function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summary: boolean, previous: DisplayVocabDomain<VocabUnit> | undefined): DisplayVocabDomain<Unit> {
+type VocabPart = Readonly<{ stop: VocabStop | null; contentRevision: string; items: Items; projection: VocabProjection; bytes: number; own: OwnFields }>;
+const summaryDomain = <Unit extends VocabUnit>(unit: Unit, contentRevision: string, items: Items, originalBytes: number, own: OwnFields): VocabDomain<Unit> =>
+  ({ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes: DOMAIN_BUDGET, ...own });
+// 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。own は比べない: 替われば contentRevision も替わる（P4-NTM-AC02 (1)）。
+function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summary: boolean, previous: VocabDomain<VocabUnit> | undefined): VocabDomain<Unit> {
   if (part.stop != null) {
     const kept = summary ? part.stop.summary : part.stop.full;
     if (!sameUnit(kept, unit)) throw new Error(`${unit} was stopped with another unit's domain`);
     return kept;
   }
-  const { contentRevision, items, projection, bytes } = part;
+  const { contentRevision, items, projection, bytes, own } = part;
   if (summary) {
     if (previous != null && sameUnit(previous, unit) && previous.delivery === "summary" && previous.contentRevision === contentRevision && previous.originalBytes === bytes
       && sameItems(previous.items, items)) return previous;
-    return summaryDomain(unit, contentRevision, items, bytes);
+    return summaryDomain(unit, contentRevision, items, bytes, own);
   }
   const wire = projection.wire ??= { items: projection.sorted, facts: projection.facts };
   if (previous != null && sameUnit(previous, unit) && previous.delivery === "full" && previous.wire === wire && previous.cards === projection.cards
     && previous.contentRevision === contentRevision && sameItems(previous.items, items)) return previous;
-  return { unit, contentRevision, items, delivery: "full", wire, cards: projection.cards };
+  return { unit, contentRevision, items, delivery: "full", wire, cards: projection.cards, ...own };
 }
 
 // ---- 表示を止めた分野（P4-RF-AC06） ----
@@ -1023,12 +1035,13 @@ type ProtectedStep<Key extends "eew" | "tsunami" | "earthquake", Projection, Sto
 // 分野ごとの、止めた後に送る包み。最後に送った包み（まだ送っていなければ 0 件）から 1 度だけ作り、起動し直すまで替えない（緊急地震速報だけは終わった物を外す）。
 type WireStops = Readonly<{ eew: EewStop | null; tsunami: Current["tsunami"] | null; earthquake: Current["earthquake"] | null; vocab: Readonly<Partial<Record<VocabKey, VocabStop>>> }>;
 // 要約で送っていた時に止まった分野は、full にも要約を持つ（同 (4)）。
-type VocabStop = Readonly<{ full: DisplayVocabDomain<VocabUnit>; summary: DisplayVocabDomain<VocabUnit> }>;
+type VocabStop = Readonly<{ full: VocabDomain<VocabUnit>; summary: VocabDomain<VocabUnit> }>;
 const EMPTY_REVISION = "0"; // まだ 1 度も送っていない分野の内容版（unit の初めの値と同じ字）
-function stopVocab(unit: VocabUnit, sent: DisplayVocabDomain<VocabUnit> | undefined): VocabStop {
-  const full: DisplayVocabDomain<VocabUnit> = sent == null ? { unit, contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems(unit)), delivery: "full", wire: { items: [], facts: [] }, cards: [] }
+function stopVocab(unit: VocabUnit, sent: VocabDomain<VocabUnit> | undefined): VocabStop {
+  const full: VocabDomain<VocabUnit> = sent == null ? { unit, contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems(unit)), delivery: "full", wire: { items: [], facts: [] }, cards: [],
+    ...unit === "U-W" ? { nationalReportMs: { normal: null, training: null, test: null } } : {} }
     : { ...sent, items: stoppedItems(sent.items) };
-  return { full, summary: full.delivery === "summary" ? full : summaryDomain(unit, full.contentRevision, full.items, bytesOf(full)) };
+  return { full, summary: full.delivery === "summary" ? full : summaryDomain(unit, full.contentRevision, full.items, bytesOf(full), ownFields(full)) };
 }
 const stopTsunami = (sent: Current["tsunami"] | undefined): Current["tsunami"] => sent != null ? { ...sent, items: stoppedItems(sent.items) }
   : { unit: "U-T", contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems("U-T")), cards: [], wire: { forecasts: [], omittedEvents: 0, observations: [], omittedObservations: 0,
@@ -1112,8 +1125,8 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   const eewStep = (stop: EewStop): ProtectedStep<"eew", EewProjection, EewStop> => ({ stop, projection: null, current: stop.domain }), eewStop = base?.stops.eew;
   if (eewStop != null) endStoppedEew(eewStop, byUnit.get("U-E") ?? NO_CHANGES);
   const eew = eewStop != null ? eewStep(eewStop) : attempt(failed, "U-E", (): ProtectedStep<"eew", EewProjection, EewStop> => {
-    const projection = projectEew(base?.eew ?? null, eewChanges, source.displayChanges, counts.eew), domain = runs.eew();
-    return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection),
+    const projection = projectEew(base?.eew ?? null, eewChanges, source.displayChanges, counts.eew, typeof input.host?.home === "object" ? input.host.home.eew : null), domain = runs.eew();
+    return { stop: null, projection, domain, current: { unit: "U-E", contentRevision: views.eew.contentRevision, items: domain.full.items, wire: eewWire(projection, input.host?.home),
       cards: cardsOf(views.eew.unreadableCards, published?.current.eew.cards) } };
   }, () => eewStep(stopEew(base?.eew ?? null, published?.current.eew, byUnit.get("U-E") ?? NO_CHANGES)));
   const tsunamiStep = (stop: Current["tsunami"]): ProtectedStep<"tsunami", TsunamiProjection> => ({ stop, projection: null, current: stop }), tsunamiStop = base?.stops.tsunami;
@@ -1134,14 +1147,14 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     const unit = VOCAB_UNIT[key], stop = base?.stops.vocab[key];
     const stopped = (stop: VocabStop): VocabPart => {
       vocabStops[key] = stop;
-      return { stop, contentRevision: stop.full.contentRevision, items: stop.full.items, projection: freshVocab(), bytes: bytesOf(stop.full) };
+      return { stop, contentRevision: stop.full.contentRevision, items: stop.full.items, projection: freshVocab(), bytes: bytesOf(stop.full), own: ownFields(stop.full) };
     };
     if (stop != null) return stopped(stop);
     return attempt(failed, unit, (): VocabPart => {
       const projection = projectVocab(unit, base?.vocab?.[key] ?? null, views[key], byUnit.get(unit) ?? NO_CHANGES, vocabCounts[key]), domain = runs[key]();
-      const { contentRevision } = views[key], { items } = domain.full, bytes = fullBytes(unit, contentRevision, items, projection);
+      const { contentRevision } = views[key], { items } = domain.full, own = ownFields(views[key]), bytes = fullBytes(unit, contentRevision, items, projection, own);
       domains[key] = domain;
-      return { stop: null, contentRevision, items, projection, bytes };
+      return { stop: null, contentRevision, items, projection, bytes, own };
     }, () => stopped(stopVocab(unit, published?.current[key])));
   };
   const parts = byKey(partOf);
@@ -1165,12 +1178,14 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
   });
   const build = (summarize: ReadonlySet<VocabKey>): DisplayWireSnapshot["current"] => {
     const domainOf = <Unit extends VocabUnit>(unit: Unit, key: VocabKey) => vocabDomain(unit, parts[key], summarize.has(key), published?.current[key]);
-    return { ...protectedCurrent, weatherCurrent: domainOf("U-W", "weatherCurrent"), weatherTimeseries: domainOf("U-F", "weatherTimeseries"), nankai: domainOf("U-N", "nankai"),
+    const weatherCurrent = domainOf("U-W", "weatherCurrent");
+    if (!hasNational(weatherCurrent)) throw new Error("U-W domain without nationalReportMs");
+    return { ...protectedCurrent, weatherCurrent, weatherTimeseries: domainOf("U-F", "weatherTimeseries"), nankai: domainOf("U-N", "nankai"),
       volcano: domainOf("U-V", "volcano"), landslide: domainOf("U-L", "landslide"), flood: domainOf("U-R", "flood"), briefing: domainOf("U-B", "briefing"),
       localBulletins: domainOf("U-M", "localBulletins"), typhoon: domainOf("U-Y", "typhoon") };
   };
   // 全体が 1,048,576 を超えたときだけ、包みが 65,536 を超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、
-  // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882 で
+  // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882〔気象だけ 3,984〕で
   // 代用すると止まる位置が後ろにずれる）。次の公開は同じ式を最初から当て、履歴を持たない。保護 3 分野は要約にしない（H37）。
   // それでも越えるときだけ、2 巡目で 65,536 以下の分野を同じ順に要約にする（P4-TSW-AC01 (3)）。要約で byte が増える分野は full のまま残す（同 (4)）。
   let shell = shellOf(build(new Set()));
@@ -1194,9 +1209,9 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     ({ streamId: source.streamId, snapshot, seen, eew: eew.projection, tsunami: tsunami.projection, earthquake: earthquake.projection, domains,
       vocab: byKey((key) => parts[key].projection), removals, losses, hidden: hidden ?? base?.hidden ?? NO_HIDDEN,
       stops: { eew: eew.stop, tsunami: tsunami.stop, earthquake: earthquake.stop, vocab: vocabStops } });
-  if (published != null && sameSnapshot(published, shell)) return { kind: "unchanged", state: state(published, last ?? null), counts, vocabCounts };
+  if (input.forced !== true && published != null && sameSnapshot(published, shell)) return { kind: "unchanged", state: state(published, last ?? null), counts, vocabCounts };
   const snapshot: DisplayWireSnapshot = { ...shell, sequence: (published?.sequence ?? 0) + 1, generatedAt: source.generatedAt };
-  return { kind: "projected", state: state(snapshot, { persistence: persistenceKey }), snapshot, counts, vocabCounts, urgent: attempt(failed, "urgent", () => urgentOf(byUnit), () => true) };
+  return { kind: "projected", state: state(snapshot, { persistence: persistenceKey }), snapshot, counts, vocabCounts, urgent: input.forced === true || attempt(failed, "urgent", () => urgentOf(byUnit), () => true) };
 }
 
 // 待つ・待たないの判定（P4-DC-AC03、表 §4.2）。mergedByUnit の後の差分のどれか 1 つが待たない行に当たれば待たない（取消・解除が通常の更新と
@@ -1323,7 +1338,7 @@ function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<Runtim
 
 // 欄ごとに写すので、host が渡す object に時刻などが付いていても画面へは出ない（P4-SN-AC01 (1)）。home だけは、cli/region.ts が番号だけで組んだ値をそのまま渡す（P4-RGN-AC04 (2)）。
 function hostWire(host: DisplayHostView | undefined): DisplayHostView {
-  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }), ...(host?.tsunamiBlink == null ? {} : { tsunamiBlink: host.tsunamiBlink }) };
+  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }), ...(host?.tsunamiBlink == null ? {} : { tsunamiBlink: host.tsunamiBlink }), ...(host?.scale == null ? {} : { scale: host.scale }) };
 }
 // failure は繋ぎ直しの試みのたびに変わりうるので、画面が理由を読む状態（1 度も繋がっていない・キーを断られた）が前か後にある時だけ公開のきっかけにする（P4-SN-AC01 (2)）。
 const readsFailure = (host: DisplayHostView): boolean => host.lostFrameAt == null || host.failure === "authRejected";

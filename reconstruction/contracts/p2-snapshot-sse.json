@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "585d2f4f858e350c6965d83019ba7e4842285b3c",
-    "sha256": "e0a7cf8f3a7b377e99e7d32185cd95c0085812f44ae7b0e1e603e9297be250ce",
+    "sha256": "10fdaff620b9be4d2cac77a130f696088202eabc0812f339b7087b18f662cf4c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -474,14 +474,14 @@
       },
       {
         "id": "P2-A8-AC14",
-        "requirement": "P2実HTTP serverを起動する場合bindは127.0.0.1/::1だけ。文字列はJSON.stringify済みdataとしてSSE framingに入れ、生の入力文字列をevent/id/data行へ連結しない。HTMLとして解釈させない描画とR38全国通知の明示はA9表示契約の責務で、設定fieldは増やさない。理由: P4認証前の外部公開とSSE枠注入を防ぐため。（測定の起動経路〔host-launcher〕が明示で渡す 1 つの IPv4〔{ measurementAddress }〕だけは例外。設定・CLI 引数からは作らない。P3-PI-HARNESS-001 の P3-PH-AC01）",
+        "requirement": "P2実HTTP serverを起動する場合bindは127.0.0.1/::1だけ（→ P4-HTTP-HOST-001 で、自分の宛先でない Host の要求も断る）。文字列はJSON.stringify済みdataとしてSSE framingに入れ、生の入力文字列をevent/id/data行へ連結しない。HTMLとして解釈させない描画とR38全国通知の明示はA9表示契約の責務で、設定fieldは増やさない。理由: P4認証前の外部公開とSSE枠注入を防ぐため。（測定の起動経路〔host-launcher〕が明示で渡す 1 つの IPv4〔{ measurementAddress }〕だけは例外。設定・CLI 引数からは作らない。P3-PI-HARNESS-001 の P3-PH-AC01）",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]
       },
       {
         "id": "P2-A8-AC15",
-        "requirement": "A9資材の最小静的配信（2026-09-28 A9点検 論点a）: startDisplayServerのoptionsに1 field browserAssets?: { htmlPath: string; moduleDirectory: string }を足し（無指定なら従来どおり）、渡されたA9のHTML入口とES module出力directoryだけを、/eventsと同じloopback originで配信する。GET /はHTML入口をtext/html、GET /chrome-eew/<name>.js（nameは[a-z0-9-]+）は出力directory直下の既存ファイルだけをtext/javascriptで返し、それ以外・path区切り・..・不存在は404。出力はdirectory直下の[a-z0-9-]+.jsのフラット配置とし、ブラウザmoduleのimportも同階層の./<name>.jsに限る。directory一覧・CORS・キャッシュ層・汎用静的framework・このfield以外の設定を作らない。資材が渡されないserverは従来どおり3 endpointだけ。理由: reconstructionのCommonJS出力はブラウザで読めず、別originからの配信はCORSと試験専用の別経路を要する。node:fs・node:pathはこの資材の読取りとpath検査だけに使う。publish観測（A10 P2-A10-AC15、R62）: optionsのonSerializeへ、publishごとの実際の1回のJSON.stringifyの区間（直列化だけ、client writeを含まない）と得た文字列のUTF-8 byteを渡す。計測のために再直列化せず、無指定なら何もしない",
+        "requirement": "A9資材の最小静的配信（2026-09-28 A9点検 論点a）: startDisplayServerのoptionsに1 field browserAssets?: { htmlPath: string; moduleDirectory: string }を足し（無指定なら従来どおり）、渡されたA9のHTML入口とES module出力directoryだけを、/eventsと同じloopback originで配信する。GET /はHTML入口をtext/html、GET /chrome-eew/<name>.js（nameは[a-z0-9-]+）は出力directory直下の既存ファイルだけをtext/javascriptで返し、それ以外・path区切り・..・不存在は404。出力はdirectory直下の[a-z0-9-]+.jsのフラット配置とし、ブラウザmoduleのimportも同階層の./<name>.jsに限る。directory一覧・CORS・キャッシュ層・汎用静的framework・このfield以外の設定を作らない。資材が渡されないserverは従来どおり3 endpointだけ（→ P4-HTTP-HOST-001 で、Host の確かめと、同じ機械のページのほかへの埋め込みを許さない header〔frame-ancestors〕を足した）。理由: reconstructionのCommonJS出力はブラウザで読めず、別originからの配信はCORSと試験専用の別経路を要する。node:fs・node:pathはこの資材の読取りとpath検査だけに使う。publish観測（A10 P2-A10-AC15、R62）: optionsのonSerializeへ、publishごとの実際の1回のJSON.stringifyの区間（直列化だけ、client writeを含まない）と得た文字列のUTF-8 byteを渡す。計測のために再直列化せず、無指定なら何もしない",
         "evidenceRefs": [
           "docs/specs/reconstruction-p0-contracts.md"
         ]

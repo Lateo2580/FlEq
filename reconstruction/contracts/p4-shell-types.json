@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7d89a98fcf536aedb4b41231c2374498105bc4ab",
-    "sha256": "6bee49d7eaa22d1414174b6e7b782a6c2aaf8036ed9bd7dcb051645c3490ba64",
+    "sha256": "6525708a55b9e4f92f2f43cf66810d306be544cee0dda36352a7a6498ff95d4a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -292,7 +292,7 @@
       "wire の sys から層への対応と塗りの値。Code の出どころから層を決め、その層の表で照らす責任は M0 と各カードの変換の境界が持つ（areaName は自動に別の層で引き直さない。明示して別の表で補うかは読むカードの契約）",
       "区域名の出し方（表に無いコードの見せ方、VPWS50 の 15 コードを floodCity で補うか、C0）と深さ・M の字（C0・E0）",
       "Pi の Chromium での area-names.js の読み込みの時間（PI 発注 1。区域名を使うカードを組み込んだ最初の表示で測る）",
-      "図形の札（DS-EQ-01・DS-CSS-11 の三角の角を線 8 で丸める形）が span と class の CSS で描けるか（E0 発注 1b。SVG が要るなら部品の種類がもう 1 つ要り、その契約で S0 の型を改める）",
+      "図形の札（DS-EQ-01・DS-CSS-11 の三角の角を線 8 で丸める形）が span と class の CSS で描けるか（済み 2026-12-31、枝 fix/eq-shapes: CSS の clip-path で描けたので、SVG と部品の型の変更は要らない）",
       "カードの中のページの表示の形（mark か行の中か）と押す相手、続報で 1 ページ目へ戻すか（S1 発注 1・E0 発注 1b・C0）",
       "http-sse.ts・host.ts・wire・unit の変更と、G0 の資材と道具（build-known-codes.mjs・build-area-codes.mjs・build-shapes.mjs・build-tsunami-region.mjs）の変更",
       "layout.ts（割り・層・押下）と client.ts と cards.ts と index.html と tokens.ts の変更。形を選ぶカードの広げ（S0 の AC05 (7)(h)、要る契約）",
@@ -329,7 +329,7 @@
       },
       {
         "id": "P4-ST-AC04",
-        "requirement": "カードの中のページ（P4-ST-D-INNER、表 §2.3）。(1) 番号は scene（S1 発注 1）が持つ。main.ts は P4-SCENE-001 の番号（列と、緊急地震速報のカードごと）を持ち、screenFrame の入力に渡す。番号を外から替える公開物を置かない（S0 の AC01 (6) と同じ。替えるのは S1 発注 1）。metadata だけの更新で番号は変わらない（O11:7 の S0 分、S0 の AC15 (2)） (2) screenFrame は、列の割りの外に描くカード（frame に置いた緊急地震速報の場所のカード〔最上層と下がった物〕と、開いているときの開いたカード）のうち inner が null でないカードについて、番号 k を「innerPage の own key で値が有限の整数ならその値、ほか（無い・継承したキー・整数でない）は 0」とし、0 以上・ページの数−1 以下に丸めたページの行だけを描く（ページが減って番号がページの数以上なら最後のページ。描く時は状態の番号を直さない。次の 1 秒の処理で最後のページに直す、P4-SCENE-001 の AC02 (2)。列の番号の丸め frame.ts:86 と同じ）。innerPageCount には、その frame で実際に inner から行を選んだカードの id だけをキーにしてページの数を入れる（層では決めない。閉じた今日の地震のように inner を持って列に描かれたカードはキーを持たない）。本契約の frame は inner のカードに mark を付けない。ページの表示の形（mark か行の中か）と押す相手は S1 発注 1・E0 発注 1b・C0 が決める (3) inner があるとき opened.rows と forms[0] は描かない。inner が null のカードは今どおり（slot のカードは forms[0] の head と本文、開いたカードは opened.rows）。列のカードの描く行と mark は今どおり列の割りから (4) 入力の条件（カードの契約が宣言する。破る入力の答えは定めない）: 各ページの行の高さの和はそのカードを描く矩形の高さ以下。ページが無くなったら作り手は inner を null にする（型が空の並びを許さない）。S0 はページを割らず高さを照らさない (5) reduceShell と layout.ts は変えない",
+        "requirement": "カードの中のページ（P4-ST-D-INNER、表 §2.3）。(1) 番号は scene（S1 発注 1）が持つ。main.ts は P4-SCENE-001 の番号（列と、緊急地震速報のカードごと）を持ち、screenFrame の入力に渡す。番号を外から替える公開物を置かない（S0 の AC01 (6) と同じ。替えるのは S1 発注 1）。metadata だけの更新で番号は変わらない（O11:7 の S0 分、S0 の AC15 (2)） (2) screenFrame は、列の割りの外に描くカード（frame に置いた緊急地震速報の場所のカード〔最上層と下がった物〕と、開いているときの開いたカード）と、列に入るカードで opened の無い物（P4-TSUNAMI-CARD-001）のうち inner が null でないカードについて、番号 k を「innerPage の own key で値が有限の整数ならその値、ほか（無い・継承したキー・整数でない）は 0」とし、0 以上・ページの数−1 以下に丸めたページの行だけを描く（ページが減って番号がページの数以上なら最後のページ。描く時は状態の番号を直さない。次の 1 秒の処理で最後のページに直す、P4-SCENE-001 の AC02 (2)。列の番号の丸め frame.ts:86 と同じ）。innerPageCount には、その frame で実際に inner から行を選んだカードの id だけをキーにしてページの数を入れる（層では決めない。opened の在るカードを閉じて列に描く時は、キーを持たない。opened の無いカード〔津波〕は、列でもキーを持つ）。本契約の frame は inner のカードに mark を付けない。ページの表示の形（mark か行の中か）と押す相手は S1 発注 1・E0 発注 1b・C0 が決める (3) inner があるとき opened.rows と forms[0] は描かない。inner が null のカードは今どおり（slot のカードは forms[0] の head と本文、開いたカードは opened.rows）。列のカードの描く行と mark は今どおり列の割りから（inner を持ち opened の無いカードの行は inner から。矩形と mark は列の割りから。P4-TSUNAMI-CARD-001） (4) 入力の条件（カードの契約が宣言する。破る入力の答えは定めない）: 各ページの行の高さの和はそのカードを描く矩形の高さ以下。ページが無くなったら作り手は inner を null にする（型が空の並びを許さない）。S0 はページを割らず高さを照らさない (5) reduceShell と layout.ts は変えない",
         "evidenceRefs": [
           "reconstruction/src/display/screen/frame.ts",
           "reconstruction/src/display/screen/main.ts",

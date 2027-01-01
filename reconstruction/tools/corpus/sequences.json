@@ -1,7 +1,7 @@
 {
   "meta": {
     "baseOid": "3669dfd6a98e6c116c86f7db1cd27aa63002a90d",
-    "sha256": "62ec8deabc4ebb5dd445af333218f0dc29157bec48782def31b02c8e2fbc68cb",
+    "sha256": "e63034b4c2ec84c6a33c3993da7fce5bf26cb95acb14c70629afc8aaa156d391",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "manifestSha256": "ec64eb04f5311a43d206f1c91c5e3086be63be90653ccebd60d9fa6bf6dfffd5",
     "clock": "synthetic epoch milliseconds; receivedAt/evaluatedAt は合成固定時計。原XML日時は不変。系列内ケース間のrestartで時計と空stateを再設定。受信時刻の実測ではない。",
@@ -9825,8 +9825,8 @@
           "operationExpected": "normal",
           "expectedRef": "unmet:O11:2",
           "expectationBasis": [
-            "L1: docs/specs/reconstruction-p0-contracts.md:1845 «4372e39cf2d99c95» D-AC08",
-            "L1: docs/specs/reconstruction-p0-contracts.md:1845 «4372e39cf2d99c95» E13a",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1845 «ac615dfec4da9f54» D-AC08",
+            "L1: docs/specs/reconstruction-p0-contracts.md:1845 «ac615dfec4da9f54» E13a",
             "L2: test/fixtures/weather-alert-kind-area/synthetic-vpws50-change-density-before.xml:1 «12c29731e40adc0c» 元XMLのControl/Head/Bodyを読解（原本確認の主張ではない）"
           ]
         },

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "1e7da10e6e0048d4bc5d74dde10dae1aa91b3ea642c780c47ecc7c7ce5185042",
+    "sha256": "775e5f620d44fb8d31360a39bbb7578accaea4ceb72262caf825ebf059f6ae88",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -199,7 +199,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-COLOR-AC01",
-        "requirement": "COLORS の値（DS-TOKEN-39・40、表 §1）: (1) tokens.ts の COLORS は 38 色のまま（足さず消さない）。表 §1 の 25 色は DS-TOKEN-39 の表の「後」の値、ほかの 13 色は DS-TOKEN-40 の値（今の値のまま） (2) DS-TOKEN-39・40 にあって COLORS に無い 8 色は足さない（P4-COLOR-D-MISSING-TOKENS） (3) token の名前と、どの札・塗り・線・字・枠にどの token を使うかは変えない。利用者に出る差: カードの枠（surface-edge）・行の区切り（divider）・字（ink・ink-muted）・時計の字（ink-clock）・震度の札と予測の地図の塗り（int-1〜int-7、震度 7 の黄の縁 int-7-edge）・緊急地震速報（警報）の枠（alert）・陸（land）・県境と海岸の線と名札の枠（line）・灰の面と網掛け（line-region）が §23 の値で出る。新築の screen には夜の減光（DS-COLOR-09）の処理がまだ無く、本契約は足さない（LAYOUT.dim 0.45 は覆われたカードの暗さ、DS-LAYER-33）。無いと: §23 の配色が画面に出ない",
+        "requirement": "COLORS の値（DS-TOKEN-39・40、表 §1）: (1) tokens.ts の COLORS は 38 色のまま（足さず消さない）（→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色）。表 §1 の 25 色は DS-TOKEN-39 の表の「後」の値、ほかの 13 色は DS-TOKEN-40 の値（今の値のまま） (2) DS-TOKEN-39・40 にあって COLORS に無い 8 色は足さない（P4-COLOR-D-MISSING-TOKENS）（→ P4-SETTINGS-REGION-001 で open-edge を足したので、足さないのは 7 色） (3) token の名前と、どの札・塗り・線・字・枠にどの token を使うかは変えない。利用者に出る差: カードの枠（surface-edge）・行の区切り（divider）・字（ink・ink-muted）・時計の字（ink-clock）・震度の札と予測の地図の塗り（int-1〜int-7、震度 7 の黄の縁 int-7-edge）・緊急地震速報（警報）の枠（alert）・陸（land）・県境と海岸の線と名札の枠（line）・灰の面と網掛け（line-region）が §23 の値で出る。新築の screen には夜の減光（DS-COLOR-09）の処理がまだ無く、本契約は足さない（LAYOUT.dim 0.45 は覆われたカードの暗さ、DS-LAYER-33）。無いと: §23 の配色が画面に出ない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1257 «7704d89359b23e94»",
           "docs/specs/reconstruction-display-design.md:1294 «9069523963a5d3b5»",
@@ -244,7 +244,7 @@
           "reconstruction/contracts/p4-map-tables.md",
           "reconstruction/src/display/screen/map.ts:150 «17a8677eced322f8»",
           "docs/specs/reconstruction-display-design.md:90 «bb0d981e8b1db6b9»",
-          "docs/specs/reconstruction-display-design.md:767 «40bf60e325fb6935»"
+          "docs/specs/reconstruction-display-design.md:767 «76a358b718b5210b»"
         ]
       },
       {
@@ -252,11 +252,11 @@
         "requirement": "ほかの契約の JSON が «» で引く行（表 §6）: 実装の後も、tokens.ts:83・main.ts:53・:139・:444・index.html:19・:22 の 6 行の中身と行の番号は基点のまま。tokens.ts は 83 行より前で、main.ts は 444 行より前で、index.html は 22 行より前で行の数を変えない（行を足すなら同じ数を除く）。md の表だけが引く行は固定しない（表 §6）。無いと: P4-EEW-DISPLAY-002・P4-PERSONA-WALK-TOOLS-003 の «» が外れて check-contract が落ちる",
         "evidenceRefs": [
           "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
-          "reconstruction/src/display/screen/main.ts:56 «1708cb05cc38a26b»",
-          "reconstruction/src/display/screen/main.ts:145 «590e548c379ec224»",
-          "reconstruction/src/display/screen/main.ts:452 «e813fd663dd5ca30»",
-          "reconstruction/src/display/screen/index.html:19 «ad38a13e13fba024»",
-          "reconstruction/src/display/screen/index.html:22 «54a7602dc93dcf36»"
+          "reconstruction/src/display/screen/main.ts:57 «1708cb05cc38a26b»",
+          "reconstruction/src/display/screen/main.ts:160 «590e548c379ec224»",
+          "reconstruction/src/display/screen/main.ts:470 «c8ad71d452f27d1d»",
+          "reconstruction/src/display/screen/index.html:22 «ad38a13e13fba024»",
+          "reconstruction/src/display/screen/index.html:25 «54a7602dc93dcf36»"
         ]
       }
     ],

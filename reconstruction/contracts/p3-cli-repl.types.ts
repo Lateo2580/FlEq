@@ -35,7 +35,7 @@ export type FleqSettings = Readonly<{
   testMode?: DmdataTestMode;
   display?: boolean;
   // 既定は 7789（旧築の 7788 と分ける、spec §10.2）。旧築の値は移行で写さない（P3-CLI-D-DISPLAY）。
-  displayPort?: number; tsunamiBlink?: boolean; // tsunamiBlink: 情報ディスプレイの地図の津波の線を点滅させるか。既定は true（P4-TSL-AC11）
+  displayPort?: number; tsunamiBlink?: boolean; displayScale?: unknown; // tsunamiBlink: 情報ディスプレイの地図の津波の線を点滅させるか。既定は true（P4-TSL-AC11）。displayScale: 情報ディスプレイの表示スケール（%）。file に手で書いた値をそのまま持ち、6 つの値かは config set と起動が確かめる（P4-DSC-AC01 (5)）
   // P4 で認証ができるまでは 127.0.0.1 だけ（host が渡せる bind が 127.0.0.1 だけ、P3-CLI-D-DISPLAY）。
   displayHost?: string;
   // 旧築の値は移行で写さない（spec §10.2 の display token の分離）。

@@ -1,0 +1,285 @@
+{
+  "meta": {
+    "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
+    "sha256": "fd0bfb1ef8a864d5b4dd5ed7093b36706ec34b48d3808e91ade0d7876f394a58",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-RFR-D-FIELDS",
+        "kind": "作者",
+        "question": "FlEq が受け取れなかった報を取り直している間の「再取得中」の表示を、どの分野に出しますか？",
+        "ruling": "「10 分野の全部に出す」",
+        "status": "確定（作者、2027-01-01 21:32）",
+        "reason": "選択肢の字。見せた図は fleq-day0101/out/q3-q1.png（警報は 2026-09-21 12:40 の実配信、土砂災害の報を受け取れなかった事は合成）。AC01・AC02"
+      },
+      {
+        "id": "P4-RFR-D-SHAPE",
+        "kind": "統合担当",
+        "A": "報を断って取り直しを予約した時に、その分野の通常の報の全体を「未確認」にする。緊急地震速報が断った時にしている事（P3-ECF-AC02）と同じ 1 つの動きを、10 分野に当てる。戻すのは、今ある取り直しの決まり（P4-RCF-AC01）だけ",
+        "B": "画面が、送られている「まだ覆っていない範囲が在る」の欄を読んで出す",
+        "C": "画面へ送る値に「断った」の欄を足す",
+        "D": "取り直しを予約した時は、きっかけを問わず未確認にする",
+        "recommended": "A",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "A は、消す条件・時計・送る欄を新しく持たない。B は切断や起動し直しで開いた範囲と見分けられず、画面の 3 つの file に条件が増える。C は「断った」を消す条件を新しく書く事になり、消し忘れうる。D は、断った報の無いふだんの取り直しの失敗の後のやり直しでも「再取得中」が出て、作者に聞いた範囲（受け取れなかった報）を越える"
+      },
+      {
+        "id": "P4-RFR-D-FROM-RQ05",
+        "kind": "統合担当",
+        "question": "P4-RQ-D-WITHOUT-05 でやめた発注 2 のうち、P4-RQ-AC05 の「応答しない場所への断りで確認を外す」だけを、ここで入れるか",
+        "ruling": "入れる。受信の列があふれた時に接続を切る形、列の上限、取り直しの順と時刻は、今のまま替えない",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "やめた理由は「接続を切らずに 1 件だけ断ると、列が空かず、断った報が遅れるか出ない」だった。この契約は、もう今も断っている報の印だけを替えるので、当たらない"
+      },
+      {
+        "id": "P4-RFR-D-OPERATION",
+        "kind": "統合担当",
+        "ruling": "外すのは通常の側だけ。訓練・試験の報を断った時も、通常の側を外す。緊急地震速報の「通常と訓練の両方」とは、ここだけ違う",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "取り直しが戻すのは通常の側だけ（P3-REC-AC09）なので、訓練の側を外すと戻らない。訓練の報でも通常の側を外すのは、本文を読まずに外側の区分だけで状態を分けない決まり（docs/specs/reconstruction-p0-contracts.md）のため。緊急地震速報への作者の答え P3-ECF-D-OPERATION は、この 10 分野への答えではない"
+      },
+      {
+        "id": "P4-RFR-D-NOT-REFETCHED",
+        "kind": "統合担当",
+        "ruling": "取り直しが本文を取らない種類（津波の観測 VTSE51・VTSE52、噴火速報 VFVO56 など）を断った時も「再取得中」を出し、同じ分野のほかの報の取り直しが済めば消す",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "P4-RQ-D-NOT-REFETCHED の作者の答え「ほかの報の取り直しで消す」（2026-12-25）を引き継ぐ。その答えは、やめた発注のために聞いた物で、字が「未確認」だった。見えなくなる物は AC05 (3)"
+      },
+      {
+        "id": "P4-RFR-D-NO-LIMIT",
+        "kind": "統合担当",
+        "A": "時間の上限を置かない。取り直しが終わらない間は「再取得中」のまま（AC05 (8)）",
+        "B": "決めた時間が過ぎたら「再取得失敗」に替える",
+        "recommended": "A",
+        "ruling": "A",
+        "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
+        "reason": "終わらないのは、処理が返事を返さず止まりもしない時だけで、その間は断った報が本当に取れていない。切断の後の取り直しでも、今、同じ形で残る。B は、取り直しの始まりの時刻という状態が増え、まだ続いている取り直しを「失敗」と書く事になる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の側の確認は外さず、戻さない（P4-RFR-D-OPERATION）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-REFUSED-RETRY-001",
+    "mode": "implementation",
+    "objective": "処理が応答しない間に届いた報を FlEq が断り、取り直している間、その分野に「再取得中」を出す（10 分野の全部）。今は、断っても「確認済み」のままなので、取り直しに失敗するまで画面のどこも替わらず、古い警報が最新の情報だと読める。直し方は、緊急地震速報が断った時と同じに、その分野の確認を外す事だけで、字・出す場所・消える決まりは今ある物を使う。残る差は AC05 だけに書く。",
+    "baseOid": "68c90ad00e3d29c9fa6970d799362127924dc978",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p3-eew-confirm.json",
+      "reconstruction/contracts/p3-recovery.json",
+      "reconstruction/contracts/p4-recovery-confirm.json",
+      "reconstruction/contracts/p4-body-retry.json",
+      "reconstruction/contracts/p4-domain-status.json",
+      "reconstruction/contracts/p4-tsunami-card.json",
+      "reconstruction/contracts/p4-warning-card.json",
+      "reconstruction/contracts/p4-receive-queue.json"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/runtime/composition-root.ts（host が断った入力を受ける refuseInput だけ。受信の列があふれた時の recoveryRefused の動きは変えない）",
+      "reconstruction/test/recovery/recovery-adopt.test.ts（T01〜T03 を足す。今ある期待は変えない）"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "B02",
+      "B03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P3-EEW-CONFIRM-001",
+      "P3-RECOVERY-001",
+      "P4-BODY-RETRY-001",
+      "P4-DOMAIN-STATUS-001",
+      "P4-RECOVERY-CONFIRM-001",
+      "P4-TSUNAMI-CARD-001",
+      "P4-WARNING-CARD-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p2-shared-runtime.types.ts#UnconfirmedReason"
+    ],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-RFR-RES-01",
+        "target": "断りのために画面の値を作り直す回数",
+        "limit": 1,
+        "unit": "回",
+        "scope": "1 つの分野が未確認になってから確認が済むまで。P3-ECF-AC05 の上限と同じ形",
+        "source": "AC04 (3)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "断った事の印（持たない。今ある確認の状態だけを使い、起動し直しで消える）"
+    ],
+    "outOfScope": [
+      "封筒や本文が読めなかった報の取り直しと表示（別の契約の候補）",
+      "緊急地震速報の「情報が未確認」と、気象の時系列",
+      "画面の字・場所・色、どの報を断ったかの表示",
+      "受信の列があふれた時に接続を切る形（P4-RQ の発注 2 はやめたまま）",
+      "取り直しの速さ・順・時間の上限、返事を返さない処理への手当て",
+      "土砂災害の報だけを断った時に、気象のカードの時刻を残す事"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-RFR-AC01",
+        "requirement": "断った時。(1) 入力: 受信がつながっていて、処理が応答しない間に、その処理あての 10 分野のどれかの報が届き、FlEq が処理へ渡す前に断って（refuseInput）、その分野の取り直しを予約した。出力: その分野の通常の報の全体が「未確認」になり、次の 1 秒ごとの処理が終わるまでに画面のサーバーへ渡す値で、その分野が「未確認」か「一部確認」（対象ごとに確かめた記録が残っている時）、かつ取り直し中になる (2) 画面に出る字と場所は、今ある決まりのまま替えない: 上の中央の「再取得中」と分野の名前（P4-DR-AC01）、津波のカードの見出しと、カードが無い時の 1 段（P4-TCD-D-MARK-WHEN・P4-TCD-D-ROW-WHEN）、気象警報か土砂災害の時は通常の警報のカード全部の時刻（P4-WCD-AC06 (1)）。ほかの 7 分野は上の中央だけ (3) 外す条件は 2 つだけ: その分野の取り直しの予約が入った・その分野の通常の全体がまだ未確認でない。全体が前から未確認の時は、何も替えず、前の理由（切断・読めない報・容量など）も残る。一部の区域・地震だけが未確認の時、確認が済んだ後の取り直しが走っている時、やり直しを待っている時、確認が済んだ後に取り直しが失敗している時は、(1) のとおり外す (4) 前の警報の中身・区分・区域と、送る値の中の発表の時刻は変えない (5) 場面 1（警報は 2026-09-21 の実配信、断った事は合成。作者に見せた物）: 12:40 東京都大島町に土砂災害の特別警報 → 12:41 処理が応答しない間に土砂災害の次の報が届き、断る → 上の中央に「再取得中　土砂災害」、警報のカードの時刻が「再取得中」 → 土砂災害の取り直しが済むと両方とも元に戻る（気象警報も取り直し中なら、カードの時刻は AC03 (4)）。今は 12:40 のまま何も替わらない (6) 場面 2（合成）: 21:20:00 津波注意報のカードが在り、津波警報の報を断る → 見出しが「津波注意報　再取得中」、上の中央に「再取得中　津波」。区域と高さは残る (7) 場面 3（合成）: 08:14:38 に津波の取り直しが失敗して「再取得失敗　津波」 → 21:20:00 に津波の報を断る → 「再取得中　津波」に替わる（今は津波の字が画面から全部消える）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/shared-runtime.ts",
+          "reconstruction/src/display/screen/frame.ts",
+          "reconstruction/src/display/screen/tsunami-cards.ts",
+          "reconstruction/src/display/screen/warning-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-RFR-AC02",
+        "requirement": "どの分野に付くか。(1) 10 分野は、津波・火山・地震・南海トラフ・気象警報・土砂災害・洪水・気象防災速報・地方の情報・台風。外れるのは、断った電文の種類が属する 1 分野だけで、同じ処理が受け持つほかの分野は替えない (2) 外すのは、取り直しを予約できた時だけ。次の時は予約が入らないので、外さない: 処理が止まった後（「再取得失敗」がもう出ている）、取り直しをしない起動（緊急地震速報だけの契約・試験の道具）、契約していない分野、気象の時系列 (3) 緊急地震速報は取り直せないので、今ある「情報が未確認」のまま（P3-ECF-AC02・AC03） (4) 処理が応答しなくても、その間に報が届かなければ外さない。受信の列があふれて断った時は対象の外で、今のまま接続を切り、切断の決まりで未確認になる (5) 訓練・試験の報と、取り直しが本文を取らない種類の報でも、(1) と同じ（P4-RFR-D-OPERATION・P4-RFR-D-NOT-REFETCHED）",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/runtime/unit-coverage.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p3-eew-confirm.json"
+        ]
+      },
+      {
+        "id": "P4-RFR-AC03",
+        "requirement": "終わり方。「再取得中」は、確認と取り直しの進みの 2 つから毎回決まり、別の印を持たない。この契約が足すのは、断った時に「未確認」へ外す事だけ。その後にどの字が出て、いつ替わるか（消える・「再取得失敗」・「情報が未確認」・「切断中」・処理が止まった時・やり直し・つながり直し・起動し直し）は、一覧との比べで届いていない報が見つかった時と同じで、今ある決まり（P3-REC-AC02・AC09、P4-RCF-AC01、P4-DR-AC01・AC06）のまま、ここでは決めない。時間の上限は置かない（P4-RFR-D-NO-LIMIT）。断った印は、起動し直しに引き継がない。\n不変条件: (1) 断った後に引いた一覧の取り直しが済むまで、その分野を「確認済み」と送らない。済んだとは、取ると選んだ本文が全部採れた事で、断った報そのものが採れた事ではない（AC05 (3)(4)(13)） (2) 新しい報を普通に受けただけ、処理が応答するようになっただけ、一部の区域が確かめられただけでは、消えない (3) 断った後に始まった取り直しが、成功か失敗で終わり、次の取り直しの予約も無ければ、上の中央の「再取得中」にその分野の名前は残らない。画面への通信が切れている間の字は AC05 (15) (4) カードの時刻は、上の中央の名前と同時に戻るとは限らない。警報のカードは、気象警報と土砂災害の両方が「再取得中」でなくなった時に戻る。津波のカードは、津波が済んでも、出ている報そのものに読めない・未確認の印が在れば「情報が未確認」になる。\n場面（どれも合成）: (イ) 21:19 気象の取り直しが、気象の処理の返事を待っている → 21:20 津波の報を断る → 21:21 緊急の処理が戻る → 取り直しは全分野で 1 本ずつなので、気象の処理が返事を返すか止まるまで「再取得中　津波」が残る (ロ) 12:00 津波と火山の報を断る → 12:01 津波が取れず「再取得失敗　津波」 → 12:06 火山の本文が終わって回が終わる → 「再取得中　津波」に戻り、やり直す (ハ) 12:41 気象警報と土砂災害の報を断る → 12:42 気象警報だけ済み、上の中央は「再取得中　土砂災害」 → 12:45 土砂災害が済み、警報のカードの時刻が戻る",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/checkpoint/checkpoint.ts",
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/contracts/p4-recovery-confirm.json",
+          "reconstruction/contracts/p4-body-retry.json",
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/src/display/screen/warning-cards.ts",
+          "reconstruction/src/display/screen/tsunami-cards.ts"
+        ]
+      },
+      {
+        "id": "P4-RFR-AC04",
+        "requirement": "変えない物と費用。(1) 画面のコード、画面へ送る値の型と版、保存の形、通知・音・端末の字、受信の列の上限、接続を切る条件、取り直しを始める時刻・順・件数は変えない (2) 送る値で替わるのは、その分野の確認の欄（状態・時刻・理由の件数）だけ。一覧との比べで届いていない報が見つかった時と、同じ形の値 (3) 1 つの分野が未確認になってから確認が済むまでの間、断りが何通続いても、断りのために画面の値を作り直すのは 1 回まで。断り 1 通の手間は、持っている報の数に依らない (4) 断りの無い時の動きは、今と同じ",
+        "evidenceRefs": [
+          "reconstruction/src/runtime/composition-root.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/contracts/p3-eew-confirm.json"
+        ]
+      },
+      {
+        "id": "P4-RFR-AC05",
+        "requirement": "残る差（見えなくなる・遅れる・違って見える物の全部）。断りの無い物は合成かコードの読みで、実配信で見た物ではない。見えなくなる物: (1) 「再取得中」の間、警報のカード全部の発表の時刻が読めない。土砂災害の報だけを断った時も、大雨や波浪のカードの時刻まで替わる（ここまで作者に見せた）。津波は、別の津波の小見出しの時刻も替わる。取れるまで、断った報が引き上げか解除かは分からない。気象警報と土砂災害を続けて断ると、両方が済むまで時刻は戻らない（AC03 (4)） (2) どの報を、いつ、何通断ったかは出ない。切断の後の取り直しや、一覧との比べで見つかった抜けと見分けられない。「再取得失敗」が出ていた分野は、取り直しの間その字が「再取得中」に替わる (3)【身を守る情報】取り直しが本文を取らない種類（津波の観測 VTSE51・VTSE52、噴火速報 VFVO56、火山の VFVO51〜53・VFVO60 など）を断った時は、「再取得中」が消えても、断った報は出ない（P4-RFR-D-NOT-REFETCHED） (4)【身を守る情報】断った報が、取り直しの一覧にまだ載っていなければ、その報が出ないまま消える。後の一覧との比べで見つかれば、もう 1 度「再取得中」が出て取れる（今と同じ） (5)【身を守る情報。作者に見せていない】画面へ送る値の全体が上限 1 MiB のすぐ下に在る時だけ、確認の欄の字が増えて（増える量は測っていない）分野の要約が増えうる。新しい画面では特別警報の市町村名が消えて「特別警報まで出ています」になりうる。古い画面（/）では緊急地震速報の区域の塗りと津波のカード・海岸線が消えうる。一覧との比べで抜けが見つかった時や、切断の時に、今も同じに起きうる事で、きっかけが 1 つ増える。遅れる・動く物: (6) 上の中央に 1 行増えると、緊急地震速報の赤い 1 行と「予測震度」が、表示スケール 100% で 64px 下がる（計算。撮っていない。ここまで作者に見せた）。分野の名前が多くて行が折れれば、もっと下がる。「再取得中」の行がもう出ていれば、折れない限り動かない (7)「再取得中」は長く残る事が在る。前の取り直しの終わりから 60 秒空け、本文は 7.5 秒に 1 件ずつ取るので、1 回の上限の 300 件なら約 37 分（定数からの計算）。大雨の間は、その間ずっと (1) が続く (8)【身を守る情報。終わりが無い事は作者に見せていない】処理が返事を返さず止まりもしない時は、終わりが無い。断った分野の処理が返事を返さない間は、白い「…の処理が応答していません」も出ているが、別の分野の処理のせいで残る時は、断った分野の名前はその白い行に無い (9) 短く済んだ取り直しは、「再取得中」が画面に 1 度も出ない事が在る。取れた後、2〜3 分でもう 1 度出る事も在る（断った報は「受けた報」に数えないため） (10) 訓練の報を断っただけでも、通常の分野が「再取得中」になる。訓練・試験のカードには字が出ない (11) 封筒や本文が読めなかった報は、取り直しが始まらないので「再取得中」は出ない（今のまま。P4-DR-AC06 (31)） (12) 古い画面（/）の確認の行は緊急地震速報だけなので、10 分野の字は出ない（今のまま） (13)【身を守る情報】取り直しの一覧に断った報が在っても、その報が出ないまま確認済みになる事が在る。南海トラフのほかは、同じ対象の報のうち受信がいちばん新しい 1 件だけを取り、発表の時刻は見ないため（警報の全国の報を基点にした選びも今のまま）。場面（合成）: 21:20:00 津波警報の報を断る → 21:20:20 同じ津波の、発表がそれより前の解除が遅れて届く → 21:21 一覧に両方在るが、解除だけを取る → 「再取得中」が消え、津波警報は出ない。選び方は今の製品と同じで、今も起きうる（起動の取り直しでの同じ場面は P4-RCF-AC04 に在り、その直しは作者が 2026-12-27 にやめた）。この契約で増えるのは、それまでの間の「再取得中」だけ (14) 津波のカードが無い時に津波の報（観測・訓練の報も）を断ると、左の列に「津波　再取得中」の低い 1 段が出て、「地震 24時間」が下がり、見える件数が減る。P4-TCD-AC10 (31) の計算の例で、5 ページの合計が 35 件から 30 件（表示スケール 80% で 50 件から 45 件）。取り直しが済むと戻る (15) 画面と FlEq の間の通信だけが切れた時は、画面の字が更新されない。場面（合成）: 12:41:00 「再取得中」が出ている → 通信が切れる → 約 45 秒で「画面の更新が止まっています」が出て、上の中央の「再取得中」は隠れる → 12:42 FlEq の側では取り直しが済む → カードの時刻は、通信が戻るまで「再取得中」のまま (16) 受信が切れている間に、走っていた取り直しが失敗すると、「切断中」と一緒に「再取得失敗」が出る事が在る。つながり直すと「再取得中」に替わる（今と同じ） (17) 取れなかった分野は、同じ回のほかの分野が終わるまで「再取得失敗」が先に出て、その後に「再取得中」へ戻る（AC03 の場面 (ロ)。今と同じ）。自動ではもう取り直さないと読まれる事が在る (18) 取り直しが済んでも、起動の時に読んだ保存の値の印などがその分野に残っていれば、「情報が未確認」になり、名前は消えない（今ある決まりのまま）",
+        "evidenceRefs": [
+          "reconstruction/src/recovery/recovery.ts",
+          "reconstruction/src/view-projector/display-wire.ts",
+          "reconstruction/src/view-projector/view-projector.ts",
+          "reconstruction/src/display/chrome-eew/client.ts",
+          "reconstruction/src/display/screen/tokens.ts",
+          "reconstruction/contracts/p4-receive-queue.json",
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/src/display/screen/client.ts",
+          "reconstruction/contracts/p4-recovery-confirm.json"
+        ]
+      },
+      {
+        "id": "P4-RFR-AC06",
+        "requirement": "隣の契約の字（統合担当だけ。配送の commit で当て、meta.sha256 を取り直す）。(1) p4-domain-status.json の P4-DR-AC06 の (9) と (30) の (イ): 断った分野は「再取得中」に出る (2) p4-tsunami-card.json の P4-TCD-AC10 の (3)・(31) と P4-TCD-D-MARK-WHEN の理由: 「何も出ない」を外す (3) p4-quake-card.json の P4-QCD-D-REFETCHING の理由: 「確認の状態は confirmed のまま」を外す。決めは替えない (4) p4-receive-queue.json の P4-RQ-D-WITHOUT-05 と P4-RQ-AC05: 一部をこの契約で入れたと書く (5) p3-recovery.json の P3-REC-AC02 (1): 断った時に確認も外す事を足す (6) p2-shared-runtime.types.ts の freshnessSuspect の注 (7) p4-order-plan.md の、P4-TSUNAMI-CARD-001 の AC10 (3) を送った行 (8) p4-recovery-confirm.json の P4-RCF-AC01 の「確認済みを外す時」: 理由の語の順（後から来た語）の例外として、応答しない処理への断りは、全体がもう未確認なら理由を書き換えない、を足す (9) p4-receive-queue.json の P4-RQ-AC08 の (8): 「今は確認済みのまま残る事がある」に、この契約の後は未確認になる、と足す (10) p2-shared-runtime.json の P2-A1-CONFIRMATION の freshnessSuspected の説明: 置く時に、host が 10 分野の入力を断って取り直しを予約した時を足す (11) p3-notice-ledger.json の P3-NL-AC14 の (8): 本文を取り直す分野は「今のまま穴」に、通常の側の確認も外す、を足す (12) p4-display-capacity-002.json の E6 の freshnessSuspected の数（U-E の断りの分も入る、の所）: 10 分野の断りの分も入る (13) docs/specs/reconstruction-display-design.md の DS-EEWS-61 の「取れていなくても消えることがある」の、処理が応答せず同じ分野の報を断った時: 「再取得中」に替わる",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-domain-status.json",
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-quake-card.json",
+          "reconstruction/contracts/p4-receive-queue.json",
+          "reconstruction/contracts/p3-recovery.json",
+          "reconstruction/contracts/p2-shared-runtime.types.ts",
+          "reconstruction/contracts/p4-order-plan.md",
+          "reconstruction/contracts/p4-recovery-confirm.json",
+          "reconstruction/contracts/p2-shared-runtime.json",
+          "reconstruction/contracts/p3-notice-ledger.json",
+          "reconstruction/contracts/p4-display-capacity-002.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-RFR-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-RFR-AC01",
+          "P4-RFR-AC02",
+          "P4-RFR-AC03"
+        ],
+        "behavior": "受入条件。recovery-adopt.test.ts の表の it 1 つで、10 分野（分野ごとに電文 1 種類。その電文の契約の区分と、比べる相手の 1 分野も起動の取り直しに載せる。相手は同じ処理の別の分野。同じ処理に別の分野が無い地震と気象警報だけ、別の処理の分野）。確認済み → その分野の処理の返信を止めて応答しないと判じさせる → 報を 1 通、host と同じ順（断りの入口、覆っていない範囲の記録）で断る → 次の 1 秒の処理までに新しい画面へ渡した値で、その分野が取り直し中で未確認、相手の分野の確認は断る前と同じ → 返信を戻し、取り直しが済む → 確認済みで取り直し済み。津波の列だけ、取り直しの途中でもう 1 通断る → 1 回目が済んでも未確認のまま、2 回目で戻る。字になる側は、今ある frame.test.ts・tsunami-cards.test.ts・warning-cards.test.ts が同じ 2 つの値の組で見ているので足さない。入れる欠陥と落ちる所: 確認を外す所を消す → 10 分野とも、断った後の未確認。津波だけに絞る → 残りの 9 分野"
+      },
+      {
+        "testId": "P4-RFR-T02",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RFR-AC01",
+          "P4-RFR-AC02",
+          "P4-RFR-AC03"
+        ],
+        "behavior": "契約境界。recovery-adopt.test.ts。どれも製品の断りの入口（refuseInput）から断る。(a) 1 つの津波だけが未確認で全体は外れていない時に断る → その津波が確かめられても、取り直しが済むまで未確認 (b) 確認済みのまま、やり直しを待っている時（取り直し中）に断る → 未確認になる (c) 確認済みの後に処理が止まり、その後に断る → 確認の値は断る前と同じ (d) 切断で未確認になり、つながり直した後、まだ確認が済まない時に断る → 理由は切断のまま (e) 確認済みの後の取り直しが失敗して「再取得失敗」の時（確認済み）に断る → 取り直し中で未確認になる（AC01 の場面 3）。入れる欠陥と落ちる所: 「画面の値が確認済みの時だけ外す」にする → (a)。「取り直し中なら外さない」にする → (b)。予約が入ったかを見ない → (c)。全体がもう未確認かを見ない → (d)（理由が鮮度の疑いに替わる）。「失敗が出ている時は外さない」にする → (e)"
+      },
+      {
+        "testId": "P4-RFR-T03",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-RFR-AC04"
+        ],
+        "behavior": "契約境界。recovery-adopt.test.ts。取り直しを付けた起動で、応答しない間に同じ分野の報を、時計を進めずに続けて 21 通断る。画面の値の作り直しは 1 回まで。数え方は今ある eew-confirm.test.ts の P3-ECF-AC05 の試験と同じで、作り直しの呼び出しを数える（画面へ渡した回数では、同じ値が捨てられるので、重ねた作り直しが見えない）。入れる欠陥と落ちる所: 全体がもう未確認かを見ずに、断るたびに画面の値を作り直す → 21 回になる"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の項の全部と git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す（shuffle と画面の smoke を含む）。実装の担い手は、recovery-adopt.test.ts・eew-confirm.test.ts・lifecycle.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "Phase 0: 報を断る所の全部と、通常の確認を外す所・戻す所の全部を、file:line で申告する",
+      "T01〜T03 に書いた欠陥を写しに入れ、書いた所で落ちるのを確かめて報告する",
+      "仕組みは最小にする。状態・欄・時計・型・関数を足さない",
+      "確認を外した後は、その場で画面の値を作り直しても、状態だけを替えて次の 1 秒ごとの処理に任せてもよい。どちらも AC01 (1)・AC04 (3) を満たす。差分の小さい方を採り、どちらにしたかを成果物に書く",
+      "composition-root.ts の行が動いたら、この file の行を引く契約を統合担当が引き直す",
+      "契約適合レビューは Claude の子・Codex・Gemini Neon、品質レビューは Claude の子・Codex（CLAUDE.md のレビュー方針）",
+      "baseOid は、統合担当がこの契約を commit した後に割り当てる（土台は ae71048a）"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-RFR-NOT-SHOWN",
+        "owner": "integrator",
+        "blocks": ["push は止めない: 統合担当が、作者に知らせると決めた（2027-01-01）。push の後に見せるページに書く。作者の答えではない"],
+        "resolveBy": "作者が図のページを見る日",
+        "requiredEvidence": [
+          "AC05 (5) の差（上限のすぐ下で、特別警報の市町村名などが要約に替わりうる）と AC05 (8) の差（処理が返事を返さない間は「再取得中」に終わりが無い）を、作者に知らせるか聞くかの決め。どちらも問いの時には見せていない。AC05 (13)〜(17) も見せていない"
+        ]
+      }
+    ]
+  }
+}

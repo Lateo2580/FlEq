@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "91fc093bd8d0c1ace8e29328f6afbaeafadb701b",
-    "sha256": "a31ffb5cb042e79066b492ad070d94345464f5f238be6fd5ee962a3e791a5ef5",
+    "sha256": "abe5d0b5622ade5267a720d9d314c381c6731d9d0fa37e1c8640b7673de02f4f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -423,7 +423,7 @@
       },
       {
         "id": "P3-RW2-AC04",
-        "requirement": "【発注 1】 HTTP の口（001 の D-RETIME・D-GUARD・D-VIEW）。どの要求も先に (1) Host が 127.0.0.1:<実の port> か localhost:<同じ port> でなければ 403 {\"error\":\"hostRejected\"} (2) Origin があって http://127.0.0.1:<port> か http://localhost:<port> でなければ 403 {\"error\":\"originRejected\"} (3) 要求先が URL として読めなければ 400 badRequest。GET / は text/html; charset=utf-8 の 1 枚（watch.mjs の中の文字列。外部の script・stylesheet を読まない）で、左に file を落とす枠・種類の欄・textarea・送るボタン・結果の行・表示の /snapshot へのリンク（D-VIEW）、右に表示 http://127.0.0.1:<表示の port>/ の iframe（http-sse.ts は frame-ancestors も X-Frame-Options も付けない）。file を落とすと中身を textarea に、種類の欄を file 名から /_(V[A-Z]{3}\\d{2}|WTJP\\d{2})/（frames.mjs:99 と同じ部分一致）で埋め、その本文は retime=1 で送る（落とした過去の電文は今へ寄せる）。結果の行は「送った」「fleq が繋がっていない」「拒否（<error>）」の 3 つ。POST /inject?type=&retime=: type は必須で /^(V[A-Z]{3}\\d{2}|WTJP\\d{2})$/（外れたら 400 typeRequired・typeInvalid）、retime は無いか \"1\" で寄せ、\"0\" で寄せず、ほかは 400 retimeInvalid。本文は生の XML で 8 MiB（8,388,608 bytes）まで（超えたら読むのをやめて 413 bodyTooLarge）。寄せるときは本文の最初の <ReportDateTime>（frames.mjs:119 の読みの写し）が Date.parse で有限でなければ 400 reportDateTimeMissing、今を秒に切り捨てた値との差で shiftTimestamps を掛け、例外なら 400 retimeFailed（1 件の不正な入力で常駐を落とさない、001 の T14）。current が open なら dataFrame(type, 本文) を送って 200 { sent: true, headType }、無ければ 503 { error: \"notConnected\" }。ほかの path は 404、ほかの method は 405。送った後の処理の結果は返さない（画面と /snapshot と fleq の端末で見る）",
+        "requirement": "【発注 1】 HTTP の口（001 の D-RETIME・D-GUARD・D-VIEW）。どの要求も先に (1) Host が 127.0.0.1:<実の port> か localhost:<同じ port> でなければ 403 {\"error\":\"hostRejected\"} (2) Origin があって http://127.0.0.1:<port> か http://localhost:<port> でなければ 403 {\"error\":\"originRejected\"} (3) 要求先が URL として読めなければ 400 badRequest。GET / は text/html; charset=utf-8 の 1 枚（watch.mjs の中の文字列。外部の script・stylesheet を読まない）で、左に file を落とす枠・種類の欄・textarea・送るボタン・結果の行・表示の /snapshot へのリンク（D-VIEW）、右に表示 http://127.0.0.1:<表示の port>/ の iframe（http-sse.ts は frame-ancestors も X-Frame-Options も付けない。→ P4-HTTP-HOST-001 の後は、同じ機械のページだけに埋め込みを許す frame-ancestors を付ける。この iframe は今と同じに出る）。file を落とすと中身を textarea に、種類の欄を file 名から /_(V[A-Z]{3}\\d{2}|WTJP\\d{2})/（frames.mjs:99 と同じ部分一致）で埋め、その本文は retime=1 で送る（落とした過去の電文は今へ寄せる）。結果の行は「送った」「fleq が繋がっていない」「拒否（<error>）」の 3 つ。POST /inject?type=&retime=: type は必須で /^(V[A-Z]{3}\\d{2}|WTJP\\d{2})$/（外れたら 400 typeRequired・typeInvalid）、retime は無いか \"1\" で寄せ、\"0\" で寄せず、ほかは 400 retimeInvalid。本文は生の XML で 8 MiB（8,388,608 bytes）まで（超えたら読むのをやめて 413 bodyTooLarge）。寄せるときは本文の最初の <ReportDateTime>（frames.mjs:119 の読みの写し）が Date.parse で有限でなければ 400 reportDateTimeMissing、今を秒に切り捨てた値との差で shiftTimestamps を掛け、例外なら 400 retimeFailed（1 件の不正な入力で常駐を落とさない、001 の T14）。current が open なら dataFrame(type, 本文) を送って 200 { sent: true, headType }、無ければ 503 { error: \"notConnected\" }。ほかの path は 404、ほかの method は 405。送った後の処理の結果は返さない（画面と /snapshot と fleq の端末で見る）",
         "evidenceRefs": [
           "reconstruction/test/eew-e01/frames.mjs",
           "reconstruction/contracts/p3-replay-watch.json"

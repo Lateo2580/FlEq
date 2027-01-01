@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "86e242bab2ab6b4bf850951e7444559939f26f26",
-    "sha256": "f7a7ca98140e5f9de2be14749138bd8235d53f2bb4811582166847410736725d",
+    "sha256": "09a2d3eb2ac296fb1b5620c08c8a139e85c42f6d56b4bce4e9d09bb88561978b",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -190,9 +190,9 @@
     "persistedFields": [],
     "nonPersistedFields": [],
     "outOfScope": [
-      "名前の箱（DS-LAYER-32〜40。上がったカードに箱を出さない、同じ字の箱をまとめるを含む）。箱の字は C0 のカードの型が入るまで無いので 003 では受けない。持ち手は未定",
+      "名前の箱（DS-LAYER-32〜40。上がったカードに箱を出さない、同じ字の箱をまとめるを含む）。箱の字は C0 のカードの型が入るまで無いので 003 では受けない。持ち手は P4-COVERED-NAME-001（右の列は P4-RIGHT-NAME-BOX-001）",
       "DS-LAYER-11 の表の撮り直し（図の回）",
-      "カードの層の倍率（DS-SCALE-01〜03。6 件の時計の縮めた後の置き場 DS-SCALE-02 を含む）。受ける契約は未定。本契約の数は倍率 1.0 の数",
+      "カードの層の倍率（DS-SCALE-01〜03。6 件の時計の縮めた後の置き場 DS-SCALE-02 を含む）。P4-DISPLAY-SCALE-001 が受けた。本契約の数は倍率 1.0 の数",
       "DS の見本（bundle.css・preview.html の 0.45 と 6 件の時計。repo の外）",
       "開いたカードの一式（DS-LAYER-24〜29）、hover（DS-LAYER-44）、DS-OPEN-45・46・75（001・002 のまま）",
       "状態（ShellState）・事象（ShellEvent）・reduceShell・shellSync の形と式（002 のまま）。reduceShell が間の点で返す答えは、frame の cover が変わるので AC01 (1) のとおり変わる",

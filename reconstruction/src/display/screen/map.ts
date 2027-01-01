@@ -3,7 +3,7 @@
 
 import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import type { AreaAnchorTable, AreaGeometry, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types";
-import type { MapDisplayScale, MapForecastInput, MapForecastLayer, MapForecastReport, MapKindRow, MapView } from "../../../contracts/p4-map.types";
+import type { TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types"; import type { MapDisplayScale, MapForecastInput, MapForecastLayer, MapForecastReport, MapKindRow, MapView } from "../../../contracts/p4-map.types";
 import { LAYOUT } from "./tokens.js";
 
 // ---- 投影（P4-MAP-AC02）。G0 の manifest.projection.mainProjection と同じ値（T02 が manifest と照らす）。insets は読まない（P4-MAP-D-INSETS） ----
@@ -144,14 +144,14 @@ function forecastRow(level: number): MapKindRow | null {
   const no = level >= 1 && level <= 9 ? level : level === 0 ? 10 : level === -1 ? 11 : level === -2 ? 12 : null;
   return no == null ? null : MAP_KINDS[no - 1];
 }
-// 字の幅（表 §3 の 8）。「1」だけ狭く、2 字の段は 2 字の幅
-const glyphWidth = (text: string): number => (text === "1" ? LAYOUT.map.glyph.one : text.length === 1 ? LAYOUT.map.glyph.digit : LAYOUT.map.glyph.pair);
+// 字の幅（表 §3 の 8）。「1」だけ狭く、2 字の段は 2 字の幅。glyph は字の間 0 の値なので、字の間を字の数だけ足す（P4-LS-AC05）
+const glyphWidth = (text: string): number => (text === "1" ? LAYOUT.map.glyph.one : text.length === 1 ? LAYOUT.map.glyph.digit : LAYOUT.map.glyph.pair) + text.length * LAYOUT.letterSpacing * LAYOUT.map.glyph.size;
 // 字の色（表 §2 の入力の例、DS-MAP-05・06）
 const INK_ON = new Set(["int-3", "int-6p", "int-7"]);
 
-// 名札の箱の幅と高さ（表 §3 の 6）。shortcut: 字の幅は 1 字 30px で数える（半角の字も全角の幅）。半角を含む震源名が出たら字の表で数える
+// 名札の箱の幅と高さ（表 §3 の 6）。shortcut: 字の幅は 1 字 30px に字の間を足して数える（半角の字も全角の幅）。半角を含む震源名が出たら字の表で数える
 function nameSize(text: string, lettered: boolean, training: boolean): readonly [number, number] {
-  const n = LAYOUT.map.name, chars = [...text].length * n.text;
+  const n = LAYOUT.map.name, chars = [...text].length * (1 + LAYOUT.letterSpacing) * n.text;
   if (lettered) {
     // shortcut: letter の札の大きさは地震の札 fx-eq を仮に当てた（DS-OPEN-129・Pi の段で決め直す）
     const inner = n.eq.left + n.eq.chip + n.eq.gap + (training ? n.training.chip + n.training.gap : 0) + chars + n.eq.right;
@@ -190,6 +190,24 @@ function segmentHitsBox(ax: number, ay: number, px: number, py: number, b: Box):
     if (p < 0) { if (t > t1) return false; if (t > t0) t0 = t; } else { if (t < t0) return false; if (t < t1) t1 = t; }
   }
   return true;
+}
+
+// 画面の下の端を越える名札だけを、全部を下へ置いた後で上げる（P4-EMAP-AC09）。置きながら上げると、収まっていた後の名札を押して × 印を隠させる。
+// 返すのは、上げた名札の番号と箱の中心の y。上の端まで空きが無い名札は入らない。marks は区域の字と全部の × 印の箱
+function raiseNames(boxes: readonly Box[], marks: readonly Box[], onLand: (box: Box) => boolean): ReadonlyMap<number, number> {
+  const { gap } = LAYOUT.map.name, bottom = LAYOUT.screen.h, grow = (box: Box): Box => ({ ...box, y0: box.y0 - gap, y1: box.y1 + gap });
+  const blocks = [...marks, ...boxes.filter((box) => box.y1 <= bottom).map(grow)], raised = new Map<number, number>();
+  // 壊れた値で報が 6 件を越えても、探しは 6 枚 × 画面の高さの px 数まで
+  const over = boxes.flatMap((box, i) => (box.y1 > bottom ? [i] : [])).slice(0, LETTERS.length);
+  for (const i of over) {
+    const { x0, x1, y0, y1 } = boxes[i], h = y1 - y0;
+    for (let top = bottom - gap - h; top >= 0;) {
+      const box = { x0, x1, y0: top, y1: top + h }, hit = blocks.find((item) => overlaps(item, box));
+      if (hit == null && !onLand(box)) { raised.set(i, top + h / 2); blocks.push(grow(box)); break; }
+      top = Math.min(top - 1, hit == null ? top : hit.y0 - h); // 端数の丸めで同じ相手に当たり直しても、1px は進む
+    }
+  }
+  return raised;
 }
 
 // land は pref の形。名札が陸に掛かるかを見るのに使う（forecastLocalE の区域に無い北方領土も陸に数える）
@@ -234,13 +252,13 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     .sort((a, b) => LETTERS.indexOf(a.letter) - LETTERS.indexOf(b.letter) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const placed: Box[] = [];
   const textBoxes = [...labels.values()].map((label) => label.box);
-  const marks: ShellMapMark[] = shown.map((report) => {
+  const at = (epi: NonNullable<MapForecastReport["epi"]>): readonly [number, number] => { const [x, y] = project(epi.lon, epi.lat); return [view.scale * x + view.tx, view.scale * y + view.ty]; };
+  const laid: ShellMapMark[] = shown.map((report) => {
     const token = report.training ? "ink-muted" : lettered ? `eq-${report.letter.toLowerCase()}` : "epicenter";
     const base = { id: report.id, lat: report.epi.lat, lon: report.epi.lon, token, kind: "eewEpicenter" as const, letter: lettered ? report.letter : null };
     if (report.name == null) return { ...base, label: null };
     const [w, h] = nameSize(report.name, lettered, report.training);
-    const [px, py] = project(report.epi.lon, report.epi.lat);
-    const mx = view.scale * px + view.tx, my = view.scale * py + view.ty;
+    const [mx, my] = at(report.epi);
     // x（表 §3 の 6 (c)）: × 印の x を中心に、列の端から 16px 内側へ寄せる
     let cx = mx;
     if (cx + w / 2 > input.columnEdges.right - n.column) cx = input.columnEdges.right - n.column - w / 2;
@@ -259,6 +277,10 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     placed.push(boxAt(cx, cy, w, h));
     return { ...base, label: { text: report.name, x: cx, y: cy, training: report.training } };
   });
+  const crosses = shown.map((report) => boxAt(...at(report.epi), LAYOUT.map.mark.box, LAYOUT.map.mark.box));
+  const raised = raiseNames(placed, [...textBoxes, ...crosses], (box) => hitsLand(box, areas, view) || hitsLand(box, prefs, view));
+  let named = 0; // placed と raised は、名札の在る報だけの順
+  const marks = laid.map((mark) => (mark.label == null ? mark : { ...mark, label: { ...mark.label, y: raised.get(named++) ?? mark.label.y } }));
 
   // 札「予測震度」（AC06 (1)）: 塗りがあるか、訓練でない報の × 印があるとき
   return { map, marks, title: map.length > 0 || shown.some((report) => !report.training) ? "予測震度" : null };
@@ -384,4 +406,11 @@ function linePaths(shape: AreaShapeLayer, view: MapView): ReadonlyMap<string, st
   return paths;
 }
 
-export { MAP_KINDS, forecastLayer, linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths };
+// ---- 津波の区分の色と重さ。津波の線（frame.ts）と津波のカードが同じ物を読む（P4-TCD-AC09 (6)） ----
+type TsunamiClass = TsunamiUnkeyedRow["k"];
+// 区分から引く、表示種別の表 p4-map-tables.md §2 の行の番号（P4-TSL-AC01 (2)）
+const TSUNAMI_ROW: Readonly<Record<TsunamiClass, number>> = { majorWarning: 30, warning: 31, advisory: 32, unknown: 33, forecast: 34, released: 35, none: 36 };
+const lineToken = (cls: TsunamiClass): string | null => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.token ?? null;
+const lineWeight = (cls: TsunamiClass): number => MAP_KINDS[TSUNAMI_ROW[cls] - 1]?.order ?? 0;
+
+export { MAP_KINDS, forecastLayer, linePaths, lineToken, lineWeight, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths };

@@ -112,7 +112,7 @@ describe("P3-CLI-REPL-001 発注 1", () => {
     clear();
     expect(await runCli(["config", "keys"])).toBe(0);
     const keys = stdout.split("\n").filter((line) => /^\S/.test(line) && !line.endsWith(":"));
-    expect(keys).toHaveLength(16);
+    expect(keys).toHaveLength(17);
     expect(stdout).not.toMatch(/backup|tableWidth/);
     expect(stdout).toContain("sound\n  通知音の有効/無効 (true/false)\n");
     expect([sigintListeners().length, process.listenerCount("SIGTERM")]).toEqual(listeners);
@@ -1009,7 +1009,7 @@ describe("P4-REGION-READ-001 設定した地域", () => {
 
   it("config set region は名前の付いた 1 行を出して打った字のまま保存し、決まらない字は一覧を出して何も書かない", async () => {
     expect(await runCli(["config", "set", "region", " 0920100 "])).toBe(0);
-    expect(stdout).toBe("設定しました: region\n栃木県宇都宮市（0920100）。動いている FlEq では、起動し直すとこの地域に替わります。画面の表示にはまだ効きません\n");
+    expect(stdout).toBe("設定しました: region\n栃木県宇都宮市（0920100）。動いている FlEq では、起動し直すとこの地域に替わります\n");
     expect(readConfig()).toEqual({ region: "0920100" });
     clear();
     expect(await runCli(["config", "set", "region", "栃木県日光市/日光市今市"])).toBe(0);
@@ -1051,5 +1051,46 @@ describe("P4-TSUNAMI-LINE-001 津波の線の点滅の設定", () => {
     expect(readConfig()).toEqual({ tsunamiBlink: false });
     expect((await start({ ...SETTINGS, tsunamiBlink: false })).tsunamiBlink).toBe(false);
     for (const file of [SETTINGS, { ...SETTINGS, tsunamiBlink: true }]) expect("tsunamiBlink" in await start(file)).toBe(false);
+  });
+});
+
+// P4-DSC-T01 acceptance (P4-DSC-AC01・AC02)
+describe("P4-DISPLAY-SCALE-001 表示スケール", () => {
+  const SETTINGS = { apiKey: "k0", appName: "fleq-new-test", classifications: ["telegram.earthquake"] };
+  const NOTICE = "表示スケール（displayScale）は、100, 90, 80, 70, 60, 50 のどれでもないので、100% にします。fleq config set displayScale で設定し直してください";
+  const start = async (file: object): Promise<{ scale?: unknown }> => {
+    writeAt(join(tmp, "fleq-next"), file);
+    expect(await ncStart()).toBe(0);
+    return mocks.startP2Host.mock.calls[0][0];
+  };
+  const notices = () => stdout.split("\n").filter((line) => line.includes("表示スケール"));
+
+  it("config set displayScale は 6 つの値だけを数で保存し、起動がその値を host へ渡す", async () => {
+    expect(await runCli(["config", "set", "displayScale", "80"])).toBe(0);
+    expect(stdout).toBe("設定しました: displayScale\n動いている FlEq では、起動し直すとこの大きさに替わります。開いている画面の大きさが替わらない時は、ブラウザで読み直してください\n");
+    expect(readConfig()).toEqual({ displayScale: 80 });
+    const before = readFileSync(configFile());
+    for (const text of ["75", "110", "80%"]) {
+      clear();
+      expect(await runCli(["config", "set", "displayScale", text]), text).toBe(1);
+      expect([stdout, stderr], text).toEqual(["", "displayScale に設定できない値です: 100, 90, 80, 70, 60, 50 のどれか（% は付けない）\n"]);
+      expect(readFileSync(configFile()).equals(before), text).toBe(true);
+    }
+    expect((await start({ ...SETTINGS, displayScale: 80 })).scale).toBe(80);
+    expect(notices()).toEqual([]);
+    expect("scale" in await start(SETTINGS)).toBe(false);
+    expect(notices()).toEqual([]);
+  });
+
+  it.each([[85], ["80"], [null], [[{ toString: 0 }]]])("file に手で書いた %j は、起動も設定の命令も断らず、端末の 1 行で知らせる", async (displayScale) => {
+    expect("scale" in await start({ ...SETTINGS, displayScale })).toBe(false);
+    expect(notices()).toEqual([NOTICE]);
+    clear();
+    expect(await runCli(["config", "show"])).toBe(0);
+    expect(stdout).toContain("\ndisplayScale = （表示スケールに使えない値）\n");
+    expect(await runCli(["config", "set", "sound", "false"])).toBe(0);
+    expect(readConfig()).toEqual({ ...SETTINGS, displayScale, sound: false });
+    expect(await runCli(["config", "set", "displayScale", "80"])).toBe(0);
+    expect(readConfig()).toEqual({ ...SETTINGS, displayScale: 80, sound: false });
   });
 });

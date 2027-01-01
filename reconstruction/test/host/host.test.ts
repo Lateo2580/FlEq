@@ -3041,5 +3041,132 @@ describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
     const source = { wsUrl: (await localServer()).url, tsunamiBlink: false as const, home: { pref: "14", city: "1420100", weather: "1420100", eew: "360", tsunami: ["312", "330"] } };
     expect((await watched(source)).seen[0].host).toEqual({ ...EMPTY, home: source.home, tsunamiBlink: false }); // tsunamiBlink は P4-TSL-T06
   });
+
+  // P4-DSC-T02 contractBoundary (P4-DSC-AC02 (1)(2)): 起動に渡した表示スケールは、最初に公開する値から載る。
+  it("P4-DSC-T02: the display scale given at start is on the first published value", async () => {
+    const source = { wsUrl: (await localServer()).url, scale: 80 };
+    expect((await watched(source)).seen[0].host).toEqual({ ...EMPTY, scale: 80 });
+  });
 });
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+
+// P4-SET-T03 acceptance (P4-SET-AC03・AC01 (5)(6)): 本物の host・表示の server・保存の関数。設定の file は一時 directory。
+describe("P4-SETTINGS-REGION-001 a saved setting reaches the screen without a restart", () => {
+  type Pressed = readonly [status: number, body: unknown];
+  const post = (port: number, key: string, value: unknown) => new Promise<Pressed>((done, reject) => {
+    const sent = request({ host: "127.0.0.1", port, path: "/api/display/settings", method: "POST", agent: false, headers: { origin: `http://127.0.0.1:${port}`, "content-type": "application/json" } }, (response) => {
+      let text = "";
+      response.setEncoding("utf8").on("data", (chunk: string) => { text += chunk; }).on("end", () => done([response.statusCode ?? 0, JSON.parse(text)]));
+    });
+    sent.on("error", reject).end(JSON.stringify({ key, value }));
+  });
+  const SAVED: Pressed = [200, { result: "saved" }];
+  async function pressing(displayPort: number, wsUrl?: string) {
+    const dirs = await directories(), url = wsUrl ?? (await localServer()).url, home = join(dirs.stateDirectory, "..", "xdg"), file = join(home, "fleq-next", "config.json");
+    vi.stubEnv("XDG_CONFIG_HOME", home);
+    const saves = createSaveQueue(), asked: unknown[] = [];
+    // 列に残った保存が、環境を戻した後に本物の設定へ書かないよう、先に待つ。
+    cleanups.push(async () => { await saves.idle(); vi.unstubAllEnvs(); });
+    const starting = startP2Host({ wsUrl: url, ...dirs, displayPort, clock, observe: null, saveSetting: (key, value) => { asked.push(value); return saveScreenSetting(saves, key, value); } });
+    cleanups.push(() => starting.then((host) => host.stop()).then(() => {}, () => {}));
+    // 待たせない公開だけを数える（1 秒ごとの処理の、中身が同じ作り直しは入らない）。
+    const watch = () => {
+      const display = roots.options?.display, seen: DisplayWireSnapshot["host"][] = [];
+      if (display == null) throw new Error("no display option");
+      const publish = display.publishWire;
+      Object.assign(display, { publishWire: (...args: Parameters<NonNullable<typeof publish>>) => { if (args[1]) seen.push(args[0].host); publish?.(...args); } });
+      return seen;
+    };
+    return { starting, saves, asked, watch, file, read: async (): Promise<unknown> => JSON.parse(await fileSystem.readFile(file, "utf8")) };
+  }
+
+  it("P4-SET-T03: each save publishes the new value at once, in order, and a failed one publishes nothing", async () => {
+    const { starting, saves, asked, watch, file, read } = await pressing(0), host = await starting, port = host.displayPort!, seen = watch();
+    const values = () => seen.splice(0).map(({ tsunamiBlink, scale }) => [tsunamiBlink, scale]);
+    // どちらか 1 つだけを往復で替える。同じ値の保存でも 1 回公開する。
+    for (const [key, value] of [["tsunamiBlink", false], ["tsunamiBlink", true], ["displayScale", 80], ["displayScale", 100], ["displayScale", 100]] as const) expect(await post(port, key, value)).toEqual(SAVED);
+    expect(values()).toEqual([[false, undefined], [undefined, undefined], [undefined, 80], [undefined, 100], [undefined, 100]]);
+    // 80% の保存の途中に 100% を受ける。
+    const hold = () => { let release = () => {}; void saves.add(() => new Promise<void>((done) => { release = done; })); cleanups.push(() => release()); return () => release(); };
+    let release = hold();
+    const first = post(port, "displayScale", 80);
+    await until(() => asked.length === 6);
+    const second = post(port, "displayScale", 100);
+    await until(() => asked.length === 7);
+    expect(values()).toEqual([]);
+    release();
+    expect([await first, await second]).toEqual([SAVED, SAVED]);
+    expect([values(), await read()]).toEqual([[[undefined, 80], [undefined, 100]], { tsunamiBlink: true, displayScale: 100 }]);
+    // 保存を待つ間に表示を閉じても、保存は続き、開き直した後の最初の値は替えた後の値。
+    release = hold();
+    const cut = post(port, "displayScale", 70).catch(() => "cut");
+    await until(() => asked.length === 8);
+    expect(await host.closeDisplay()).toBe("closed");
+    release();
+    expect(await cut).toBe("cut");
+    await until(() => seen.length === 1);
+    const reopened = await host.openDisplay(0);
+    if (reopened.kind !== "opened") throw new Error(reopened.kind);
+    const shown = await new Promise<string>((done, reject) => {
+      const stream = get({ host: "127.0.0.1", port: reopened.port, path: "/api/display/wire/events", agent: false }, (response) => {
+        let text = "";
+        response.setEncoding("utf8").on("error", () => {}).on("data", (chunk: string) => { text += chunk; if (text.includes("\n\n")) { stream.destroy(); done(text); } });
+      }).on("error", reject);
+    });
+    expect(JSON.parse(shown.split("data: ")[1]).host.scale).toBe(70);
+    // 保存の失敗では、file も公開も替わらない。
+    seen.splice(0);
+    await fileSystem.writeFile(file, "{");
+    expect(await post(reopened.port, "displayScale", 50)).toEqual([500, { reason: "saveFailed" }]);
+    expect(await post(reopened.port, "apiKey", "k")).toEqual([400, { reason: "invalidSetting" }]);
+    expect([values(), await fileSystem.readFile(file, "utf8")]).toEqual([[], "{"]);
+    // 失敗した 50 は、次の公開にも出ない。止める途中に終わった保存は、file に残り、200 を返し、公開には出ない。
+    await fileSystem.writeFile(file, "{}");
+    expect(await post(reopened.port, "tsunamiBlink", false)).toEqual(SAVED);
+    expect(values()).toEqual([[false, 70]]);
+    release = hold();
+    const late = post(reopened.port, "displayScale", 60), before = asked.length;
+    await until(() => asked.length === before + 1);
+    owners.hold = true;
+    const stopped = host.stop();
+    release();
+    expect(await late).toEqual(SAVED);
+    owners.hold = false; for (const deliver of owners.held.splice(0)) deliver();
+    await stopped;
+    expect([values().filter(([, scale]) => scale !== 70), await read()]).toEqual([[], { tsunamiBlink: false, displayScale: 60 }]);
+  });
+
+  it("P4-SET-T01: a press while the host is starting or stopping is refused with 503 before anything is saved", async () => {
+    const probe = createServer();
+    await new Promise<void>((done) => probe.listen(0, "127.0.0.1", done));
+    const { port } = probe.address() as AddressInfo;
+    await new Promise((done) => probe.close(done));
+    const release = () => { owners.hold = false; for (const deliver of owners.held.splice(0)) deliver(); };
+    owners.hold = true;
+    const { starting, asked } = await pressing(port);
+    await until(() => owners.held.length > 0);
+    expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
+    release();
+    const host = await starting;
+    owners.hold = true;
+    const stopped = host.stop();
+    expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
+    release();
+    await stopped;
+    expect(asked).toEqual([]);
+  });
+
+  it("P4-SET-T01: a press while the first connection is still being tried is refused, so a failed start leaves no change", async () => {
+    const waiting: Socket[] = [], silent = createServer((socket) => { waiting.push(socket); socket.on("error", () => {}); });
+    await new Promise<void>((done) => silent.listen(0, "127.0.0.1", done));
+    cleanups.push(() => new Promise<void>((done) => { for (const socket of waiting) socket.destroy(); silent.close(() => done()); }));
+    const port = await freePort(), { starting, asked } = await pressing(port, `ws://127.0.0.1:${(silent.address() as AddressInfo).port}/`);
+    await until(() => waiting.length === 1);
+    expect(await post(port, "displayScale", 80)).toEqual([503, { reason: "unavailable" }]);
+    waiting[0].destroy();
+    await expect(starting).rejects.toThrow("WebSocket connection failed");
+    expect(asked).toEqual([]);
+  });
+});
+import { request } from "node:http";
+import { createSaveQueue, saveScreenSetting } from "../../src/cli/settings";

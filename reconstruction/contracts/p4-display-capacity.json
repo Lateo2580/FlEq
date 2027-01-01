@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f4a9a5203efdf9fc3e56b9604d7e81eb8ac8835",
-    "sha256": "424b94b46681d2f117d6720fbef476066c2aff955e159cf04edb36deb4d8da8f",
+    "sha256": "cbc2ca1adec9b3675986b48a97ec795d1019be7f62e6d1b09a027d285b9a8d29",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -276,7 +276,7 @@
         "target": "新しい経路の snapshot 全体",
         "limit": 1048576,
         "unit": "UTF-8 JSON bytes",
-        "scope": "全公開の上界（B は途中で止まるので公開の上界は 1,048,576）。越えたら 65,536 を越えた 9 分野を B の順で 1 つずつ要約にし、入ったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。9 分野を全部要約にしたときの上界は 588,831 ＋ 9 × 3,882 ＝ 623,769（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）（P4-DV-RES-03 を改める）",
+        "scope": "全公開の上界（B は途中で止まるので公開の上界は 1,048,576）。越えたら 65,536 を越えた 9 分野を B の順で 1 つずつ要約にし、入ったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。9 分野を全部要約にしたときの上界は 588,831 ＋ 8 × 3,882 ＋ 3,984（気象だけ。P4-NATIONAL-TIME-001）＝ 623,871（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）（P4-DV-RES-03 を改める）",
         "source": "表 §2.1"
       },
       {
@@ -307,7 +307,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-DC-AC01",
-        "requirement": "要約の選び（作者裁定 P4-DC-D-SUMMARY-ORDER=B、表 §2.1）: (1) 9 分野の full の和と NEW_PATH_FIXED_BOUND の和が 1,048,576 以下なら全体を数えない（今の近道のまま） (2) 全体を数えて 1,048,576 以下なら全部 full (3) 越えたら、包みが 65,536 を越えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し（上界 3,882 で代用しない）、1,048,576 以下になったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする。保護 3 分野は要約にしない（P4-TSUNAMI-WIRE-001 の AC01） (4) 繰り返しは 9 回まで、全 subject の数え直しと全 state の直列化をしない (5) 次の公開で同じ式を最初から当てる（復帰の timer・履歴を持たない） (6) :866 のコメントを B の字に書き換える (7) 公開の上界は 1,048,576。9 分野を全部要約にしたときの上界は 623,769。例外: 表示を止めた分野と、要約の選びが投げた回は、P4-REPORT-FAULT-001 の AC06 (4)(5)（要約の時に止まった分野は要約のまま。選びが投げた回は、byte が増える小さい分野も含めて 9 分野とも要約）",
+        "requirement": "要約の選び（作者裁定 P4-DC-D-SUMMARY-ORDER=B、表 §2.1）: (1) 9 分野の full の和と NEW_PATH_FIXED_BOUND の和が 1,048,576 以下なら全体を数えない（今の近道のまま） (2) 全体を数えて 1,048,576 以下なら全部 full (3) 越えたら、包みが 65,536 を越えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し（上界 3,882 で代用しない）、1,048,576 以下になったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする。保護 3 分野は要約にしない（P4-TSUNAMI-WIRE-001 の AC01） (4) 繰り返しは 9 回まで、全 subject の数え直しと全 state の直列化をしない (5) 次の公開で同じ式を最初から当てる（復帰の timer・履歴を持たない） (6) :866 のコメントを B の字に書き換える (7) 公開の上界は 1,048,576。9 分野を全部要約にしたときの上界は 623,871（P4-NATIONAL-TIME-001）。例外: 表示を止めた分野と、要約の選びが投げた回は、P4-REPORT-FAULT-001 の AC06 (4)(5)（要約の時に止まった分野は要約のまま。選びが投げた回は、byte が増える小さい分野も含めて 9 分野とも要約）",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "docs/specs/reconstruction-p0-contracts.md",
@@ -326,7 +326,7 @@
       },
       {
         "id": "P4-DC-AC03",
-        "requirement": "待つ・待たないの判定（統合担当の決め 3、表 §4.2）: projectDisplayWire は projected の結果に urgent を載せる。材料はその step の mergedByUnit の後の全差分で、次のどれか 1 つでもあれば true（OR。取消・解除の差分が通常の更新と同じ公開に重なっても取消を優先して待たない）: (1) U-E の差分 (2) U-Q の差分 (3) U-T の予報の差分で、before と after の areas の (code, areaClass)・unkeyedAreas の (name, kindCode の区分)・effective のどれかが違うもの（after が null を含む） (4) after が null で removal が cancelled か ended の差分 (5) U-W の府県の行で、before の current.areas にあって after の current.areas に無い [層, Code] がある差分（after が null のときは (4) の行で判定する）。区域の件数ではなく [層, Code] の集合の差で見るので、同じ数の A→B の置き換えも true、区域を保ったまま Kind だけ減ったときは false。ほかは false（表 §4.2 の待つ行）。worker.state は判定に使わない（停止の完了は AC04 (5)(b) の root の stopped）。費用は差分の数と差分の subject の区域の数に比例し、全 subject を見ない",
+        "requirement": "待つ・待たないの判定（統合担当の決め 3、表 §4.2）: projectDisplayWire は projected の結果に urgent を載せる。材料はその step の mergedByUnit の後の全差分で、次のどれか 1 つでもあれば true（OR。取消・解除の差分が通常の更新と同じ公開に重なっても取消を優先して待たない）: (1) U-E の差分 (2) U-Q の差分 (3) U-T の予報の差分で、before と after の areas の (code, areaClass)・unkeyedAreas の (name, kindCode の区分)・effective のどれかが違うもの（after が null を含む） (4) after が null で removal が cancelled か ended の差分 (5) U-W の府県の行で、before の current.areas にあって after の current.areas に無い [層, Code] がある差分（after が null のときは (4) の行で判定する）。区域の件数ではなく [層, Code] の集合の差で見るので、同じ数の A→B の置き換えも true、区域を保ったまま Kind だけ減ったときは false。ほかは false（表 §4.2 の待つ行）。（→ 設定の枠で値が替わった時の公開も、待たせない。P4-SETTINGS-REGION-001 の AC03 (1)）worker.state は判定に使わない（停止の完了は AC04 (5)(b) の root の stopped）。費用は差分の数と差分の subject の区域の数に比例し、全 subject を見ない",
         "evidenceRefs": [
           "reconstruction/src/view-projector/display-wire.ts",
           "reconstruction/src/units/tsunami/tsunami-unit.ts",
@@ -383,7 +383,7 @@
       },
       {
         "id": "P4-DC-AC08",
-        "requirement": "既存の試験の扱い（AGENTS.md の「変更前に理由を報告」を本 AC で済ませる）: (1) P4-DV-T02（display-vocab.test.ts の「the summary rule of the nine domains」）の (b) の要約の分野の期待は B の順で決まる分野に変えてよい（今は 65,536 を越えた U-L・U-R・U-Y を全部要約と見る）。:297 の「967,258 以下」は「1,048,576 以下」に変える（B は途中で止まるので 967,258〔P4-QUAKE-RECORD-001 の後は 1,047,850、P4-TSUNAMI-WIRE-001 の後は 9 分野を全部要約にしたときの 523,852、P4-TSUNAMI-OBSERVATION-001 の後は同じ数え方で 623,769〕は予算を越えた分野を全部要約にしたときだけの上界）。要約の包みの形・保護 3 分野に delivery が無いことの期待は変えない (2) 同じ file の P4-DV-T03 の要約から full への戻りの組と P4-DV-T06 の flood の要約の組は、B で要約にならなくなるなら、要約にする分野の組み方（どの分野を重くするか）を直してよい。見るもの（作り直し 0・activeCount）は変えない (3) display-wire-root.test.ts の harness の publishWire の lambda に urgent を通す書き換えは期待の変更でないので許す (4) display-wire-root.test.ts の「serves /events byte for byte … one serialization per publish」は、送った報の後に待つ側の公開が続くと、最後に射影した snapshot（t.wires.at(-1)）がまだ書かれていない。比べる相手を「最後に書かれた snapshot」に、JSON.stringify の数えを「書いた公開ごとに 1 回」に、heartbeat の latestVersion の比べを最後に書いた版に変えてよい（見るもの〔直列化の共有・/events の不変・heartbeat の間隔〕は変えない） (5) ほかの既存の試験の期待は変えない。変える要が出たら止めて報告する",
+        "requirement": "既存の試験の扱い（AGENTS.md の「変更前に理由を報告」を本 AC で済ませる）: (1) P4-DV-T02（display-vocab.test.ts の「the summary rule of the nine domains」）の (b) の要約の分野の期待は B の順で決まる分野に変えてよい（今は 65,536 を越えた U-L・U-R・U-Y を全部要約と見る）。:297 の「967,258 以下」は「1,048,576 以下」に変える（B は途中で止まるので 967,258〔P4-QUAKE-RECORD-001 の後は 1,047,850、P4-TSUNAMI-WIRE-001 の後は 9 分野を全部要約にしたときの 523,852、P4-TSUNAMI-OBSERVATION-001 の後は同じ数え方で 623,769、P4-NATIONAL-TIME-001 の後は 623,871〕は予算を越えた分野を全部要約にしたときだけの上界）。要約の包みの形・保護 3 分野に delivery が無いことの期待は変えない (2) 同じ file の P4-DV-T03 の要約から full への戻りの組と P4-DV-T06 の flood の要約の組は、B で要約にならなくなるなら、要約にする分野の組み方（どの分野を重くするか）を直してよい。見るもの（作り直し 0・activeCount）は変えない (3) display-wire-root.test.ts の harness の publishWire の lambda に urgent を通す書き換えは期待の変更でないので許す (4) display-wire-root.test.ts の「serves /events byte for byte … one serialization per publish」は、送った報の後に待つ側の公開が続くと、最後に射影した snapshot（t.wires.at(-1)）がまだ書かれていない。比べる相手を「最後に書かれた snapshot」に、JSON.stringify の数えを「書いた公開ごとに 1 回」に、heartbeat の latestVersion の比べを最後に書いた版に変えてよい（見るもの〔直列化の共有・/events の不変・heartbeat の間隔〕は変えない） (5) ほかの既存の試験の期待は変えない。変える要が出たら止めて報告する",
         "evidenceRefs": [
           "reconstruction/test/display-wire/display-vocab.test.ts",
           "reconstruction/test/display-wire/display-wire-root.test.ts",
