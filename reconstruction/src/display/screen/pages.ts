@@ -167,8 +167,9 @@ function settleWarnings(last: PageState, next: ShellArranged, first: boolean): P
   const pageOf = (id: string): number | undefined => next.rowPages[id], count = next.pageCount.right, held = count > 1 && right?.stopped != null;
   // 止めた列は、押した時（first）だけ替える。押した時は、順番待ちも行き先にする（P4-WNA-AC04 (1)・AC06 (1)(3)(4)）
   const due = held && !first ? [] : news.wait.flatMap((item) => (first || item.due ? pageOf(item.id) ?? [] : [])), page = due.length > 0 ? Math.min(...due) : rightPage(last, next);
-  const shown = first && page !== rightPage(last, next) ? news.lit.filter(({ id }) => pageOf(id) === page) : news.lit;
-  const { wait, lit } = lightRows({ ...news, lit: shown }, pageOf, page, false, (id) => (pageOf(id) ?? page) === page), on = new Set([...wait, ...lit].map(({ id }) => id));
+  const stays = (id: string): boolean => (pageOf(id) ?? page) === page;
+  const shown = first && page !== rightPage(last, next) ? news.lit.filter(({ id }) => stays(id)) : news.lit;
+  const { wait, lit } = lightRows({ ...news, lit: shown }, pageOf, page, false, stays), on = new Set([...wait, ...lit].map(({ id }) => id));
   // 止めた列の残りは行き先の候補のまま。見えない間に 10 分で戻ると、次に見えた時に替わる（P4-WNA-AC07 (2)）
   const waiting = [...wait.map((item) => (held || pageOf(item.id) == null ? item : { ...item, due: false })), ...shown.filter(({ id }) => !on.has(id)).map(({ id }) => ({ id, value: 0, due: false }))];
   const after: News = { wait: waiting, lit, cut: null };
