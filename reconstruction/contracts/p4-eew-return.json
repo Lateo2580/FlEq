@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a0156b68c0e794f71b86142b23502c25a0abef03",
-    "sha256": "0c35c750183197f1d014d2369541d6deefa7eefe2fa3764c944c74f5efd98210",
+    "sha256": "fbe36143af671fd970fef13b3d40ab5b953fe11e55f4162fdf5bb58025b2c554",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -14,7 +14,7 @@
         "provisional": "A",
         "status": "確定（作者、2026-12-19 22:21）",
         "ruling": "A。作者の答え「案 A: 最終報が出た地震を外す」。問いの字（統合担当）:「7 件目で画面から外れた地震が、警報になって戻ります。代わりに画面から外すのはどちらの地震ですか？」",
-        "reason": "作者が見た図は、最終報のカード 1 枚と予報のカード 5 枚の所へ、警報の 1 件が戻る場面（AC02 の場面 1）。最終報で初めて警報になったカードは、2027-01-01 の作者の答えで外さない（P4-EHR-D-LATE-WARNING）"
+        "reason": "作者が見た図は、最終報のカード 1 枚と予報のカード 5 枚の所へ、警報の 1 件が戻る場面（AC02 の場面 1）。最終報で初めて警報になったカードは、2027-01-01 の作者の答えで外さない（P4-EHR-D-LATE-WARNING）。続いている警報が来て、ほかに外せるカードが無い時だけは外れる。外す順の全部は P4-EHR-AC04"
       },
       {
         "id": "P4-ER-D-FORECAST",

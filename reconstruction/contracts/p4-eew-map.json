@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "a48d258efe51a2a522b5674a50f98e8bc892a3694e8f4b358d2681bcadb3fbce",
+    "sha256": "8e840efa67f08649c4849e6f0b9e6085be3ec00398b10d364b215eeedb18dac2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -371,7 +371,7 @@
         "referenceIds": [
           "P4-EMAP-AC09"
         ],
-        "behavior": "受入条件（作者の答え）。reconstruction/test/map/map.test.ts に it 1 つ。台湾付近の 1 件が、100% では × 印の下端＋40px のまま、80% では下端が 1072。東経 137・北緯 21 と 25.7 の 2 件（100%）で、収まる 2 枚目は × 印の下端＋40px のまま。1 件（80%・70%）・3 件（80%）・別の所の 2 件（100%、2 組）で、名札が報の数だけ画面の中に在り、全部の × 印と陸に重ならず、ほかの名札と 8px 以上離れる。北緯 24・東経 140 の 6 件（80%）で、上の端へ出る名札が無く、入らない名札が下へ出たまま"
+        "behavior": "受入条件。作者の答え「A 画面の中へ寄せる」は、表示スケール 80% の台湾付近の 1 件。1072・8px の数と、2 件以上・ほかの表示スケールは統合担当の決め（P4-EMAP-AC09 (1)）。reconstruction/test/map/map.test.ts に it 1 つ。台湾付近の 1 件が、100% では × 印の下端＋40px のまま、80% では下端が 1072。東経 137・北緯 21 と 25.7 の 2 件（100%）で、収まる 2 枚目は × 印の下端＋40px のまま。1 件（80%・70%）・3 件（80%）・別の所の 2 件（100%、2 組）で、名札が報の数だけ画面の中に在り、全部の × 印と陸に重ならず、ほかの名札と 8px 以上離れる。北緯 24・東経 140 の 6 件（80%）で、上の端へ出る名札が無く、入らない名札が下へ出たまま"
       }
     ],
     "requiredCommands": [

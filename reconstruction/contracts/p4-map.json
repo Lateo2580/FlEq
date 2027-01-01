@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "cfd52ad191e88fb8c342fd9cc9c5c0aba447aaac69c3c37baab17ecd1d03dcf5",
+    "sha256": "df87468a08d8cfa822b5feaab2d7e77b80cdb7c0e1d4c76eaa2d77d370ac2ce1",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -772,7 +772,7 @@
         ],
         "resolveBy": "表示設計 spec の DS-OPEN-125（図にして作者に聞く。Fable の親）。答えが無ければ表 §3 の 6 の仮の形で実装する",
         "requiredEvidence": [
-          "表示設計 spec の DS-OPEN-125。作者の答えは、右の列の手前へ 16px 寄せる（DS-MAP-80）と 2 枚目を 8px 下へ（DS-MAP-81）と、画面の下の端を越える 1 件の名札を画面の中へ寄せる（P4-EMAP-AC09）まで。名札を × 印の下に置く形と陸をよける処理は図の道具の置き方",
+          "表示設計 spec の DS-OPEN-125。作者の答えは、「案 C 右の列の手前へ寄せる」（DS-MAP-80）、「案 B 2 枚目を下へずらす」（DS-MAP-81）、画面の下の端を越える 1 件の名札を「A 画面の中へ寄せる」（P4-EMAP-AC09）まで。16px・8px は、初めの 2 つの選択肢の説明に在った数。名札を × 印の下に置く形と陸をよける処理は図の道具の置き方",
           "画面の下の端を越える名札は、作者の答え（2027-01-01「A 画面の中へ寄せる」）で画面の中へ上げる（P4-EMAP-AC09）。2 件以上が重なる時の置き場は統合担当の決めで、作者に図で見せていない",
           "§21 で足した字（P4-EMAP-AC09 の前の形）: 震央が近い地震が 3 件以上のとき、島の形を避ける動きと重なると 80% で 6 枚中 3 枚・100% で 2 枚が画面の下から出る（作業の記録の prep-1214/notes/p4-figures.md）",
           "利用者に出る差: 仮の形では、震央が陸の近くにある地震の名札が × 印から下へ離れ、震央が近い地震が 3 件以上あると名札が縦に並び、画面の下に入らない名札は離れた所へ上がる（P4-EMAP-AC09）。× 印どうしの重なりは残る",
