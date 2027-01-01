@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "fff78e28a353f51e179a37d2a038319aa900b78c6f5e844c9cc47d737ef492b2",
+    "sha256": "c6aa8899fc313c0c2fea0e3cb1479cb096b15a6f0a44157cd8662e69dc311664",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -88,7 +88,7 @@
     "contractId": "P4-RIGHT-NAME-BOX-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）で、緊急地震速報のカードに覆われ、左へずれて暗くなった右の列の警報のカードに、縦書きの名前の箱を出す。今は、見えているのがカードの左の端の 96px だけで、特別警報が出ているのか警報だけなのかが読みにくい。直した後は、暗くない「特別警報」「危険警報」「警報」の箱が、その 96px の所に出る。左の列の箱（P4-COVERED-NAME-001）と同じ 1 つの決まりを両方の列に使い、列で違えるのは横の場所だけ。箱に掛かる上の中央の長い行は 2 行に折る。残る差は AC07 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "666274188fd56d6bd75d1493a021d7bb868e5978",
     "cleanTreeRequired": true,
     "readPaths": [
       "reconstruction/contracts/p4-warning-arrive.json",
