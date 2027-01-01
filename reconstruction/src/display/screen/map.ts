@@ -234,13 +234,14 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     .sort((a, b) => LETTERS.indexOf(a.letter) - LETTERS.indexOf(b.letter) || (a.id < b.id ? -1 : a.id > b.id ? 1 : 0));
   const placed: Box[] = [];
   const textBoxes = [...labels.values()].map((label) => label.box);
+  const at = (epi: NonNullable<MapForecastReport["epi"]>): readonly [number, number] => { const [x, y] = project(epi.lon, epi.lat); return [view.scale * x + view.tx, view.scale * y + view.ty]; };
+  const crosses = shown.map((report) => boxAt(...at(report.epi), LAYOUT.map.mark.box, LAYOUT.map.mark.box));
   const marks: ShellMapMark[] = shown.map((report) => {
     const token = report.training ? "ink-muted" : lettered ? `eq-${report.letter.toLowerCase()}` : "epicenter";
     const base = { id: report.id, lat: report.epi.lat, lon: report.epi.lon, token, kind: "eewEpicenter" as const, letter: lettered ? report.letter : null };
     if (report.name == null) return { ...base, label: null };
     const [w, h] = nameSize(report.name, lettered, report.training);
-    const [px, py] = project(report.epi.lon, report.epi.lat);
-    const mx = view.scale * px + view.tx, my = view.scale * py + view.ty;
+    const [mx, my] = at(report.epi);
     // x（表 §3 の 6 (c)）: × 印の x を中心に、列の端から 16px 内側へ寄せる
     let cx = mx;
     if (cx + w / 2 > input.columnEdges.right - n.column) cx = input.columnEdges.right - n.column - w / 2;
@@ -249,12 +250,20 @@ function forecastLayer(input: MapForecastInput, view: MapView, shape: AreaShapeL
     let cy = my + LAYOUT.map.mark.box / 2 + n.below + h / 2;
     const previous = placed.at(-1);
     if (previous != null && overlaps(boxAt(cx, cy, w, h), previous)) cy = previous.y1 + n.gap + h / 2;
-    // 区域・県の形と字は限られた範囲にあり、cy は毎回 1px 以上増えるので、その下端を越えれば必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
-    for (;;) {
-      const box = boxAt(cx, cy, w, h), other = placed.find((item) => overlaps(item, box));
-      if (other != null) { cy = other.y1 + n.gap + h / 2; continue; }
-      if (!textBoxes.some((item) => overlaps(item, box)) && !hitsLand(box, areas, view) && !hitsLand(box, prefs, view)) break;
-      cy += 1;
+    // dir の向きへ、ほかの名札は 8px 離して越え、marks（× 印の箱）・区域の字・区域・県の形は 1px ずつ越える。どれも限られた範囲にあり、y は毎回 1px 以上同じ向きへ動くので、必ず抜ける（名札は 6 枚まで・1 枚あたり地図の高さの px 数ほどの回数）
+    const clear = (from: number, dir: 1 | -1, marks: readonly Box[]): number => {
+      for (let y = from; ;) {
+        const box = boxAt(cx, y, w, h), other = placed.find((item) => overlaps(item, box));
+        if (other != null) y = (dir === 1 ? other.y1 : other.y0) + dir * (n.gap + h / 2);
+        else if (![...textBoxes, ...marks].some((item) => overlaps(item, box)) && !hitsLand(box, areas, view) && !hitsLand(box, prefs, view)) return y;
+        else y += dir;
+      }
+    };
+    cy = clear(cy, 1, []);
+    // 画面の下の端を越える時は、端から 8px 上の所から上へ探す。上げた名札が × 印を隠さないように、× 印もよける。上の端まで空きが無ければ、下へ置いたまま（P4-EMAP-AC09）
+    if (cy + h / 2 > LAYOUT.screen.h) {
+      const raised = clear(LAYOUT.screen.h - n.gap - h / 2, -1, crosses);
+      if (raised >= h / 2) cy = raised;
     }
     placed.push(boxAt(cx, cy, w, h));
     return { ...base, label: { text: report.name, x: cx, y: cy, training: report.training } };
