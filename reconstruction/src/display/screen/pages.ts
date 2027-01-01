@@ -56,13 +56,12 @@ const faded = (lit: News["lit"]): News["lit"] => lit.flatMap(({ id, ticks }) => 
 // 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved が真の値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
 function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, back = false): PageState {
   const { tsunamiNews } = last;
-  // hold の間は段が上がっても戻さず、覚える段を不明（-1）にする。待つ間に区分が軽くなっても、後で必ず戻る（明るい区域が在る間の、最初の海岸の観測。P4-TSA-AC05 (2)）
-  const cardTurn = (id: string | undefined, kept: CardTurn, hold = false): CardTurn => {
+  const cardTurn = (id: string | undefined, kept: CardTurn): CardTurn => {
     if (id == null) return null;
-    const level = levels.get(id) ?? -1, same = kept?.id === id ? kept : null, rose = same != null && level > same.level, next = turn(rose && !hold ? null : same, frame.innerPageCount[id] ?? 0);
-    return next == null ? null : { ...next, id, level: rose && hold ? -1 : level };
+    const level = levels.get(id) ?? -1, next = turn(kept?.id === id && level <= kept.level ? kept : null, frame.innerPageCount[id] ?? 0);
+    return next == null ? null : { ...next, id, level };
   };
-  return { ...leftTurn(last, frame), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami, (tsunamiNews?.lit.length ?? 0) > 0),
+  return { ...leftTurn(last, frame), right: columnTurn(last.right, frame.pageCount.right), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami),
     // 1 ページ目へ戻したら、そこまでの新着は順番待ち（P4-TSA-AC05 (3)）
     ...(tsunamiNews == null ? {} : { tsunamiNews: { ...tsunamiNews, lit: faded(tsunamiNews.lit), wait: back ? tsunamiNews.wait.map((item) => ({ ...item, due: false })) : tsunamiNews.wait } }) };
 }
@@ -117,8 +116,8 @@ function lightRows({ wait, lit }: News, pageOf: (id: string) => number | undefin
 
 // 描く直前に、出すページと明るくする行を決める。next は last の番号で仮に組んだ画面、drawn は前に描いた画面。番号か明るい行が替わったら、呼ぶ側が組み直してから描くので、前のページは見えない（P4-SC3-AC03 (1)）。
 // first は「再開」「新着あり」を押した時と自動に戻った時の、その場の描画だけで真（P4-SC3-AC06）。状態に残すと、描く前に届いた値や覆いの解除まで、押した時の決まりで扱ってしまう
-function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: boolean, tsunami: TsunamiDraw = {}): PageState {
-  return settleTsunami(settleLeft(last, drawn, next, first), next, tsunami);
+function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: boolean, back = false, level = -1): PageState {
+  return settleTsunami(settleLeft(last, drawn, next, first), next, back, level);
 }
 function settleLeft(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: boolean): PageState {
   const { news } = last;
@@ -137,10 +136,9 @@ function settleLeft(last: PageState, drawn: ShellFrame | null, next: ShellArrang
   return { ...last, left: due.length > 0 && count > 1 ? { seconds: -1, stopped: null, ...(first ? last.left : null), page } : last.left, news: wait.length + after.lit.length === 0 && cut == null ? undefined : after };
 }
 
-// 津波のカードを描く時に要る物。back は 1 ページ目へ戻る前の印、level はいま描く値の段、drawnLevel は前に描いた値の段（tsunamiLevels）
-type TsunamiDraw = Readonly<{ back?: boolean; level?: number; drawnLevel?: number }>;
 const TSUNAMI = "tsunami:normal"; // 新着を持つカード
-function settleTsunami(last: PageState, next: ShellArranged, { back = false, level, drawnLevel }: TsunamiDraw): PageState {
+// back は 1 ページ目へ戻る前の印、level はいま描く値の段（tsunamiLevels）
+function settleTsunami(last: PageState, next: ShellArranged, back: boolean, level: number): PageState {
   const { tsunamiNews: news } = last;
   if (news == null) return last;
   const turned = last.tsunami?.id === TSUNAMI ? last.tsunami : null, count = next.innerPageCount[TSUNAMI] ?? 0, hold = back || next.cards.find((card) => card.id === TSUNAMI)?.dimmed !== false;
@@ -149,9 +147,9 @@ function settleTsunami(last: PageState, next: ShellArranged, { back = false, lev
   const { wait, lit } = lightRows(news, pageOf, page, hold, (id) => !hold && pageOf(id) === page), on = new Set([...wait, ...lit].map(({ id }) => id));
   // 明るさが終わる前にページから外れた区域は、順番待ちへ戻す（P4-TSA-D-PUSHED）。描けた後に残った新着も順番待ちで、後から行き先にならない（P4-TSA-D-UNSEEN）
   const waiting = [...wait.map((item) => ({ ...item, due: hold && item.due })), ...news.lit.filter(({ id }) => !on.has(id)).map(({ id }) => ({ id, value: 0, due: false }))];
-  // 区分の上がりは済んだ事にし、最初の海岸の観測（段の奇数）が出た時だけ、不明（-1）にして後で戻す。軽くなるのと同時に出た時は戻さない（P4-TSA-D-LEVEL、P4-TCD-AC05 (3)）
-  const now = level ?? -1, before = turned?.level ?? drawnLevel ?? now, seen = now > before && now % 2 === 1 && before % 2 !== 1 ? -1 : now;
-  return { ...last, tsunami: due.length > 0 && count > 1 ? { id: TSUNAMI, page, seconds: -1, level: seen } : last.tsunami, tsunamiNews: waiting.length + lit.length === 0 ? undefined : { wait: waiting, lit, cut: null } };
+  // 替えた時と、明るい区域が在る間（この描画で外れた時も）は、段を見た事にして 1 ページ目へ戻さない（P4-TSA-D-LEVEL）
+  const tsunami = due.length > 0 && count > 1 ? { id: TSUNAMI, page, seconds: -1, level } : turned != null && news.lit.length + lit.length > 0 ? { ...turned, level } : last.tsunami;
+  return { ...last, tsunami, tsunamiNews: waiting.length + lit.length === 0 ? undefined : { wait: waiting, lit, cut: null } };
 }
 
 // 出ているページのほかに、まだ出ていない新着の行が在るか（P4-SC3-AC05 (1)）

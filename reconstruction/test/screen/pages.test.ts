@@ -426,7 +426,7 @@ function tsunamiScreen(start: Sea, page = 1, left = NONE.left) {
   };
   const shown = () => (pages.tsunami == null ? 1 : Math.min(pages.tsunami.page, Math.max(sheet.count, 1) - 1) + 1);
   const self = {
-    paint: (next: Sea = sheet) => { sheet = next; pages = settlePages(pages, frame, compose(), false, { back, level: levels(sheet).get("tsunami:normal"), drawnLevel: frame == null ? undefined : levels(drawn).get("tsunami:normal") }); frame = compose(); drawn = sheet; return self; },
+    paint: (next: Sea = sheet) => { sheet = next; pages = settlePages(pages, frame, compose(), false, back, levels(sheet).get("tsunami:normal")); frame = compose(); drawn = sheet; return self; },
     // 受けるだけ。moved は、観測点のページが描いてある時に観測の見出しが替わった印（stationsMoved）
     take: (next: Sea, fresh: readonly string[] = [], gone: readonly string[] = [], moved = false) => { sheet = next; back ||= moved; pages = arrivePages(pages, { fresh, gone }, "tsunamiNews"); return self; },
     first: (next: Sea) => { sheet = next; pages = firstTsunami(pages); return self; },
@@ -464,18 +464,22 @@ describe("P4-TSA-T02 津波のカードは、新着の区域のページへす�
     expect(tsunamiScreen({ count: 7, id: "tsunami:training" }, 5).first({ count: 7, id: "tsunami:training" }).paint().at()).toEqual([5, ""]);
   });
 
-  it("(c) 区分の上がりでは戻り直さず、最初の海岸の観測は、明るさが終わってから 1 ページ目へ戻る", () => {
-    const raised = (level: number) => tsunamiScreen({ count: 7, level: 4 }, 5).take({ rows: { a: 3 }, count: 7, level }, ["a"]).paint(), seen = { rows: { a: 3 }, count: 7, level: 7 };
-    const plain = raised(6);
-    expect([plain.run(12).at(), plain.run(1).at()]).toEqual([[3, ""], [4, ""]]);
-    const together = raised(7), after = raised(6).run(2).paint(seen), dull = raised(6).run(10).paint(seen);
-    expect([together.run(7).at(), together.run(1).at(), together.run(11).at(), together.run(1).at()]).toEqual([[3, ""], [1, ""], [1, ""], [2, ""]]);
-    expect([after.run(4).at(), after.run(1).at(), after.run(1).at()]).toEqual([[3, "a"], [3, ""], [1, ""]]);
-    expect([dull.at(), dull.run(1).at()]).toEqual([[3, ""], [1, ""]]);
-    // 大津波警報（12）→ 津波警報（10）。観測が先に出て戻るのを待っていれば、後で軽くなっても戻る。軽くなるのと同時に出れば戻らない（P4-TCD-AC05 (3)）
-    const major = (level: number) => tsunamiScreen({ count: 7, level: 12 }, 5).take({ rows: { a: 3 }, count: 7, level }, ["a"]).paint(), fallen = { rows: { a: 3 }, count: 7, level: 11 };
-    for (const waiting of [major(13).run(2).paint(fallen).run(5), major(13).paint(fallen).run(7), major(12).run(2).paint({ ...fallen, level: 13 }).run(2).paint(fallen).run(3)]) expect([waiting.at(), waiting.run(1).at()]).toEqual([[3, ""], [1, ""]]);
-    for (const kept of [major(11).run(7), major(12).run(2).paint(fallen).run(5)]) expect([kept.at(), kept.run(5).at(), kept.run(1).at()]).toEqual([[3, ""], [3, ""], [4, ""]]);
+  it("(c) 替えた描画と、明るい区域が在る間は、区分の上がりでも最初の海岸の観測でも戻らず、番号の順に進む", () => {
+    // 段は、津波警報 4・大津波警報 6・観測が在れば +1
+    const lit = (level: number, start = 4) => tsunamiScreen({ count: 7, level: start }, 5).take({ rows: { a: 3 }, count: 7, level }, ["a"]).paint(), on = (level: number, a = 3): Sea => ({ rows: { a }, count: 7, level });
+    const onward: readonly (readonly [string, ReturnType<typeof tsunamiScreen>, number])[] = [
+      ["区分の上がりと同じ値", lit(6), 0], ["観測も同じ値", lit(7), 0], ["観測が 2 回後", lit(6).run(2).paint(on(7)), 2], ["観測の後で軽くなる", lit(7, 6).run(2).paint(on(5)), 2], ["軽くなるのと同時に観測", lit(5, 6), 0],
+      ["同じ 1 秒の内に暗くなる", lit(7).paint({ ...on(7), dark: true }), 0], ["観測の箱で区域が次のページへ移る", lit(6).paint(on(7, 4)), 0],
+    ];
+    for (const [name, shown, ran] of onward) expect([name, shown.run(12 - ran).at()[0], shown.run(1).at()[0]]).toEqual([name, 3, 4]);
+    // 待っていた観測が消え、別の区域が届く
+    const again = lit(7, 6).run(2).take({ rows: { a: 3, b: 5 }, count: 7, level: 6 }, ["b"]).paint();
+    expect([again.at(), again.run(12).at(), again.run(1).at()]).toEqual([[5, "b"], [5, ""], [6, ""]]);
+    // 明るい間に、名前の無い区域だけが上がり、その後に別の区域が届く
+    const twice = lit(5, 5).run(1).paint(on(7)).run(1).take({ rows: { a: 3, b: 2 }, count: 7, level: 7 }, ["b"]).paint();
+    expect([twice.at(), twice.run(12).at(), twice.run(1).at()]).toEqual([[2, "b"], [2, ""], [3, "a"]]);
+    // 明るさが終わった後は、次の処理で戻る（P4-TCD-AC05 (3)）
+    for (const shown of [lit(6).run(7).paint(on(7)), lit(4).run(10).paint(on(6))]) expect([shown.at(), shown.run(1).at()]).toEqual([[3, ""], [1, ""]]);
   });
 
   it("(d) 観測点のページで続報と新着が重なると、どの順でも 1 ページ目へ戻り、新着は順番で明るい", () => {

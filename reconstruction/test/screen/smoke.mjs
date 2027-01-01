@@ -1326,7 +1326,7 @@ async function run() {
   check("P4-TSS-T04 描く前に値を 2 つ受けても、次の 1 秒の処理で 1 ページ目へ戻る", same(twice, ["16/24", true, true, true, true, "11/11", "1/11"]), JSON.stringify(twice));
 
   // 2/2 の観測点のページを見ている間に、同じ区分の区域の追加（一覧が 2 ページ目から 3 ページ目へずれる）と観測の続報が、描く前に続けて届く。逆の順、間に津波の替わらない値をはさむ列、左の列を止めた時も同じ。
-  // 区域のページを見ている間に、描く前に続報が届いた時は、番号が続く（P4-TSS-AC03 (4)）
+  // 区域のページを見ている間に、描く前に続報が届いた時は、1 ページ目へ戻らず、足された区域の在る 2 ページ目へ替わって、そこから 12 秒を数える（P4-TSS-AC03 (4)、P4-TSA-AC04）
   detailAnswer = pageOk([station(["海岸の観測点", "0.5m"], 0)]);
   const spread = (count, rev) => sea([forecast(["360", "361", "350", "370"].slice(0, count).map((c) => areaRow(c, "warning", "3m")))], [report(7, rev, 1)]), seen2 = {};
   for (const [name, page, held, steps] of [["追加→続報", 2, false, [[4, 1], [4, 2]]], ["続報→追加", 2, false, [[1, 2], [4, 2]]], ["追加→同じ値→続報", 2, false, [[4, 1], [4, 1], [4, 2]]], ["止めた列", 2, true, [[4, 1], [4, 2]]], ["区域のページ", 1, false, [[4, 1], [4, 2]]]]) {
@@ -1337,8 +1337,8 @@ async function run() {
     got.push(await release()); await settle(); await pagesAre(3); await turns(1); got.push(await pageOf()); await turns(page === 1 ? 6 : 11); got.push(await pageOf()); await turns(1); got.push(await pageOf()); seen2[name] = [got[0], got.slice(1, -3).every(Boolean), ...got.slice(-3)];
     if (held) { const back = await boxOf(".is-resume"); if (back != null) await tap(back.x, back.y); }
   }
-  check("P4-TSS-T04 観測点のページを見ている間に、描く前に区域の追加と観測の続報が続けて届いても、1 ページ目へ戻る。区域のページを見ている時は番号が続く", same(seen2, {
-    "追加→続報": ["2/2", true, "1/3", "1/3", "2/3"], "続報→追加": ["2/2", true, "1/3", "1/3", "2/3"], "追加→同じ値→続報": ["2/2", true, "1/3", "1/3", "2/3"], "止めた列": ["2/2", true, "1/3", "1/3", "2/3"], "区域のページ": ["1/2", true, "1/3", "1/3", "1/3"] }), JSON.stringify(seen2));
+  check("P4-TSS-T04 観測点のページを見ている間に、描く前に区域の追加と観測の続報が続けて届いても、1 ページ目へ戻る。区域のページを見ている時は、足された区域の在る 2 ページ目へ替わり、戻らない", same(seen2, {
+    "追加→続報": ["2/2", true, "1/3", "1/3", "2/3"], "続報→追加": ["2/2", true, "1/3", "1/3", "2/3"], "追加→同じ値→続報": ["2/2", true, "1/3", "1/3", "2/3"], "止めた列": ["2/2", true, "1/3", "1/3", "2/3"], "区域のページ": ["1/2", true, "2/3", "2/3", "2/3"] }), JSON.stringify(seen2));
   detailAnswer = noto; await show(sea([])); await turns(1); await show(sea([NIGHT], [report(2, 5, 0)]));
 
   // 5 秒: 下の限りは画面の時計で、上の限りは製品が渡す値で見る

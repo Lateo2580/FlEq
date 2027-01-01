@@ -770,9 +770,9 @@ function noteArrivals(): void {
 function composeFrame(nowMs: number, first: boolean): ShellFrame {
   const inputOf = (arrived: boolean) => ({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
   const last = pages, waiting = frame != null && unseen(last, frame), input = inputOf(waiting), trial = arrangeFrame(input);
-  pages = settlePages(last, frame, trial, first, last.tsunamiNews == null ? {} : { back: stationsBack, level: tsunamiLevels(client.snapshot).get("tsunami:normal"), drawnLevel: frameLevels.get("tsunami:normal") });
+  pages = settlePages(last, frame, trial, first, stationsBack, last.tsunamiNews == null ? -1 : tsunamiLevels(client.snapshot).get("tsunami:normal"));
   const arrived = unseen(pages, trial);
-  return pages.left === last.left && pages.tsunami === last.tsunami && pages.news?.lit === last.news?.lit && pages.tsunamiNews?.lit === last.tsunamiNews?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
+  return pages.left === last.left && pages.tsunami?.page === last.tsunami?.page && pages.news?.lit === last.news?.lit && pages.tsunamiNews?.lit === last.tsunamiNews?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
 }
 
 // その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す

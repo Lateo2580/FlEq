@@ -112,10 +112,11 @@ describe("P4-TSA-T01 新着の区域の判定", () => {
       ["番号で届いた区域が、名前だけで届く", [one("warning"), [report([], "normal", [["石川県能登", "warning"]])], one("warning")], ["初", 0, 0]],
       ["番号も名前も無い予報をはさむ", [one("warning"), lost, one("warning")], ["初", 0, 1]],
       ["AC02 (5) 保存なしの起動し直し", [FIRST, empty, SECOND, SECOND, noto("360 361", "", "", "")], ["初", 0, "初", 0, 1]],
+      ["若干の海面変動だけ（カードは出ない）の後に、初めて 10 区域が出る", [noto("", "", "", "360 361"), noto("", "340 341 350 360 361 370 520 240 102 110", "", ""), noto("", "", "", "360")], [0, "初", 0]],
       ["AC02 (6) 全部解除の後の出し直し", [one("warning"), empty, one("warning")], ["初", 0, "初"]],
       ["訓練だけの値をはさむ", [FIRST, drill, SECOND, one("majorWarning")], ["初", 0, "初", 0]],
       ["型と違う値をはさむ", [FIRST, null, [null], [{ operation: "normal", rows: [...SECOND[0].rows, null], unkeyed: [] }], SECOND], ["初", 0, 0, 0, 9]],
-      ["判定に使う欄（運用区分・区分・番号）が型と違う値をはさむ", [one("warning"), [{}], [...one("majorWarning"), {}], [report([row("360", "ほか")])], one("warning"), [report([{ ...row("360", "warning"), c: null as unknown as string }])], one("majorWarning")], ["初", 0, 0, 0, 0, 0, 1]],
+      ["判定に使う欄（運用区分・区分・番号）が型と違う値をはさむ", [one("warning"), [{}], [{ ...one("warning")[0], operation: ["normal"] }], [report([{ ...row("360", "warning"), k: ["warning"] as unknown as string }])], [...one("majorWarning"), {}], [report([row("360", "ほか")])], one("warning"), [report([{ ...row("360", "warning"), c: null as unknown as string }])], one("majorWarning")], ["初", 0, 0, 0, 0, 0, 0, 0, 1]],
     ];
     for (const [name, values, want] of table) expect([name, play(...values)]).toEqual([name, want]);
     // 大津波警報 → 津波警報（下がっただけ）ではやめず、津波注意報より下と、無くなった時にやめる
