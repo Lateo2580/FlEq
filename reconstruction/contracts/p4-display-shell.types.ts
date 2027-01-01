@@ -9,7 +9,7 @@ export type ShellRect = Readonly<{ x: number; y: number; w: number; h: number }>
 export type ShellColumn = "left" | "right";
 
 // 字の 1 区切り。text は wire の字のまま text node でだけ入れる（P2-A9-AC08）。token は tokens.ts の固定表の鍵で、class へは表で写す。
-export type ShellText = Readonly<{ kind: "text"; text: string; token: string | null }>;
+export type ShellText = Readonly<{ kind: "text"; text: string; token: string | null; id?: string }>; // id は津波の区域の名前と到達の字だけが持つ（P4-TSA-AC06 (1)）
 // 割りの単位（DS-PAGE-13）。height はカードが宣言した高さ。continuation は、この行からページが始まるときに前へ出し直す行（府県の見出しと種別の組など）。
 // token は行の class（見出しの行・行の区切り）を字と同じ固定表で引く鍵で、null なら付けない。id は本文の行（forms の body・inner の各ページ・opened.rows）が表す対象の id で、head・continuation・飾りの行は null、1 つの形の body・1 つの inner の全部のページ・opened.rows の中で null でない id は重ならない（字はカードの契約が作る、P4-ST-D-ROW-ID）。
 export type ShellRow = Readonly<{ id: string | null; height: number; token: string | null; texts: readonly ShellPart[]; continuation: readonly ShellRow[] }>;
@@ -89,7 +89,7 @@ export type ShellFrameInput = Readonly<{ state: ShellClientState; nowMs: number;
 export type ShellFrame = Readonly<{
   shell: ShellState; scale: MapDisplayScale; statusLeft: number | null; // scale はこの frame を組んだ表示スケール（描く側と、押した点を読む側はこの値だけを使う、P4-DSC-AC02 (4)）。statusLeft は上の中央の行を左へ寄せる時の左の端（画面の px）で、中央に置く時は null（P4-DSC-AC03 (10)）。clock・cards・cover・more・resumeLeft・opened と status の行の高さは縮める前の px、map・marks は画面の px
   clock: Readonly<{ rect: ShellRect; date: string; time: string; sec: string }>; status: readonly ShellRow[];
-  // rowPages は左の列の本文の行の id と、その行のあるページ（0 から。送らないページの行は無い。P4-SC3-AC01）。eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001。作れなかったカードは入らない、P4-SCF-AC02）。
+  // rowPages は左の列の本文の行の id と、その行のあるページ（0 から。送らないページの行は無い。P4-SC3-AC01）と、津波のカードの区域の id と、その区域の始まる、カードの中のページ（P4-TSA-AC03）。eew は frame に置いた緊急地震速報のカードの id（slot の順、6 まで。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001。作れなかったカードは入らない、P4-SCF-AC02）。
   cards: readonly ShellDrawCard[]; cover: readonly ShellRect[]; pageCount: Readonly<Record<ShellColumn, number>>; rowPages: Readonly<Partial<Record<string, number>>>; innerPageCount: Readonly<Partial<Record<string, number>>>; eew: readonly string[];
   map: readonly ShellMapPaint[]; marks: readonly ShellMapMark[]; mapTitle: string | null; // map は予測震度の塗りと、津波の線（layer が tsunamiArea。線の file が読めた間だけ、P4-TSL-AC01）。P4-MAP-AC07: 札「予測震度」（無ければ null）
   // 件数の箱（「緊急地震速報 ほか N 件」、DS-LAYOUT-31）。カードが 6 枚（作れなかったカードを含む）で 1 枚以上が出て、omitted が 1 以上の間だけ、ほかは null。N は omitted に作れなかった枚数を足した数（P4-EEW2-AC08 (2)、P4-SCF-AC02 (3)）

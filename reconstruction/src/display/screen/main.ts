@@ -5,7 +5,7 @@ import type { ShellClientState, ShellDrawCard, ShellFrame, ShellMapShapes, Shell
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { arrangeFrame, receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, tsunamiArrivals, type SeenQuakes, type SeenTsunami } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -63,8 +63,8 @@ let client: ShellClientState = { snapshot: null, unsupported: false, changed: []
 let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 // ページの番号と秒（P4-SCENE-001）。替えるのは 1 秒ごとの処理（turnPages）と押下（pressPage）と、新着を描く直前（render の settlePages、P4-SC3-AC03 (1)）だけで、受信の処理は新着を足すだけ（P4-SCN-AC02 (4)）
 // shell とは別に持つ。shell は替わると描く前の押下を捨てる印を兼ねるので、番号を入れると 12 秒ごとに押下が効かなくなる（P4-SCN-D-STATE）
-let pages: PageState = { left: null, right: null, eew: null, tsunami: null }; let seen: SeenQuakes | null = null; // seen は見た地震の番号（P4-SC3-AC02）
-const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: Object.fromEntries([pages.eew, pages.tsunami].flatMap((turn) => (turn == null ? [] : [[turn.id, turn.page]]))), lit: pages.news?.lit.map((item) => item.id) });
+let pages: PageState = { left: null, right: null, eew: null, tsunami: null }; let seenTsunami: SeenTsunami = null; let seen: SeenQuakes | null = null; // seen は見た地震の番号（P4-SC3-AC02）
+const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: Object.fromEntries([pages.eew, pages.tsunami].flatMap((turn) => (turn == null ? [] : [[turn.id, turn.page]]))), lit: [...(pages.news?.lit ?? []), ...(pages.tsunamiNews?.lit ?? [])].map((item) => item.id) });
 let day = clockText(Date.now(), false).date; let frame: ShellFrame | null = null, frameLevels: ReturnType<typeof eewLevels> = new Map(); // frameLevels は frame を描いた値の段。受けただけの値の段を使うと、段が下がって上がる間に 1 秒の処理が重なり、1 ページ目へ戻らない（P4-SCN-AC03 (1)）
 // 接続（P4-SCREEN-RECONNECT-001）。時刻はブラウザの単調な時計で、heardAt の 0 はページを開いた時（P4-SR-AC01 (3)）
 let link: Readonly<{ source: EventSource; end: () => void }> | null = null;
@@ -681,10 +681,11 @@ function blink(lit: boolean): void {
 // 左の列に、ページごとに高さの違うカードを入れる契約は、送った後に receiveShell と同じ「覆いで戻す判定」を当てる（今の左の列は津波と地震 24時間で、津波のカードは中のどのページも同じ高さ〔P4-TCD-AC05 (6)〕、地震のカードはどのページも同じ高さなので、覆いは送りで替わらない。P4-SCN-D-SHELL）
 function turnPages(shown: ShellFrame): boolean {
   if (panel != null && ++panelIdle >= IDLE_TICKS) closePanel(); const last = pages, before = shownPages().stopped, inner = (turn: PageState["eew"]) => (turn == null ? 1 : shown.innerPageCount[turn.id] ?? 1), counts = { ...shown.pageCount, eew: inner(last.eew), tsunami: inner(last.tsunami) };
-  pages = nextPages(last, shown, frameLevels, stationsBack); stationsBack = false;
+  // 1 ページ目へ戻す時は、まだ描いていない値の段も見た事にする。描いた後に、同じ観測でもう 1 度戻らない（P4-TSA-AC05 (3)）
+  const back = stationsBack; pages = nextPages(last, shown, back ? new Map([...frameLevels, ...tsunamiLevels(client.snapshot)]) : frameLevels, back); stationsBack = false;
   const { stopped } = shownPages();
   // 1 ページに減った列の「停止中」は、減った画面を描いた時に消えている
-  return last.news?.lit.length !== pages.news?.lit.length || (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew", "tsunami"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
+  return last.news?.lit.length !== pages.news?.lit.length || last.tsunamiNews?.lit.length !== pages.tsunamiNews?.lit.length || (back && pages.tsunamiNews != null) /* 戻る前は明るくしていないので、番号が同じでも描き直す */ || (["left", "right"] as const).some((key) => shown.pageCount[key] > 1 && before[key] !== stopped[key]) || (["left", "right", "eew", "tsunami"] as const).some((key) => Math.min(last[key]?.page ?? 0, counts[key] - 1) !== (pages[key]?.page ?? 0));
 }
 
 // ページの操作の上の押下なら、ページだけを替えて真を返す。新しい値を受けてから描くまでの間は、何も替えない（P4-SC2-AC05 (4)(5)）
@@ -720,7 +721,7 @@ function syncShell(): void { shell = { ...receiveShell({ state: client, nowMs: D
 // ---- 津波の観測点の表（P4-TSUNAMI-STATIONS-001）。順と状態は stations.ts が決め、ここは要求を出して止めるだけ ----
 const STATIONS_SLOW_MS = 5_000;
 let stations: StationState = NO_STATIONS, stationsRequest: AbortController | null = null;
-// stationsShown は最後に描いた画面が観測点のページだった印、stationsBack はその時に見出しの組が替わった印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
+// stationsShown は最後に描いた画面が観測点のページだった印、stationsBack はその時に見出しの組が替わったか、最初の海岸の観測が出た印。番号を替えるのは次の 1 秒の処理だけ（P4-TSS-D-RETURN-WHEN）
 let stationsShown = false, stationsBack = false;
 
 // 要求が替わった時だけ、前の要求を打ち切って次を出す
@@ -761,15 +762,17 @@ function noteArrivals(): void {
   if (client.snapshot == null) return;
   const found = arrivals(seen, client.snapshot, client.changed.includes("earthquake"), Date.now());
   seen = found.seen; pages = arrivePages(pages, found);
+  const sea = tsunamiArrivals(seenTsunami, client.snapshot, client.changed.includes("tsunami"));
+  seenTsunami = sea.seen; stationsBack ||= sea.coast; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
 }
 
 // 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）
 function composeFrame(nowMs: number, first: boolean): ShellFrame {
   const inputOf = (arrived: boolean) => ({ state: client, nowMs, ...shownPages(), arrived, shell, silent, map: mapShapes(), tsunamiLines: linesRead(), stations: stations.tables });
   const last = pages, waiting = frame != null && unseen(last, frame), input = inputOf(waiting), trial = arrangeFrame(input);
-  pages = settlePages(last, frame, trial, first);
+  pages = settlePages(last, frame, trial, first, stationsBack, last.tsunamiNews == null ? -1 : tsunamiLevels(client.snapshot).get("tsunami:normal"));
   const arrived = unseen(pages, trial);
-  return pages.left === last.left && pages.news?.lit === last.news?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
+  return pages.left === last.left && pages.tsunami?.page === last.tsunami?.page && pages.news?.lit === last.news?.lit && pages.tsunamiNews?.lit === last.tsunamiNews?.lit && arrived === waiting ? screenFrame(input, trial) : screenFrame(inputOf(arrived));
 }
 
 // その場で描く（P4-SC3-AC06 (3)）。予約した描画は取り消す

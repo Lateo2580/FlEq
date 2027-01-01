@@ -1,8 +1,12 @@
 import { describe, expect, it } from "vitest";
 
 import type { ShellClientState } from "../../contracts/p4-display-shell.types";
-import { arrivals } from "../../src/display/screen/arrivals";
+import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import { areaName } from "../../src/display/screen/area-names";
+import { arrivals, tsunamiArrivals } from "../../src/display/screen/arrivals";
 import { acceptSnapshot } from "../../src/display/screen/client";
+import { emptyTsunami, fixture, projected, wire } from "../display-wire/display-wire-fixture";
+import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture";
 
 const KEYS = ["eew", "tsunami", "earthquake", "weatherCurrent", "weatherTimeseries", "nankai", "volcano", "landslide", "flood", "briefing", "localBulletins", "typhoon"];
 type Quake = Readonly<{ eventId: string; operation: string; reportTime: string | null; maxInt: unknown; cancelled: boolean }>;
@@ -58,4 +62,110 @@ describe("P4-SC3-T01 新しい地震の判定", () => {
       expect([arrivals(seen, shut, false, Date.parse(at("12:00", "09"))), read]).toEqual([{ seen, fresh: [], gone: [] }, 0]);
     }
   });
+});
+
+// P4-TSA-T01 受入条件（P4-TSA-AC01・AC02）
+describe("P4-TSA-T01 新着の区域の判定", () => {
+  type Row = Readonly<{ c: string; k: string; h: string | null; cut: boolean }>;
+  const row = (c: string, k: string, h: string | null = null, cut = false): Row => ({ c, k, h, cut });
+  const report = (rows: readonly Row[], operation = "normal", unkeyed: readonly (readonly [string, string])[] = []) => ({ eventId: "A", reportTime: null, operation, unkeyed: unkeyed.map(([text, k]) => ({ name: { text, cut: false }, k })),
+    rows: rows.map(({ c, k, h, cut }) => ({ c, k, first: { raw: null, cond: null }, h: h == null ? null : { v: "NaN", desc: h, cut } })) });
+  const value = (forecasts: unknown, observations: unknown = []): DisplayWireSnapshot => ({ current: { tsunami: { wire: { forecasts, observations } } } }) as unknown as DisplayWireSnapshot;
+  // 値を順に採り、値ごとの新着の数（2 つ目の字は初めて出た印）
+  const play = (...values: readonly unknown[]) => {
+    let seen: Parameters<typeof tsunamiArrivals>[0] = null;
+    return values.map((forecasts) => { const found = tsunamiArrivals(seen, value(forecasts), true); seen = found.seen; return found.first ? "初" : found.fresh.length; });
+  };
+  const codes = (k: string, text: string): Row[] => text.split(" ").filter(Boolean).map((code) => row(code, k));
+  const noto = (major: string, warning: string, advisory: string, forecast: string) => [report([...codes("majorWarning", major), ...codes("warning", warning), ...codes("advisory", advisory), ...codes("forecast", forecast)])];
+  // 区分は実配信（P4-TSL-T01 の表と同じ字）
+  const FIRST = noto("", "340 341 350 360 361", "111 200 230 240 370 500 520 540 550 551 700", "101 102 110 120 201 202 711 720 730 731");
+  const SECOND = noto("360", "240 340 341 350 361 370 520", "102 110 111 200 230 500 540 550 551 700 711 720 731", "101 120 201 202 730");
+
+  it("能登の 7 通・見本の 15:12・高さの表・覚える値", async () => {
+    const all = "102 110 111 200 230 240 340 341 350 360 361 370 500 520 540 550 551 700 711 720 731";
+    expect(play(FIRST, SECOND, noto("", "240 340 341 350 360 361 370 520", "102 110 111 200 230 500 540 550 551 700 711 720 731", "101 120 201 202 730"), noto("", "", all, "101 120 201 202 730"),
+      noto("", "", all.replace(" 711 720", ""), "101 120 201 202 711 720 730"), noto("", "", all.replace(" 551 700 711 720", ""), "101 120 201 202 551 700 711 720 730"), [])).toEqual(["初", 9, 0, 0, 0, 0, 0]);
+    const { seen } = tsunamiArrivals(null, value(FIRST), true), named = (text: string) => text.split(" ").map((code) => `tsunami-area:${areaName("tsunamiArea", code)}`).sort();
+    expect([...tsunamiArrivals(seen, value(SECOND), true).fresh].sort()).toEqual(named("360 240 370 520 102 110 711 720 731"));
+
+    // 見本 15:00 → 15:12 の 23 件は、電文の字から数えた
+    const real = async (file: string) => { const step = receive(emptyTsunami(), decodeFixture(file, "VTSE41"), clock(Date.parse(/<ReportDateTime>([^<]+)/.exec(fixture(file))![1]) + 1000)); return projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot; };
+    const before = tsunamiArrivals(null, await real("32-39_11_09_250206_VTSE41"), true).seen;
+    expect([...tsunamiArrivals(before, await real("32-39_11_11_250206_VTSE41"), true).fresh].sort()).toEqual(SAMPLE.map((name) => `tsunami-area:${name}`).sort());
+
+    // 1 区域の、値ごとの高さ。無い高さは null、途中で切れた字は「…」
+    const heights: readonly (readonly [heights: readonly (string | null)[], count: number])[] = [
+      [["５ｍ", "１０ｍ"], 1], [["１０ｍ", "１０ｍ超"], 1], [["５ｍ", "５ｍ以上"], 1], [["１０ｍ超", "１０ｍ"], 0], [["５ｍ", "５ｍ"], 0], [["５ｍ以上", "５ｍ超"], 0], [["巨大", "１０ｍ超"], 0], [["高い", "３ｍ"], 0], [[null, "５ｍ"], 0], [["不明", "５ｍ"], 0],
+      [["５ｍ", "巨大"], 0], [["３ｍ", "高い"], 0], [["５ｍ", null], 0], [["５ｍ", "不明"], 0], [["５ｍ", "１０…"], 0],
+      [["５ｍ", null, "１０ｍ"], 1], [["５ｍ", "不明", "１０ｍ"], 1], [["５ｍ", "９…", "１０ｍ"], 1], [["５ｍ", null, "５ｍ"], 0], [["５ｍ", "巨大", "１０ｍ"], 0], [["３ｍ", "高い", "５ｍ"], 0],
+      [["５ｍ", "１０ｍ", "５ｍ", "１０ｍ"], 1],
+    ];
+    const one = (k: string, h: string | null = null) => [report([h?.endsWith("…") ? row("360", k, h.slice(0, -1), true) : row("360", k, h)])];
+    for (const [steps, count] of heights) expect([steps, play(...steps.map((h) => one("majorWarning", h))).at(-1)]).toEqual([steps, count]);
+
+    const twice = (main: string) => [report([row("360", "warning", "５ｍ")]), report([row("360", "warning", main)])], lost = [report([], "normal", [["", "warning"]])], empty: unknown[] = [], drill = [report([row("360", "warning")], "training")];
+    const table: readonly (readonly [string, readonly unknown[], readonly (string | number)[]])[] = [
+      ["津波警報と区分不明は同じ重さ", [one("warning"), one("unknown"), one("warning")], ["初", 0, 0]],
+      ["下がって、また上がる", [one("advisory"), one("warning"), one("advisory"), one("warning")], ["初", 1, 0, 1]],
+      ["2 つの予報の片方だけが上がる", [twice("５ｍ"), twice("１０ｍ"), twice("１０ｍ")], ["初", 1, 0]],
+      ["番号で届いた区域が、名前だけで届く", [one("warning"), [report([], "normal", [["石川県能登", "warning"]])], one("warning")], ["初", 0, 0]],
+      ["番号も名前も無い予報をはさむ", [one("warning"), lost, one("warning")], ["初", 0, 1]],
+      ["AC02 (5) 保存なしの起動し直し", [FIRST, empty, SECOND, SECOND, noto("360 361", "", "", "")], ["初", 0, "初", 0, 1]],
+      ["若干の海面変動だけ（カードは出ない）の後に、初めて 10 区域が出る", [noto("", "", "", "360 361"), noto("", "340 341 350 360 361 370 520 240 102 110", "", ""), noto("", "", "", "360")], [0, "初", 0]],
+      ["AC02 (6) 全部解除の後の出し直し", [one("warning"), empty, one("warning")], ["初", 0, "初"]],
+      ["訓練だけの値をはさむ", [FIRST, drill, SECOND, one("majorWarning")], ["初", 0, "初", 0]],
+      ["型と違う値をはさむ", [FIRST, null, [null], [{ operation: "normal", rows: [...SECOND[0].rows, null], unkeyed: [], eventId: "A", reportTime: null }], SECOND], ["初", 0, 0, 0, 9]],
+    ];
+    for (const [name, values, want] of table) expect([name, play(...values)]).toEqual([name, want]);
+    // 大津波警報 → 津波警報（下がっただけ）ではやめず、津波注意報より下と、無くなった時にやめる
+    const high = tsunamiArrivals(null, value(one("majorWarning")), true).seen, goneOn = (forecasts: unknown) => tsunamiArrivals(high, value(forecasts), true).gone;
+    expect([goneOn(one("warning")), goneOn(one("forecast")), goneOn([report([row("370", "warning")])]), goneOn([])]).toEqual([[], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"]]);
+    // 読む欄ごとに、型と違う値を 2 つの津波警報の間にはさむ。前の値を保つので、次の津波警報は 0 件、大津波警報は 1 件
+    const good = one("warning", "５ｍ")[0], area = good.rows[0], height = { v: "NaN", desc: "１０ｍ", cut: false }, nameless = { name: { text: "石川県能登", cut: false }, k: "majorWarning" };
+    // 津波注意報以上の行と、若干の海面変動だけの行（中を読まずに「予報が無い」と読める形）の両方で見る
+    const kinds = ["warning", "forecast"], rowsOf = (...changes: readonly object[]) => kinds.flatMap((k) => changes.map((change) => [{ ...good, rows: [{ ...area, k, ...change }] }])), unkeyedOf = (...changes: readonly object[]) => kinds.flatMap((k) => changes.map((change) => [{ ...good, rows: [{ ...area, k }], unkeyed: [{ ...nameless, k, ...change }] }]));
+    const wrong: Readonly<Record<string, readonly unknown[]>> = {
+      "報の並び": [null, "", {}], "報": [[null], [{}], [good, {}]], "operation": [[{ ...good, operation: ["normal"] }], [{ ...good, operation: "ほか" }]],
+      "rows": [[{ ...good, rows: "" }], [{ ...good, rows: null }], [{ ...good, rows: [null] }]], "unkeyed": [[{ ...good, rows: [], unkeyed: "" }], [{ ...good, unkeyed: null }], [{ ...good, unkeyed: [null] }]],
+      "c": rowsOf({ c: null }, { c: ["360"] }), "k": [...rowsOf({ k: ["majorWarning"] }, { k: "ほか" }, { k: null }), ...unkeyedOf({ k: ["majorWarning"] }, { k: null })],
+      "h": rowsOf({ h: undefined }, { h: "１０ｍ" }, { h: { ...height, v: null } }, { h: { ...height, desc: 10 } }, { h: { ...height, cut: "true" } }),
+      "first": rowsOf({ first: undefined }, { first: null }, { first: { raw: 0, cond: null } }, { first: { raw: null, cond: "" } }, { first: { raw: null, cond: { text: "", cut: 0 } } }), "name": unkeyedOf({ name: undefined }, { name: null }, { name: { text: null, cut: false } }, { name: { text: "石川県能登", cut: 0 } }),
+    };
+    for (const [field, values] of Object.entries(wrong)) for (const [at, bad] of values.entries()) expect([field, at, play([good], bad, [good], one("majorWarning", "５ｍ"))]).toEqual([field, at, ["初", 0, 0, 1]]);
+    // 型で許される null は読める。若干の海面変動だけなら、カードが無いので初めから
+    expect(rowsOf({ h: null }, { h: { ...height, desc: null } }, { first: { raw: null, cond: null } }, { first: { raw: "", cond: { text: "", cut: false } } }).map((value) => play([good], value, [good]))).toEqual([...Array(4).fill(["初", 0, 0]), ...Array(4).fill(["初", 0, "初"])]);
+    // 訓練の報の中は読まない
+    expect(play([good], [{ ...report([], "training"), rows: null }, ...one("majorWarning")])).toEqual(["初", 1]);
+    // 津波の分野が替わっていない値では、区域を読まない
+    let reads = 0;
+    const counted = { current: { get tsunami() { reads += 1; return value(SECOND).current.tsunami; } } } as unknown as DisplayWireSnapshot;
+    expect([tsunamiArrivals(seen, counted, false), reads]).toEqual([{ seen, fresh: [], gone: [], first: false, coast: false }, 0]);
+  });
+
+  it("最初の海岸の観測も、最後に読めた値とだけ比べる", () => {
+    const at = (k: string, event = "A") => ({ ...report([row("360", k, "３ｍ"), row("350", k, "３ｍ")]), eventId: event }), warning = [at("warning")], major = [at("majorWarning")], drill = [{ ...at("warning"), operation: "training" }];
+    const top = { h: { v: "1.2", desc: null, cut: false }, hCond: null }, found = { eventId: "A", operation: "normal", family: "VTSE51", top }, seen = [found];
+    type Value = readonly [forecasts: unknown, observations: unknown];
+    const watch = (...values: readonly Value[]) => {
+      let last: Parameters<typeof tsunamiArrivals>[0] = null;
+      return values.map(([forecasts, observations]) => { const got = tsunamiArrivals(last, value(forecasts, observations), true); last = got.seen; return `${got.first ? "初" : got.fresh.length}${got.coast ? "観" : ""}`; }).join(" ");
+    };
+    const far = { ...report([row("200", "advisory", "１ｍ")]), eventId: "B" }, torn = [{ ...major[0], rows: major[0].rows.map((item) => ({ ...item, first: null })) }];
+    const table: readonly (readonly [string, readonly Value[], string])[] = [
+      ["最初だけ", [[warning, []], [warning, seen], [warning, seen]], "初 0観 0"], ["引き上げと同じ値", [[warning, []], [major, seen]], "初 2観"], ["区分が下がるのと同じ値", [[major, []], [warning, seen]], "初 0観"],
+      ["1 秒の間に下がってから観測", [[major, []], [warning, []], [warning, seen]], "初 0 0観"], ["初めて出たカード・出し直し", [[warning, seen], [[], []], [warning, seen]], "初 0 初"], ["消えて、また出る", [[warning, seen], [warning, []], [warning, seen]], "初 0 0観"],
+      ["観測の在る値の間に、読めない予報", [[warning, seen], [[null], seen], [warning, seen]], "初 0 0"], ["最初の観測の前に、読めない大津波警報", [[warning, []], [torn, []], [[...warning, far], seen]], "初 0 1観"],
+      ["訓練 → 観測の在る通常 → 訓練", [[drill, []], [warning, seen], [drill, seen]], "0 初 0"], ["訓練の観測・ほかの津波の観測・沖合の観測・高さの無い観測", [[warning, []], ...[{ operation: "training" }, { eventId: "B" }, { family: "VTSE52" }, { top: null }].map((change): Value => [warning, [{ ...found, ...change }]])], "初 0 0 0 0"],
+      ["読めない観測を 1 秒ごとにはさむ", [[warning, seen], [warning, null], [warning, seen], [warning, null], [warning, seen]], "初 0 0 0 0"], ["観測が読めないまま最初の観測", [[warning, []], [warning, [{ ...found, top: "" }]], [warning, seen]], "初 0 0観"],
+    ];
+    for (const [name, values, want] of table) expect([name, watch(...values)]).toEqual([name, want]);
+    // 観測の在り無しを決める欄ごとに、型と違う大津波警報の値をはさむ。区域も変えない
+    const broken: Readonly<Record<string, readonly Value[]>> = {
+      "予報の eventId・reportTime": [{ eventId: 1 }, { reportTime: 0 }].map((change): Value => [[{ ...major[0], ...change }], seen]), "観測の並び・報": [undefined, null, "", [null], [{}]].map((value): Value => [major, value === undefined ? {} : value]),
+      "観測の欄": [{ operation: ["normal"] }, { eventId: 1 }, { family: "VTSE41" }, { top: undefined }, { top: "" }, ...[{ h: null }, { h: { ...top.h, v: null } }, { h: { ...top.h, desc: 1 } }, { h: { ...top.h, cut: 0 } }, { hCond: undefined }, { hCond: "" }, { hCond: { text: null, cut: false } }].map((change) => ({ top: { ...top, ...change } }))].map((change): Value => [major, [{ ...found, ...change }]]),
+    };
+    for (const [field, values] of Object.entries(broken)) for (const [i, bad] of values.entries()) expect([field, i, watch([warning, seen], bad, [major, seen]), watch([warning, []], bad, [warning, seen])]).toEqual([field, i, "初 0 2", "初 0 0観"]);
+  });
+  const SAMPLE = ["岩手県", "宮城県", "福島県", "茨城県", "千葉県九十九里・外房", "北海道太平洋沿岸東部", "千葉県内房", "北海道太平洋沿岸西部", "青森県日本海沿岸", "小笠原諸島", "東京湾内湾", "陸奥湾", "伊勢・三河湾", "北海道日本海沿岸南部", "淡路島南部", "愛媛県宇和海沿岸", "大分県豊後水道沿岸", "鹿児島県東部", "鹿児島県西部", "大東島地方", "大分県瀬戸内海沿岸", "沖縄本島地方", "宮古島・八重山地方"];
 });

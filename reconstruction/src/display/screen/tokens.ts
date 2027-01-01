@@ -108,6 +108,7 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   // 津波のカード（P4-TSUNAMI-CARD-001）。色は区分の token の名を is- の後ろに付けた class が持つ。訓練・試験と若干の海面変動は ink-muted
   ...Object.fromEntries(["tsunami-major", "tsunami-warning", "tsunami-advisory", "ink-muted", "ink"].flatMap((tone) => ["card", "head", "sub", "box", "bar", "num-xl", "num-l", "num-m", "num-s"].map((part) => [`tsunami-${part}-${tone}`, `fx-tsunami-${part.replace("-", " is-")} is-${tone}`]))),
   ...Object.fromEntries(["title", "when", "page", "train", "fixed", "names", "split", "rule", "line", "strong", "group", "areas", "name", "beside", "at", "word", "box-l", "box-s", "box-open", "open-m", "open-s", "foot", "low"].map((part) => [`tsunami-${part}`, `fx-tsunami-${part}`])), "tsunami-name-next": "fx-tsunami-name is-next",
+  ...Object.fromEntries(["name", "name-next", "beside", "at"].map((part) => [`tsunami-${part}-lit`, `fx-tsunami-${part.replace("-", " is-")} is-lit`])), // 新着の区域（P4-TSA-AC06）
   // 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）
   "warn-card": "fx-warns", "warn-head": "r-head fx-warn-head", "warn-title": "fx-warn-title", "warn-level": "fx-warn-level", "warn-row": "fx-warn-row", "warn-pref": "fx-warn-pref", "warn-line": "fx-warn-line", "warn-first": "fx-warn-line is-first",
   "warn-tag": "fx-warn-tag", ...Object.fromEntries(["lv3", "lv4", "lv5", "train"].map((kind) => [`warn-tag-${kind}`, `fx-warn-tag ${kind === "train" ? "is-train" : kind}`])),

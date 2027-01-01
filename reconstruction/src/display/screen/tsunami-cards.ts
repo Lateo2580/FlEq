@@ -84,30 +84,58 @@ function timeOf(raw: string | number | null): Readonly<{ day: string; clock: str
 const dayWord = (day: string, base: string | null): string => (base == null || day === base ? "" : `${Number(day.slice(8))}日 `);
 
 // ---- 使う報 ----
-type Area = Readonly<{ name: string; kind: Kind; height: Height | null; raw: string | null; condition: string }>;
+// id は新着の区域の番号（P4-TSA-AC01 (5)）。画面に出す名前で作り、通常の予報の津波注意報以上だけが持つ
+type Area = Readonly<{ id?: string; name: string; kind: Kind; height: Height | null; raw: string | null; condition: string }>;
 type Picked = Readonly<{ operation: keyof typeof OPERATIONS; main: TsunamiForecastWire; others: readonly TsunamiForecastWire[]; kind: Kind }>;
 const topKind = (report: TsunamiForecastWire): Kind => [...report.rows, ...report.unkeyed].reduce<Kind>((top, { k }) => (rank(k) > rank(top) ? k : top), "none");
 const reported = ({ reportTime }: TsunamiForecastWire): number => Date.parse(reportTime ?? "") || 0;
 
+// カードに出す報。津波注意報以上の区域が 1 つも無ければ空（若干の海面変動だけでは、カードは出ない）。新着の判定の「予報が在る」も同じ物（P4-TSA-AC02 (1)）
+function cardReports({ forecasts }: DisplayWireSnapshot["current"]["tsunami"]["wire"], operation: keyof typeof OPERATIONS): TsunamiForecastWire[] {
+  const reports = forecasts.filter((report) => report.operation === operation);
+  return reports.some((report) => rank(topKind(report)) > 0) ? reports : [];
+}
 // 運用区分は 1 つ、主の報は見出しの区分の区域を持つ報のうち発表の新しい方（AC08 (1)、AC01 (5)）
 function pick({ current: { tsunami: { wire } } }: DisplayWireSnapshot): Picked | null {
   for (const operation of ["normal", "training", "test"] as const) {
-    const [main, ...others] = wire.forecasts.filter((report) => report.operation === operation).sort((a, b) => rank(topKind(b)) - rank(topKind(a)) || reported(b) - reported(a));
-    if (main != null && rank(topKind(main)) > 0) return { operation, main, others, kind: topKind(main) };
+    const [main, ...others] = cardReports(wire, operation).sort((a, b) => rank(topKind(b)) - rank(topKind(a)) || reported(b) - reported(a));
+    if (main != null) return { operation, main, others, kind: topKind(main) };
   }
   return null;
 }
 const observationsOf = ({ current: { tsunami: { wire } } }: DisplayWireSnapshot, { operation, main }: Picked, own: boolean): TsunamiObservationWire[] =>
   wire.observations.filter((report) => report.operation === operation && (report.eventId === main.eventId) === own);
 const coastTops = (reports: readonly TsunamiObservationWire[]) => reports.flatMap(({ family, top }) => (family === "VTSE51" && top != null && heightOf(top.h, top.hCond) != null ? [top] : []));
+const hasCoast = (snapshot: DisplayWireSnapshot, picked: Picked): boolean => coastTops(observationsOf(snapshot, picked, true)).length > 0;
 
 // 到達の早い順の鍵: 時刻が無く字だけ → 時刻 → どちらも無い（AC03 (2)）
 const arrival = ({ raw, condition }: Area): number => (timeOf(raw) != null ? Date.parse(raw ?? "") : condition === "" ? Infinity : -Infinity);
-function areasOf(report: TsunamiForecastWire): Area[] {
-  const keyed = report.rows.map((row): Area => ({ name: areaName("tsunamiArea", row.c) ?? "区域不明", kind: row.k, height: heightOf(row.h), raw: row.first.raw, condition: cutWords(row.first.cond) }));
-  const unkeyed = report.unkeyed.map((row): Area => ({ name: cutWords(row.name) || "区域不明", kind: row.k, height: null, raw: null, condition: "" }));
-  return [...keyed, ...unkeyed].sort((a, b) => rank(b.kind) - rank(a.kind) || byHeight(a.height, b.height) || arrival(a) - arrival(b));
+// 届いた順のまま
+function readAreas(report: TsunamiForecastWire): Area[] {
+  const idOf = (name: string, kind: Kind): string | undefined => (report.operation === "normal" && name !== "" && lineWeight(kind) >= lineWeight("advisory") ? `tsunami-area:${name}` : undefined);
+  const keyed = report.rows.map((row): Area => ({ id: idOf(areaName("tsunamiArea", row.c) ?? row.c, row.k), name: areaName("tsunamiArea", row.c) ?? "区域不明", kind: row.k, height: heightOf(row.h), raw: row.first.raw, condition: cutWords(row.first.cond) }));
+  const unkeyed = report.unkeyed.map((row): Area => ({ id: idOf(cutWords(row.name), row.k), name: cutWords(row.name) || "区域不明", kind: row.k, height: null, raw: null, condition: "" }));
+  return [...keyed, ...unkeyed];
 }
+const areasOf = (report: TsunamiForecastWire): Area[] => readAreas(report).sort((a, b) => rank(b.kind) - rank(a.kind) || byHeight(a.height, b.height) || arrival(a) - arrival(b));
+
+// 区域ごとに、判定・行き先・明るくする行に使う 1 つ。重い区分 → 高い予想の高さ → 先に並ぶ方（P4-TSA-D-ONE-ROW）
+function topAreas(areas: readonly Area[]): ReadonlyMap<string, Area> {
+  const tops = new Map<string, Area>();
+  for (const area of areas) {
+    if (area.id == null) continue;
+    const top = tops.get(area.id);
+    if (top == null || (lineWeight(area.kind) - lineWeight(top.kind) || byHeight(top.height, area.height)) > 0) tops.set(area.id, area);
+  }
+  return tops;
+}
+// 新着の判定に渡す、通常のカードの区域と、海岸の観測が在るか。通常の予報が無ければ null
+function normalCard(snapshot: DisplayWireSnapshot): Readonly<{ areas: ReadonlyMap<string, Area>; coast: boolean }> | null {
+  const picked = cardReports(snapshot.current.tsunami.wire, "normal").length === 0 ? null : pick(snapshot);
+  return picked == null ? null : { areas: topAreas([picked.main, ...picked.others].flatMap(readAreas)), coast: hasCoast(snapshot, picked) };
+}
+// 大小を比べられる、切れずに届いた数か。heightOf は数の無い字を 0 と返す（P4-TSA-D-HEIGHT-ORDER）
+const counted = (height: Height | null): boolean => height != null && !height.cut && height.value < Number.MAX_VALUE && /\d/.test(height.text);
 
 // ---- 取り直しと確認の字（AC01 (7)(10)、P4-DR-AC01 と同じ条件） ----
 type State = Readonly<{ progress: string | null; word: string | null; mute: boolean }>;
@@ -180,14 +208,15 @@ function heightBlock(height: Height | null, tone: string, lay: (width: number) =
 }
 
 // 予報の 1 区域の行（表 §1.2）。到達の日は、その予報の発表の日と比べる
-function areaLines({ name, raw, condition }: Area, reportDay: string | null, width: number): Line[] {
+function areaLines({ id, name, raw, condition }: Area, reportDay: string | null, width: number): Line[] {
   const names = clipped(name, width, 2), at = timeOf(raw), day = at == null ? "" : dayWord(at.day, reportDay);
   const time = at == null ? "" : `${day}${at.clock}`, own = condition === "" ? [] : lines(condition, SIZE, width, 400);
   // 時刻に空ける幅は決まった値にし、同じ区域が時刻だけで 1 行と 2 行を行き来しないようにする（P4-TCD-AC07 (5)）
   const first = time || condition, taken = time === "" ? wide(condition, SIZE) : day === "" ? CLOCK + time.length * letterSpacing * SIZE : day.length === 3 ? T.day : T.days;
   const beside = first !== "" && names.length === 1 && fits(wide(name, SIZE) + T.gap + taken, width);
   const below = beside ? (time === "" ? [] : own) : time === "" ? own : [time, ...own];
-  return [...names.map((value, i): Line => [text(value, "tsunami-name"), ...(beside && i === 0 ? [text(first, "tsunami-beside")] : [])]), ...below.map((value): Line => [text(value, "tsunami-at")])];
+  const marked = (value: string, token: string): ShellText => (id == null ? text(value, token) : { ...text(value, token), id });
+  return [...names.map((value, i): Line => [marked(value, "tsunami-name"), ...(beside && i === 0 ? [marked(first, "tsunami-beside")] : [])]), ...below.map((value): Line => [marked(value, "tsunami-at")])];
 }
 
 // ---- 小見出し ----
@@ -387,8 +416,10 @@ function forecastSections(context: Context, report: TsunamiForecastWire, areas: 
 function pagesOf(context: Context, snapshot: DisplayWireSnapshot, areas: readonly Area[], limit: number): Page[] {
   const { picked: { operation, main, others }, picked } = context, { wire } = snapshot.current.tsunami;
   const own = observationSections(context, observationsOf(snapshot, picked, true), false), far = observationSections(context, observationsOf(snapshot, picked, false), true);
-  const [first, ...later] = forecastSections(context, main, areas, false);
-  const [otherFirst, ...otherLater] = [...far.coast, ...far.sea, ...others.flatMap((report) => forecastSections(context, report, areasOf(report), true))];
+  const rest = others.map((report) => [report, areasOf(report)] as const), tops = new Set(topAreas([...areas, ...rest.flatMap(([, list]) => list)]).values());
+  const unique = (list: readonly Area[]): Area[] => list.map((area) => (tops.has(area) ? area : { ...area, id: undefined }));
+  const [first, ...later] = forecastSections(context, main, unique(areas), false);
+  const [otherFirst, ...otherLater] = [...far.coast, ...far.sea, ...rest.flatMap(([report, list]) => forecastSections(context, report, unique(list), true))];
   const unknown = wire.forecasts.filter((report) => report.operation === operation).reduce((sum, report) => sum + report.unknownAreas, 0);
   const counts = [...(unknown > 0 ? [`区域不明 ${unknown}`] : []), ...(wire.omittedObservations > 0 ? [`ほかの観測の報 ${wire.omittedObservations}`] : [])];
   return paginate([...own.coast, ...own.sea, { ...first, fresh: own.sea.length > 0 }, ...later, ...(otherFirst == null ? [] : [{ ...otherFirst, fresh: true }, ...otherLater]),
@@ -439,11 +470,11 @@ const tsunamiCards: ShellCardSource = (snapshot, nowMs, tables = NO_TABLES) => {
   return progress == null || word == null ? [] : [() => lowCard(word)];
 };
 
-// 1 ページ目へ戻すかを決める順位。区分が重くなった時と、同じ区分で海岸の観測が出た時だけ上がる（AC05 (3)）。eewLevels と同じ理由で例外にしない
+// 1 ページ目へ戻すかを決める順位。区分が重くなった時に上がる（AC05 (3)）。最初の海岸の観測は、通常のカードでは tsunamiArrivals が見るので（P4-TSA-D-COAST-FIRST）、訓練・試験のカードだけ数に入れる。eewLevels と同じ理由で例外にしない
 function tsunamiLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, number> {
   try {
     const picked = snapshot == null ? null : pick(snapshot);
-    return new Map(snapshot == null || picked == null ? [] : [[`tsunami:${picked.operation}`, lineWeight(picked.kind) * 2 + (coastTops(observationsOf(snapshot, picked, true)).length > 0 ? 1 : 0)]]);
+    return new Map(snapshot == null || picked == null ? [] : [[`tsunami:${picked.operation}`, lineWeight(picked.kind) * 2 + (picked.operation !== "normal" && hasCoast(snapshot, picked) ? 1 : 0)]]);
   } catch { return new Map(); }
 }
 
@@ -462,4 +493,5 @@ function stationsFrom(snapshot: DisplayWireSnapshot | null, nowMs: number, table
   } catch { return null; }
 }
 
-export { stationReports, stationsFrom, tsunamiCards, tsunamiLevels, wide };
+export { NAMES, byHeight, counted, normalCard, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, wide };
+export type { Height };
