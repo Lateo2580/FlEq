@@ -2,7 +2,7 @@
 // 高さは表 p4-warning-card-tables.md §2 で宣言し、DOM で測らない。折る所もここで決める
 import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type { DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
-import type { ShellCard, ShellCardForm, ShellCardSource, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
+import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
 import { lines } from "./eew-cards.js";
@@ -34,6 +34,7 @@ function tagOf(kind: WarningKind, cls: WarningClass, operation: Operation): Tag 
   const name = (kind.name ?? "").replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0)).replace(/(?:特別警報|危険警報|警報)$/, "");
   return { code: kind.code, text: name === "" ? "種別不明" : name, token: operation !== "normal" ? "warn-tag-train" : cls.staged.includes(kind.code) ? `warn-tag-${cls.level}` : "warn-tag" };
 }
+const cityName = (city: string): string | null => areaName("weatherCity", city) ?? areaName("floodCity", city);
 const sortTags = (tags: readonly Tag[], cls: WarningClass): Tag[] =>
   [...tags].sort((a, b) => Number(cls.staged.includes(b.code)) - Number(cls.staged.includes(a.code)) || (a.code < b.code ? -1 : 1));
 
@@ -52,7 +53,7 @@ function prefsOf(areas: readonly WarningArea[], operation: Operation, cls: Warni
   return [...prefs].sort(([a], [b]) => order(a, b)).map(([key, { name, cities, upper }]) => {
     const sets = new Map<string, { tags: readonly Tag[]; names: string[]; lost: number }>();
     for (const { city, tags } of cities.sort((a, b) => order(a.city, b.city))) {
-      const id = tags.map((tag) => tag.code + tag.text).join(","), set = sets.get(id) ?? { tags, names: [], lost: 0 }, own = areaName("weatherCity", city) ?? areaName("floodCity", city);
+      const id = tags.map((tag) => tag.code + tag.text).join(","), set = sets.get(id) ?? { tags, names: [], lost: 0 }, own = cityName(city);
       sets.set(id, set);
       if (own == null) set.lost++; else set.names.push(own);
     }
@@ -144,4 +145,24 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
 
 const warningCards: ShellCardSource = (snapshot) => cardsOf(snapshot, warningsOf(snapshot));
 
-export { warningCards };
+// 右の列に描く中身の組（P4-WCD-AC11 (1)）。名前の無い市町村と、市町村の分からない種別は、カードの「区域不明」と同じく府県までで数える
+function* shownIn({ areas, summaries }: Warnings): Generator<string> {
+  for (const { operation, pref, city, kinds } of areas) {
+    const place = city != null && cityName(city) != null ? city : areaName("pref", pref) == null ? UNKNOWN : `${UNKNOWN}${pref}`;
+    for (const { code } of kinds) { const cls = CLASSES.find(({ codes }) => codes.includes(code)); if (cls != null) yield [operation, cls.key, place, code].join("|"); }
+  }
+  for (const { domain, severity } of summaries) if (CLASSES.some((cls) => cls.severity === severity)) yield [domain, severity].join("|");
+}
+
+// 1 つ前に採った値に無かった組が在るか（P4-WCD-AC11）。比べられない時は在るに倒す: 警報が設定の枠に隠れるより、枠が閉じるほうがよい
+function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
+  try {
+    const before = last.snapshot, after = next.snapshot;
+    if (before == null || after == null) return true;
+    const held = new Set(shownIn(warningsOf(before)));
+    for (const item of shownIn(warningsOf(after))) if (!held.has(item)) return true;
+    return false;
+  } catch { return true; }
+}
+
+export { addsWarning, warningCards };

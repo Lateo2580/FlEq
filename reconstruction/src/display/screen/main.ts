@@ -7,7 +7,7 @@ import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.j
 import { receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
 import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, stationsFrom, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, jumps, nextPages, pressPages, returned, settlePages, stationsMoved, unseen, type PagePress, type PageState } from "./pages.js"; import { arrivals, type SeenQuakes } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
-import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js";
+import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
 const live = new Set<() => void>();
 function track(release: () => void): () => void {
@@ -873,7 +873,7 @@ async function saveSetting(key: string, value: number | boolean): Promise<void> 
 
 // 値を受けた時。last は受ける前の状態。ほかの処理の例外で閉じ損ねないよう、受けた時の処理の最初に呼ぶ
 function followSettings(last: ShellClientState): void {
-  if (!canSet(client)) closePanel();
+  if (!canSet(client) || (panel != null && addsWarning(last, client))) closePanel(); // 後ろは P4-WCD-AC11
   const item = SETTINGS.find(({ key }) => key === note?.key);
   if (note?.word === SETTING_WORDS.unknown && item?.now(last.snapshot) !== item?.now(client.snapshot)) note = null;
 }
