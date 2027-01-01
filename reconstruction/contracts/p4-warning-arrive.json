@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "41a4204781b8df7e57a95e7ec49bbd1f7ec9b3a3",
-    "sha256": "bc86452493f8436d17a04ddef9cb7727870a58d395f50f4b75449a5722f41de5",
+    "sha256": "00dc5a26a3d81fd9e836709f223b253b49086fe4a6a07c12739e25b25e852ed4",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -165,7 +165,7 @@
     "contractId": "P4-WARNING-ARRIVE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の右の列で、新しく出た・段の上がった気象と土砂災害の警報をすぐ見えるようにする。今は、そのページの順番が来るまで出ず、出ても、どれが新しいか分からない。直した後は、そのページへすぐ替わり、足された行の背景が数秒明るくなる。その後は番号の順に進む。手で止めた列は替えず、「新着あり」を出す。まだ出ていない新着・明るい行・行き先の選びは、津波のカードの契約が作った相手ごとの形に、右の列を足す。残る差は AC09 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "b26ffb149817fcc060546d3de1fd098b8d3a4e1d",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
