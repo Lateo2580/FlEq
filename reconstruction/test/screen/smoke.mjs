@@ -87,7 +87,7 @@ const snapshot = (sequence, texts, slots = 0, streamId = "smoke") => ({ schemaVe
   current: Object.fromEntries(Object.entries(UNITS).map(([key, unit]) => [key, { unit, contentRevision: `r${sequence}`, ...(key === "eew" ? { wire: { cards: [], composites: [], omitted: 0 } } : {}) }])), notices: [], smokeTexts: texts, smokeSlots: slots });
 const plain = (tag = "") => Array.from({ length: 30 }, (_, i) => `行${tag} ${i + 1}`);
 const WORKER = { state: "healthy", lastProgressAtMonotonicMs: null, lastResponseAtMonotonicMs: null };
-const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER, detail,
+const serve = (port) => startDisplayServer({ host: "127.0.0.1", port, worker: WORKER, detail, settings: desk,
   wireAssets: { htmlPath: join(repo, "reconstruction/src/display/screen/index.html"), moduleDirectory: modules, mapDirectory: join(repo, "reconstruction/assets/gis/shapes") } });
 
 // ---- Chrome（CDP）。途中で throw しても必ず kill し、exit を待ってから一時 dir を消す ----
@@ -1286,6 +1286,10 @@ async function run() {
   check("P4-TSS-T04 (a) 一覧がそろうとページが増え、次の版で 1 ページ目へ戻り、503 で 1 行に替わり、30 秒の後の取り直しで一覧が出る", same(wave, {
     first: [true, true, [[1, 1, 0, false]]], next: ["16/24", true, "11/11", "1/11", true, [[1, 2, 0, false]]], fault: [true, true, true, "12/12", true, 1, true, false, [[1, 3, 0, false], [1, 3, 0, false]], true, ["smoke", "smoke"]] }), JSON.stringify(wave));
 
+  // P4-SET-T05 (p): 版が字でない見出しをはさんでも、次の正しい版で 1 ページ目へ戻る
+  const mend = [await show(sea([NIGHT], [report(1, 4, 26)])), await pagesAre(24)]; await turns(1); await turns(15 * 12); mend.push(await pageOf(), await show(sea([NIGHT], [{ ...report(1, 5, 26), ref: { id: hex(1), rev: { toString: null } } }])), (await words()).includes("輪島港"), await show(sea([NIGHT], [report(1, 6, 26)])), await pagesAre(24)); await turns(1); mend.push(await pageOf());
+  check("P4-SET-T05 (p) 観測点の一覧を見ている時に、版が壊れた見出しと正しい新しい版が続いても、一覧がそろい、1 ページ目へ戻る。壊れた見出しの間も輪島港の観測は出ている", same(mend, [true, true, "16/24", true, true, true, true, "1/24"]), JSON.stringify(mend));
+
   // 要求の順と打ち切り: 250 地点は 3 回、見出し 2 つは 1 つずつ、途中の版の替わりは前の要求をその場で切る、409 の後の版の替わりはすぐ
   const many = pageOk(Array.from({ length: 250 }, (_, i) => station([`観測点${i}`, "0.5m"], i))), order = {};
   from = await count(); detailAnswer = (ask) => (ask.id === hex(2) ? many : noto)(ask);
@@ -1387,6 +1391,112 @@ async function run() {
     return [${HEAD}, document.querySelectorAll(".is-lit").length, marks(), next(), next()]; })()`);
   auto2.released = await release(); await settle();
   check("P4-SC3-T05 (f) 描いていない値が在る時の自動の戻りは、同じ処理の中でその値の新着のページを描く", auto2.before === "地震 24時間 3/5 停止中" && auto2.still === auto2.before && auto2.held && auto2.received && auto2.released && JSON.stringify(auto2.now) === JSON.stringify(["地震 24時間 1/5 58 件", 1, 0, 0, 1]), JSON.stringify(auto2));
+  }
+  // P4-SET-T05（P4-SET-AC04・AC05）: 設定の歯車と枠。右の列は警報のカード。desk は FlEq の保存の列の代わりで、届いた順に 1 件ずつ保存し、保存できたら公開する
+  {
+  const now = { displayScale: 100, tsunamiBlink: true, cards: [] }, sent = [], asked = [], saved = [], scaleAt = (value) => `#set-displayScale-${value}`, GEAR = "#set-gear", PANEL = "#settings";
+  const wire = (version = "p4-display-wire-v3") => { const base = sea([], [], now.cards)(), full = (items) => ({ delivery: "full", wire: { items } }); sequence += 1;
+    return { ...base, schemaVersion: version, sequence, host: { ...HOST, scale: now.displayScale, ...(now.tsunamiBlink ? {} : { tsunamiBlink: false }) }, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(warnItems) }, landslide: { ...base.current.landslide, ...full([]) } } }; };
+  const put = (values = {}) => { Object.assign(now, values); server.publishWire(wire(), true); return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
+  // answer は次に届く 1 件の答え方。hush が真の間は、保存しても公開しない（公開が遅れる場面）
+  let line = Promise.resolve(), answer = async () => "saved", hush = false;
+  desk.save = (key, value) => { sent.push(value); asked.push([key, value]); const mine = answer; return line = line.then(async () => { const result = await mine(); if (result === "saved") { saved.push(value); if (!hush) void put({ [key]: value }); } return result; }); };
+  const gate = () => { let open; const shut = new Promise((done) => { open = done; }); answer = () => shut; return open; };
+  const tapOn = async (selector, button) => { const box = await boxOf(selector); if (box != null) await tap(box.x, box.y, button); };
+  // 枠の [今の値の印, 項目ごとの字, 選択肢を押せるか]。枠が無ければ null
+  const look = () => evaluate(`(() => { const root = document.querySelector("${PANEL}"); if (root == null) return null; const choices = [...root.querySelectorAll("[aria-pressed]")];
+    return [choices.filter((node) => node.getAttribute("aria-pressed") === "true").map((node) => node.textContent).join(" "), [...root.querySelectorAll(".fx-set-word")].map((node) => node.textContent), choices.every((node) => node.getAttribute("aria-disabled") === "false")]; })()`);
+  const looks = async (wanted, ms = 3000) => { for (const end = Date.now() + ms; Date.now() < end;) { if (same(await look(), wanted)) return true; await sleep(30); } return false; };
+  const SAVING = "保存しています", REFUSED = "保存できませんでした", UNKNOWN = "保存できたか確かめられません", want = (scale, word = "", free = true) => [`${scale}% 点滅させる`, [word, ""], free];
+  const place = async (selector) => { const box = await boxOf(selector); return box == null ? null : [box.l, box.t, box.r - box.l]; };
+  const near = (got, wanted) => got != null && got.every((value, i) => Math.abs(value - wanted[i]) < 0.06);
+  const begin = async () => { await line; answer = async () => "saved"; hush = false; await put({ displayScale: 100, tsunamiBlink: true, cards: [] }); if (await look() != null) await tapOn("#set-close"); await tapOn(GEAR); sent.length = asked.length = saved.length = 0; };
+  // 枠の中の、右か左へはみ出した字と、枠の下端
+  const spill = () => probe(`(() => { const root = document.querySelector("${PANEL}"), box = root.getBoundingClientRect(), wrong = [], walk = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+    for (let node = walk.nextNode(); node != null; node = walk.nextNode()) { const range = document.createRange(); range.selectNodeContents(node); if ([...range.getClientRects()].some((r) => r.right > box.right - 4 || r.left < box.left + 4)) wrong.push(node.data.slice(0, 20)); }
+    return { wrong, bottom: box.bottom, sources: root.querySelectorAll(".fx-set-source").length }; })()`);
+
+  await put();
+  const open = { gear: await place(GEAR), closed: await look() }; await tapOn(GEAR, "right"); open.right = await look(); await tapOn(GEAR); open.at = await place(PANEL); open.look = await look();
+  await evaluate(`window.__press = null; true`); const pages = await lastMark(); await tapOn(".fx-set-title"); open.behind = [await evaluate(`window.__press`), await lastMark() === pages];
+  await tapOn(scaleAt(80), "right"); open.sent = sent.length; await tap(960, 1000); open.outside = await look(); await tapOn(GEAR); open.again = await look();
+  check("P4-SET-T05 (a) 歯車を押すと枠が (1460, 40) に出て、もう一度押すと閉じる。右ボタンでは開かず、送らない。枠の上の押下は後ろへ届かず、枠の外を押しても閉じない", near(open.gear, [1635.1, 1.25, 37.5]) && open.closed == null && open.right == null && near(open.at, [1460, 40, 428])
+    && same(open.look, want(100)) && same(open.behind, [null, true]) && open.sent === 0 && same(open.outside, want(100)) && open.again == null, JSON.stringify(open));
+
+  await begin(); const small = { open: gate() }; await tapOn(scaleAt(80)); small.saving = await look(); await tapOn(scaleAt(70)); small.sent = [...sent]; small.open("saved"); small.done = await looks(want(80)); await settle();
+  Object.assign(small, { clock: await place("#clock"), panel: await place(PANEL), gear: await place(GEAR) });
+  check("P4-SET-T05 (b) 80% を押すと、印は 100% のまま「保存しています」が出て、終わるまで次を送れない。80% が届くと時計が縮み、枠は動かない", same(small.saving, want(100, SAVING, false)) && same(small.sent, [80]) && small.done && near(small.clock, [32, 984, 432]) && near(small.panel, [1460, 40, 428]) && near(small.gear, [1692.08, 1, 30]), JSON.stringify(small));
+
+  // 場面イ: 6 秒かかる保存
+  await begin(); answer = () => sleep(6000).then(() => "saved"); await tapOn(scaleAt(80)); answer = async () => "saved";
+  const slow = { word: await looks(want(100, UNKNOWN), 5900), limit: await evaluate(`window.__limit`), early: saved.length }; await tapOn(scaleAt(100)); await sleep(1500); await line; Object.assign(slow, { sent: [...sent], saved: [...saved], done: await looks(want(100)) });
+  check("P4-SET-T05 (c) 場面イ: 5 秒で「保存できたか確かめられません」、印が 100% のまま 100% を押しても送られ、最後に保存されるのは 100%", slow.word && slow.limit === 5000 && slow.early === 0 && same(slow.sent, [80, 100]) && same(slow.saved, [80, 100]) && slow.done, JSON.stringify(slow));
+
+  // 場面ロ: 別の画面の 80% が、こちらの 90% の公開より先に届く
+  await begin(); hush = true; const other = { open: gate() }; await tapOn(scaleAt(90)); await put({ displayScale: 80 }); other.waiting = await look(); other.open("saved"); other.mark = await looks(want(80)); hush = false;
+  answer = async () => { await put({ displayScale: 90 }); return "saved"; }; await tapOn(scaleAt(80)); await sleep(300); await line; Object.assign(other, { saved: [...saved], done: await looks(want(80)) });
+  check("P4-SET-T05 (d) 場面ロ: 80% の印が届いた後に 80% を押すと送られ、最後に保存されるのは 80%", same(other.waiting, want(80, SAVING, false)) && other.mark && same(other.saved, [90, 80]) && other.done, JSON.stringify(other));
+
+  // 場面ハ: 送っている間に閉じて開き直す
+  await begin(); const twice = { open: gate() }; await tapOn(scaleAt(80)); await tapOn("#set-close"); twice.closed = await look(); await tapOn(GEAR); twice.look = await look(); await tapOn(scaleAt(100)); twice.sent = [...sent];
+  answer = async () => "saved"; twice.open("saved"); twice.freed = await looks(want(80)); await tapOn(scaleAt(100)); await sleep(300); await line; Object.assign(twice, { saved: [...saved], done: await looks(want(100)) });
+  check("P4-SET-T05 (e) 場面ハ: 閉じて開き直しても、80% の返事が来るまで押せず、来た後に押すと最後は 100%", twice.closed == null && same(twice.look, want(100, SAVING, false)) && same(twice.sent, [80]) && twice.freed && same(twice.saved, [80, 100]) && twice.done, JSON.stringify(twice));
+
+  // 断られた字は、前の値が後から届いても残る。返事の無かった要求の字は、その項目の新しい値で消え、ほかの項目の値では消えない
+  await begin(); hush = true; await tapOn(scaleAt(80)); await looks(want(100)); hush = false; answer = async () => "failed"; await tapOn(scaleAt(90)); const fail = { word: await looks(want(100, REFUSED)) };
+  await put({ displayScale: 80 }); fail.late = await look(); await tapOn("#set-source"); await tapOn("#set-back"); fail.pressed = await look();
+  const shut = gate(); await tapOn(scaleAt(70)); await tapOn("#set-close"); shut("failed"); await line; await sleep(300); await tapOn(GEAR); fail.closed = await look();
+  check("P4-SET-T05 (f) 「保存できませんでした」は遅れた 80% が届いても残り、次に何かを押すと消える。枠を閉じている間に断られた字は、後で開いても出ない", fail.word && same(fail.late, want(80, REFUSED)) && same(fail.pressed, want(80)) && same(fail.closed, want(80)), JSON.stringify(fail));
+  await begin(); const lost = { first: gate() }; await tapOn(scaleAt(80)); lost.word = await looks(want(100, UNKNOWN), 5900); const second = gate(); await tapOn(scaleAt(90)); lost.first("failed"); await sleep(300); lost.kept = await look(); second("saved"); lost.done = await looks(want(90)); lost.saved = [...saved];
+  const third = gate(); await tapOn(scaleAt(50)); lost.again = await looks(want(90, UNKNOWN), 5900); await put({ tsunamiBlink: false }); lost.other = await look(); await put({ displayScale: 50 }); lost.cleared = await look(); third("failed"); await line; await sleep(300); lost.end = await look();
+  check("P4-SET-T05 (f) 返事の無かった 1 件目の失敗が、2 件目を送った後に届いても字にならない。「保存できたか確かめられません」は、津波の線の値が届いても残り、大きさの新しい値が届くと消える", lost.word && same(lost.kept, want(100, SAVING, false)) && lost.done && same(lost.saved, [90]) && lost.again
+    && same(lost.other, ["90% 点いたまま", [UNKNOWN, ""], true]) && same(lost.cleared, ["50% 点いたまま", ["", ""], true]) && same(lost.end, lost.cleared), JSON.stringify(lost));
+
+  await begin(); const drawnBlink = (text) => looks([`100% ${text}`, ["", ""], true]); const line2 = [await (async () => { await tapOn("#set-tsunamiBlink-false"); return drawnBlink("点いたまま"); })(), await (async () => { await tapOn("#set-tsunamiBlink-true"); return drawnBlink("点滅させる"); })()];
+  check("P4-SET-T05 (m) 津波の線の「点いたまま」「点滅させる」を押すと、その真偽値が送られ、印が移る", same([line2, asked], [[true, true], [["tsunamiBlink", false], ["tsunamiBlink", true]]]), JSON.stringify([line2, asked]));
+
+  // 緊急地震速報のカードを受けてから描くまで
+  await begin(); const alarm = { box: await boxOf(scaleAt(80)), held: await hold() }; now.cards = eews(1); alarm.got = await deliver(wire()); await tap(alarm.box.x, alarm.box.y); await sleep(200); alarm.sent = sent.length; alarm.released = await release(); await settle();
+  Object.assign(alarm, { panel: await look(), gear: await boxOf(GEAR), seen: await probe(`(() => { const card = document.querySelector(".fx-eew"), r = card.getBoundingClientRect(); return [[r.left + 5, r.top + 5], [r.right - 5, r.top + 5], [1672, 300], [r.right - 5, r.bottom - 5]].every(([x, y]) => card.contains(document.elementFromPoint(x, y))); })()`) });
+  await put({ cards: [] }); alarm.after = [await boxOf(GEAR) != null, await look()];
+  check("P4-SET-T05 (g) 緊急地震速報のカードを受けて、描く前に 80% を押しても送らない。描くと枠と歯車が無く、カードの全部が見える。0 件に戻ると歯車だけが出る", alarm.held && alarm.got && alarm.sent === 0 && alarm.released && alarm.panel == null && alarm.gear == null && alarm.seen && same(alarm.after, [true, null]), JSON.stringify(alarm));
+  await begin(); const flash = { held: await hold() }; now.cards = eews(1); flash.one = await deliver(wire()); now.cards = []; flash.none = await deliver(wire()); flash.released = await release(); await settle(); flash.after = [await boxOf(GEAR) != null, await look()];
+  check("P4-SET-T05 (g) 描く前に 1 件と 0 件が続けて届いても、枠は閉じている", flash.held && flash.one && flash.none && flash.released && same(flash.after, [true, null]), JSON.stringify(flash));
+
+  // 受けた時の処理が途中で止まる値。gear は、値を受ける前の歯車の場所
+  const quaked = () => evaluate(`[document.querySelectorAll(".fx-eew").length, document.querySelector("${PANEL}") == null, document.querySelector("${GEAR}") == null]`);
+  await begin(); await tapOn("#set-close"); const gearBox = await boxOf(GEAR); now.cards = eews(1);
+  const broken = wire(), sick = { ...seen(top()), ref: { id: "a".repeat(64), rev: { toString: null } } }; broken.current.tsunami = { ...broken.current.tsunami, wire: { ...broken.current.tsunami.wire, forecasts: [NIGHT], observations: [sick] } };
+  const halt = { got: await deliver(broken) }; await settle(); halt.drawn = await quaked(); await tap(gearBox.x, gearBox.y); halt.pressed = await quaked();
+  check("P4-SET-T05 (n) 津波の観測の見出しが壊れた値でも、一緒に届いた緊急地震速報のカードを描き、歯車の場所を押しても枠が開かない", halt.got && same(halt.drawn, [1, true, true]) && same(halt.pressed, [1, true, true]), JSON.stringify(halt));
+  await begin(); await tapOn("#set-close"); now.cards = eews(1); await evaluate(`(() => { const mark = performance.mark; performance.mark = () => { performance.mark = mark; throw new Error("smoke receive"); }; return true; })()`);
+  const cutOff = { got: await deliver(wire()) }; await tap(gearBox.x, gearBox.y); cutOff.pressed = await quaked();
+  check("P4-SET-T05 (n) 受けた時の処理が途中で止まり、残った歯車を押しても、緊急地震速報のカードの上に枠を描かない", cutOff.got && same(cutOff.pressed, [1, true, true]), JSON.stringify(cutOff));
+
+  // 枠の裏の右の列。歯車を Enter で開き、描く前と描いた後に、右の番号をキーで押す
+  await begin(); await tapOn("#set-close"); const behind = { before: await lastMark(), gear: await choose("set-gear"), held: await hold() }; await key("Enter", 13, "\r"); behind.early = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.released = await release(); await settle();
+  behind.open = (await look()) != null; behind.late = await choose("press-next-right"); await key("Enter", 13, "\r"); behind.keyed = await lastMark();
+  await tapOn(NUMBER); behind.mouse = [await lastMark(), (await look()) != null]; await tapOn("#set-close"); await choose("press-next-right"); await key("Enter", 13, "\r"); behind.closed = await lastMark();
+  check("P4-SET-T05 (o) 枠が開いている間は、描く前も後も、右の列の番号をキーで押しても進まず、止まらない。枠の下に見えている番号はマウスで進み、枠を閉じるとキーでも進む", behind.before === "1/27" && behind.gear === "set-gear" && behind.held && behind.early === "press-next-right" && behind.released && behind.open && behind.late === "press-next-right" && behind.keyed === behind.before
+    && same(behind.mouse, ["停止中 再開 2/27", true]) && behind.closed === "停止中 再開 3/27", JSON.stringify(behind));
+  await evaluate(`window.__page.right = 0; true`);
+
+  // キー
+  await begin(); await tapOn("#set-close"); await choose("set-gear"); await key("Enter", 13, "\r"); const keyed = { open: await look(), chosen: await choose("set-displayScale-80") }; await key("Enter", 13, "\r"); keyed.done = await looks(want(80)); await settle(); keyed.stays = await chosen();
+  keyed.held = await hold(); keyed.got = await deliver(wire()); await key("Enter", 13, "\r"); await sleep(200); keyed.sent = [...sent]; keyed.released = await release(); await settle(); await key(" ", 32, " "); await sleep(300); keyed.space = [...sent];
+  check("P4-SET-T05 (i) Tab で選んで Enter を押すと枠が開き、送る。受けてから描くまでの Enter は捨て、描いた後の Space は送る", same(keyed.open, want(100)) && keyed.chosen === "set-displayScale-80" && keyed.done && keyed.stays === "set-displayScale-80" && keyed.held && keyed.got && same(keyed.sent, [80]) && keyed.released && same(keyed.space, [80, 80]), JSON.stringify(keyed));
+
+  // 版の合わない値。読み直しの印を先に置き、ページを読み直させない
+  await begin(); const odd = { box: await boxOf(scaleAt(80)) }; await evaluate(`sessionStorage.setItem("fleq:reloaded", "1"); true`); odd.held = await hold(); odd.got = await deliver(wire("p4-display-wire-v0")); await tap(odd.box.x, odd.box.y); await sleep(200); odd.sent = sent.length; odd.released = await release(); await settle();
+  odd.gone = [await boxOf(GEAR), await look()]; await put(); odd.back = [await boxOf(GEAR) != null, await look()];
+  check("P4-SET-T05 (j) 版の合わない値を受けると、描く前の押下も送らず、枠と歯車が消える。合う値に戻ると歯車だけが出る", odd.held && odd.got && odd.sent === 0 && odd.released && same(odd.gone, [null, null]) && same(odd.back, [true, null]), JSON.stringify(odd));
+
+  await begin(); await turns(300); await tapOn("#set-source"); const idle = { source: await spill() }; await turns(600); idle.still = await boxOf(PANEL) != null; await turns(1); idle.closed = await look();
+  check("P4-SET-T05 (k) 枠の中を押してから、数え始めの 1 回と 599 回は開いたままで、600 回目に閉じる", idle.still && idle.closed == null, JSON.stringify([idle.still, idle.closed]));
+  await begin(); const longest = { open: gate() }; await tapOn(scaleAt(80)); longest.words = [await looks(want(100, SAVING, false))]; longest.saving = await spill(); longest.words.push(await looks(want(100, UNKNOWN), 5900)); longest.unknown = await spill(); longest.open("failed"); answer = async () => "failed"; await tapOn(scaleAt(90)); longest.words.push(await looks(want(100, REFUSED))); longest.refused = await spill(); await tapOn("#set-close");
+  const inside = "P4-SET-T05 (l) 枠のどの字も左右の枠へ掛からず、枠の下端が 1080 を越えない。出典は 4 つ", fits = same(longest.words, [true, true, true]) && [idle.source, longest.saving, longest.unknown, longest.refused].every((page) => page.wrong.length === 0 && page.bottom <= 1080) && idle.source.sources === 4;
+  if (FONT_DIR == null) results.push({ id: inside, status: "Record", detail: "代わりの書体なので確かめにならない" }); else check(inside, fits, JSON.stringify([idle.source, longest]));
+  await put({ displayScale: 100, tsunamiBlink: true, cards: [] });
   }
   await show(sea([])); // 次の場面は、緊急地震速報の無い時の時計の場所を、待たずに読む
   }
@@ -1566,15 +1676,17 @@ async function run() {
   // 2 つの枠を同じ場所に重ねる（別の origin の枠は、見える範囲の外に在ると Chrome が描画を止める）
   const outer = createServer((_, response) => { response.writeHead(200, { "content-type": "text/html" }); response.end(["/", "/display"].map((path) => `<iframe style="position:absolute;inset:0;width:1920px;height:1080px" src="${inner}${path}"></iframe>`).join("")); });
   await new Promise((done) => outer.listen(0, "127.0.0.1", done));
-  const framed = {};
+  const framed = {}; let embeddedGear = null;
   for (const name of ["127.0.0.1", "localhost", "other.localhost"]) {
     asked.length = 0;
     await send("Page.navigate", { url: `http://${name}:${outer.address().port}/` });
     const seen = { loaded: await sees(`location.hostname === ${JSON.stringify(name)} && document.readyState === "complete"`), drawn: null };
     for (const end = Date.now() + (name === "other.localhost" ? 2000 : 8000); Date.now() < end && JSON.stringify(seen.drawn) !== WANT;) { await sleep(100); server.heartbeat(); seen.drawn = await drawn().catch(() => null); }
+    if (name === "127.0.0.1") embeddedGear = await inFrame("/display", `document.getElementById("set-gear") == null`);
     framed[name] = { ...seen, html: ["200 /", "200 /display"].every((item) => asked.includes(item)), sse: ["/events", "/api/display/wire/events"].filter((path) => asked.includes(path)) };
   }
   outer.closeAllConnections(); outer.close();
+  check("P4-SET-T05 (h) 別のページに埋め込んだ画面には、歯車が無い（緊急地震速報のカードの無い値）", embeddedGear === true, String(embeddedGear));
   check("P4-HH-T03 画面は 127.0.0.1 と localhost のページの中には出て、別の名前のページの中には出ない", Object.values(framed).every((item) => item.loaded && item.html)
     && ["127.0.0.1", "localhost"].every((name) => JSON.stringify(framed[name].drawn) === WANT) && framed["other.localhost"].sse.length === 0 && JSON.stringify(framed["other.localhost"].drawn) === "[null,null]", JSON.stringify(framed));
 }
@@ -1599,6 +1711,8 @@ const watchAsks = () => {
 const refuse = (reason) => () => ({ kind: "error", reason, revision: null });
 const SHUT_ASKS = `(window.__shut = new Promise((done) => { window.__open = done; }), true)`;
 let detailAnswer = refuse("unavailable"), closing = null;
+// P4-SET-T05: 設定を保存する相手。場面が save を入れるまでは断る
+const desk = { waiting: 0, save: async () => "unavailable" };
 const detail = ({ detail: ask }) => ({ response: Promise.resolve(detailAnswer(ask)), done: () => {} });
 
 try {

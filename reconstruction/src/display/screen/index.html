@@ -16,7 +16,7 @@
   #cards-middle, #cards-top { pointer-events: none; }
   .card { pointer-events: auto; }
   #cards-middle { z-index: 1; }
-  #cards-top { z-index: 2; } /* 表示スケール（P4-DSC-AC03 (1)）: --k は main.ts が描くたびに frame の値から入れる。場所（left・top）は main.ts が縮めた後の値で置く。地図の層は縮めない */ #cards-middle, #cards-top, #clock, .fx-clock-more, #screen > .is-resume { transform: scale(var(--k)); transform-origin: 0 0; }
+  #cards-top { z-index: 2; } /* 表示スケール（P4-DSC-AC03 (1)）: --k は main.ts が描くたびに frame の値から入れる。場所（left・top）は main.ts が縮めた後の値で置く。地図の層は縮めない */ #cards-middle, #cards-top, #clock, .fx-clock-more, #screen > .is-resume, .fx-gear { transform: scale(var(--k)); transform-origin: 0 0; }
   /* カードの枠（DS-CSS-02）: 面は不透明。線は中身を縮めないよう内側の outline で引く（行の高さの和＝カードの高さ）。
      暗くするのは明るさを下げる形で、不透明度では透かさない（DS-OPEN-62） */
   .card { position: absolute; box-sizing: border-box; overflow: hidden; background: var(--c-surface); border-radius: var(--card-radius);
@@ -275,6 +275,28 @@
   .fx-warn-tag.lv4 { background: var(--c-lv4); color: var(--c-ink); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-line); }
   .fx-warn-tag.lv5 { background: var(--c-lv5); color: var(--c-lv2); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-lv2); }
   .fx-warn-tag.is-train { background: none; color: var(--c-ink-muted); box-shadow: inset 0 0 0 var(--warning-card-edge) var(--c-ink-muted); }
+  /* 設定を開く歯車と、設定の枠（P4-SET-AC04・AC05）。枠は表示スケールで縮めず、カードと時計より手前 */
+  .fx-set { padding: var(--settings-gap) var(--space-s4); border: var(--card-border) solid var(--c-ink-muted); border-radius: var(--card-radius); font-weight: 400; }
+  .fx-set:hover, .fx-set[aria-pressed="true"] { border-color: var(--c-ink); }
+  .fx-set:focus-visible, .fx-set[aria-pressed="true"]:not([aria-disabled="true"]):hover { outline: var(--card-border) solid var(--c-ink); outline-offset: var(--card-border); }
+  .fx-set[aria-pressed="true"] { background: var(--c-ink); color: var(--c-ink-dark); }
+  .fx-set[aria-disabled="true"] { cursor: default; }
+  .fx-set[aria-disabled="true"]:not([aria-pressed="true"]) { border-color: var(--c-ink-muted); }
+  .fx-gear { position: absolute; z-index: 3; display: flex; align-items: center; justify-content: center; padding: 0; background: var(--c-surface); color: var(--c-ink); }
+  .fx-gear svg { width: var(--gear-icon); height: var(--gear-icon); fill: none; stroke: currentColor; stroke-width: 2; stroke-linejoin: round; }
+  #settings { position: absolute; z-index: 4; box-sizing: border-box; left: var(--settings-x); top: var(--settings-y); width: var(--settings-w); padding: var(--settings-pad-top) var(--settings-pad-x) var(--settings-pad-bottom);
+    background: var(--c-surface); border: var(--settings-line) solid var(--c-open-edge); border-radius: var(--card-radius); }
+  .fx-set-head { display: flex; align-items: center; justify-content: space-between; min-height: var(--settings-head); }
+  .fx-set-name { font-size: var(--settings-name); font-weight: 700; }
+  .fx-set-item { margin-top: var(--space-s3); padding-top: var(--space-s3); border-top: var(--card-divider) solid var(--c-divider); }
+  .fx-set-item.is-one { display: flex; align-items: center; justify-content: space-between; }
+  .fx-set-title { font-weight: 700; }
+  .fx-set-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--settings-gap); margin-top: var(--settings-lift); }
+  .fx-set-choices.is-three { grid-template-columns: repeat(3, 1fr); }
+  /* 字が出ても下の項目が動かないよう、1 行分をいつも空ける */
+  .fx-set-word { margin-top: var(--settings-gap); min-height: var(--quake-card-line); }
+  /* 出典だけは語の途中でも折る（P4-SET-AC05 (6)） */
+  .fx-set-source { margin-top: var(--space-s3); font-size: var(--settings-source); word-break: normal; overflow-wrap: anywhere; white-space: pre-line; }
 </style>
 </head>
 <body>

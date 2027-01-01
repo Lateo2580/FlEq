@@ -19,15 +19,15 @@ const keep40 = new Map([...(spec[end39] ?? "").matchAll(/`([a-z0-9-]+)` (#[0-9a-
 
 // 受入条件 P4-COLOR-AC01（DS-TOKEN-39・40、表 §1）
 describe("P4-COLOR-T01 COLORS は §23 の値", () => {
-  it("38 色で、25 色は DS-TOKEN-39 の「後」、13 色は DS-TOKEN-40、COLORS に無いのは 8 色だけ", () => {
+  it("39 色で、25 色は DS-TOKEN-39 の「後」、14 色は DS-TOKEN-40、COLORS に無いのは 7 色だけ", () => {
     expect([after39.size, keep40.size]).toEqual([32, 14]);
     const names = Object.keys(COLORS);
-    expect(names).toHaveLength(38);
+    expect(names).toHaveLength(39);
     for (const [name, value] of Object.entries(COLORS)) expect(value, name).toBe(after39.get(name) ?? keep40.get(name));
     expect(names.filter((name) => after39.has(name))).toHaveLength(25);
-    expect(names.filter((name) => keep40.has(name))).toHaveLength(13);
+    expect(names.filter((name) => keep40.has(name))).toHaveLength(14);
     const missing = [...after39.keys(), ...keep40.keys()].filter((name) => !Object.hasOwn(COLORS, name)).sort();
-    expect(missing).toEqual(["map-advisory", "open-edge", "typhoon-gale", "typhoon-storm", "volcano-2", "volcano-3", "volcano-4", "volcano-5"]);
+    expect(missing).toEqual(["map-advisory", "typhoon-gale", "typhoon-storm", "volcano-2", "volcano-3", "volcano-4", "volcano-5"]);
   });
 });
 
