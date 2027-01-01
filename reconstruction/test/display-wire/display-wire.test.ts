@@ -1572,6 +1572,8 @@ describe("P4-ER-T04 contractBoundary / P4-ER-AC04・AC03: several reports in one
       [[cancelled(1, 10), warnFinal(9, 11, 3)], [warnFinal(9, 11, 3), cancelled(1, 12)]], "234567", "9"],
     ["例 4: the warning final 8 takes the slot of 2, the final 3 stays, the forecast 1 waits", [...forecasts, fcFinal(1, 4), fc(7, 5), fc(8, 6), fcFinal(2, 7), fcFinal(3, 8)],
       [[closing(2, 10), fc(1, 11, 3), warnFinal(8, 12)], [warnFinal(8, 12), fc(1, 13, 3), closing(2, 14)]], "345678", "1"],
+    ["AC04 (4): the new 8 is a warning only in the middle of the publish and does not take the slot of the new final 9", [fc(1, 0), ...[2, 3, 4, 5, 6].map((index) => fc(index, 500)), fc(7, 501)],
+      [[fc(8, 590), expiring(601), fcFinal(9, 602, 1), warn(8, 603, 2), fc(8, 604, 3)]], "234569", "78"],
     ["two waiting forecasts turned warning finals do not take each other's slot", [...forecasts, fc(7, 5), fc(8, 6)],
       [[warnFinal(7, 10), warnFinal(8, 11)], [warnFinal(8, 11), warnFinal(7, 12)]], "345678", "12"],
   ])("%s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting));
@@ -1862,8 +1864,8 @@ it("P4-SET-T03: publishes an unchanged value at once only when the projection is
   expect([saved, again].map(({ snapshot, urgent }) => [snapshot.sequence - first.snapshot.sequence, snapshot.host.scale, urgent])).toEqual([[1, 80, true], [2, 80, true]]);
 });
 
-// P4-EHR-T02 受入条件（P4-EHR-AC04）: 設定した地域（770）に予測がある報を、7 件目と待ちの順で警報と同じに扱う。場面はどれも合成
-describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a report that forecasts the home area is placed like a warning", () => {
+// P4-EHR-T02 受入条件（P4-EHR-AC04）: 続いている警報 → 設定した地域（770）に予測がある続いている予報 → ふつうの予報、の順に先に出す。場面はどれも合成
+describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area comes after the continuing warnings and before the other forecasts", () => {
   const AREAS = { areas: [["622", "3", "3", "00"], ["770", "3", "3", "00"]] } as const;
   const home = (index: number, seconds: number, serial = 1): Scene => (screen) => screen.eew(forecastOf(index, seconds, { ...AREAS, serial }), "VXSE45");
   const homeFinal = (index: number, seconds: number, serial = 2): Scene => (screen) => screen.eew(forecastFinal(index, seconds, serial, AREAS), "VXSE45");
@@ -1875,16 +1877,32 @@ describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a report that forecasts the home 
     ["場面 1: the seventh forecast 7 has the home area and takes the oldest forecast 1", forecasts, [[home(7, 10)]], "234567", "1"],
     ["場面 2: the home forecast 6 loses the home area, and the waiting warning 7 comes out", [...five, home(6, 6), warn(7, 7)], [[fc(6, 10, 2)]], "123457", "6"],
     ["場面 2 with a warning 6: it stays as a warning without the home area", [...five, homeWarn(6, 6), warn(7, 7)], [[warn(6, 10, 2)]], "123456", "7"],
-    ["a new warning and a new home report wait behind five warnings and a home forecast", [...five, home(6, 6)], [[warn(7, 10), home(8, 11)], [home(8, 10), warn(7, 11)]], "123456", "78"],
-    ["a warning that falls to a home forecast stays while a warning waits", [...five, warn(6, 6), warn(7, 7)], [[home(6, 10, 2)]], "123456", "7"],
+    ["a new warning takes the home forecast 6, a new home report waits", [...five, home(6, 6)], [[warn(7, 10), home(8, 11)], [home(8, 10), warn(7, 11)]], "123457", "68"],
+    ["a warning that falls to a home forecast gives its slot to the waiting warning", [...five, warn(6, 6), warn(7, 7)], [[home(6, 10, 2)]], "123457", "6"],
+    ["the waiting home forecast 7 turns into a warning and takes the oldest home forecast 5", [...five.slice(0, 4), home(5, 5), home(6, 6), home(7, 7)], [[warn(7, 10, 2)]], "123467", "5"],
+    ["the waiting home forecast 7 turns into a warning before the new warning 8 arrives in the same publish", [...five, home(6, 6), home(7, 7)], [[warn(7, 10, 2), warn(8, 11)]], "123457", "68"],
+    ["the home forecast 7 waits, and comes out as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10)]], "234567", ""],
     ["the waiting forecast 7 gets the home area", [...forecasts, fc(7, 7)], [[home(7, 10, 2)]], "234567", "1"],
     ["the waiting forecast 7 gets the home area in its final, and keeps waiting", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "123456", "7"],
     ["the seventh is a home final, and waits", forecasts, [[homeFinal(7, 10, 1)]], "123456", "7"],
     ["a forecast taken off its card comes in as a home final with the first warning of the shown 5: the warning final 5 stays", [warn(1, 1), warn(2, 2), warn(3, 3), warn(4, 4), fc(5, 5), fc(6, 6), fcFinal(6, 7), fc(7, 8)], [[warnFinal(5, 10), homeFinal(6, 11, 3)], [homeFinal(6, 10, 3), warnFinal(5, 11)]], "123457", ""],
     ["the waiting home forecast 7 turns warning final as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10), warnFinal(7, 11)], [warnFinal(7, 10), cancelled(1, 11)]], "234567", ""],
-    ["one free slot goes to the home forecast 9 before the earlier forecast 7 and home final 8, and the later warning 0", [...queue(500), warn(10, 505)], [[expiring(601)]], "234569", "078"],
+    ["one free slot goes to the later warning 0 before the home forecast 9", [...queue(500), warn(10, 505)], [[expiring(601)]], "023456", "789"],
     ["two free slots go to the home forecast 9 and the earlier forecast 7, before the home final 8", queue(0), [[expiring(601)]], "345679", "8"],
   ])("%s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
+
+  // 最終報で初めて警報になったカード（作者の答え 2027-01-01「外さない」）。6 を外せるのは続いている警報だけで、ほかに外せるカードが無い時だけ。
+  const quiet = (setup: readonly Scene[], index: number, seconds: number) => [...setup, warnFinal(index, seconds)], alone = quiet([...five, fc(6, 6)], 6, 8);
+  it.each<readonly [name: string, setup: readonly Scene[], orders: readonly (readonly Scene[])[], shown: string, waiting: string]>([
+    ["1 comes back as a warning final and takes the oldest forecast 3, not the warning final 2", quiet([...forecasts, home(7, 10)], 2, 14), [[warnFinal(1, 18)]], "124567", "3"],
+    ["1 takes the later forecast final 4, not the warning final 2", [...quiet([...forecasts, home(7, 10)], 2, 14), fcFinal(4, 15)], [[warnFinal(1, 18)]], "123567", ""],
+    ["a forecast final that turns into a warning final is kept too", [...forecasts, fcFinal(2, 8), warnFinal(2, 9, 3)], [[warn(7, 10)]], "234567", "1"],
+    ["a new home report in the same publish as the warning final of 1 takes 2", forecasts, [[warnFinal(1, 10), home(7, 11)], [home(7, 10), warnFinal(1, 11)]], "134567", "2"],
+    ["only the warning final 6 is not a continuing warning: a new warning takes it", alone, [[warn(7, 10)]], "123457", ""],
+    ["a new forecast, a new home report and a warning final that comes back wait", [...five.slice(1), fc(1, 5), fc(6, 6), fcFinal(1, 7), warn(8, 8), warnFinal(6, 9)], [[fc(7, 10), home(9, 11), warnFinal(1, 12, 3)]], "234568", "179"],
+    // 残る 1 つの仮の決め（P4-EHR-D-HOME-OR-FINAL = A）
+    ["a new warning takes the home forecast 5 before the warning final 6", quiet([...five.slice(0, 4), home(5, 5), fc(6, 6)], 6, 8), [[warn(7, 10)]], "123467", "5"],
+  ])("warning only in the final: %s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
 
   it("reads no waiting entry when an update changes neither the kind nor the home area", async () => {
     const screen = await eewScreen("770");
