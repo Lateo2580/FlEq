@@ -78,7 +78,7 @@ function badges(quake: EarthquakeRowWire, clear: boolean): ShellText[] {
 
 // 震度の箱（AC02 (1)）。取消・遠地・まだは段より先に決まる
 function box(quake: EarthquakeRowWire, size: "mid" | "xs"): ShellPart {
-  if (quake.cancelled) return group(`chip-${size}-${quake.operation === "normal" ? "cancel" : "train"}`, text("取消", null)); // 訓練・試験の箱は塗らない（DS-QROW-35）
+  if (quake.cancelled) return group(`chip-${size}-${quake.operation === "normal" ? "cancel" : "train"}`, text("取消", size === "mid" && quake.operation !== "normal" ? "quake-cancel" : null)); // 訓練・試験の箱は塗らない（DS-QROW-35）。字は通常の取消と同じ 32px（DS-CSS-04）で、枠の内側に入らない圧縮の形だけ 30px
   if (quake.overseas) return group(`chip-${size}-far`, text("遠地", null));
   return quake.maxInt == null ? group(`chip-${size}-pending`, text("まだ", null)) : chip(size, quake.maxInt, null, quake.operation !== "normal");
 }

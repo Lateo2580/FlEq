@@ -5,7 +5,7 @@ import type { ShellCard, ShellCardEntry, ShellClientState, ShellDetail, ShellFra
 import { receiveShell, screenFrame, shellSync } from "../../src/display/screen/frame";
 import { clockText, formatJst } from "../../src/display/screen/time";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
-import { reduceShell } from "../../src/display/screen/layout"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
+import { emptyEew, emptyTsunami, eewStep, fixture, projected, wire } from "../display-wire/display-wire-fixture"; import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture"; import { reduceShell } from "../../src/display/screen/layout"; import { arrivals } from "../../src/display/screen/arrivals"; import { quakeCards } from "../../src/display/screen/quake-cards";
 const registry = vi.hoisted(() => ({ list: [] as ShellCardEntry[] }));
 vi.mock("../../src/display/screen/cards", () => ({ get CARD_SOURCES() { return registry.list; } }));
 
@@ -1003,5 +1003,31 @@ describe("P4-SC3-T04 行の id のページ・「新着あり」・明るい行"
     use({ source: quakeCards, max: 1, title: "地震" }, cards(eew));
     const dark = show({ stopped, arrived: true });
     expect([find(dark, "quake")?.dimmed, headOf(dark)?.at(-1)]).toEqual([true, "停止中"]);
+  });
+});
+
+// 契約の境界（P4-SN-AC02 (7)、P4-DR-AC01 (7)）: 画面へ届いた共通部の値の型が違う時
+describe("P4-SN-AC02 (7) a broken shared value keeps the cards and says so", () => {
+  it("取り直しの進み・停止した処理・お知らせ・津波の線の材料の型が違う時も、緊急地震速報と津波のカード・時計・ほかのまとまりの行は出たままで、表示できない事を 1 行で知らせる", async () => {
+    const { CARD_SOURCES } = await vi.importActual<typeof import("../../src/display/screen/cards")>("../../src/display/screen/cards");
+    use(...CARD_SOURCES);
+    const eew = eewStep(emptyEew(), fixture("37_01_02_240613_VXSE43")), sea = receive(emptyTsunami(), decodeFixture("32-39_11_02_250206_VTSE41", "VTSE41"), clock(NOW));
+    const { snapshot: base } = projected(await wire({ eew: eew.state, tsunami: sea.state }, [...eew.displayChanges, ...sea.displayChanges], null));
+    const [normal, ...drills] = base.current.tsunami.items, progress = [{ unit: base.current.tsunami.unit, state: "running" }], faults = [{ place: "seismic", kind: "unresponsive" }], notices = [{ kind: "eewWarning", operation: "normal", text: "赤い 1 行", source: null }];
+    const shown = (values: Readonly<{ progress?: unknown; faults?: unknown; notices?: unknown; state?: string; forecast?: unknown }>) => {
+      const { wire: sea } = base.current.tsunami, sent = { progress, faults, notices, state: "connected", forecast: sea.composites[0].forecast, ...values };
+      const frame = screenFrame(input({ ...live, snapshot: { ...base, connection: { state: sent.state }, channels: { sound: "failing" }, host: { faults: sent.faults }, notices: sent.notices, recovery: { progress: sent.progress, eewUnverified: { fromWallMs: NOW, toWallMs: NOW } },
+        current: { ...base.current, tsunami: { ...base.current.tsunami, wire: { ...sea, composites: [{ ...sea.composites[0], forecast: sent.forecast }] }, items: [{ ...normal, confirmation: { state: "partial" } }, ...drills] } } } as unknown as DisplayWireSnapshot }, { tsunamiLines: true }));
+      return { cards: frame.cards.map((item) => item.token), clock: frame.clock.time, faults: frame.diagnostics.length, lines: frame.map.length, rows: frame.status.map((item) => item.texts.map((part) => (part.kind === "text" ? part.text : part.texts.map((text) => text.text).join("")))).map((texts) => texts.join("|")) };
+    };
+    const FAULT = "地震の処理が応答していません", SOUND = "サウンドの問題が発生しています", UNVERIFIED = "緊急地震速報 21:34–21:34 は未確認", RUNNING = "再取得中|津波", RED = "赤い 1 行";
+    // 読めないまとまりは、黙って省かずに FAILED で知らせる。何か所が壊れても 1 行
+    const FAILED = "表示できない情報があります", LINES = "津波の線を表示できません", CUT = "dmdata.jp に繋がりません・接続を試行中|ネットワークの接続を確かめてください", stop = { place: "urgent", kind: "stopped" };
+    const table: readonly (readonly [name: string, values: Parameters<typeof shown>[0], rows: readonly string[], lines?: number])[] = [["全部が良い値", {}, [FAULT, SOUND, UNVERIFIED, RUNNING, RED]], ["進みが物", { progress: {} }, [FAULT, SOUND, FAILED, UNVERIFIED, RED]], ["進みに null の項", { progress: [null, ...progress] }, [FAULT, SOUND, UNVERIFIED, RUNNING, RED]],
+      ["停止した処理が物で、切断中", { faults: {}, state: "reconnecting" }, [CUT, SOUND, FAILED, UNVERIFIED, RED]], ["停止した処理に null の項", { faults: [null, stop] }, [SOUND, FAILED, UNVERIFIED, RUNNING, RED]],
+      ["お知らせが物", { notices: {} }, [FAULT, SOUND, FAILED, UNVERIFIED, RUNNING]], ["お知らせに null の項", { notices: [null, ...notices] }, [FAULT, SOUND, FAILED, UNVERIFIED, RUNNING]], ["赤い行の本文が物", { notices: [{ ...notices[0], text: {} }] }, [FAULT, SOUND, FAILED, UNVERIFIED, RUNNING]],
+      ["3 つとも", { faults: {}, progress: {}, notices: {} }, [SOUND, FAILED, UNVERIFIED]], ["線の材料が物", { forecast: {} }, [FAULT, SOUND, LINES, UNVERIFIED, RUNNING, RED], 0], ["線の材料に null の項", { forecast: [null, ["210", "majorWarning"]] }, [FAULT, SOUND, LINES, UNVERIFIED, RUNNING, RED], 0]];
+    const seen = table.map(([name, values]) => { try { return [name, shown(values)]; } catch (error) { return [name, String(error)]; } });
+    expect(seen).toEqual(table.map(([name, , rows, lines = 23]) => [name, { cards: ["eew-big", "tsunami-card-tsunami-major"], clock: "21:34", faults: 0, lines, rows }]));
   });
 });

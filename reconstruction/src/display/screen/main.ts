@@ -750,8 +750,8 @@ async function loadStations(ask: StationAsk): Promise<void> {
 
 // 値を受けた時。last は受ける前の状態
 function followReports(last: ShellClientState): void {
-  // 取りに行く一覧と比べる一覧から、版の読めない見出しを同じに外す。観測の字を出すカードは別に読むので、字は消えない
-  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot).filter(({ id, rev }) => typeof id === "string" && typeof rev === "string")), reports = reportsOf(client);
+  // 前の値と今の値を、同じ読み方で比べる
+  const reportsOf = ({ snapshot, unsupported }: ShellClientState) => (unsupported ? [] : stationReports(snapshot)), reports = reportsOf(client);
   stationsBack ||= stationsMoved(pages, reportsOf(last), reports, () => stationsFrom(last.snapshot, Date.now(), stations.tables)); runStations(followStations(stations, client.snapshot?.streamId ?? "", reports));
 }
 

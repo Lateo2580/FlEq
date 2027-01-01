@@ -8,7 +8,7 @@
   html, body { margin: 0; height: 100%; overflow: hidden; background: var(--c-ground-sea); }
   /* 画面の根（DS-CSS-01）: 字 ink、tabular-nums、keep-all、行の高さ 1.25。字の間（DS-TYPE-17）は全部の要素に掛ける。根だけだと、根の字の大きさで決まった px が子へ渡る（P4-LS-AC02） */
   #screen { position: absolute; left: 0; top: 0; width: var(--screen-w); height: var(--screen-h); transform-origin: 0 0;
-    color: var(--c-ink); font-family: "BIZ UDPGothic", sans-serif; font-size: var(--card-text); line-height: 1.25; word-break: keep-all;
+    color: var(--c-ink); font-family: "BIZ UDPGothic", "Hiragino Sans", "Noto Sans JP", sans-serif; font-size: var(--card-text); line-height: 1.25; word-break: keep-all;
     font-variant-numeric: tabular-nums; user-select: none; } #screen, #screen * { letter-spacing: calc(var(--letter-spacing) * 1em); }
   /* 層ごとの container。中間の層は cover の切り抜き（clip-path）を main.ts が当てる */
   #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: calc(var(--screen-w) / var(--k)); height: calc(var(--screen-h) / var(--k)); }
@@ -190,8 +190,8 @@
   /* 札と地域の間は大カード 20px・小さいカード 16px、取消の行は 16px（EewCard の preview:7、EewCardSmall の preview:14、.fx-quake） */
   .fx-eew .fx-eew-maxrow { gap: var(--eew-card-big-max-gap); }
   .fx-eewc .fx-eew-maxrow, .fx-eew .fx-eew-cancelrow, .fx-eewc .fx-eew-cancelrow { gap: var(--eew-card-chip-gap); }
-  /* 大カードのページの表示の点の間は space-3（EewCard の preview:13） */
-  .fx-eew .fx-eew-foot { gap: var(--eew-card-big-gap); }
+  /* 番号と最初の点の間も、点どうしと同じ 12px（DS-PAGE-08）。間は点が持つので、行の間は 0 */
+  .fx-eew .fx-eew-foot { gap: 0; }
   .fx-eew-maxrow .fx-eew-area { flex: 1; min-width: 0; }
   /* 小さいカードの「訓練」は「最大予測震度」の字の行の右端、地域の字は次の行に列の幅いっぱい（EewCardSmall の preview:163〜165） */
   .fx-eew-trainstack { flex-direction: row; flex-wrap: wrap; align-items: center; } .fx-eew-trainstack > .fx-eewc-label { flex: 1; } .fx-eew-trainstack > .fx-eewc-area { flex-basis: 100%; }
@@ -218,7 +218,7 @@
   .fx-quake-line { margin: var(--space-s3) 0; border-top: var(--card-divider) solid var(--c-divider); }
   .fx-quake-gap { height: var(--space-s3); } /* 「新着あり」（P4-SC3-AC05 (2)）: 高さは字の行の 37.5px */ .fx-quake-arrived { display: block; padding: 0 var(--space-s3); border-radius: var(--card-radius); background: var(--c-ink); color: var(--c-ink-dark); font-weight: 700; white-space: nowrap; } /* 新着の背景（P4-SC3-AC04）: 日付の区切りと小見出しを除いた、震度の箱から下の範囲。右の束の箱を、左の震度の箱の外まで広げる */ .fx-quake-row.is-lit { overflow: visible; isolation: isolate; } .is-lit > .fx-quake-body { align-self: stretch; position: relative; --lit-box: var(--eew-card-chip-mid-w); } .is-lit > .is-xs + .fx-quake-body { --lit-box: var(--eew-card-chip-xs-w); } .is-lit > .fx-quake-body::before { content: ""; position: absolute; z-index: -1; inset: calc(-1 * var(--quake-card-lit-y)) calc(-1 * var(--quake-card-lit-x)) calc(-1 * var(--quake-card-lit-y)) calc(-1 * (var(--lit-box) + var(--space-s4) + var(--quake-card-lit-x))); background: var(--c-surface-edge); }
   .fx-quakes .fx-int.is-mid:not(.is-pending, .is-cancel, .is-far) { font-size: var(--quake-card-chip); }
-  .fx-quakes .fx-int.is-cancel { font-size: var(--eew-card-chip-cancel); }
+  .fx-quakes .fx-int.is-cancel, .fx-quake-cancel { font-size: var(--eew-card-chip-cancel); } .fx-int.is-small, .fx-int.is-xs, .fx-quakes .fx-int, .fx-quakes .fx-quake-badge { border-radius: var(--card-chip-radius); }
   .fx-int.is-far { border: var(--eew-card-chip-dash) solid var(--c-ink-muted); color: var(--c-ink); font-size: var(--eew-card-chip-pending); }
   .fx-quake-body { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: var(--space-s4); align-items: start; flex: 1 1 0; min-width: 0; }
   .fx-quake-name { grid-column: 1 / -1; font-size: var(--quake-card-name); font-weight: 700; white-space: pre; }
