@@ -456,5 +456,5 @@ const litTexts = (row: ShellRow, lit: ReadonlySet<string>): ShellRow => (textIds
 // 明るい行は、行の class の鍵だけを替える。日付の区切りと小見出しも同じ行の中に在るので、明るくする範囲は index.html が地震 1 件分に絞る（P4-SC3-AC04 (1)）
 const litRows = (rows: readonly ShellRow[], lit: ReadonlySet<string>): readonly ShellRow[] => (lit.size === 0 ? rows : rows.map((row) => (row.id != null && lit.has(row.id) ? { ...row, token: "quake-row-lit" } : litTexts(row, lit))));
 
-export { arrangeFrame, receiveShell, screenFrame, shellSync, tsunamiAreas };
+export { arrangeFrame, fields, is, isString, list, oneOf, orNull, receiveShell, screenFrame, shellSync, tsunamiAreas };
 export type { ShellArranged };

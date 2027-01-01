@@ -98,12 +98,12 @@ function leftTurn(last: PageState, frame: ShellFrame): Pick<PageState, "left" | 
 }
 
 // 値を 1 つ採った後の状態。描く前に続けて届いた値は、ここで合わさる（P4-SC3-AC01 (6)）
-// key は新着の相手。津波は、やめた区域を明るい行からも外す（残すと、後で順番待ちへ戻る。P4-TSA-AC06 (2)）
+// key は新着の相手。やめた行が明るければ、次に描く時に外れる
 function arrivePages(last: PageState, { fresh, gone }: Arrived, key: "news" | "tsunamiNews" = "news"): PageState {
   const kept = last[key];
   if (kept == null && fresh.length === 0) return last;
   const { wait, lit, cut } = kept ?? { wait: [], lit: [], cut: null }, out = new Set([...fresh, ...gone]), value = Math.max(0, ...wait.map((item) => item.value)) + 1;
-  return { ...last, [key]: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit: key === "news" ? lit : lit.filter((item) => !gone.includes(item.id)), cut } };
+  return { ...last, [key]: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit, cut } };
 }
 // 通常の津波のカードが初めて出た（P4-TSA-AC02 (1)）。1 秒の処理は、処理と処理の間だけ消えたカードの番号を忘れないので、ここで忘れる。訓練・試験のカードの番号は残す
 const firstTsunami = (last: PageState): PageState => ({ ...last, tsunamiNews: undefined, tsunami: last.tsunami?.id === TSUNAMI ? null : last.tsunami });
@@ -145,7 +145,7 @@ function settleTsunami(last: PageState, next: ShellArranged, back: boolean, leve
   const pageOf = (id: string): number | undefined => next.rowPages[id];
   const due = hold ? [] : news.wait.flatMap((item) => (item.due ? pageOf(item.id) ?? [] : [])), page = due.length > 0 ? Math.min(...due) : Math.min(turned?.page ?? 0, Math.max(count - 1, 0));
   const { wait, lit } = lightRows(news, pageOf, page, hold, (id) => !hold && pageOf(id) === page), on = new Set([...wait, ...lit].map(({ id }) => id));
-  // 明るさが終わる前にページから外れた区域は、順番待ちへ戻す（P4-TSA-D-PUSHED）。描けた後に残った新着も順番待ちで、後から行き先にならない（P4-TSA-D-UNSEEN）
+  // 明るさが終わる前にページから外れた区域は、順番待ちへ戻す（P4-TSA-D-PUSHED）。やめた区域も残るが、カードに行が無いので明るくならず、次に足された時に新着として入れ直される。描けた後に残った新着も順番待ちで、後から行き先にならない（P4-TSA-D-UNSEEN）
   const waiting = [...wait.map((item) => ({ ...item, due: hold && item.due })), ...news.lit.filter(({ id }) => !on.has(id)).map(({ id }) => ({ id, value: 0, due: false }))];
   // 替えた時と、明るい区域が在る間（この描画で外れた時も）は、段を見た事にして 1 ページ目へ戻さない（P4-TSA-D-LEVEL）
   const tsunami = due.length > 0 && count > 1 ? { id: TSUNAMI, page, seconds: -1, level } : turned != null && news.lit.length + lit.length > 0 ? { ...turned, level } : last.tsunami;

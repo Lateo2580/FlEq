@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
-import type { DisplayLevel, DisplayWireSnapshot } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, warnedAreas, type Height } from "./tsunami-cards.js";
+import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, warnedAreas, type Height } from "./tsunami-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -43,11 +43,21 @@ function arrivals(last: SeenQuakes | null, snapshot: DisplayWireSnapshot, change
 // 1 つ前に読めた値の、区域ごとの重さと、最後に数で届いた高さ。null は、その値に通常の予報が無い（P4-TSA-AC02）
 type SeenTsunami = ReadonlyMap<string, Readonly<{ weight: number; height: Height | null }>> | null;
 
+// 判定に効く欄の全部。読む前に見て、型と違う欄を「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）。通常のほかの報は、運用区分だけを読む
+const isFlag = oneOf(true, false), isCut = fields<DisplayCutText>({ text: isString, cut: isFlag }), isKind = is((value) => typeof value === "string" && Object.hasOwn(NAMES, value));
+const isNormal = fields<Pick<TsunamiForecastWire, "rows" | "unkeyed">>({
+  rows: list(fields<Omit<TsunamiForecastRow, "first">>({ c: isString, k: isKind, h: orNull(fields<DisplayValueText>({ v: isString, desc: orNull(isString), cut: isFlag })) })),
+  unkeyed: list(fields<TsunamiUnkeyedRow>({ name: isCut, k: isKind })),
+});
+const isOperation = fields<Pick<TsunamiForecastWire, "operation">>({ operation: oneOf("normal", "training", "test") });
+const isForecasts = list((report) => isOperation(report) ?? (Object(report).operation === "normal" ? isNormal(report) : null));
+
 // first は、通常の予報が初めて出た値。まだ出ていない新着も、ページの番号も忘れる（P4-TSA-D-BEFORE）
 function tsunamiArrivals(last: SeenTsunami, snapshot: DisplayWireSnapshot, changed: boolean): Arrived & Readonly<{ seen: SeenTsunami; first: boolean }> {
   const none = { seen: last, fresh: [], gone: [], first: false };
   if (!changed) return none;
   try {
+    if (isForecasts(snapshot.current.tsunami.wire.forecasts) != null) return none;
     const areas = warnedAreas(snapshot);
     if (areas == null) return { ...none, seen: null, gone: [...(last?.keys() ?? [])] };
     const now = new Map<string, Readonly<{ weight: number; height: Height | null }>>(), fresh: string[] = [];

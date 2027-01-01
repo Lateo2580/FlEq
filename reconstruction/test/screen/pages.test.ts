@@ -472,6 +472,9 @@ describe("P4-TSA-T02 津波のカードは、新着の区域のページへす�
       ["同じ 1 秒の内に暗くなる", lit(7).paint({ ...on(7), dark: true }), 0], ["観測の箱で区域が次のページへ移る", lit(6).paint(on(7, 4)), 0],
     ];
     for (const [name, shown, ran] of onward) expect([name, shown.run(12 - ran).at()[0], shown.run(1).at()[0]]).toEqual([name, 3, 4]);
+    // 最後の明るい区域が無くなるのと同時に、最初の海岸の観測
+    const emptied = lit(4).run(1).take({ count: 7, level: 5 }, [], ["a"]).paint();
+    expect([emptied.at(), emptied.run(11).at(), emptied.run(1).at()]).toEqual([[3, ""], [3, ""], [4, ""]]);
     // 待っていた観測が消え、別の区域が届く
     const again = lit(7, 6).run(2).take({ rows: { a: 3, b: 5 }, count: 7, level: 6 }, ["b"]).paint();
     expect([again.at(), again.run(12).at(), again.run(1).at()]).toEqual([[5, "b"], [5, ""], [6, ""]]);

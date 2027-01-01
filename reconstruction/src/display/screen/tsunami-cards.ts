@@ -128,10 +128,8 @@ function topAreas(areas: readonly Area[]): ReadonlyMap<string, Area> {
   }
   return tops;
 }
-// 新着の判定に渡す区域。通常の予報が無ければ null。判定に使う欄が型と違えば例外にし、「予報が無い」「区域が無い」と読まない（P4-TSA-AC02 (3)）
+// 新着の判定に渡す区域。通常の予報が無ければ null
 function warnedAreas({ current: { tsunami: { wire } } }: DisplayWireSnapshot): ReadonlyMap<string, Area> | null {
-  const among = (names: object, value: unknown) => typeof value === "string" && Object.hasOwn(names, value);
-  if (!wire.forecasts.every(({ operation, rows, unkeyed }) => among(OPERATIONS, operation) && (operation !== "normal" || (rows.every(({ c }) => typeof c === "string") && [...rows, ...unkeyed].every(({ k }) => among(NAMES, k)))))) throw new Error("tsunami forecast shape");
   const reports = cardReports(wire, "normal");
   return reports.length === 0 ? null : topAreas(reports.flatMap(readAreas));
 }
@@ -494,5 +492,5 @@ function stationsFrom(snapshot: DisplayWireSnapshot | null, nowMs: number, table
   } catch { return null; }
 }
 
-export { byHeight, counted, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, warnedAreas, wide };
+export { NAMES, byHeight, counted, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, warnedAreas, wide };
 export type { Height };

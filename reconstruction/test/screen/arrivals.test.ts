@@ -116,12 +116,24 @@ describe("P4-TSA-T01 新着の区域の判定", () => {
       ["AC02 (6) 全部解除の後の出し直し", [one("warning"), empty, one("warning")], ["初", 0, "初"]],
       ["訓練だけの値をはさむ", [FIRST, drill, SECOND, one("majorWarning")], ["初", 0, "初", 0]],
       ["型と違う値をはさむ", [FIRST, null, [null], [{ operation: "normal", rows: [...SECOND[0].rows, null], unkeyed: [] }], SECOND], ["初", 0, 0, 0, 9]],
-      ["判定に使う欄（運用区分・区分・番号）が型と違う値をはさむ", [one("warning"), [{}], [{ ...one("warning")[0], operation: ["normal"] }], [report([{ ...row("360", "warning"), k: ["warning"] as unknown as string }])], [...one("majorWarning"), {}], [report([row("360", "ほか")])], one("warning"), [report([{ ...row("360", "warning"), c: null as unknown as string }])], one("majorWarning")], ["初", 0, 0, 0, 0, 0, 0, 0, 1]],
     ];
     for (const [name, values, want] of table) expect([name, play(...values)]).toEqual([name, want]);
     // 大津波警報 → 津波警報（下がっただけ）ではやめず、津波注意報より下と、無くなった時にやめる
     const high = tsunamiArrivals(null, value(one("majorWarning")), true).seen, goneOn = (forecasts: unknown) => tsunamiArrivals(high, value(forecasts), true).gone;
     expect([goneOn(one("warning")), goneOn(one("forecast")), goneOn([report([row("370", "warning")])]), goneOn([])]).toEqual([[], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"], ["tsunami-area:石川県能登"]]);
+    // 読む欄ごとに、型と違う値を 2 つの津波警報の間にはさむ。前の値を保つので、次の津波警報は 0 件、大津波警報は 1 件
+    const good = one("warning", "５ｍ")[0], area = good.rows[0], height = { v: "NaN", desc: "１０ｍ", cut: false }, nameless = { name: { text: "石川県能登", cut: false }, k: "majorWarning" };
+    const rowsOf = (...changes: readonly object[]) => changes.map((change) => [{ ...good, rows: [{ ...area, ...change }] }]), unkeyedOf = (...changes: readonly object[]) => changes.map((change) => [{ ...good, unkeyed: [{ ...nameless, ...change }] }]);
+    const wrong: Readonly<Record<string, readonly unknown[]>> = {
+      "報の並び": [null, "", {}], "報": [[null], [{}], [good, {}]], "operation": [[{ ...good, operation: ["normal"] }], [{ ...good, operation: "ほか" }]],
+      "rows": [[{ ...good, rows: "" }], [{ ...good, rows: null }], [{ ...good, rows: [null] }]], "unkeyed": [[{ ...good, rows: [], unkeyed: "" }], [{ ...good, unkeyed: null }], [{ ...good, unkeyed: [null] }]],
+      "c": rowsOf({ c: null }, { c: ["360"] }), "k": [...rowsOf({ k: ["majorWarning"] }, { k: "ほか" }, { k: null }), ...unkeyedOf({ k: ["majorWarning"] }, { k: null })],
+      "h": rowsOf({ h: undefined }, { h: "１０ｍ" }, { h: { ...height, v: null } }, { h: { ...height, desc: 10 } }, { h: { ...height, cut: "true" } }),
+      "first": rowsOf({ first: null }), "name": unkeyedOf({ name: undefined }, { name: null }, { name: { text: null, cut: false } }, { name: { text: "石川県能登", cut: 0 } }),
+    };
+    for (const [field, values] of Object.entries(wrong)) for (const [at, bad] of values.entries()) expect([field, at, play([good], bad, [good], one("majorWarning", "５ｍ"))]).toEqual([field, at, ["初", 0, 0, 1]]);
+    // 訓練の報の中は読まない
+    expect(play([good], [{ ...report([], "training"), rows: null }, ...one("majorWarning")])).toEqual(["初", 1]);
     // 津波の分野が替わっていない値では、区域を読まない
     let reads = 0;
     const counted = { current: { get tsunami() { reads += 1; return value(SECOND).current.tsunami; } } } as unknown as DisplayWireSnapshot;
