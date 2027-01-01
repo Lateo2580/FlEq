@@ -1,0 +1,444 @@
+{
+  "meta": {
+    "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
+    "sha256": "212bdd9863ead21bdd66caeceae6ff6b141ef2e4a2321ad1aca0bf830f6f772d",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-HAC-D-CONTENT",
+        "kind": "作者",
+        "ruling": "「設定地域カードについてはその案で進めてみてください。」",
+        "status": "確定（作者、2026-11-23）",
+        "reason": "2026-11-23 13:52。市区町村 1 つの情報をまとめ、何も出ていない時は出さない（DS-WARN-08・12・16、docs/specs/reconstruction-display-design.md:547）。この契約で入れるのは、気象（土砂災害を含む）の特別警報・危険警報・警報・注意報と、津波"
+      },
+      {
+        "id": "P4-HAC-D-PLACE",
+        "kind": "作者",
+        "ruling": "「2. 設定地域カードを上にしましょう。」",
+        "status": "確定（作者、2026-11-23）",
+        "reason": "2026-11-23 15:56。左の列は上から、設定した地域 → 津波 → 地震 24時間（DS-LAYOUT-25、docs/specs/reconstruction-display-design.md:593）"
+      },
+      {
+        "id": "P4-HAC-D-LIGHT",
+        "kind": "作者",
+        "ruling": "「問V,W,Xは推奨でお願いします。」",
+        "status": "確定（作者、2026-11-27）",
+        "reason": "2026-11-27 17:37。札「レベルなし」、火山などは C1 で図と一緒に聞く、入らない時は注意報を「注意報 7 種」（DS-WARN-34・DS-OPEN-74・DS-WARN-37、docs/specs/reconstruction-display-design.md:806・:702・:809）"
+      },
+      {
+        "id": "P4-HAC-D-MERGE",
+        "kind": "作者",
+        "question": "左の列に入り切らない日、警報をどうまとめる？",
+        "ruling": "「レベルごとにまとめる」",
+        "status": "確定（作者、2026-12-22）",
+        "reason": "2026-12-22。左の列に入り切らない日の警報のまとめ方。「警報 4 種」と数だけにする形は選ばれなかった（DS-WARN-41、docs/specs/reconstruction-display-design.md:1575）"
+      },
+      {
+        "id": "P4-HAC-D-QUAKE",
+        "kind": "作者",
+        "ruling": "「取消の4問も(h)も推奨でお願いします！」",
+        "status": "確定（作者、2026-12-04）",
+        "reason": "2026-12-04 19:33。地震 24時間の見出しを出すために、このカードを縮めない（DS-WARN-40、docs/specs/reconstruction-display-design.md:922）"
+      },
+      {
+        "id": "P4-HAC-D-SUMMARY",
+        "kind": "作者",
+        "ruling": "「Pは案1」",
+        "status": "確定（作者、2026-11-27）",
+        "reason": "2026-11-27 17:06。気象が要約で届いている間も、設定した地域の種別は出し続ける（DS-WARN-38、docs/specs/reconstruction-display-design.md:810）"
+      },
+      {
+        "id": "P4-HAC-D-ARRIVE",
+        "kind": "作者",
+        "question": "問い 3: 「設定した地域」のカードに、津波の到達予想の時刻の行を足しますか？",
+        "ruling": "「時刻を足す」",
+        "status": "確定（作者、2026-12-27）",
+        "reason": "2026-12-27。津波の到達予想の行。高さが電文に在れば高さも（DS-WARN-44、docs/specs/reconstruction-display-design.md:1628）"
+      },
+      {
+        "id": "P4-HAC-D-ONE-FORM",
+        "kind": "統合担当",
+        "ruling": "縮める段は、カードを作る側で 1 つに決めてから列の割りへ渡す。列の割り（layout.ts）と S0 の「形を選ぶカードは左の列に 1 枚」は変えない",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "作る側は、列の残りの高さを受け取れる（P4-CARD-HEIGHT-001）。形を 2 つ以上渡すと、地震 24時間と 2 枚が形を選ぶ事になり、S0 の条件を広げる直しが要る"
+      },
+      {
+        "id": "P4-HAC-D-MERGE-SPECIAL",
+        "kind": "統合担当",
+        "ruling": "軽い区分から順にまとめる。危険警報まででも入らない時だけ、特別警報の種別もレベルごとに 1 行にまとめる",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "軽い区分からは DS-WARN-37 の字。DS-WARN-41 の字は警報と危険警報。特別警報も、種別の名前とレベルが残るので同じ決まりにする。見本の字が無いので、作者に見せる図に入れる"
+      },
+      {
+        "id": "P4-HAC-D-TWO-ZONES",
+        "kind": "統合担当",
+        "ruling": "津波予報区が 2 つの市区町村では、津波の行を予報区ごとに出す。同じ区分でもまとめない",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "どちらの海岸の時刻と高さかが分からなくなるため。22 市町村だけ"
+      },
+      {
+        "id": "P4-HAC-D-TSU-NOT-CUT",
+        "kind": "統合担当",
+        "ruling": "津波の区分・区域・予想の高さは、どの段でも省かない。到達予想の行だけは、ほかを全部縮めても入らない日に外す（仮。Q-HAC-OVER）",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "外さないと、津波のカードの下の行が時計の箱の後ろに隠れ、どこでも読めなくなる。到達予想は津波のカードにも出る"
+      },
+      {
+        "id": "P4-HAC-D-HEIGHT-PLACE",
+        "kind": "統合担当",
+        "ruling": "津波の予想の高さは、津波の行の区域の名前の後ろ。入らない時は、次の字の行",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "到達予想の行には、いちばん短い「予想 1m」でも入らない（554px。使える幅は 488px）"
+      },
+      {
+        "id": "P4-HAC-D-TRAIN",
+        "kind": "統合担当",
+        "ruling": "訓練・試験の報からは、行もカードも作らない",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "通常の津波と地震のカードを、訓練が縮めないため。警報以上の訓練は右の列のカード、津波の訓練は津波のカードで読める"
+      },
+      {
+        "id": "P4-HAC-D-UPPER",
+        "kind": "統合担当",
+        "ruling": "市町村の分からない種別（府県までの報）は、このカードに出さない",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "設定した市に出たと読まれるため。右の列の「区域不明」で読める"
+      },
+      {
+        "id": "P4-HAC-D-NAME",
+        "kind": "統合担当",
+        "ruling": "見出しの市区町村の名前は、気象の区域の表に同じ番号が在ればその名前、無ければ市区町村の表の名前",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "後の表は「東京北区」「渡島松前町」の形で、府県名と並べると「東京都 東京北区」になる。作者の決まった形は「府県名 市区町村名」。番号が同じ 1,707 件のうち、字が違うのは 147"
+      },
+      {
+        "id": "P4-HAC-D-TIME",
+        "kind": "統合担当",
+        "ruling": "更新時刻は、その市の府県の、気象と土砂災害のいちばん新しい報の時刻。津波の行が在れば、津波の報の時刻も入れる",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "報の時刻は府県ごとに 1 つなので、市の種別が替わらない報でも進む。右の列のカードと同じ値を使い、選びを 2 つ作らない"
+      },
+      {
+        "id": "P4-HAC-D-SAME-PICK",
+        "kind": "統合担当",
+        "ruling": "気象と土砂災害の種別は、右の列の警報のカードと同じ 1 回の選びの結果から読む",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "2 つ作ると、左と右で違うレベルが出る（P4-WARNING-CARD-001 の AC03 (7)）"
+      },
+      {
+        "id": "P4-HAC-D-ORDER",
+        "kind": "統合担当",
+        "ruling": "発注 1（画面へ送る値）を先に、発注 2（カード）を後に配送する",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "逆だと、要約の間にカードが消え、警報が無いと読まれる版が出来る"
+      }
+    ],
+    "questionResolutions": [
+      {
+        "id": "DS-OPEN-108",
+        "source": "docs/specs/reconstruction-display-design.md",
+        "closed": "100% で設定した地域・津波・地震 24時間が並ぶ日の高さは、AC04 と AC08 (1)(2)(4) のとおり",
+        "remaining": "入り切らない日の形（Q-HAC-OVER）"
+      }
+    ],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分を混ぜない。このカードは通常の報だけを読む（AC05 (7)）"
+    }
+  },
+  "contract": {
+    "contractId": "P4-HOME-AREA-CARD-001",
+    "mode": "implementation",
+    "objective": "設定した市区町村に出ている警報・注意報・津波を、左の列の一番上の 1 枚にまとめる。気象が要約で届いている間も種別を出し続ける。発注 1 は画面へ送る値、発注 2 はカード",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "docs/specs/reconstruction-p0-contracts.md",
+      "reconstruction/contracts/p4-region-read.json",
+      "reconstruction/contracts/p4-warning-card.json",
+      "reconstruction/contracts/p4-warning-card-tables.md",
+      "reconstruction/contracts/p4-tsunami-card.json",
+      "reconstruction/contracts/p4-card-height.json",
+      "reconstruction/contracts/p4-display-shell.json",
+      "reconstruction/contracts/p4-display-shell.types.ts",
+      "reconstruction/contracts/p4-national-time.json",
+      "reconstruction/contracts/p4-covered-name.json",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/contracts/p4-display-wire-max.mjs",
+      "reconstruction/contracts/p4-order-plan.md",
+      "reconstruction/src/display/screen/warnings.ts",
+      "reconstruction/src/display/screen/warning-cards.ts",
+      "reconstruction/src/display/screen/tsunami-cards.ts",
+      "reconstruction/src/display/screen/quake-cards.ts",
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/cards.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/layout.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/area-names.ts",
+      "reconstruction/src/display/screen/index.html",
+      "reconstruction/src/view-projector/display-wire.ts"
+    ],
+    "allowedPaths": [
+      "発注 1: reconstruction/contracts/p4-display-wire.types.ts（気象と土砂災害の要約に欄 1 つ）・reconstruction/src/view-projector/display-wire.ts（要約を組む所・止めた分野の要約・大きさの数え）・reconstruction/contracts/p4-display-wire-max.mjs（要約の最大に足す）",
+      "発注 1: reconstruction/contracts/p2-snapshot-sse.types.ts・reconstruction/src/view-projector/view-projector.ts（古い画面へ送る値から欄を除く所だけ）",
+      "発注 1: reconstruction/test/display-wire/display-wire-root.test.ts（T01）・reconstruction/test/display-wire/wire-version.test.ts（指紋の取り直しだけ）・大きさの数の期待が足した分だけ替わる試験（分けて報告する）",
+      "発注 2: reconstruction/src/display/screen/home-card.ts（新しい file。カードを返す関数）・reconstruction/src/display/screen/cards.ts（緊急地震速報の後、地震の前に登録を 1 つ）",
+      "発注 2: reconstruction/src/display/screen/warnings.ts（要約の欄を読み、設定した市の種別を返す所。右の列と新着へ渡す結果は変えない）・reconstruction/src/display/screen/warning-cards.ts（再取得中の条件と種別の字を、このカードからも使えるようにするだけ）",
+      "発注 2: reconstruction/src/display/screen/tsunami-cards.ts（いちばん低くなる時の高さ・低い 1 段・区域の字を、このカードからも使えるようにするだけ。津波のカードの答えは変えない）",
+      "発注 2: reconstruction/src/display/screen/tokens.ts・reconstruction/src/display/screen/index.html（このカードの大きさ・見た目の鍵・CSS だけ）",
+      "発注 2: reconstruction/test/screen/home-card.test.ts（新しい file。T02〜T04）・reconstruction/test/screen/smoke.mjs（T05 の場面を足すだけ）",
+      "統合担当だけ（配送の commit。実装の担い手は触らない）: 隣の契約・spec・計画の字、check-contract が FAIL にした行の引用の付け直し"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D03"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-REGION-READ-001",
+      "P4-WARNING-CARD-001",
+      "P4-TSUNAMI-CARD-001",
+      "P4-CARD-HEIGHT-001",
+      "P4-NATIONAL-TIME-001",
+      "P4-COVERED-NAME-001",
+      "P4-DISPLAY-WIRE-001",
+      "P4-DISPLAY-SHELL-001",
+      "P4-WIRE-VERSION-001",
+      "P4-DISPLAY-SCALE-001",
+      "P4-DOMAIN-STATUS-001",
+      "P4-EEW-LINES-001"
+    ],
+    "publicTypes": [
+      "reconstruction/contracts/p4-display-wire.types.ts#DisplayVocabDomain"
+    ],
+    "publicFunctions": [
+      "home-card.ts の登録する関数 1 つ（今ある ShellCardSource の形）。無いと、設定した市の値を画面の列に渡せない"
+    ],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [
+      "test__fixtures__15_18_01_250630_VPWS50",
+      "test__fixtures__32-39_11_09_250206_VTSE41"
+    ],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [
+      {
+        "id": "P4-HAC-RES-01",
+        "target": "この登録が返すカードの枚数",
+        "limit": 1,
+        "unit": "枚",
+        "scope": "設定した市区町村は 1 つ。落とす物は無い",
+        "source": "AC01 (1)"
+      },
+      {
+        "id": "P4-HAC-RES-02",
+        "target": "画面へ送る値の全体の最大に足してよい分",
+        "limit": 424705,
+        "unit": "byte",
+        "scope": "今の全体の余り（木 f89699f0 で p4-display-wire-max.mjs を流した数）。足す分は市 1 つの種別だけで、名前 1 つの上限 1,536 byte × 種別の数の程度。担い手が script で数え、検収で統合担当がこの行を足した分の数に直す。種別を上限で落とす事はしない。越えるなら止めて報告する",
+        "source": "AC06 (7)"
+      }
+    ],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "要約の市の種別（公開のたびに、持っている値から作る）"
+    ],
+    "outOfScope": [
+      "火山・川・竜巻・記録的短時間大雨・熱中症などの行（DS-OPEN-74、DS-OPEN-178 の 6。C1 の各カードの契約で、図と一緒に作者に聞く）",
+      "格納した時の 1 行のお知らせと、格納の画面（DS-LAYER-69〜111）",
+      "新しい種別・重くなった種別を明るくする事、左の列のページを替える事",
+      "設定の枠を閉じる条件（P4-WARNING-CARD-001 の発注 2 のまま）",
+      "地域を選ぶ画面と、起動し直さずに替える事（計画の R0 の 4 本目）",
+      "緊急地震速報のカードの「設定した地域」の欄（P4-EEW-HOME-ROW-001）",
+      "実機（Pi）の画面での字の大きさの決め直し"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-HAC-AC01",
+        "requirement": "【発注 2】カードが出る時と、見出し。(1) 左の列の一番上に 1 枚。出すのは、設定した市区町村に、通常の報の特別警報・危険警報・警報・注意報が 1 つ以上在るか、その市の津波予報区に大津波警報・津波警報・津波注意報・区分不明が出ている間。注意報だけの日も出す。どれも無ければ出さない（低い 1 段は AC05） (2) 見出しは「静岡県 沼津市」（D-NAME）。入らない名前（佐世保市の 2 つだけ）は折る。その下の行に、左「設定した地域」、右「09:09 更新」（D-TIME）。時刻が読めなければ「時刻不明」。気象か土砂災害の値を取り直していて確認が済んでいない間は、右の列の警報のカードと同じ条件で「再取得中」 (3) 左の列が何ページでも、全部のページに、同じ場所・同じ高さで出る。押しても開かない。上の中央の行と覆われた時の縦書きの名前は「設定した地域」 (4) 設定した市区町村は、右の列の区分ごとのカードにも今のまま出る (5) 緊急地震速報の予測は、このカードに出さない（緊急地震速報のカードの「設定した地域」の欄で読む。DS-WARN-17）（決め: P4-HAC-D-CONTENT・P4-HAC-D-PLACE・DS-WARN-12・DS-WARN-36）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC02",
+        "requirement": "【発注 2】気象と土砂災害の行。(1) 上から、特別警報 → 危険警報 → 警報 → 注意報。同じ区分の中は、レベルの付く種別が先、後は番号の順 (2) 注意報のほかは、種別 1 つに 1 行。左の札に「レベル5」「レベル4」「レベル3」か「レベルなし」（灰色の地、26px）、右に「大雨警報」「暴風特別警報」。字は電文の名前から「レベルN」を札へ分けた物で、名前が無ければ「種別不明」 (3) 注意報は全部で 1 行。「注意報」と、種別を「・」でつないだ字（「雷・強風・波浪」）。レベル 2 の札は出さない。入らなければ「・」の後で折る (4) 読む番号は、設定の気象の区域（気象の 7 桁）。土砂災害も同じ番号で、気象の報と土砂災害の報のどちらを採るかは、右の列と同じ（D-SAME-PICK） (5) 場面（見本 15_18_01_250630_VPWS50、沼津市）: 札「レベル4」土砂災害危険警報 → 「レベル3」大雨警報 → 「レベル3」高潮警報 → 「レベルなし」暴風警報 → 「レベルなし」波浪警報 → 注意報 雷、の 6 行。高さ 482.5px（決め: P4-HAC-D-SAME-PICK・DS-WARN-19・DS-WARN-33・DS-WARN-34）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC03",
+        "requirement": "【発注 2】津波の行。気象の行の上に置く。(1) 設定の津波予報区ごとに 1 組。1 行目に、区分の名前の札（津波のカードと同じ区分の色）・予報区の名前・「予想 3m」。高さの字は津波のカードと同じ字で、無ければ書かない。入らなければ次の字の行へ（D-HEIGHT-PLACE） (2) 2 行目に「区域で最も早い到達予想 15:30」。報の発表の日と違う日の時刻には「2日 」を付ける（津波のカードと同じ）。時刻が無く、電文に字（「津波到達中と推測」「第1波の到達を確認」）が在れば、時刻の所にその字。入らなければ次の字の行へ。どちらも無ければ、2 行目を出さない (3) 読むのは、津波のカードと同じ報（通常）。2 つ以上の報が同じ予報区を持つ時は、区分の重い方、同じ区分なら発表の新しい方 (4) 若干の海面変動・解除・「なし」は出さない (5) 津波予報区の無い市区町村（1,125）では、出さない (6) 場面（実配信 2024-01-01 16:22 の報、石川県輪島市）: 1 行目「大津波警報　石川県能登　予想 5m」、2 行目「区域で最も早い到達予想」、次の字の行に「津波到達中と推測」で、1 組 148px。1 組の高さは、どちらの行も折れなければ 102px（「15:30」の時）、1 つ折れるごとに 46px 増える（決め: P4-HAC-D-ARRIVE・P4-HAC-D-TWO-ZONES・P4-HAC-D-HEIGHT-PLACE・DS-WARN-18）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC04",
+        "requirement": "【発注 2】高さ。(1) 使ってよい高さは、左の列の高さから、津波のカードか津波の 1 段が在れば、それがいちばん低くなる時の高さと間の 17px を引いた残り。今の値は、津波のカードが在る日で 483.5px（100%）・603.5px（90%）・753.5px（80%）、津波が無い日は列の全部（903・1023・1173px）。数は例で、左の列の高さと津波のカードの下の限りが替われば替わる (2) 入らない時だけ、次の順に縮め、初めて入った所で止める: (イ) 注意報が 2 行以上に折れている時だけ、「注意報 7 種」と数だけにする。1 行なら、低くならないので名前のまま (ロ) 軽い区分から 1 区分ずつ（警報 → 危険警報 → 特別警報）、レベルごとに 1 行へまとめる（「レベル3　大雨・高潮警報」「レベルなし　暴風・波浪警報」） (ハ) 津波の到達予想の行を外す（仮の形、Q-HAC-OVER。時刻は津波のカードで読む） (3) 地震 24時間のためには縮めない。残りが足りなければ、地震 24時間は見出しだけか、出ない (4) (ハ) でも入らない日（予報区 2 つなど、合成だけ）は、ほかの行を落とさず出す。津波のカードは下の限りの高さのまま下へ動き、越えた分は、手前に在る時計の箱に隠れる (5) 津波のカードは、このカードが取った残りの中でだけ伸びる（P4-CHT-AC02 (8)）。100% では、このカードが 244.5px より低い間だけ、402.5px より高くなる (6) 7 件目の緊急地震速報の箱で左の列が低くなる間は、減った高さで (1) を見る (7) 例（気象と津波の 2 つの見本を重ねた合成）: 沼津市（AC02 (5)）に、見本 32-39_11_09_250206_VTSE41 の「津波注意報　静岡県　予想 1m」「区域で最も早い到達予想 15:30」が付くと 584.5px。80% はそのまま、100% は警報の 4 行が 2 行になって 472.5px。注意報は「雷」のまま（決め: P4-HAC-D-MERGE・P4-HAC-D-QUAKE・P4-HAC-D-ONE-FORM・P4-HAC-D-MERGE-SPECIAL・P4-HAC-D-TSU-NOT-CUT）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC05",
+        "requirement": "【発注 2】出ていない事と、分からない事を分ける。(1) 地域が未設定なら、何も出さない (2) 設定が一覧に無い（\"notFound\"）なら、カードの場所に低い 1 段「設定した地域　一覧にありません」を出し続ける（仮の形、Q-RGN-NOTFOUND-SCREEN） (3) 気象の区域だけが決まらない時は、同じ 1 段「設定した地域　気象の区域が不明」。津波の行が在る日はカードを出し、気象の行の所に「気象の区域が不明」を 1 行（同じ問いの仮の形） (4) 出す行が 1 つも無く、気象か土砂災害の値を取り直していて確認が済んでいない間は、同じ 1 段「設定した地域　再取得中」。済めば、カードに替わるか消える（仮の形、Q-HAC-REFETCH） (5) 1 段の高さと見た目は、津波の 1 段（P4-TCD-AC01 (10)、77.5px）と同じ。覆われた時の縦書きの名前は渡さない (6) 気象・土砂災害・津波のどれか 1 つの値の形が違って読めない時は、読める残りで出し、読めない事は上の中央の今の行で知らせる。残りに行が無ければ出さない (7) 訓練・試験の報では何も変わらない（D-TRAIN） (8) 前の版の FlEq が送る値（設定や要約の欄が無い）では、在る物だけで出し、例外にしない（決め: P4-HAC-D-TRAIN・P4-HAC-D-UPPER・P4-RGN-AC04）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json",
+          "reconstruction/contracts/p4-region-read.json"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC06",
+        "requirement": "【発注 1】画面へ送る値。(1) 気象か土砂災害が要約で届く間（全部を送ると 1 MiB を越える時）、その分野の要約に、設定した気象の区域 1 つの分だけの種別を足す。中身は、通常の報の、種別の番号・電文の名前・報の時刻で、要約でない時にその市について読める物と同じ (2) 画面では、要約の間も、要約でない時と同じ行・同じ更新時刻のカードになる。片方の分野だけが要約の時も同じ (3) 要約でない間、地域が未設定・一覧に無い・気象の区域が決まらない時は、欄を足さない。種別が 1 つも無い時は、空の並びを送る（「無い」と「送っていない」を分ける） (4) 表示を止めた分野の要約にも、止めた時の中身で同じ欄が在る (5) 右の列の要約のカード・地図の塗り・新着の判定は、この欄を読まず、今と同じ (6) 古い画面へ送る値には載せない (7) 大きさの数え（分野の要約と全体の最大）に入れる。1 MiB を越えない（決め: P4-HAC-D-SUMMARY・DS-WARN-38・P4-HAC-RES-02）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC07",
+        "requirement": "【発注 2】ほかのカードとの関わり。(1) 緊急地震速報のカードに覆われた時の暗さ・ずれ・押して手前へ出す操作・縦書きの名前の箱は、左の列のほかのカードと同じ（4 件以上で覆われる。DS-LAYER-02・10） (2) 緊急地震速報のカードの「設定した地域」の欄と、同時に出てよい。欄は予測震度と揺れの到達、このカードは気象と津波で、同じ値は出ない (3) 津波のカード・地震 24時間・右の列のカードの中身と順は変えない。津波のカードのページが、このカードの出入りで増減した時の番号の扱いは、今の高さの替わりの決まりのまま（P4-CARD-HEIGHT-001） (4) 左右の列を格納した時の 1 行のお知らせ（設定した地域の特別警報・危険警報・警報。DS-LAYER-74・79・98）は、格納の契約が持つ。市の種別は、このカードと同じ選びの結果を読む（決め: P4-HAC-D-SAME-PICK）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-home-area-card.json",
+          "reconstruction/contracts/p4-card-height.json"
+        ]
+      },
+      {
+        "id": "P4-HAC-AC08",
+        "requirement": "残る差（配送の後も残る）。見えなくなる・遅れる・違って見える物の全部。(1) 設定した市に津波が出ている日は、100% で、津波のカードが伸びなくなる。例（実配信 2024-01-01 16:22 の報、輪島市を設定）: 設定なしでは 651.5px・4 ページ、このカードは津波の行だけでも 297.5px なので 402.5px・8 ページ（P4-CHT-AC02 (7) の数）。地震 24時間は、本文に 79px 残り、1 ページ 1 件か、見出しだけになる。全部の区域を見終わるまでが延びる。自分の予報区の区分・高さ・時刻は、このカードで常に見える（時刻は (4) の日を除く） (2) 津波の日に、このカードが 376px を越えると、地震 24時間は見出しも出ない（100%。作者の答え D-QUAKE のとおり） (3) 注意報が「注意報 7 種」になると、種別の名前は画面のどこにも出ない (4) 100% では、警報をまとめても入らない日に、到達予想の行が消える（仮の形）。実配信と見本の、市町村の種別の組 193 に津波の行を足した合成で、1 組 102px なら 0、148px なら 14、194px なら 55。外せば、予報区 1 つでは全部入る。予報区 2 つで高さの字も折れる日（外した後で 204px）は 55 の組で、津波のカードの下の端が 91px まで時計の箱に隠れる。80% では、どれも起きない (5) 起動し直した後は、値が戻るまでカードが無い（AC05 (4) の 1 段だけ）。確認が済まないまま取り直しが終わると、1 段も消え、上の中央の行だけになる（仮の形。Q-HAC-REFETCH）。津波の予報が未確認・再取得中でも、このカードの津波の行には印が付かない（津波のカードの見出しと上の中央の行に出る） (6) 到達予想は予報区の中でいちばん早い所の時刻で、自分の市に着く時刻と読まれることがある（作者に見せた差） (7) 府県までしか分からない種別は、左には出ない (8) 隣の市の注意報で地図が黄に塗られていても、自分の市に無ければカードは出ない (9) 番号が電文と表で違う時（P4-RGN-AC05 (11)）は、警報が在っても出ない (10) 火山・川・竜巻・記録的短時間大雨は、自分の市の事でも出ない (11) 新しい種別が足されても、明るくする・音を足す事はしない（決め: DS-WARN-44・DS-MAP-43）",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-card-height.json",
+          "docs/specs/reconstruction-display-design.md"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-HAC-T01",
+        "purpose": "contractBoundary",
+        "referenceIds": [
+          "P4-HAC-AC06"
+        ],
+        "behavior": "契約境界。display-wire-root.test.ts。製品の受信から通し、気象だけ・土砂災害だけ・両方を要約にした値で、設定した市の番号・名前・時刻が、要約でない時の同じ市の値と一致する。種別が無い市は空の並び、未設定・一覧に無い・気象の区域が null は欄なし。止めた分野の要約にも在る。古い画面へ送る値に出ない。大きさの数が直列化した byte と一致する"
+      },
+      {
+        "testId": "P4-HAC-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-HAC-AC01",
+          "P4-HAC-AC02",
+          "P4-HAC-AC05",
+          "P4-HAC-AC06"
+        ],
+        "behavior": "受入条件。home-card.test.ts。見本 15_18_01_250630_VPWS50 の沼津市で、行の字と順・高さ 482.5px。同じ市を要約で送っても同じカード。土砂災害の報が別のレベルの時、右の列と同じレベル。府県までの種別・訓練・試験だけの日は出ない。AC05 の (1)〜(6) を 1 つずつ。「無い」「一覧に無い」「取り直し中」が同じ画面にならない"
+      },
+      {
+        "testId": "P4-HAC-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-HAC-AC03"
+        ],
+        "behavior": "受入条件。home-card.test.ts。津波の行: 時刻・到達の字・どちらも無し、高さが 1 行目に入る区域と入らない区域、予報区が 2 つの市、予報区の無い市、若干の海面変動と解除"
+      },
+      {
+        "testId": "P4-HAC-T04",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-HAC-AC04",
+          "P4-HAC-AC07"
+        ],
+        "behavior": "受入条件。home-card.test.ts。画面の列まで通す。沼津市と津波の 1 組（AC04 (7)）で、80% はそのまま 584.5px、100% は警報だけまとめて 472.5px で注意報は「雷」のまま、津波のカードは 402.5px、地震 24時間は出ない。津波のカードが無ければ 100% でも縮めない。津波が 1 段だけの日は、その高さで見る。注意報が 2 行以上の時だけ数になる。到達予想の行は、最後に外れる。それでも入らない組で、ほかの行が落ちず例外にならない。縮めた形でも左の列の全部のページに出る"
+      },
+      {
+        "testId": "P4-HAC-T05",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-HAC-AC01",
+          "P4-HAC-AC04"
+        ],
+        "behavior": "受入条件。smoke.mjs。製品の画面で、沼津市のカードだけの場面と、津波のカードが同時の場面を 100% と 80% で開き、宣言した高さと描いた高さが合い、字がカードの外に出ない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（書体の置き場を渡した画面の smoke と、地図の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、発注 1 は display-wire-root.test.ts と wire-version.test.ts、発注 2 は home-card.test.ts だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "発注 2 は、実装の前に、読んだ決まり（表示設計 spec の DS-WARN-08〜19・33〜44 と DS の部品 WarningCardHome）、使う token、形を倣う所を file:line で申告する",
+      "最小の実装にする。layout.ts・S0 の型・設定を足さない。津波のカードを描くたびに割り直さない（P4-CHT-AC06 (3)）",
+      "足した試験が狙った理由で落ちるのを、欠陥を 1 つずつ入れて確かめる: 要約の欄を読まない形、津波のカードの高さを見ない形、「一覧に無い」を未設定と同じにする形。ほかの試験の期待が変わるなら、変えずに止めて報告する",
+      "統合担当の確かめ: 実配信 2024-01-01 16:22（輪島市）と 2026-09-21（大島町）を製品に流し、100%・90%・80% で撮って、AC04・AC08 の数と照らす。数が違えば、この契約の数を実の数に直す。撮った図を作者に見せる（Q-HAC-FIGURE）"
+    ],
+    "unresolvedQuestions": [
+      {
+        "id": "Q-RGN-NOTFOUND-SCREEN",
+        "owner": "user",
+        "blocks": [
+          "AC05 (2)(3) の仮の形の確定。発注 1 は止めない"
+        ],
+        "resolveBy": "発注 2 の配送の前（図と一緒に聞く）",
+        "requiredEvidence": [
+          "設定が一覧に無い時に画面に何を出すかの作者の答え。A カードの場所に低い 1 段（仮の形。地震 24時間の行が減る）／B 上の中央の 1 行／C 画面には出さない（警報が無い日と同じ画面になり、設定が効いていない事に気付けない）"
+        ]
+      },
+      {
+        "id": "Q-HAC-REFETCH",
+        "owner": "user",
+        "blocks": [
+          "AC05 (4) の仮の形の確定。発注 1 は止めない"
+        ],
+        "resolveBy": "発注 2 の配送の前（同じ回で聞く）",
+        "requiredEvidence": [
+          "起動し直した直後に、設定した地域の警報をまだ取り直せていない間の作者の答え。A 低い 1 段「設定した地域　再取得中」を、取り直している間だけ出す（仮の形）／B 取り直しに失敗した後と、終わっても確認できていない間も、1 段を残す（津波の 1 段と同じ。地震 24時間が何日も下がったままの事がある）／C 何も出さない（右の列の警報のカードと同じ。警報が無いと読まれる）"
+        ]
+      },
+      {
+        "id": "Q-HAC-OVER",
+        "owner": "user",
+        "blocks": [
+          "AC04 (2)(ハ) の仮の形の確定。発注 1 は止めない"
+        ],
+        "resolveBy": "発注 2 の配送の前（同じ回で聞く）",
+        "requiredEvidence": [
+          "表示スケール 100% で、警報をまとめても左の列に入り切らない日の作者の答え。A このカードの津波の到達予想の行を外す（仮の形。時刻は津波のカードの、その区域のページで読む）／B 外さない（津波のカードの下の行が、時計の箱の後ろに隠れて読めない）／C 警報を「警報 4 種」と数だけにする（種別は右の列のページで読む）"
+        ]
+      },
+      {
+        "id": "Q-HAC-FIGURE",
+        "owner": "user",
+        "blocks": [
+          "発注 2 の配送（撮った図の確かめ）"
+        ],
+        "resolveBy": "発注 2 の実装の後",
+        "requiredEvidence": [
+          "撮った図での作者の確かめ。注意報の行の左 130px を空ける形（仮。DS-WARN-19 が見本の図で決めるとした所）、津波の行の字と並び、特別警報をまとめた行"
+        ]
+      }
+    ]
+  }
+}
