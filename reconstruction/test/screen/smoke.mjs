@@ -61,7 +61,7 @@ const patch = (pattern, replacement) => {
   if (!pattern.test(main)) throw new Error(`main.js に ${pattern} が無い（smoke の差し替え）`);
   main = main.replace(pattern, replacement);
 };
-patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale \/ k, y: event\.clientY \/ scale \/ k \}\)/, (call) => `(window.__press = { x: event.clientX / scale / k, y: event.clientY / scale / k }, ${call})`);
+patch(/reduceShell\(shell, \{ kind: "press", frame, x: event\.clientX \/ scale \/ k, y: event\.clientY \/ scale \/ k, name: [^;]*\}\)(?=;)/, (call) => `(window.__press = { x: event.clientX / scale / k, y: event.clientY / scale / k }, ${call})`);
 patch(/let pages = \{ left: null, right: null, eew: null, tsunami: null \};/, (line) => `${line} window.__page = { set right(page) { pages = { ...pages, right: { page, seconds: 0 } }; } };`); patch(/const turned = turnPages\(frame\);/, "const turned = window.__paging === true && turnPages(frame);"); // P4-SCN-T03 のほかの場面では、時間でページを進めない
 patch(/const MARK_KEEP = 64;/, "const MARK_KEEP = 2;"); // 追い出しを少ない版で起こす
 patch(/\nboot\(\);/, "\nwindow.__requestFrame = requestFrame;\nboot();"); patch(/listen\(source, "snapshot", \(event\) => \{/, (head) => `${head} window.__snaps = (window.__snaps ?? 0) + 1;`); // P4-EFR-T05: listener に入った数（早い return の前）
@@ -1075,10 +1075,10 @@ async function run() {
   const next = (text) => { const [page, all] = text.split(" ")[2].split("/").map(Number); return `地震 24時間 ${(page % all) + 1}/${all} 停止中`; };
   check("P4-SC2-T04 (c) 暗いカードの番号を押すとカードが手前へ上がるだけで、もう 1 度押すと次のページで止まる", dim.before[1] === "cards-middle" && dim.before[2] === 0 && JSON.stringify(dim.raised) === JSON.stringify([dim.before[0], "cards-top"])
     && JSON.stringify(dim.pressed) === JSON.stringify([next(dim.before[0]), "cards-top"]), JSON.stringify(dim));
-  // P4-CVN-T02（P4-CVN-AC01〜AC03）: 緊急地震速報 4 件で暗い左の列の、縦書きの名前の箱。箱は押下の相手にしないので、手前に見えるかは、読む間だけ相手にして見る
+  // P4-CVN-T02（P4-CVN-AC01〜AC03）: 緊急地震速報 4 件で暗い左の列の、縦書きの名前の箱。箱は押下の相手なので、手前に見えるかはブラウザの当たりで見る
   const named = (beside, name, slots = 4, scale = 100) => () => { const base = quakeSnapshot(beside); return { ...base, host: { ...HOST, scale }, smokeSlots: slots, smokeQuake: { ...base.smokeQuake, name } }; };
   const nameRead = () => probe(`[...document.querySelectorAll(".fx-namebox")].map((node) => { const r = node.getBoundingClientRect(), range = document.createRange(); range.selectNodeContents(node); const ink = range.getBoundingClientRect(), digits = node.querySelector(".fx-namebox-digits")?.getBoundingClientRect();
-    node.style.pointerEvents = "auto"; const front = [r.top + 20, r.bottom - 5].every((y) => node.contains(document.elementFromPoint(r.left + r.width / 2, y))); node.style.pointerEvents = "";
+    const front = [r.top + 20, r.bottom - 5].every((y) => node.contains(document.elementFromPoint(r.left + r.width / 2, y)));
     let dark = false; for (let at = node; at != null; at = at.parentElement) dark ||= getComputedStyle(at).filter !== "none";
     const near = (value) => Math.round(value * 10) / 10;
     return { text: node.textContent, box: [r.left, r.top, r.width, r.height].map(near), pad: [ink.top - r.top, r.bottom - ink.bottom].map(near), inside: ink.left >= r.left && ink.right <= r.right, digits: digits == null ? null : [digits.width, digits.height].map(near), front, dark }; })`);
@@ -1105,11 +1105,33 @@ async function run() {
   await tap(628, 215);
   const lower = [await evaluate(quakeAt), await evaluate(besideAt)];
   await tap(60, 100);
-  check("P4-CVN-T02 箱がカードの外へ出た所を押すと、下のカードが手前へ出る", JSON.stringify(lower) === JSON.stringify(["cards-top", "cards-middle"]), JSON.stringify(lower));
+  check("P4-CVN-T02 箱がカードの外へ出た所を押すと、箱のカードが手前へ出て、下のカードは奥のまま（P4-RNB-AC03）", JSON.stringify(lower) === JSON.stringify(["cards-middle", "cards-top"]), JSON.stringify(lower));
   const words = [];
   for (const [beside, name] of [[120, "大津波警報"], [120, "設定した地域"], [0, undefined]]) { await show(named(beside, name)); words.push(await nameRead()); }
   check("P4-CVN-T02 同じカードの名前が替わると新しい字の箱だけになり、字は宣言した高さに収まり、カードが無くなると箱も無くなる", same80(words.map((list) => list.map((item) => [item.text, item.box[3]])), [[["大津波警報", 172], ["地震 24時間", 180.8]], [["設定した地域", 200.8], ["地震 24時間", 180.8]], [["地震 24時間", 180.8]]])
     && words.flat().every((item) => fitted(item)), JSON.stringify(words));
+  // P4-RNB-T05（P4-RNB-AC01〜AC03・AC05）: 特別警報 1 府県の製品の警報のカードと、緊急地震速報 6 件とほか 1 件。小さい「特別警報」（40〜175.5）の箱は 56〜199.2 で、次のカードは 192.5 から
+  const oneSpecial = [{ k: "weatherCurrent.area", op: "normal", time: "2026-08-30T06:50:00+09:00", facts: [["prefecture", "13"]],
+    lists: [{ role: "areas", sys: "municipality", rows: [["1336100", null, "33 43"]] }, { role: "phenomena", rows: [["33", "レベル５大雨特別警報"], ["43", "レベル４大雨危険警報"]].map(([code, text]) => [code, { text, cut: false }, 1]) }] }];
+  const warned = (scale, notices = [], items = oneSpecial) => () => { const base = eewSnapshot(sequence, [0, 1, 2, 3, 4, 5].map((i) => eewCard(i)), 1), full = (list) => ({ delivery: "full", wire: { items: list } });
+    return { ...base, host: { ...HOST, scale }, notices, smokeWarning: true, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(items) }, landslide: { ...base.current.landslide, ...full([]) } } }; };
+  const warnState = async () => [(await nameRead()).length, await evaluate(`document.querySelector(".fx-warns")?.parentElement.id`)], DARK = [2, "cards-middle"], RAISED = [0, "cards-top"];
+  const statusRead = () => probe(`[...document.querySelectorAll("#status > *")].map((node) => { const r = node.getBoundingClientRect(); return [r.height, r.right]; })`), redsOf = (count, operation) => Array.from({ length: count }, (_, i) => ({ ...redNotice(operation), id: `${operation}${i}`, targetId: `${operation}${i}` }));
+  const onRight = [];
+  for (const scale of [100, 80, 50]) {
+    const k = scale / 100; await show(warned(scale)); const list = await nameRead();
+    onRight.push({ list, ok: same80(list.map((item) => item.text), ["特別警報", "危険警報"]) && Math.abs(list[0].box[0] - [1260, 1392, 1590][[100, 80, 50].indexOf(scale)]) < 0.1 && list.every((item) => !item.dark && item.front && fitted(item, k))
+      && await evaluate(`document.elementFromPoint(${(list[0]?.box[0] ?? 0) + 32 * k}, ${195.85 * k})?.closest(".fx-namebox")?.textContent`) === "特別警報" });
+  }
+  check("P4-RNB-T05 (a) 100%・80%・50% で、右の列の「特別警報」「危険警報」の箱が暗くなく、字が収まり、次のカードと重なる所で手前に見える", onRight.every((item) => item.ok), JSON.stringify(onRight));
+  await show(warned(100)); const turned = [await warnState()]; await tap(1290, 185); turned.push(await warnState()); await tap(1500, 60); turned.push(await warnState());
+  check("P4-RNB-T05 (b) カードの間の箱を押すと右の列が手前へ出て箱が消え、上げたカードの面を押すと戻る", same80(turned, [DARK, RAISED, DARK]), JSON.stringify(turned));
+  await show(warned(100, redsOf(1, "training"))); const drillRow = await statusRead();
+  check("P4-RNB-T05 (c) 訓練の赤い行は 2 行に折れ、右の端が箱の左の端より左に在る", drillRow.length === 1 && drillRow[0][0] === 88 && drillRow[0][1] < 1260, JSON.stringify(drillRow));
+  await show(warned(100, redsOf(9, "normal"))); const crowd = { rows: await statusRead(), states: [await warnState()] };
+  await tap(1266, 185); crowd.states.push(await warnState()); await tap(1266, 128); crowd.states.push(await warnState()); // 後ろは、行と行の間に見えている箱
+  check("P4-RNB-T05 (d) 折ると件数の箱を越える 9 行は折れず、赤い行に隠れた箱の所を押しても何も起きず、行の間に見えている箱は押せる", crowd.rows.length === 9 && crowd.rows.every(([height, right]) => height === 80 && right > 1266) && same80(crowd.states, [DARK, DARK, RAISED]), JSON.stringify(crowd));
+  await show(warned(100, [], [])); // 出ていない新着の組を、ほかの場面に残さない
   // P4-RAG-T03（P4-RAG-AC01 (2)・AC02 (2)）: 2 ページの右の列を上げた後の、ページの番号と、番号の外の面の押下
   await show(() => snapshot(sequence, plain().slice(0, 12), 3));
   const rag = [await rightAt()];

@@ -21,7 +21,7 @@ export type ShellCardForm = Readonly<{ head: readonly ShellRow[]; body: readonly
 // slot は最上層の緊急地震速報の場所の列と段の番号（右の列の段 0〜2 が 0〜2、左の列の段 0〜2 が 3〜5。P4-EEW2-AC04 (1)）で、null なら中間の層で列に入る。report が在って slot が null の物は、列へ下ろした取消のカード（P4-EEW-CANCEL-CARD-001）。
 // report は緊急地震速報のカードの報の区分（ほかのカードは null、P4-EEW2-AC07 (1)）、cancelHeight は取消のカードの中身の高さ（px。取消でないカードとほかのカードは null、AC04 (1)）。
 // mayHide は、どの形も入らないときに出さなくてよいカード（今日の地震だけ、DS-QROW-18）。
-// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、緊急地震速報の場所と、開いたカードと、列の中の押して開けないカード（P4-TSUNAMI-CARD-001）を描くときに、番号のページを forms・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。coveredName は、覆われて暗い間に縦書きの箱に出す名前（省ける。空でない字。省けば箱を出さない。左の列の slot の無いカードだけに効く。P4-COVERED-NAME-001）。staysRaised は、手前へ上げた後にもう 1 回押しても下げない印（省ける。省けば緊急地震速報のカードが手前へ戻る。P4-RAISE-AGAIN-001）。
+// opened は押して開けるカード（今日の地震、DS-LAYER-08）だけが返す、開いたときの矩形と行（矩形の決め方は DS-OPEN-65、C0）。その列で place がいちばん後ろ（AC05 (7)(g)）。 token はカードの枠の class の鍵（字と同じ固定表）。inner はカードの中のページごとの行で、緊急地震速報の場所と、開いたカードと、列の中の押して開けないカード（P4-TSUNAMI-CARD-001）を描くときに、番号のページを forms・opened.rows の代わりに描く。ページが無ければ null、番号は S1 が持つ（P4-ST-D-INNER）。coveredName は、覆われて暗い間に縦書きの箱に出す名前（省ける。空でない字。省けば箱を出さない。slot の無いカードだけに効く。P4-COVERED-NAME-001・P4-RIGHT-NAME-BOX-001）。staysRaised は、手前へ上げた後にもう 1 回押しても下げない印（省ける。省けば緊急地震速報のカードが手前へ戻る。P4-RAISE-AGAIN-001）。
 export type ShellEewReport = "forecast" | "warning" | "cancel";
 export type ShellCard = Readonly<{
   id: string; column: ShellColumn; place: number; take: number; slot: number | null; mayHide: boolean; token: string | null; inner: readonly [readonly ShellRow[], ...(readonly ShellRow[])[]] | null;
@@ -61,7 +61,7 @@ export type ShellState = Readonly<{ open: boolean; raised: readonly string[]; ri
 // sync は snapshot を採るたびに当てる、緊急地震速報のカードの id の組（slot の順。4 件目からは左の列。列へ下ろした取消のカード〔slot は null〕も、届いた列と段の順で入る、P4-EEW-CANCEL-CARD-001）と、開けるカードがあるか、slot の無い右の列のカードがあるか（取消のカードを下ろしている間は偽、P4-CCD-D-RAISED。P4-DS2-D-NEW-RIGHT。shellSync が screenFrame と同じ集め方で作る）。report は eew と同じ順の今の報の区分（P4-EEW2-AC07 (1)）。
 // left は集めた全部の slot の無い左の列のカードの id（消えたカードの id を raised から外す。S4 の「状態から消すのは E0」）。
 // frame はこの state で組んだ frame（受けた時の receiveShell だけが渡し、ほかは null）。戻す判定と基準の外しは frame の under から読む（P4-EEW2-AC07 (3)(6)(7)）
-export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number }>
+export type ShellEvent = Readonly<{ kind: "press"; frame: ShellFrame; x: number; y: number; name?: string }> // name は、押した点でいちばん手前に在る物が縦書きの名前の箱の時だけの、その箱のカードの id（P4-RNB-D-PRESS）
   | Readonly<{ kind: "sync"; eew: readonly string[]; report: readonly (ShellEewReport | null)[]; left: readonly string[]; openable: boolean; rightCards: boolean; frame: ShellFrame | null; before?: readonly (ShellEewReport | null)[]; homeLevels?: readonly (number | null)[]; homeLevelsBefore?: readonly (number | null)[] }>; // before と homeLevelsBefore は受ける前の ShellState の report と homeLevels（frame と一緒に receiveShell だけが渡す）。homeLevels は report と同じ順の、設定した地域の段
 
 export type ShellDomainKey = keyof DisplayWireSnapshot["current"];

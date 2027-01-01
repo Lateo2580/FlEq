@@ -173,11 +173,12 @@ describe("P4-WCD-T02 the cards from hand-made values", () => {
   });
 
   it("(b)(k) keeps drills apart from the live cards", () => {
-    const drill = office(TOKYO, T("12:41"), [["39", [OSHIMA]]], "training"), storm = area("13", T("12:35"), [[OSHIMA, "05 43"]], { op: "training" }), live = area("13", T("12:30"), [[OSHIMA, "49"]]);
-    const cards = cardsOf(scene({ weather: [live, storm], land: [drill], national: T("12:30") }));
-    expect(cards.map((card) => [card.coveredName, ...headOf(card), ...bodyOf(card)])).toEqual([["危険警報", ...danger("12:30")[0]], ["訓練　特別警報", "訓練　特別警報", "12:41", "東京都", "[レベル5土砂災害]　大島町"],
-      ["訓練　危険警報", "訓練　危険警報", "12:41", "東京都", "[レベル4大雨]　大島町"], ["訓練　警報", "訓練　警報", "12:41", "東京都", "[暴風]　大島町"]]);
-    expect(cards.map(tokensOf)).toEqual([["warn-tag-lv4"], ["warn-tag-train"], ["warn-tag-train"], ["warn-tag-train"]]);
+    const drill = office(TOKYO, T("12:41"), [["39", [OSHIMA]]], "training"), storm = area("13", T("12:35"), [[OSHIMA, "05 43"]], { op: "training" }), live = area("13", T("12:30"), [[OSHIMA, "49"]]), trial = area("13", T("12:35"), [[OSHIMA, "05"]], { op: "test" });
+    // 先頭は、覆われた時の名前に渡す字（P4-RNB-T02、P4-RNB-AC01 (3)(4)）
+    const cards = cardsOf(scene({ weather: [live, storm, trial], land: [drill], national: T("12:30") }));
+    expect(cards.map((card) => [card.coveredName, ...headOf(card), ...bodyOf(card)])).toEqual([["危険警報", ...danger("12:30")[0]], ["訓練", "訓練　特別警報", "12:41", "東京都", "[レベル5土砂災害]　大島町"],
+      ["訓練", "訓練　危険警報", "12:41", "東京都", "[レベル4大雨]　大島町"], ["訓練", "訓練　警報", "12:41", "東京都", "[暴風]　大島町"], ["試験", "試験　警報", "12:35", "東京都", "[暴風]　大島町"]]);
+    expect(cards.map(tokensOf)).toEqual([["warn-tag-lv4"], ["warn-tag-train"], ["warn-tag-train"], ["warn-tag-train"], ["warn-tag-train"]]);
     expect(show({ land: [drill] })).toEqual([["訓練　特別警報", "12:41", "東京都", "[レベル5土砂災害]　大島町"]]);
   });
 
@@ -199,7 +200,7 @@ describe("P4-WCD-T02 the cards from hand-made values", () => {
     expect(show({ weather, land: "specialWarning" })).toEqual([["土砂災害", "12:41", "特別警報まで出ています", LOST], ...danger("12:40")]);
     expect(show({ weather: "danger", land })).toEqual([special("12:40")[0], ["気象警報", "12:41", "危険警報まで出ています", LOST], special("12:40")[1]]);
     const both = cardsOf(scene({ weather: "danger", land: "warning" }));
-    expect(both.map((card) => [card.coveredName, heightOf(card), headOf(card)])).toEqual([["気象警報", 173, ["気象警報", "12:41", "危険警報まで出ています", LOST]], ["土砂災害", 135.5, ["土砂災害", "12:41", "警報まで出ています"]]]);
+    expect(both.map((card) => [card.coveredName, heightOf(card), headOf(card)])).toEqual([["危険警報", 173, ["気象警報", "12:41", "危険警報まで出ています", LOST]], ["警報", 135.5, ["土砂災害", "12:41", "警報まで出ています"]]]);
     expect(show({ weather: "advisory", land: "warning" })).toEqual([["土砂災害", "12:41", "警報まで出ています", LOST]]);
   });
 

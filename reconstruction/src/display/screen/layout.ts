@@ -353,8 +353,8 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
   const hit = (card: { rect: ShellRect }) => contains(card.rect, event.x, event.y);
   // 開いている間は、開いたカードの外を押すと閉じる（暗いカードやずれた緊急地震速報のカードの上でも、DS-LAYER-09、P4-EEW2-AC06 (5)）
   if (state.open) return cards.length > 0 && hit(cards[0]) ? state : { ...state, open: false, base: liveBase(state.base, cards, false, state.rightRaised, state.raised) };
-  // 一番手前の面: 最上層は前から奥、中間の層は手前から奥。中間の層は cover の中なら当たらない
-  const target = cards.find((card) => card.layer === "top" && hit(card))
+  // 一番手前の面: 最上層は前から奥、中間の層は手前から奥。中間の層は cover の中なら当たらない。手前が縦書きの名前の箱なら、その箱のカード（P4-RNB-D-PRESS）
+  const target = event.name != null ? cards.find((card) => card.id === event.name) : cards.find((card) => card.layer === "top" && hit(card))
     ?? [...cards].reverse().find((card) => card.layer === "middle" && hit(card) && !cover.some((q) => contains(q, event.x, event.y)));
   if (target == null) return state; // 上げたカードをもう 1 回押した時は、そのカードのために下がっているカードの全部を押したのと同じにする（P4-RAG-D-SAME）。同じカードに重なるほかの上げたカードも下がる
   // 右の列は列ごと上げ下げし、左の列は押した 1 枚（DS-LAYER-41）。下がったカードは押した場所の列だけを戻す（P4-DS2-D-FALLEN-COLUMN=A）

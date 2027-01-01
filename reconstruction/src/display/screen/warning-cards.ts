@@ -118,9 +118,9 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
   if (faulty) make.push(() => { throw new TypeError("P4-WCD-AC06: 気象か土砂の値を読めない"); });
   const severe = summaries.flatMap((item) => { const cls = CLASSES.find((entry) => entry.severity === item.severity); return cls == null ? [] : [{ ...item, reach: cls.title }]; });
   for (const [i, { domain, reach, updatedAt }] of severe.entries()) make.push(() => {
-    const coveredName = domain === "weather" ? "気象警報" : "土砂災害", place = domain === "weather" ? 1 : 2;
+    const title = domain === "weather" ? "気象警報" : "土砂災害", place = domain === "weather" ? 1 : 2;
     const [height, texts] = block([{ boxes: [], names: `${reach}まで出ています` }]);
-    return { ...base, id: `warning:summary:${domain}`, place, take: place, coveredName, forms: [fixed([headOf(coveredName, false, again ? "再取得中" : formatJstTime(updatedAt, "minute")),
+    return { ...base, id: `warning:summary:${domain}`, place, take: place, coveredName: reach, forms: [fixed([headOf(title, false, again ? "再取得中" : formatJstTime(updatedAt, "minute")),
       row(null, height, texts), ...(i === 0 ? [row(null, Q.line, [lineOf({ boxes: [], names: "市町村の名前を表示できません" }, false)])] : [])])] };
   });
   for (const [operation, prefix] of OPERATIONS) for (const [i, cls] of CLASSES.entries()) {
@@ -128,8 +128,8 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
     if (prefs.length === 0) continue;
     const keys = new Set(areas.flatMap((area) => (area.operation === operation && area.kinds.some((kind) => cls.codes.includes(kind.code)) ? [timeKey(operation, area.pref)] : [])));
     const latest = [...keys].reduce((top, key) => { const at = times.get(key) ?? ""; return at > top ? at : top; }, "");
-    const time = operation === "normal" && again ? "再取得中" : latest === "" ? "時刻不明" : latest.slice(11, 16), coveredName = prefix + cls.title, id = `warning:${operation}:${cls.key}`;
-    const head = headOf(coveredName, operation === "normal" && cls.level === "lv4", time), place = PLACES[operation][i];
+    const time = operation === "normal" && again ? "再取得中" : latest === "" ? "時刻不明" : latest.slice(11, 16), coveredName = prefix.trim() || cls.title, id = `warning:${operation}:${cls.key}`;
+    const head = headOf(prefix + cls.title, operation === "normal" && cls.level === "lv4", time), place = PLACES[operation][i];
     if (operation === "normal" && cls === SPECIAL) make.push(() => {
       const kinds = new Map<string, { tag: Tag; names: string[] }>();
       for (const pref of prefs) for (const tag of new Map(pref.sets.flatMap((set) => set.tags).map((item) => [item.code + item.text, item])).values()) {

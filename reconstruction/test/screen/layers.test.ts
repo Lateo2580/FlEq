@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { ShellFrame, ShellLayerInput, ShellMiddle, ShellState } from "../../contracts/p4-display-shell.types";
+import type { ShellFrame, ShellLayerInput, ShellMiddle, ShellRect, ShellState } from "../../contracts/p4-display-shell.types";
 import { clockRect, eewSlots, placeLayers, reduceShell } from "../../src/display/screen/layout";
 import { frameOf, middle, rect } from "./screen-fixture";
 
@@ -291,5 +291,29 @@ describe("P4-RAG-T01 pressing a raised card again", () => {
     const open: ShellState = { ...NONE, open: true, rightRaised: true, rightCards: true, eew: ["A"], report: ["forecast"] };
     const opened = frameOf(open, place({ eew: eewOf(["A"]), open: { id: "open", rect: rect(40, 145, 540, 717) }, raised: ["warn"], middle: [warn] }));
     expect(press(open, opened, [1260, 300])).toEqual({ ...open, open: false });
+  });
+});
+
+// P4-RNB-T04 契約境界（P4-RNB-AC03）: 手前に見えている縦書きの名前の箱の押下。箱が手前かはブラウザが決め、main.ts が name で渡す
+describe("P4-RNB-T04 pressing a name box", () => {
+  it("箱が手前に見えている点は、下に何が在ってもその箱のカードの押下で、見えていない点は箱が無い時と同じ", () => {
+    const boxed = (shell: ShellState, input: Partial<ShellLayerInput>, boxes: Readonly<Record<string, ShellRect>>): ShellFrame => {
+      const frame = frameOf(shell, place(input));
+      return { ...frame, cards: frame.cards.map((item) => ({ ...item, nameBox: item.dimmed && boxes[item.id] != null ? { texts: [], rect: boxes[item.id] } : null })) };
+    };
+    const press = (shell: ShellState, frame: ShellFrame, x: number, y: number, hidden = false) => {
+      const name = hidden ? undefined : frame.cards.find(({ nameBox: box }) => box != null && x >= box.rect.x && x < box.rect.x + box.rect.w && y >= box.rect.y && y < box.rect.y + box.rect.h)?.id;
+      return reduceShell(shell, { kind: "press", frame, x, y, name });
+    };
+    const right: ShellState = { ...NONE, rightCards: true, eew: ["A"] }, up: ShellState = { ...right, rightRaised: true };
+    const special = middle("special", "right", rect(1340, 40, 540, 135.5)), danger = middle("danger", "right", rect(1340, 192.5, 540, 300));
+    const onRight = (shell: ShellState) => boxed(shell, { eew: eewOf(["A"]), middle: [special, danger], raised: shell.rightRaised ? ["special", "danger"] : [] }, { special: rect(1260, 56, 64, 143.2) });
+    expect(press(right, onRight(right), 1290, 185)).toEqual(up); // カードの間
+    expect(press(up, onRight(up), 1290, 185)).toBe(up);
+    expect(press(right, onRight(right), 1250, 185)).toBe(right);
+    const left: ShellState = { ...NONE, eew: ["A", "B", "C", "D"] }, low = middle("low", "left", rect(40, 40, 540, 120)), under = middle("under", "left", rect(40, 177, 540, 300));
+    const onLeft = boxed(left, { eew: eewOf(left.eew), middle: [low, under] }, { low: rect(596, 56, 64, 172) });
+    expect([168, 215].map((y) => press(left, onLeft, 628, y).raised)).toEqual([["low"], ["low"]]); // 地図の上、下の暗いカードの上
+    expect(press(right, onRight(right), 1290, 185, true)).toBe(right); // 上の中央の行に隠れた箱
   });
 });

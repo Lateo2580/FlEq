@@ -234,4 +234,40 @@ describe("P4-DSC-T07 the rows at the top centre while a tsunami line is drawn", 
     // 90% の箱（右の端 852.7）は、行の下には在り、「予測震度」の下には無い
     expect([10, 11].map((count) => boxed(count, 90)[2])).toEqual([false, true]);
   });
+
+  // P4-RNB-T03 受入条件（P4-RNB-AC05）: 出ている縦書きの名前の箱に届く行だけを、最後に決まった場所で折る
+  it("P4-RNB-T03 folds only the rows that reach a name box, unless that pushes them off the free space", () => {
+    const LONG = `${RED}${RED}`, same = LOST_AT + 60_000, next = LOST_AT + 86_400_000;
+    const named = (column: "left" | "right", height = 135.5, coveredName = true) => card("named", column, { forms: [form(height, [])], ...(coveredName ? { coveredName: "特別警報" } : {}) });
+    const scene = (item: ShellCard, slots: readonly number[], values: object, scale: MapDisplayScale = 100, omitted = 0) => {
+      registry.list = [registry.product[0], { source: () => [() => item], max: 1, title: "作り物" }];
+      return sea(withEew(empty, slots.map((index) => moved(one, index)), omitted), scale, values, []);
+    };
+    const four = [notice(), notice("training"), { ...notice(), text: LONG, source: null }], values = (scale: MapDisplayScale = 100) => cut(scale, ...four);
+    const heights = (snapshot: DisplayWireSnapshot, extra: Partial<ShellFrameInput> = {}) => { const frame = drawn(snapshot, { nowMs: next, tsunamiLines: null, ...extra }); return [frame.statusLeft, ...frame.status.map((item) => item.height)]; };
+    const OPEN = [null, 48, 80, 80, 80], FOLDED = [null, 88, 88, 88, 80]; // 日をまたいだ「切断中」、赤い 1 行、訓練の同じ行、切れ目の無い行
+    expect(heights(scene(named("right"), [0], values()))).toEqual(FOLDED);
+    expect(heights(scene(named("right"), [0], values()), { nowMs: same })).toEqual([null, 48, 88, 88, 80]); // 同じ日の「切断中」は届かない
+    expect(heights(scene(named("right", 600), [1, 3, 4], values()))).toEqual(FOLDED); // 箱は 395 から
+    const onLeft = scene(named("left"), [3], values());
+    expect(heights(Object.assign({ ...onLeft }, sea(onLeft, 100, values())), { tsunamiLines: true })).toEqual(FOLDED);
+    expect(heights(scene(named("right", 135.5, false), [0], values()))).toEqual(OPEN);
+    expect(heights(scene(named("right"), [0], values()), { shell: { ...IDLE, rightRaised: true } })).toEqual(OPEN);
+
+    // 90% の境は 813。4 つの名前の並ぶ行（946）だけが届く
+    expect(heights(scene(named("right"), [0], values(90), 90))).toEqual(OPEN);
+    const wide = scene(named("right"), [0], {}, 90);
+    registry.list = [...registry.list, ...registry.product.map(({ title }) => ({ source: () => [() => { throw new Error("fault"); }], max: 1, title }))];
+    expect(heights(wide)).toEqual([null, 88]);
+
+    // 左へ寄せて折ると「予測震度」が入らないので中央へ戻り、赤い行だけを折ると入る（P4-RNB-AC05 (4)）
+    const none = { type: "FeatureCollection", features: [] } as const, map: ShellMapShapes = { areas: none, pref: none, anchors: { schemaVersion: 1, layer: "forecastLocalE", anchors: [] } };
+    const reds = (count: number) => cut(100, ...Array.from({ length: count }, () => notice()));
+    const back = drawn(sea(scene(named("right"), [0], {}), 100, { ...reds(8), channels: { sound: "failing" } }), { map });
+    expect([back.mapTitle, back.statusLeft, back.status.map((item) => item.height), titleTop(back.status, 100) + 41.5]).toEqual(["予測震度", null, [48, 48, ...Array<number>(8).fill(88)], 1041.5]);
+
+    // 6 件の、折ると件数の箱（上端 863）を越える組は折らない。左下の時計（上端 960）は数えない
+    expect(heights(scene(named("right"), [0, 1, 2, 3, 4, 5], reds(8), 100, 2))).toEqual([null, 48, ...Array<number>(8).fill(80)]);
+    expect(heights(scene(named("right"), [0], reds(9)), { nowMs: same })).toEqual([null, 48, ...Array<number>(9).fill(88)]);
+  });
 });

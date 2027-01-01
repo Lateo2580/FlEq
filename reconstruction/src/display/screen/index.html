@@ -14,7 +14,7 @@
   #cards-middle, #cards-top { position: absolute; left: 0; top: 0; width: calc(var(--screen-w) / var(--k)); height: calc(var(--screen-h) / var(--k)); }
   /* 層の container は画面全体を覆うので、押下を下の層の操作へ通す */
   #cards-middle, #cards-top { pointer-events: none; }
-  .card { pointer-events: auto; }
+  .card, .fx-namebox, #status > * { pointer-events: auto; } #status { pointer-events: none; } /* 行の間に見えている名前の箱を押せるように（P4-RNB-D-PRESS） */
   #cards-middle { z-index: 1; }
   #cards-top { z-index: 2; } /* 表示スケール（P4-DSC-AC03 (1)）: --k は main.ts が描くたびに frame の値から入れる。場所（left・top）は main.ts が縮めた後の値で置く。地図の層は縮めない */ #cards-middle, #cards-top, #clock, .fx-clock-more, #screen > .is-resume, .fx-gear { transform: scale(var(--k)); transform-origin: 0 0; }
   /* カードの枠（DS-CSS-02）: 面は不透明。線は中身を縮めないよう内側の outline で引く（行の高さの和＝カードの高さ）。

@@ -467,7 +467,7 @@ function boot(): void {
     if (!(event instanceof PointerEvent) || frame == null || (event.pointerType === "mouse" && event.button !== 0)) return;
     // キーで選んだ操作をそのまま押すと、枠が残る。選択を外してから、ブラウザに押した物として選ばせる（P4-SC2-AC05 (6)）
     if (pressSettings(event.target, true) || pressPage(event.target, true)) return;
-    const k = frame.scale / 100, next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale / k, y: event.clientY / scale / k });
+    const k = frame.scale / 100, next = reduceShell(shell, { kind: "press", frame, x: event.clientX / scale / k, y: event.clientY / scale / k, name: event.target instanceof Element ? event.target.closest<HTMLElement>(".fx-namebox")?.dataset.card : undefined });
     if (next !== shell) { shell = next; requestFrame(); }
   });
   // キーの押下だけ。マウスと指は pointerdown で済んでいて、その後の click は detail が 1 以上（P4-SC2-AC05 (3)(6)）
@@ -705,13 +705,13 @@ function alignStatus(left: number | null): void {
   statusEl.style.left = left == null ? "" : px(left);
 }
 
-// 縦書きの名前の箱（P4-CVN-AC02 (6)）。中間の層の、どのカードよりも手前。押下の相手にしない（P4-CVN-D-PRESS）
+// 縦書きの名前の箱（P4-CVN-AC02 (6)）。中間の層の、どのカードよりも手前。押した点で手前に在れば、card に入れた id のカードの押下になる（P4-RNB-D-PRESS）
 function drawNames(cards: readonly ShellDrawCard[]): void {
   for (const node of [...middleEl.children]) if (node.className === "fx-namebox") node.remove();
-  for (const { nameBox } of cards) {
+  for (const { id, nameBox } of cards) {
     if (nameBox == null) continue;
     const node = Object.assign(document.createElement("div"), { className: "fx-namebox" }), { rect } = nameBox;
-    node.append(...nameBox.texts.map(textNode));
+    node.dataset.card = id; node.append(...nameBox.texts.map(textNode));
     Object.assign(node.style, { left: px(rect.x), top: px(rect.y), width: px(rect.w), height: px(rect.h), zIndex: String(cards.length + 1) });
     middleEl.append(node);
   }

@@ -211,7 +211,7 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
   // 下がった緊急地震速報のカードは、手前に無いので数えない（P4-WNA-D-HIDDEN）
   const slotIds = new Set(eew.map((slot) => slot.id)), rightHidden = input.panel === true || opener != null || [...layers.top, ...layers.middle].some((item) => item.column === "right" && (slotIds.has(item.id) ? item.layer === "top" : item.dimmed));
   const byId = new Map(cards.map((card) => [card.id, card] as const));
-  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle.filter((card) => card.column === "left"), layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
+  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle, layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
   // 列の外に描くカード（緊急地震速報の場所・開いたカード）と、列に入る、押して開かないカード（P4-TCD-AC07 (4)）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
   const innerRows = (id: string, inner: NonNullable<ShellCard["inner"]>): readonly ShellRow[] => {
     const asked = Object.hasOwn(input.innerPage, id) ? input.innerPage[id] : undefined;
@@ -252,7 +252,7 @@ function screenFrame(input: ShellFrameInput, arranged?: ShellArranged): ShellFra
   const failedTitles = [...new Set(diagnostics.flatMap((item) => (item.reason === "cardSourceOverMax" ? [] : [item.reason === "mapThrew" ? "緊急地震速報" : CARD_SOURCES[item.entry].title])))];
   const statusRows = (foldAt: number): ShellRow[] => { const added = hostRows(state, nowMs, input.silent, foldAt); return [...(state.unsupported ? [strong(STATUS_UNSUPPORTED)] : []), ...(input.silent ? [strong(STATUS_SILENT)] : []), ...added.strong, ...(added.failed ? [strong(STATUS_CARD_FAILED)] : []), ...(failedTitles.length > 0 ? [foldable(foldAt, STATUS_CARD_FAILED, `（${failedTitles.join("・")}）`)] : []), ...tsunami.rowsAt(foldAt), ...added.quiet, ...(state.detail?.status === "failed" ? [quiet(STATUS_DETAIL_FAILED)] : []), ...added.alerts, ...mapRows(input.map)]; }; // 無受信の間は、15 秒で外す host の知らせが届かないので赤い 1 行を出さない（P4-SN-D-RED-SILENT）。地図の行は、赤い 1 行の位置を下げないように一番下（P4-MRT-D-PLACE）
   return {
-    ...base, diagnostics, ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale, lower: more == null ? [clock] : [clock, more.rect] }),
+    ...base, diagnostics, ...placeStatus(statusRows, { lines: tsunami.map.length > 0, shifted: drawn.some((card) => card.column === "left" && card.shifted), title: forecast.title != null, scale, lower: more == null ? [clock] : [clock, more.rect], names: drawn.flatMap(({ nameBox }) => (nameBox == null ? [] : [nameBox.rect])) }),
     mapTitle: forecast.title, map: [...forecast.map, ...tsunami.map], marks: forecast.marks,
   };
 }
@@ -422,41 +422,46 @@ function lineRows(state: ShellClientState, read: boolean | null, lineCount: numb
   return [foldable(Math.min(foldAt, LAYOUT.status.fold), where, LINES_FAILED)];
 }
 
-// ---- 上の中央の行を折る・左へ寄せる（P4-DSC-AC03 (9)〜(11)）。foldAt は 1 行のまま置ける幅の上限（縮める前の px）で、寄せていない間は Infinity ----
+// ---- 上の中央の行を折る・左へ寄せる（P4-DSC-AC03 (9)〜(11)、P4-RNB-AC05）。foldAt は 1 行のまま置ける幅の上限（縮める前の px）で、上限が無ければ Infinity ----
 // 字の幅は DOM で測らない（P4-TSL-AC04 (6)）。半角は全角の半分で、どちらにも字の間を足す（P4-LS-AC13）
 const statusWidth = (text: string): number => [...text].reduce((sum, char) => sum + ((/[ -~｡-ﾟ]/.test(char) ? 0.5 : 1) + LAYOUT.letterSpacing) * LAYOUT.status.char, 2 * LAYOUT.space.s3);
 // joint は 1 行の時だけ間に置く字
 const foldable = (foldAt: number, first: string, second: string, joint = ""): ShellRow => (fits(statusWidth(first + joint + second), foldAt) ? strong(first + joint + second) : strong(first, second));
 
-// 津波の線が在る間は、行が北海道などの線を隠さないように左の列のすぐ右へ寄せ、長い行を折る。lines は線を引く予報区が在るか、shifted は左の列に右へずれたカードが在るか
-function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, shifted, title, scale, lower }: Readonly<{ lines: boolean; shifted: boolean; title: boolean; scale: MapDisplayScale; lower: readonly ShellRect[] }>): Pick<ShellFrame, "status" | "statusLeft"> {
-  const plain = rowsAt(Infinity), { screen, left, shift, space, map } = LAYOUT;
-  // 100% では、ずれたカードの右に置くと、中央より多くの線を隠す（P4-DSC-D-STATUS-LEFT-FULL）
-  if (!lines || (shifted && scale === 100)) return { status: plain, statusLeft: null };
-  const foldAt = LAYOUT.status.foldLeft[scale], folded = foldAt == null ? plain : rowsAt(foldAt), statusLeft = (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4;
-  // 折ったために、画面の下の端か、下の時計・件数の箱（lower のうち、右の端が from より右の物）の上端を越えるか。below は一番下の行の下端から、見る物の下端まで
-  const past = (below: number, from: number): boolean => statusBottom(folded, scale) + below > Math.max(Math.min(screen.h, ...lower.filter((box) => (box.x + box.w) * scale / 100 > from).map((box) => box.y * scale / 100)), statusBottom(plain, scale) + below);
-  if (past(0, statusLeft) || (title && past(map.title.below + map.name.line + 2 * map.name.border, screen.w / 2))) return { status: plain, statusLeft: null }; // 折らずに中央（P4-DSC-D-STATUS-OVERFLOW）。行は左の端から、「予測震度」は画面の中央に在る
-  return { status: folded, statusLeft };
+// 津波の線が在る間は、行が北海道などの線を隠さないように左の列のすぐ右へ寄せ、長い行を折る。中央の行が縦書きの名前の箱を隠すと「特別警報」が「警報」と読めるので、箱に届く行も折る。lines は線を引く予報区が在るか、shifted は左の列に右へずれたカードが在るか、names は出ている箱
+function placeStatus(rowsAt: (foldAt: number) => readonly ShellRow[], { lines, shifted, title, scale, lower, names }: Readonly<{ lines: boolean; shifted: boolean; title: boolean; scale: MapDisplayScale; lower: readonly ShellRect[]; names: readonly ShellRect[] }>): Pick<ShellFrame, "status" | "statusLeft"> {
+  const plain = rowsAt(Infinity), { screen, left, shift, space, map } = LAYOUT, centre = screen.w / 2 * 100 / scale;
+  // 折ったために、画面の下の端か、下の時計・件数の箱（lower のうち、右の端が from より右の物）の上端を越えるか。below は一番下の行の下端から、見る物の下端まで。「予測震度」は画面の中央に在る
+  const past = (folded: readonly ShellRow[], below: number, from: number): boolean => statusBottom(folded, scale) + below > Math.max(Math.min(screen.h, ...lower.filter((box) => (box.x + box.w) * scale / 100 > from).map((box) => box.y * scale / 100)), statusBottom(plain, scale) + below);
+  const fitsBelow = (folded: readonly ShellRow[], from: number): boolean => !past(folded, 0, from) && !(title && past(folded, map.title.below + map.name.line + 2 * map.name.border, screen.w / 2));
+  // 100% では、ずれたカードの右に置くと、中央より多くの線を隠す（P4-DSC-D-STATUS-LEFT-FULL）。寄せた行は箱に届かない: 折る幅の在る 100〜80% は箱の手前で折れ、70% から下は箱まで 1384px 以上空く
+  if (lines && !(shifted && scale === 100)) {
+    const folded = rowsAt(LAYOUT.status.foldLeft[scale] ?? Infinity), statusLeft = (left.x + left.w + (shifted ? shift : 0)) * scale / 100 + space.s4;
+    if (fitsBelow(folded, statusLeft)) return { status: folded, statusLeft };
+  }
+  // 中央の行が、いちばん近い箱に届かない幅の上限。箱が無ければ Infinity で、折らない
+  const reach = 2 * Math.min(...names.map(({ x, w }) => Math.max(x - centre, centre - x - w))), folded = rowsAt(reach);
+  return { status: fitsBelow(folded, (centre - reach / 2) * scale / 100) ? folded : plain, statusLeft: null }; // 入らなければ折らない（P4-DSC-D-STATUS-OVERFLOW、P4-RNB-AC05 (3)）
 }
 
-// ---- 覆われて暗い左の列のカードの、縦書きの名前の箱（P4-COVERED-NAME-001）----
+// ---- 覆われて暗いカードの、縦書きの名前の箱（P4-COVERED-NAME-001・P4-RIGHT-NAME-BOX-001）----
 // 続く 2 桁の数字は 1 字分に横に並べる。高さの計算と描く所が同じ区切りを使う（描く側は token で見分ける）
 const nameTexts = (name: string): ShellText[] => name.split(/(\d{2})/).filter((text) => text !== "").map((text) => ({ kind: "text", text, token: /^\d{2}$/.test(text) ? "name-digits" : null }));
 // DOM では測らない。字の間は、2 桁の数字を 1 字と数えて、最後の字にも足す（P4-CVN-AC02 (3)）
 const nameHeight = (texts: readonly ShellText[]): number => texts.flatMap(({ text, token }) => (token != null ? [LAYOUT.card.text] : [...text].map((char) => (char === " " ? LAYOUT.nameBox.blank : LAYOUT.card.text))))
   .reduce((sum, size) => sum + size + LAYOUT.letterSpacing * LAYOUT.card.text, 2 * (LAYOUT.space.s3 + LAYOUT.card.border));
-// column は左の列のカードのずらす前の場所（上から）。covers は緊急地震速報のカードの全部と開いたカードで、手前に在るかを見ない（P4-CVN-D-COVER）
-function nameBoxes(column: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
-  const boxes = new Map<string, NonNullable<ShellDrawCard["nameBox"]>>(), dark = new Set(layers.middle.filter((item) => item.dimmed).map((item) => item.id)), { left, nameBox, space } = LAYOUT;
-  let free = 0; // 前の箱の下端から空けた所
-  for (const { id, rect } of column) {
+// middle はカードのずらす前の場所（左の列、右の列の順で、列の中は上から）。covers は緊急地震速報のカードの全部と開いたカードで、手前に在るかを見ない（P4-CVN-D-COVER）
+function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
+  const boxes = new Map<string, NonNullable<ShellDrawCard["nameBox"]>>(), dark = new Set(layers.middle.filter((item) => item.dimmed).map((item) => item.id)), { shift, nameBox, space } = LAYOUT;
+  let last = { column: "", name: "", free: 0 }; // 同じ列の前の箱。free は、その下端から空けた所
+  for (const { id, column, rect } of middle) {
     const name = byId.get(id)?.coveredName;
     if (name == null || !dark.has(id)) continue;
+    if (last.column !== column) last = { column, name: "", free: 0 }; else if (last.name === name) continue;
     const texts = nameTexts(name), h = nameHeight(texts), top = Math.min(...covers.filter((cover) => overlaps(cover, rect)).map((cover) => cover.y));
-    const y = Math.max(free, Math.max(rect.y, top) + space.s4);
-    boxes.set(id, { texts, rect: { x: left.x + left.w + space.s4, y, w: nameBox.w, h } });
-    free = y + h + space.s4;
+    const y = Math.max(last.free, Math.max(rect.y, top) + space.s4);
+    boxes.set(id, { texts, rect: { x: column === "left" ? rect.x + rect.w + space.s4 : rect.x - shift + space.s4, y, w: nameBox.w, h } });
+    last = { column, name, free: y + h + space.s4 };
   }
   return boxes;
 }
