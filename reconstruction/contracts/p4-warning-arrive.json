@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "41a4204781b8df7e57a95e7ec49bbd1f7ec9b3a3",
-    "sha256": "0b98735cefd439a4ad3bf800359c71e2a4f811bc08f7cc331af7422ecbd28037",
+    "sha256": "e262fc8ea1b699e47ed9348b2930587b24c913355221221a5d5cbf9d1481f777",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -287,7 +287,7 @@
       "川と火山のカードの新着: C1",
       "カードの高さを中身に合わせる事: 別の契約。この契約の決まりと試験は、カードの高さにも、製品のページの数にも寄り掛からない",
       "津波のカードと「地震 24時間」の新着の動き",
-      "右の列の縦書きの名前の箱。同じ frame.ts を触るので、並べて実装しない",
+      "右の列の縦書きの名前の箱（P4-RIGHT-NAME-BOX-001）。同じ frame.ts を触るので、並べて実装しない",
       "列を格納している間のお知らせ、通知と音、端末、地図",
       "注意報、設定した地域の印、下がった・解除された事の知らせ",
       "覚えた段を画面の保存に書く形",
@@ -379,7 +379,7 @@
       },
       {
         "id": "P4-WNA-AC10",
-        "requirement": "隣の契約と文書の字（統合担当だけ、配送の commit）。次の所に、本契約の番号と決めを足す。P4-WARNING-CARD-001: AC09 (1)、範囲の外。P4-SCENE-001: AC03 (5)（右の列は、覆われている間は進まない）。P4-SETTINGS-REGION-001: AC05 (7)（枠が開いている間、右の列のページ送りは止まる）。P4-SCENE-003: D-ONE、AC09 (18)、範囲の外。P4-SCENE-002: D-DELIVERY、AC02 (1)（右の列も、新着が在れば新着のページへ替わる）、AC03 (1)（3 本目の「新着あり」の場所）、AC07 (1)（止めた列に知らせが出ない差が無くなる）。P4-TSUNAMI-ARRIVE-001: D-SHARED、範囲の外の 1 項目め。P4-RAISE-AGAIN-001: 「後の契約の「新着あり」」。P0 spec: IR11=A の行、「巡回期限・未表示進捗を維持できる場合だけ」の行、D-AC10（飢餓の件数 0。AC09 (1) と合わない）。表示設計 spec: DS-PAGE-26〜30・32〜34・36・38・40〜43・45 (2)(3)・46・49・51・53・54、DS-OPEN-158・160・161・163・164・172 (3)・185。計画: 「警報のカードの新着の契約」の行",
+        "requirement": "隣の契約と文書の字（統合担当だけ、配送の commit）。次の所に、本契約の番号と決めを足す。P4-WARNING-CARD-001: AC09 (1)、範囲の外。P4-SCENE-001: AC03 (5)（右の列は、覆われている間は進まない）。P4-SETTINGS-REGION-001: AC05 (7)（枠が開いている間、右の列のページ送りは止まる）。P4-SCENE-003: D-ONE、AC09 (18)、範囲の外。P4-SCENE-002: D-DELIVERY、AC02 (1)（右の列も、新着が在れば新着のページへ替わる）、AC03 (1)（3 本目の「新着あり」の場所）、AC07 (1)（止めた列に知らせが出ない差が無くなる）。P4-TSUNAMI-ARRIVE-001: D-SHARED、範囲の外の 1 項目め。P4-RAISE-AGAIN-001: 「後の契約の「新着あり」」。P0 spec: IR11=A の行、「巡回期限・未表示進捗を維持できる場合だけ」の行、D-AC10（飢餓の件数 0。AC09 (1) と合わない）。表示設計 spec: DS-PAGE-26〜30・32〜34・36・38・40〜43・45 (2)(3)・46・49・51・52 (1)・53・54、DS-OPEN-158・160・161・163・164・172 (3)・185。計画: 「警報のカードの新着の契約」の行",
         "evidenceRefs": [
           "reconstruction/contracts/p4-order-plan.md",
           "docs/specs/reconstruction-display-design.md"

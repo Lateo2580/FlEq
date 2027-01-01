@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "1c63adb8074cb93cdad6291ad7949bfa75a4b18a09509baff4f3d0bc15baed8d",
+    "sha256": "e0dc0bb114177385718cd4220b6982957752dffb3c786492e817146c1d78b5b5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -110,7 +110,7 @@
         "id": "Q-RSO-DRAFT-FACTS",
         "status": "closed",
         "source": "2026-12-19 起草（draft/d2-contract、main 182c59ff の木を読んだ。走らせていない）",
-        "closed": "(1) REPL は、この起動で変えた欄を runRepl の changed に持ち、保存が成功しても消さない。保存のたびに設定ファイルを読み直し、changed の欄を全部重ねて書く（settings.ts の createSettingsSaver の once と overlaid） (2) 1 回の保存は、読み直しが返った後に changed を読む。読み直しの間に打った変更はその保存に入る (3) 保存は 1 本の直列の処理で、走っている間の要求は「もう 1 回要る」の印 1 つに寄せ、印があれば終わった直後にもう 1 回走る (4) 書き込みは一時 file への書き込み → rename → win32 以外は directory の sync。rename の後の失敗は書けた扱い（settings.ts の writeSettings、P3-CLI-D-WRITE） (5) REPL の変更は repl.ts の 10 行（:308・:314・:323・:331・:397・:468・:480・:492・:501・:535）で changed に当て、どれも直後に保存を要求する: notify（changeNotify）、sound、mute の on・off・期限の timer・起動の後の過ぎた mute の削除、tipinterval、clock、eewlog の on・off と fields (6) config set・unset の対象は map でない 15 key で、そのうち REPL も書くのは sound・waitTipIntervalMin・promptClock・eewLog。notify・eewLogFields・mute は config set の対象外で、別の端末からは手で書くか別の fleq の REPL が書く (7) 起動し直すと REPL は設定ファイルの sound を読む（無ければ ON、repl.ts の notificationSettingsFrom） (8) 今の動き（10:10 の clock now の保存で sound が false に戻る）は作業ノート（repo 外）の 2026-12-18 の外部レポートの指摘の確かめの再現の試験 g5 audit-D2（2 件）で確かめてある"
+        "closed": "(1) REPL は、この起動で変えた欄を runRepl の changed に持ち、保存が成功しても消さない。保存のたびに設定ファイルを読み直し、changed の欄を全部重ねて書く（settings.ts の createSettingsSaver の once と overlaid） (2) 1 回の保存は、読み直しが返った後に changed を読む。読み直しの間に打った変更はその保存に入る (3) 保存は 1 本の直列の処理（起動の入口で作り、画面の要求も同じ列に並ぶ。P4-SETTINGS-REGION-001 の AC02 (4)）で、走っている間の要求は「もう 1 回要る」の印 1 つに寄せ、印があれば終わった直後にもう 1 回走る (4) 書き込みは一時 file への書き込み → rename → win32 以外は directory の sync。rename の後の失敗は書けた扱い（settings.ts の writeSettings、P3-CLI-D-WRITE） (5) REPL の変更は repl.ts の 10 行（:308・:314・:323・:331・:397・:468・:480・:492・:501・:535）で changed に当て、どれも直後に保存を要求する: notify（changeNotify）、sound、mute の on・off・期限の timer・起動の後の過ぎた mute の削除、tipinterval、clock、eewlog の on・off と fields (6) config set・unset の対象は map でない 15 key で、そのうち REPL も書くのは sound・waitTipIntervalMin・promptClock・eewLog。notify・eewLogFields・mute は config set の対象外で、別の端末からは手で書くか別の fleq の REPL が書く (7) 起動し直すと REPL は設定ファイルの sound を読む（無ければ ON、repl.ts の notificationSettingsFrom） (8) 今の動き（10:10 の clock now の保存で sound が false に戻る）は作業ノート（repo 外）の 2026-12-18 の外部レポートの指摘の確かめの再現の試験 g5 audit-D2（2 件）で確かめてある"
       },
       {
         "id": "Q-RSO-UNCHECKED",

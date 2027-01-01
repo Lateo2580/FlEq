@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "182c59ff0b198b826df47f7d159e7aaaaaa12619",
-    "sha256": "f107680236a03d6ae6ab6de6f0dde73e98c82bdb5f0f4906dbcade33f90bf1ac",
+    "sha256": "1cb4c8a4a79e4bd800761554b23f71dffb3d54aab9db18d9c40f50fc043a2f50",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -184,7 +184,7 @@
       },
       {
         "id": "P4-R1T-AC03",
-        "requirement": "R1 §5.3、台帳 212（P4-R1T-D-SMOKE=A。発注は Q-R1T-ROW-TOP が閉じてから）。入出力: smoke の 2 件の形の長い震源名の 2 場面（漢字 64 字・英大文字 192 字、区域 412・622 を予測震度 4、相手はふつうの 1 件）で、発表時刻の字を包む行（class に row を持つ要素）の上端がカードの上端から 448±1px のときだけ Pass。448 は置き場のモデルの数（2 件の形のカードの高さ 492 − 発表時刻の行の高さ 44〔tokens.ts の eewCard.at.line 30・at.bottom 10・line 4〕。eew-cards.test.ts の AT_TOP と同じ値）で、検査する画面の実測から作らない。(1) 今の条件（震源が「…」で切れる、一覧の行が 1 行以上、一覧の最後の行の下端が発表時刻の字の上端より上、発表時刻の字がカードの中）は残し、行の上端の条件を足す。検査の結果の詳細に、行の上端の実測を出す (2) 歯（統合担当、配送の前）: 発表時刻の行の上端が 10px 動く使い捨ての写し（例: tokens.ts の eewCard.at.bottom を替えて screen の tsc を走らせ直す）で、2 場面とも Fail になる。写しの変更は main に入れない (3) 残る差（縛らない所）: 発表時刻の字が発表時刻の行の中で上下に動く変化（今は行の中央で、字の上端の実測 455px は 2ad44da4 のコメントの字）は、字がカードの中にある限り通る。台帳 212 の字「字がカードの中で下へずれても smoke は通る」のうち、行の中のずれは残る (4) smoke は CI に入っていない。統合担当が開発機で、本物の書体（FLEQ_SMOKE_FONT_DIR）で走らせる (5) コメントの「行の箱は DOM に要素が無いので量らない」は、今の検査に合わせて直す",
+        "requirement": "R1 §5.3、台帳 212（P4-R1T-D-SMOKE=A。発注は Q-R1T-ROW-TOP が閉じてから）。入出力: smoke の 2 件の形の長い震源名の 2 場面（漢字 64 字・英大文字 192 字、区域 412・622 を予測震度 4、相手はふつうの 1 件）で、発表時刻の字を包む行（class に row を持つ要素）の上端がカードの上端から 448±1px のときだけ Pass（P4-EEW-TWO-LIST-001 の後は、発表時刻が M・深さの行の右へ移るので、その行の上端 243±1px と、一覧の最後の行の下端 478px 以下〔計測の許し 0.5px〕。数の出どころは P4-ETL-AC03）。448 は置き場のモデルの数（2 件の形のカードの高さ 492 − 発表時刻の行の高さ 44〔tokens.ts の eewCard.at.line 30・at.bottom 10・line 4〕。eew-cards.test.ts の AT_TOP と同じ値）で、検査する画面の実測から作らない。(1) 今の条件（震源が「…」で切れる、一覧の行が 1 行以上、一覧の最後の行の下端が発表時刻の字の上端より上〔P4-EEW-TWO-LIST-001 の後は外す。発表時刻が一覧より上へ移るため。代わりに、最後の行の下端 478px 以下〕、発表時刻の字がカードの中）は残し、行の上端の条件を足す。検査の結果の詳細に、行の上端の実測を出す (2) 歯（統合担当、配送の前）: 発表時刻の行の上端が 10px 動く使い捨ての写し（例: tokens.ts の eewCard.at.bottom を替えて screen の tsc を走らせ直す）で、2 場面とも Fail になる。写しの変更は main に入れない (3) 残る差（縛らない所）: 発表時刻の字が発表時刻の行の中で上下に動く変化（今は行の中央で、字の上端の実測 455px は 2ad44da4 のコメントの字）は、字がカードの中にある限り通る。台帳 212 の字「字がカードの中で下へずれても smoke は通る」のうち、行の中のずれは残る (4) smoke は CI に入っていない。統合担当が開発機で、本物の書体（FLEQ_SMOKE_FONT_DIR）で走らせる (5) コメントの「行の箱は DOM に要素が無いので量らない」は、今の検査に合わせて直す",
         "evidenceRefs": [
           "reconstruction/test/screen/smoke.mjs",
           "reconstruction/test/screen/eew-cards.test.ts",
@@ -206,7 +206,7 @@
       },
       {
         "id": "P4-R1T-AC05",
-        "requirement": "既存の試験の期待が変わる所（これで全部、Q-R1T-EXISTING-TESTS）: (1) seismic-unit.test.ts の P3-C7-T06: 期待の値は同じ。skip の分岐が無くなり、桁あふれが無限の range の木では skip ではなく失敗になる (2) smoke.mjs の「P4-EEW2 2 件の形の長い震源名 漢字 64 字・区域 412・622 …」と「… 英大文字 192 字 …」の 2 件: Pass の条件に、発表時刻の行の上端 448±1px を足す。詳細の JSON に行の上端の実測が増える。試験の名前は変えない (3) test.yml・test-windows.yml の Test の step: 試験の期待は変わらない。chrome-eew の tsc が失敗したときの step の結果が、続行から失敗に変わる。ほかの試験の期待は変えない",
+        "requirement": "既存の試験の期待が変わる所（これで全部、Q-R1T-EXISTING-TESTS）: (1) seismic-unit.test.ts の P3-C7-T06: 期待の値は同じ。skip の分岐が無くなり、桁あふれが無限の range の木では skip ではなく失敗になる (2) smoke.mjs の「P4-EEW2 2 件の形の長い震源名 漢字 64 字・区域 412・622 …」と「… 英大文字 192 字 …」の 2 件: Pass の条件に、発表時刻の行の上端 448±1px（P4-EEW-TWO-LIST-001 の後は 243±1px）を足す。詳細の JSON に行の上端の実測が増える。試験の名前は変えない (3) test.yml・test-windows.yml の Test の step: 試験の期待は変わらない。chrome-eew の tsc が失敗したときの step の結果が、続行から失敗に変わる。ほかの試験の期待は変えない",
         "evidenceRefs": [
           "reconstruction/test/seismic-unit/seismic-unit.test.ts",
           "reconstruction/test/screen/smoke.mjs",
@@ -259,7 +259,7 @@
           "P4-R1T-AC03",
           "P4-R1T-AC05"
         ],
-        "behavior": "新しい場面は足さない。smoke.mjs の 2 件の形の長い震源名の 2 場面の probe で、発表時刻の字を包む行（at.closest(\".row\")）のカードの上端からの上端を読み、check に 448±1px を足す。今の条件は残す。統合担当が開発機で本物の書体で走らせ、2 場面とも Pass。歯は AC03 (2)"
+        "behavior": "新しい場面は足さない。smoke.mjs の 2 件の形の長い震源名の 2 場面の probe で、発表時刻の字を包む行（at.closest(\".row\")）のカードの上端からの上端を読み、check に 448±1px（P4-EEW-TWO-LIST-001 の後は 243±1px）を足す。今の条件は残す（P4-EEW-TWO-LIST-001 の後は、一覧の最後の行を発表時刻の字の上端と比べる条件だけを、カードの上端から 478px 以下〔計測の許し 0.5px〕に替える）。統合担当が開発機で本物の書体で走らせ、2 場面とも Pass。歯は AC03 (2)"
       }
     ],
     "requiredCommands": [

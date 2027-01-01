@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0fe27d312214f51eacc1b282e1dfe71253861a02",
-    "sha256": "de8bcbf8db5c4738e94592310a50cae0af3b7792eb046747b7d03287bf81a52f",
+    "sha256": "172dbb1a1d5669c6902252db0afe8f2a5d8c9dbff74eb9ad99b9e3afd82b1958",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -456,10 +456,8 @@
       {
         "id": "Q-EHR-SHOW",
         "owner": "user",
-        "blocks": [
-          "配送。発注は止めない。答えが替われば、その条と試験の期待だけを替える"
-        ],
-        "resolveBy": "配送の前",
+        "blocks": ["push（GitHub の main に入れる事）は止めない: 作者の答え「判断事項については、B,A,Bでお願いします！」（2027-01-01）の 1 つ目の B ＝「push まで進める: その図を見てもらう前に、GitHub の main に入る。」。図を見せる事と答えは、まだ残る"],
+        "resolveBy": "作者が図のページを見る日",
         "requiredEvidence": [
           "仮の決め P4-EHR-D-FIRST-ROW と P4-EHR-D-HOME-FINAL、家の予報が待つ間に取り消されたカードがすぐ入れ替わる事、「以上」の札の時に欄の前後の間が 3.5px に詰まる事、3 件以上で発表時刻が M と深さの行の右へ動く事を、図で見せた答え"
         ]

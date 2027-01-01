@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "9232f676f47f119e6135722e3a5fd52fd607b52b1dd9cf4d104769137ac36221",
+    "sha256": "fd0bfb1ef8a864d5b4dd5ed7093b36706ec34b48d3808e91ade0d7876f394a58",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -274,10 +274,8 @@
       {
         "id": "Q-RFR-NOT-SHOWN",
         "owner": "integrator",
-        "blocks": [
-          "配送"
-        ],
-        "resolveBy": "配送の前",
+        "blocks": ["push は止めない: 統合担当が、作者に知らせると決めた（2027-01-01）。push の後に見せるページに書く。作者の答えではない"],
+        "resolveBy": "作者が図のページを見る日",
         "requiredEvidence": [
           "AC05 (5) の差（上限のすぐ下で、特別警報の市町村名などが要約に替わりうる）と AC05 (8) の差（処理が返事を返さない間は「再取得中」に終わりが無い）を、作者に知らせるか聞くかの決め。どちらも問いの時には見せていない。AC05 (13)〜(17) も見せていない"
         ]

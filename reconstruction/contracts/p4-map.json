@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "6aca117ba1860a45ea366fd7ccae484a5d5d13b5",
-    "sha256": "30646b60d6b83e5114016fd6c04fad3a74791064cff02fe03400d12e129a87f1",
+    "sha256": "cfd52ad191e88fb8c342fd9cc9c5c0aba447aaac69c3c37baab17ecd1d03dcf5",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -405,7 +405,7 @@
       "種別の間の順（Q-MAP-RANK-CROSS）と表 §2 の未決の行の答え（DS-OPEN-98・Q-MAP-LATER）",
       "津波の線の層（予測の間も残す線、陸側の暗い線）: P4-TSUNAMI-LINE-001",
       "受信で地図を寄せるかの製品の決まり（計画 §5.1 の D-RECEIPT-CAMERA）: Pi の段 1 と S1 発注 2。本契約は試作だけ",
-      "表示スケールの値を保存して画面へ届ける所: Q-MAP-SCALE-SOURCE",
+      "表示スケールの値を保存して画面へ届ける所: P4-DISPLAY-SCALE-001",
       "earthquake.composites・longPeriodComposites を画面が使わなくなった後の扱い（DS-MAP-49、DS-OPEN-104）: M0 発注 2",
       "G0・E0 の JSON、表示設計 spec・新築の spec・計画の字の改め: 統合担当（表 §6）",
       "作者の新しい要望（2026-12-14 21:1x、左右の列のカードの格納と、格納中の緊急の報の横からのトースト）は、地図の領域と名札の避け方に関わるが、この発注に入れない（後の発注）"
@@ -415,7 +415,7 @@
         "id": "P4-MAP-AC01",
         "requirement": "置き場と形の file の route（P4-MAP-D-SHAPES-ROUTE=A）: (1) 地図の純粋な部品は reconstruction/src/display/screen/map.ts に置く。DOM と fetch を触るのは main.ts だけ（S0 の P4-DS-AC01 (1) のまま）。依存を足さない (2) GET /display/map/<層>.<overview|zoom|anchors>.v1.json（<層> は ShellAreaLayer の 9 つ）は、wireAssets.mapDirectory の同じ名前の file の中身を 200 で返す。ほかの名前（9 つに無い層、manifest.json、/ や .. を含む名前、v1 でない版）は 404。mapDirectory は wireAssets の任意の項目で、無いときも 404 (3) host は wireAssets に mapDirectory（reconstruction/assets/gis/shapes）を渡す。/display、/display/<name>.js、ほかの API の応答は変わらない (4) root・試験・screen の tsc が通る",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:230 «2356d78cca1b8156»",
+          "reconstruction/contracts/p4-order-plan.md:230 «abf89dae0cd32401»",
           "reconstruction/src/http-sse/http-sse.ts",
           "reconstruction/src/host/host.ts",
           "reconstruction/assets/gis/manifest.json"
@@ -423,11 +423,11 @@
       },
       {
         "id": "P4-MAP-AC02",
-        "requirement": "投影と全体図（DS-MAP-37〜39、P4-MAP-D-INSETS=A）。利用者に出る差: /display を開くと、日本の全部の陸（与那国島・波照間島から北方領土の東の端まで、伊豆諸島・小笠原を含む）が、沖縄・先島・小笠原も枠なしの実際の位置で、左右の列の間に出る。右の列にカードが出入りしても陸の位置と大きさは変わらない。(1) project は G0 の manifest.projection.mainProjection（conicConformal）を全部の形と点に当て、insets を読まない。経緯度 (137, 36) は (500, 320) に写る。経度が増えると x が増え、同じ経度で緯度が増えると y が減る (2) map.ts が持つ mainProjection の値は manifest.json の値と同じ (3) overviewView(scale) は表示スケールだけで決まる（カード・snapshot・時刻に依らない）。6 段のそれぞれで、pref の overview の全部の形を写した外接は表 §3 の 1 の箱の中にあり、縦か横の一方で箱の幅いっぱいになり、箱の中央に置かれる。MapView.scale を 1.3675 で割った値は表 §3 の 2 の値と小数 3 桁に丸めて一致する。一致しなければ、出た値と形の読み方の差を成果物に書いて止める (4) G0 の manifest.projection.referencePoints の 5 点は、6 段とも箱の中に写る（新築の spec :1665 の境界 fixture を inset なしで受ける。端の島は (3) の外接に入る、表 §6） (5) 表示スケールの値が届くまでは、/display は overviewView(100) で描く",
+        "requirement": "投影と全体図（DS-MAP-37〜39、P4-MAP-D-INSETS=A）。利用者に出る差: /display を開くと、日本の全部の陸（与那国島・波照間島から北方領土の東の端まで、伊豆諸島・小笠原を含む）が、沖縄・先島・小笠原も枠なしの実際の位置で、左右の列の間に出る。右の列にカードが出入りしても陸の位置と大きさは変わらない。(1) project は G0 の manifest.projection.mainProjection（conicConformal）を全部の形と点に当て、insets を読まない。経緯度 (137, 36) は (500, 320) に写る。経度が増えると x が増え、同じ経度で緯度が増えると y が減る (2) map.ts が持つ mainProjection の値は manifest.json の値と同じ (3) overviewView(scale) は表示スケールだけで決まる（カード・snapshot・時刻に依らない）。6 段のそれぞれで、pref の overview の全部の形を写した外接は表 §3 の 1 の箱の中にあり、縦か横の一方で箱の幅いっぱいになり、箱の中央に置かれる。MapView.scale を 1.3675 で割った値は表 §3 の 2 の値と小数 3 桁に丸めて一致する。一致しなければ、出た値と形の読み方の差を成果物に書いて止める (4) G0 の manifest.projection.referencePoints の 5 点は、6 段とも箱の中に写る（新築の spec :1665 の境界 fixture を inset なしで受ける。端の島は (3) の外接に入る、表 §6） (5) 表示スケールの値が届くまでは、/display は overviewView(100) で描く（値は P4-DISPLAY-SCALE-001 が snapshot の host.scale で届ける）",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:964 «91b83dc6184dca36»",
           "docs/specs/reconstruction-display-design.md:965 «4898621a46fffc3c»",
-          "docs/specs/reconstruction-display-design.md:886 «2dacbb8fd8244c4f»",
+          "docs/specs/reconstruction-display-design.md:886 «7e3f79f33aaf3785»",
           "docs/specs/reconstruction-display-design.md:1018 «d747694e18209a71»",
           "docs/specs/reconstruction-p0-contracts.md:1665 «c3318d87c02f184e»",
           "reconstruction/assets/gis/manifest.json",
@@ -855,7 +855,7 @@
         "blocks": [
           "overviewView に渡す表示スケールの値（今は 100 のまま）"
         ],
-        "resolveBy": "表示スケールの設定を持つ契約（R0 か設定の契約）の起草の前",
+        "resolveBy": "閉じた: P4-DISPLAY-SCALE-001。設定 displayScale を起動の時に読み、snapshot の host.scale で届ける。overviewView へは画面の側が渡す",
         "requiredEvidence": [
           "DS-SCALE-01 は値の保存先と受ける契約を決めていない。決まったら、その契約が overviewView へ値を渡す所を持つ"
         ]
