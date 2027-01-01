@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 import type { ShellClientState } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { areaName } from "../../src/display/screen/area-names";
-import { arrivals, tsunamiArrivals } from "../../src/display/screen/arrivals";
+import { arrivals, tsunamiArrivals, warningArrivals } from "../../src/display/screen/arrivals";
 import { acceptSnapshot } from "../../src/display/screen/client";
+import { screenFrame } from "../../src/display/screen/frame";
+import { arrivePages, nextPages, settlePages, type PageState } from "../../src/display/screen/pages";
 import { emptyTsunami, fixture, projected, wire } from "../display-wire/display-wire-fixture";
 import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture";
 
@@ -168,4 +170,70 @@ describe("P4-TSA-T01 新着の区域の判定", () => {
     for (const [field, values] of Object.entries(broken)) for (const [i, bad] of values.entries()) expect([field, i, watch([warning, seen], bad, [major, seen]), watch([warning, []], bad, [warning, seen])]).toEqual([field, i, "初 0 2", "初 0 0観"]);
   });
   const SAMPLE = ["岩手県", "宮城県", "福島県", "茨城県", "千葉県九十九里・外房", "北海道太平洋沿岸東部", "千葉県内房", "北海道太平洋沿岸西部", "青森県日本海沿岸", "小笠原諸島", "東京湾内湾", "陸奥湾", "伊勢・三河湾", "北海道日本海沿岸南部", "淡路島南部", "愛媛県宇和海沿岸", "大分県豊後水道沿岸", "鹿児島県東部", "鹿児島県西部", "大東島地方", "大分県瀬戸内海沿岸", "沖縄本島地方", "宮古島・八重山地方"];
+});
+
+// P4-WNA-T01 受入条件（P4-WNA-AC01・AC02）
+describe("P4-WNA-T01 新着の警報の組の判定", () => {
+  type Cities = Readonly<Record<string, string>>;
+  // weather と land は市町村の番号と種別の番号。字なら要約、null なら型と違う値。時刻は 2026-09-21 の時と分
+  type Value = Readonly<{ weather?: Cities | "summary" | null; at?: string; upper?: Cities; drill?: Cities; land?: Cities | "summary" | null; landAt?: string; names?: string; progress?: string; throws?: true }>;
+  const time = (hhmm: string) => `2026-09-21T${hhmm}:00+09:00`, blank = { op: "normal", facts: [] as unknown[], time: time("12:30"), lists: [] as unknown[] };
+  function snapshotOf({ weather = {}, at = "12:30", upper = {}, drill = {}, land = {}, landAt = "12:40", names, progress = "recovered", throws }: Value): DisplayWireSnapshot {
+    if (throws) return { get current(): never { throw new Error("test"); } } as unknown as DisplayWireSnapshot;
+    const area = (cities: Cities, sys: string, op: string) => Object.entries(cities).map(([code, kinds]) => ({ ...blank, k: "weatherCurrent.area", op, time: time(at), facts: [["prefecture", code.slice(0, 2)]],
+      lists: [{ role: "areas", sys, rows: [[code, null, kinds]] }, { role: "phenomena", sys: null, rows: kinds.split(" ").map((kind) => [kind, names ?? null, 1]) }] }));
+    const office = (cities: Cities) => Object.entries(cities).map(([code, kind]) => ({ ...blank, k: "landslide.office", time: time(landAt), lists: [{ role: "kinds", sys: "municipality", label: null, facts: [["code", kind]], rows: [[code, null]] }] }));
+    const items = [{ operation: "normal", highestSeverity: "danger", updatedAt: 0, confirmation: { state: progress === "running" ? "partial" : "confirmed" } }];
+    const domain = (value: Cities | "summary" | null, full: () => unknown) => ({ contentRevision: "1", items, ...(value === "summary" ? { delivery: "summary" } : { delivery: "full", wire: { items: value == null ? "" : full() } }) });
+    return { recovery: { progress: [{ unit: "U-W", state: progress }] }, current: { weatherCurrent: { unit: "U-W", nationalReportMs: { normal: Date.parse(time(at)) }, ...domain(weather, () => [...area(weather as Cities, "municipality", "normal"), ...area(upper, "prefecture", "normal"), ...area(drill, "municipality", "training")]) }, landslide: { unit: "U-L", ...domain(land, () => office(land as Cities)) } } } as unknown as DisplayWireSnapshot;
+  }
+  function play(...values: readonly Value[]): (readonly string[])[] {
+    let seen: Parameters<typeof warningArrivals>[0] = null;
+    return values.map((value) => { const found = warningArrivals(seen, snapshotOf(value)); seen = found.seen; return found.fresh; });
+  }
+  const A = "1336100", B = "1410000", w = (kinds: string, at?: string): Value => ({ weather: { [A]: kinds }, ...(at == null ? {} : { at }) }), land = (kind: string, weather: Value = {}): Value => ({ ...weather, land: { [A]: kind } });
+  // 実配信（2026-09-21 と 2026-06-03）の電文から作った値の、選んだ後の番号だけ。「種別の番号:市町村の番号」で、5 桁の市町村は後ろに 00 が付く
+  const REAL = {
+    sep1240: "03:08203 08205 08208 08216 08217 08220 08224 08231 08235 08443 08447 08564 11203 11214 11221 11234 11237 11243 11465 12228 12231 12329 13106 13110 13114 13115 13118 13119 13229 14130 14212 14214|03 05 07:12423 12424|03 05 07 49:12205 12223 12234 12237 12239 12421|03 05 49:12422 12426 12441|03 07:14203|03 07 09:14207 22208|03 07 49:14205|03 09:12203 14213|03 49:12204 12206 12207 12208 12211 12212 12216 12217 12219 12220 12222 12224 12225 12226 12229 12230 12232 12233 12322 1410011 1410012|05:12236 12347 12349 12409|05 07:12202 12215 12235 12403 12410 13401 13402 2210001 2213001 22211 22212 22213 22216 22219 22221 22223 22226 22301 22302 22304 22305 22306 22424|05 07 09:12443 13381 13382|05 07 39:13361|05 07 49:12218 12238 12463 13362 13363 13364|05 43 49:12210|05 49:12213 12342 12427|07:08202 08214 08215 08221 08222 08232 08234 08309 08341 14206 14341 14342 14383 14384 22205 23201 23216 23231 23445 23446 24203 24209 24211 24212 24215 24471 24472 24543 24561 24562|07 49:14201 14204 14208 14210 14301|09:14218|43 49:12100 12221",
+    sep1251: "03:08203 08205 08208 08216 08217 08220 08224 08231 08235 08443 08447 08564 11203 11214 11221 11234 11237 11243 11465 12231 12329 13106 13110 13114 13115 13118 13119 13229 14130 14212 14214|03 05 07:12423 12424|03 05 07 49:12205 12223 12234 12237 12239 12421|03 05 49:12422 12426 12441|03 07:14203|03 07 09:14207 22208|03 07 49:14201 14204 14205 14208|03 09:12203 12228 14213|03 49:12204 12206 12207 12208 12211 12212 12216 12217 12219 12220 12222 12224 12225 12226 12229 12230 12232 12233 12322 1410011 1410012|05:12236 12347 12349 12409|05 07:12202 12215 12235 12403 12410 13401 13402 2210001 2213001 22211 22212 22213 22216 22219 22221 22223 22226 22301 22302 22304 22305 22306 22424|05 07 09:12443 13381 13382|05 07 39:13361|05 07 49:12218 12238 12463 13362 13363 13364|05 43 49:12210|05 49:12213 12342 12427|07:08202 08214 08215 08221 08222 08232 08234 08309 08341 14206 14341 14342 14383 14384 22205 23201 23216 23231 23445 23446 24203 24209 24211 24212 24215 24471 24472 24543 24561 24562|07 49:14210 14301|09:14218|43 49:12100 12221",
+    sep1521: "03:08203 08205 08216 08220 08224 08231 08235 08443 08447 08564 11203 11214 11221 11234 11237 11243 11465 13114 13115 13119 13120 13229 14212 14214 14321 22203|03 05 07:12403 12423 12424|03 05 07 49:12205 12223 12234 12237 12239 12421 12463|03 05 49:12213 12422 12426 12441|03 07:14342|03 07 09:14203|03 07 49:14207 14208 14210 14301 22205 22208|03 09:08208 08217 12329 13106 13112 13118|03 49:12203 12204 12206 12207 12208 12211 12212 12216 12217 12219 12220 12222 12224 12225 12226 12228 12229 12230 12231 12232 12233 12322 13109 13110 13111 13113 14213 14218 22222 22225|05:12349|05 07:07204 07209 07212 07541 07542 07543 07545 07546 07547 07561 12202 12215 12235 13401 13402 2210001 2213001 22211 22212 22213 22216 22219 22221 22223 22226 22302 22304 22305 22306 22424|05 07 09:12410 12443 13381 22301|05 07 39:13361|05 07 49:12218 12238 13362 13363 13364 13382|05 09:12236|05 43 49:12210|05 49:12342 12347 12409 12427|07:08202 08214 08215 08221 08222 08232 08234 08309 08341 14206 14384 23201 23216 23231 23445 23446 24203 24209 24211 24212 24215 24471 24472 24543 24561 24562|07 09:14341 14383|07 43 49:14201 14204 14205|09:08229 13104 13105 13117|43 49:12100 12221 1410011 1410012 14130|49:13101 13103",
+    jun1434: "03 05:08201|03 05 07:07204 08214 08215|05:08212 08216 08223 08225 08226 08233 08236 08302 08310 08364 22209 22214 22222 22224 22225 22325 22461|05 07:07209 07212 07541 07542 07543 07545 07546 07547 07561 08202 08221 08222 08232 08234 08309 08341 12202 12205 12215 12218 12223 12234 12235 12237 12238 12239 12403 12410 12421 12423 12424 12443 12463 13361 13362 13363 13364 2210001 2213001 22205 22208 22211 22212 22213 22216 22219 22221 22223 22226 22301 22302 22304 22305 22306 22424|07:12206 12225 12226 12229 13381 13382 13401 13402 14201 14203 14204 14205 14206 14207 14208 14210 14301 14341 14342 14383 14384 23201 23216 23231 23445 23446 24203 24209 24211 24212 24215 24471 24472 24543 24561 24562",
+    jun1441: "03 05:08201|03 05 07:07204 08214 08215|05:08212 08216 08223 08225 08226 08233 08236 08302 08310 08364 22209 22214 22222 22224 22225 22325 22461|05 07:07209 07212 07541 07542 07543 07545 07546 07547 07561 08202 08221 08222 08232 08234 08309 08341 12202 12205 12215 12218 12223 12234 12235 12237 12238 12239 12403 12410 12421 12423 12424 12443 12463 13361 13362 13363 13364 2210001 2213001 22205 22208 22211 22212 22213 22216 22219 22221 22223 22226 22301 22302 22304 22305 22306 22424|07:12206 12225 12226 12229 13381 13382 13401 13402 14201 14203 14204 14205 14206 14207 14208 14210 14301 14341 14342 14383 14384 24203 24209 24211 24212 24215 24471 24472 24543 24561 24562"
+  };
+  const real = (text: string): Value => ({ weather: Object.fromEntries(text.split("|").flatMap((part) => { const [kinds, cities] = part.split(":"); return cities.split(" ").map((city) => [city.padEnd(7, "0"), kinds]); })) });
+
+  it("値の順に、新着の組の数", () => {
+    const table: readonly (readonly [string, readonly Value[], readonly number[]])[] = [
+      ["AC02 (4)", [w("43"), w("03"), w("43"), w("43")], [0, 0, 1, 0]], ["無くなって、また出る", [w("05"), {}, w("05")], [0, 0, 1]], ["最初の値が空", [{}, w("05")], [0, 1]],
+      ["両方が読めない値をはさむ", [land("49", w("05")), { weather: null, land: null }, land("49", w("05"))], [0, 0, 0]],
+      ["土砂災害だけが読めず、古い 39 が出る", [land("29", w("39")), { ...w("39"), land: null }, land("29", w("39"))], [0, 0, 0]], ["同じ所で 09 が出て、戻る", [land("49", w("09")), { ...w("09"), land: "summary" }, land("49", w("09"))], [0, 0, 0]],
+      ["気象が要約の間の土砂災害", [{}, land("49", { weather: "summary" }), land("49")], [0, 0, 1]], ["39 → 29 → 全解除 → 49", [w("39"), land("29", w("39")), w("39"), { ...land("49", w("39")), landAt: "12:43" }], [0, 0, 1, 0]],
+      ["隠れた府県が戻る（AC02 (5)）", [{ weather: { [A]: "03", [B]: "03" } }, { weather: { [B]: "03" } }, { weather: { [A]: "03", [B]: "03" } }], [0, 0, 1]],
+      ["同じ内容版の、読めない値 → 読める値", [w("05"), { weather: null }, { weather: { [A]: "05", [B]: "05" } }], [0, 0, 1]], ["最初の値が読めない", [{ weather: null }, w("05")], [0, 1]], ["訓練だけ", [{}, { drill: { [A]: "33" } }], [0, 0]],
+      ["大雨 03 と 33 が同時", [{}, w("03 33")], [0, 1]], ["時刻・名前・「再取得中」だけ", [w("05"), { ...w("05", "12:50"), names: "暴風警報", progress: "running" }], [0, 0]],
+      ["全国の報の時刻だけが新しい", [land("49", w("39")), land("49", w("39", "12:50"))], [0, 1]], ["表に無い市町村と、上の層だけの種別", [{}, { weather: { "1399900": "05" }, upper: { "180000": "33" } }, { weather: { "1399900": "05" }, upper: { "180000": "33" } }], [0, 2, 0]],
+      ["例外になる値をはさむ", [w("43"), { throws: true }, w("43"), w("33")], [0, 0, 0, 1]], ["AC01 (7) 9 月", [real(REAL.sep1240), real(REAL.sep1251), real(REAL.sep1521)], [0, 4, 79]], ["AC01 (7) 6 月", [real(REAL.jun1434), real(REAL.jun1441)], [0, 0]],
+    ];
+    for (const [name, values, want] of table) expect([name, play(...values).map((fresh) => fresh.length)]).toEqual([name, want]);
+    // 足された種類・上がった種類の組だけ
+    expect([play(w("03"), w("03 05"))[1], play(w("03 05"), w("05 33"))[1]]).toEqual([[`warn:${A}:5`], [`warn:${A}:3`]]);
+    // やめるのは、比べた組が警報より下になった・無くなった時だけ
+    const held = warningArrivals(null, snapshotOf(land("49", w("33")))).seen, gone = (value: Value) => warningArrivals(held, snapshotOf(value)).gone;
+    expect([gone(land("09", w("03"))), gone(land("29", w("13"))), gone({ ...w("33"), land: "summary" }), gone({ weather: null, land: {} })]).toEqual([[], [`warn:${A}:3`, `warn:${A}:9`], [], []]);
+  });
+
+  // P4-WNA-T05 の 1 列（P4-WNA-AC04 (6)）。値をここの REAL から取るので、この file に置く
+  it("12:51:09 の四街道市と 3 市が、行の在るページで明るい", () => {
+    const [before, after] = [REAL.sep1240, REAL.sep1251].map((text) => { const shown = snapshotOf(real(text)); return { ...shown, connection: { state: "connected" }, current: { ...shown.current, eew: { wire: { cards: [], composites: [], omitted: 0 } } } } as unknown as DisplayWireSnapshot; });
+    const found = warningArrivals(warningArrivals(null, before).seen, after), cities = found.fresh.map((id) => areaName("weatherCity", id.split(":")[1]));
+    expect([...cities].sort()).toEqual(["四街道市", "横須賀市", "鎌倉市", "逗子市"].sort());
+    let pages: PageState = arrivePages({ left: null, right: { page: 5, seconds: 3, stopped: null }, eew: null, tsunami: null }, found, "warningNews");
+    const draw = () => screenFrame({ state: { snapshot: after, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: pages.right?.page ?? 0 }, stopped: { left: false, right: false }, innerPage: {}, shell: { open: false, raised: [], rightRaised: false, rightCards: true, eew: [], report: [], base: [] }, silent: false, map: null, tsunamiLines: null, lit: (pages.warningNews?.lit ?? []).map(({ id }) => id) });
+    const paint = () => { const frame = draw(); pages = settlePages(pages, frame, frame, []); }, lit = () => cities.filter((name) => draw().cards.flatMap((card) => card.rows).some((row) => row.token === "warn-row-lit" && JSON.stringify(row.texts).includes(name ?? "?")));
+    paint();
+    const first = pages.right?.page ?? -1, count = draw().pageCount.right, seen = new Map<number, number>();
+    expect([lit(), first, pages.right?.seconds]).toEqual([["四街道市"], draw().rowPages["warn:1222800:9"], -1]);
+    for (let second = 1; second <= 13 + 12 * (count - 1); second++) { pages = nextPages(pages, draw(), new Map()); paint(); if (lit().includes("横須賀市")) seen.set(pages.right?.page ?? -1, lit().length); }
+    expect([...seen]).toEqual([[draw().rowPages["warn:1420100:3"], 3]]);
+  });
 });

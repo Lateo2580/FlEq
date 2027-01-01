@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "9b80b9e853a9d04c19dadff4d3bdc6ebcea5038ff48318c1680ec456a339466a",
+    "sha256": "cc20e04fa2c1da279cbccbe8555de11fefbf2ffe5231346cf7a593c0ef783efc",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -278,7 +278,7 @@
         "evidenceRefs": [
           "reconstruction/contracts/p4-eew-front-tables.md",
           "docs/specs/reconstruction-display-design.md:709 «796275746b12c3d5»",
-          "reconstruction/src/display/screen/main.ts:468 «b29c9f2ef273c7b5»",
+          "reconstruction/src/display/screen/main.ts:470 «b29c9f2ef273c7b5»",
           "reconstruction/src/display/screen/layout.ts"
         ]
       },
@@ -289,7 +289,7 @@
           "AGENTS.md:25 «c1288cfa5b0d16dc»",
           "AGENTS.md:26 «b7f4c3a89b5bb3b2»",
           "AGENTS.md:27 «2c223bbb66635b53»",
-          "reconstruction/src/display/screen/frame.ts:59 «8363c22da5b79e67»"
+          "reconstruction/src/display/screen/frame.ts:60 «8363c22da5b79e67»"
         ]
       }
     ],
