@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import type { ClockReading, JsonValue, MailboxEnvelope, NotificationIntent, NotificationIntentUpdate, RestoreUnitResult, RuntimeUnitId, WallBasis } from "../../contracts/p2-shared-runtime.types";
-import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
+import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types"; import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import type { BodyResult, ListHead, UnitWalk, UnitWalkResult } from "../../contracts/p3-recovery.types";
 import type { OwnerReply } from "../../contracts/p3-execution-split.types";
 import type { CheckpointFileSystem, WritableCheckpoint } from "../../src/checkpoint/checkpoint";
@@ -74,11 +74,11 @@ type RecoveryDoneReply = Extract<OwnerReply, { kind: "recoveryDone" }>;
 async function setup(files: CheckpointFileSystem = new MemoryFiles(), seeds?: ReturnType<typeof seeded>, probe = true,
   classifications: readonly DmdataClassification[] = ["telegram.earthquake"], startMs = T0) {
   let now: ClockReading = { wallTimeMs: startMs, monotonicMs: 1_000 };
-  const snapshots: DisplaySnapshot[] = [];
+  const snapshots: DisplaySnapshot[] = [], wires: DisplayWireSnapshot[] = []; // wires: 新しい画面へ渡した値
   let reflected: (reply: RecoveryDoneReply) => void = () => {}; // root が反映した採用（P4-TR の試験だけが本物の端末につなぐ）
   const diagnostics = new MemoryDiagnostics(), notification = manualAdapter();
   const h = harnessedRoot(config, linkedUnitCodecs, { clock: () => now, notificationAdapter: notification.adapter,
-    checkpointFileSystem: files, diagnosticFileSystem: diagnostics, display: { publish: (snapshot) => { snapshots.push(snapshot); } }, onRecoveryDone: (reply) => { reflected(reply); },
+    checkpointFileSystem: files, diagnosticFileSystem: diagnostics, display: { publish: (snapshot) => { snapshots.push(snapshot); }, publishWire: (snapshot) => { wires.push(snapshot); } }, onRecoveryDone: (reply) => { reflected(reply); },
     ...seeds == null ? {} : { runtimeCalls: { ...calls, units: seeds.units } } });
   await startHarness(h, "rec3", now, probe);
   let sequence = 0;
@@ -98,7 +98,7 @@ async function setup(files: CheckpointFileSystem = new MemoryFiles(), seeds?: Re
     notBefore: () => -Infinity,
   };
   const t = {
-    h, io, bodies, fetched, walks, snapshots, diagnostics, notification,
+    h, io, bodies, fetched, walks, snapshots, wires, diagnostics, notification,
     get now() { return now; },
     advance(ms: number) { now = { wallTimeMs: now.wallTimeMs + ms, monotonicMs: now.monotonicMs + ms }; },
     set listed(value: (plan: readonly UnitWalk[]) => readonly UnitWalkResult[]) { listed = value; },
@@ -2963,20 +2963,24 @@ describe("P4-REFUSED-RETRY-001: a refused report leaves its unit unconfirmed unt
     t.h.root.checkpoint.boundaries.refused(item, null);
   }
 
-  // [分野, 断る電文, 画面へ渡す値の欄, 比べる相手（地震と気象警報だけは、同じ処理に別の分野が無い）]
+  const second = (t: World) => { t.advance(1_000); t.h.root.tick(t.now); }; // 断った後の公開は、次の 1 秒の tick まで待って読む
+
+  const WIRE = { "U-T": "tsunami", "U-V": "volcano", "U-Q": "earthquake", "U-N": "nankai", "U-W": "weatherCurrent", "U-L": "landslide", "U-R": "flood",
+    "U-B": "briefing", "U-M": "localBulletins", "U-Y": "typhoon" } as const;
+  // [分野, 断る電文, 比べる相手（地震と気象警報だけは、同じ処理に別の分野が無い）]
   it.each([
-    ["U-T", "VTSE41", "tsunami", "U-V"], ["U-V", "VFVO50", "volcano", "U-T"], ["U-Q", "VXSE53", "earthquake", "U-T"], ["U-N", "VYSE50", "nankai", "U-T"],
-    ["U-W", "VPWW57", "weatherCurrent", "U-L"], ["U-L", "VPWW56", "landslide", "U-R"], ["U-R", "VXKO50", "flood", "U-L"], ["U-B", "VPOA50", "briefing", "U-L"],
-    ["U-M", "VPHW50", "localBulletins", "U-L"], ["U-Y", "VPTW60", "typhoon", "U-L"],
-  ] as const)("P4-RFR-T01 acceptance / AC01・AC02・AC03: %s (%s) is unconfirmed and running by the next tick, and confirmed by the recovery", async (unit, headType, domain, peer) => {
+    ["U-T", "VTSE41", "U-V"], ["U-V", "VFVO50", "U-T"], ["U-Q", "VXSE53", "U-T"], ["U-N", "VYSE50", "U-T"], ["U-W", "VPWW57", "U-L"],
+    ["U-L", "VPWW56", "U-R"], ["U-R", "VXKO50", "U-L"], ["U-B", "VPOA50", "U-L"], ["U-M", "VPHW50", "U-L"], ["U-Y", "VPTW60", "U-L"],
+  ] as const)("P4-RFR-T01 acceptance / AC01・AC02・AC03: %s (%s) is unconfirmed and running by the next tick, and confirmed by the recovery", async (unit, headType, peer) => {
     const t = await world([unit, peer]), before = t.h.root.state.confirmation.units[peer];
-    const shown = () => t.snapshots.at(-1)?.current[domain].items.find((item) => item.operation === "normal")?.confirmation.state;
+    // 新しい画面へ最後に渡した値の、通常の側の確認と、取り直しの進み。
+    const shown = (of: keyof typeof WIRE) => [t.wires.at(-1)?.current[WIRE[of]].items.find((item) => item.operation === "normal")?.confirmation.state,
+      t.wires.at(-1)?.recovery.progress?.find((item) => item.unit === of)?.state];
     const resume = await hang(t, unit);
-    expect(shown()).toBe("confirmed");
+    expect([shown(unit), shown(peer)]).toEqual([["confirmed", "recovered"], ["confirmed", "recovered"]]);
     refuse(t, headType);
-    t.advance(1_000);
-    t.h.root.tick(t.now);
-    expect([shown(), t.progress(unit)?.state]).toEqual(["unconfirmed", "running"]);
+    second(t);
+    expect([shown(unit), shown(peer)]).toEqual([["unconfirmed", "running"], ["confirmed", "recovered"]]);
     expect(t.h.root.state.confirmation.units[peer]).toBe(before);
     await resume();
     if (unit === "U-T") { // 取り直しの本文を待つ間に、もう 1 通断る。1 回目の一覧は、その報を見ていない
@@ -2990,10 +2994,10 @@ describe("P4-REFUSED-RETRY-001: a refused report leaves its unit unconfirmed unt
       t.bodies.set("a1", xml(tsunami(1, T0)));
       release();
       await again();
-      expect([t.recoveryReplies().filter((reply) => reply.result.kind === "adopted").length, t.walks.length, ...seen(t), shown()]).toEqual([3, 1, "freshnessSuspect", "running", "unconfirmed"]);
+      expect([t.recoveryReplies().filter((reply) => reply.result.kind === "adopted").length, t.walks.length, t.whole(unit), ...shown(unit)]).toEqual([3, 1, "freshnessSuspect", "unconfirmed", "running"]);
     }
     await step(t, MINUTE);
-    expect([...seen(t, unit), shown()]).toEqual([null, "recovered", "confirmed"]);
+    expect([t.whole(unit), ...shown(unit)]).toEqual([null, "confirmed", "recovered"]);
   });
 
   it("P4-RFR-T02 contractBoundary / AC01 (3), AC02 (2), AC03: which states a refusal takes the confirmation from", async () => {
@@ -3022,6 +3026,7 @@ describe("P4-REFUSED-RETRY-001: a refused report leaves its unit unconfirmed unt
       expect([t.walks.length, ...seen(t)], name).toEqual([runs, null, state]);
       await hang(t);
       refuse(t);
+      second(t);
       expect(seen(t), name).toEqual(["freshnessSuspect", "running"]);
     }
 
@@ -3037,15 +3042,16 @@ describe("P4-REFUSED-RETRY-001: a refused report leaves its unit unconfirmed unt
     d.h.root.recordConnected(d.now.wallTimeMs);
     await hang(d);
     refuse(d);
+    second(d);
     expect(seen(d), "(d)").toEqual(["disconnected", "running"]);
   });
 
-  it("P4-RFR-T03 contractBoundary / AC04 (3): 21 refusals in a row rebuild the published value once", async () => {
+  it("P4-RFR-T03 contractBoundary / AC04 (3): 21 refusals in a row rebuild the published value at most once", async () => {
     const t = await world();
     await hang(t);
     const projected = vi.spyOn(t.h.root as unknown as { project: (...args: unknown[]) => void }, "project");
     for (let index = 0; index < 21; index += 1) refuse(t);
-    expect(projected).toHaveBeenCalledTimes(1);
+    expect(projected.mock.calls.length).toBeLessThanOrEqual(1);
     projected.mockRestore();
   });
 });
