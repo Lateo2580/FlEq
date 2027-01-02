@@ -852,11 +852,9 @@ describe("P3-UNIT-V-001 U-V reducer", () => {
       "marineUnreadable"), eruptions: withLongestMarks(max.eruptions, "対象海上予報区", ["対象市町村等"], 0, active),
     ashfalls: withLongestMarks(max.ashfalls, "対象海上予報区", [], 0, active) };
     expect([roundTrip(marked).kind, reserved(marked) <= volcanoUnitCodec.maxEnvelopeBytes!]).toEqual(["restored", true]);
-    // P4-VCC-T01 contractBoundary / P4-VCC-RES-04: 陸の版を解説に替えて警報の時刻を最大の字で足しても、器の内で戻る。
-    const warned: VolcanoUnitState = { ...marked, alerts: marked.alerts.map((item): VolcanoAlert => item.effective !== "active" || item.source == null ? item
-      : { ...item, source: { ...item.source, family: "VFVO51" }, landWarned: [-8.64e15, -8.64e15] }) };
-    const held = warned.alerts.filter((item) => item.landWarned != null).length;
-    expect([held > 0, generation(warned) - generation(marked), roundTrip(warned).kind, reserved(warned) <= volcanoUnitCodec.maxEnvelopeBytes!]).toEqual([true, held * 51, "restored", true]);
+    // P4-VCC-T01 contractBoundary / P4-VCC-RES-04: 陸の版が解説の 128 件に、警報の時刻を最大の字で足しても、器の内で戻る。
+    const warned: VolcanoUnitState = { ...marked, alerts: marked.alerts.map((item) => ({ ...item, landWarned: [-8.64e15, -8.64e15] as const })) };
+    expect([warned.alerts.length, generation(warned) - generation(marked), roundTrip(warned).kind, reserved(warned) <= volcanoUnitCodec.maxEnvelopeBytes!]).toEqual([128, 6_528, "restored", true]);
 
     // 上限ちょうどは採り、1 byte 超えると入力前の state のまま rejected/requiredStructureInvalid と ERROR の診断 1 件だけを返す。
     // 器は codec の値（P3-UM-RES-09 で 5 MiB から印・原文の予算・カードの分を広げた）。
@@ -1758,13 +1756,14 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
 
   // P4-VCC-T01 contractBoundary / P4-VCC-AC01: 採った噴火警報の時刻。分は 10:00 から。時刻は [発表, 版]。
   const ms = (minute: number) => at("2026-01-01T10:00:00+09:00") + minute * 60_000;
+  const seaCancel = (minute: number): Sent => ({ ...cancel(minute), headType: "VFSV50" });
   const correct = (sent: Sent): Sent => ({ ...sent, xml: replaceTag("InfoType", "訂正")(sent.xml) });
   const unsent = (sent: Sent): Sent => ({ ...sent, xml: sent.xml.replace(/<DateTime>[^<]*/, "<DateTime>") });
   const reported = (minute: number, sent: Sent): Sent => ({ ...sent, xml: retime(iso(ms(minute)))(sent.xml) });
   const both = (minute: number) => [ms(minute), ms(minute)] as const;
   type Warned = Readonly<{ land?: readonly [number, number | null]; sea?: readonly [number, number | null] }>;
   // "gone" は火山ごと消える。null は火山は残り時刻が無い。
-  const warnedRows: readonly (readonly [name: string, reports: readonly Sent[], warned: Warned | null | "gone"])[] = [
+  const warnedRows: readonly (readonly [name: string, reports: readonly Sent[], warned: Warned | null | "gone", last?: string])[] = [
     ["警報", [land(0, "15")], { land: both(0) }],
     ["警報 → 同じレベルの解説", [land(0, "15"), word(360, "15")], { land: both(0) }],
     ["警報 → 同じレベルの警報", [land(0, "15"), land(180, "15", "継続")], { land: both(180) }],
@@ -1786,19 +1785,23 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
     ["陸 → 解説 → 海上 → 解説より後で海上より前の陸の警報", [land(0, "15"), word(5, "15"), sea(60), land(30, "15")], { land: both(30), sea: both(60) }],
     ["陸と海上 → 陸だけ解除", [land(60, "15"), sea(62), land(70, "15", "解除")], { sea: both(62) }],
     ["陸と海上 → 陸だけ取消", [land(60, "15"), sea(62), cancel(70)], { sea: both(62) }],
-    ["陸と海上 → 海上だけ取消", [land(60, "15"), sea(62), { ...cancel(70), headType: "VFSV50" }], { land: both(60) }],
+    ["陸と海上 → 海上だけ取消", [land(60, "15"), sea(62), seaCancel(70)], { land: both(60) }],
     ["陸と海上 → レベル1 の解説 → 遅れたレベル1 の警報", [land(0, "13"), sea(5), word(20, "11"), land(10, "11", "引下げ")], { sea: both(5) }],
+    ["海上の解除 → 遅れた陸の警報 → 海上の警報 → 海上の取消（時刻だけ在り、本文は無い）", [sea(10, "35", "解除"), land(0, "15"), sea(20), seaCancel(30)], { land: both(0) }, BARE],
+    ["版の時刻が空の警報 → 解説 → 間の取消の 1 通目（本文と時刻が残る）", [unsent(land(0, "15")), word(120, "15"), cancel(60)], { land: [ms(0), null] }, FULL],
+    ["同じ取消の再送（本文と時刻が消える）", [unsent(land(0, "15")), word(120, "15"), cancel(60), cancel(60)], null, BARE],
     ["発表 23:59・送信 翌日 00:00", [reported(839, land(840, "15"))], { land: [ms(839), ms(840)] }],
     ["版の時刻が空の陸の警報", [unsent(land(0, "15"))], { land: [ms(0), null] }],
     ["版の時刻が空の海上の警報", [unsent(sea(0))], { sea: [ms(0), null] }],
     ["発表は前で送信は後の警報が後に着く", [reported(30, land(0, "15")), reported(10, land(20, "15"))], { land: [ms(10), ms(20)] }],
     ["発表は後で送信は前の警報が後に着く", [reported(10, land(20, "15")), reported(30, land(0, "15"))], { land: [ms(10), ms(20)] }],
   ];
-  it.each(warnedRows)("P4-VCC-T01 contractBoundary / P4-VCC-AC01: the times of the adopted alert: %s", (_name, reports, warned) => {
+  for (const [name, reports, warned, last] of warnedRows) it(`P4-VCC-T01 contractBoundary / P4-VCC-AC01: the times of the adopted alert: ${name}`, () => {
     for (const saving of [false, true]) {
-      const { state: played } = play(reports, "replay", saving), state = saving ? restarted(played, RECEIVED) : played;
+      const { state: played, last: shape } = play(reports, "replay", saving), state = saving ? restarted(played, RECEIVED) : played;
       const [alert] = toVolcanoView(state).alerts, owner = emptyOwner(clock(RECEIVED));
       expect(alert == null ? "gone" : alert.warned ?? null, `saving=${saving}`).toEqual(warned);
+      if (last != null) expect(shape).toBe(last);
       const index = detailOwner({ ...owner, units: { ...owner.units, "U-V": state } }, { unit: "U-V", part: "index", revision: String(state.contentRevision), page: 0 });
       if (!("entries" in index)) throw new Error(index.kind);
       const entries = JSON.parse(JSON.stringify(index.entries)) as readonly { revision: string; item: { k: string; warned?: unknown } }[];
@@ -1835,7 +1838,6 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
 
   // 送信の順（Control/DateTime）と発表の順（ReportDateTime）が食い違う列。どの報の後も、30 日の期限の後も、保存から同じ記録と待ちが戻る。
   const issued = (minute: number, sent: Sent): Sent => ({ ...sent, xml: retime(iso(at("2026-01-01T10:00:00+09:00") + minute * 60_000))(sent.xml) });
-  const seaCancel = (minute: number): Sent => ({ ...cancel(minute), headType: "VFSV50" });
   const saved = (state: VolcanoUnitState) => {
     const decoded = roundTrip(state);
     expect(decoded.kind === "restored" ? [decoded.state.alerts, decoded.state.intents] : decoded).toEqual([state.alerts, state.intents]);

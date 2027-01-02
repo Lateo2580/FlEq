@@ -245,7 +245,7 @@ function shown(record: Marks & Readonly<{ areas?: TsunamiForecastSubject["areas"
     return shown({ ...kept, areas: kept.areas?.map((area) => ({ ...area, firstHeight: informed.get(area.code) ?? area.firstHeight })) });
   }
   if (record.forecast?.expiryPending === true) { const { forecast: _forecast, ...kept } = record; return shown(kept); }
-  const warned = warnedOf(record);
+  const warned = warnedOf(record); // landWarned が在る記録には warned も必ず在るので、次の早い戻りで landWarned は漏れない
   if (warned == null && record.notice == null && record.marineNotice == null && record.unreadable == null && record.marineUnreadable == null) return record;
   const { notice: _notice, marineNotice: _marine, unreadable, marineUnreadable, landWarned: _warned, ...rest } = record;
   return { ...rest, ...warned == null ? {} : { warned }, ...unreadable == null ? {} : { unreadableView: markView(unreadable) },
