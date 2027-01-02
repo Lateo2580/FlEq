@@ -295,8 +295,9 @@ function fixedRows(areas: readonly Area[], observed: ReturnType<typeof coastTops
     const start = beside == null ? [] : [strong(tail), text("", "tsunami-split")];
     if (found != null) all.push([...start, label("観測"), ...numbered(value, found[1], "ink"), ...(found[0] === "" ? [] : [text(found[0], null)])]);
     else {
-      folded(value, INNER - LABEL, INNER).forEach((piece, i) => all.push([...(i === 0 ? [label("観測")] : []), ...numbered(piece, "s", "ink")]));
-      if (notice !== "") all.push([text(notice, null)]);
+      // 高さと状態の字が同じ行に入らない時は、状態の字を先に置く。後に置くと、時計の裏に入って高さだけが見える
+      if (notice !== "") all.push([label("観測"), text(notice, null)]);
+      folded(value, INNER - LABEL, INNER).forEach((piece, i) => all.push([...(i === 0 && notice === "" ? [label("観測")] : []), ...numbered(piece, "s", "ink")]));
     }
     // 段が 3 行になる時は、時計に近い下の行を「ほか N区域」にする
     if (apart && notice !== "") all.push([strong(tail)]);
