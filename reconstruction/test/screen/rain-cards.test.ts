@@ -159,8 +159,8 @@ describe("P4-HRC-T02 the heavy rain card", () => {
     expect([pages.length > 1, Math.max(...pages.flatMap(({ cards }) => cards.map(({ rect }) => rect.y + rect.h))) <= box.y + box.h, pages.flatMap(({ cards }) => cards.flatMap(({ rows }) => rows.flatMap(linesOf))).filter((line) => line.startsWith("あ")).length]).toEqual([true, true, 96]);
   });
 
-  it("puts a report without a known prefecture under 区域不明", () => {
-    expect(readOf(only({ rain: [{ ...SHIZUOKA[4], pref: "99" }] })).slice(2)).toEqual(["区域不明", "120ミリ以上|牧之原市付近|13:30"]);
+  it("shows the whole headline of a report without a known prefecture under 区域不明", () => {
+    expect(readOf(only({ rain: [{ ...SHIZUOKA[4], pref: "99" }] })).slice(2)).toEqual(["区域不明", "13:46 発表", "13時30分静岡県で記録的短時間大", "雨", "牧之原市付近で120ミリ以上"]);
   });
 
   it("keeps the drills on their own cards, in the places of the contract", () => {
@@ -228,6 +228,8 @@ describe("P4-HRC-T03 the arrival of a heavy rain row", () => {
   const NEW = 'rain:["静岡県","120ミリ以上","牧之原市付近","13:30"]', FOUR = SHIZUOKA.slice(0, 4), fixed = S("13:28", SHIZUOKA[3].text.replace("藤枝市付近で約１１０ミリ", "藤枝市付近で１２０ミリ以上"));
   const LESS = S("13:47", "１３時３０分静岡県で記録的短時間大雨\n牧之原市付近で約１１０ミリ"), BROKEN: Report = { ...SHIZUOKA[0], op: "training", broken: true };
   it.each<readonly [why: string, values: readonly Scene[], fresh: readonly (readonly string[])[]]>([
+    ["the same town name of another prefecture, without area codes", [{}, { rain: [K("99", "17:09", "１７時東京都府中市で記録的短時間大雨\n府中市付近で約１００ミリ")] }, { rain: [K("99", "17:09", "１７時東京都府中市で記録的短時間大雨\n府中市付近で約１００ミリ"), K("99", "17:10", "１７時広島県府中市で記録的短時間大雨\n府中市付近で約１００ミリ")] }],
+      [[], ['rain:["区域不明","17時東京都府中市で記録的短時間大雨\\n府中市付近で約100ミリ"]'], ['rain:["区域不明","17時広島県府中市で記録的短時間大雨\\n府中市付近で約100ミリ"]']]],
     ["nothing in the first value, then only the row of the new report", [{ rain: FOUR }, { rain: SHIZUOKA }, { rain: SHIZUOKA }], [[], [NEW], []]],
     ["only the row a correction changed", [{ rain: FOUR }, { rain: [...SHIZUOKA.slice(0, 3), fixed] }], [[], ['rain:["静岡県","120ミリ以上","藤枝市付近","13:20"]']]],
     ["nothing for the same words in another report, and back", [{ rain: SHIZUOKA }, { rain: [...FOUR, { ...SHIZUOKA[4], id: "new", at: "2025-09-05T13:47:00+09:00" }] }, { rain: SHIZUOKA }], [[], [], []]],
