@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "5b4675e028cb10dbddb6143f1df71e05cf65b53c028d33e75d5095097dab4882",
+    "sha256": "ad87c1c635611349ff66c9222811f46ac83c880f8227d98c110028fd5da7cd78",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -240,7 +240,7 @@
     "contractId": "P4-HOME-AREA-CARD-001",
     "mode": "implementation",
     "objective": "設定した市区町村に出ている警報・注意報・津波を、左の列の一番上の 1 枚にまとめる。気象が要約で届いている間も種別を出し続ける。発注 1 は画面へ送る値、発注 2 はカード",
-    "baseOid": "unassigned",
+    "baseOid": "61e23b3f198d9bb5e5e89d720e2803b0b9f25a26",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

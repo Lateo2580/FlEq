@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "b23a96e9b81a2fe82c6d2d75496f4dab2a9db00a25d16855164ed89cddbf7186",
+    "sha256": "3a5d47090ea62c5952969672470ebdccbec21572025898a4f5598adf9bd27603",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -178,7 +178,7 @@
     "contractId": "P4-VOLCANO-CARD-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の右の列に、噴火警報のカードを出す。今は、どのレベルの警報が出ていても、新しい画面のカードには火山が 1 つも出ない。直した後は、火口周辺警報（レベル2・3 など）が 1 枚、居住地域への噴火警報（レベル4・5 など）が危険警報より前に 1 枚、規制の小見出しの下に火山の名前と警報の日付で並ぶ。火口周辺警報の「警戒する範囲」の文と市町村は、いちばん新しい噴火警報から 24 時間だけ出し、その間はカードを「警報」の前に置く。そのために、画面へ送る値に警報の時刻を足し、保存の警報の記録に任意の欄を 1 つ足す（保存の版は上げない）。残る差は AC08 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "da1b2a0a2665e1c6181d402ea39c5946f3b0d295",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

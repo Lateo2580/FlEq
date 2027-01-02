@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0fe27d312214f51eacc1b282e1dfe71253861a02",
-    "sha256": "eb4c5bb3a4742ca63c987e3f617c6e856ade34689d004f2a2d7856c5afaf17fa",
+    "sha256": "ae6f5dff51b8f16c68957c0807710dc8b2fd4acc8fab1bcbd02485f0d3222765",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -383,7 +383,7 @@
         "target": "新しい経路の snapshot の、保護 3 分野・お知らせ・共通部の和（newPath.sum と NEW_PATH_FIXED_BOUND）",
         "limit": 588831,
         "unit": "byte",
-        "scope": "変わらない。緊急地震速報の最大は、区域の行を 188 全部送る 1 件の形（37,387）のままで、欄 home を足すのは 2 件以上の形だけ。2 件の形は 18,815 → 19,185（1 枚 185 が 2 枚）、6 件の形は 27,587 → 28,697（6 枚）で、どちらも 1 件の形より小さい。全体の余り 424,705 も同じ。上限で落ちる物は無い。古い経路には載らない",
+        "scope": "変わらない。緊急地震速報の最大は、区域の行を 188 全部送る 1 件の形（37,387）のままで、欄 home を足すのは 2 件以上の形だけ。2 件の形は 18,815 → 19,185（1 枚 185 が 2 枚）、6 件の形は 27,587 → 28,697（6 枚）で、どちらも 1 件の形より小さい。全体の余り 424,705 も同じ（P4-HOME-AREA-CARD-001 の後は 268,421）。上限で落ちる物は無い。古い経路には載らない",
         "source": "p4-display-wire-max.mjs の写しの、2 件と 6 件の形に home を足して流した値（2027-01-01、23261445 の木）。script を直した後の値が違ったら、担い手は報告して止める"
       }
     ],

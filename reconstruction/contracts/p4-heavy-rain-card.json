@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "653996947ab04d3342c7fd9a99aa0b21dddefdf8583a434303769efb60384818",
+    "sha256": "5e96bfe1dbcfc0f6b0469cf9f664a01cd726c0989eda8be0ad01ae6fdb9247e0",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -155,7 +155,7 @@
     "contractId": "P4-HEAVY-RAIN-CARD-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の右の列に、記録的短時間大雨情報のカードを出す。今は、報が届いても新しい画面のカードには出ない。直した後は、都道府県ごとに、雨量・場所・時刻が 1 行ずつ並び、新しい報が届いた時はそのページへすぐ替わる。画面へ送る値と保存は変えない。残る差は AC07 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "da1b2a0a2665e1c6181d402ea39c5946f3b0d295",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

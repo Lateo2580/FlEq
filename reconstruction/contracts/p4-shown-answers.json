@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "55f709b90a48d3b21a5d7be8395d8fe0a8cf5bed05f485e7ad8cf01984845bc2",
+    "sha256": "4f27c2d8504801418bf9c9e8e3edfb3cf83b01e57311a626dc7bc0753b02c124",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -112,7 +112,7 @@
     "contractId": "P4-SHOWN-ANSWERS-001",
     "mode": "implementation",
     "objective": "作者が 2027-01-02 に答えた、main に在る画面の小さい直しを入れる。緊急地震速報が 2 件の時に「ほか N 区域」を出す。「既に主要動到達と推測」を設定した地域の欄に出す。区分の分からない津波を「津波 区分不明」と書く。設定の枠の字が内側から 13px 出るのを直す。仮の字のうち「このまま」と答えの出た物から、仮の印を外す",
-    "baseOid": "unassigned",
+    "baseOid": "3515fcbf26c5621bd9e72d2b568d9d6541e26ff4",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

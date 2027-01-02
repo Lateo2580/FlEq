@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "37a1022e543c68a754d63c5d82fbfc77a3e7e40495b8f3c82904713be2bf9c5a",
+    "sha256": "1ec63354db0d797fc59ea17277d90d5ca6edd8381c865c2912ce966d095fdf0e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -303,7 +303,7 @@
     "contractId": "P4-RIVER-CARD-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の右の列に、川の氾濫の警報のカードを出す。今は、氾濫特別警報が出ていても、新しい画面のカードには川が 1 つも出ない。直した後は、レベル5・レベル4・レベル3 の川が段ごとに 1 枚ずつ、予報区域の名前・府県・市町村で並ぶ。レベル5 の川は危険警報より前に出て、全部のページに出る小さい「特別警報」のカードにも名前が載る。レベル2 の川は出さない。川のカードが増えた時は、開いている設定の枠を閉じる。FlEq を起動し直した後も「氾濫発生」は出る。そのために、画面へ送る値に、氾濫が発生した印を 1 つ足す。火山・気象防災速報・竜巻・記録的短時間大雨・南海トラフ、川の新着（ページをすぐ替える・明るくする・「新着あり」）は後の契約。列に入り切らない時の決まりは P4-RIGHT-YIELD-001 が持つ。残る差は AC09 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "e2365fe89ff40a5494a736ab5cafa9f69825f2ba",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",

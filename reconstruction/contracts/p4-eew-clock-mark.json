@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "3955e54b32ee4158ad0e6b9925c7b254ff191a4955f536d10ee27641250176ae",
+    "sha256": "36175cdab98e07c3587fc4652cd6390fa5ef7cb8cb00736394c436314a7c16d8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -77,7 +77,7 @@
     "contractId": "P4-EEW-CLOCK-MARK-001",
     "mode": "implementation",
     "objective": "FlEq は、手元の時計が合っているかを、接続先の時刻と比べて確かめる。確かめ終えていない間は、古い緊急地震速報も断らずに表示して鳴らし（P3-CK-D-UNVERIFIED-EEW=A）、保存から戻した警報の期限も手元の時計で切れる。その間は「時計未確認」の印を出す決まり（P0 spec §16.5）が、まだ画面に入っていない。本契約は、確かめ終えていない間だけ、画面の上の中央に「時計未確認」の 1 行を出す（身を守る情報）。分野を問わないので、P3-CLOCK-CHECK-001 の Q-CK-MARK もこれで閉じる。場面: 停電の後に起動し、09:20:05 に緊急地震速報を受けた → 上の中央に「時計未確認」。09:20:35 に確かめ終えると行が消え、カードは残る。最小実装・最小テスト（AGENTS.md §コーディング規約）",
-    "baseOid": "unassigned",
+    "baseOid": "8a527e98a1f64361ca09e1bccf75739cbf9de245",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
@@ -157,7 +157,7 @@
         "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
         "limit": 62114,
         "unit": "byte（今の 62,093 に、欄 clock の最大の 21 を足した数）",
-        "scope": "共通部は 65,536 を下限に数えるので（P4-TSW-AC02 (4)）、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,705）は変わらない。予約 65,536 の残りは 3,422。古い経路には載らない。全体が 1 MiB の境目にある時の差は AC06 (12)",
+        "scope": "共通部は 65,536 を下限に数えるので（P4-TSW-AC02 (4)）、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,705。P4-HOME-AREA-CARD-001 の後は 268,421）は変わらない。予約 65,536 の残りは 3,422。古い経路には載らない。全体が 1 MiB の境目にある時の差は AC06 (12)",
         "source": "p4-display-wire-max.mjs の写しに欄を足して流した値（2027-01-02、f89699f0）。script を直した後の値が違ったら、担い手は報告して止める"
       }
     ],

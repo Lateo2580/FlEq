@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "da1b2a0a2665e1c6181d402ea39c5946f3b0d295",
-    "sha256": "f5e54565068574ea7b2f37337d2694b4538a356c8f74bc71c4bd682d915b1553",
+    "sha256": "c264d0e5e213d5f77529e1d84c57fd2d951b30a589f6a08b434337c0373a69cd",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -131,7 +131,7 @@
     "contractId": "P4-RIVER-ARRIVE-001",
     "mode": "implementation",
     "objective": "新しい画面（/display）の右の列で、川の氾濫の警報が新しく届いた事を、すぐ見えるようにする。今は、氾濫特別警報が届いても、そのページの順番が来るまで出ず、出ても、どれが新しいか分からない。直した後は、無かった川・段の上がった川・増えた市町村・「氾濫発生」が届いた時に、そのページへすぐ替わり、その行の背景が数秒明るくなる。手で止めた列は替えず、「新着あり」を出す。動きは気象の警報と同じで、新しい動きは作らない。画面へ送る値と保存は変えない。残る差は AC07 だけに書く。",
-    "baseOid": "unassigned",
+    "baseOid": "83a01686111721c24fe0d7dae5326d7fd1c6cbb5",
     "cleanTreeRequired": true,
     "readPaths": [
       "AGENTS.md",
