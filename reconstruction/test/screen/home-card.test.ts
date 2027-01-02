@@ -288,11 +288,24 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
     // まとめた行の最後に区分の字が無ければ、区分の字の在る最後の名前にだけ残す（AC04 (2)(ロ)）
     expect(at("05 06 08 14 49").at(-2)).toBe("レベルなし|暴風警報・種別不明");
     expect(at("02 05 06 08 14 49").at(-2)).toBe("レベルなし|暴風雪・暴風警報・/種別不明");
-    // 残る差: まとめた行が 2 つ折れると、津波が 1 つでも入らない（AC08 (4)、作者の答え 2027-01-02「A 今のまま 2 行に分ける」）
-    expect(tall(withHome(withSea(scene({ weather: [[NUMAZU, "33 35 03 08 09 02 04 05 14"]] }), [HIT]), coast))).toEqual([["home", 566], ["tsunami:normal", 402.5]]);
+    // まとめた行が 2 つ折れる日（作者の答え 2027-01-02「A 今のまま 2 行に分ける」）は、津波のカードを残りの高さで割る（P4-CHT-D-FLOOR）
+    expect(tall(withHome(withSea(scene({ weather: [[NUMAZU, "33 35 03 08 09 02 04 05 14"]] }), [HIT]), coast))).toEqual([["home", 566], ["tsunami:normal", 315.5]]);
     const over = withHome(withSea(scene({ weather: [[NUMAZU, SIX_CODES]] }), [HIT, forecast("16:30", [sea("warning", "５ｍ", "16:55")]), forecast("16:31", [sea("warning", "４ｍ", "16:56")])]), coast);
     expect(shown(over)).toEqual(["津波警報|静岡県|予想 4m", "津波警報|別の津波|予想 5m", "津波警報|別の津波|予想 3m", "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(screenFrame(inputOf(over, NOW)).diagnostics).toEqual([]);
+  });
+
+  // 契約境界 P4-CHT-D-FLOOR（レビューで見つかった函館市の組）: 下の限りの 402.5px のままだと、自分の予報区の到達の字が時計の裏（960〜1040px）に入る
+  it("keeps every line of the tsunami card off the clock under a tall card (Hakodate)", () => {
+    const REACHED = "津波到達中と推測", names = { ...CODE_NAMES, "32": "暴風雪特別警報", "36": "大雪特別警報" }, heights = [["210", "３ｍ"], ["220", "３ｍ"], ["102", "２ｍ"], ["100", "１．５ｍ"], ["101", "１．５ｍ"], ["201", "１．４ｍ"], ["250", "１．３ｍ"], ["300", "１．２ｍ"], ["311", "１．２ｍ"]];
+    const input = inputOf(withHome(withSea(scene({ weather: [["0120200", "32 33 35 36 49 04 14"]], names }), [forecast("16:22", heights.map(([code, height]) => sea("warning", height, null, REACHED, code)))]), homeOf({ pref: "01", city: "0120200", weather: "0120200", tsunami: ["102"] })), NOW);
+    const first = screenFrame(input), clock = first.clock.rect, ID = "tsunami:normal", pages = first.innerPageCount[ID] ?? 0, seen: string[] = [], hidden: string[] = [];
+    for (let page = 0; page < pages; page++) {
+      const { rect, rows } = screenFrame({ ...input, innerPage: { [ID]: page } }).cards.find(({ id }) => id === ID)!;
+      let y = rect.y;
+      for (const row of rows) { const line = lineOf(row), bottom = y + row.height; if (line !== "") (bottom > clock.y && y < clock.y + clock.h || bottom > 1080 ? hidden : seen).push(line); y = bottom; }
+    }
+    expect([hidden, seen.filter((line) => line === `2m|北海道太平洋沿岸西部/${REACHED}`).length]).toEqual([[], 1]);
   });
 
   it("counts the tsunami card by the height it is divided into, not by the limit", () => {

@@ -30,7 +30,8 @@ export type ShellCard = Readonly<{
 }>;
 // カードの契約が cards.ts に 1 行で登録する関数（計画:227）。stations は画面が取った観測点の表で、津波のカードだけが読む（省ける。P4-TSUNAMI-STATIONS-001）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
 // room は左の列に残る高さで、津波のカード（省けば下の限りの高さ。P4-CARD-HEIGHT-001）と、設定した地域のカード（省けば縮めない。P4-HAC-AC04）が読む。
-export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number, stations?: ShellStations, room?: () => number) => readonly (() => ShellCard)[];
+// floor を渡すと、地震 24時間に残す分を、残りが floor に届くまで譲る（P4-CHT-D-FLOOR）。
+export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number, stations?: ShellStations, room?: (floor?: number) => number) => readonly (() => ShellCard)[];
 // 登録の 1 行。max はその関数が返すカードの最大の枚数（列のカードの数の上限 K は max の和、P4-DS-D-CARD-BOUND）。title は作れなかった時の 1 行に出す、利用者に見せる情報の名前。名前が違う情報は登録を分ける（P4-SCF-D-TITLE）。
 export type ShellCardEntry = Readonly<{ source: ShellCardSource; max: number; title: string }>;
 

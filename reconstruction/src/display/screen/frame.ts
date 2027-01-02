@@ -66,7 +66,7 @@ function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInp
   if (snapshot == null || state.unsupported) return { cards, lostEew, diagnostics };
   CARD_SOURCES.forEach((entry, index) => {
     let returned: ReturnType<ShellCardSource>;
-    try { returned = entry.source(snapshot, nowMs, stations, () => leftRoom(state, cards, lostEew)); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
+    try { returned = entry.source(snapshot, nowMs, stations, (floor) => leftRoom(state, cards, lostEew, floor)); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
     if (!isList(returned)) { diagnostics.push({ reason: "cardInvalid", entry: index, index: null, field: "source" }); return; }
     if (returned.length > entry.max) diagnostics.push({ reason: "cardSourceOverMax", entry: index, returned: returned.length, max: entry.max });
     let lost = 0, slotted = false;
@@ -86,10 +86,12 @@ function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInp
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
-// 左の列の津波のカードに残る高さ（P4-CHT-AC02 (2)）: 使える高さから、先に集めた左の列のカードの分と間を引く。津波の登録は、左の列のほかのカードと緊急地震速報の登録より後に置く
-function leftRoom(state: ShellClientState, cards: readonly ShellCard[], lostEew: number): number {
-  const own = cards.filter((card) => card.slot == null && card.column === "left");
-  return own.reduce((rest, card) => rest - LAYOUT.gap - (card.mayHide ? quakeKeep(card) : card.forms[0].head.reduce((sum, { height }) => sum + height, 0)), placeEew(state, cards, lostEew).boxes.left.h);
+// 左の列の津波のカードに残る高さ（P4-CHT-AC02 (2)）: 使える高さから、先に集めた左の列のカードの分と間を引く。津波の登録は、左の列のほかのカードと緊急地震速報の登録より後に置く。
+// 残りが floor に足りない時は、地震に残す分を floor まで譲る（P4-CHT-D-FLOOR）
+function leftRoom(state: ShellClientState, cards: readonly ShellCard[], lostEew: number, floor = 0): number {
+  const own = cards.filter((card) => card.slot == null && card.column === "left"), usable = placeEew(state, cards, lostEew).boxes.left.h;
+  const after = (list: readonly ShellCard[]): number => list.reduce((rest, card) => rest - LAYOUT.gap - (card.mayHide ? quakeKeep(card) : card.forms[0].head.reduce((sum, { height }) => sum + height, 0)), usable);
+  return Math.max(after(own), Math.min(floor, after(own.filter((card) => !card.mayHide))));
 }
 
 // frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す。取消のカードを列へ下ろしている間は、rightCards を偽にして右の列の上げた状態を終える（P4-CCD-D-RAISED）
