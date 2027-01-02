@@ -459,7 +459,7 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
   };
 }
 // カードが無い時の 1 段（AC01 (10)）。暗い時に「津波」の箱だけが見えると、津波が出ていると読まれるので、名前を渡さない（P4-TCD-D-ROW-COVER）
-const lowCard = (word: string): ShellCard => { const height = 2 * (C.border + padY) + L; return shell("tsunami-state", "tsunami-low", height, null, [row(height, null, text("津波", "ink"), text(word, "ink-muted"))]); };
+const lowCard = (word: string, id = "tsunami-state", name = "津波"): ShellCard => { const height = 2 * (C.border + padY) + L; return shell(id, "tsunami-low", height, null, [row(height, null, text(name, "ink"), text(word, "ink-muted"))]); };
 
 // 同じ値で日付も同じ描き直し（ページ送り・分の替わり・押下）では、区域を数え直さない。last は最後に割った物で、上限が替わった時だけ割り直す（P4-CHT-AC06 (3)）
 let made: { readonly snapshot: DisplayWireSnapshot; readonly today: string | null; readonly tables: ShellStations; readonly fit: (most: number) => Fitted; last: Fitted | null } | null = null;
@@ -488,6 +488,17 @@ function normalMade(snapshot: DisplayWireSnapshot, nowMs: number, tables: ShellS
   } catch { return false; }
 }
 
+// 通常の津波のカードを、下の限りだけを渡して割った時の高さ（P4-HAC-AC04 (1)）。カードが無いか、作れなければ null。割った物は、すぐ後の tsunamiCards が同じ上限なら使う
+function lowestHeight(snapshot: DisplayWireSnapshot, nowMs: number, tables: ShellStations = NO_TABLES): number | null {
+  try {
+    const picked = pick(snapshot);
+    if (picked?.operation !== "normal") return null;
+    const content = contentOf(snapshot, picked, nowMs, tables), lowest = content.last?.most === LIMIT ? content.last : content.fit(LIMIT);
+    content.last ??= lowest;
+    return lowest.card.forms[0].head[0].height;
+  } catch { return null; }
+}
+
 // 1 ページ目へ戻すかを決める順位。区分が重くなった時に上がる（AC05 (3)）。最初の海岸の観測は、通常のカードでは tsunamiArrivals が見るので（P4-TSA-D-COAST-FIRST）、訓練・試験のカードだけ数に入れる。eewLevels と同じ理由で例外にしない
 function tsunamiLevels(snapshot: DisplayWireSnapshot | null): ReadonlyMap<string, number> {
   try {
@@ -506,5 +517,5 @@ function stationReports(snapshot: DisplayWireSnapshot | null): StationReport[] {
 // 集めたカードの中の津波のカードの、観測点のページの始まりの番号。描く割りの物で、計算し直さない（P4-CHT-D-STATIONS-FROM）。カードか一覧が無ければ null
 const stationsFrom = (cards: readonly ShellCard[]): number | null => (made?.last != null && cards.includes(made.last.card) ? made.last.from : null);
 
-export { NAMES, byHeight, counted, normalCard, normalMade, stationReports, stationsFrom, tsunamiCards, tsunamiLevels, wide };
+export { NAMES, byHeight, counted, cutWords, dayWord, folded, half, heightOf, lowCard, lowestHeight, normalCard, normalMade, rank, stationReports, stationsFrom, timeOf, tsunamiCards, tsunamiLevels, wide };
 export type { Height };

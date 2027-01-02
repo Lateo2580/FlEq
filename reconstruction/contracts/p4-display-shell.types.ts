@@ -29,7 +29,7 @@ export type ShellCard = Readonly<{
   forms: readonly ShellCardForm[]; opened: Readonly<{ rect: ShellRect; rows: readonly ShellRow[] }> | null; coveredName?: string; staysRaised?: boolean; homeLevel?: number; // 緊急地震速報のカードの「設定した地域」の欄の札の段（0〜9、「以上」は下の段）。段が無い時（地域の設定が無い・欄が無い・札が「−」か「不明」・取消）は付けない（P4-EHR-AC05、P4-EHR-D-LEVEL）
 }>;
 // カードの契約が cards.ts に 1 行で登録する関数（計画:227）。stations は画面が取った観測点の表で、津波のカードだけが読む（省ける。P4-TSUNAMI-STATIONS-001）。分野の包みは要約・取得待ちのまま渡す。カードを 1 枚ずつ作る関数の並びを返し、1 枚の例外で同じ登録のほかのカードを止めない（P4-SCF-AC02）。
-// room は左の列に残る高さで、津波のカードだけが読む（省けば下の限りの高さ。P4-CARD-HEIGHT-001）。
+// room は左の列に残る高さで、津波のカード（省けば下の限りの高さ。P4-CARD-HEIGHT-001）と、設定した地域のカード（省けば縮めない。P4-HAC-AC04）が読む。
 export type ShellCardSource = (snapshot: DisplayWireSnapshot, nowMs: number, stations?: ShellStations, room?: () => number) => readonly (() => ShellCard)[];
 // 登録の 1 行。max はその関数が返すカードの最大の枚数（列のカードの数の上限 K は max の和、P4-DS-D-CARD-BOUND）。title は作れなかった時の 1 行に出す、利用者に見せる情報の名前。名前が違う情報は登録を分ける（P4-SCF-D-TITLE）。
 export type ShellCardEntry = Readonly<{ source: ShellCardSource; max: number; title: string }>;

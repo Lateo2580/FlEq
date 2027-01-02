@@ -35,7 +35,7 @@ function tagOf(kind: WarningKind, cls: WarningClass, operation: Operation): Tag 
   return { code: kind.code, text: name === "" ? "種別不明" : name, token: operation !== "normal" ? "warn-tag-train" : cls.staged.includes(kind.code) ? `warn-tag-${cls.level}` : "warn-tag" };
 }
 const cityName = (city: string): string | null => areaName("weatherCity", city) ?? areaName("floodCity", city);
-const sortTags = (tags: readonly Tag[], cls: WarningClass): Tag[] =>
+const sortTags = <T extends Readonly<{ code: string }>>(tags: readonly T[], cls: WarningClass): T[] =>
   [...tags].sort((a, b) => Number(cls.staged.includes(b.code)) - Number(cls.staged.includes(a.code)) || (a.code < b.code ? -1 : 1));
 
 // 区分 1 つの府県と、種別の組。どこの市町村か分からない物は、その府県の最後に「区域不明」（P4-WCD-AC02 (5)〜(7)）
@@ -174,4 +174,4 @@ function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
   } catch { return true; }
 }
 
-export { addsWarning, warningCards };
+export { addsWarning, fetching, sortTags, warningCards };

@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0fe27d312214f51eacc1b282e1dfe71253861a02",
-    "sha256": "0f8c481be8a7159aec30f4798fe4dfbdd5a9f28a8897ad2012c863a232bd6980",
+    "sha256": "b2444723bec3e5134e49c6d2394edda9cc771e49450b4a18d51cee1172d9f071",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -331,7 +331,7 @@
     "outOfScope": [
       "秒読み（DS-EEW-03）",
       "3 件以上の時と PLUM 法の区域の到達予想時刻（作者に見せて決まった、出ない場面）",
-      "地域の設定が表に無い時に画面へ出す字（Q-RGN-NOTFOUND-SCREEN。設定した地域のカードの契約）",
+      "地域の設定が表に無い時に画面へ出す字（作者の答え 2027-01-02「出さない」。P4-HOME-AREA-CARD-001 の D-NOTFOUND）",
       "津波の到達予想（津波のカードと、設定した地域のカードの契約）",
       "格納している間の 1 行のお知らせ（DS-LAYER-71〜111 の契約）"
     ],
