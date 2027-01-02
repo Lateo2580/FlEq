@@ -5,7 +5,7 @@ import type { ShellClientState, ShellColumn, ShellDrawCard, ShellFrame, ShellMap
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { acceptSnapshot, checkLink, checkMap, heartbeatCounts } from "./client.js";
 import { arrangeFrame, receiveShell, screenFrame, tsunamiAreas } from "./frame.js";
-import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, unseenWarnings, type PagePress, type PageState } from "./pages.js"; import { arrivals, tsunamiArrivals, warningArrivals, type SeenQuakes, type SeenTsunami, type SeenWarnings } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
+import { layerSize, reduceShell, titleTop } from "./layout.js"; import { eewLevels } from "./eew-cards.js"; import { stationReports, tsunamiLevels } from "./tsunami-cards.js"; import { answerStations, askStations, followStations, NO_STATIONS, type StationAsk, type StationState } from "./stations.js"; import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, unseenWarnings, type PagePress, type PageState } from "./pages.js"; import { arrivals, riverArrivals, tsunamiArrivals, warningArrivals, type SeenQuakes, type SeenRivers, type SeenTsunami, type SeenWarnings } from "./arrivals.js"; // P4-SCENE-001（行を足さない書き方）
 import { COLORS, LAYOUT, REGION_LINE, TOKEN_CLASS } from "./tokens.js"; import type { AreaAnchorTable, AreaShapeLayer, TsunamiLineLayer } from "../../../contracts/p4-gis-assets.types"; import type { MapView } from "../../../contracts/p4-map.types"; import { linePaths, overviewView, project, readAnchors, readLines, readPref, readShapes, shapePaths } from "./map.js"; // P4-MAP-001: 地図の層（行を足さない書き方）
 import { clockText } from "./time.js"; import { canSet, GEAR, IDLE_TICKS, MAP_SOURCES, SETTING_WORDS, SETTINGS } from "./settings-panel.js"; import { addsWarning } from "./warning-cards.js";
 // ---- 破棄の表（R52）: 購読は全部ここに登録して張り、まとめて外す ----
@@ -63,7 +63,7 @@ let client: ShellClientState = { snapshot: null, unsupported: false, changed: []
 let shell: ShellState = { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] };
 // ページの番号と秒（P4-SCENE-001）。替えるのは 1 秒ごとの処理（turnPages）と押下（pressPage）と、新着を描く直前（render の settlePages、P4-SC3-AC03 (1)）だけで、受信の処理は新着を足すだけ（P4-SCN-AC02 (4)）
 // shell とは別に持つ。shell は替わると描く前の押下を捨てる印を兼ねるので、番号を入れると 12 秒ごとに押下が効かなくなる（P4-SCN-D-STATE）
-let pages: PageState = { left: null, right: null, eew: null, tsunami: null }; let seenTsunami: SeenTsunami = null, seenWarnings: SeenWarnings | null = null; let seen: SeenQuakes | null = null; // seen は見た地震の番号（P4-SC3-AC02）
+let pages: PageState = { left: null, right: null, eew: null, tsunami: null }; let seenTsunami: SeenTsunami = null, seenWarnings: SeenWarnings | null = null, seenRivers: SeenRivers | null = null; let seen: SeenQuakes | null = null; // seen は見た地震の番号（P4-SC3-AC02）
 const shownPages = () => ({ page: { left: pages.left?.page ?? 0, right: pages.right?.page ?? 0 }, stopped: { left: pages.left?.stopped != null, right: pages.right?.stopped != null }, innerPage: Object.fromEntries([pages.eew, pages.tsunami].flatMap((turn) => (turn == null ? [] : [[turn.id, turn.page]]))), lit: [...(pages.news?.lit ?? []), ...(pages.tsunamiNews?.lit ?? []), ...(pages.warningNews?.lit ?? [])].map((item) => item.id) });
 let day = clockText(Date.now(), false).date; let frame: ShellFrame | null = null, frameLevels: ReturnType<typeof eewLevels> = new Map(); // frameLevels は frame を描いた値の段。受けただけの値の段を使うと、段が下がって上がる間に 1 秒の処理が重なり、1 ページ目へ戻らない（P4-SCN-AC03 (1)）
 // 接続（P4-SCREEN-RECONNECT-001）。時刻はブラウザの単調な時計で、heardAt の 0 はページを開いた時（P4-SR-AC01 (3)）
@@ -768,6 +768,8 @@ function noteArrivals(): void {
   seenTsunami = sea.seen; stationsBack ||= sea.coast; pages = sea.first ? firstTsunami(pages) : arrivePages(pages, sea, "tsunamiNews");
   const warned = warningArrivals(seenWarnings, client.snapshot);
   seenWarnings = warned.seen; pages = arrivePages(pages, warned, "warningNews");
+  const flooded = riverArrivals(seenRivers, client.snapshot);
+  seenRivers = flooded.seen; pages = arrivePages(pages, flooded, "warningNews");
 }
 
 // 地図の無い仮の画面で、新着のページと明るい行を決め、替わった時だけ組み直す。地図を含む画面は最後に 1 度だけ作る（P4-EMAP-AC06 (2)）。列の割りは paginateMemo が使い回す（P4-SC3-RES-02）

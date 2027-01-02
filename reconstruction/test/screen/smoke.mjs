@@ -859,6 +859,8 @@ async function run() {
     riverPages.push({ ...read, scale, word });
   }
   await evaluate(`window.__page.right = 0; true`);
+  // 出ていない川の新着は、川の無い値で外す。この先の場面の洪水は全体を読めない値なので、外さないと、右の列に「新着あり」が残る（P4-RVA-AC02 (2)(3)）
+  sequence += 1; { const base = eewSnapshot(sequence, [], 0); server.publishWire({ ...base, current: { ...base.current, flood: { ...base.current.flood, delivery: "full", wire: { items: [] } } } }, true); } await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
   // 先に、最長の名前が大きいカード（川の名前）と小さいカード（字の行）の両方に縮まずに在る事と、訓練の見出しが在る事を、倍率ごとに見る
   const RIVER_NAME = "笹ヶ瀬川水系笹ヶ瀬川・足守川", riverNamed = [100, 80].every((scale) => { const own = riverPages.filter((page) => page.scale === scale);
     return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1 && page.small?.includes(RIVER_NAME)) && ["00:00", "再取得中", "時刻不明"].every((word) => own.some((page) => page.word === word && page.names?.includes(RIVER_NAME))) && own.some((page) => page.heads?.some((title) => title.startsWith("訓練"))); });

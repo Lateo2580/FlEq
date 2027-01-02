@@ -478,7 +478,7 @@ function groupPages({ pages }: ShellColumnPages, snapshot: DisplayWireSnapshot |
   for (const [page, { cards }] of pages.entries()) for (const { rows } of cards) for (const { arrival } of rows) for (const group of arrival?.groups ?? []) if (!found.has(group)) found.set(group, page);
   if (found.size === 0 || snapshot == null) return {};
   const warnings = warningsOf(snapshot);
-  return Object.fromEntries([...found].filter(([group]) => isCompared(warnings, group)));
+  return Object.fromEntries([...found].filter(([group]) => !group.startsWith("warn:") || isCompared(warnings, group))); // 気象の可否は、気象と土砂災害の組だけに掛ける（P4-RVA-AC03 (3)）
 }
 const textIds = (rows: readonly ShellRow[]): string[] => rows.flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? part.texts.flatMap(({ id }) => id ?? []) : [])));
 // 津波の区域は、1 つの行の中の、その区域の字だけを明るくする（P4-TSA-AC06 (1)）
