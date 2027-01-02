@@ -98,6 +98,8 @@ type Solved = Readonly<{ plans: readonly Plan[]; division: Division }>;
 
 const sumHeights = (rows: readonly ShellRow[]): number => rows.reduce((total, row) => total + row.height, 0);
 const SEP = "\u0001";
+const DRILL_EEW = /^eew:(?:training|test):/; // 訓練・試験の緊急地震速報のカードの id（eew-cards.ts の cardId）
+const DRILL_PLACE = 7; // 右の列で、通常のカードの place はこれより小さく、訓練・試験のカードはこれ以上（P4-RYD-AC01 (1)）
 
 // 1 回の流し込み。本文のあるカードは place の順に、前のカードの本文が全部置き終わってから次を始める（統合担当の決め 2026-11-25 21:04）。
 // 本文の無い形のカードは全ページに出る。markH は右の列で数える表示の行（そのページの一番下のカードの高さに足す）。
@@ -122,7 +124,7 @@ function flow(plans: readonly Plan[], limit: number, markH: number, fixed: Reado
     let used = 0, blocked = false, placedBody = false;
     plans.forEach((plan, i) => {
       const before = page.length > 0 ? gap : 0;
-      if (plan.bodyless) { const h = plan.headH + (pages.length === 0 ? plan.firstH : 0); page.push({ plan: i, from: 0, to: 0, cont: false, natural: h, height: 0, y: 0 }); used += before + h; return; }
+      if (plan.bodyless) { const h = plan.headH + (pages.length === 0 ? plan.firstH : 0); if (h === 0) return; page.push({ plan: i, from: 0, to: 0, cont: false, natural: h, height: 0, y: 0 }); used += before + h; return; }
       const body = plan.form.body;
       if (blocked || next[i] >= body.length) return;
       if (reached[i] < 0) reached[i] = pages.length;
@@ -228,7 +230,7 @@ function sameSplit(a: Solved, b: Solved): boolean {
 
 // 数えない割り 1 回と、2 ページ以上の列は数える回（右の列は表示の行 45.5px、固定は 2 回目から）を K＋1 回まで。合わせて K＋2 回（P4-DS-RES-02）。
 // K は cards.length（登録の max で切った後の枚数で、K 以下。統合担当の決め 2026-11-25 21:04）。
-function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
+function divide(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect): ShellColumnPages {
   const limit = box.h;
   const markH = column === "right" ? LAYOUT.pageMarkRow + LAYOUT.pageMarkGap : 0;
   // 形の選びは固定に依らないので、数えない割りと数える割りの 2 回だけ選ぶ。固定の組み直しは選んだ形で flow だけ回す
@@ -249,6 +251,30 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: S
     if (same) break;
   }
   return build(column, current, box, true);
+}
+
+// 列へ下ろした取消のカードを 1 ページ目だけにした形（P4-RYD-AC02）
+const firstPageOnly = (card: ShellCard): ShellCard => (card.report == null || card.slot != null ? card : { ...card, forms: card.forms.map((form) => ({ ...form, head: [], firstPage: [...form.head, ...form.firstPage ?? []] })) });
+// own の全部のカードが、all でも同じページの同じ上端に、同じ行で在るか（P4-RYD-AC01 (3)）。行は、2 つの割りが同じ object を運ぶので、中身は比べない
+function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
+  return own.pages.every(({ cards }, p) => cards.every((card, k) => {
+    const other = all.pages[p]?.cards[k];
+    return other?.id === card.id && other.rect.y === card.rect.y && other.rows.length === card.rows.length && other.rows.every((row, i) => row === card.rows[i]);
+  }));
+}
+// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさない時だけ足す（P4-RIGHT-YIELD-001）。割りは 3 回まで
+function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
+  if (column === "left") return divide(column, cards, box);
+  const normal = cards.filter((card) => card.place < DRILL_PLACE);
+  const fits = ({ pages }: ShellColumnPages): boolean => normal.every(({ id, mayHide }) => !mayHide || pages[0].cards.some((card) => card.id === id));
+  let own = divide(column, normal, box), shape = (card: ShellCard): ShellCard => card;
+  if (!fits(own)) {
+    const once = divide(column, normal.map(firstPageOnly), box);
+    if (fits(once)) { own = once; shape = firstPageOnly; }
+  }
+  if (normal.length === cards.length) return own;
+  const all = divide(column, cards.map(shape), box);
+  return unmoved(own, all) ? all : own; // 通常のカードが無ければ、比べる物が無いので全部出る
 }
 
 function build(column: ShellColumn, solved: Solved, box: ShellRect, multi: boolean): ShellColumnPages {
@@ -325,11 +351,11 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
       return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was, ...levelAt(event.homeLevelsBefore, i) }];
     });
     const all = taken.length === 0 ? state.base : [...state.base, ...taken];
-    // 右の列は、設定した地域の段が基準より上がるか、新しく出た時も戻す（P4-EHR-AC05。押して下げた取消のカードは除く）。基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
+    // 設定した地域の段が基準より上がるか、新しく出た時も戻す（P4-EHR-AC05、左の列は通常の報だけ、P4-RYD-AC03。押して下げた取消のカードは除く）。基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
     const fired = new Set<string>();
     if (frame != null) for (const item of all) {
       const i = at.get(item.id) ?? -1;
-      const cover = covers[i] ?? [], level = levels?.[i], rose = cover === "right" && item.report !== "cancel" && level != null && level > (item.homeLevel ?? -1);
+      const cover = covers[i] ?? [], level = levels?.[i], rose = item.report !== "cancel" && level != null && level > (item.homeLevel ?? -1) && (cover === "right" || !DRILL_EEW.test(item.id));
       if (!rose && (item.report !== "forecast" || report[i] !== "warning")) continue;
       // 今覆う物が無ければ下ろす物も無いので、基準は残す（また覆われた時に戻す、S31）
       if (!isCovered(cover)) continue;
@@ -417,4 +443,4 @@ function columnBox(column: ShellColumn, scale: MapDisplayScale = 100): ShellRect
 const statusBottom = (rows: readonly ShellRow[], scale: MapDisplayScale): number => (LAYOUT.status.top - LAYOUT.status.gap + sumHeights(rows) + rows.length * LAYOUT.status.gap) * scale / 100;
 const titleTop = (rows: readonly ShellRow[], scale: MapDisplayScale): number => (rows.length === 0 ? LAYOUT.status.top : statusBottom(rows, scale) + LAYOUT.map.title.below);
 
-export { clockRect, columnBox, eewSlots, layerSize, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom, titleTop };
+export { clockRect, columnBox, DRILL_PLACE, eewSlots, layerSize, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom, titleTop };
