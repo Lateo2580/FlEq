@@ -859,10 +859,10 @@ async function run() {
     riverPages.push({ ...read, scale, word });
   }
   await evaluate(`window.__page.right = 0; true`);
-  // P4-RVA-AC03 (1)(2): main.ts が川の判定を通し、右の列の並びへ渡す所。1 ページ目を出している列に、後ろのページのレベル3の川が後から届く。mark は下端の字、late はレベル3のカードの字の行ごとの、明るいか
+  // P4-RVA-AC03 (1)(2): main.ts が川の判定を通し、右の列の並びへ渡す所。1 ページ目を出している列に、後ろのページのレベル3の川が後から届く。替わる前のページの川がまだ明るいと順番待ちへ戻るので、番号の前に「新着あり」が付く事が在る。late はレベル3のカードの字の行ごとの、明るいか
   const lateRead = `[[...document.querySelectorAll(".mark.last > *")].map((node) => node.textContent).join(" "), [...document.querySelectorAll(".fx-warns")].filter((card) => card.querySelector(".fx-warn-head")?.textContent.startsWith("レベル3")).flatMap((card) => [...card.querySelectorAll(".fx-warn-line")].map((node) => node.closest(".fx-warn-row.is-lit") != null))]`;
   const lateRiver = []; for (const levels of [[5, 4], [5, 4, 3]]) lateRiver.push(await putRiver(100, "2026-06-03T00:00:00+09:00", "", levels) ? await evaluate(lateRead) : null);
-  check("P4-RVA-AC03 後から届いたレベル3の川のページへ、描いた最初の画面で替わり、その川の行が明るい", /^1\/\d+$/.test(lateRiver[0]?.[0]) && lateRiver[0][1].length === 0 && /^([2-9])\/\d+$/.test(lateRiver[1]?.[0]) && lateRiver[1][1].length > 0 && lateRiver[1][1].every(Boolean), JSON.stringify(lateRiver));
+  check("P4-RVA-AC03 後から届いたレベル3の川のページへ、描いた最初の画面で替わり、その川の行が明るい", /(?:^| )1\/\d+$/.test(lateRiver[0]?.[0]) && lateRiver[0][1].length === 0 && /(?:^| )[2-9]\/\d+$/.test(lateRiver[1]?.[0]) && lateRiver[1][1].length > 0 && lateRiver[1][1].every(Boolean), JSON.stringify(lateRiver));
   // 出ていない川の新着は、川の無い値で外す。この先の場面の洪水は全体を読めない値なので、外さないと、右の列に「新着あり」が残る（P4-RVA-AC02 (2)(3)）
   sequence += 1; { const base = eewSnapshot(sequence, [], 0); server.publishWire({ ...base, current: { ...base.current, flood: { ...base.current.flood, delivery: "full", wire: { items: [] } } } }, true); } await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
   // 先に、最長の名前が大きいカード（川の名前）と小さいカード（字の行）の両方に縮まずに在る事と、訓練の見出しが在る事を、倍率ごとに見る
