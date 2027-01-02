@@ -268,9 +268,10 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const ended = { ...low(0, 60), id: "訓練の取消", place: 7 }, single = [small(135.5), special, bodied("危険", 5, 106, 106, 106)], filled = [...single, bodied("警報", 6, 106)];
     expect(check("right", [...filled, ended])).toEqual(check("right", filled));
     expect(idsOf(check("right", [single[0], special, ended]))).toEqual([["小", "特別", "訓練の取消"]]);
-    const third = check("right", [...full, danger, ended, drill]);
-    expect(idsOf(third)).toEqual([...idsOf(yielded), ["小", "要約", "訓練の取消", "訓練"]]);
-    expect(third.pages[2].cards[2].rows.map(textOf)).toEqual(["head", "文"]);
+    // 通常の取消 1 枚と訓練の取消 1 枚が下り、小さいカードが、取消を 1 ページ目だけにした上で最後に見る形（390px）でだけ入る組（P4-WCD-AC04 (4) と同時）
+    const both = [low(0), flat("要約", 1, 173), { ...small(700), lastForms: [form(390, [], null, 0)] }, special, danger], third = check("right", [...both, ended, drill]);
+    expect(idsOf(third)).toEqual([["取消0", "小", "要約"], ["小", "要約", "特別"], ["小", "要約", "危険"], ["小", "要約", "訓練の取消"], ["小", "要約", "訓練"]]);
+    expect([third.pages[3].cards[2].rows.map(textOf), third.pages.slice(0, 3).map(({ cards }) => cards.map(({ rows: shown }) => shown))]).toEqual([["head", "文"], check("right", both).pages.map(({ cards }) => cards.map(({ rows: shown }) => shown))]);
     // 訓練だけの日は、今のとおり、どのページにも上に出る
     const alone = idsOf(check("right", [drill, bodied("試験", 12, ...Array.from({ length: 9 }, () => 106)), ended]));
     expect([alone.length > 1, alone.every(([first]) => first === "訓練の取消")]).toEqual([true, true]);

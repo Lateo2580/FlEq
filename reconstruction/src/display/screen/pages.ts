@@ -111,7 +111,7 @@ function leftTurn(last: PageState, frame: ShellFrame): Pick<PageState, "left" | 
 // key は新着の相手。津波と警報は、やめた区域・組を明るい行からも外す（残すと、後で順番待ちへ戻る。P4-TSA-AC06 (2)）
 function arrivePages(last: PageState, { fresh, gone }: Arrived, key: "news" | "tsunamiNews" | "warningNews" = "news"): PageState {
   const kept = last[key];
-  if (kept == null && fresh.length === 0) return last;
+  if (fresh.length === 0 && (kept == null || gone.length === 0)) return last; // 受信ごとに新着の元の数だけ呼ばれるので、動かない時は並びを作り直さない
   const { wait, lit, cut } = kept ?? { wait: [], lit: [], cut: null }, ended = new Set(gone), out = new Set([...fresh, ...gone]), value = Math.max(0, ...wait.map((item) => item.value)) + 1;
   return { ...last, [key]: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit: key === "news" ? lit : lit.filter((item) => !ended.has(item.id)), cut } };
 }
