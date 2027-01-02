@@ -8,7 +8,7 @@
 
 ## §1 COLORS（tokens.ts）の 38 色
 
-今の COLORS は 38 色（tokens.ts の `const COLORS`。→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色）。DS-TOKEN-39 の表の 32 色のうち COLORS にある 25 色を「後」の値にし、DS-TOKEN-40 の 14 色のうち COLORS にある 13 色はそのまま。25＋13＝38 で、色を足さず消さない。token の名前と、どの札・塗り・線・字に使うかは変えない（DS-TOKEN-39 の「token の名前と、どの札・塗り・線に使うかは変えない」）。
+今の COLORS は 38 色（tokens.ts の `const COLORS`。→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色、P4-VOLCANO-CARD-001 で volcano-2〜5 を足して 43 色）。DS-TOKEN-39 の表の 32 色のうち COLORS にある 25 色を「後」の値にし、DS-TOKEN-40 の 14 色のうち COLORS にある 13 色はそのまま。25＋13＝38 で、色を足さず消さない。token の名前と、どの札・塗り・線・字に使うかは変えない（DS-TOKEN-39 の「token の名前と、どの札・塗り・線に使うかは変えない」）。
 
 替える 25 色（「今」は tokens.ts の値で、DS-TOKEN-39 の「前」と 25 色とも一致する。2026-12-17 に字を照らした）:
 
