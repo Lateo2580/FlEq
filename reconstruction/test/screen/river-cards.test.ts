@@ -254,6 +254,9 @@ describe("P4-RVC-T03 the small card and the column", () => {
     const seven = (names: readonly string[]) => divide(scene({ flood: five(names), weather: [["13", "1336100", "32 33 35 36 37 38 39"]], land: "danger" })).map((page) => page.cards.map(({ id }) => id));
     expect(seven([])).toEqual([["warning:small", "warning:summary:landslide", "warning:normal:special"]]);
     expect(seven([...SHORT, "善福寺川"])).toEqual([["warning:summary:landslide", "warning:normal:special", "river:normal:5"], ["warning:summary:landslide", "river:normal:5"]]);
+    // 種別は府県をまたいで数える。6 種では、川の字の行が 2 行なら残り、3 行なら外れる
+    const six = (names: readonly string[], weather: Scene["weather"] = [["13", "1336100", "33 35 36 38 39"], ["14", "1410000", "37"]]) => divide(scene({ flood: five(names), weather, land: "danger" })).every((page) => page.cards.some(({ id }) => id === "warning:small"));
+    expect([six(SHORT.slice(0, 2)), six(SHORT.slice(0, 3)), six(SHORT.slice(0, 2), [["13", "1336100", "33 35 36 37 38 39"]]), six(SHORT.slice(0, 3), [["13", "1336100", "33 35 36 37 38 39"]])]).toEqual([true, false, true, false]);
   });
 
   it("(e) keeps the readable cards when a river, or the whole value, is broken", () => {

@@ -861,7 +861,7 @@ async function run() {
   await evaluate(`window.__page.right = 0; true`);
   // 先に、最長の名前が大きいカード（川の名前）と小さいカード（字の行）の両方に縮まずに在る事と、訓練の見出しが在る事を、倍率ごとに見る
   const RIVER_NAME = "笹ヶ瀬川水系笹ヶ瀬川・足守川", riverNamed = [100, 80].every((scale) => { const own = riverPages.filter((page) => page.scale === scale);
-    return own.every((page) => page.small?.includes(RIVER_NAME)) && ["00:00", "再取得中", "時刻不明"].every((word) => own.some((page) => page.word === word && page.names?.includes(RIVER_NAME))) && own.some((page) => page.heads?.some((title) => title.startsWith("訓練"))); });
+    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1 && page.small?.includes(RIVER_NAME)) && ["00:00", "再取得中", "時刻不明"].every((word) => own.some((page) => page.word === word && page.names?.includes(RIVER_NAME))) && own.some((page) => page.heads?.some((title) => title.startsWith("訓練"))); });
   const riverHeads = (scale, word) => new Set(riverPages.filter((page) => page.scale === scale && page.word === word).flatMap((page) => page.heads ?? [])), riverWrong = riverPages.flatMap((page) => [...page.wrong ?? ["描けない"], ...page.high ?? [], ...page.over ?? []].map((text) => `${page.scale}% ${page.word} ${text}`));
   const riverShown = riverNamed && [100, 80].every((scale) => ["00:00", "再取得中", "時刻不明"].every((word) => ["特別警報", "レベル5氾濫特別警報", "レベル4氾濫危険警報", "レベル3氾濫警報"].every((title) => riverHeads(scale, word).has(title + word))))
     && riverPages.every((page) => page.boxes?.every((width) => width === 118) && page.names?.every((name) => name === RIVER_NAME || name.endsWith("（続き）"))), riverFit = "P4-RVC-T06 100% と 80% で、川の見出しと最長の名前が 1 行に入り、行が宣言した高さに収まる";
