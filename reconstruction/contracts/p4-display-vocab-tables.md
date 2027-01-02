@@ -157,7 +157,7 @@
 | 部品 | 形 | 上限 |
 |---|---|---|
 | `typhoonFrames` | U-Y の analysis の frames を view の形のまま（TyphoonFrame）。残した予報があれば任意の欄 forecast（発表時刻・基点・時刻の列・truncated）も。投影後の座標と SVG path は入れない（spec §8.1） | frames と forecast を合わせて 24 frame・軸 2（`typhoon.ts` の上限）。字の欄は unit の上限 |
-| `floodSeries` | U-R の times と stations を view の形のまま（FloodStation） | 20 局・40 点（`flood.ts:22`〜`:23`） |
+| `floodSeries` | U-R の times と stations を view の形のまま（FloodStation）。「氾濫発生」の印が在る時だけ、欄 overflow を真で足す（P4-RIVER-CARD-001 の AC12） | 20 局・40 点（`flood.ts:22`〜`:23`） |
 
 - 無いと壊れる振る舞い: 予報円の中心・半径・軸と、局ごとの 40 点の値は一覧の rows（鍵・名前・単値の列）に収まらず、収めると描画が分野ごとの組み直しを持つ（R46 の逆）。
 

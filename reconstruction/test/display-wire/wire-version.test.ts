@@ -7,7 +7,7 @@ const WIRE = "reconstruction/contracts/p4-display-wire.types.ts";
 const ROOTS = ["DisplayWireSnapshot", "WireDetailRequest", "WireDetailResponse"];
 // 落ちたら、main と比べて下の決まりで版の字を上げるかを決め、どちらでも SHAPE を落ちた時の Received の値に替える（P4-WV-AC01）。
 const RULE = "前からある欄の有無・型・意味のどれか 1 つでも変わる配送では、版の字を上げる。欄を足すだけで、古い画面の今ある判定を変えないなら上げない";
-const SHAPE = "6e84f32ced971be04aacb5ad8dbbc542db465b55c30c47986e75f40b64021a3d";
+const SHAPE = "60670437aa8c899112ee17966ee4b3ab4b4646dc319ae28ed40c602643078797";
 
 type Shape = ts.TypeAliasDeclaration | ts.InterfaceDeclaration;
 const isShape = (node: ts.Node): node is Shape => ts.isTypeAliasDeclaration(node) || ts.isInterfaceDeclaration(node);

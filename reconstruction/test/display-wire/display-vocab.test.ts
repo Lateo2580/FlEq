@@ -110,6 +110,7 @@ const ALIAS: Readonly<Record<string, (item: VocabItem) => boolean>> = {
   names: (item) => item.lists.some((list) => list.role === "phenomena"), groups: (item) => item.lists.some((list) => list.role === "ashGroup"),
   times: (item) => item.special?.kind === "floodSeries", stations: (item) => item.special?.kind === "floodSeries", frames: (item) => item.special?.kind === "typhoonFrames",
   marineUnreadableView: (item) => item.lists.some((list) => list.role === "marineUnreadable"),
+  overflow: (item) => item.special?.kind === "floodSeries" && item.special.overflow === true,
 };
 function uncovered(element: Element, item: VocabItem): readonly string[] {
   return Object.keys(element.value).filter((key) => {
@@ -676,5 +677,31 @@ describe("P4-TF-T05 acceptance: the retained typhoon forecast in the snapshot, t
     expect(hidden.item.special).toEqual({ kind: "typhoonFrames", frames: after.record.frames });
     expect([hidden.record, hidden.change].map((value) => value != null && "forecast" in value)).toEqual([false, false]);
     expect(hidden.item.rev).not.toBe(after.item.rev);
+  });
+});
+
+// 受入条件 P4-RVC-T07（P4-RVC-AC12・AC06 (2)）。
+describe("P4-RVC-T07 acceptance: the overflow mark of a river reaches the snapshot and the detail, before and after a restart", () => {
+  it("sends the mark only while it is set, keeps it after a restore without the areas, and opens the item by the published id and rev", async () => {
+    // 公開した洪水の項目と、その id と rev で求めた詳細の項目の「印・地区の並びの有無」。
+    let views = await baseViews(), wire: DisplayWireState | null = null;
+    const shown = async (step: Readonly<{ state: OwnerState; views: readonly RuntimeUnitView[]; displayChanges: readonly RuntimeDisplayChange[] }>) => {
+      for (const view of step.views) views = withView(views, view);
+      const result = projected(await publish(views, step.displayChanges, wire));
+      wire = result.state;
+      const items = itemsOf(result.snapshot, "U-R"), [item] = items;
+      expect(items).toHaveLength(1);
+      const detail = detailOwner(step.state, { unit: "U-R", part: "item", id: item.id, revision: item.rev });
+      if (detail.kind !== "ok" || detail.part !== "item") throw new Error(`flood detail ${JSON.stringify(detail)}`);
+      return [item, detail.item].map(({ special, lists }) => [special?.kind === "floodSeries" && "overflow" in special ? special.overflow : "none", lists.some((list) => list.role === "inundation")]);
+    };
+    const imminent = receive("test__fixtures__16_00_01_260603_VXKO70_kozagawa_l5"), overflow = receive("test__fixtures__16_00_02_260603_VXKO70_kozagawa_overflow", imminent.step.state);
+    expect([await shown(imminent.step), await shown(overflow.step)]).toEqual([[["none", true], ["none", true]], [[true, true], [true, true]]]);
+    const saved = overflow.step.state.units["U-R"]!, at = overflow.clock.wallTimeMs, place = overflow.place;
+    const restarted = restoreOwner({ runId: "run", place, clock: { wallTimeMs: at + 1000, monotonicMs: 1 },
+      restored: { ...Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === place).map((unit) => [unit, { kind: "empty" }])), "U-R": { kind: "restored", slot: "A",
+        envelope: { schemaVersion: saved.schemaVersion, unit: "U-R", generation: 1, capturedAt: at, payload: linkedUnitCodecs["U-R"]!.encode(saved), sha256: "0".repeat(64) } } } }, linkedUnitTable, linkedUnitCodecs);
+    wire = null; // 起動し直した後の最初の公開
+    expect(await shown({ ...restarted, views: ownerViews(restarted.state, linkedUnitTable) })).toEqual([[true, false], [true, false]]);
   });
 });
