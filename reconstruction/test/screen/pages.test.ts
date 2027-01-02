@@ -802,6 +802,10 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     expect([stopped.press("resume").at()[1], stopped.state().right?.stopped]).toEqual([page, null]);
     const auto = (await start()).press("next").take(live).take(ended).run(599);
     expect([auto.state().right?.stopped == null, auto.run(2).state().right?.stopped, auto.at()[1]]).toEqual([false, null, page]);
+    // 止めた列に、まだ出ていない新着も在れば、再開と自動の戻りで、その新着のページへ移る
+    const late = async () => (await start()).press("next").take(live).take({ ...live, weather: "43" }).take({ ...ended, weather: "43" }), pressed = await late(), timed = (await late()).run(599), at = pressed.page(`warn:${OSHIMA}:3`);
+    expect([at !== page, pressed.at(), timed.at()]).toEqual([true, [false, page, false, true], [false, page, false, true]]);
+    expect([pressed.press("resume").at(), timed.run(2).at().slice(0, 2), cancels(pressed), cancels(timed)]).toEqual([[false, at, true, false], [false, at], 0, 0]);
     // 取消が全部のページに出る時は替わらない
     const narrow = (await product({ special: 1 })).run(40), kept = narrow.at()[1];
     expect([narrow.take({ special: 1, eew: 2 }).take({ special: 1, eew: 2, cancel: true }).at()[1], cancels(narrow), Number(kept) > 1]).toEqual([kept, 2, true]);
@@ -816,6 +820,9 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     // 順番待ちの新着が残っている時も、取消では替わらない
     const queue = (await start()).take({ ...base, special: 15, weather: "43" }), now = queue.at();
     expect([Number(now[1]) > 1, now[3], queue.take({ ...live, special: 15, weather: "43" }).take({ ...ended, special: 15, weather: "43" }).at()[1], cancels(queue)]).toEqual([true, true, now[1], 0]);
+    // 土砂災害が要約になって、ページに行の無い新着は、取消を待たせない（P4-RYD-D-CANCEL-TURN）。「新着あり」は残る
+    const frozen = (await start()).take(live).take({ ...live, land: "39" }).take(ended);
+    expect([frozen.page(SLIDE), frozen.at(), cancels(frozen)]).toEqual([0, [false, 1, false, true], 2]);
   });
 
   it("製品の画面で、土砂災害だけが読めない間の大島町", async () => {
