@@ -440,7 +440,6 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
   const top = coastTops(observationsOf(snapshot, picked, true)).reduce<ReturnType<typeof coastTops>[number] | null>((best, item) => (best == null || byHeight(heightOf(item.h, item.hCond), heightOf(best.h, best.hCond)) < 0 ? item : best), null);
   const held = areas.filter((area) => area.kind === kind), fixed = lineWeight(kind) > 1 || top != null ? fixedRows(held, top, tone) : null;
   // 固定の段が折れて増えても、残りの高さが足りなくても、小見出しと 2 行（観測点の箱）は残し、その分だけ上限を越える（AC07 (3)）
-  const chrome = FRAME + (fixed == null ? 0 : fixed.height + RULE) + (train === "" ? 0 : L + G);
   const sections = frontSections(context, snapshot, areas), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
   // 見出しの時刻には日を付けない（AC10 (12)）
   const when = train === "" ? context.state.word ?? (!context.state.mute && flagged(main) ? UNVERIFIED : null) : null, at = timeOf(main.reportTime), word = when ?? (at == null ? "" : `${at.clock}${train === "" ? " 発表" : ""}`);
@@ -449,12 +448,14 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
   const right = train !== "" && !fits(leadOf(word) + wide(train, SIZE), INNER) ? "" : word, lead = leadOf(right);
   return (most) => {
     // 一覧は、前のページの数も中身も替えないように、別に割って後ろに足す（P4-TSS-AC01 (2)）
+    // 下の限りが残らない日は、固定の段を外し、自分の予報区の行を時計の裏に入れない。同じ値は、区域と観測のページに在る（AC02 (8)）
+    const pinned = most >= LIMIT ? fixed : null, chrome = FRAME + (pinned == null ? 0 : pinned.height + RULE) + (train === "" ? 0 : L + G);
     const limit = Math.max(most - chrome, L + G + stack(2)), front = paginate(sections, limit), listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
     const [page, ...more] = pages.map((page, i): readonly ShellRow[] => {
       const number = train !== "" ? train : pages.length > 1 ? `${i + 1}/${pages.length}` : "";
       return [row(T.frame + T.band + s3, `tsunami-head-${tone}`, group("tsunami-title", ...(train === "" ? [] : [text(train, "tsunami-train")]), text(NAMES[kind], null)),
         group("tsunami-when", text(right, null), ...(number !== "" && fits(lead + wide(number, SIZE), INNER) ? [text(number, "tsunami-page")] : []))),
-      ...(fixed == null ? [] : [...fixed.rows, row(s3 + C.divider, "tsunami-rule"), row(s3, null)]), ...page.rows, ...(train === "" ? [] : [row(L, "tsunami-foot", text(train, "tsunami-strong"))])];
+      ...(pinned == null ? [] : [...pinned.rows, row(s3 + C.divider, "tsunami-rule"), row(s3, null)]), ...page.rows, ...(train === "" ? [] : [row(L, "tsunami-foot", text(train, "tsunami-strong"))])];
     });
     return { most, card: { ...shell(`tsunami:${operation}`, `tsunami-card-${tone}`, height, [page, ...more], [row(height, null)]), coveredName: train === "" ? NAMES[kind] : train }, from: listed.length === 0 ? null : front.length };
   };

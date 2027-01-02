@@ -289,29 +289,45 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
     expect(at("05 06 08 14 49").at(-2)).toBe("レベルなし|暴風警報・種別不明");
     expect(at("02 05 06 08 14 49").at(-2)).toBe("レベルなし|暴風雪・暴風警報・/種別不明");
     // まとめた行が 2 つ折れる日（作者の答え 2027-01-02「A 今のまま 2 行に分ける」）は、津波のカードを残りの高さで割る（P4-CHT-D-FLOOR）
-    expect(tall(withHome(withSea(scene({ weather: [[NUMAZU, "33 35 03 08 09 02 04 05 14"]] }), [HIT]), coast))).toEqual([["home", 566], ["tsunami:normal", 315.5]]);
+    expect(tall(withHome(withSea(scene({ weather: [[NUMAZU, "33 35 03 08 09 02 04 05 14"]] }), [HIT]), coast))).toEqual([["home", 566], ["tsunami:normal", 297.5]]);
     const over = withHome(withSea(scene({ weather: [[NUMAZU, SIX_CODES]] }), [HIT, forecast("16:30", [sea("warning", "５ｍ", "16:55")]), forecast("16:31", [sea("warning", "４ｍ", "16:56")])]), coast);
     expect(shown(over)).toEqual(["津波警報|静岡県|予想 4m", "津波警報|別の津波|予想 5m", "津波警報|別の津波|予想 3m", "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(screenFrame(inputOf(over, NOW)).diagnostics).toEqual([]);
   });
 
-  // 契約境界 P4-CHT-D-FLOOR（レビューで見つかった函館市の組）: 下の限りの 402.5px のままだと、自分の予報区の到達の字が時計の裏（960〜1040px）に入る
-  it("keeps every line of the tsunami card off the clock under a tall card (Hakodate)", () => {
-    const REACHED = "津波到達中と推測", names = { ...CODE_NAMES, "32": "暴風雪特別警報", "36": "大雪特別警報" }, heights = [["210", "３ｍ"], ["220", "３ｍ"], ["102", "２ｍ"], ["100", "１．５ｍ"], ["101", "１．５ｍ"], ["201", "１．４ｍ"], ["250", "１．３ｍ"], ["300", "１．２ｍ"], ["311", "１．２ｍ"]];
-    const input = inputOf(withHome(withSea(scene({ weather: [["0120200", "32 33 35 36 49 04 14"]], names }), [forecast("16:22", heights.map(([code, height]) => sea("warning", height, null, REACHED, code)))]), homeOf({ pref: "01", city: "0120200", weather: "0120200", tsunami: ["102"] })), NOW);
+  // 津波のカードの全部のページの行を、時計の箱と画面の下に掛かる行と、読める行に分ける
+  const readSea = (input: ShellFrameInput) => {
     const first = screenFrame(input), clock = first.clock.rect, ID = "tsunami:normal", pages = first.innerPageCount[ID] ?? 0, seen: string[] = [], hidden: string[] = [];
     for (let page = 0; page < pages; page++) {
       const { rect, rows } = screenFrame({ ...input, innerPage: { [ID]: page } }).cards.find(({ id }) => id === ID)!;
       let y = rect.y;
       for (const row of rows) { const line = lineOf(row), bottom = y + row.height; if (line !== "") (bottom > clock.y && y < clock.y + clock.h || bottom > 1080 ? hidden : seen).push(line); y = bottom; }
     }
+    return { pages, hidden, seen };
+  };
+
+  // 契約境界 P4-CHT-D-FLOOR（レビューで見つかった函館市の組）: 下の限りの 402.5px のままだと、自分の予報区の到達の字が時計の裏（960〜1040px）に入る
+  it("keeps every line of the tsunami card off the clock under a tall card (Hakodate)", () => {
+    const REACHED = "津波到達中と推測", names = { ...CODE_NAMES, "32": "暴風雪特別警報", "36": "大雪特別警報" }, heights = [["210", "３ｍ"], ["220", "３ｍ"], ["102", "２ｍ"], ["100", "１．５ｍ"], ["101", "１．５ｍ"], ["201", "１．４ｍ"], ["250", "１．３ｍ"], ["300", "１．２ｍ"], ["311", "１．２ｍ"]];
+    const input = inputOf(withHome(withSea(scene({ weather: [["0120200", "32 33 35 36 49 04 14"]], names }), [forecast("16:22", heights.map(([code, height]) => sea("warning", height, null, REACHED, code)))]), homeOf({ pref: "01", city: "0120200", weather: "0120200", tsunami: ["102"] })), NOW);
+    const { hidden, seen } = readSea(input);
     expect([hidden, seen.filter((line) => line === `2m|北海道太平洋沿岸西部/${REACHED}`).length]).toEqual([[], 1]);
   });
 
+  // 受入条件 P4-TCD-AC02 (8)（作者の答え 2027-01-02「B 足りない日だけ外す」）: 予報区 2 つの市で、2 段を残すと、自分の予報区の到達の字が時計の裏に入る
+  it("takes the two fixed rows off only on a day without room for them (Yokosuka)", () => {
+    const REACHED = "津波到達中と推測", names = { ...CODE_NAMES, "06": "大雪警報", "37": "波浪特別警報", "48": "レベル４高潮危険警報" };
+    const rows = [sea("warning", "３ｍ", null, REACHED, "312"), sea("warning", "３ｍ", null, REACHED, "330"), ...([["210", "９ｍ"], ["220", "９ｍ"], ["250", "８ｍ"], ["300", "８ｍ"], ["311", "７ｍ"], ["320", "６ｍ"]] as const).map(([code, height]) => sea("warning", height, "17:10", null, code))];
+    const city = (codes: string) => readSea(inputOf(withHome(withSea(scene({ weather: [["1420100", codes]], names }), [forecast("16:22", rows)]), homeOf({ pref: "14", city: "1420100", weather: "1420100", tsunami: ["312", "330"] })), NOW));
+    const OWN = `3m|東京湾内湾/${REACHED}/相模湾・三浦半島/${REACHED}`, FIXED = "予想|9m|岩手県／宮城県", short = city("03 06 37 48 49 14"), roomy = city("14");
+    expect([short.hidden, short.seen.filter((line) => line === OWN).length, short.seen.includes(FIXED)]).toEqual([[], 1, false]);
+    expect(roomy.seen.filter((line) => line === FIXED).length).toBe(roomy.pages);
+  });
+
   it("counts the tsunami card by the height it is divided into, not by the limit", () => {
-    // 見出しが 2 行で、147px の津波の行・警報 1 種・2 行の注意報: 485.5px。402.5px を引くと入らず、398.5px なら入る
+    // 見出しが 2 行で、147px の津波の行・警報 1 種・2 行の注意報: 485.5px。402.5px を引くと入らず、398.5px なら入る。残りは 400.5px なので、予想の段は外れる（P4-TCD-D-FIXED）
     const sasebo = (heights?: string[]) => withHome(withSea(scene({ weather: [["4220201", "05 10 14 16 20 29"]] }), [many(sea("warning", "３ｍ", null, "津波到達中と推測"), {}, heights)]), homeOf({ pref: "42", city: "4220201", weather: "4220201", tsunami: [SHIZUOKA] }));
-    expect([tall(sasebo(["３ｍ", "３ｍ", "３ｍ", "３ｍ"])), shown(sasebo()).at(-1)]).toEqual([[["home", 485.5], ["tsunami:normal", 398.5]], "注意報|5 種"]);
+    expect([tall(sasebo(["３ｍ", "３ｍ", "３ｍ", "３ｍ"])), shown(sasebo()).at(-1)]).toEqual([[["home", 485.5], ["tsunami:normal", 376.5]], "注意報|5 種"]);
   });
 
   it("stays at the same place on every page of the left column, and the tsunami card grows only in the rest", () => {
