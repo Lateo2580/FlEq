@@ -910,6 +910,9 @@ it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once
   const paired = send(known.state, F.vxsu, small((xml) => retime("2023-07-10T17:30:00+09:00")(xml)
     .replace(/<Property>\s*<Type>浸水想定地区<\/Type>[\s\S]*?<\/Property>/, (property) => property + property.replace("浸水想定地区", "浸水想定地区（氾濫発生情報）"))));
   expect([active(paired.state.currents[0])?.inundation?.map((item) => item.kindName), levels(paired)]).toEqual([["浸水想定地区"], CRITICAL]);
+  // 変わった欄が無く、印だけが付いた続報でも、表示の版が進んで画面へ渡る（P4-RVC-AC12 (5)）。
+  expect([shape(paired).map((item) => item[2]), paired.state.contentRevision, paired.displayChanges.map((change) => change.after?.current != null && "overflow" in change.after.current)])
+    .toEqual([["revisionOnly"], known.state.contentRevision + 1, [true]]);
   // 段を読めない報: 前の段を引き継いでも、その段の名は本文に書かない。待つ間に来た時刻だけ新しい同じ報では、待ちを外さない。
   const TITLE = "○○川上流氾濫発生情報（氾濫水の予報）", noHeadline = (xml: string) => xml.replace(/<Headline>[\s\S]*?<\/Headline>/, "");
   const kept = send(send(emptyState(), F.sample).state, RAGING, (xml) => noHeadline(retime("2019-05-27T09:30:00+09:00")(xml)));

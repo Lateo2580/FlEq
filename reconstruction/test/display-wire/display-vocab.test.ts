@@ -689,7 +689,8 @@ describe("P4-RVC-T07 acceptance: the overflow mark of a river reaches the snapsh
       for (const view of step.views) views = withView(views, view);
       const result = projected(await publish(views, step.displayChanges, wire));
       wire = result.state;
-      const [item] = itemsOf(result.snapshot, "U-R");
+      const items = itemsOf(result.snapshot, "U-R"), [item] = items;
+      expect(items).toHaveLength(1);
       const detail = detailOwner(step.state, { unit: "U-R", part: "item", id: item.id, revision: item.rev });
       if (detail.kind !== "ok" || detail.part !== "item") throw new Error(`flood detail ${JSON.stringify(detail)}`);
       return [item, detail.item].map(({ special, lists }) => [special?.kind === "floodSeries" && "overflow" in special ? special.overflow : "none", lists.some((list) => list.role === "inundation")]);
