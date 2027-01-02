@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "41a4204781b8df7e57a95e7ec49bbd1f7ec9b3a3",
-    "sha256": "339d16a808ca8d1da1c8bdb16a1f6fb7321ee1ec66df76d7a0e0fb05ccebe7e2",
+    "sha256": "3f1ecf56fe0d76713ca76f4de71538fef8f52716e699fbaf7b1ad61fe19e312f",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -82,8 +82,7 @@
         "kind": "統合担当",
         "ruling": "右の列の気象・土砂災害の警報のカードだけに当てる。替わった後の 12 秒の内に次の新着が届いた時は、段によらず「いつもすぐ替える」（作者 2027-01-01 00:41、Q-SC3-LAP。聞いたのは左の列の「地震 24時間」の場面）に合わせる",
         "status": "確定（統合担当の決め、2027-01-01。作者の答えではない）",
-        "reason": "同じ画面で、地震・津波とそろえる。川は P4-RIVER-ARRIVE-001、火山は P4-VOLCANO-CARD-001、記録的短時間大雨は P4-HEAVY-RAIN-CARD-001 が、自分のカードを使い始める前に足す"
-      },
+        "reason": "同じ画面で、地震・津波とそろえる。川は P4-RIVER-ARRIVE-001、火山は P4-VOLCANO-CARD-001、記録的短時間大雨は P4-HEAVY-RAIN-CARD-001 が、自分のカードを使い始める前に足す（川の間の差は P4-RIVER-CARD-001 の AC09 (4)）"      },
       {
         "id": "P4-WNA-D-GROUP",
         "kind": "統合担当",

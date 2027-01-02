@@ -6,7 +6,7 @@ import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, Shell
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { lines } from "./eew-cards.js";
-import { DRILL_PLACE } from "./layout.js"; import { formatJstTime } from "./time.js";
+import { DRILL_PLACE } from "./layout.js"; import { NO_RIVER_NAME, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
@@ -18,8 +18,11 @@ const ATOM = 5, AGAIN = 4; // 切れない固まりの字の行と、続きの�
 
 const SPECIAL = CLASSES[0];
 const OPERATIONS: readonly (readonly [Operation, string])[] = [["normal", ""], ["training", `訓練${WIDE}`], ["test", `試験${WIDE}`]];
-// 上下の順（P4-WCD-AC01 (3)）。特別警報と危険警報の間の 4 は、川と火山のカードの場所
-const PLACES: Readonly<Record<Operation, readonly number[]>> = { normal: [3, 5, 6], training: [0, 1, 2].map((at) => DRILL_PLACE + at), test: [3, 4, 5].map((at) => DRILL_PLACE + at) };
+// 右の列の上下の順。番号の表は P4-HRC-AC08 で、カードの種類ごとに 1 行。同じ番号のカードは、並びの先の物が上
+const PLACES = {
+  warning: { normal: [3, 5, 6], training: [0, 1, 2].map((at) => DRILL_PLACE + at), test: [3, 4, 5].map((at) => DRILL_PLACE + at) }, // 特別警報・危険警報・警報（P4-WCD-AC01 (3)）
+  river: { normal: [3.1, 3.2, 5.1, 5.3], training: Array<number>(4).fill(DRILL_PLACE + 2.1), test: Array<number>(4).fill(DRILL_PLACE + 5.1) }, // レベル5・段の分からない川・レベル4・レベル3（P4-RVC-AC01 (3)）
+} as const satisfies Readonly<Record<string, Readonly<Record<Operation, readonly number[]>>>>;
 
 type Tag = Readonly<{ code: string; text: string; token: string }>;
 type Line = { boxes: ShellText[]; names: string; at?: number[] }; // at は、この字の行に在る名前の番目
@@ -29,6 +32,17 @@ type Pref = Readonly<{ key: string; name: string; sets: readonly KindSet[] }>;
 const text = (value: string, token: string | null = null): ShellText => ({ kind: "text", text: value, token });
 const group = (token: string, texts: readonly ShellText[]): ShellGroup => ({ kind: "group", token, texts });
 const row = (id: string | null, height: number, texts: readonly ShellPart[], continuation: readonly ShellRow[] = [], token = "warn-row"): ShellRow => ({ id, height, token, texts, continuation });
+
+const isOneLine = (value: string, size: number, width = INNER): boolean => lines(value, size, width, 700).length === 1;
+// 1 行に入らない字を縮める。終わりの keep 字と tail は残し、その前を「…」にする（P4-RVC-AC02 (1)）
+function shrink(value: string, keep: number, tail: string, size: number, width = INNER): string {
+  if (isOneLine(value + tail, size, width)) return value + tail;
+  const chars = [...value], end = `…${keep === 0 ? "" : chars.slice(-keep).join("")}${tail}`;
+  let front = "";
+  // 入る分だけを先頭から足す。長い名前でも、量るのは 1 行に入る字の数まで
+  for (const char of chars.slice(0, -keep - 1)) { if (!isOneLine(front + char + end, size, width)) break; front += char; }
+  return front + end;
+}
 
 function tagOf(kind: WarningKind, cls: WarningClass, operation: Operation): Tag {
   const name = (kind.name ?? "").replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0)).replace(/(?:特別警報|危険警報|警報)$/, "");
@@ -100,15 +114,25 @@ function bodyOf(prefs: readonly Pref[], prefix: string): ShellRow[] {
 }
 
 // 値を取り直している間（P4-WCD-AC06 (1)）。上の中央の「再取得中」の行（frame.ts の domainRows）と同じ条件
-function fetching(snapshot: DisplayWireSnapshot): boolean {
-  const { current, connection } = snapshot; return connection?.state !== "reconnecting" && connection?.state !== "stopped" && (["weatherCurrent", "landslide"] as const).some((key) => {
+function fetching(snapshot: DisplayWireSnapshot, domains: readonly ("weatherCurrent" | "landslide" | "flood")[]): boolean {
+  const { current, connection } = snapshot; return connection?.state !== "reconnecting" && connection?.state !== "stopped" && domains.some((key) => {
     const state = current[key]?.items?.[0]?.confirmation?.state;
     return progressOf(snapshot, current[key]?.unit) === "running" && (state === "partial" || state === "unconfirmed");
   });
 }
 
-function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, faulty }: Warnings): (() => ShellCard)[] {
-  const again = fetching(snapshot);
+// 小さい「特別警報」のカードの川の行（P4-RVC-AC04 (2)(3)）。字の行は 3 行まで。入らなければ 3 行目が「ほか N」で、落ちるのは発表の古い川から
+const RIVER_TAG: Tag = { code: "", text: "レベル5氾濫", token: "warn-tag-lv5" }, RIVER_LINES = 3;
+function riverRows(five: readonly River[], summary: Rivers["summary"]): ShellRow[] {
+  if (five.length === 0 && summary?.level !== 5) return [];
+  const names = summary == null ? five.map(({ name }) => shrink(name, 6, "", C.text)) : [NO_RIVER_NAME], joined = isOneLine(RIVER_TAG.text + WIDE + names[0], C.text, INNER - BOX) ? 1 : 0;
+  const room = RIVER_LINES - 1 + joined, kept = names.length <= room ? names : [...names.slice(0, room - 1), `ほか ${names.length - room + 1}`];
+  const [height, texts] = block([{ boxes: [tagText(RIVER_TAG, RIVER_TAG.text)], names: joined === 1 ? WIDE + kept[0] : "" }, ...kept.slice(joined).map((name) => ({ boxes: [], names: name }))]);
+  return [row(null, height, texts)];
+}
+
+function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, faulty }: Warnings, { rivers, summary: flood }: Rivers): (() => ShellCard)[] {
+  const again = fetching(snapshot, ["weatherCurrent", "landslide"]), five = rivers.filter((river) => river.operation === "normal" && river.level === 5), floodRows = riverRows(five, flood);
   const base = { column: "right", slot: null, mayHide: false, token: "warn-card", inner: null, report: null, cancelHeight: null, opened: null } as const;
   const headOf = (title: string, level: boolean, time: string): ShellRow =>
     row(null, Q.head, [group("warn-title", [...(level ? [text("レベル4", "warn-level")] : []), text(title)]), text(time, "text-sub")], [], "warn-head");
@@ -125,23 +149,27 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
   });
   for (const [operation, prefix] of OPERATIONS) for (const [i, cls] of CLASSES.entries()) {
     const prefs = prefsOf(areas, operation, cls);
-    if (prefs.length === 0) continue;
+    const small = operation === "normal" && cls === SPECIAL && (prefs.length > 0 || floodRows.length > 0);
+    if (prefs.length === 0 && !small) continue;
     const keys = new Set(areas.flatMap((area) => (area.operation === operation && area.kinds.some((kind) => cls.codes.includes(kind.code)) ? [timeKey(operation, area.pref)] : [])));
     const latest = [...keys].reduce((top, key) => { const at = times.get(key) ?? ""; return at > top ? at : top; }, "");
     const time = operation === "normal" && again ? "再取得中" : latest === "" ? "時刻不明" : latest.slice(11, 16), coveredName = prefix.trim() || cls.title, id = `warning:${operation}:${cls.key}`;
-    const head = headOf(prefix + cls.title, operation === "normal" && cls.level === "lv4", time), place = PLACES[operation][i];
-    if (operation === "normal" && cls === SPECIAL) make.push(() => {
+    const head = headOf(prefix + cls.title, operation === "normal" && cls.level === "lv4", time), place = PLACES.warning[operation][i];
+    if (small) make.push(() => {
+      // 時刻と「再取得中」は、このカードに載っている物の分だけで決める（P4-RVC-AC04 (4)）
+      const top = [latest, ...(floodRows.length === 0 ? [] : [formatJst(five[0]?.at ?? flood?.updatedAt ?? null)])].reduce((a, b) => (/^\d/.test(b) && b > a ? b : a), "");
+      const busy = (prefs.length > 0 && again) || (floodRows.length > 0 && fetching(snapshot, ["flood"])), own = headOf(cls.title, false, busy ? "再取得中" : top === "" ? "時刻不明" : top.slice(11, 16));
       const kinds = new Map<string, { tag: Tag; names: string[] }>();
       for (const pref of prefs) for (const tag of new Map(pref.sets.flatMap((set) => set.tags).map((item) => [item.code + item.text, item])).values()) {
         const key = tag.code + tag.text, held = kinds.get(key) ?? { tag, names: [] };
         kinds.set(key, held); held.names.push(pref.name);
       }
       const rows = sortTags([...kinds.values()].map((item) => item.tag), cls).map((tag) => kinds.get(tag.code + tag.text) ?? { tag, names: [] });
-      const form = (names: (own: readonly string[]) => readonly string[]) => fixed([head, ...rows.map((item) => { const [height, texts] = block(fold([item.tag], names(item.names))); return row(null, height, texts); })]);
+      const form = (names: (own: readonly string[]) => readonly string[]) => fixed([own, ...rows.map((item) => { const [height, texts] = block(fold([item.tag], names(item.names))); return row(null, height, texts); }), ...floodRows]);
       // 高さはいちばん後に取り、入らなければ出さない（P4-WCD-AC04 (4)(6)）
       return { ...base, id: "warning:small", place: 0, take: 100, mayHide: true, coveredName, forms: [form((own) => own), form((own) => [`${own.length} 府県`])] };
     });
-    make.push(() => ({ ...base, id, place, take: place, coveredName, forms: [{ head: [head], body: bodyOf(prefs, id), maxPages: null, minBodyRows: 1 }] }));
+    if (prefs.length > 0) make.push(() => ({ ...base, id, place, take: place, coveredName, forms: [{ head: [head], body: bodyOf(prefs, id), maxPages: null, minBodyRows: 1 }] }));
   }
   return make;
 }
@@ -150,7 +178,7 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
 const keep = (make: () => ShellCard): (() => ShellCard) => { let card: ShellCard | null = null; return () => (card ??= make()); };
 let made: Readonly<{ snapshot: DisplayWireSnapshot; cards: ReturnType<typeof cardsOf> }> | null = null;
 const warningCards: ShellCardSource = (snapshot) => {
-  if (made?.snapshot !== snapshot) made = { snapshot, cards: cardsOf(snapshot, warningsOf(snapshot)).map(keep) };
+  if (made?.snapshot !== snapshot) made = { snapshot, cards: cardsOf(snapshot, warningsOf(snapshot), riversOf(snapshot)).map(keep) };
   return made.cards;
 };
 
@@ -163,15 +191,26 @@ function* shownIn({ areas, summaries }: Warnings): Generator<string> {
   for (const { domain, severity } of summaries) if (CLASSES.some((cls) => cls.severity === severity)) yield [domain, severity].join("|");
 }
 
+// 川の分（P4-RVC-AC10 (1)）。川の id は運用区分を含む。電文の名前は区切りの字を含みうるので、組ごとに JSON にする
+function* riversIn({ rivers, summary }: Rivers): Generator<string> {
+  for (const { id, level, prefs, unknown, overflow } of rivers) {
+    yield JSON.stringify(["river", level, id]);
+    for (const { name, cities, lost } of prefs) for (const city of [...cities, ...(lost > 0 ? [null] : [])]) yield JSON.stringify(["river", level, id, name, city]);
+    if (unknown != null) yield JSON.stringify(["river", id, "レベル不明"]);
+    if (overflow) yield JSON.stringify(["river", id, "氾濫発生"]);
+  }
+  if (summary != null) yield JSON.stringify(["flood", summary.level]);
+}
+
 // 1 つ前に採った値に無かった組が在るか（P4-WCD-AC11）。比べられない時は在るに倒す: 警報が設定の枠に隠れるより、枠が閉じるほうがよい
 function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
   try {
     const before = last.snapshot, after = next.snapshot;
     if (before == null || after == null) return true;
-    const held = new Set(shownIn(warningsOf(before)));
-    for (const item of shownIn(warningsOf(after))) if (!held.has(item)) return true;
+    const held = new Set([...shownIn(warningsOf(before)), ...riversIn(riversOf(before))]);
+    for (const item of [...shownIn(warningsOf(after)), ...riversIn(riversOf(after))]) if (!held.has(item)) return true;
     return false;
   } catch { return true; }
 }
 
-export { addsWarning, warningCards };
+export { addsWarning, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, row, shrink, text, UNKNOWN, warningCards, WIDE };

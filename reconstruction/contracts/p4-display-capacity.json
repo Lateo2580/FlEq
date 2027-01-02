@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f4a9a5203efdf9fc3e56b9604d7e81eb8ac8835",
-    "sha256": "1d6c92b258f90fe2d590007dfa87dccfbacef2345dc4a39cc5ae967f51a86529",
+    "sha256": "b589ae03df2fca4636e10071e8f41eb9a3d13588cfa2457da28f693defc7fa38",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -563,7 +563,7 @@
         ],
         "resolveBy": "C1（洪水）の起草の前",
         "requiredEvidence": [
-          "U-R の受理上限で組んだ要素（浸水想定地区の区域の字を全部空、352 区域）の語彙の形 67,532・1 応答 67,767 は parser を通していない見積もり（r4 §3.2）。字の空な区域を持つ電文を flood.ts の parser が受理するかを fixture の写しで確かめ、受理するなら P4-DV-D-ITEM-OVERSIZE=A の索引の印（pageBudget）で読める範囲を C1 の板に書く"
+          "U-R の受理上限で組んだ要素（浸水想定地区の区域の字を全部空、352 区域）の語彙の形 67,532・1 応答 67,767 は parser を通していない見積もり（r4 §3.2）。字の空な区域を持つ電文を flood.ts の parser が受理するかを fixture の写しで確かめ、受理するなら P4-DV-D-ITEM-OVERSIZE=A の索引の印（pageBudget）で読める範囲を C1 の板に書く（→ 2027-01-02 に閉じた。受理する。測った値と読める範囲は P4-RIVER-CARD-001 の questionResolutions と AC09 (22)）"
         ]
       },
       {
