@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { ShellCard, ShellCardEntry, ShellFrameInput, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
-import type { DisplayHomeKinds, DisplayHostView, DisplayValueText, DisplayWireSnapshot, EarthquakeRowWire, TsunamiForecastRow, TsunamiForecastWire } from "../../contracts/p4-display-wire.types";
+import type { DisplayHomeKinds, DisplayHostView, DisplayValueText, DisplayWireSnapshot, EarthquakeRowWire, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire } from "../../contracts/p4-display-wire.types";
 import { receiveShell, screenFrame } from "../../src/display/screen/frame";
 import { homeCards } from "../../src/display/screen/home-card";
 import { reduceShell } from "../../src/display/screen/layout";
@@ -297,13 +297,14 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
 
   // 津波のカードの全部のページの行を、時計の箱と画面の下に掛かる行と、読める行に分ける
   const readSea = (input: ShellFrameInput) => {
-    const first = screenFrame(input), clock = first.clock.rect, ID = "tsunami:normal", pages = first.innerPageCount[ID] ?? 0, seen: string[] = [], hidden: string[] = [];
+    const first = screenFrame(input), clock = first.clock.rect, ID = "tsunami:normal", pages = first.innerPageCount[ID] ?? 0, seen: string[] = [], hidden: string[] = [], sheets: string[][] = [];
     for (let page = 0; page < pages; page++) {
       const { rect, rows } = screenFrame({ ...input, innerPage: { [ID]: page } }).cards.find(({ id }) => id === ID)!;
+      sheets.push(rows.map(lineOf).filter((line) => line !== "").slice(1));
       let y = rect.y;
       for (const row of rows) { const line = lineOf(row), bottom = y + row.height; if (line !== "") (bottom > clock.y && y < clock.y + clock.h || bottom > 1080 ? hidden : seen).push(line); y = bottom; }
     }
-    return { pages, hidden, seen };
+    return { pages, hidden, seen, sheets };
   };
 
   // 契約境界 P4-CHT-D-FLOOR（レビューで見つかった函館市の組）: 下の限りの 402.5px のままだと、自分の予報区の到達の字が時計の裏（960〜1040px）に入る
@@ -314,14 +315,35 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
     expect([hidden, seen.filter((line) => line === `2m|北海道太平洋沿岸西部/${REACHED}`).length]).toEqual([[], 1]);
   });
 
+  // 横須賀市（予報区 2 つ）と津波警報 9m・8 区域。top は海岸の観測のいちばん高い高さ
+  const yokosuka = (codes: string, top?: string) => {
+    const names = { ...CODE_NAMES, "06": "大雪警報", "37": "波浪特別警報", "48": "レベル４高潮危険警報" };
+    const rows = [sea("warning", "３ｍ", null, "津波到達中と推測", "312"), sea("warning", "３ｍ", null, "津波到達中と推測", "330"), ...([["210", "９ｍ"], ["220", "９ｍ"], ["250", "８ｍ"], ["300", "８ｍ"], ["311", "７ｍ"], ["320", "６ｍ"]] as const).map(([code, height]) => sea("warning", height, "17:10", null, code))];
+    const snapshot = withSea(scene({ weather: [["1420100", codes]], names }), [forecast("16:22", rows)]), { tsunami } = snapshot.current;
+    const observations: TsunamiObservationWire[] = top == null ? [] : [{ eventId: "16:22", operation: "normal", family: "VTSE51", reportTime: T("16:30"), stations: 1, unread: false, marks: [], unknownAreas: 0, ref: { id: "o", rev: "r" }, estimations: [],
+      top: { name: { text: "輪島港", cut: false }, h: { v: ascii(top).replace(/[^0-9.]/g, ""), desc: top, cut: false }, hCond: null, cond: null, at: T("16:21") } }];
+    return readSea(inputOf(withHome({ ...snapshot, current: { ...snapshot.current, tsunami: { ...tsunami, wire: { ...tsunami.wire, observations } } } }, homeOf({ pref: "14", city: "1420100", weather: "1420100", tsunami: ["312", "330"] })), NOW));
+  };
+  const SHORT = "03 06 37 48 49 14", OWN = "3m|東京湾内湾/津波到達中と推測/相模湾・三浦半島/津波到達中と推測", FIXED = "予想|9m|岩手県／宮城県";
+
   // 受入条件 P4-TCD-AC02 (8)（作者の答え 2027-01-02「B 足りない日だけ外す」）: 予報区 2 つの市で、2 段を残すと、自分の予報区の到達の字が時計の裏に入る
   it("takes the two fixed rows off only on a day without room for them (Yokosuka)", () => {
-    const REACHED = "津波到達中と推測", names = { ...CODE_NAMES, "06": "大雪警報", "37": "波浪特別警報", "48": "レベル４高潮危険警報" };
-    const rows = [sea("warning", "３ｍ", null, REACHED, "312"), sea("warning", "３ｍ", null, REACHED, "330"), ...([["210", "９ｍ"], ["220", "９ｍ"], ["250", "８ｍ"], ["300", "８ｍ"], ["311", "７ｍ"], ["320", "６ｍ"]] as const).map(([code, height]) => sea("warning", height, "17:10", null, code))];
-    const city = (codes: string) => readSea(inputOf(withHome(withSea(scene({ weather: [["1420100", codes]], names }), [forecast("16:22", rows)]), homeOf({ pref: "14", city: "1420100", weather: "1420100", tsunami: ["312", "330"] })), NOW));
-    const OWN = `3m|東京湾内湾/${REACHED}/相模湾・三浦半島/${REACHED}`, FIXED = "予想|9m|岩手県／宮城県", short = city("03 06 37 48 49 14"), roomy = city("14");
+    const short = yokosuka(SHORT), roomy = yokosuka("14");
     expect([short.hidden, short.seen.filter((line) => line === OWN).length, short.seen.includes(FIXED)]).toEqual([[], 1, false]);
     expect(roomy.seen.filter((line) => line === FIXED).length).toBe(roomy.pages);
+  });
+
+  // 受入条件 P4-TCD-AC02 (8)（作者の答え 2027-01-02「E まとめを 1 ページ目に」）
+  it("shows the two rows on the first page only, then the forecast areas, once a coast height has arrived (Yokosuka)", () => {
+    const { hidden, seen, sheets } = yokosuka(SHORT, "３．２ｍ");
+    expect([sheets[0], sheets[1], sheets.at(-1)]).toEqual([[FIXED, "観測|3.2m|輪島港"], ["津波警報 8 区域|到達", "9m|岩手県/17:10/宮城県/17:10", "8m|福島県/17:10"], ["海岸の観測|16:30 発表", "3.2m|輪島港/最大 16:21"]]);
+    expect([hidden, seen.filter((line) => line === OWN).length, seen.filter((line) => line === FIXED).length]).toEqual([[], 1, 1]);
+  });
+
+  // 受入条件 P4-TCD-AC04 (3): 箱の下の段の「以上」だけが時計の裏に入ると、確かな値に読める
+  it("keeps the two characters of an open height on the line of its number on a day without room (Yokosuka)", () => {
+    expect(yokosuka(SHORT, "１．２ｍ以上").sheets.at(-1)).toEqual(["海岸の観測|16:30 発表", "輪島港　1.2m以上", "最大 16:21"]);
+    expect(yokosuka("14", "１．２ｍ以上").sheets[0]).toContain("1.2m/以上|輪島港/最大 16:21");
   });
 
   it("counts the tsunami card by the height it is divided into, not by the limit", () => {
