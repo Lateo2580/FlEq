@@ -2948,9 +2948,9 @@ it("P4-CN-T04: 繋ぎ直しで断られると端末に 1 行出て次の試み�
 // P4-SN-T04 acceptance (P4-SN-AC01): 本物の host が画面へ送る値。publishWire に渡す所で読む（http-sse が公開をまとめる前）。
 describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
   // displayPort が null の起動は root を作るまで同期なので、保存を読み戻した最初の公開から読める。
-  async function watched(source: { wsUrl: string } | { dmdata: DmdataSubscription }) {
+  async function watched(source: { wsUrl: string } | { dmdata: DmdataSubscription }, at = clock) {
     const dirs = await directories();
-    const starting = startP2Host({ ...source, ...dirs, displayPort: null, clock, observe: null });
+    const starting = startP2Host({ ...source, ...dirs, displayPort: null, clock: at, observe: null });
     const display = roots.options?.display, seen: DisplayWireSnapshot[] = [];
     if (display == null) throw new Error("no display option");
     const publish = display.publishWire;
@@ -2959,7 +2959,7 @@ describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
     cleanups.push(() => host.stop().then(() => {}, () => {}));
     return { host, seen, last: () => seen[seen.length - 1], firstLoss: () => seen.find((item) => item.connection.state === "reconnecting")?.host };
   }
-  const EMPTY = { failure: null, lostFrameAt: null, faults: [] };
+  const EMPTY = { failure: null, lostFrameAt: null, faults: [], clock: "unverified" }; // clock: 開始の知らせの前なので、まだ 1 度も確かめていない（P4-ECM-AC05 (1)）
 
   it("P4-SN-T04 (a): the first published value is empty, and the first loss already carries network or, for a 4409 before the start frame, capacity", async () => {
     vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout"] });
@@ -3046,6 +3046,43 @@ describe("P4-STATUS-NOTICES-001 the host values on the new wire", () => {
   it("P4-DSC-T02: the display scale given at start is on the first published value", async () => {
     const source = { wsUrl: (await localServer()).url, scale: 80 };
     expect((await watched(source)).seen[0].host).toEqual({ ...EMPTY, scale: 80 });
+  });
+
+  // P4-ECM-T01 acceptance (P4-ECM-AC01・AC02): 手元の時計を確かめ終えていない間だけ、画面へ送る値に clock が在る。
+  it("P4-ECM-T01: clock is there from the first published value until a check matches, even after the 30 s deadline, and is back after a reconnect that does not match", async () => {
+    const server = await localServer();
+    rest.start = opened(server.url, 71);
+    rest.close = async () => ({ kind: "ok" });
+    rest.list = async () => ({ kind: "ok", sockets: [], date: new Date(k9True()).toUTCString() });
+    vi.useFakeTimers({ toFake: ["setTimeout", "clearTimeout", "setInterval", "clearInterval"] });
+    k9.skew = -3_600_000;
+    const { seen, last } = await watched({ dmdata: subscription }, k9Clock);
+    const start = (index: number, off = 0) => server.sockets[index].send(JSON.stringify({ type: "start", socketId: 71, classifications: subscription.classifications, time: new Date(k9True() + off).toISOString() }));
+    // 時計を進めてから生存確認を 1 つ受けさせる（無いと、90 秒の無受信として host が切る）
+    const tickAt = async (advancedMs: number) => {
+      k9.advanced = advancedMs;
+      const answered = server.received.length;
+      server.sockets[server.sockets.length - 1].send(JSON.stringify({ type: "ping", pingId: "p" }));
+      await until(() => server.received.length > answered);
+      vi.advanceTimersByTime(1_000);
+      await pause(150);
+    };
+    await until(() => server.sockets.length === 1);
+    start(0);
+    for (const at of [15_000, 31_000]) await tickAt(at);
+    expect([seen[0].host.clock, last().host.clock]).toEqual(["unverified", "unverified"]);
+    // 30 秒の締切の後に時計が直り、10 分ごとの問い合わせで合う。電文は 1 通も送らない
+    k9.skew = 0;
+    for (const at of [630_000, 631_000]) await tickAt(at);
+    expect(last().host).not.toHaveProperty("clock");
+    server.sockets[0].terminate();
+    await until(() => last().connection.state === "reconnecting");
+    expect(last().host).not.toHaveProperty("clock");
+    vi.advanceTimersByTime(5_000);
+    await until(() => server.sockets.length === 2);
+    start(1, 3_600_000);
+    await tickAt(632_000);
+    expect([last().connection.state, last().host.clock]).toEqual(["connected", "unverified"]);
   });
 });
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";

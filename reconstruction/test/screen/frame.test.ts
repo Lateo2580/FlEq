@@ -207,6 +207,7 @@ describe("P4-SN-T01 the status lines", () => {
   const UNVERIFIED = gray("緊急地震速報 22:58–23:05 は未確認"), CARD = white("表示できない情報があります（試験）"), DETAIL = gray("詳細を表示できません");
   const urgentStopped = { place: "urgent", kind: "stopped" } as const, RESTART = "FlEq を起動し直してください";
   const everything: Partial<Shell> = { ...cut("network"), host: { failure: "network", lostFrameAt: LOST_AT, faults: [urgentStopped, { place: "seismic", kind: "unresponsive" }] }, ...heard("failing", "failing"), ...unverified };
+  const CLOCK = white("時計未確認"), unchecked = (values: Partial<Shell>): Partial<Shell> => ({ ...values, host: { ...(values.host ?? calm.host), clock: "unverified" } });
   const failed: ShellDetail = { request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status: "failed", response: null };
   const NONE: Partial<ShellClientState> = {};
 
@@ -230,6 +231,14 @@ describe("P4-SN-T01 the status lines", () => {
       ["音だけ隔離中", heard("isolated", "available"), [SOUND]], ["通知だけ隔離中", heard("available", "isolated"), [DESKTOP]],
       ["版が合わない時のほかの全部", everything, [white("画面の更新が止まっています"), white("緊急地震速報などの処理が止まっています。", RESTART), white("地震の処理が応答していません"), CUT, SOUND, DESKTOP, CARD, UNVERIFIED, DETAIL],
         { detail: failed }, { silent: true }, true],
+      // P4-ECM-T02 受入条件（P4-ECM-AC03）: 手元の時計を確かめ終えていない間の行
+      ["時計だけ", unchecked({}), [CLOCK]],
+      ["1 度も繋がらず時計も確かめていない", unchecked(cut("network", null)), [white("dmdata.jp に繋がりません・接続を試行中", "ネットワークの接続を確かめてください"), CLOCK]],
+      ["ほかの全部と時計", unchecked(everything), [white("画面の更新が止まっています"), white("緊急地震速報などの処理が止まっています。", RESTART), white("地震の処理が応答していません"), CUT, CLOCK, SOUND, DESKTOP, CARD, UNVERIFIED, DETAIL],
+        { detail: failed }, { silent: true }, true],
+      ["版が合わない時の時計", unchecked(everything), [white("受け取った情報を表示できません")], { unsupported: true }],
+      ["終了した時の時計", { ...unchecked(everything), connection: { ...calm.connection, state: "stopped" } }, [CARD, DETAIL], { detail: failed }, {}, true],
+      ["時計の欄が知らない字", { host: { ...calm.host, clock: "later" } as unknown as Shell["host"] }, []],
       ["1 通も届いていない", everything, [], { snapshot: null }],
       ["版が合わない", everything, [white("受け取った情報を表示できません")], { unsupported: true }],
       ["終了した", { ...everything, connection: { ...calm.connection, state: "stopped" } }, [CARD, DETAIL], { detail: failed }, {}, true],

@@ -352,7 +352,7 @@ C0 の配送 09faa4e4 の上で、`node reconstruction/contracts/p4-display-wire
 | 表示設計 spec | DS-LAYOUT-32〜38、DS-OPEN-142 の (18) | r5 で足す字（統合担当が写しの branch で）: E0 1b は置き場を後の置き場の契約まで受けず、決まった位置に置くこと。(18) は 2026-12-15 朝の答えのア（覆いを 1 つずつ見る）で閉じたこと |
 | 計画 `p4-order-plan.md` | R0 の行（:127） | D17a の設定した地域の予測震度の比べ（下げた時の報と比べる、作者 2026-12-13 19:31）を R0 が受けること、そのとき ShellState と sync の型が変わることを足した（r7、P4-EEW2-D-REGION-R0）。行は足していない |
 | 計画 `p4-order-plan.md` | E0 の行（:122） | 時計未確認の印を画面へ運ぶ口と描画を発注 1c に置き、発注 1b の列挙から外した（r7）。行は足していない。:122 を引く 001 の evidenceRefs の «» を付け直し、001 の meta.sha256 を取り直した |
-| `p4-eew-display.json`（001）・`p4-eew-display-tables.md`（001 の表） | P4-EEW-D-CLOCK-MARK の A・ruling・reason、objective と outOfScope の描画の行の「時計未確認の印」、表 §1 の P4-EEW-D-CLOCK-MARK の行（:69） | 「発注 1b が描く」を発注 1c に改める（計画:122 の r7）。配送で統合担当が改める |
+| `p4-eew-display.json`（001）・`p4-eew-display-tables.md`（001 の表） | P4-EEW-D-CLOCK-MARK の A・ruling・reason、objective と outOfScope の描画の行の「時計未確認の印」、表 §1 の P4-EEW-D-CLOCK-MARK の行（:69） | 「発注 1b が描く」を発注 1c に改める（計画:122 の r7）。P4-EEW-CLOCK-MARK-001 の配送で改めた |
 | 表示設計 spec | DS-LAYOUT-31 | E0 1b の件数の箱の幅は、DOM を測らず実測 2 点からの式（§7）で置く仮の形で、Pi の段で決め直すことを足す |
 | DS | EewCard・EewCardSmall の README | 次の DS の版で DS-EEW-20〜22・DS-LAYER-53 を写す |
 | 表示設計 spec | DS-CLOCK-12（reconstruction-display-design.md:1147） | 「左の列が 3 枚の間」を、緊急地震速報のカードが左下の時計と面で重なる間に改める（作者 2026-12-15 21:0x の e0-left-clock の問い 1 A、2026-12-16 06:57 の問い 3 A、AC04 (5)） |

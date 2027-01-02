@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7ab3a007e795f796fd5c824d94e5bfd60c6aab8c",
-    "sha256": "089428de6a9cf4fdb35283a57411faa48eb21de8e8a4b22a367d780ca041de73",
+    "sha256": "ef07529ec039873b2c39cf7199717b82a39c2d53e3868ab74365b5b9b4dd19e3",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -308,14 +308,14 @@
       {
         "id": "P4-EEW-D-CLOCK-MARK",
         "kind": "作者",
-        "A": "1a は受理と通知だけを変え、時計未確認の印の欄を足さない。印は wallBasis が verified でない間に出す口（Q-CK-MARK）で発注 1b が描く",
+        "A": "1a は受理と通知だけを変え、時計未確認の印の欄を足さない。印は wallBasis が verified でない間に出す口（Q-CK-MARK）で発注 1c（P4-EEW-CLOCK-MARK-001。画面の上の中央の 1 行）が描く",
         "B": "current に受けた時の印を残す",
         "C": "なし",
         "recommended": "A（統合担当の推奨）",
         "provisional": "—（作者の字で決まった）",
         "status": "確定（作者の裁定 2026-12-10、08:26 より前の答え）",
-        "ruling": "A（作者の答えの字「09:20:35 に消す (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:30。問いの文〔リーベの字〕:「手元の時計を確かめる前の 09:20:05 に緊急地震速報を受け、09:20:35 に時計を確かめ終えた。カードの「時計未確認」の印は？（描くのは 1b）」。選択肢の説明はリーベの字。A の印は wallBasis が verified でない間に出すので、時計を確かめ終えた 09:20:35 に消える。1a で印の欄を足さず発注 1b が描くことは統合担当の決め）",
-        "reason": "p3-clock-check.json:66 の Q-CK-MARK（時計未確認の印は wallBasis が verified でない間に出し、画面へ送る口と描画は段 4・P4）。計画:122 は印の描画を 1b に置く"
+        "ruling": "A（作者の答えの字「09:20:35 に消す (Recommended)」、判断カード 2026-12-10-E0-1a-朝の問いと005の字.md:30。問いの文〔リーベの字〕:「手元の時計を確かめる前の 09:20:05 に緊急地震速報を受け、09:20:35 に時計を確かめ終えた。カードの「時計未確認」の印は？（描くのは 1b）」。選択肢の説明はリーベの字。A の印は wallBasis が verified でない間に出すので、時計を確かめ終えた 09:20:35 に消える。1a で印の欄を足さず発注 1c（P4-EEW-CLOCK-MARK-001。画面の上の中央の 1 行）が描くことは統合担当の決め。場所がカードから替わった事は作者の答え 2027-01-02）",
+        "reason": "p3-clock-check.json:66 の Q-CK-MARK（時計未確認の印は wallBasis が verified でない間に出し、画面へ送る口と描画は段 4・P4）。計画:122 は印の描画を 1c に置く"
       },
       {
         "id": "P4-EEW-D-SLOT-FIELD",
@@ -804,7 +804,7 @@
   "contract": {
     "contractId": "P4-EEW-DISPLAY-001",
     "mode": "implementation",
-    "objective": "E0 発注 1a（計画:122）: 緊急地震速報のカードの寿命（最終報の current と 2 分、取消の 10 分）・取消・時計未確認の間の受理と通知・U-Q の記録との突き合わせの純粋な判定・札の段と 7 件目に残す報を選ぶ規則を、U-E（eew.ts・eew-unit.ts）と wire（display-wire.ts）に入れ、試験で固める。作者の裁定 2026-12-07 07:06（問い 1〜9）と 08:00（起草で出た問い 1・2）を当てる（表 §1）。描画（大小のカード・札・区域名・時計未確認の印・7 件目の見せ方）は発注 1b、地図の塗りと camera・marker は発注 2。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。受信経路で全件×全件の走査をしない（AC07）",
+    "objective": "E0 発注 1a（計画:122）: 緊急地震速報のカードの寿命（最終報の current と 2 分、取消の 10 分）・取消・時計未確認の間の受理と通知・U-Q の記録との突き合わせの純粋な判定・札の段と 7 件目に残す報を選ぶ規則を、U-E（eew.ts・eew-unit.ts）と wire（display-wire.ts）に入れ、試験で固める。作者の裁定 2026-12-07 07:06（問い 1〜9）と 08:00（起草で出た問い 1・2）を当てる（表 §1）。描画（大小のカード・札・区域名・7 件目の見せ方）は発注 1b、時計未確認の印は発注 1c、地図の塗りと camera・marker は発注 2。最小実装・最小テスト（AGENTS.md §コーディング規約）: 仕組みを足すときは無いと何が壊れるかを 1 行で示す。テストは受入条件・契約境界・実不具合・corpus 履歴に限り、追加・変更した各テストがどれに当たるかを成果物に 1 行で書く。受信経路で全件×全件の走査をしない（AC07）",
     "baseOid": "29475e5a8bd57ddee1877480d9dbd3609bd017d5",
     "cleanTreeRequired": true,
     "readPaths": [
@@ -999,7 +999,7 @@
       "wire の projector の state に足す段・待ち・取消の形・U-Q の EventID の索引・閉じた印（運用区分・EventID ごと、P4-EEW-D-CARD-STATE。再起動で消える）"
     ],
     "outOfScope": [
-      "描画（大小のカード・取消のカードの中の形・札・区域名・時計未確認の印・7 件目と件数の箱の見せ方・層と暗さ）: 発注 1b。申し送り: 最大予測震度のみの報（detectOnly が真）は、detectOnly だけでは P4-EEW-D-ASSUMED-EPI の A に含めず、wire は mag・depth・epi を null にしない。assumed も真なら A を当てる（display-wire.test.ts:429 の試験の入力にも M4.2・深さ 40 km の座標が残る）。発注 1b は epi の有無にかかわらず detectOnly でカードの M・深さ・区域の一覧を隠すかを判定する",
+      "描画（大小のカード・取消のカードの中の形・札・区域名・7 件目と件数の箱の見せ方・層と暗さ）: 発注 1b。時計未確認の印: 発注 1c。申し送り: 最大予測震度のみの報（detectOnly が真）は、detectOnly だけでは P4-EEW-D-ASSUMED-EPI の A に含めず、wire は mag・depth・epi を null にしない。assumed も真なら A を当てる（display-wire.test.ts:429 の試験の入力にも M4.2・深さ 40 km の座標が残る）。発注 1b は epi の有無にかかわらず detectOnly でカードの M・深さ・区域の一覧を隠すかを判定する",
       "地図の塗り・× 印・名札: P4-EEW-MAP-001（配送済み）。予測で地図を寄せる動き（camera）: S1 発注 2・M0 発注 2。EEW の runner を新しい画面へ向ける所と T5/T6 の marker: 発注 2b。震度分布を開く・消す動き: C0（描画は M0 発注 2、計画 §2.1）。申し送り: 発注 2 は epi の有無にかかわらず detectOnly で地図の × 印・名札・塗り・カメラの移動を抑えるかを判定する（座標の無い detectOnly の報もある。P4-EEW-D-ASSUMED-EPI の A は detectOnly だけでは当てない）（→ × 印・名札を出さない所は、P4-MAP-001 の部品が守り〔DS-MAP-64〕、P4-EEW-MAP-001 が値をつないだ。地図を動かさない所は S1 発注 2・M0 発注 2）",
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: P4-EEW-D-SCOPE-1C の答えまで本契約に入れない",
       "設定した地域に予測がある報の 7 件目の分（P4-EEW-D-AREA-HALF）: P4-EEW-HOME-ROW-001 の発注 2",
@@ -1063,7 +1063,7 @@
         "id": "P4-EEW-AC02",
         "requirement": "時計未確認の間の受理と通知（P3-CK-D-UNVERIFIED-EEW=A の 1a の分、計画:122）: 受けた時の basis が verified でない receive では、eew.ts の horizon（base＋600,000 が手元の時計以下で捨てる所）を当てない。退去した通常の報の時刻（evictedNormalReportMs）との比べと版の比べ（stepVersion）は今のとおり当てる。通知の規則は変えない（鳴らす）。その receive の寿命の起点 base は受けた時刻（手元の時計）にし、続報 10 分・最終報 2 分・取消 10 分・gate 24 時間の期限を全部この base から数える（カードの 10 分・2 分は P4-EEW-EXPIRY-001 の AC03 で戻らない時計に替えた。gate の 24 時間はこの base のままで、受けてから 10 分は外さない〔同じ AC04 (1)〕。P4-EEW-D-UNVERIFIED-LIFE。手元の時計が進んでいる場面で、受け入れた EEW が次の期限の処理ですぐ消えないため）。verified の receive は今のとおり。印の欄は足さない（P4-EEW-D-CLOCK-MARK）",
         "evidenceRefs": [
-          "reconstruction/contracts/p4-order-plan.md:122 «c907f86164ae44b4»",
+          "reconstruction/contracts/p4-order-plan.md:122 «3f3a685cd2ec3565»",
           "reconstruction/src/domains/eew/eew.ts:538 «52df7beef0774e87»",
           "reconstruction/src/domains/eew/eew.ts:539 «533bdccc801402bd»",
           "reconstruction/contracts/p3-clock-check.json:64 «a9b67eeadaa6e427»",
