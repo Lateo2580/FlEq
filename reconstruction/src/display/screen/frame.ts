@@ -211,7 +211,7 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
   // 下がった緊急地震速報のカードは、手前に無いので数えない（P4-WNA-D-HIDDEN）
   const slotIds = new Set(eew.map((slot) => slot.id)), rightHidden = input.panel === true || opener != null || [...layers.top, ...layers.middle].some((item) => item.column === "right" && (slotIds.has(item.id) ? item.layer === "top" : item.dimmed));
   const byId = new Map(cards.map((card) => [card.id, card] as const));
-  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle, layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
+  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle, layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId, scale);
   // 列の外に描くカード（緊急地震速報の場所・開いたカード）と、列に入る、押して開かないカード（P4-TCD-AC07 (4)）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
   const innerRows = (id: string, inner: NonNullable<ShellCard["inner"]>): readonly ShellRow[] => {
     const asked = Object.hasOwn(input.innerPage, id) ? input.innerPage[id] : undefined;
@@ -455,7 +455,7 @@ const nameTexts = (name: string): ShellText[] => name.split(/(\d{2})/).filter((t
 const nameHeight = (texts: readonly ShellText[]): number => texts.flatMap(({ text, token }) => (token != null ? [LAYOUT.card.text] : [...text].map((char) => (char === " " ? LAYOUT.nameBox.blank : LAYOUT.card.text))))
   .reduce((sum, size) => sum + size + LAYOUT.letterSpacing * LAYOUT.card.text, 2 * (LAYOUT.space.s3 + LAYOUT.card.border));
 // middle はカードのずらす前の場所（左の列、右の列の順で、列の中は上から）。covers は緊急地震速報のカードの全部と開いたカードで、手前に在るかを見ない（P4-CVN-D-COVER）
-function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
+function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>, scale: MapDisplayScale): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
   const boxes = new Map<string, NonNullable<ShellDrawCard["nameBox"]>>(), dark = new Set(layers.middle.filter((item) => item.dimmed).map((item) => item.id)), { shift, nameBox, space } = LAYOUT;
   let last = { column: "", name: "", free: 0 }; // 同じ列の前の箱。free は、その下端から空けた所
   for (const { id, column, rect } of middle) {
@@ -466,6 +466,16 @@ function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, cov
     const y = Math.max(last.free, Math.max(rect.y, top) + space.s4);
     boxes.set(id, { texts, rect: { x: column === "left" ? rect.x + rect.w + space.s4 : rect.x - shift + space.s4, y, w: nameBox.w, h } });
     last = { column, name, free: y + h + space.s4 };
+  }
+  // 画面の下の余白に掛かる箱は、掛からない所まで上げる。上の箱に当たれば、その箱も上げる（P4-CVN-AC02 (4)(5)）
+  const area = columnBox("right", scale), bottom = area.y + area.h;
+  let below = { column: "", limit: bottom };
+  for (const { id, column } of [...middle].reverse()) {
+    const box = boxes.get(id);
+    if (box == null) continue;
+    const y = Math.min(box.rect.y, (below.column === column ? below.limit : bottom) - box.rect.h);
+    boxes.set(id, { ...box, rect: { ...box.rect, y } });
+    below = { column, limit: y - space.s4 };
   }
   return boxes;
 }
@@ -478,7 +488,7 @@ function groupPages({ pages }: ShellColumnPages, snapshot: DisplayWireSnapshot |
   for (const [page, { cards }] of pages.entries()) for (const { rows } of cards) for (const { arrival } of rows) for (const group of arrival?.groups ?? []) if (!found.has(group)) found.set(group, page);
   if (found.size === 0 || snapshot == null) return {};
   const warnings = warningsOf(snapshot);
-  return Object.fromEntries([...found].filter(([group]) => !group.startsWith("warn:") || isCompared(warnings, group))); // 気象の可否は、気象と土砂災害の組だけに掛ける（P4-RVA-AC03 (3)）
+  return Object.fromEntries([...found].filter(([group]) => !group.startsWith("warn:") || isCompared(warnings, group))); // 気象の可否は、気象と土砂災害の組だけに掛ける（P4-RVA-AC03 (3)・P4-HRC-AC05 (3)）
 }
 const textIds = (rows: readonly ShellRow[]): string[] => rows.flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? part.texts.flatMap(({ id }) => id ?? []) : [])));
 // 津波の区域は、1 つの行の中の、その区域の字だけを明るくする（P4-TSA-AC06 (1)）

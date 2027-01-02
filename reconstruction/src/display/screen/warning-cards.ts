@@ -6,7 +6,7 @@ import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, Shell
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { lines } from "./eew-cards.js";
-import { DRILL_PLACE } from "./layout.js"; import { NO_RIVER_NAME, riverGroups, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
+import { DRILL_PLACE } from "./layout.js"; import { rainsOf } from "./rains.js"; import type { RainReport, Rains } from "./rains"; import { NO_RIVER_NAME, riverGroups, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
@@ -22,6 +22,7 @@ const OPERATIONS: readonly (readonly [Operation, string])[] = [["normal", ""], [
 const PLACES = {
   warning: { normal: [3, 5, 6], training: [0, 1, 2].map((at) => DRILL_PLACE + at), test: [3, 4, 5].map((at) => DRILL_PLACE + at) }, // 特別警報・危険警報・警報（P4-WCD-AC01 (3)）
   river: { normal: [3.1, 3.2, 5.1, 5.3], training: Array<number>(4).fill(DRILL_PLACE + 2.1), test: Array<number>(4).fill(DRILL_PLACE + 5.1) }, // レベル5・段の分からない川・レベル4・レベル3（P4-RVC-AC01 (3)）
+  rain: { normal: [5.2], training: [DRILL_PLACE + 2.3], test: [DRILL_PLACE + 5.3] }, // 記録的短時間大雨と、気象防災速報の要約
 } as const satisfies Readonly<Record<string, Readonly<Record<Operation, readonly number[]>>>>;
 
 type Tag = Readonly<{ code: string; text: string; token: string }>;
@@ -114,7 +115,7 @@ function bodyOf(prefs: readonly Pref[], prefix: string): ShellRow[] {
 }
 
 // 値を取り直している間（P4-WCD-AC06 (1)）。上の中央の「再取得中」の行（frame.ts の domainRows）と同じ条件
-function fetching(snapshot: DisplayWireSnapshot, domains: readonly ("weatherCurrent" | "landslide" | "flood")[]): boolean {
+function fetching(snapshot: DisplayWireSnapshot, domains: readonly ("weatherCurrent" | "landslide" | "flood" | "briefing")[]): boolean {
   const { current, connection } = snapshot; return connection?.state !== "reconnecting" && connection?.state !== "stopped" && domains.some((key) => {
     const state = current[key]?.items?.[0]?.confirmation?.state;
     return progressOf(snapshot, current[key]?.unit) === "running" && (state === "partial" || state === "unconfirmed");
@@ -197,15 +198,22 @@ function* riversIn({ rivers, summary }: Rivers): Generator<string> {
   if (summary != null) yield JSON.stringify(["flood", summary.level]);
 }
 
+// 記録的短時間大雨の組（P4-HRC-AC05 (1)）。報の番号と発表の時刻は入れない。雨量の行と同じ並びで、読めない報は 1 つ
+const rainGroups = ({ pref, text: read }: RainReport): string[] => (read.kind === "unread" ? [[pref, read.text]] : read.rows.map(({ amount, place, time }) => [pref, amount, place, time])).map((item) => `rain:${JSON.stringify(item)}`);
+function* rainsIn({ reports, summary }: Rains): Generator<string> {
+  for (const report of reports) for (const item of rainGroups(report)) yield `${report.operation}|${item}`;
+  if (summary != null) yield "rain|summary";
+}
+
 // 1 つ前に採った値に無かった組が在るか（P4-WCD-AC11）。比べられない時は在るに倒す: 警報が設定の枠に隠れるより、枠が閉じるほうがよい
 function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
   try {
     const before = last.snapshot, after = next.snapshot;
     if (before == null || after == null) return true;
-    const held = new Set([...shownIn(warningsOf(before)), ...riversIn(riversOf(before))]);
-    for (const item of [...shownIn(warningsOf(after)), ...riversIn(riversOf(after))]) if (!held.has(item)) return true;
+    const held = new Set([...shownIn(warningsOf(before)), ...riversIn(riversOf(before)), ...rainsIn(rainsOf(before))]);
+    for (const item of [...shownIn(warningsOf(after)), ...riversIn(riversOf(after)), ...rainsIn(rainsOf(after))]) if (!held.has(item)) return true;
     return false;
   } catch { return true; }
 }
 
-export { addsWarning, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, row, shrink, sortTags, text, UNKNOWN, warningCards, WIDE };
+export { addsWarning, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, rainGroups, row, shrink, sortTags, text, UNKNOWN, warningCards, WIDE };

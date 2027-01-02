@@ -9,8 +9,9 @@ type RainRow = Readonly<{ amount: string; place: string; time: string }>; // tim
 // 読めない報の text は、見出しの文の全部（電文の改行のまま）
 type RainText = Readonly<{ kind: "rows"; rows: readonly RainRow[] }> | Readonly<{ kind: "unread"; text: string }>;
 type RainReport = Readonly<{ id: string; operation: Operation; pref: string; time: string; text: RainText }>; // time は発表の時刻
-// faulty は、外した報が在るか、分野の全体が読めなかった事
-type Rains = Readonly<{ reports: readonly RainReport[]; faulty: boolean }>;
+type RainSummary = Readonly<{ updatedAt: number | null }>; // 通常の件数が 1 以上の要約（P4-HRC-AC04 (2)）
+// faulty は、外した報が在るか、分野の全体が読めなかった事。whole は、報の並びの全体を読めた事。要約と、全体を読めない値では偽で、1 つの報だけを読めない時は真（P4-HRC-AC05 (3)）
+type Rains = Readonly<{ reports: readonly RainReport[]; summary: RainSummary | null; faulty: boolean; whole: boolean }>;
 
 // 受信側の上限は 192 字（domains/briefing の BOUNDS.headline。画面から import できない）。切れ目が 2 単位の漢字に当たると 191 字で切れる
 const CUT_LENGTH = 191;
@@ -67,12 +68,20 @@ function reportOf(item: VocabItem): RainReport | null {
 
 function build({ current: { briefing } }: DisplayWireSnapshot): Rains {
   const reports: RainReport[] = [];
-  let faulty = false;
+  let faulty = false, whole = false, summary: RainSummary | null = null;
   const attempt = (read: () => void): void => { try { read(); } catch { faulty = true; } };
   attempt(() => {
     among(briefing.delivery, "full", "summary");
-    if (briefing.delivery === "summary") return;
-    for (const item of list(briefing.wire.items)) attempt(() => { const report = reportOf(item); if (report != null) reports.push(report); });
+    if (briefing.delivery === "summary") {
+      const { operation, activeCount, updatedAt } = briefing.items[0];
+      among(operation, "normal");
+      if (!Number.isSafeInteger(activeCount) || activeCount < 0 || (updatedAt !== null && typeof updatedAt !== "number")) throw new TypeError("rain summary");
+      if (activeCount > 0) summary = { updatedAt };
+      return;
+    }
+    const items = list(briefing.wire.items);
+    whole = true;
+    for (const item of items) attempt(() => { const report = reportOf(item); if (report != null) reports.push(report); });
   });
   reports.sort((a, b) => (a.time === b.time ? (a.id < b.id ? -1 : 1) : a.time > b.time ? -1 : 1));
   // 府県は、いちばん新しい報の在る順。訓練の報が通常の府県の順を動かさないよう、区分ごとに組む
@@ -81,7 +90,7 @@ function build({ current: { briefing } }: DisplayWireSnapshot): Rains {
     const key = `${report.operation}|${report.pref}`, group = groups.get(key);
     if (group == null) groups.set(key, [report]); else group.push(report);
   }
-  return { reports: [...groups.values()].flat(), faulty };
+  return { reports: [...groups.values()].flat(), summary, faulty, whole };
 }
 
 // 同じ値は、受けた時も描く時も同じ object で来る

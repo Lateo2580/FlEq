@@ -51,7 +51,7 @@ const besideCard = (height, coveredName) => ({ id: "beside", column: "left", pla
 // P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
 const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
 const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
-import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); /* 設定した地域のカードは、津波のカードの高さを先に引くので、製品と同じく津波より前の登録にする（P4-HAC-AC04） */ import { homeCards } from "./home-card.js"; CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeHome === true ? homeCards(snapshot, nowMs, stations, room) : []), max: 2, title: "設定した地域" }); import { riverCards } from "./river-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeRiver === true ? riverCards(snapshot, nowMs) : []), max: 13, title: "洪水" }); // P4-RVC-T06
+import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); /* 設定した地域のカードは、津波のカードの高さを先に引くので、製品と同じく津波より前の登録にする（P4-HAC-AC04） */ import { homeCards } from "./home-card.js"; CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeHome === true ? homeCards(snapshot, nowMs, stations, room) : []), max: 2, title: "設定した地域" }); import { riverCards } from "./river-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeRiver === true ? riverCards(snapshot, nowMs) : []), max: 13, title: "洪水" }); /* P4-RVC-T06 */ import { rainCards } from "./rain-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeRain === true ? rainCards(snapshot, nowMs) : []), max: 4, title: "記録的短時間大雨" }); // P4-HRC-T04
 // 津波のカードの上限は、先に集めたカードから決まる（P4-CHT-AC02）。製品と同じく、地震と緊急地震速報より後の登録にする
 CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeTsunami === true ? tsunamiCards(snapshot, nowMs, stations, room) : []), max: 2, title: "津波情報" }); export { CARD_SOURCES };
 `);
@@ -872,6 +872,31 @@ async function run() {
   const riverShown = riverNamed && [100, 80].every((scale) => ["00:00", "再取得中", "時刻不明"].every((word) => ["特別警報", "レベル5氾濫特別警報", "レベル4氾濫危険警報", "レベル3氾濫警報"].every((title) => riverHeads(scale, word).has(title + word))))
     && riverPages.every((page) => page.boxes?.every((width) => width === 118) && page.names?.every((name) => name === RIVER_NAME || name.endsWith("（続き）"))), riverFit = "P4-RVC-T06 100% と 80% で、川の見出しと最長の名前が 1 行に入り、行が宣言した高さに収まる";
   if (FONT_DIR == null) results.push({ id: riverFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(riverWrong)}` }); else check(riverFit, riverShown && riverWrong.length === 0, JSON.stringify([riverShown, riverWrong.slice(0, 12)]));
+  // P4-HRC-T04（P4-HRC-AC02）: 2025-09-05 の静岡県の 5 通の字（実配信）に、折れる場所・折れる雨量・幅の広い時刻の 1 通（合成）と、読めない 1 通（合成）、訓練の 1 枚を足す。smokeRain の公開だけ製品の大雨のカードを出す
+  const RAIN_TEXTS = [["13:46", "１３時３０分静岡県で記録的短時間大雨\n牧之原市付近で１２０ミリ以上"], ["13:28", "１３時２０分静岡県で記録的短時間大雨\n島田市付近で１２０ミリ以上\n焼津市付近で約１１０ミリ\n藤枝市付近で約１１０ミリ"], ["13:18", "１３時１０分静岡県で記録的短時間大雨\n吉田町付近で約１１０ミリ"],
+    ["13:09", "１３時静岡県で記録的短時間大雨\n掛川市付近で約１２０ミリ\n牧之原市付近で約１２０ミリ\n掛川市粟ヶ岳で１１２ミリ\n島田市付近で約１１０ミリ"], ["13:05", "１３時静岡県で記録的短時間大雨\n菊川牧之原で１１４ミリ"], ["00:00", "００時静岡県で記録的短時間大雨\nいちき串木野市付近で約２００ミリ以上"], ["00:00", "２２時静岡県で記録的短時間大雨\n菊池市付近で１２０ミリ以上\n長洲町から和水町にかけて約１１０ミリ"]];
+  const rainItem = (op, [at, headline], n) => ({ id: `${op}${n}`, op, time: `2025-09-05T${at}:00+09:00`, k: "briefing.current", facts: [["headType", "VPOA50"]], lists: [{ role: "areas", facts: [], rows: [["220000", "静岡県"]] }], texts: [["headline", headline]] });
+  const putRain = (scale, items, running) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), { briefing } = base.current;
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeRain: true, ...(running ? { recovery: { progress: [{ unit: briefing.unit, state: "running" }] } } : {}), current: { ...base.current, briefing: { ...briefing, items: [{ confirmation: { state: running ? "partial" : "confirmed" } }], delivery: "full", wire: { items } } } }, true);
+    return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
+  // 空の欄（折れた 2 行目の左右）は見ない。3 つの欄は、字の左右の端で重なりを見る
+  const rainRead = `(() => { const read = ${warnRead}, ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return [...range.getClientRects()].filter((rect) => rect.width > 0); }, wrong = read.wrong.filter((text) => !text.startsWith("重なり") && text !== "右の余白 ");
+    const high = [...document.querySelectorAll(".fx-warns .fx-warn-title > *, .fx-warns .t-sub, .fx-warns .fx-warn-pref, .fx-warns .fx-warn-line > *")].filter((el) => el.textContent !== "" && ink(el).length !== 1).map((el) => el.textContent), over = [...document.querySelectorAll(".fx-warns .row")].filter((row) => row.scrollHeight > row.clientHeight + 1).map((row) => row.textContent);
+    const lines = [...document.querySelectorAll(".fx-warn-line.is-rain")], close = lines.filter((line) => { const own = [...line.children].filter((el) => el.textContent !== "").map((el) => ink(el)[0]); return own.some((rect, i) => i > 0 && rect.left < own[i - 1].right + 1); }).map((line) => line.textContent);
+    return { ...read, wrong: [...wrong, ...high, ...over, ...close], heads: [...document.querySelectorAll(".fx-warn-head")].map((el) => el.textContent), rows: lines.map((line) => [...line.children].map((el) => el.textContent).join("|")) }; })()`;
+  const rainPages = [], RAIN_ITEMS = [...RAIN_TEXTS.map((item, n) => rainItem("normal", item, n)), rainItem("training", ["00:00", RAIN_TEXTS[0][1]], 0)];
+  for (const scale of [100, 80]) for (const running of [false, true]) for (let page = 0, total = 1; page < total; page++) {
+    await evaluate(`window.__page.right = ${page}; true`);
+    const read = await putRain(scale, RAIN_ITEMS, running) ? await probe(rainRead) : null;
+    if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
+    rainPages.push({ ...read, scale, running });
+  }
+  await putRain(100, [], false); // 出ていない新着の組を外す。残すと、ほかの場面の右の列にも「新着あり」が出る
+  await evaluate(`window.__page.right = 0; true`);
+  const rainShown = [100, 80].every((scale) => [false, true].every((running) => { const own = rainPages.filter((page) => page.scale === scale && page.running === running), heads = own.flatMap((page) => page.heads ?? []), rows = own.flatMap((page) => page.rows ?? []);
+    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1) && heads.includes(`記録的短時間大雨${running ? "再取得中" : "13:46"}`) && heads.includes("訓練\u3000記録的短時間大雨00:00") && ["120ミリ以上|牧之原市付近|13:30", "112ミリ|掛川市粟ヶ岳|13:00", "114ミリ|菊川牧之原|13:00", "約200ミリ|いちき串木野|00:00"].every((row) => rows.includes(row)); }));
+  const rainWrong = rainPages.flatMap((page) => (page.wrong ?? ["描けない"]).map((text) => `${page.scale}% ${text}`)), rainFit = "P4-HRC-T04 100% と 80% で、大雨の雨量・場所・時刻の欄が重ならず、見出しと時刻が並び、行が宣言した高さに収まる";
+  if (FONT_DIR == null) results.push({ id: rainFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(rainWrong)}` }); else check(rainFit, rainShown && rainWrong.length === 0, JSON.stringify([rainShown, rainWrong.slice(0, 12)]));
   // P4-HAC-T05（P4-HAC-AC01・AC04）: 沼津市（15_18_01_250630_VPWS50 の 6 種）だけの場面、津波注意報（32-39_11_11_250206_VTSE41 の静岡県の字）が同時の場面、「レベル5」と「レベルなし」と折れた注意報の場面。宣言した高さと、字の収まりと、札の色を読む
   const homeRead = `(() => { const card = document.querySelector(".fx-home"); if (card == null) return null; const c = card.getBoundingClientRect(), k = c.width / 540, wrong = [], tags = {};
     const ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };

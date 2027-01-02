@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { riverGroups, riversOf, type RiverGroups } from "./rivers.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { riverGroups, riversOf, type RiverGroups } from "./rivers.js"; import { rainsOf } from "./rains.js"; import { rainGroups } from "./warning-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -120,5 +120,14 @@ function riverArrivals(last: SeenRivers | null, snapshot: DisplayWireSnapshot): 
   } catch { return none; }
 }
 
-export { arrivals, riverArrivals, tsunamiArrivals, warningArrivals };
+// ---- 記録的短時間大雨の組（P4-HRC-AC05）----
+// 要約と全体を読めない値は比べず、覚えた組も新着も変えない。読めない報は無くなった物と見る（P4-HRC-D-BROKEN。川の P4-RVA-AC02 (5) と同じ）
+function rainArrivals(last: ReadonlySet<string> | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: ReadonlySet<string> }> {
+  const held: ReadonlySet<string> = last ?? new Set(), { reports, whole } = rainsOf(snapshot);
+  if (!whole) return { seen: held, fresh: [], gone: [] };
+  const seen = new Set(reports.filter(({ operation }) => operation === "normal").flatMap(rainGroups));
+  return { seen, fresh: last == null ? [] : [...seen].filter((group) => !held.has(group)), gone: [...held].filter((group) => !seen.has(group)) };
+}
+
+export { arrivals, rainArrivals, riverArrivals, tsunamiArrivals, warningArrivals };
 export type { Arrived, SeenQuakes, SeenRivers, SeenTsunami, SeenWarnings };
