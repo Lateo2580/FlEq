@@ -12,17 +12,21 @@ type RainReport = Readonly<{ id: string; operation: Operation; pref: string; tim
 // faulty は、外した報が在るか、分野の全体が読めなかった事
 type Rains = Readonly<{ reports: readonly RainReport[]; faulty: boolean }>;
 
-const HEADLINE_LIMIT = 192; // domains/briefing の BOUNDS.headline と同じ値。受信側の file は画面から import できない
-// 「頃」と、2 つ目の時刻や雨量などの数字が在る行は読まない（落とすと、時刻か雨量が電文と違って見える）
-const TIME = /^([01]?\d|2[0-4])時(?:([0-5]?\d)分)?(?!頃|[こご]ろ)[^\d。]+で記録的短時間大雨。?$/;
+// 受信側の上限は 192 字（domains/briefing の BOUNDS.headline。画面から import できない）。切れ目が 2 単位の漢字に当たると 191 字で切れる
+const CUT_LENGTH = 191;
+// 時刻のすぐ後ろが都道府県の名前の行だけを読む（「頃」「半」などを落とすと、時刻が電文と違って見える）。2 つ目の時刻や雨量などの数字が在る行も読まない
+const PREFECTURES = Array.from({ length: 47 }, (_, index) => areaName("pref", String(index + 1).padStart(2, "0")) ?? []).flat().join("|");
+const TIME = new RegExp(`^([01]?\\d|2[0-4])時(?:([0-5]?\\d)分)?、?(?:${PREFECTURES})[^\\d。]*で記録的短時間大雨。?$`);
 const AMOUNT = /^((?:(?!ミリ)[^、。])+)で(?:1時間に)?(約?\d+ミリ(?:以上)?)。?$/;
 const CLOSING = "猛烈な雨が降っており、災害発生の危険度が急激に高まっています。";
 const half = (value: string): string => value.replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
 
+const isCut = (headline: string): boolean => headline.length >= CUT_LENGTH;
+const wholeText = (headline: string): RainText => ({ kind: "unread", text: isCut(headline) ? `${half(headline)}…` : half(headline) });
+
 function readRain(headline: string): RainText {
-  const full = headline.length >= HEADLINE_LIMIT, text = half(headline), lines = text.split("\n").map((line) => line.trim());
-  const unread: RainText = { kind: "unread", text: full ? `${text}…` : text };
-  if (full) {
+  const lines = half(headline).split("\n").map((line) => line.trim()), unread = wholeText(headline);
+  if (isCut(headline)) {
     // 切れた所が終わりの文の中なら、雨量の行は全部そろっている
     const last = lines.pop() ?? "";
     if (last === "" || !CLOSING.startsWith(last)) return unread;
@@ -45,17 +49,20 @@ function str(value: unknown): string { if (typeof value !== "string") throw new 
 function list<T>(value: readonly T[]): readonly T[] { if (!Array.isArray(value)) throw new TypeError("rain list"); return value; }
 function fact(facts: readonly (readonly [string, unknown])[], name: string): string { return str(list(facts).find(([key]) => key === name)?.[1]); }
 
+const UNKNOWN = "区域不明";
 // 記録的短時間大雨でない報は null
 function reportOf(item: VocabItem): RainReport | null {
   if (item.k !== "briefing.current") throw new TypeError("rain kind");
   const old = among(fact(item.facts, "headType"), "VPBS50", "VPOA50") === "VPOA50";
-  const parts = list(item.lists).filter((part) => (old ? part.role === "areas" : part.role === "items" && fact(part.facts, "kind") === "recordRain"));
+  // role の違う一覧を「大雨でない」と読むと、報が印なしで消える
+  for (const part of list(item.lists)) among(part.role, "items", "observations", "areas", "unreadable");
+  const parts = item.lists.filter((part) => (old ? part.role === "areas" : part.role === "items" && fact(part.facts, "kind") === "recordRain"));
   if (!old && parts.length === 0) return null;
   const time = formatJst(str(item.time));
   if (!/^\d/.test(time)) throw new TypeError("rain time");
-  const area = parts.flatMap((part) => list(part.rows))[0];
-  return { id: str(item.id), operation: among(item.op, "normal", "training", "test"), time, text: readRain(str(list(item.texts).find(([role]) => role === "headline")?.[1])),
-    pref: (area == null ? null : areaName("pref", str(list(area)[0]).slice(0, 2))) ?? "区域不明" };
+  const prefs = new Set(parts.flatMap((part) => list(part.rows)).map((area) => areaName("pref", str(list(area)[0]).slice(0, 2)) ?? UNKNOWN));
+  const headline = str(list(item.texts).find(([role]) => role === "headline")?.[1]), mixed = prefs.size > 1; // mixed は、どの行がどの府県か分からない報
+  return { id: str(item.id), operation: among(item.op, "normal", "training", "test"), time, text: mixed ? wholeText(headline) : readRain(headline), pref: mixed ? UNKNOWN : [...prefs][0] ?? UNKNOWN };
 }
 
 function build({ current: { briefing } }: DisplayWireSnapshot): Rains {

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
-import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import type { DisplayWireSnapshot, VocabItem } from "../../contracts/p4-display-wire.types";
 import { rainsOf, readRain } from "../../src/display/screen/rains";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
@@ -41,6 +41,10 @@ describe("P4-HRC-T01 the headline of a record rain report", () => {
       ["22:10 約110ミリ 大津町付近", "22:00 120ミリ以上 菊池市付近", "22:00 約110ミリ 長洲町付近", "22:00 約110ミリ 和水町付近"]],
   ])("reads the report of %s", (_at, headline, rows) => { expect(shown(headline)).toEqual(rows); });
 
+  it("reads 北海道, which has no 都・府・県", () => {
+    expect(shown("１９時４０分北海道で記録的短時間大雨\n美幌町付近で約１１０ミリ")).toEqual(["19:40 約110ミリ 美幌町付近"]);
+  });
+
   it("reads a one digit hour and the closing sentence without its full stop", () => {
     expect(shown("１時、熊本県大津町で記録的短時間大雨。\n大津町付近で１時間に約１１０ミリ。\n猛烈な雨が降っており、災害発生の危険度が急激に高まっています")).toEqual(["01:00 約110ミリ 大津町付近"]);
   });
@@ -58,17 +62,20 @@ describe("P4-HRC-T01 the headline of a record rain report", () => {
     ["an amount in the place", `${HEAD}菊池市付近で約１００ミリ長洲町付近で約１１０ミリ`, "22時熊本県で記録的短時間大雨\n菊池市付近で約100ミリ長洲町付近で約110ミリ"],
     ["a second time in the time line", `２２時１０分から２２時２０分熊本県で記録的短時間大雨\n${ROW}`, "22時10分から22時20分熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
     ["an approximate time", `２２時１０分ごろ熊本県で記録的短時間大雨\n${ROW}`, "22時10分ごろ熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
+    ["a word between the time and the prefecture", `２２時１０分　頃、熊本県で記録的短時間大雨\n${ROW}`, "22時10分　頃、熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
+    ["half past", `２２時半熊本県で記録的短時間大雨\n${ROW}`, "22時半熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
     ["an empty headline", "", ""],
   ])("does not read %s", (_why, headline, text) => { expect(readRain(headline)).toEqual({ kind: "unread", text }); });
 
-  // 上限の 192 字。upTo(n) は、雨量の行の改行までで n 字になる文
+  // 上限の 192 字と、2 単位の漢字の前で切れた 191 字。upTo(n) は、雨量の行の改行までで n 字になる文
   const TAIL = "で約１１０ミリ\n", CUT = "大津町付近で１１０ミリ";
   const upTo = (length: number): string => `${HEAD}${"あ".repeat(length - HEAD.length - TAIL.length)}${TAIL}`;
   it.each<readonly [why: string, headline: string, length: number, kind: "rows" | "unread"]>([
     ["the first character of the closing sentence", `${upTo(191)}猛`, 192, "rows"],
     ["an amount", `${upTo(192 - CUT.length)}${CUT}`, 192, "unread"],
     ["a line break", upTo(192), 192, "unread"],
-    ["an amount one character before the limit", `${upTo(191 - CUT.length)}${CUT}`, 191, "rows"],
+    ["an amount one character before the limit", `${upTo(191 - CUT.length)}${CUT}`, 191, "unread"],
+    ["an amount two characters before the limit", `${upTo(190 - CUT.length)}${CUT}`, 190, "rows"],
   ])("ends with %s", (_why, headline, length, kind) => {
     expect(headline).toHaveLength(length);
     const read = readRain(headline);
@@ -98,11 +105,20 @@ describe("P4-HRC-T01 the reports in a snapshot", () => {
   const seen = (snapshot: DisplayWireSnapshot) => rainsOf(snapshot).reports.map(({ pref, time, text }) => `${pref} ${time.slice(11)} ${text.kind === "rows" ? text.rows.map((row) => row.amount).join(" ") : text.text}`);
   const TC = ["VPBS50", "phase6b_VPBS50_KJPTC202608221709_202608221709"] as const, TK09 = ["VPBS50", "phase6b_VPBS50_KJPTK202608221709_202608221709"] as const, TK17 = ["VPBS50", "phase6b_VPBS50_KJPTK202608221709_202608221717"] as const;
 
-  it("orders the prefectures by their newest report", async () => {
+  // 並べる前の順は、埼玉県・東京都（約100ミリ 2 件）・東京都（120ミリ以上）
+  type Put = readonly [time: string, id: string, operation?: "training"];
+  it.each<readonly [why: string, saitama: Put, tokyo: Put, strong: Put, order: readonly string[]]>([
+    ["the prefecture of the newest report first", ["17:10:00", "a"], ["17:09:00", "b"], ["17:17:00", "c"], ["東京都 17:17:00 120ミリ以上", "東京都 17:09:00 約100ミリ 約100ミリ", "埼玉県 17:10:00 約100ミリ"]],
+    ["by the second in the same minute", ["17:09:50", "c"], ["17:09:10", "a"], ["17:09:20", "b"], ["埼玉県 17:09:50 約100ミリ", "東京都 17:09:20 120ミリ以上", "東京都 17:09:10 約100ミリ 約100ミリ"]],
+    ["by the id in the same second", ["17:09:00", "c"], ["17:09:00", "b"], ["17:09:00", "a"], ["東京都 17:09:00 120ミリ以上", "東京都 17:09:00 約100ミリ 約100ミリ", "埼玉県 17:09:00 約100ミリ"]],
+    ["without moving the normal prefectures by a training report", ["17:10:00", "a"], ["17:09:00", "b"], ["17:20:00", "c", "training"], ["東京都 17:20:00 120ミリ以上", "埼玉県 17:10:00 約100ミリ", "東京都 17:09:00 約100ミリ 約100ミリ"]],
+  ])("orders %s", async (_why, saitama, tokyo, strong, order) => {
     const snapshot = structuredClone(await play(TC, TK09, TK17)), { briefing } = snapshot.current;
-    // 埼玉県の報を、東京都の 2 つの報の間の時刻にする
-    if (briefing.delivery === "full") for (const item of briefing.wire.items) if (item.title?.startsWith("埼玉県")) Reflect.set(item, "time", "2026-08-22T17:10:00+09:00");
-    expect(seen(snapshot)).toEqual(["東京都 17:17:00 120ミリ以上", "東京都 17:09:00 約100ミリ 約100ミリ", "埼玉県 17:10:00 約100ミリ"]);
+    if (briefing.delivery !== "full") throw new Error("expected full");
+    const items = [["埼玉県", "17:09", saitama], ["東京都", "17:09", tokyo], ["東京都", "17:17", strong]] as const;
+    Reflect.set(briefing.wire, "items", items.map(([pref, at, [time, id, operation]]) => ({ ...briefing.wire.items.find((item) => item.title?.startsWith(pref) && item.time?.includes(`T${at}`))!,
+      id, time: `2026-08-22T${time}+09:00`, op: operation ?? "normal" })));
+    expect(seen(snapshot)).toEqual(order);
     expect(rainsOf(snapshot).faulty).toBe(false);
   });
 
@@ -120,14 +136,34 @@ describe("P4-HRC-T01 the reports in a snapshot", () => {
     expect(seen(await play(["VPBS50", "synthetic_VPBS50_multi"]))).toEqual(["滋賀県 06:13:13 長浜市余呉町柳ヶ瀬で24日6時までの6時間で37センチの顕著な降雪を観測しました。この強い雪は24日夜遅くにかけて続く見込みです。湖北では、深刻な交通障害の発生するおそれが高まっています。"]);
   });
 
-  it("drops only the broken report, and ignores the truncated mark", async () => {
+  it("reads a report of 90 characters that has the truncated mark", async () => {
+    const snapshot = structuredClone(await play(TK09)), { briefing } = snapshot.current;
+    if (briefing.delivery !== "full") throw new Error("expected full");
+    const [item] = briefing.wire.items;
+    Reflect.set(item, "facts", item.facts.map(([key, value]) => [key, key === "truncated" ? true : value]));
+    expect(item.texts[0][1]).toHaveLength(90);
+    expect(seen(snapshot)).toEqual(["東京都 17:09:00 約100ミリ 約100ミリ"]);
+  });
+
+  it.each<readonly [why: string, codes: readonly string[], shown: string]>([
+    ["two areas of one prefecture", ["110010", "110020"], "埼玉県 17:09:00 約100ミリ"],
+    ["an unknown code", ["990000"], "区域不明 17:09:00 約100ミリ"],
+    ["two prefectures", ["130010", "110010"], "区域不明 17:09:00 17時、埼玉県戸田市で記録的短時間大雨。\n戸田市付近で1時間に約100ミリ。\n猛烈な雨が降っており、災害発生の危険度が急激に高まっています。"],
+  ])("names the prefecture from %s", async (_why, codes, shown) => {
+    const snapshot = structuredClone(await play(TC)), { briefing } = snapshot.current;
+    if (briefing.delivery !== "full") throw new Error("expected full");
+    Reflect.set(briefing.wire.items[0].lists[0], "rows", codes.map((code) => [code, "どこか"]));
+    expect(seen(snapshot)).toEqual([shown]);
+  });
+
+  it.each<readonly [why: string, spoil: (item: VocabItem) => void]>([
+    ["no time", (item) => Reflect.set(item, "time", null)],
+    ["a list without its role", (item) => Reflect.deleteProperty(item.lists[0], "role")],
+  ])("drops only the report with %s", async (_why, spoil) => {
     const snapshot = structuredClone(await play(TC, TK17)), { briefing } = snapshot.current;
     if (briefing.delivery !== "full") throw new Error("expected full");
-    const [broken, kept] = briefing.wire.items; // 並びの先の報を壊す
-    Reflect.set(broken, "time", null);
-    Reflect.set(kept, "facts", kept.facts.map(([key, value]) => [key, key === "truncated" ? true : value]));
-    Reflect.set(kept.lists[0], "rows", [["990000", "どこか"]]);
-    expect(seen(snapshot)).toEqual(["区域不明 17:09:00 約100ミリ"]);
+    spoil(briefing.wire.items[0]); // 並びの先の報（東京都）を壊す
+    expect(seen(snapshot)).toEqual(["埼玉県 17:09:00 約100ミリ"]);
     expect(rainsOf(snapshot).faulty).toBe(true);
   });
 });
