@@ -76,9 +76,9 @@ function classRows(kinds: readonly WarningKind[], cls: WarningClass, merged: boo
   const own = sortTags(kinds.filter(({ code }) => cls.codes.includes(code)), cls), isStaged = ({ code }: WarningKind): boolean => cls.staged.includes(code);
   const sets = merged && cls !== CLASSES[0] ? [own.filter(isStaged), own.filter((kind) => !isStaged(kind))].filter((set) => set.length > 0) : own.map((kind) => [kind]);
   return sets.map((set) => {
-    // まとめた行は、区分の名前を最後に 1 回だけ書く（「大雨・高潮警報」）。最後が「種別不明」などなら、どの名前からも外さない
-    const names = set.map(nameOf), shared = names[names.length - 1].endsWith(cls.title);
-    const words = names.map((name, i) => (shared && i < names.length - 1 && name.endsWith(cls.title) ? name.slice(0, -cls.title.length) : name)), rows = joined(words, H.kind), staged = isStaged(set[0]);
+    // まとめた行は、区分の名前を最後に 1 回だけ書く（「大雨・高潮警報」）。「種別不明」が後ろに在れば、その前の名前に書く（「高潮警報・種別不明」）
+    const names = set.map(nameOf), last = names.map((name) => name.endsWith(cls.title)).lastIndexOf(true);
+    const words = names.map((name, i) => (i < last && name.endsWith(cls.title) ? name.slice(0, -cls.title.length) : name)), rows = joined(words, H.kind), staged = isStaged(set[0]);
     return row(s2 + Math.max(TAG.h, H.kindLine * rows.length), "home-row", text(staged ? `レベル${cls.level.slice(2)}` : "レベルなし", staged ? `home-tag-${cls.level}` : "home-tag"), column("home-kind", rows));
   });
 }

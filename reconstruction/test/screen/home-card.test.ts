@@ -267,8 +267,9 @@ describe("P4-HAC-T04 the height in the left column", () => {
     expect(at("05 07 10 14 15 16 20 29", [HIT])).toEqual(["津波警報|静岡県|予想 3m", "区域で最も早い到達予想", "津波到達中と推測", "レベルなし|暴風警報", "レベルなし|波浪警報", "注意報|6 種"]);
     expect(at("05 07 08 14 49")).toEqual([...SEA, "レベル4|土砂災害危険警報", "レベル3|高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(at(SIX_CODES, [HIT])).toEqual([SEA[0], "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
-    // まとめた行の最後に区分の字が無ければ、前の名前に残す（AC04 (2)(ロ)）
+    // まとめた行の最後に区分の字が無ければ、区分の字の在る最後の名前にだけ残す（AC04 (2)(ロ)）
     expect(at("05 06 08 14 49").at(-2)).toBe("レベルなし|暴風警報・種別不明");
+    expect(at("02 05 06 08 14 49").at(-2)).toBe("レベルなし|暴風雪・暴風警報・/種別不明");
     const over = withHome(withSea(scene({ weather: [[NUMAZU, SIX_CODES]] }), [HIT, forecast("16:30", [sea("warning", "５ｍ", "16:55")]), forecast("16:31", [sea("warning", "４ｍ", "16:56")])]), coast);
     expect(shown(over)).toEqual(["津波警報|静岡県|予想 4m", "津波警報|別の津波|予想 5m", "津波警報|別の津波|予想 3m", "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(screenFrame(inputOf(over, NOW)).diagnostics).toEqual([]);
