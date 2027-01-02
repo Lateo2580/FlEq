@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ShellCard, ShellCardEntry, ShellColumn, ShellColumnPages, ShellFrameInput, ShellRow } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { screenFrame } from "../../src/display/screen/frame";
-import { paginateColumn } from "../../src/display/screen/layout";
+import { columnBox, paginateColumn } from "../../src/display/screen/layout";
 import { warningCards } from "../../src/display/screen/warning-cards";
 import { fixture } from "../display-wire/display-wire-fixture";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
@@ -213,5 +213,46 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect([six[0].length, six[0].slice(1).map((one) => one.height)]).toEqual([1 + 5, [106, 37.5, 37.5, 37.5, 37.5]]);
     expect(six[1].slice(1, 3).map((one) => [textOf(one), one.id != null])).toEqual([["福岡県（続き）", false], [undefined, true]]);
     expect(tagLines(six[1][2])[0]).toBe(kindName(90).slice(80));
+  });
+
+  // 取消 2 枚・要約・小さい「特別警報」・特別警報・危険警報・訓練。高さは製品のカードの値
+  const low = (at: number, head = 188.5) => card(`取消${at}`, "right", { place: at - 3, report: "cancel", forms: [{ ...form(head, []), firstPage: [row(87, "文")] }] });
+  const flat = (id: string, place: number, height: number) => card(id, "right", { place, take: place, forms: [form(height, [])] });
+  const small = (...heights: number[]) => card("小", "right", { take: 100, mayHide: true, forms: heights.map((height) => form(height, [], null, 0)) });
+  const bodied = (id: string, place: number, ...body: number[]) => card(id, "right", { place, take: place, forms: [form(90, body.map((height, i) => row(height, `${id}${i}`, i === 0 ? [] : [row(106, "続き")])))] });
+  const special = bodied("特別", 3, 106), danger = bodied("危険", 5, 106, 37.5, 37.5), drill = bodied("訓練", 8, 143.5, 37.5, 37.5), full = [low(0), low(1), flat("要約", 1, 173), small(135.5), special];
+  const idsOf = ({ pages }: ShellColumnPages) => pages.map(({ cards }) => cards.map(({ id }) => id));
+
+  // P4-RYD-T01 受入条件（P4-RYD-AC01）
+  it("P4-RYD-T01: 訓練のカードは、通常のカードのページ・上端・形・行が訓練の無い時と同じ時だけ出る", () => {
+    const at = (list: readonly ShellCard[], scale: 100 | 80 = 100) => paginateColumn("right", list, columnBox("right", scale));
+    const one = [small(135.5), special, bodied("危険", 5, 106, 106, 106), bodied("警報", 6, 106)];
+    // 小さいカードが消える組・通常のカードが次のページへ移る組・小さいカードの形が替わる組では、訓練を抜いた割りと同じ
+    for (const normal of [full, one, [small(750, 135.5), special]]) {
+      const tight = bodied("訓練", 7, 106, 143.5);
+      expect(at([...normal, drill])).toEqual(at(normal));
+      expect(at([...normal, tight])).toEqual(at(normal));
+    }
+    // 空きに入る時と、後ろに足したページに出る時
+    expect(idsOf(at([...one, bodied("訓練", 7, 106)], 80))).toEqual([["小", "特別", "危険", "警報", "訓練"]]);
+    const added = at([...full, drill], 80), alone = at(full, 80);
+    expect(idsOf(added)).toEqual([["取消0", "取消1", "小", "要約", "特別"], ["取消0", "取消1", "小", "要約", "訓練"]]);
+    expect(added.pages[0].cards.map(({ rect: { y }, rows: shown }) => [y, shown])).toEqual(alone.pages[0].cards.map(({ rect: { y }, rows: shown }) => [y, shown]));
+    // 訓練・試験だけの日は、何ページでも全部出る
+    const drills = [bodied("訓練", 7, ...Array.from({ length: 12 }, () => 106)), bodied("試験", 12, 106)];
+    expect(idsOf(check("right", drills))).toEqual([["訓練"], ["訓練", "試験"]]);
+  });
+
+  // P4-RYD-T02 受入条件（P4-RYD-AC02）
+  it("P4-RYD-T02: 取消のカードは、小さいカードが入らず、外せば入る時だけ、1 ページ目だけに出る", () => {
+    const yielded = check("right", [...full, danger]);
+    expect(idsOf(yielded)).toEqual([["取消0", "取消1", "小", "要約"], ["小", "要約", "特別", "危険"]]);
+    expect(yielded.pages[0].cards.slice(0, 2).map(({ rect: { h }, rows: shown }) => [h, shown.map(textOf)])).toEqual([[275.5, ["head", "文"]], [275.5, ["head", "文"]]]);
+    // 訓練は、その後ろのページへ足される
+    expect(idsOf(check("right", [...full, danger, drill]))).toEqual([...idsOf(yielded), ["小", "要約", "訓練"]]);
+    // 1 ページ目に 2 枚と小さいカードが入らない組と、小さいカードが無い組と、初めから入る組は、どのページにも取消が在る
+    const tall = [low(0), low(1), flat("要約", 1, 173), small(210.5), special, danger];
+    expect(idsOf(check("right", tall)).every((ids) => ids.includes("取消0") && ids.includes("取消1") && !ids.includes("小"))).toBe(true);
+    for (const list of [full.filter(({ id }) => id !== "小"), full, [low(0), ...full.slice(2), danger]]) expect(idsOf(check("right", list)).every((ids) => ids.includes("取消0"))).toBe(true);
   });
 });

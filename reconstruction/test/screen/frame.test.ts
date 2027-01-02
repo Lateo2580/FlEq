@@ -936,14 +936,35 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     }
   });
 
-  it("P4-EHR-T03: 左の列で津波のカードに覆われた D は、段が上がっても下がったまま", () => {
-    let level = 3;
-    const screen = run(() => [...homed(`A4 B4 C4 | D${level} E-`), home, tsunami, quake, warnCard]);
+  // P4-RYD-T03 受入条件（P4-RYD-AC03）: 左の列。押すのは津波のカード（D の下の端に一部だけ重なり、E を全部覆う）か、地震 24時間（開いて D・E に重なる）
+  it.each<readonly [name: string, y: number, covered: string, down: Partial<ShellState>, steps: readonly (readonly [cards: string, lowered: boolean])[]]>([
+    ["一部だけ覆われた D", 500, "D", { raised: ["tsunami"] }, [["D3 E-", true], ["D2 E-", true], ["D3 E-", true], ["D5 E-", false]]],
+    ["無し → 3 の E", 500, "E", { raised: ["tsunami"] }, [["D3 E3", false]]],
+    ["取消の続報と、その後に段が上がった E", 500, "E", { raised: ["tsunami"] }, [["D3 E-c", true], ["D3 E4", false]]],
+    ["開いたカードに覆われた D", 800, "D", { open: true }, [["D3 E-", true], ["D4 E-", false]]],
+  ])("P4-RYD-T03: %s", (_name, y, covered, down, steps) => {
+    let text = "D3 E-";
+    const screen = run(() => [...homed(`A4 B4 C4 | ${text}`), home, tsunami, quake, warnCard]);
     screen.sync();
-    expect(screen.press(600, 500)).toMatchObject({ raised: ["tsunami"] });
-    level = 5;
-    expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
-    expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
+    expect(screen.press(600, y)).toMatchObject(down);
+    for (const [next, lowered] of steps) {
+      text = next;
+      expect(screen.sync(), next).toMatchObject(lowered ? down : { open: false, raised: [] });
+      expect([next, screen.at(covered)?.layer]).toEqual([next, lowered ? "middle" : "top"]);
+      const held = screen.shell();
+      expect(screen.sync()).toBe(held);
+    }
+  });
+
+  // P4-RYD-T03 受入条件（P4-RYD-AC03 (2)）: 両方の列を下げてある時
+  it.each([["A4 B4 C4 | D5 E-", { raised: [], rightRaised: true }], ["A6 B4 C4 | D3 E-", { raised: ["tsunami"], rightRaised: false }]])("P4-RYD-T03: 段が上がった列だけが戻る（%s）", (next, left) => {
+    let text = "A4 B4 C4 | D3 E-";
+    const screen = run(() => [...homed(text), home, tsunami, quake, warnCard]);
+    screen.sync();
+    screen.press(1260, 300);
+    expect(screen.press(600, 500)).toMatchObject({ raised: ["tsunami"], rightRaised: true });
+    text = next;
+    expect(screen.sync()).toMatchObject(left);
   });
 
   it("P4-EHR-T03: 届いた値から、欄の札の段で比べる。5弱 → 5弱以上 は戻らず 5強 で戻り、「−」→ 4 で戻る。設定が無ければ段の欄を付けない", async () => {

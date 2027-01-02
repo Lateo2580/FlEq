@@ -6,7 +6,7 @@ import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, Shell
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { lines } from "./eew-cards.js";
-import { formatJstTime } from "./time.js";
+import { DRILL_PLACE } from "./layout.js"; import { formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
@@ -19,7 +19,7 @@ const ATOM = 5, AGAIN = 4; // 切れない固まりの字の行と、続きの�
 const SPECIAL = CLASSES[0];
 const OPERATIONS: readonly (readonly [Operation, string])[] = [["normal", ""], ["training", `訓練${WIDE}`], ["test", `試験${WIDE}`]];
 // 上下の順（P4-WCD-AC01 (3)）。特別警報と危険警報の間の 4 は、川と火山のカードの場所
-const PLACES: Readonly<Record<Operation, readonly number[]>> = { normal: [3, 5, 6], training: [7, 8, 9], test: [10, 11, 12] };
+const PLACES: Readonly<Record<Operation, readonly number[]>> = { normal: [3, 5, 6], training: [0, 1, 2].map((at) => DRILL_PLACE + at), test: [3, 4, 5].map((at) => DRILL_PLACE + at) };
 
 type Tag = Readonly<{ code: string; text: string; token: string }>;
 type Line = { boxes: ShellText[]; names: string; at?: number[] }; // at は、この字の行に在る名前の番目
