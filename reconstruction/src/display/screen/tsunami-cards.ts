@@ -301,13 +301,15 @@ function observationHead(context: Context, report: TsunamiObservationWire, other
   const [long, short] = report.family === "VTSE51" ? (other ? ["別の津波の観測", "別の観測"] : ["海岸の観測", "海岸の観測"]) : other ? ["別の津波の沖合", "別の沖合"] : ["沖合の観測", "沖合の観測"];
   return fitHead("ink-muted", long, short, whenOf(context, report, other));
 }
-function coastSection(context: Context, report: TsunamiObservationWire, other: boolean): Section[] {
+function coastSection(context: Context, report: TsunamiObservationWire, other: boolean, tight: boolean): Section[] {
   const { top } = report, head = observationHead(context, report, other);
   if (top == null) return [];
   const height = heightOf(top.h, top.hCond), value = height?.text ?? "";
   // 「以上」は箱の下の段に折る。枠の内側に入らない高さは、箱に入れない
   const split = (item: string): string[] => (/.以上$/.test(item) ? [item.slice(0, -2), "以上"] : [item]), room = T.box - 2 * T.edge;
   const shown = [value, trimmed(value)].map(split).flatMap((parts) => (["m", "s"] as const).map((size) => ({ parts, size }))).find(({ parts, size }) => value !== "" && fits(wide(parts[0], T.num[size]), room) && (parts.length === 1 || size === "s"));
+  // 場所が足りない日は、箱の下の段の「以上」だけが時計の裏に入り、確かな値に読める。数と同じ行に並べる
+  if (tight && shown != null && shown.parts.length > 1) return offshoreSection(context, report, other);
   const width = INNER - (shown == null ? T.bar : T.box) - T.gap, names = clipped(cutWords(top.name) || "観測点不明", width, 2), important = has("重要", top.cond) ? ["重要"] : [];
   // 名前は、折れるかを決めた字（続く空白を縮めた物）のまま描く。「重要」は名前の後。並ばなければ次の行の頭へ。その時に日が付くと、もう 1 行増える（表 §2）
   const lead = names.length === 1 ? packed([...names, ...important], width, "　") : [...names, ...important], at = maxTime(top.at, context.today);
@@ -339,8 +341,8 @@ function offshoreSection(context: Context, report: TsunamiObservationWire, other
   const rows = [...(fits(wide(joined, SIZE), INNER) ? [joined] : packed(words, INNER, "　")).map((value) => strong(value)), ...(at === "" ? [] : [text(at, null)])];
   return [{ head: observationHead(context, report, other), blocks: [{ over: [], side: null, items: [rows.map((item): Line => [item])] }] }];
 }
-const observationSections = (context: Context, reports: readonly TsunamiObservationWire[], other: boolean): Readonly<{ coast: Section[]; sea: Section[] }> => ({
-  coast: reports.filter(({ family }) => family === "VTSE51").flatMap((report) => coastSection(context, report, other)),
+const observationSections = (context: Context, reports: readonly TsunamiObservationWire[], other: boolean, tight: boolean): Readonly<{ coast: Section[]; sea: Section[] }> => ({
+  coast: reports.filter(({ family }) => family === "VTSE51").flatMap((report) => coastSection(context, report, other, tight)),
   sea: [...reports.flatMap((report) => estimationSections(context, report, other)), ...reports.filter(({ family }) => family === "VTSE52").flatMap((report) => offshoreSection(context, report, other))],
 });
 
@@ -414,16 +416,17 @@ function forecastSections(context: Context, report: TsunamiForecastWire, areas: 
   return [...sections, ...(slight.length === 0 ? [] : [{ head: headOf("forecast", ""), blocks: [{ over: [], side: null, items: slight.map((names) => [[text(names, null)]]) }] }])];
 }
 
-function frontSections(context: Context, snapshot: DisplayWireSnapshot, areas: readonly Area[]): Section[] {
+function frontSections(context: Context, snapshot: DisplayWireSnapshot, areas: readonly Area[], tight = false): Section[] {
   const { picked: { operation, main, others }, picked } = context, { wire } = snapshot.current.tsunami;
-  const own = observationSections(context, observationsOf(snapshot, picked, true), false), far = observationSections(context, observationsOf(snapshot, picked, false), true);
+  const own = observationSections(context, observationsOf(snapshot, picked, true), false, tight), far = observationSections(context, observationsOf(snapshot, picked, false), true, tight);
   const rest = others.map((report) => [report, areasOf(report)] as const), tops = new Set(topAreas([...areas, ...rest.flatMap(([, list]) => list)]).values());
   const unique = (list: readonly Area[]): Area[] => list.map((area) => (tops.has(area) ? area : { ...area, id: undefined }));
   const [first, ...later] = forecastSections(context, main, unique(areas), false);
   const [otherFirst, ...otherLater] = [...far.coast, ...far.sea, ...rest.flatMap(([report, list]) => forecastSections(context, report, unique(list), true))];
   const unknown = wire.forecasts.filter((report) => report.operation === operation).reduce((sum, report) => sum + report.unknownAreas, 0);
   const counts = [...(unknown > 0 ? [`区域不明 ${unknown}`] : []), ...(wire.omittedObservations > 0 ? [`ほかの観測の報 ${wire.omittedObservations}`] : [])];
-  return [...own.coast, ...own.sea, { ...first, fresh: own.sea.length > 0 }, ...later, ...(otherFirst == null ? [] : [{ ...otherFirst, fresh: true }, ...otherLater]),
+  const observed = [...own.coast, ...own.sea], forecasts = [{ ...first, fresh: !tight && own.sea.length > 0 }, ...later];
+  return [...(tight ? [...forecasts, ...observed] : [...observed, ...forecasts]), ...(otherFirst == null ? [] : [{ ...otherFirst, fresh: true }, ...otherLater]),
     ...(counts.length === 0 ? [] : [{ head: null, blocks: [{ over: [], side: null, items: counts.map((value) => [[text(value, null)]]) }] }])];
 }
 
@@ -440,7 +443,8 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
   const top = coastTops(observationsOf(snapshot, picked, true)).reduce<ReturnType<typeof coastTops>[number] | null>((best, item) => (best == null || byHeight(heightOf(item.h, item.hCond), heightOf(best.h, best.hCond)) < 0 ? item : best), null);
   const held = areas.filter((area) => area.kind === kind), fixed = lineWeight(kind) > 1 || top != null ? fixedRows(held, top, tone) : null;
   // 固定の段が折れて増えても、残りの高さが足りなくても、小見出しと 2 行（観測点の箱）は残し、その分だけ上限を越える（AC07 (3)）
-  const sections = frontSections(context, snapshot, areas), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
+  // 固定の段を外す日は、いちばん高い予想の在る区域のページを、観測より先に出す
+  const sections = frontSections(context, snapshot, areas), early = frontSections(context, snapshot, areas, true), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
   // 見出しの時刻には日を付けない（AC10 (12)）
   const when = train === "" ? context.state.word ?? (!context.state.mute && flagged(main) ? UNVERIFIED : null) : null, at = timeOf(main.reportTime), word = when ?? (at == null ? "" : `${at.clock}${train === "" ? " 発表" : ""}`);
   const leadOf = (value: string): number => (train === "" ? 0 : wide(train, C.headText) + 2 * T.gap + T.train) + wide(NAMES[kind], C.headText) + T.gap + wide(value, SIZE) + T.wide;
@@ -450,7 +454,8 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
     // 一覧は、前のページの数も中身も替えないように、別に割って後ろに足す（P4-TSS-AC01 (2)）
     // 下の限りが残らない日は、固定の段を外し、自分の予報区の行を時計の裏に入れない。同じ値は、区域と観測のページに在る（AC02 (8)）
     const pinned = most >= LIMIT ? fixed : null, chrome = FRAME + (pinned == null ? 0 : pinned.height + RULE) + (train === "" ? 0 : L + G);
-    const limit = Math.max(most - chrome, L + G + stack(2)), front = paginate(sections, limit), listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
+    // 外した段は、海岸の観測が在る日だけ、1 ページ目に出す。無い日は、次の区域のページがいちばん高い予想から始まる
+    const limit = Math.max(most - chrome, L + G + stack(2)), front = [...(top != null && fixed != null && pinned == null ? [fixed] : []), ...paginate(most < LIMIT ? early : sections, limit)], listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
     const [page, ...more] = pages.map((page, i): readonly ShellRow[] => {
       const number = train !== "" ? train : pages.length > 1 ? `${i + 1}/${pages.length}` : "";
       return [row(T.frame + T.band + s3, `tsunami-head-${tone}`, group("tsunami-title", ...(train === "" ? [] : [text(train, "tsunami-train")]), text(NAMES[kind], null)),
