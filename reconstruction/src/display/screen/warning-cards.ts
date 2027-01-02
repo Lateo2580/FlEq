@@ -8,7 +8,7 @@ import { areaName } from "./area-names.js"; import { progressOf } from "./client
 import { lines } from "./eew-cards.js";
 import { DRILL_PLACE } from "./layout.js"; import { rainsOf } from "./rains.js"; import type { RainReport, Rains } from "./rains"; import { NO_RIVER_NAME, riverGroups, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
-import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
+import { dayTime, isNews, isResidential, volcanoesOf } from "./volcano-cards.js"; import type { Volcano } from "./volcano-cards"; import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
 
 const { card: C, quakeCard: Q, space, warningCard: W } = LAYOUT;
@@ -23,6 +23,7 @@ const PLACES = {
   warning: { normal: [3, 5, 6], training: [0, 1, 2].map((at) => DRILL_PLACE + at), test: [3, 4, 5].map((at) => DRILL_PLACE + at) }, // 特別警報・危険警報・警報（P4-WCD-AC01 (3)）
   river: { normal: [3.1, 3.2, 5.1, 5.3], training: Array<number>(4).fill(DRILL_PLACE + 2.1), test: Array<number>(4).fill(DRILL_PLACE + 5.1) }, // レベル5・段の分からない川・レベル4・レベル3（P4-RVC-AC01 (3)）
   rain: { normal: [5.2], training: [DRILL_PLACE + 2.3], test: [DRILL_PLACE + 5.3] }, // 記録的短時間大雨と、気象防災速報の要約
+  volcano: { normal: [3.3, 5.4, 6.1], training: [DRILL_PLACE + 2.2, DRILL_PLACE + 2.4, DRILL_PLACE + 2.4], test: [DRILL_PLACE + 5.2, DRILL_PLACE + 5.4, DRILL_PLACE + 5.4] }, // 居住地域・火口周辺の 24 時間の内と後。訓練・試験は境で動かない（P4-VCC-AC02 (6)・AC04 (1)）
 } as const satisfies Readonly<Record<string, Readonly<Record<Operation, readonly number[]>>>>;
 
 type Tag = Readonly<{ code: string; text: string; token: string }>;
@@ -115,25 +116,34 @@ function bodyOf(prefs: readonly Pref[], prefix: string): ShellRow[] {
 }
 
 // 値を取り直している間（P4-WCD-AC06 (1)）。上の中央の「再取得中」の行（frame.ts の domainRows）と同じ条件
-function fetching(snapshot: DisplayWireSnapshot, domains: readonly ("weatherCurrent" | "landslide" | "flood" | "briefing")[]): boolean {
+function fetching(snapshot: DisplayWireSnapshot, domains: readonly ("weatherCurrent" | "landslide" | "flood" | "briefing" | "volcano")[]): boolean {
   const { current, connection } = snapshot; return connection?.state !== "reconnecting" && connection?.state !== "stopped" && domains.some((key) => {
     const state = current[key]?.items?.[0]?.confirmation?.state;
     return progressOf(snapshot, current[key]?.unit) === "running" && (state === "partial" || state === "unconfirmed");
   });
 }
 
-// 小さい「特別警報」のカードの川の行（P4-RVC-AC04 (2)(3)）。字の行は 3 行まで。入らなければ 3 行目が「ほか N」で、落ちるのは発表の古い川から
-const RIVER_TAG: Tag = { code: "", text: "レベル5氾濫", token: "warn-tag-lv5" }, RIVER_LINES = 3;
-function riverRows(five: readonly River[], summary: Rivers["summary"]): ShellRow[] {
-  if (five.length === 0 && summary?.level !== 5) return [];
-  const names = summary == null ? five.map(({ name }) => shrink(name, 6, "", C.text)) : [NO_RIVER_NAME], joined = isOneLine(RIVER_TAG.text + WIDE + names[0], C.text, INNER - BOX) ? 1 : 0;
-  const room = RIVER_LINES - 1 + joined, kept = names.length <= room ? names : [...names.slice(0, room - 1), `ほか ${names.length - room + 1}`];
-  const [height, texts] = block([{ boxes: [tagText(RIVER_TAG, RIVER_TAG.text)], names: joined === 1 ? WIDE + kept[0] : "" }, ...kept.slice(joined).map((name) => ({ boxes: [], names: name }))]);
-  return [row(null, height, texts)];
+// 小さい「特別警報」のカードの、川と火山の行（P4-RVC-AC04 (2)(3)、P4-VCC-AC04 (3)）。字の行は合わせて 3 行まで。入らなければ「ほか N」で、落ちるのは発表の古い物から
+type Small = Readonly<{ tag: Tag; names: readonly string[]; at: number | null; fixed: boolean }>; // fixed は、名前を出せない事を書く行（川の要約）
+const RIVER_TAG: Tag = { code: "", text: "レベル5氾濫", token: "warn-tag-lv5" }, VOLCANO_TAG: Tag = { code: "", text: "噴火警報", token: "warn-tag-lv5" }, RIVER_LINES = 3;
+const joins = ({ tag, names }: Small): boolean => isOneLine(tag.text + WIDE + names[0], C.text, INNER - BOX);
+function smallRow(own: Small, count: number): ShellRow {
+  const { tag, names } = own, joined = joins(own) ? 1 : 0, room = count - 1 + joined, tagged = (word: string): Line => ({ boxes: [tagText(tag, tag.text)], names: word === "" ? "" : WIDE + word });
+  const kept = names.length <= room ? names : [...names.slice(0, room - 1), `ほか ${names.length - room + 1}`];
+  // 名前が 1 つも残らない時は、名前の代わりに数
+  const [height, texts] = block(names.length > room && room < 2 ? [tagged(`${names.length} 件`)] : [tagged(joined === 1 ? kept[0] : ""), ...kept.slice(joined).map((name) => ({ boxes: [], names: name }))]);
+  return row(null, height, texts);
+}
+function riverRows(five: readonly River[], summary: Rivers["summary"], volcanoes: readonly Volcano[]): ShellRow[] {
+  const river: Small[] = summary?.level === 5 ? [{ tag: RIVER_TAG, names: [NO_RIVER_NAME], at: summary.updatedAt, fixed: true }] : five.length === 0 ? [] : [{ tag: RIVER_TAG, names: five.map(({ name }) => shrink(name, 6, "", C.text)), at: five[0].at, fixed: false }];
+  const volcano: Small[] = volcanoes.length === 0 ? [] : [{ tag: VOLCANO_TAG, names: volcanoes.map(({ name }) => shrink(name, 6, "", C.text)), at: volcanoes[0].at, fixed: false }];
+  const all = [...river, ...volcano].sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || 0), wide = all.find(({ fixed }) => fixed) ?? all.find((own) => own.names.length > 1 || !joins(own));
+  return all.map((own) => smallRow(own, all.length === 1 ? RIVER_LINES : own === wide ? 2 : 1));
 }
 
-function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, faulty }: Warnings, { rivers, summary: flood }: Rivers): (() => ShellCard)[] {
-  const again = fetching(snapshot, ["weatherCurrent", "landslide"]), five = rivers.filter((river) => river.operation === "normal" && river.level === 5), floodRows = riverRows(five, flood);
+function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, faulty }: Warnings, { rivers, summary: flood }: Rivers, nowMs: number): (() => ShellCard)[] {
+  const again = fetching(snapshot, ["weatherCurrent", "landslide"]), five = rivers.filter((river) => river.operation === "normal" && river.level === 5), hasFlood = five.length > 0 || flood?.level === 5;
+  const volcanoes = volcanoesOf(snapshot).volcanoes.filter((own) => own.operation === "normal" && isResidential(own)).sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || 0), floodRows = riverRows(five, flood, volcanoes);
   const base = { column: "right", slot: null, mayHide: false, token: "warn-card", inner: null, report: null, cancelHeight: null, opened: null } as const;
   const headOf = (title: string, level: boolean, time: string): ShellRow =>
     row(null, Q.head, [group("warn-title", [...(level ? [text("レベル4", "warn-level")] : []), text(title)]), text(time, "text-sub")], [], "warn-head");
@@ -158,8 +168,9 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
     const head = headOf(prefix + cls.title, operation === "normal" && cls.level === "lv4", time), place = PLACES.warning[operation][i];
     if (small) make.push(() => {
       // 時刻と「再取得中」は、このカードに載っている物の分だけで決める（P4-RVC-AC04 (4)）
-      const top = [latest, ...(floodRows.length === 0 ? [] : [formatJst(five[0]?.at ?? flood?.updatedAt ?? null)])].reduce((a, b) => (/^\d/.test(b) && b > a ? b : a), "");
-      const busy = (prefs.length > 0 && again) || (floodRows.length > 0 && fetching(snapshot, ["flood"])), own = headOf(cls.title, false, busy ? "再取得中" : top === "" ? "時刻不明" : top.slice(11, 16));
+      const top = [latest, ...(hasFlood ? [formatJst(five[0]?.at ?? flood?.updatedAt ?? null)] : [])].reduce((a, b) => (/^\d/.test(b) && b > a ? b : a), ""), erupted = volcanoes[0]?.at ?? null, volcanic = dayTime(erupted, nowMs);
+      const time = volcanic !== "" && formatJst(erupted) >= top ? volcanic : top === "" ? "時刻不明" : top.slice(11, 16); // 噴火警報の時刻なら、今日以外は日付（P4-VCC-AC04 (4)）
+      const busy = (prefs.length > 0 && again) || (hasFlood && fetching(snapshot, ["flood"])) || (volcanoes.length > 0 && fetching(snapshot, ["volcano"])), own = headOf(cls.title, false, busy ? "再取得中" : time);
       const kinds = new Map<string, { tag: Tag; names: string[] }>();
       for (const pref of prefs) for (const tag of new Map(pref.sets.flatMap((set) => set.tags).map((item) => [item.code + item.text, item])).values()) {
         const key = tag.code + tag.text, held = kinds.get(key) ?? { tag, names: [] };
@@ -175,11 +186,12 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
   return make;
 }
 
-// 同じ値は、受けた時も描く時も同じカードを返す（津波のカードと同じ）。カードは届いた値だけで決まり、時計を読まない。作れないカードは覚えず、毎回例外にする
+// 同じ値は、受けた時も描く時も同じカードを返す（津波のカードと同じ）。カードは届いた値と、小さいカードの日付を決める今日の日付で決まる。作れないカードは覚えず、毎回例外にする
 const keep = (make: () => ShellCard): (() => ShellCard) => { let card: ShellCard | null = null; return () => (card ??= make()); };
-let made: Readonly<{ snapshot: DisplayWireSnapshot; cards: ReturnType<typeof cardsOf> }> | null = null;
-const warningCards: ShellCardSource = (snapshot) => {
-  if (made?.snapshot !== snapshot) made = { snapshot, cards: cardsOf(snapshot, warningsOf(snapshot), riversOf(snapshot)).map(keep) };
+let made: Readonly<{ snapshot: DisplayWireSnapshot; today: string; cards: ReturnType<typeof cardsOf> }> | null = null;
+const warningCards: ShellCardSource = (snapshot, nowMs) => {
+  const today = formatJst(nowMs).slice(0, 10);
+  if (made?.snapshot !== snapshot || made.today !== today) made = { snapshot, today, cards: cardsOf(snapshot, warningsOf(snapshot), riversOf(snapshot), nowMs).map(keep) };
   return made.cards;
 };
 
@@ -212,8 +224,10 @@ function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
     if (before == null || after == null) return true;
     const held = new Set([...shownIn(warningsOf(before)), ...riversIn(riversOf(before)), ...rainsIn(rainsOf(before))]);
     for (const item of [...shownIn(warningsOf(after)), ...riversIn(riversOf(after)), ...rainsIn(rainsOf(after))]) if (!held.has(item)) return true;
-    return false;
+    // 火山は、新着と同じ比べ（P4-VCC-AC07）
+    const was = volcanoesOf(before), now = volcanoesOf(after), known = new Map(was.volcanoes.map((own) => [own.id, own]));
+    return (now.summary != null && was.summary == null) || now.volcanoes.some((own) => isNews(known.get(own.id), own));
   } catch { return true; }
 }
 
-export { addsWarning, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, rainGroups, row, shrink, sortTags, text, UNKNOWN, warningCards, WIDE };
+export { addsWarning, cityName, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, rainGroups, row, shrink, sortTags, text, UNKNOWN, warningCards, WIDE };

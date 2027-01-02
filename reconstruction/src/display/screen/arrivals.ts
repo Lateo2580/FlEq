@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { riverGroups, riversOf, type RiverGroups } from "./rivers.js"; import { rainsOf } from "./rains.js"; import { rainGroups } from "./warning-cards.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { isNews, newsId, volcanoesOf } from "./volcano-cards.js"; import type { Volcano } from "./volcano-cards"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { riverGroups, riversOf, type RiverGroups } from "./rivers.js"; import { rainsOf } from "./rains.js"; import { rainGroups } from "./warning-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -129,5 +129,15 @@ function rainArrivals(last: ReadonlySet<string> | null, snapshot: DisplayWireSna
   return { seen, fresh: last == null ? [] : [...seen].filter((group) => !held.has(group)), gone: [...held].filter((group) => !seen.has(group)) };
 }
 
-export { arrivals, rainArrivals, riverArrivals, tsunamiArrivals, warningArrivals };
-export type { Arrived, SeenQuakes, SeenRivers, SeenTsunami, SeenWarnings };
+// ---- 火山（P4-VCC-AC06）----
+type SeenVolcanoes = ReadonlyMap<string, Volcano>; // 組の字ごとの、最後に比べた火山
+// 値の全体を読めない間と要約の間は、覚えた物を変えない。1 つだけ読めない火山は、無くなったと見る（川と同じ。P4-VCC-AC06 (3)）
+function volcanoArrivals(last: SeenVolcanoes | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenVolcanoes }> {
+  const { volcanoes, read } = volcanoesOf(snapshot);
+  if (!read) return { seen: last ?? new Map(), fresh: [], gone: [] };
+  const now = new Map(volcanoes.filter(({ operation }) => operation === "normal").map((own) => [newsId(own), own]));
+  return { seen: now, fresh: last == null ? [] : [...now].filter(([id, own]) => isNews(last.get(id), own)).map(([id]) => id), gone: [...last?.keys() ?? []].filter((id) => !now.has(id)) };
+}
+
+export { arrivals, rainArrivals, riverArrivals, tsunamiArrivals, volcanoArrivals, warningArrivals };
+export type { Arrived, SeenQuakes, SeenRivers, SeenTsunami, SeenVolcanoes, SeenWarnings };

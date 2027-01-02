@@ -288,6 +288,11 @@
   .fx-warn-line { display: block; height: var(--quake-card-line); }
   .fx-warn-line.is-first { margin-top: var(--space-s2); }
   .fx-warn-title.is-drill { font-size: var(--rain-card-drill); } .fx-warn-line.is-rain { display: flex; } .fx-rain-amount { flex: none; width: var(--rain-card-amount); font-weight: 700; } .fx-rain-place { flex: 1; } .fx-rain-time { flex: none; color: var(--c-ink-muted); } /* 大雨のカード（P4-HRC-AC02 (1)）。訓練・試験の見出しは、40px では時刻と並ばない */
+  /* 噴火警報のカード（P4-VOLCANO-CARD-001）。見出しは本文の 1 行目の中に在るので、行が上へずれた分を内側の余白で戻し、ほかのカードの見出しと同じ場所にする */
+  .fx-volcano-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-s4); box-sizing: border-box; height: var(--quake-card-head); padding-top: calc(2 * (var(--quake-card-pad-y) + var(--card-border))); line-height: 1.25; }
+  .fx-volcano-sub { display: flex; align-items: center; gap: var(--space-s3); } .fx-volcano-name { display: flex; justify-content: space-between; }
+  .fx-volcano-level { padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); color: var(--c-ink-dark); font-size: var(--card-text); line-height: var(--quake-card-line); }
+  .fx-volcano-level.is-5 { background: var(--c-volcano-5); } .fx-volcano-level.is-4 { background: var(--c-volcano-4); } .fx-volcano-level.is-3 { background: var(--c-volcano-3); } .fx-volcano-level.is-2 { background: var(--c-volcano-2); }
   /* 新着の行（P4-WNA-AC05）。字の行だけで、府県の見出しは入れない。左右へ広げた分は内側の余白で戻し、字の場所を保つ */
   .fx-warn-row.is-lit > .fx-warn-line { margin-left: calc(-1 * var(--quake-card-lit-x)); margin-right: calc(-1 * var(--quake-card-lit-x)); padding: 0 var(--quake-card-lit-x); background: var(--c-surface-edge); }
   .fx-warn-tag { display: inline-block; margin-right: var(--warning-card-gap); padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-weight: 700; vertical-align: top; }
