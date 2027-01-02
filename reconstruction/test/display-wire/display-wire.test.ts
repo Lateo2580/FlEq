@@ -127,7 +127,7 @@ describe("P4-DW-T01 contractBoundary: the protected three, the notices and the c
     const shell: Required<Omit<DisplayWireSnapshot, "current">> = { schemaVersion: "p4-display-wire-v3", streamId: x(256), sequence: MS, generatedAt: x(27),
       semanticRevision: JSON.stringify(Object.keys(domains).map(() => String(MS))), connection, worker, persistence: perUnit(failed), recovery,
       channels: { desktop: "unavailable", sound: "unavailable" }, notices: [], removals: Object.fromEntries(Object.entries(removalNames).map(([unit, name]) => [unit, { items: Array.from({ length: 4 }, () => ({ ...removal, name })), omitted: MS }])),
-      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] }, tsunamiBlink: false, scale: 100 } };
+      losses: { ...perUnit(loss), "U-E": { ...loss, eewWindow: { count: MS, from: MS, to: MS } } }, host: { failure: "startUncertain", lostFrameAt: MS, faults: Array.from({ length: 4 }, () => ({ place: "weatherCurrent" as const, kind: "unresponsive" as const })), home: { pref: "09", city: "0920600", weather: "0920601", eew: "310", tsunami: ["102", "111"] }, tsunamiBlink: false, scale: 100, clock: "unverified" } };
     const commonOf = (value: object) => Buffer.byteLength(JSON.stringify({ ...value, current: domains })) - Object.keys(domains).length + 16_384 - "null".length;
     const { removals: _removals, losses: _losses, host: _host, ...rest } = shell;
     const common = { legacy: commonOf({ ...rest, schemaVersion: 1 }), sum: commonOf(shell) };
@@ -1605,7 +1605,9 @@ it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the
   const step = (host?: DisplayHostView): DisplayHostView | "unchanged" => {
     const result = projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, host }, state);
     state = result.state;
-    return result.kind === "projected" ? result.snapshot.host : "unchanged";
+    if (result.kind !== "projected") return "unchanged";
+    expect(result.urgent).toBe(false); // P4-ECM-AC02 (3): host の値だけの変化は、すぐの公開にしない
+    return result.snapshot.host;
   };
   const none: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] };
   expect([step(), step(structuredClone(none))]).toEqual([none, "unchanged"]);
@@ -1620,6 +1622,9 @@ it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the
     ["処理が止まる", { failure: "network", lostFrameAt: 2, faults: [stopped] }, true], ["別の処理が応答しない", { failure: "network", lostFrameAt: 2, faults: [stopped, silent] }, true],
     ["応答しない処理が止まる", { failure: "network", lostFrameAt: 2, faults: [stopped, { ...silent, kind: "stopped" }] }, true], ["1 つ減る", { failure: "network", lostFrameAt: 2, faults: [stopped] }, true],
     ["場所だけが替わる", { failure: "network", lostFrameAt: 2, faults: [{ place: "seismic", kind: "stopped" }] }, true],
+    // P4-ECM-T03 契約境界（P4-ECM-AC02 (1)(5)）: 時計の欄だけが現れる・無くなる
+    ["時計が合わなくなる", { failure: "network", lostFrameAt: 2, faults: [{ place: "seismic", kind: "stopped" }], clock: "unverified" }, true],
+    ["時計を確かめ終える", { failure: "network", lostFrameAt: 2, faults: [{ place: "seismic", kind: "stopped" }] }, true],
   ] as const) {
     const want = { ...host, faults: host.faults.map((fault) => (fault === stopped ? sent : fault)) };
     expect([name, step(host), step(structuredClone(host))]).toEqual([name, published ? want : "unchanged", "unchanged"]);

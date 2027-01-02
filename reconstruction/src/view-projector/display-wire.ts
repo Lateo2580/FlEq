@@ -1338,11 +1338,11 @@ function hiddenNotices(previous: ReadonlySet<string>, byUnit: ReadonlyMap<Runtim
 
 // 欄ごとに写すので、host が渡す object に時刻などが付いていても画面へは出ない（P4-SN-AC01 (1)）。home だけは、cli/region.ts が番号だけで組んだ値をそのまま渡す（P4-RGN-AC04 (2)）。
 function hostWire(host: DisplayHostView | undefined): DisplayHostView {
-  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }), ...(host?.tsunamiBlink == null ? {} : { tsunamiBlink: host.tsunamiBlink }), ...(host?.scale == null ? {} : { scale: host.scale }) };
+  return { failure: host?.failure ?? null, lostFrameAt: host?.lostFrameAt ?? null, faults: (host?.faults ?? []).map(({ place, kind }) => ({ place, kind })), ...(host?.home == null ? {} : { home: host.home }), ...(host?.tsunamiBlink == null ? {} : { tsunamiBlink: host.tsunamiBlink }), ...(host?.scale == null ? {} : { scale: host.scale }), ...(host?.clock == null ? {} : { clock: host.clock }) };
 }
 // failure は繋ぎ直しの試みのたびに変わりうるので、画面が理由を読む状態（1 度も繋がっていない・キーを断られた）が前か後にある時だけ公開のきっかけにする（P4-SN-AC01 (2)）。
 const readsFailure = (host: DisplayHostView): boolean => host.lostFrameAt == null || host.failure === "authRejected";
-const sameHost = (left: DisplayHostView, right: DisplayHostView): boolean => left.lostFrameAt === right.lostFrameAt
+const sameHost = (left: DisplayHostView, right: DisplayHostView): boolean => left.lostFrameAt === right.lostFrameAt && left.clock === right.clock
   && (left.failure === right.failure || !readsFailure(left) && !readsFailure(right))
   && left.faults.length === right.faults.length && left.faults.every((fault, index) => fault.place === right.faults[index].place && fault.kind === right.faults[index].kind);
 

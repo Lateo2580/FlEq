@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "1931afe89714ded8a8e6966428fd1861e45c34cfa9205e1d5ce166b70c6bb463",
+    "sha256": "503ef76c2a2841ea8345e55218e26b754df618ec7d788cc59f8fbaf7f4ba5bb9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -451,7 +451,7 @@
       "設定した地域（行・札・設定した地域の予測震度の比べ〔AC07 (5)〕・3 件以上の小さいカードの EewMini に ks が無いこと）: P4-EEW-HOME-ROW-001 が受けた（前は R0 と書いた。計画 §12.3）",
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: 発注 1c（P4-EEW-D-SCOPE-1C）",
       "取消のカードを下ろす（DS-EEWS-15、作者 2026-12-04 19:33。2026-12-06 18:49 のページ B の問い 2・3 の答えは spec に行が無い、P4-EEW2-D-CANCEL-LOWER）: P4-EEW-CANCEL-CARD-001 が受けた。1b の間は、右の列で取消のカードより下のカードは暗くならず、ずれない（作者の裁定 2026-12-15 夜、判断カード e0-cancel-interim の A）。S0 の列のカードの入力の条件（P4-DISPLAY-SHELL-001 の AC05 (7)）を読んでから起草する",
-      "時計未確認の印を画面へ運ぶ口と描画（P4-EEW-D-CLOCK-MARK=A）: 発注 1c（計画:122。統合担当の決め 2026-12-15 発注前点検）。壁時計の確かめ（wallBasis）は画面の型と screen の src に無く（起草の grep で 0 件）、recovery.eewUnverified は切れていた間の EEW の札（p2-snapshot-sse.types.ts の DisplayRecoveryView）で別の物。運ぶ口は p3-clock-check.json の Q-CK-MARK が段 4 に送った口",
+      "時計未確認の印を画面へ運ぶ口と描画（P4-EEW-D-CLOCK-MARK=A）: 発注 1c（P4-EEW-CLOCK-MARK-001、計画:122。統合担当の決め 2026-12-15 発注前点検）。壁時計の確かめ（wallBasis）は画面の型と screen の src に無く（起草の grep で 0 件）、recovery.eewUnverified は切れていた間の EEW の札（p2-snapshot-sse.types.ts の DisplayRecoveryView）で別の物。運ぶ口は p3-clock-check.json の Q-CK-MARK が段 4 に送った口",
       "時間で戻すかと下げたカードの寿命（ページ L の案ウ）: 答えの外。spec の DS-LAYER-50 の残り",
       "値が無くなる続報のときに下げたカードを戻すか（spec の DS-OPEN-134 の (5)。→ P4-EHR-AC05 で、戻さないと決めた）、ずれた D と設定した地域の名前の箱の重なり、開いたカードに一部覆われた緊急地震速報のカードに名前の箱を出すか（DS-OPEN-134 の (6) の残り）: 決めない",
       "ページを送る動き（時間・押下）: S1。本契約はページの割りと表示だけ",

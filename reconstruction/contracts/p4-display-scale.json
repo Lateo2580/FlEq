@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "0d19193b3901ac6154deb76563513883f834439c",
-    "sha256": "4fcff726cb6746739cec7cc1b38d681161f1d3f3d6b460bd978c2219dd1fb119",
+    "sha256": "951984a997165184a55590541c8cb83c1ac89f6c0d8c6863dd1fa4df392af565",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -320,9 +320,9 @@
       {
         "id": "P4-DSC-RES-01",
         "target": "新しい経路の共通部（12 分野の中身とお知らせの中身を除いた snapshot）の型の最大",
-        "limit": 62093,
-        "unit": "byte（今の 62,081〔欄 tsunamiBlink を含む〕に、欄 scale の最大の 12 を足した数）",
-        "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,807）は変わらない。上限で落ちる物は無い（AC06 (16) を除く）。予約 65,536 の残りは 3,443",
+        "limit": 62114,
+        "unit": "byte（今の 62,081〔欄 tsunamiBlink を含む〕に、欄 scale の最大の 12 を足した数。その後、P4-EEW-CLOCK-MARK-001 の欄 clock が 21 を足した）",
+        "scope": "古い経路には載らない。共通部は 65,536 を下限に数えるので、newPath.sum（588,831）・NEW_PATH_FIXED_BOUND・全体の余り（424,705。P4-NATIONAL-TIME-001 の分の 102 を引いた後の数）は変わらない。上限で落ちる物は無い（AC06 (16) を除く）。予約 65,536 の残りは 3,422",
         "source": "p4-display-wire-max.mjs に欄を足して流した値（2026-12-31、main の ffc15b1d の上）。後の script の数と違ったら担い手は報告し、検収で統合担当がこの行を直す"
       }
     ],

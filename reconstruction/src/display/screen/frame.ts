@@ -308,6 +308,7 @@ function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, si
   const unverified = recovery?.eewUnverified; let failed = false; const read = (make: () => ShellRow[]): ShellRow[] => { try { return make(); } catch { failed = true; return []; } };
   const rows = {
     strong: [...(host == null ? [] : read(() => faultRows(host.faults))), ...(host != null && connection?.state === "reconnecting" ? read(() => [receivingRow(host, nowMs, foldAt)]) : []),
+      ...(host?.clock === "unverified" ? [strong("時計未確認")] : []), // 受信の行のすぐ下（P4-ECM-D-ORDER）
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
     quiet: [...(unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)]), ...read(() => domainRows(snapshot, silent))],
