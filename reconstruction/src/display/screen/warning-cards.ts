@@ -6,7 +6,7 @@ import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, Shell
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { lines } from "./eew-cards.js";
-import { DRILL_PLACE } from "./layout.js"; import { NO_RIVER_NAME, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
+import { DRILL_PLACE } from "./layout.js"; import { NO_RIVER_NAME, riverGroups, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
@@ -191,14 +191,9 @@ function* shownIn({ areas, summaries }: Warnings): Generator<string> {
   for (const { domain, severity } of summaries) if (CLASSES.some((cls) => cls.severity === severity)) yield [domain, severity].join("|");
 }
 
-// 川の分（P4-RVC-AC10 (1)）。川の id は運用区分を含む。電文の名前は区切りの字を含みうるので、組ごとに JSON にする
+// 川の分（P4-RVC-AC10 (1)）。川の id は運用区分を含む。組は新着と同じ物で、段が替われば別の組と見る（P4-RVA-AC05 (1)）
 function* riversIn({ rivers, summary }: Rivers): Generator<string> {
-  for (const { id, level, prefs, unknown, overflow } of rivers) {
-    yield JSON.stringify(["river", level, id]);
-    for (const { name, cities, lost } of prefs) for (const city of [...cities, ...(lost > 0 ? [null] : [])]) yield JSON.stringify(["river", level, id, name, city]);
-    if (unknown != null) yield JSON.stringify(["river", id, "レベル不明"]);
-    if (overflow) yield JSON.stringify(["river", id, "氾濫発生"]);
-  }
+  for (const { stage, own, cities } of rivers.map(riverGroups)) for (const group of [...own, ...cities]) yield `${stage}${group}`;
   if (summary != null) yield JSON.stringify(["flood", summary.level]);
 }
 

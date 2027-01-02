@@ -10,8 +10,10 @@ type RiverPref = Readonly<{ name: string | null; cities: readonly string[]; lost
 // unknown は段の分からない組が在る時の種別の名前（名前が無ければ空）。omitted は送る時に省いた地区の数。at は発表の時刻（epoch ms）で、読めなければ null
 type River = Readonly<{ id: string; operation: Operation; level: RiverLevel; name: string; unknown: string | null; overflow: boolean; prefs: readonly RiverPref[]; omitted: number; at: number | null }>;
 type RiverSummary = Readonly<{ level: RiverLevel; updatedAt: number | null }>;
-// faulty は、使う欄が欠けるか型の違う川が在るか、値の全体を読めない事（P4-RVC-AC06 (4)）
-type Rivers = Readonly<{ rivers: readonly River[]; summary: RiverSummary | null; faulty: boolean }>;
+// faulty は、使う欄が欠けるか型の違う川が在るか、値の全体を読めない事（P4-RVC-AC06 (4)）。whole は、川の並びの全体を読めた事。要約と、全体を読めない値では偽で、1 つの川だけを読めない時は真（P4-RVA-AC02 (3)(5)）
+type Rivers = Readonly<{ rivers: readonly River[]; summary: RiverSummary | null; faulty: boolean; whole: boolean }>;
+// 川 1 つの、新着と枠の比べの組（P4-RVA-AC01 (1)）。own は川・「レベル不明」・「氾濫発生」。stage は段の順で、大きいほど上
+type RiverGroups = Readonly<{ stage: number; own: readonly string[]; cities: readonly string[] }>;
 
 const NO_RIVER_NAME = "川の名前を表示できません";
 const SEVERITIES: ReadonlyMap<unknown, RiverLevel> = new Map([["specialWarning", 5], ["danger", 4], ["warning", 3]]);
@@ -68,26 +70,34 @@ function build(value: DisplayWireSnapshot["current"]["flood"]): Rivers {
     among(operation, "normal"); among(highestSeverity, null, "none", "below", "forecast", "advisory", "warning", "danger", "specialWarning");
     if (updatedAt !== null && typeof updatedAt !== "number") throw new TypeError("river summary");
     const level = SEVERITIES.get(highestSeverity) ?? null;
-    if (level != null) return { rivers: [], faulty: false, summary: { level, updatedAt } }; // 数は使わない。壊れていても、警報以上の要約は出す
+    if (level != null) return { rivers: [], faulty: false, whole: false, summary: { level, updatedAt } }; // 数は使わない。壊れていても、警報以上の要約は出す
     const unknown = unknownCode.unknown === undefined ? 0 : unknownCode.unknown;
     if (!Number.isSafeInteger(unknown) || unknown < 0) throw new TypeError("river unknown count");
-    return { rivers: [], faulty: false, summary: unknown >= 1 ? { level, updatedAt } : null };
+    return { rivers: [], faulty: false, whole: false, summary: unknown >= 1 ? { level, updatedAt } : null };
   }
   if (value.delivery !== "full") throw new TypeError("river delivery");
   const rivers: River[] = [];
   let faulty = false;
   for (const item of list(value.wire.items)) try { const river = readRiver(item); if (river != null) rivers.push(river); } catch { faulty = true; }
   // 発表の新しい順。時刻の読めない川は最後（P4-RVC-D-ORDER）。どちらも読めなければ差は NaN で、id の順になる
-  return { rivers: rivers.sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || (a.id < b.id ? -1 : 1)), summary: null, faulty };
+  return { rivers: rivers.sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || (a.id < b.id ? -1 : 1)), summary: null, faulty, whole: true };
 }
 
 // 同じ値は、受けた時も描く時も同じ object で来る
 const built = new WeakMap<DisplayWireSnapshot, Rivers>();
 function riversOf(snapshot: DisplayWireSnapshot): Rivers {
   let held = built.get(snapshot);
-  if (held == null) { try { held = build(snapshot.current.flood); } catch { held = { rivers: [], summary: null, faulty: true }; } built.set(snapshot, held); }
+  if (held == null) { try { held = build(snapshot.current.flood); } catch { held = { rivers: [], summary: null, faulty: true, whole: false }; } built.set(snapshot, held); }
   return held;
 }
 
-export { NO_RIVER_NAME, riversOf };
-export type { River, RiverLevel, Rivers };
+// 組の字。川だけなら at は無く、市町村は府県と市町村（欠けた字は null）。電文の名前は区切りの字を含みうるので JSON にする。カードの行の id とは重ならない
+const riverGroup = ({ id }: River, ...at: readonly (string | null)[]): string => JSON.stringify(["river", id, ...at]);
+const STAGES: readonly RiverLevel[] = [3, 4, null, 5]; // P4-RVA-AC01 (3)
+function riverGroups(river: River): RiverGroups {
+  return { stage: STAGES.indexOf(river.level), own: [riverGroup(river), ...(river.unknown == null ? [] : [riverGroup(river, "レベル不明")]), ...(river.overflow ? [riverGroup(river, "氾濫発生")] : [])],
+    cities: river.prefs.flatMap(({ name, cities, lost }) => [...cities, ...(lost > 0 ? [null] : [])].map((city) => riverGroup(river, name, city))) };
+}
+
+export { NO_RIVER_NAME, riverGroup, riverGroups, riversOf };
+export type { River, RiverGroups, RiverLevel, Rivers };

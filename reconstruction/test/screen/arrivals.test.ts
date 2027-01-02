@@ -3,10 +3,11 @@ import { describe, expect, it } from "vitest";
 import type { ShellClientState } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { areaName } from "../../src/display/screen/area-names";
-import { arrivals, tsunamiArrivals, warningArrivals } from "../../src/display/screen/arrivals";
+import { arrivals, riverArrivals, tsunamiArrivals, warningArrivals } from "../../src/display/screen/arrivals";
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { screenFrame } from "../../src/display/screen/frame";
 import { arrivePages, nextPages, settlePages, type PageState } from "../../src/display/screen/pages";
+import { addsWarning } from "../../src/display/screen/warning-cards";
 import { emptyTsunami, fixture, projected, wire } from "../display-wire/display-wire-fixture";
 import { clock, decodeFixture, receive } from "../tsunami-unit/tsunami-fixture";
 
@@ -235,5 +236,51 @@ describe("P4-WNA-T01 新着の警報の組の判定", () => {
     expect([lit(), first, pages.right?.seconds]).toEqual([["四街道市"], draw().rowPages["warn:1222800:9"], -1]);
     for (let second = 1; second <= 13 + 12 * (count - 1); second++) { pages = nextPages(pages, draw(), new Map()); paint(); if (lit().includes("横須賀市")) seen.set(pages.right?.page ?? -1, lit().length); }
     expect([...seen]).toEqual([[draw().rowPages["warn:1420100:3"], 3]]);
+  });
+});
+
+// P4-RVA-T01 受入条件（P4-RVA-AC01・AC02・AC05）。見本 16_00_01 → 16_00_02 の列は、電文を通す所の在る river-cards.test.ts（P4-RVA-T02）に置く
+describe("P4-RVA-T01 新着の川の組の判定", () => {
+  // level の null は段の分からない川。cities が空なら地区の並びを持たない。null の市町村は欠けた地区
+  type River = Readonly<{ id?: string; level: number | null; cities?: readonly (string | null)[]; over?: true; lost?: true; op?: string; time?: string; name?: string; torn?: true }>;
+  type Value = readonly River[] | "summary" | "broken" | "throws";
+  const wireOf = ({ id = "a", level, cities = [], over, lost, op = "normal", time = "08:00", name = "川", torn }: River) => ({ id, op, title: null, time: `2026-06-03T${time}:00+09:00`, k: "flood.event", facts: [["areaName", name]],
+    lists: torn ? null : [...[...(level == null ? [] : [level]), ...(level == null || lost ? [null] : [])].map((value) => ({ role: "kinds", label: null, cols: [], facts: [["level", value]], rows: [], omitted: 0 })),
+      ...(cities.length === 0 ? [] : [{ role: "inundation", cols: ["prefecture", "city"], facts: [], rows: cities.map((city) => ["1", "地区", "三重県", city]), omitted: 0 }])], special: { kind: "floodSeries", ...(over ? { overflow: true } : {}) } });
+  function snapshotOf(value: Value): DisplayWireSnapshot {
+    if (value === "throws") return null as unknown as DisplayWireSnapshot; // 読み取りの中の例外は、全体を読めない値になる。その外で投げる値
+    const own = { operation: "normal", highestSeverity: null, updatedAt: null, unknownCode: {} }, domain = { contentRevision: "1", items: [own], delivery: "full", wire: { items: [] as unknown } };
+    return { current: { weatherCurrent: domain, landslide: domain, flood: value === "summary" ? { ...domain, delivery: "summary", items: [{ ...own, highestSeverity: "danger" }] } : { ...domain, wire: { items: value === "broken" ? "字" : value.map(wireOf) } } } } as unknown as DisplayWireSnapshot;
+  }
+  const word = (group: string): string => { const [, id, ...rest] = JSON.parse(group) as [string, string, ...(string | null)[]]; return id + (rest.length === 0 ? "" : rest[rest.length - 1] ?? "区域不明"); };
+  const state = (snapshot: DisplayWireSnapshot): ShellClientState => ({ snapshot, unsupported: false, changed: [], detail: null });
+  // 2 つ目の値からの、新着の組・やめる組・設定の枠が閉じるか。枠を見ない列は null
+  type Want = readonly [fresh: string, gone: string, closes: boolean | null];
+  const S = ["津市", "松阪市"], ALL = "a a津市 a松阪市", a = (level: number | null, cities: readonly (string | null)[] = S, more: Partial<River> = {}): Value => [{ level, cities, ...more }];
+  const table: readonly (readonly [string, readonly Value[], readonly Want[]])[] = [
+    ["無い → 3", [[], a(3)], [[ALL, "", true]]], ["2 → 3", [a(2), a(3)], [[ALL, "", true]]], ["4 → 5", [a(4), a(5)], [[ALL, "", true]]], ["4 → 3 → 4", [a(4), a(3), a(4)], [["", "", true], [ALL, "", true]]],
+    ["4 → 3 と同時に市町村", [a(4, ["津市"]), a(3)], [["a松阪市", "", true]]], ["5 → 4 と同時に氾濫発生", [a(5), a(4, S, { over: true })], [["a氾濫発生", "", true]]], ["5 のまま氾濫発生", [a(5), a(5, S, { over: true })], [["a氾濫発生", "", true]]],
+    ["3 のまま市町村", [a(3), a(3, [...S, "伊勢市"])], [["a伊勢市", "", true]]], ["3 のまま区域不明。2 つ目は同じ組", [a(3), a(3, [...S, null]), a(3, [...S, null, null])], [["a区域不明", "", true], ["", "", false]]],
+    ["3 のままレベル不明", [a(3), a(3, S, { lost: true })], [["aレベル不明", "", true]]], ["4 → 不明 → 4", [a(4), a(null), a(4)], [["a aレベル不明 a津市 a松阪市", "", true], ["", "aレベル不明", true]]], ["不明 → 5", [a(null), a(5)], [[ALL, "aレベル不明", true]]],
+    ["時刻と名前だけ", [a(4), a(4, S, { time: "08:20", name: "別の字" })], [["", "", false]]], ["市町村が減る", [a(4), a(4, ["津市"])], [["", "a松阪市", false]]],
+    ["5 → 2 → 5", [a(5), a(2), a(5)], [["", ALL, false], [ALL, "", true]]], ["解除", [a(5), []], [["", ALL, false]]],
+    ["最初が要約", ["summary", a(4)], [[ALL, "", true]]], ["最初が読めない", ["broken", a(4)], [[ALL, "", true]]],
+    ["読めない値をはさむ", [a(4), "broken", a(4)], [["", "", false], ["", "", true]]], ["読めない値の後に 5", [a(4), "broken", a(5)], [["", "", false], [ALL, "", true]]],
+    ["要約をはさむ", [a(4), "summary", a(4)], [["", "", true], ["", "", true]]], ["要約の後に 5", [a(4), "summary", a(5)], [["", "", true], [ALL, "", true]]],
+    ["市町村が消えて 3 で戻る", [a(4), a(4, []), a(3)], [["", "", false], ["", "", true]]], ["1 つ多く戻る", [a(4), a(4, []), a(3, [...S, "度会町"])], [["", "", false], ["a度会町", "", true]]], ["5 で戻る", [a(4), a(4, []), a(5)], [["", "", false], [ALL, "", true]]],
+    ["市町村の無い 5 をはさむ", [a(4), a(5, []), a(5)], [["a", "", true], ["", "", true]]], ["最初に市町村が無い", [a(4, []), a(4)], [["a津市 a松阪市", "", true]]],
+    ["市町村の無い川の解除と出直し", [a(4, []), [], a(4, []), a(4)], [["", "a", false], ["a", "", true], ["a津市 a松阪市", "", true]]], ["残した市町村も、解除でやめる", [a(4), a(4, []), []], [["", "", false], ["", ALL, false]]],
+    ["片方だけ読めない", [[{ level: 4, cities: S }, { id: "b", level: 3, cities: ["亀山市"] }], [{ level: 4, torn: true }, { id: "b", level: 4, cities: ["亀山市"] }], [{ level: 4, cities: S }, { id: "b", level: 4, cities: ["亀山市"] }]], [["b b亀山市", ALL, true], [ALL, "", true]]],
+    ["訓練の川", [a(4), [{ level: 4, cities: S }, { id: "t", op: "training", level: 5, cities: S }]], [["", "", true]]],
+    ["例外になる値をはさむ", [a(4), "throws", a(4), "throws", a(5)], [["", "", null], ["", "", null], ["", "", null], [ALL, "", null]]],
+  ];
+  it.each(table)("%s", (_, values, want) => {
+    let { seen, ...first } = riverArrivals(null, snapshotOf(values[0]));
+    expect(first).toEqual({ fresh: [], gone: [] });
+    const text = (groups: readonly string[]) => groups.map(word).sort().join(" "), sorted = (words: string) => words.split(" ").sort().join(" ");
+    const found = values.slice(1).map((value, i) => { const next = riverArrivals(seen, snapshotOf(value)); seen = next.seen; return [text(next.fresh), text(next.gone), want[i][2] == null ? null : addsWarning(state(snapshotOf(values[i])), state(snapshotOf(value)))]; });
+    expect(found).toEqual(want.map(([fresh, gone, closes]) => [sorted(fresh), sorted(gone), closes]));
+    // 新着が在れば枠は閉じる（P4-RVA-AC05 (2)）
+    expect(found.filter(([fresh, , closes]) => fresh !== "" && closes === false)).toEqual([]);
   });
 });

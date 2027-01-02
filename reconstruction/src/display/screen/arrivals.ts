@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { riverGroups, riversOf, type RiverGroups } from "./rivers.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -98,5 +98,27 @@ function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapsho
   } catch { return { seen: held, fresh: [], gone: [] }; }
 }
 
-export { arrivals, tsunamiArrivals, warningArrivals };
-export type { Arrived, SeenQuakes, SeenTsunami, SeenWarnings };
+// ---- 川の氾濫の警報の組（P4-RIVER-ARRIVE-001）----
+type SeenRivers = ReadonlyMap<string, RiverGroups>; // 通常の川の id ごとの、最後に比べた値の組と段
+
+// 要約と全体を読めない値は比べず、覚えた組も新着も変えない（P4-RVA-AC02 (3)(7)）
+function riverArrivals(last: SeenRivers | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenRivers }> {
+  const held: SeenRivers = last ?? new Map(), none = { seen: held, fresh: [], gone: [] };
+  try {
+    const { rivers, whole } = riversOf(snapshot);
+    if (!whole) return none;
+    const seen = new Map<string, RiverGroups>(), now = new Set<string>(), fresh: string[] = [];
+    for (const river of rivers) if (river.operation === "normal") {
+      const groups = riverGroups(river), before = held.get(river.id), known = new Set(before == null || groups.stage > before.stage ? [] : [...before.own, ...before.cities]);
+      fresh.push(...[...groups.own, ...groups.cities].filter((group) => !known.has(group)));
+      // 市町村が 1 つも無い値では、覚えた市町村を川の段で残す（P4-RVA-D-NO-CITY）
+      const kept = groups.cities.length === 0 && before != null ? { ...groups, cities: before.cities } : groups;
+      seen.set(river.id, kept);
+      for (const group of [...kept.own, ...kept.cities]) now.add(group);
+    }
+    return { seen, fresh: last == null ? [] : fresh, gone: [...held.values()].flatMap(({ own, cities }) => [...own, ...cities]).filter((group) => !now.has(group)) };
+  } catch { return none; }
+}
+
+export { arrivals, riverArrivals, tsunamiArrivals, warningArrivals };
+export type { Arrived, SeenQuakes, SeenRivers, SeenTsunami, SeenWarnings };

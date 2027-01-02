@@ -4,11 +4,13 @@ import type { Operation } from "../../contracts/p1-parser-boundary.types";
 import type { DisplaySeverity } from "../../contracts/p2-snapshot-sse.types";
 import type { ShellCard, ShellClientState, ShellFrame, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot, VocabItemOf } from "../../contracts/p4-display-wire.types";
+import { riverArrivals } from "../../src/display/screen/arrivals";
 import { CARD_SOURCES } from "../../src/display/screen/cards";
 import { screenFrame } from "../../src/display/screen/frame";
 import { columnBox, paginateColumn } from "../../src/display/screen/layout";
+import { arrivePages, nextPages, settlePages, type PageState } from "../../src/display/screen/pages";
 import { riverCards } from "../../src/display/screen/river-cards";
-import { riversOf } from "../../src/display/screen/rivers";
+import { riverGroups, riversOf } from "../../src/display/screen/rivers";
 import { addsWarning, warningCards } from "../../src/display/screen/warning-cards";
 import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition-root";
 import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
@@ -322,5 +324,56 @@ describe("P4-RVC-T05 the rivers of 2026-06-03 08:30", () => {
       const text = divide(snapshot, [], scale).flatMap((page) => page.cards.flatMap(({ rows }) => rows.flatMap(linesOf)));
       expect(day.filter(([name]) => !text.includes(name))).toEqual([]);
     }
+  });
+});
+
+// P4-RVA-T02 契約境界（P4-RVA-AC03）。判定が返した組をそのまま渡し、描く行を読む
+describe("P4-RVA-T02 the lit rows of a river that gains something", () => {
+  // 名前は行の中の字（text）で、明るくなるのは字の行（group）だけ（index.html の .is-lit > .fx-warn-line）
+  const litOf = ({ cards }: ShellFrame): string[] => cards.flatMap(({ rows }) => rows).filter(({ token }) => token === "warn-row-lit").flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? [part.texts.map((item) => item.text).join("")] : [])));
+  function arrive(before: DisplayWireSnapshot, after: DisplayWireSnapshot) {
+    const found = riverArrivals(riverArrivals(null, before).seen, after);
+    let pages: PageState = arrivePages({ left: null, right: null, eew: null, tsunami: null }, found, "warningNews");
+    const draw = (lit = (pages.warningNews?.lit ?? []).map(({ id }) => id)): ShellFrame => screenFrame({ state: { snapshot: after, unsupported: false, changed: [], detail: null }, nowMs: Date.parse(T("08:30")), page: { left: 0, right: pages.right?.page ?? 0 }, stopped: { left: false, right: false }, innerPage: {}, shell, silent: false, map: null, tsunamiLines: null, lit });
+    const paint = (): ShellFrame => { const frame = draw(); pages = settlePages(pages, frame, frame, []); return draw(); }, first = paint(), plain = draw([]);
+    // 明るさのほかは、明るい組の無い時と同じ
+    expect(JSON.parse(JSON.stringify(first).replaceAll("warn-row-lit", "warn-row"))).toEqual(JSON.parse(JSON.stringify(plain)));
+    const turn = (): ShellFrame => { const from = pages.right?.page; for (let i = 0; i < 14 && pages.right?.page === from; i++) pages = nextPages(pages, draw(), new Map()); return paint(); };
+    return { found, first, turn };
+  }
+  const lit = (before: Scene, after: Scene): string[] => litOf(arrive(scene(before), scene(after)).first);
+  const TOKYO = ["豊島区", "新宿区", "台東区", "中央区", "文京区", "千代田区"].map((city) => ["東京都", city] as const), WRAPPED = ["東京都　豊島区 新宿区 台東区 中央区", "文京区 千代田区"], CHIBA = ["千葉県", "市川市"] as const;
+  const one = (level: number, areas: River["areas"], more: River = {}): Scene => ({ flood: [river("川", [level], { areas, ...more }), river("隣の川", [level])] }), LOST = "市町村の名前を表示できません";
+
+  it("lights the rows that hold the news, and nothing else", async () => {
+    const beside: Scene = { flood: [river("隣の川", [4])] };
+    expect(lit(beside, one(4, [...TOKYO, CHIBA]))).toEqual([...WRAPPED, "千葉県　市川市"]);
+    expect(lit(beside, one(4, [...TOKYO, CHIBA], { omitted: 3, overflow: true }))).toEqual(["氾濫発生", ...WRAPPED, "千葉県　市川市", "ほか 3 地区"]);
+    expect(lit(one(4, [...TOKYO.slice(0, 5), CHIBA]), one(4, [...TOKYO, CHIBA]))).toEqual(WRAPPED);
+    expect(lit(one(4, TOKYO, { omitted: 3 }), one(4, [...TOKYO, CHIBA], { omitted: 3 }))).toEqual(["千葉県　市川市"]);
+    expect([[], null].map((areas) => [lit(beside, one(4, areas)), lit(beside, one(4, areas, { overflow: true }))])).toEqual(Array(2).fill([[LOST], ["氾濫発生", LOST]]));
+    expect([lit(one(4, null), one(4, null, { overflow: true })), lit(one(4, TOKYO), one(4, TOKYO))]).toEqual([["氾濫発生"], []]);
+    // 段が下がったのと同時に足された市町村
+    expect(lit({ flood: [river("川", [4], { areas: TOKYO })] }, { flood: [river("川", [3], { areas: [...TOKYO, CHIBA] })] })).toEqual(["千葉県　市川市"]);
+    // 見本: 段も番号も同じまま、氾濫が発生した（P4-RVA-T01 の列）
+    const koza = arrive(await play("16_00_01_260603_VXKO70_kozagawa_l5"), await play("16_00_01_260603_VXKO70_kozagawa_l5", "16_00_02_260603_VXKO70_kozagawa_overflow"));
+    expect([koza.found.fresh.map((group) => (JSON.parse(group) as string[]).slice(2)), litOf(koza.first)]).toEqual([[["氾濫発生"]], ["氾濫発生"]]);
+  });
+
+  it("lights each page of a river that is cut, except the rest count on a later page", () => {
+    const areas = Array.from({ length: 110 }, (_, i) => ["東京都", `第${i}番町`] as const), { first, turn } = arrive(scene({}), scene({ flood: [river("川", [4], { areas, omitted: 12 })] })), second = turn();
+    const own = ({ cards }: ShellFrame) => cards.filter(({ id }) => id === "river:normal:4").flatMap(({ rows }) => rows.flatMap(linesOf));
+    expect([first.pageCount.right, first.cards.find(({ column }) => column === "right")?.mark?.page, second.cards.find(({ column }) => column === "right")?.mark?.page]).toEqual([2, 0, 1]);
+    expect(litOf(first)).toEqual(own(first).filter((line) => line.includes("番町")));
+    expect(own(second)).toEqual(expect.arrayContaining(["川（続き）", "東京都", "ほか 12 地区"]));
+    expect(litOf(second)).toEqual(own(second).filter((line) => line.includes("番町")));
+  });
+
+  it("has a row for every group", () => {
+    const cut = (text: string) => ({ text, cut: true }), long = "長".repeat(40);
+    const snapshot = scene({ flood: [river("甲川", [4, null], { overflow: true, omitted: 2, areas: [["東京都", ""], ["", "甲市"], ["東京都", "目黒区"], [null, null], ["千葉県", "-"], [cut("神奈"), cut("横")], ["千葉県", long], ["千葉県", "市川市"]] }), river("乙川", [3], { areas: [[null, null]] }), river("丙川", [5], { areas: null })] });
+    const rows = new Set(made(riverCards(snapshot, 0)).flatMap(({ forms: [{ body }] }) => body.flatMap(({ arrival }) => arrival?.groups ?? [])));
+    const groups = riversOf(snapshot).rivers.map(riverGroups).flatMap(({ own, cities }) => [...own, ...cities]);
+    expect([groups.length, groups.filter((group) => !rows.has(group)), [...rows].filter((group) => !groups.includes(group))]).toEqual([14, [], []]);
   });
 });
