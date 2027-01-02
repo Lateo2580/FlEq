@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "b5f8c9207c13454ac356fc1a8fb0cdfb00404978d32670f6dcb97c686da319f0",
+    "sha256": "9c3e96f861d43638a89aab675285137b00fcfe3c09372ac7b2ebc945add114a9",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -564,7 +564,7 @@
           "docs/specs/reconstruction-display-design.md:927 «39ffa9ed13f6f7e7»",
           "docs/specs/reconstruction-display-design.md:912 «d26f1ae03d6fc2d1»",
           "docs/specs/reconstruction-display-design.md:904 «7a21dd42c8057ec7»",
-          "reconstruction/src/display/screen/cards.ts:5 «a7acad71c0b96a45»",
+          "reconstruction/src/display/screen/cards.ts:5 «76d2b9a6d1769e49»",
           "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
           "reconstruction/src/view-projector/display-wire.ts:512 «c7d132a014276336»"
         ]

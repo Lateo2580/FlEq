@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { rainsOf } from "./rains.js"; import { rainGroups } from "./warning-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -98,5 +98,14 @@ function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapsho
   } catch { return { seen: held, fresh: [], gone: [] }; }
 }
 
-export { arrivals, tsunamiArrivals, warningArrivals };
+// ---- 記録的短時間大雨の組（P4-HRC-AC05）----
+// 要約の間は何も比べない。読めない報が在る間も、読めた報の新しい組は知らせ、無くなった組は忘れない（1 通が壊れた 2 時間、次の大雨を黙らせないため）
+function rainArrivals(last: ReadonlySet<string> | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: ReadonlySet<string> }> {
+  const held: ReadonlySet<string> = last ?? new Set(), { reports, faulty } = rainsOf(snapshot);
+  if (snapshot.current.briefing?.delivery === "summary") return { seen: held, fresh: [], gone: [] };
+  const now = new Set(reports.filter(({ operation }) => operation === "normal").flatMap(rainGroups)), lost = [...held].filter((group) => !now.has(group));
+  return { seen: faulty ? new Set([...held, ...now]) : now, fresh: last == null ? [] : [...now].filter((group) => !held.has(group)), gone: faulty ? [] : lost };
+}
+
+export { arrivals, rainArrivals, tsunamiArrivals, warningArrivals };
 export type { Arrived, SeenQuakes, SeenTsunami, SeenWarnings };
