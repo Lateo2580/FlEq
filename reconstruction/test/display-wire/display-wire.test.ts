@@ -1866,7 +1866,7 @@ it("P4-SET-T03: publishes an unchanged value at once only when the projection is
   expect([saved, again].map(({ snapshot, urgent }) => [snapshot.sequence - first.snapshot.sequence, snapshot.host.scale, urgent])).toEqual([[1, 80, true], [2, 80, true]]);
 });
 
-// P4-EHR-T02 受入条件（P4-EHR-AC04）: 続いている警報 → 設定した地域（770）に予測がある続いている予報 → 最終報で初めて 770 に予測が出た報（作者の答え P4-EHR-D-HOME-FINAL・LIVE-TO-FINAL・LIVE-OR-HOME-FINAL）→ ふつうの予報、の順に先に出す。場面はどれも合成
+// P4-EHR-T02 受入条件（P4-EHR-AC04）: 続いている警報 → 設定した地域（770）に予測がある続いている予報 → ふつうの予報、の順に先に出す。最終報で初めて 770 に予測が出た報はすぐ出し（作者の答え P4-EHR-D-HOME-FINAL）、出た後はふつうの最終報と同じに次の地震に替える（作者の答え P4-EHR-D-NEXT-QUAKE）。場面はどれも合成
 describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area comes after the continuing warnings and before the other forecasts", () => {
   const AREAS = { areas: [["622", "3", "3", "00"], ["770", "3", "3", "00"]] } as const;
   const home = (index: number, seconds: number, serial = 1): Scene => (screen) => screen.eew(forecastOf(index, seconds, { ...AREAS, serial }), "VXSE45");
@@ -1893,12 +1893,12 @@ describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area com
       [warn, home, warnFinal].flatMap((other) => [[homeFinal(7, 10), other(8, 11)], [other(8, 10), homeFinal(7, 11)]]), "123458", "67"],
     ["the home final 7 that never showed, before 8 in the publish, gets the next free slot", [warn(1, 0), ...[2, 3, 4, 5].map((index) => warn(index, 500)), fc(6, 501), (screen) => [...homeFinal(7, 510)(screen), ...warnFinal(8, 511)(screen)]], [[expiring(601)]], "234578", "6"],
     ["the home final 7 that never showed, after 8 in the publish, gets the next free slot", [warn(1, 0), ...[2, 3, 4, 5].map((index) => warn(index, 500)), fc(6, 501), (screen) => [...warnFinal(8, 510)(screen), ...homeFinal(7, 511)(screen)]], [[expiring(601)]], "234578", "6"],
-    ["the home final 7 stays for its next version", [...forecasts, homeFinal(7, 10), homeFinal(7, 12, 3)], [[fc(8, 14)]], "234567", "18"],
+    ["the home final 7 that 8 took does not come back with its next version", [...forecasts, homeFinal(7, 10), fc(8, 14)], [[homeFinal(7, 16, 3)]], "234568", "1"],
     ["the freed slot goes to the earlier home 7, and the home final 8 does not take it", [warn(1, 0), ...[2, 3, 4, 5, 6].map((index) => warn(index, 500)), home(7, 501), fc(8, 502)], [[homeFinal(7, 601), homeFinal(8, 602)], [homeFinal(8, 601), homeFinal(7, 602)]], "234567", "8"],
-    ["a new forecast 8 waits behind the home final 7", [...forecasts, homeFinal(7, 10)], [[fc(8, 14)]], "234567", "18"],
+    ["the next earthquake 8, a forecast or a warning, takes the home final 7 like any final, not the forecast 2", [...forecasts, homeFinal(7, 10)], [[fc(8, 14)], [warn(8, 14)]], "234568", "1"],
     ["a new warning 8 takes the home final 7, not the continuing home forecast 5", [...five.slice(0, 4), home(5, 5), fc(6, 6), homeFinal(7, 10)], [[warn(8, 14)]], "123458", "6"],
     ["a new home forecast or a warning final 8 takes the home final 7", [...five, fc(6, 6), homeFinal(7, 10)], [[home(8, 14)], [warnFinal(8, 14)]], "123458", "6"],
-    ["the last forecast card goes to the warning final 7, not to the home final 8", [...five, fc(6, 6), fc(7, 7), fc(8, 8)], [[warnFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), warnFinal(7, 11)]], "123457", "68"],
+    ["the last forecast card goes to the earlier warning final 7, and the home final 8 does not take it", [...five, fc(6, 6), fc(7, 7), fc(8, 8)], [[warnFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), warnFinal(7, 11)]], "123457", "68"],
     ["a shown home forecast 6 that turns final is an ordinary final: the new forecast 7 takes it", [...forecasts.slice(0, 5), home(6, 6), homeFinal(6, 10)], [[fc(7, 14)]], "123457", ""],
     ["a forecast taken off its card comes in as a home final with the first warning of the shown 5: the warning final 5 stays", [warn(1, 1), warn(2, 2), warn(3, 3), warn(4, 4), fc(5, 5), fc(6, 6), fcFinal(6, 7), fc(7, 8)], [[warnFinal(5, 10), homeFinal(6, 11, 3)], [homeFinal(6, 10, 3), warnFinal(5, 11)]], "123456", "7"],
     ["the waiting home forecast 7 turns warning final as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10), warnFinal(7, 11)], [warnFinal(7, 10), cancelled(1, 11)]], "234567", ""],
