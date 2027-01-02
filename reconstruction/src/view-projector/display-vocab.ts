@@ -219,7 +219,7 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
             cut.text(area.city, WIRE_LIMITS.inundationText), cut.text(area.subCities, WIRE_LIMITS.inundationText)]),
           { label: group.kindName, cols: ["stationCode", "prefecture", "city", "subCities"], facts: [f("text", group.text)], omitted: group.omittedAreaCount })),
         ...markList("unreadable", v.unreadableView)],
-        texts: [], special: { kind: "floodSeries", times: v.times, stations: v.stations } };
+        texts: [], special: { kind: "floodSeries", times: v.times, stations: v.stations, ...v.overflow === true ? { overflow: true } : {} } };
       return item;
     }
     case "briefing.current": {

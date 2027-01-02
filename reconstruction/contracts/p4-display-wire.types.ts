@@ -211,7 +211,7 @@ type VocabShapes = {
   "landslide.office": Shape<Source | "office" | "retainUntil" | "truncated", VocabList<"kinds", never, "code" | "level"> | Unread, never, null>;
   "flood.event": Shape<Source | "headType" | "eventId" | "retainUntil" | "areaName" | "inundation" | "basisReportDateTimeRaw" | "truncated",
     VocabList<"kinds", never, "code" | "level"> | VocabList<"inundation", "stationCode" | "prefecture" | "city" | "subCities", "text"> | Unread, never,
-    Readonly<{ kind: "floodSeries"; times: readonly string[]; stations: readonly FloodStation[] }>>;
+    Readonly<{ kind: "floodSeries"; times: readonly string[]; stations: readonly FloodStation[]; overflow?: true }>>; // overflow は「氾濫発生」の印（P4-RVC-AC12）。facts の閉じた語に足すと版の字を上げる事になるので、ここに置く
   "briefing.current": Shape<Source | "series" | "retainUntil" | "headType" | "eventId" | "inherited" | "effective" | "editorialOffice" | "truncated",
     VocabList<"items", never, "kind" | "condition"> | VocabList<"observations", "part" | "label" | "value" | "unit" | "approximation" | "time"> | Codes<"areas">
     | Unread, "headline", null>;
