@@ -252,18 +252,19 @@ describe("P4-RVC-T03 the small card and the column", () => {
       expect(shown(crowded)).toEqual(all(lower));
       expect(bottomOf(crowded)).toBe(1_072.5); // 画面の下の端 1,080 の内側
     }
-    // 名前を並べると入らない組では、消さずに、箱だけを並べる（P4-WCD-AC04 (4)、P4-RVC-AC04 (5)）
+    // 名前を並べると入らない組では、消さずに、気象の箱とその府県名（1 行に入らなければ数）、次の行に川の箱を並べる。府県名は、箱の後ろに入らなければ次の行。本文の行は 1 つも落とさない（P4-WCD-AC04 (4)、P4-RVC-AC04 (5)）
     const SEVEN = [["13", "1336100", "32 33 35 36 37 38 39"]] as const, SIX = [["13", "1336100", "33 35 36 38 39"], ["14", "1410000", "37"]] as const, EACH = ["32", "33", "35", "36", "37", "38", "39"].map((kind, i) => [`0${i + 1}`, `0${i + 1}99900`, kind] as const);
-    const BOXES = ["レベル5土砂災害暴風雪暴風", "大雪波浪レベル5氾濫"];
+    const boxes = (names: string) => ["レベル5大雨レベル5高潮", "レベル5土砂災害暴風雪暴風", `大雪波浪　${names}`, "レベル5氾濫"];
     // 大雨 1 件で、地名が 2 行のカードと同じ高さ
     const rain = card("大雨", "right", { place: 5, take: 5, forms: [form(90, [row(143.5)])] });
     const last = (flood: Scene["flood"], weather: Scene["weather"], others: readonly ShellCard[] = []) => {
-      const own = divide(scene({ flood, weather, land: "danger" }), others), held = own.map((page) => page.cards.find(({ id }) => id === "warning:small")?.rows.flatMap(linesOf).slice(-2));
-      expect([new Set(held.map((value) => JSON.stringify(value))).size, bottomOf(own) <= 1_040]).toEqual([1, true]);
+      const value = scene({ flood, weather, land: "danger" }), own = divide(value, others), held = own.map((page) => page.cards.find(({ id }) => id === "warning:small")?.rows.slice(1).flatMap(linesOf));
+      expect([new Set(held.map((lines) => JSON.stringify(lines))).size, bottomOf(own) <= 1_040, shown(own).filter((id) => id !== "大雨")]).toEqual([1, true, all(value)]);
       return held[0];
     };
     expect([last(five([...SHORT, "善福寺川"]), SEVEN), last(five(SHORT.slice(0, 2)), SIX), last(five(SHORT.slice(0, 3)), SIX), last(five(SHORT.slice(0, 3)), EACH), last(five(SHORT.slice(0, 3)), EACH, [rain]), last({ severity: "specialWarning" }, SEVEN)])
-      .toEqual([BOXES, ["レベル5氾濫　神田川", "目黒川"], ["レベル5土砂災害暴風大雪波浪", "レベル5氾濫"], ["目黒川", "宮川"], BOXES, BOXES]);
+      .toEqual([boxes("東京都"), ["レベル5大雨　東京都", "レベル5高潮　東京都", "レベル5土砂災害　東京都", "暴風　東京都", "大雪　東京都", "波浪　神奈川県", "レベル5氾濫　神田川", "目黒川"], ["レベル5大雨レベル5高潮", "レベル5土砂災害暴風大雪波浪", "東京都 神奈川県", "レベル5氾濫"],
+        ["レベル5大雨　青森県", "レベル5高潮　山形県", "レベル5土砂災害　福島県", "暴風雪　北海道", "暴風　岩手県", "大雪　宮城県", "波浪　秋田県", "レベル5氾濫　神田川", "目黒川", "宮川"], boxes("7 府県"), boxes("東京都")]);
   });
 
   it("(e) keeps the readable cards when a river, or the whole value, is broken", () => {

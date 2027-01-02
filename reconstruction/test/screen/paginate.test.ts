@@ -278,11 +278,15 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     for (const list of [full.filter(({ id }) => id !== "小"), full, [low(0), ...full.slice(2), danger]]) expect(idsOf(check("right", list)).every((ids) => ids.includes("取消0"))).toBe(true);
   });
 
-  // P4-WCD-T04 契約境界（P4-WCD-AC04 (4)）: 最後に見る形は、取消を 1 ページ目だけにしても入らない時だけ。その時の取消は、入るなら全部のページ
-  it("P4-WCD-T04: lastForms は、取消を 1 ページ目だけにする事より後に見る", () => {
-    const last = (height: number, end = 135.5) => ({ ...small(height), lastForms: [form(end, [], null, 0)] }), lost = [low(0), low(1), flat("要約", 1, 173), last(210.5), special];
-    expect(check("right", [low(0), low(1), flat("要約", 1, 173), last(135.5, 90), special, danger])).toEqual(check("right", [...full, danger]));
-    expect([check("right", lost), check("right", [...lost, danger])]).toEqual([check("right", full), check("right", [...full, danger])]);
+  // P4-WCD-T04 契約境界（P4-WCD-AC04 (4)）: 短い形は、取消を 1 ページ目だけにしても入らない時だけ。その時も取消は 1 ページ目だけ
+  it("P4-WCD-T04: lastForms は、取消を 1 ページ目だけにする事より後に見て、取消は 1 ページ目だけのまま", () => {
+    const last = (height: number, end: number) => [low(0), low(1), flat("要約", 1, 173), { ...small(height), lastForms: [form(end, [], null, 0)] }, special];
+    expect(check("right", [...last(135.5, 90), danger])).toEqual(check("right", [...full, danger]));
+    const short = check("right", last(210.5, 135.5));
+    expect([idsOf(short), short.pages.map(({ cards }) => cards.find(({ id }) => id === "小")?.rect.h)]).toEqual([[["取消0", "取消1", "小", "要約"], ["小", "要約", "特別"]], [135.5, 135.5]]);
+    // 短い形も入らなければ、取消は減らさない
+    expect(check("right", last(210.5, 200))).toEqual(check("right", last(210.5, 210.5)));
+    expect(idsOf(check("right", last(210.5, 200))).every((ids) => ids.includes("取消0") && !ids.includes("小"))).toBe(true);
     // frame は、lastForms だけが違う値で前の割りを返さず、形でない値のカードは出さない
     const heights = (own: unknown) => { registry.list = [{ source: () => [() => ({ ...small(1100), lastForms: own }) as ShellCard], max: 1, title: "試験" }]; const { cards, diagnostics } = screenFrame(input); return [cards.map(({ rect: { h } }) => h), diagnostics.length]; };
     expect([heights([form(200, [], null, 0)]), heights([form(300, [], null, 0)]), heights("字")]).toEqual([[[200], 0], [[300], 0], [[], 1]]);

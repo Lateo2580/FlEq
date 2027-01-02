@@ -181,9 +181,17 @@ describe("P4-VCC-T03 the cards from hand-made values", () => {
     }
   });
 
-  it("leaves only the boxes, with the river and the volcano, before the small card is lost", () => {
-    const pages = divide({ special: "32 33 35 36 37 38", landslide: "summary", flood: [["川", "06-03T08:20:00"], ["沢", "06-03T08:00:00"]], volcanoes: [hakone("06-03T08:10:00"), hakone("06-03T08:05:00", "浅間山")] });
-    for (const { cards } of pages) expect(cards.filter(({ id }) => id === "warning:small").map(({ rows: own }) => wordsOf(own).slice(-1))).toEqual([["レベル5氾濫 噴火警報"]]);
+  it("puts the boxes of the river and the volcano under the boxes and the prefectures of the weather before the small card is lost", () => {
+    const input: Scene = { special: "32 33 35 36 37 38", landslide: "summary", flood: [["川", "06-03T08:20:00"], ["沢", "06-03T08:00:00"]], volcanoes: [hakone("06-03T08:10:00"), hakone("06-03T08:05:00", "浅間山")] }, pages = divide(input);
+    for (const { cards } of pages) expect(cards.filter(({ id }) => id === "warning:small").map(({ rows: own }) => wordsOf(own).slice(1))).toEqual([["種別不明 種別不明 種別不明", "種別不明 種別不明 種別不明", "北海道", "レベル5氾濫 噴火警報"]]);
+    // 短い形にしても、下のカードの本文の行は 1 つも落とさない
+    const ids = (rows: readonly ShellRow[]) => rows.flatMap(({ id }) => (id == null ? [] : [id]));
+    expect(pages.flatMap(({ cards }) => cards.flatMap(({ rows: own }) => ids(own)))).toEqual(cardsOf(scene(input), NOW).flatMap(({ forms: [{ body }] }) => ids(body)));
+    // 川と火山だけの日は、府県が届いていない。空の行を作らない。気象だけの日も同じ
+    const alone = cardsOf(scene({ ...input, special: undefined, landslide: undefined }), NOW).find(({ id }) => id === "warning:small")!;
+    expect(alone.lastForms!.map(({ head }) => [wordsOf(head).slice(1), head.at(-1)!.height])).toEqual([[["レベル5氾濫 噴火警報"], 45.5]]);
+    const dry = cardsOf(scene({ special: "33", landslide: undefined }), NOW).find(({ id }) => id === "warning:small")!;
+    expect(wordsOf(dry.lastForms![0].head).slice(1)).toEqual(["種別不明 北海道"]);
   });
 
   it("drops only the broken volcano, and says so", () => {

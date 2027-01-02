@@ -175,13 +175,15 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
       const time = volcanic !== "" && formatJst(erupted) >= top ? volcanic : top === "" ? "時刻不明" : top.slice(11, 16); // 噴火警報の時刻なら、今日以外は日付（P4-VCC-AC04 (4)）
       const busy = (prefs.length > 0 && again) || (hasFlood && fetching(snapshot, ["flood"])) || (volcanoes.length > 0 && fetching(snapshot, ["volcano"])), own = headOf(cls.title, false, busy ? "再取得中" : time);
       const kinds = new Map<string, { tag: Tag; names: string[] }>();
-      for (const pref of prefs) for (const tag of new Map(pref.sets.flatMap((set) => set.tags).map((item) => [item.code + item.text, item])).values()) {
+      for (const pref of prefs) for (const tag of new Map(pref.sets.flatMap((set) => set.tags).map((item) => ({ ...item, text: shrink(item.text, 0, "", C.text, INNER - BOX) })).map((item) => [item.code + item.text, item])).values()) { // 長い種別の字は 1 行に縮める。全文は下のカードに出る（P4-WCD-AC04 (2)）
         const key = tag.code + tag.text, held = kinds.get(key) ?? { tag, names: [] };
         kinds.set(key, held); held.names.push(pref.name);
       }
       const rows = sortTags([...kinds.values()].map((item) => item.tag), cls).map((tag) => kinds.get(tag.code + tag.text) ?? { tag, names: [] });
-      const form = (names: (own: readonly string[]) => readonly string[]) => fixed([own, ...rows.map((item) => { const [height, texts] = block(fold([item.tag], names(item.names))); return row(null, height, texts); }), ...smallRows(smalls)]), [height, texts] = block(fold([...rows, ...smalls].map(({ tag }) => tag), []));
-      // 高さはいちばん後に取り、箱だけを並べた形も入らなければ出さない（P4-WCD-AC04 (4)(6)）
+      const form = (names: (own: readonly string[]) => readonly string[]) => fixed([own, ...rows.map((item) => { const [height, texts] = block(fold([item.tag], names(item.names))); return row(null, height, texts); }), ...smallRows(smalls)]);
+      // 短い形: 気象の箱とその府県名、次の行から川と噴火の箱。川・噴火の箱は、気象の府県の物と読まれないよう行を分ける。どちらかが無い日は、その行を作らない
+      const all = prefs.map(({ name }) => name).join(" "), where = isOneLine(all, C.text) ? all : `${prefs.length} 府県`, [height, texts] = block([...fold(rows.map(({ tag }) => tag), where === "" ? [] : [where]), ...fold(smalls.map(({ tag }) => tag), [])].filter(({ boxes, names }) => boxes.length > 0 || names !== ""));
+      // 高さはいちばん後に取り、短い形も入らなければ出さない（P4-WCD-AC04 (4)(6)）
       return { ...base, id: "warning:small", place: 0, take: 100, mayHide: true, coveredName, forms: [form((own) => own), form((own) => [`${own.length} 府県`])], lastForms: [fixed([own, row(null, height, texts)])] };
     });
     if (prefs.length > 0) make.push(() => ({ ...base, id, place, take: place, coveredName, forms: [{ head: [head], body: bodyOf(prefs, id), maxPages: null, minBodyRows: 1 }] }));

@@ -143,14 +143,29 @@ describe("P4-HAC-T02 the kinds of the chosen municipality", () => {
     // 名前の無い番号、どの表にも無い番号
     const nameless = scene({ weather: [[NUMAZU, "06 34 01"]] });
     expect(body(withHome(nameless))).toEqual(["レベルなし|種別不明"]);
-    // 24 字を越える名前（合成）は、区分の字を残して間を省く。次の特別警報が列の中に残る（AC02 (2)）
-    const long = (length: number) => withHome(scene({ weather: [[NUMAZU, "33 35"]], names: { "33": `レベル５${"漢".repeat(length - 6)}大雨特別警報`, "35": "暴風特別警報" } })), plain = (snapshot: DisplayWireSnapshot) => body(snapshot).map((line) => line.replaceAll("/", ""));
-    expect([plain(long(24)), plain(long(25)), plain(long(180))]).toEqual([["漢".repeat(18) + "大雨特別警報", "レベルなし|暴風特別警報"], ...[25, 180].map(() => ["漢".repeat(17) + "…大雨特別警報", "レベルなし|暴風特別警報"])].map(([first, next]) => [`レベル5|${first}`, next]));
-    expect(heightOf(only(long(180)))).toBeLessThanOrEqual(903);
     // 府県までの種別は、設定した市に出たと読まれるので出さない（P4-HAC-D-UPPER）
     const upper = structuredClone(scene({ weather: [["220000", "03"]] })); Reflect.set((upper.current.weatherCurrent as unknown as { wire: { items: { lists: object[] }[] } }).wire.items[0].lists[0], "sys", "prefecture");
     expect([warningCards(withHome(upper), NOW).length, cardsIn(withHome(upper))]).toEqual([1, { cards: [], failed: 0 }]);
     for (const other of [scene({ weather: [[NUMAZU, "34 01"]] }), scene({ weather: [[NUMAZU, "03"]], op: "training" }), scene({ weather: [["2220500", "03"]] }), scene({})]) expect(cardsIn(withHome(other))).toEqual({ cards: [], failed: 0 });
+  });
+
+  it("keeps every name of the tables whole, and cuts a longer one to one line here and on the small card (D-LONG-NAME, P4-WCD-AC04 (2))", () => {
+    const names: Readonly<Record<string, string>> = { ...CODE_NAMES, "06": "大雪警報", "32": "暴風雪特別警報", "36": "大雪特別警報", "37": "波浪特別警報", "38": "レベル５高潮特別警報", "48": "レベル４高潮危険警報" };
+    const warned = ["32", "33", "35", "36", "37", "38", "39", "43", "48", "49", "02", "03", "04", "05", "06", "07", "08", "09"], special = warned.slice(0, 7);
+    const plain = (code: string) => ascii(names[code]).replace(/^レベル\d/, ""), smallOf = (snapshot: DisplayWireSnapshot) => warningCards(snapshot, NOW).map((make) => make()).find(({ id }) => id === "warning:small")!;
+    const tags = (rows: readonly ShellRow[]) => rows.slice(1).flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? part.texts : []))).filter(({ token }) => token?.startsWith("warn-tag")).map(({ text }) => text);
+    for (const code of warned) expect(body(withHome(scene({ weather: [[NUMAZU, code]], names })))).toEqual([expect.stringMatching(new RegExp(`^レベル(\\d|なし)\\|${plain(code)}$`))]);
+    const kinds = (own: readonly string[], made = names) => withHome(scene({ weather: [[NUMAZU, own.join(" ")]], names: made })), whole = ["33", "38", "39", "32", "35", "36", "37"].map((code) => ascii(names[code]).replace("特別警報", ""));
+    const real = smallOf(kinds(special)); for (const own of [...real.forms, ...real.lastForms ?? []]) expect(tags(own.head)).toEqual(whole);
+    // 80 字の名前（合成）。設定した地域のカードは実の名前の時と同じ高さ、小さいカードは箱で 1 行と府県で 1 行。全文は下の「特別警報」のカードに残る
+    const long = Object.fromEntries(Object.entries(names).map(([code, name]) => [code, name.replace(/^(レベル．?[２-５])?/, `$1${"漢".repeat(80)}`)])), cut = kinds(special, long), small = smallOf(cut);
+    expect(body(kinds(["33", "35"], long))).toEqual(["レベル5|漢漢…大雨特別警報", "レベルなし|漢漢…暴風特別警報"]);
+    expect([...small.forms, ...small.lastForms!].map(({ head }) => head.slice(1).map(({ height }) => height))).toEqual([Array(7).fill(83), Array(7).fill(83), [308]]);
+    expect(tags(small.lastForms![0].head).map((tag) => tag.replace(/漢+/, "漢"))).toEqual([...Array<string>(3).fill("レベル5漢…"), ...Array<string>(4).fill("漢…")]);
+    expect(warningCards(cut, NOW).map((make) => make()).find(({ id }) => id === "warning:normal:special")!.forms[0].body.flatMap(({ texts }) => texts).map((part) => (part.kind === "group" ? part.texts.map(({ text }) => text).join("") : "")).join("").match(/漢/g)).toHaveLength(7 * 80);
+    // 津波のカードを、実の名前の時より下へ押し出さない
+    const sea100 = (snapshot: DisplayWireSnapshot) => tall(withHome(withSea(snapshot, [forecast("16:22", [sea("warning", "３ｍ", "16:50")])]), homeOf({ tsunami: [SHIZUOKA] })));
+    expect(sea100(cut)).toEqual(sea100(kinds(special)));
   });
 
   it("writes the names of the area table, and 時刻不明 when no shown report has a time", () => {

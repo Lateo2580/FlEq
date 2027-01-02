@@ -8,7 +8,7 @@ import { fits, lines } from "./eew-cards.js";
 import { lineToken } from "./map.js";
 import { LAYOUT } from "./tokens.js";
 import { cutWords, dayWord, folded, half, heightOf, lowCard, lowestHeight, NAMES, rank, reported, timeOf, wide } from "./tsunami-cards.js";
-import { fetching, sortTags } from "./warning-cards.js";
+import { fetching, shrink, sortTags } from "./warning-cards.js";
 import { ADVISORIES, CLASSES, warningsOf } from "./warnings.js";
 import type { WarningClass, WarningKind } from "./warnings";
 
@@ -24,14 +24,14 @@ const text = (value: string, token: string | null): ShellText => ({ kind: "text"
 const column = (token: string, values: readonly string[]): ShellGroup => ({ kind: "group", token: "home-lines", texts: values.map((value) => text(value, token)) });
 const row = (height: number, token: string | null, ...texts: readonly ShellPart[]): ShellRow => ({ id: null, height, token, texts, continuation: [] });
 
-// 「・」でつなぎ、入らなければ「・」の後で折る。eew-cards.ts の lines は「・」を広めに数え、1 行に入る字まで折るので、1 語が入らない時だけ使う
+// 「・」でつなぎ、入らなければ「・」の後で折る。1 語は nameOf が 1 行に収めてある
 function joined(words: readonly string[], size: number): string[] {
   const rows = [""];
   for (const [i, word] of words.entries()) {
     const piece = i < words.length - 1 ? `${word}・` : word, last = rows[rows.length - 1];
     if (last === "" || fits(wide(last + piece, size), BESIDE)) rows[rows.length - 1] = last + piece; else rows.push(piece);
   }
-  return rows.flatMap((value) => (fits(wide(value, size), BESIDE) ? [value] : lines(value, size, BESIDE, 700)));
+  return rows;
 }
 
 // ---- 津波の組（AC03） ----
@@ -67,10 +67,10 @@ function seaRows({ name, kind, height, raw, condition }: Sea, today: string | nu
 }
 
 // ---- 気象と土砂災害の行（AC02） ----
-// 「レベルN」は札に出す。長い名前は、下の行が画面の外へ出ないように間を省き、区分の字が在る終わりを残す（P4-HAC-D-LONG-NAME）
+// 「レベルN」は札に出す。長い名前は、津波のカードを画面の外へ押し出さないように 1 行（後ろの「・」まで）に縮め、区分の字が在る終わりを残す（P4-HAC-D-LONG-NAME）
 function nameOf({ name }: WarningKind): string {
-  const own = name == null ? "" : half(name).replace(/^レベル\d/, ""), chars = [...own];
-  return chars.length > 24 ? `${chars.slice(0, 17).join("")}…${chars.slice(-6).join("")}` : own || "種別不明";
+  const own = name == null ? "" : half(name).replace(/^レベル\d/, "");
+  return own === "" ? "種別不明" : shrink(own, 6, "", H.kind, BESIDE - wide("・", H.kind));
 }
 function classRows(kinds: readonly WarningKind[], cls: WarningClass, merged: boolean): ShellRow[] {
   const own = sortTags(kinds.filter(({ code }) => cls.codes.includes(code)), cls), isStaged = ({ code }: WarningKind): boolean => cls.staged.includes(code);

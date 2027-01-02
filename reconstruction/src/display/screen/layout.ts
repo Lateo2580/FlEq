@@ -257,7 +257,7 @@ function divide(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect
 const firstPageOnly = (card: ShellCard): ShellCard => (card.report == null || card.slot != null ? card : { ...card, forms: card.forms.map((form) => ({ ...form, head: [], firstPage: [...form.head, ...form.firstPage ?? []] })) });
 // 通常のカードの後ろに足す、訓練・試験の取消のカード。全部のページに出すと、どのページにも空きが要り、ほかの訓練・試験のカードまで出せなくなるので、1 回だけ置く。最後の行だけを本文にして、途中で分けない（P4-RYD-D-DRILL-CANCEL）
 const drillOnce = (card: ShellCard): ShellCard => (card.report == null ? card : { ...card, forms: card.forms.map(({ firstPage = [], ...form }) => { const rows = [...form.head, ...firstPage]; return { ...form, head: rows.slice(0, -1), body: rows.slice(-1), minBodyRows: 1 }; }) });
-const lastly = (card: ShellCard): ShellCard => (card.lastForms == null ? card : { ...card, forms: card.lastForms }); // どの形も入らない時に、最後に見る形（P4-WCD-AC04 (4)）
+const lastly = (card: ShellCard): ShellCard => (card.lastForms == null ? card : { ...card, forms: card.lastForms }); // どの形も入らない時に、最後に見る形。取消は 1 ページ目だけのまま（P4-WCD-AC04 (4)）
 // own の全部のカードが、all でも同じページの同じ上端に、同じ行で在るか（P4-RYD-AC01 (3)）。行は、2 つの割りが同じ object を運ぶので、中身は比べない
 function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
   return own.pages.every(({ cards }, p) => cards.every((card, k) => {
@@ -265,7 +265,7 @@ function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
     return other?.id === card.id && other.rect.y === card.rect.y && other.rows.length === card.rows.length && other.rows.every((row, i) => row === card.rows[i]);
   }));
 }
-// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさず、1 ページに収まっている所をページに分けない時だけ足す（P4-RIGHT-YIELD-001）。割りは 5 回まで
+// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさず、1 ページに収まっている所をページに分けない時だけ足す（P4-RIGHT-YIELD-001）。割りは 4 回まで
 function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
   if (column === "left") return divide(column, cards, box);
   const normal = cards.filter((card) => card.place < DRILL_PLACE);
@@ -273,7 +273,7 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: S
   let own = divide(column, normal, box), shape = (card: ShellCard): ShellCard => card;
   // 減らす取消か、最後に見る形が無ければ、答えが同じになる割りを省く（P4-RYD-AC05）
   const cancels = normal.some((card) => card.report != null), last = normal.some((card) => card.lastForms != null);
-  if (!fits(own)) for (const next of [...(cancels ? [firstPageOnly] : []), ...(last ? [lastly] : []), ...(cancels && last ? [(card: ShellCard) => firstPageOnly(lastly(card))] : [])]) {
+  if (!fits(own)) for (const next of [...(cancels ? [firstPageOnly] : []), ...(last ? [(card: ShellCard) => firstPageOnly(lastly(card))] : [])]) {
     const tried = divide(column, normal.map(next), box); if (fits(tried)) { own = tried; shape = next; break; }
   }
   if (normal.length === cards.length) return own;
