@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "234f6152ec3cb7b6451b0761f16d2ea647570d8b",
-    "sha256": "dcb34e49e3d0409a511240496ebd1e73170138acfe8fbf4c86c468796e99230b",
+    "sha256": "ad5cfc26cdf3451a3623e6523f666476f2dce92e500e0f30ccff5e44f9aa2c84",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -199,7 +199,7 @@
     "acceptanceChecks": [
       {
         "id": "P4-COLOR-AC01",
-        "requirement": "COLORS の値（DS-TOKEN-39・40、表 §1）: (1) tokens.ts の COLORS は 38 色のまま（足さず消さない）（→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色、P4-VOLCANO-CARD-001 で volcano-2〜5 を足して 43 色）。表 §1 の 25 色は DS-TOKEN-39 の表の「後」の値、ほかの 13 色は DS-TOKEN-40 の値（今の値のまま） (2) DS-TOKEN-39・40 にあって COLORS に無い 8 色は足さない（P4-COLOR-D-MISSING-TOKENS）（→ P4-SETTINGS-REGION-001 で open-edge を足したので、足さないのは 7 色） (3) token の名前と、どの札・塗り・線・字・枠にどの token を使うかは変えない。利用者に出る差: カードの枠（surface-edge）・行の区切り（divider）・字（ink・ink-muted）・時計の字（ink-clock）・震度の札と予測の地図の塗り（int-1〜int-7、震度 7 の黄の縁 int-7-edge）・緊急地震速報（警報）の枠（alert）・陸（land）・県境と海岸の線と名札の枠（line）・灰の面と網掛け（line-region）が §23 の値で出る。新築の screen には夜の減光（DS-COLOR-09）の処理がまだ無く、本契約は足さない（LAYOUT.dim 0.45 は覆われたカードの暗さ、DS-LAYER-33）。無いと: §23 の配色が画面に出ない",
+        "requirement": "COLORS の値（DS-TOKEN-39・40、表 §1）: (1) tokens.ts の COLORS は 38 色のまま（足さず消さない）（→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色、P4-VOLCANO-CARD-001 で volcano-2〜5 を足して 43 色）。表 §1 の 25 色は DS-TOKEN-39 の表の「後」の値、ほかの 13 色は DS-TOKEN-40 の値（今の値のまま） (2) DS-TOKEN-39・40 にあって COLORS に無い 8 色は足さない（P4-COLOR-D-MISSING-TOKENS）（→ P4-SETTINGS-REGION-001 で open-edge を、P4-VOLCANO-CARD-001 で volcano-2〜5 を足したので、足さないのは map-advisory・typhoon-storm・typhoon-gale の 3 色） (3) token の名前と、どの札・塗り・線・字・枠にどの token を使うかは変えない。利用者に出る差: カードの枠（surface-edge）・行の区切り（divider）・字（ink・ink-muted）・時計の字（ink-clock）・震度の札と予測の地図の塗り（int-1〜int-7、震度 7 の黄の縁 int-7-edge）・緊急地震速報（警報）の枠（alert）・陸（land）・県境と海岸の線と名札の枠（line）・灰の面と網掛け（line-region）が §23 の値で出る。新築の screen には夜の減光（DS-COLOR-09）の処理がまだ無く、本契約は足さない（LAYOUT.dim 0.45 は覆われたカードの暗さ、DS-LAYER-33）。無いと: §23 の配色が画面に出ない",
         "evidenceRefs": [
           "docs/specs/reconstruction-display-design.md:1257 «7704d89359b23e94»",
           "docs/specs/reconstruction-display-design.md:1294 «9069523963a5d3b5»",
@@ -267,7 +267,7 @@
         "referenceIds": [
           "P4-COLOR-AC01"
         ],
-        "behavior": "受入条件（vitest、reconstruction/test/map/color.test.ts）。表示設計 spec の DS-TOKEN-39 の表の行（token の欄と「後」の欄）と DS-TOKEN-40 の行の字を読み、COLORS の名前が 38 で、COLORS の各 token の値が DS-TOKEN-39 の「後」か DS-TOKEN-40 の値と同じ。DS-TOKEN-39 から当たるのが 25、DS-TOKEN-40 から 13、COLORS に無いのは表 §1 の 8 色だけ。期待は spec の字から取り、tokens.ts から作らない"
+        "behavior": "受入条件（vitest、reconstruction/test/map/color.test.ts）。表示設計 spec の DS-TOKEN-39 の表の行（token の欄と「後」の欄）と DS-TOKEN-40 の行の字を読み、COLORS の名前が 38 で、COLORS の各 token の値が DS-TOKEN-39 の「後」か DS-TOKEN-40 の値と同じ。DS-TOKEN-39 から当たるのが 25、DS-TOKEN-40 から 13、COLORS に無いのは表 §1 の 8 色だけ（→ 後の契約で足して、今は COLORS が 43、DS-TOKEN-39 から 29、DS-TOKEN-40 から 14、無いのは 3 色）。期待は spec の字から取り、tokens.ts から作らない"
       },
       {
         "testId": "P4-COLOR-T02",
