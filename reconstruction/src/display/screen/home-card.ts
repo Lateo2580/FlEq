@@ -74,7 +74,7 @@ function nameOf({ name }: WarningKind): string {
 }
 function classRows(kinds: readonly WarningKind[], cls: WarningClass, merged: boolean): ShellRow[] {
   const own = sortTags(kinds.filter(({ code }) => cls.codes.includes(code)), cls), isStaged = ({ code }: WarningKind): boolean => cls.staged.includes(code);
-  const sets = merged && cls !== CLASSES[0] ? [own.filter(isStaged), own.filter((kind) => !isStaged(kind))].filter((set) => set.length > 0) : own.map((kind) => [kind]);
+  const sets = merged ? [own.filter(isStaged), own.filter((kind) => !isStaged(kind))].filter((set) => set.length > 0) : own.map((kind) => [kind]);
   return sets.map((set) => {
     // まとめた行は、区分の名前を最後に 1 回だけ書く（「大雨・高潮警報」）。「種別不明」が後ろに在れば、その前の名前に書く（「高潮警報・種別不明」）
     const names = set.map(nameOf), last = names.map((name) => name.endsWith(cls.title)).lastIndexOf(true);
