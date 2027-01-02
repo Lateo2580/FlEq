@@ -1605,7 +1605,9 @@ it("P4-SN-T03 contractBoundary / AC01: each host value alone publishes once, the
   const step = (host?: DisplayHostView): DisplayHostView | "unchanged" => {
     const result = projectDisplayWire({ projection: { ...input, displayChanges: [] }, views: input, confirmation: input.confirmation, notices: old.notices, removalLoss: quietLosses, host }, state);
     state = result.state;
-    return result.kind === "projected" ? result.snapshot.host : "unchanged";
+    if (result.kind !== "projected") return "unchanged";
+    expect(result.urgent).toBe(false); // P4-ECM-AC02 (3): host の値だけの変化は、すぐの公開にしない
+    return result.snapshot.host;
   };
   const none: DisplayHostView = { failure: null, lostFrameAt: null, faults: [] };
   expect([step(), step(structuredClone(none))]).toEqual([none, "unchanged"]);

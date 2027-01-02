@@ -1214,10 +1214,12 @@ describe("P3-CLOCK-CHECK-001 the host checks its clock against dmdata's times (P
     k9.skew = 0;
     await tickAt(10_000);
     expect([deliveries.delivered, probes()]).toEqual([0, 0]);
+    expect(roots.options!.display!.hostView!()).toHaveProperty("clock", "unverified");
     await tickAt(15_000);
     expect([probes(), basisNow(), deliveries.delivered]).toEqual([1, "verified", 0]);
     // 確かめた後の最初の評価（次の tick）から効く（P3-CK-AC01 の(6)）。
     await tickAt(16_000);
+    expect(roots.options!.display!.hostView!()).not.toHaveProperty("clock"); // P4-ECM-T01: 30 秒の締切の前に合った時も消える
     await until(() => deliveries.delivered === 2);
     await tickAt(30_000);
     expect([probes(), basisNow()]).toEqual([1, "verified"]);
