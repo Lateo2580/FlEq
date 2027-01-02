@@ -99,12 +99,12 @@ function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapsho
 }
 
 // ---- 記録的短時間大雨の組（P4-HRC-AC05）----
-// 要約の間は何も比べない。読めない報が在る間も、読めた報の新しい組は知らせ、無くなった組は忘れない（1 通が壊れた 2 時間、次の大雨を黙らせないため）
+// 要約と全体を読めない値は比べず、覚えた組も新着も変えない。読めない報は無くなった物と見る（P4-HRC-D-BROKEN。川の P4-RVA-AC02 (5) と同じ）
 function rainArrivals(last: ReadonlySet<string> | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: ReadonlySet<string> }> {
-  const held: ReadonlySet<string> = last ?? new Set(), { reports, faulty } = rainsOf(snapshot);
-  if (snapshot.current.briefing?.delivery === "summary") return { seen: held, fresh: [], gone: [] };
-  const now = new Set(reports.filter(({ operation }) => operation === "normal").flatMap(rainGroups)), lost = [...held].filter((group) => !now.has(group));
-  return { seen: faulty ? new Set([...held, ...now]) : now, fresh: last == null ? [] : [...now].filter((group) => !held.has(group)), gone: faulty ? [] : lost };
+  const held: ReadonlySet<string> = last ?? new Set(), { reports, whole } = rainsOf(snapshot);
+  if (!whole) return { seen: held, fresh: [], gone: [] };
+  const seen = new Set(reports.filter(({ operation }) => operation === "normal").flatMap(rainGroups));
+  return { seen, fresh: last == null ? [] : [...seen].filter((group) => !held.has(group)), gone: [...held].filter((group) => !seen.has(group)) };
 }
 
 export { arrivals, rainArrivals, tsunamiArrivals, warningArrivals };

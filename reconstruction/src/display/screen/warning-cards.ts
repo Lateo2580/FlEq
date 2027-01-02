@@ -6,7 +6,7 @@ import type { ShellCard, ShellCardForm, ShellCardSource, ShellClientState, Shell
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js"; import { progressOf } from "./client.js";
 import { lines } from "./eew-cards.js";
-import { DRILL_PLACE } from "./layout.js"; import { rainsOf } from "./rains.js"; import type { RainReport } from "./rains"; import { NO_RIVER_NAME, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
+import { DRILL_PLACE } from "./layout.js"; import { rainsOf } from "./rains.js"; import type { RainReport, Rains } from "./rains"; import { NO_RIVER_NAME, riversOf } from "./rivers.js"; import type { River, Rivers } from "./rivers"; import { formatJst, formatJstTime } from "./time.js";
 import { LAYOUT } from "./tokens.js";
 import { CLASSES, groupOf, timeKey, warningsOf } from "./warnings.js";
 import type { WarningArea, WarningClass, WarningKind, Warnings } from "./warnings";
@@ -205,13 +205,9 @@ function* riversIn({ rivers, summary }: Rivers): Generator<string> {
 
 // 記録的短時間大雨の組（P4-HRC-AC05 (1)）。報の番号と発表の時刻は入れない。雨量の行と同じ並びで、読めない報は 1 つ
 const rainGroups = ({ pref, text: read }: RainReport): string[] => (read.kind === "unread" ? [[pref, read.text]] : read.rows.map(({ amount, place, time }) => [pref, amount, place, time])).map((item) => `rain:${JSON.stringify(item)}`);
-// 要約のカードに出す、通常の件数の行（P4-HRC-AC04 (2)）。数が無いか数でなければ、在るに倒す
-function rainSummary({ current: { briefing } }: DisplayWireSnapshot): Readonly<{ updatedAt: number | null }> | null {
-  return briefing?.delivery === "summary" && briefing.items[0].activeCount !== 0 ? briefing.items[0] : null;
-}
-function* rainsIn(snapshot: DisplayWireSnapshot): Generator<string> {
-  for (const report of rainsOf(snapshot).reports) for (const item of rainGroups(report)) yield `${report.operation}|${item}`;
-  if (rainSummary(snapshot) != null) yield "rain|summary";
+function* rainsIn({ reports, summary }: Rains): Generator<string> {
+  for (const report of reports) for (const item of rainGroups(report)) yield `${report.operation}|${item}`;
+  if (summary != null) yield "rain|summary";
 }
 
 // 1 つ前に採った値に無かった組が在るか（P4-WCD-AC11）。比べられない時は在るに倒す: 警報が設定の枠に隠れるより、枠が閉じるほうがよい
@@ -219,10 +215,10 @@ function addsWarning(last: ShellClientState, next: ShellClientState): boolean {
   try {
     const before = last.snapshot, after = next.snapshot;
     if (before == null || after == null) return true;
-    const held = new Set([...shownIn(warningsOf(before)), ...riversIn(riversOf(before)), ...rainsIn(before)]);
-    for (const item of [...shownIn(warningsOf(after)), ...riversIn(riversOf(after)), ...rainsIn(after)]) if (!held.has(item)) return true;
+    const held = new Set([...shownIn(warningsOf(before)), ...riversIn(riversOf(before)), ...rainsIn(rainsOf(before))]);
+    for (const item of [...shownIn(warningsOf(after)), ...riversIn(riversOf(after)), ...rainsIn(rainsOf(after))]) if (!held.has(item)) return true;
     return false;
   } catch { return true; }
 }
 
-export { addsWarning, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, rainGroups, rainSummary, row, shrink, sortTags, text, UNKNOWN, warningCards, WIDE };
+export { addsWarning, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, rainGroups, row, shrink, sortTags, text, UNKNOWN, warningCards, WIDE };

@@ -888,7 +888,7 @@ async function run() {
   await putRain(100, [], false); // 出ていない新着の組を外す。残すと、ほかの場面の右の列にも「新着あり」が出る
   await evaluate(`window.__page.right = 0; true`);
   const rainShown = [100, 80].every((scale) => [false, true].every((running) => { const own = rainPages.filter((page) => page.scale === scale && page.running === running), heads = own.flatMap((page) => page.heads ?? []), rows = own.flatMap((page) => page.rows ?? []);
-    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1) && heads.includes(`記録的短時間大雨${running ? "再取得中" : "13:46"}`) && heads.includes("訓練\u3000記録的短時間大雨00:00") && ["120ミリ以上|牧之原市付近|13:30", "112ミリ|掛川市粟ヶ岳|13:00", "114ミリ|菊川牧之原|13:00", "約200ミリ以|いちき串木野|00:00"].every((row) => rows.includes(row)); }));
+    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1) && heads.includes(`記録的短時間大雨${running ? "再取得中" : "13:46"}`) && heads.includes("訓練\u3000記録的短時間大雨00:00") && ["120ミリ以上|牧之原市付近|13:30", "112ミリ|掛川市粟ヶ岳|13:00", "114ミリ|菊川牧之原|13:00", "約200ミリ|いちき串木野|00:00"].every((row) => rows.includes(row)); }));
   const rainWrong = rainPages.flatMap((page) => (page.wrong ?? ["描けない"]).map((text) => `${page.scale}% ${text}`)), rainFit = "P4-HRC-T04 100% と 80% で、大雨の雨量・場所・時刻の欄が重ならず、見出しと時刻が並び、行が宣言した高さに収まる";
   if (FONT_DIR == null) results.push({ id: rainFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(rainWrong)}` }); else check(rainFit, rainShown && rainWrong.length === 0, JSON.stringify([rainShown, rainWrong.slice(0, 12)]));
   // P4-HAC-T05（P4-HAC-AC01・AC04）: 沼津市（15_18_01_250630_VPWS50 の 6 種）だけの場面、津波注意報（32-39_11_11_250206_VTSE41 の静岡県の字）が同時の場面、「レベル5」と「レベルなし」と折れた注意報の場面。宣言した高さと、字の収まりと、札の色を読む

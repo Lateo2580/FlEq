@@ -125,7 +125,7 @@ describe("P4-HRC-T01 the reports in a snapshot", () => {
   it("leaves other kinds out", async () => {
     const snapshot = await play(["VPBS50", "VPBS50_HJPNA202608270258"]), { briefing } = snapshot.current;
     expect(briefing.delivery === "full" && briefing.wire.items.length).toBe(1);
-    expect(rainsOf(snapshot)).toEqual({ reports: [], faulty: false });
+    expect(rainsOf(snapshot)).toEqual({ reports: [], summary: null, faulty: false, whole: true });
   });
 
   it("includes the older form that arrived without its counterpart", async () => {

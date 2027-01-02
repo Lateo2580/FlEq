@@ -15,7 +15,7 @@ import { linkedUnitCodecs, linkedUnitTable } from "../../src/runtime/composition
 import { receiveOwner, restoreOwner } from "../../src/runtime/owner-runtime";
 import { executionPlaces, placeOfHeadType, runtimeUnits } from "../../src/runtime/unit-coverage";
 import { projectDisplayWire } from "../../src/view-projector/display-wire";
-import { baseInput, fixture, material, projected, quietLosses } from "../display-wire/display-wire-fixture";
+import { baseInput, eewStep, emptyEew, fixture, material, projected, quietLosses, wire } from "../display-wire/display-wire-fixture";
 import { card, form, row } from "./screen-fixture";
 
 const START = Date.parse("2026-01-01T00:00:00+09:00"), place = placeOfHeadType("VPBS50");
@@ -52,8 +52,12 @@ const UNREAD = K("43", "22:11", "２２時熊本県で記録的短時間大雨\n
 
 type Summary = Readonly<{ count: unknown; at?: string | null }>;
 type Scene = Readonly<{ rain?: readonly Report[] | Summary | "broken"; running?: boolean; connection?: "connected" | "reconnecting" | "stopped"; prefs?: number; kinds?: string; weather?: "summary" | "broken" }>;
-let empty: DisplayWireSnapshot;
-beforeAll(async () => { empty = (await play("phase6b_VPBS50_KJPTC202608221709_202608221709")); });
+let empty: DisplayWireSnapshot, eew: DisplayWireSnapshot["current"]["eew"];
+beforeAll(async () => {
+  empty = await play("phase6b_VPBS50_KJPTC202608221709_202608221709");
+  const { state, displayChanges } = eewStep(emptyEew(), fixture("77_01_26_240613_VXSE45"), "VXSE45");
+  ({ eew } = projected(await wire({ eew: state }, displayChanges, null)).snapshot.current);
+});
 // prefs は、kinds（警報の種別の番号）を 1 つの市町村に持つ都道府県の数
 function scene({ rain = [], running = false, connection = "connected", prefs = 0, kinds = "05", weather }: Scene): DisplayWireSnapshot {
   const { briefing, weatherCurrent, landslide, flood } = empty.current, summary = typeof rain === "object" && "count" in rain ? rain : null, reports = Array.isArray(rain) ? rain as readonly Report[] : [];
@@ -97,8 +101,7 @@ describe("P4-HRC-T02 the heavy rain card", () => {
   });
 
   it("drops the rows of a cancelled report", async () => {
-    const REPORT = "phase6b_VPBS50_KJPTK202608221709_202608221727", cancelled = fixture(REPORT).replace(/<InfoType>[^<]*</, "<InfoType>取消<");
-    expect(cancelled).toContain("<InfoType>取消<");
+    const REPORT = "phase6b_VPBS50_KJPTK202608221709_202608221727";
     expect([(await play(REPORT)).current.briefing, (await play(REPORT, "synthetic_VPBS50_KJPTK_cancel")).current.briefing].map((briefing) => cardsOf({ ...empty, current: { ...empty.current, briefing } }).length)).toEqual([1, 0]);
   });
 
@@ -112,7 +115,33 @@ describe("P4-HRC-T02 the heavy rain card", () => {
   });
 
   it("folds a long place inside its own column, and an amount that does not fit", () => {
-    expect(readOf(only({ rain: [S("13:46", "１３時静岡県で記録的短時間大雨\nいちき串木野市付近で約１２０ミリ以上\n静岡市葵区梅ヶ島付近で１２０ミリ以上")] })).slice(3)).toEqual(["約120ミリ以|いちき串木野|13:00", "上|市付近|", "120ミリ以上|静岡市葵区梅|13:00", "|ヶ島付近|"]);
+    expect(readOf(only({ rain: [S("13:46", "１３時静岡県で記録的短時間大雨\nいちき串木野市付近で約１２０ミリ以上\n静岡市葵区梅ヶ島付近で１２０ミリ以上")] })).slice(3)).toEqual(["約120ミリ|いちき串木野|13:00", "以上|市付近|", "120ミリ以上|静岡市葵区梅|13:00", "|ヶ島付近|"]);
+  });
+
+  // rains.test.ts の、終わりの文の 1 字目で切れた 192 字の報。場所は「あ」167 字（28 行）
+  it("splits a very long place, and keeps the small special warning", () => {
+    const name = "あ".repeat(167), rain = [K("43", "22:20", `２２時熊本県で記録的短時間大雨\n${name}で約１１０ミリ\n猛`)], snapshot = scene({ rain, prefs: 1, kinds: "33" }), box = columnBox("right", 100);
+    expect(rain[0].text).toHaveLength(192);
+    for (const cards of [cardsOf(snapshot), [warningCards, rainCards].flatMap((source) => source(snapshot, 0).map((make) => make()))]) {
+      const { pages } = paginateColumn("right", cards, box), own = pages.flatMap((page) => page.cards.filter(({ id }) => id === "rain:normal"));
+      expect([pages[0].cards.length > 0, Math.max(...pages.flatMap((page) => page.cards.map(({ rect }) => rect.y + rect.h))) <= box.y + box.h]).toEqual([true, true]);
+      expect(own.flatMap(({ rows }) => rows.flatMap(linesOf)).filter((line) => line.includes("|")).map((line) => line.split("|")[1]).join("")).toBe(name);
+      expect(own[1].rows.slice(1).flatMap(linesOf)[0]).toBe("熊本県（続き）");
+      if (cards.length > 1) expect(pages.every((page) => page.cards.some(({ id }) => id === "warning:small"))).toBe(true);
+    }
+  });
+
+  it("keeps the vertical name on the screen and off the one above, whatever card is above", () => {
+    const eews = (snapshot: DisplayWireSnapshot) => ({ ...snapshot, current: { ...snapshot.current, eew } }) as DisplayWireSnapshot, drawn = (snapshot: DisplayWireSnapshot, scale: 80 | 100) => screenFrame(inputOf({ ...eews(snapshot), host: { ...snapshot.host, scale } } as DisplayWireSnapshot)).cards, boxes = (cards: ShellFrame["cards"]) => cards.flatMap(({ nameBox }) => (nameBox == null ? [] : [[nameBox.texts.map(({ text }) => text).join(""), nameBox.rect.y, nameBox.rect.y + nameBox.rect.h] as const]));
+    const areas = Array.from({ length: 200 }, (_, i) => ["1", "", "東京都", { text: `第${i}番町`, cut: false }]), river = (count: number) => ({ id: "r4", op: "normal", title: null, time: "2025-09-05T13:40:00+09:00", k: "flood.event", facts: [["areaName", "川"]], special: { kind: "floodSeries" }, lists: [{ role: "kinds", label: null, facts: [["level", 4]], rows: [] }, { role: "inundation", cols: ["prefecture", "city"], rows: areas.slice(0, count), omitted: 0 }] });
+    let pushed = 0, cascaded = 0;
+    for (const scale of [100, 80] as const) for (let prefs = 0; prefs <= 8; prefs++) for (const count of [0, 1, 20, 40, 60, 70, 80]) {
+      const base = scene({ rain: [SHIZUOKA[4]], prefs, kinds: "43" }), snapshot = { ...base, current: { ...base.current, flood: { ...base.current.flood, wire: { items: count === 0 ? [] : [river(count)] } } } } as unknown as DisplayWireSnapshot, all = drawn(snapshot, scale), got = boxes(all), area = columnBox("right", scale);
+      const at = got.findIndex(([name]) => name === "記録的短時間大雨"), cards = all.filter(({ column, nameBox }) => column === "right" && nameBox != null);
+      expect(got.every(([, top, bottom], i) => top >= 40 && bottom <= area.y + area.h + 1e-6 && (i === 0 || top >= got[i - 1][2] + 16 - 1e-6))).toBe(true);
+      if (at >= 0 && got[at][1] < cards[at].rect.y + 16) { pushed++; if (at > 0 && got[at - 1][1] < cards[at - 1].rect.y + 16) cascaded++; }
+    }
+    expect([pushed > 0, cascaded > 0]).toEqual([true, true]);
   });
 
   it("shows the whole headline of an unread report between the others", () => {
@@ -144,6 +173,11 @@ describe("P4-HRC-T02 the heavy rain card", () => {
   it("shows one card for a summary with a normal report", () => {
     const at = "2025-09-05T13:47:00+09:00", show = (rain: Summary, running = false) => cardsOf(scene({ rain, running })).map((card) => [card.place, card.coveredName, heightOf(card), ...readOf(card)]), card = (time: string) => [[5.2, "気象防災速報", 135.5, "気象防災速報", time, "内容を表示できません"]];
     expect([show({ count: 0, at }), show({ count: 1, at }), show({ count: 1 }), show({ count: 1, at }, true)]).toEqual([[], card("13:47"), card("時刻不明"), card("再取得中")]);
+    // 件数か区分が壊れた要約は、分野を読めない
+    const broken = ["0", "1", -1, 1.5].map((count) => scene({ rain: { count, at } })), drill = structuredClone(scene({ rain: { count: 1, at } }));
+    const empty = structuredClone(scene({ rain: { count: 1, at } }));
+    Reflect.set(drill.current.briefing.items[0], "operation", "training"); Reflect.set(empty.current.briefing.items[0], "activeCount", null);
+    for (const snapshot of [...broken, drill, empty]) expect([rainCards(snapshot, 0).length, faults(screenFrame(inputOf(snapshot))), addsWarning(...([scene({}), snapshot].map((value) => ({ snapshot: value })) as unknown as [ShellClientState, ShellClientState]))]).toEqual([1, ["表示できない情報があります（記録的短時間大雨）"], false]);
   });
 
   it("shows three cards and one line in the middle when a report is broken", () => {
@@ -192,13 +226,15 @@ describe("P4-HRC-T02 the heavy rain card", () => {
 // P4-HRC-T03 契約境界（P4-HRC-AC05）
 describe("P4-HRC-T03 the arrival of a heavy rain row", () => {
   const NEW = 'rain:["静岡県","120ミリ以上","牧之原市付近","13:30"]', FOUR = SHIZUOKA.slice(0, 4), fixed = S("13:28", SHIZUOKA[3].text.replace("藤枝市付近で約１１０ミリ", "藤枝市付近で１２０ミリ以上"));
+  const LESS = S("13:47", "１３時３０分静岡県で記録的短時間大雨\n牧之原市付近で約１１０ミリ"), BROKEN: Report = { ...SHIZUOKA[0], op: "training", broken: true };
   it.each<readonly [why: string, values: readonly Scene[], fresh: readonly (readonly string[])[]]>([
     ["nothing in the first value, then only the row of the new report", [{ rain: FOUR }, { rain: SHIZUOKA }, { rain: SHIZUOKA }], [[], [NEW], []]],
     ["only the row a correction changed", [{ rain: FOUR }, { rain: [...SHIZUOKA.slice(0, 3), fixed] }], [[], ['rain:["静岡県","120ミリ以上","藤枝市付近","13:20"]']]],
     ["nothing for the same words in another report, and back", [{ rain: SHIZUOKA }, { rain: [...FOUR, { ...SHIZUOKA[4], id: "new", at: "2025-09-05T13:47:00+09:00" }] }, { rain: SHIZUOKA }], [[], [], []]],
     ["nothing when a report goes", [{ rain: SHIZUOKA }, { rain: FOUR }], [[], []]],
     ["nothing around an unreadable value", [{ rain: SHIZUOKA }, { rain: "broken" }, { rain: SHIZUOKA }], [[], [], []]],
-    ["the new row beside a broken report, and nothing when that is read again", [{ rain: FOUR }, { rain: [...SHIZUOKA.slice(1), { ...SHIZUOKA[0], broken: true }] }, { rain: SHIZUOKA }], [[], [NEW], []]],
+    ["the new row beside a broken report, and its own row when that is read again", [{ rain: FOUR }, { rain: [...SHIZUOKA.slice(1), { ...SHIZUOKA[0], broken: true }] }, { rain: SHIZUOKA }], [[], [NEW], ['rain:["静岡県","114ミリ","菊川牧之原","13:00"]']]],
+    ["a second correction back to the first amount, beside a broken drill", [{ rain: [SHIZUOKA[4]] }, { rain: [LESS, BROKEN] }, { rain: [SHIZUOKA[4], BROKEN] }], [[], ['rain:["静岡県","約110ミリ","牧之原市付近","13:30"]'], [NEW]]],
     ["the added row after a summary", [{ rain: FOUR }, { rain: { count: 5 } }, { rain: SHIZUOKA }], [[], [], [NEW]]],
     ["an unread report as one", [{ rain: [] }, { rain: [UNREAD] }], [[], ['rain:["熊本県","22時熊本県で記録的短時間大雨\\n菊池市付近で120ミリ以上\\n長洲町から和水町にかけて約110ミリ"]']]],
     ["no drill", [{ rain: [] }, { rain: [{ ...SHIZUOKA[4], op: "training" }, { ...SHIZUOKA[4], op: "test" }] }], [[], []]],
@@ -224,6 +260,12 @@ describe("P4-HRC-T03 the arrival of a heavy rain row", () => {
     return self.take(opening);
   }
   const LIT = "静岡県 120ミリ以上|牧之原市付近|13:30";
+
+  it("turns to the first page of a very long new place, and lights its rows there", () => {
+    const long = K("43", "22:20", `２２時熊本県で記録的短時間大雨\n${"あ".repeat(167)}で約１１０ミリ\n猛`), view = screen({}).take({ rain: [long] }), [page, lit, mark] = view.at();
+    // 続きのページへは 12 秒の後に進むので、明るさは終わっている（P4-HRC-AC07 (4)）
+    expect([page, (lit as string[]).length, mark, view.run(13).at()]).toEqual([1, 20, false, [2, [], false]]);
+  });
 
   it("turns to the page of the new row and lights that row only", () => {
     const base: Scene = { prefs: 30, kinds: "43" }, shown = screen({ ...base, rain: FOUR });
@@ -253,5 +295,8 @@ describe("P4-HRC-T03 the arrival of a heavy rain row", () => {
     expect([seen, lit]).toEqual([Array.from({ length: far }, (_, i) => i + 1), [expect.stringContaining("鳥取県")]]);
     const stopped = screen(before).stop();
     expect(stopped.take(after).at()).toEqual([2, [], true]);
+    // 壊れた報が在る間でも、届いた行が取消で消えれば「新着あり」も消える
+    const bad: Report = { ...SHIZUOKA[0], id: "bad", broken: true }, held = screen({ ...before, rain: [...FOUR, bad] }).stop();
+    expect([held.take({ ...before, rain: [...SHIZUOKA, bad] }).at(), held.take({ ...before, rain: [...FOUR, bad] }).at()]).toEqual([[2, [], true], [2, [], false]]);
   });
 });
