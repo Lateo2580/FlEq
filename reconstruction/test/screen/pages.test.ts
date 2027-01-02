@@ -788,8 +788,8 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const cancels = (shown: Awaited<ReturnType<typeof product>>) => shown.frame().cards.filter((card) => card.id.startsWith("eew:")).length;
     const start = async () => { const shown = (await product(base)).run(40); expect(shown.at()[1]).toBeGreaterThan(2); return shown; };
     const shown = (await start()).take(live).take(ended);
-    expect([shown.at().slice(0, 2), cancels(shown), shown.state().right]).toEqual([[false, 1], 2, { page: 0, seconds: -1, stopped: null }]);
-    // 13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時では戻らない
+    expect([shown.at().slice(0, 2), cancels(shown), shown.state().right]).toEqual([[false, 1], 2, { page: 0, seconds: -1, stopped: null, toWait: true }]);
+    // 待っている警報が無ければ、13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時では戻らない
     expect([shown.run(12).at()[1], shown.run(1).at()[1], cancels(shown)]).toEqual([1, 2, 0]);
     expect([shown.take(ended).at()[1], shown.take({ ...ended, eew: 1 }).at()[1]]).toEqual([2, 2]);
     // 3 枚目の取消で手前へ戻り、2 枚に減ってもう 1 度下りた時は替わる
@@ -819,12 +819,24 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     expect([to > 1, news.at(), cancels(news)]).toEqual([true, [false, to, true, false], 0]);
     expect(news.take(hit).run(12).take(hit).at()[1]).toBe(to);
     expect([news.run(1 + 12 * (count - to)).at()[1], cancels(news)]).toEqual([1, 2]);
-    // 順番待ちの新着が残っている時も、取消では替わらない
-    const queue = (await start()).take({ ...base, special: 15, weather: "43" }), now = queue.at();
-    expect([Number(now[1]) > 1, now[3], queue.take({ ...live, special: 15, weather: "43" }).take({ ...ended, special: 15, weather: "43" }).at()[1], cancels(queue)]).toEqual([true, true, now[1], 0]);
+    // 順番待ちの新着だけが残る時は、取消を 1 ページ分出した後、間のページを飛ばして、そのページへ進む（作者の答え P4-RYD-D-CANCEL-THEN-NEWS）
+    const wait: Scene = { ...base, special: 15, weather: "43" }, over: Scene = { ...wait, eew: 2 }, down: Scene = { ...over, cancel: true };
+    const queued = async () => { const on = (await product(base)).run(40).take(wait).run(7); expect([on.at()[3], on.at()[1] !== on.page(`warn:${OSHIMA}:3`)]).toEqual([true, true]); return on.take(over).take(down); };
+    const queue = await queued(), next = queue.page(`warn:${OSHIMA}:3`);
+    expect([next > 2, queue.at(), cancels(queue)]).toEqual([true, [false, 1, false, true], 2]);
+    expect([queue.run(12).at()[1], queue.run(1).at(), cancels(queue)]).toEqual([1, [false, next, true, false], 0]);
+    // 出している間にもう 1 度下りると秒だけを数え直し、待つ警報へは同じに進む
+    const twice = (await queued()).run(10).take({ ...down, eew: 3 }).run(5).take(down);
+    expect([twice.run(12).at()[1], twice.run(1).at()[1]]).toEqual([1, next]);
+    // 明るい途中で取消に替わられた行も待つ。2 つのページに待つ時は、小さい番号へ進む
+    const both = (await product(base)).run(40).take(wait).take(over).take(down), lower = both.page("warn:1599900:3");
+    expect([lower > 2, lower < next, both.at()[1], both.run(13).at()[1]]).toEqual([true, true, 1, lower]);
+    // 出している間に、待つ警報が解除されるか、手で送ると、ふつうの順
+    const cleared = (await queued()).take({ ...down, weather: "" }).run(13), pushed = (await queued()).press("next").press("resume");
+    expect([cleared.at()[1], pushed.state().right?.toWait]).toEqual([2, undefined]);
     // 土砂災害が要約になって、ページに行の無い新着は、取消を待たせない（P4-RYD-D-CANCEL-TURN）。「新着あり」は残る
     const frozen = (await start()).take(live).take({ ...live, land: "39" }).take(ended);
-    expect([frozen.page(SLIDE), frozen.at(), cancels(frozen)]).toEqual([0, [false, 1, false, true], 2]);
+    expect([frozen.page(SLIDE), frozen.at(), cancels(frozen), frozen.run(13).at()[1]]).toEqual([0, [false, 1, false, true], 2, 2]);
   });
 
   // P4-RVA-T03 契約境界（P4-RVA-AC03 (1)(3)(4)）
@@ -849,8 +861,8 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const base: Scene = { special: 14, land: "summary", wide: true }, rivers = { z: 3 }, start = async () => (await product(base)).run(40), eews = (shown: Awaited<ReturnType<typeof product>>) => shown.frame().cards.filter((card) => card.id.startsWith("eew:")).length;
     const hidden = (await start()).take({ ...base, eew: 2 }).take({ ...base, eew: 2, rivers }).take({ ...base, eew: 2, cancel: true, rivers }), to = hidden.page(Z);
     expect([to > 1, hidden.at().slice(0, 3), lit(hidden).includes(Z), eews(hidden)]).toEqual([true, [false, to, true], true, 0]);
-    const queue = (await start()).take({ ...base, special: 15, rivers }), now = queue.at();
-    expect([Number(now[1]) > 1, now[3], queue.take({ ...base, special: 15, rivers, eew: 2 }).take({ ...base, special: 15, rivers, eew: 2, cancel: true }).at()[1], eews(queue)]).toEqual([true, true, now[1], 0]);
+    const queue = (await start()).take({ ...base, special: 15, rivers }).run(7), now = queue.at();
+    expect([Number(now[1]) > 1, now[3], queue.take({ ...base, special: 15, rivers, eew: 2 }).take({ ...base, special: 15, rivers, eew: 2, cancel: true }).at()[1], eews(queue), queue.run(13).at()[1] === queue.page(Z), lit(queue).includes(Z)]).toEqual([true, true, 1, 2, true, true]);
     const frozen = (await start()).take({ ...base, eew: 2 }).take({ ...base, eew: 2, rivers }).take({ ...base, eew: 2, rivers: "summary" }).take({ ...base, eew: 2, cancel: true, rivers: "summary" });
     expect([frozen.at(), eews(frozen)]).toEqual([[false, 1, false, true], 2]);
   });
