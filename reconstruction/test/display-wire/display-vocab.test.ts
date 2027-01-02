@@ -109,6 +109,7 @@ const ALIAS: Readonly<Record<string, (item: VocabItem) => boolean>> = {
   unreadableView: (item) => item.unread && item.lists.some((list) => list.role === "unreadable"), codes: (item) => item.lists.some((list) => list.role === "phenomena"),
   names: (item) => item.lists.some((list) => list.role === "phenomena"), groups: (item) => item.lists.some((list) => list.role === "ashGroup"),
   times: (item) => item.special?.kind === "floodSeries", stations: (item) => item.special?.kind === "floodSeries", frames: (item) => item.special?.kind === "typhoonFrames",
+  warned: (item) => item.k === "volcano.alert" && item.warned != null,
   marineUnreadableView: (item) => item.lists.some((list) => list.role === "marineUnreadable"),
   overflow: (item) => item.special?.kind === "floodSeries" && item.special.overflow === true,
 };
@@ -186,6 +187,7 @@ describe("P4-DV-T01 acceptance: the vocabulary of the nine domains", () => {
           if (item.k === "volcano.alert" && view.unit === "U-V") {
             const alert = view.alerts.find((entry) => entry.subject === element.subject);
             expect([fact(item, "kind.code"), fact(item, "kind.name"), fact(item, "kind.condition")]).toEqual([alert?.kind.code, alert?.kind.name, alert?.kind.condition]);
+            expect(item.warned).toEqual(alert?.warned); // P4-VCC-AC01 (6)
           }
           const mark = element.value.unreadableView;
           if (mark != null && typeof mark === "object" && "parts" in mark && Array.isArray(mark.parts))
@@ -704,4 +706,22 @@ describe("P4-RVC-T07 acceptance: the overflow mark of a river reaches the snapsh
     wire = null; // 起動し直した後の最初の公開
     expect(await shown({ ...restarted, views: ownerViews(restarted.state, linkedUnitTable) })).toEqual([[true, false], [true, false]]);
   });
+});
+
+// 契約の境界 P4-VCC-AC01 (6)。
+it("P4-VCC-T01 contractBoundary: the first publication after a restart and the detail opened by its id and rev carry the same alert times", async () => {
+  const stamped = (at: string) => (xml: string) => xml.replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>${at}`).replace(/<DateTime>[^<]*/, `<DateTime>${at}`);
+  const warnedAt = "2026-01-01T10:00:00+09:00", alert = receive("test__fixtures__45_02_01_200522_VFVO50", null, stamped(warnedAt));
+  const { step, clock, place } = receive("test__fixtures__44_03_01_200731_VFVO51", alert.step.state,
+    (xml) => stamped("2026-01-01T16:00:00+09:00")(xml).replaceAll(">350<", ">315<").replaceAll("<Code>12</Code>", "<Code>15</Code>"));
+  const saved = step.state.units["U-V"]!, at = clock.wallTimeMs;
+  const restarted = restoreOwner({ runId: "run", place, clock: { wallTimeMs: at + 1000, monotonicMs: 1 },
+    restored: { ...Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === place).map((unit) => [unit, { kind: "empty" }])), "U-V": { kind: "restored", slot: "A",
+      envelope: { schemaVersion: saved.schemaVersion, unit: "U-V", generation: 1, capturedAt: at, payload: linkedUnitCodecs["U-V"]!.encode(saved), sha256: "0".repeat(64) } } } }, linkedUnitTable, linkedUnitCodecs);
+  let views = await baseViews();
+  for (const view of ownerViews(restarted.state, linkedUnitTable)) views = withView(views, view);
+  const items = itemsOf(projected(await publish(views, restarted.displayChanges)).snapshot, "U-V").filter((item) => item.k === "volcano.alert"), [item] = items;
+  expect([items.length, item.warned, fact(item, "source.family")]).toEqual([1, { land: [Date.parse(warnedAt), Date.parse(warnedAt)] }, "VFVO51"]);
+  expect(detailOwner(restarted.state, { unit: "U-V", part: "item", id: item.id, revision: item.rev })).toMatchObject({ kind: "ok", id: item.id, revision: item.rev,
+    item: { rev: item.rev, warned: item.warned } });
 });
