@@ -1,7 +1,7 @@
 {
  "meta": {
   "draftedFromOid": "dc805187ce91949a66f62c9deaf60096b988bc20",
-  "sha256": "de6f1453f7343dec401d35ad71ecf274a6dafce1351acc168b974fe723d31d5f",
+  "sha256": "135d31e5533ddd443229a2fc1354455ef3ae08260d78f2a4762c72c23fcca0c1",
   "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
   "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
   "decisionBranches": [
@@ -211,7 +211,7 @@
     "recommended": "A",
     "provisional": "A",
     "status": "確定（統合担当の決め 2026-11-21、実装の契約適合レビューの後）",
-    "ruling": "A（仮。E0-1 の板・津波と長周期の板で決め直す。統合担当、2026-11-21）。EEW の分は P4-EEW-DISPLAY-001 の表 §4.2 で決めた（段が空いたら待ちから 1 件ずつ、通常を訓練・試験より先、通常の中は警報、次に、設定した地域に予測がある続いている予報（P4-EHR-AC04。最終報で設定した地域に予測がある物は、警報の最終報の次）を先、同じなら初めて受けた順。P4-EEW-D-WAIT-ORDER、2026-12-10 配送。取消と警報の最終報の順は P4-EEW-RETURN-001 の AC01 (4)）",
+    "ruling": "A（仮。E0-1 の板・津波と長周期の板で決め直す。統合担当、2026-11-21）。EEW の分は P4-EEW-DISPLAY-001 の表 §4.2 で決めた（段が空いたら待ちから 1 件ずつ、通常を訓練・試験より先、通常の中は P4-EHR-AC04 (5) の順、同じなら初めて受けた順。P4-EEW-D-WAIT-ORDER、2026-12-10 配送）",
     "reason": "spec:1636（通常運用の緊急表示を訓練側で隠さない）の向き。実装で決めた形を写す"
    },
    {

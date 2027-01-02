@@ -260,7 +260,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     for (const item of subjectsOf(key).map(liteOf)) if (item != null && outranks(item, best)) best = item;
     return best;
   };
-  const sortOf = (item: EewLite | null) => item == null ? null : item.kind === "cancel" ? "cancel" : `${item.kind}/${leadRank(item)}`;
+  const sortOf = (item: EewLite | null) => item == null ? null : item.kind === "cancel" ? "cancel" : `${item.kind}/${item.kind === "final" && leadRank(item) === 1 ? 0 : leadRank(item)}`; // 最終報どうしは警報かどうかだけで分ける。家の最終報は、印が在っても無くても、待つ警報・家の報が外せるので、地域の有無では並びが崩れない（P4-ER-AC04 (5)）
   // (m) の 8: U-E と U-Q の差分を受けた順に 1 つずつ見て、鍵の閉じた印を畳み込む（P4-EEW-D-CLOSED-FOLD）。この時点の entries は公開の前の物。U-Q の差分は地震の記録でなくても（VXSE62 も）その鍵の差分に数える（鍵の最初・最後の差分、表 §4.2・§9.1 (h)、AC03 (8)）。閉じる元は地震の記録だけ。
   sequence.forEach((change, index) => {
     if (change.unit !== "U-E" && change.unit !== "U-Q") return;
@@ -357,9 +357,9 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (change.unit !== "U-E" && change.unit !== "U-Q") return;
     const key = eewKeyOf(change.subject), touch = touched.get(key);
     if (touch == null) return;
-    if (index === touch.first && target(key) && (!touch.wasEvent || touch.wasClosed)) placeEew(state, key);
+    if (index === touch.first && target(key) && (!touch.wasEvent || touch.wasClosed)) placeEew(state, key, shownBefore);
     // 待ちの報が警報に変わったら段 1〜4（訓練・試験の待ちは段 0 のまま入れ替えない、閉じる鍵は昇格しない）。
-    if (index === touch.warnAt && target(key) && !isTrainingKey(key) && state.waiting.has(key) && state.shown.length >= WIRE_COUNTS.eewCards) placeEew(state, key);
+    if (index === touch.warnAt && target(key) && !isTrainingKey(key) && state.waiting.has(key) && state.shown.length >= WIRE_COUNTS.eewCards) placeEew(state, key, shownBefore);
     if (index !== touch.last || target(key)) return;
     state.waiting.delete(key);
     if (state.letters.has(key)) { unshowEew(state, key); rebalance(state); }
@@ -378,12 +378,12 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     let best: string | null = null;
     for (const key of state.waiting.keys()) { state.costs.waitReads++; if (best == null || waitOrder(state, key, best) < 0) best = key; }
     if (state.shown.length >= WIRE_COUNTS.eewCards && waitRank(state, best!) > 1) break;
-    placeEew(state, best!);
+    placeEew(state, best!, shownBefore);
     if (state.waiting.has(best!)) break;
   }
   // 残る警報と家の最終報は、この公開で入れた、待ちの順が同じか先のカードを外さずに入れる（P4-ER-AC03 (3)）。
   for (const key of lateFinals.sort((left, right) => waitOrder(state, left, right)))
-    if (state.waiting.has(key)) placeEew(state, key, (item) => !shownBefore.has(item) && waitRank(state, item) <= waitRank(state, key));
+    if (state.waiting.has(key)) placeEew(state, key, shownBefore, (item) => !shownBefore.has(item) && waitRank(state, item) <= waitRank(state, key));
   for (const key of touched.keys()) {
     const winner = cardEntry(state, key);
     if (winner == null) {
@@ -457,7 +457,7 @@ function holdOf(state: EewProjection, key: string): number {
 }
 // 7 件目と、待ちの報の入れ替え（表 §4.2、P4-ER-AC02・AC03、P4-EHR-AC04 (2)）。訓練・試験の 7 件目は待つ。通常の地震は、続いている警報なら warning でない物まで、警報の最終報と家の報は
 // 家の最終報まで、家の最終報はふつうの予報まで、ほかは訓練・試験までを外す。同じ順位の中は、終端になった順、無ければ出た順。外した予報だけが待ちに回り、最終報・取消・訓練・試験は件数の箱に数える（P4-ER-AC01）。keep のカードは外さない。
-function placeEew(state: EewProjection, key: string, keep: (item: string) => boolean = () => false): void {
+function placeEew(state: EewProjection, key: string, shownBefore: ReadonlySet<string>, keep: (item: string) => boolean = () => false): void {
   state.waiting.delete(key);
   if (state.shown.length < WIRE_COUNTS.eewCards) { showEew(state, key); return; }
   if (isTrainingKey(key)) { state.waiting.set(key, true); return; }
@@ -470,7 +470,7 @@ function placeEew(state: EewProjection, key: string, keep: (item: string) => boo
     if ((itemHold < hold || victim != null && itemHold === hold && itemSeq < seq) && !keep(item)) { victim = item; hold = itemHold; seq = itemSeq; }
   }
   if (victim == null) { state.waiting.set(key, true); return; }
-  const demoted = !isTrainingKey(victim) && !state.ended.has(victim);
+  const demoted = !isTrainingKey(victim) && (!state.ended.has(victim) || !shownBefore.has(victim)); // この公開で入れて 1 度も画面に出ていないカードは、最終報・取消でも待ちに戻す。無いと、差分の順で、出ないまま消える（P4-EHR-AC04 (4)）
   unshowEew(state, victim);
   if (demoted) state.waiting.set(victim, true);
   showEew(state, key);

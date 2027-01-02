@@ -1888,7 +1888,13 @@ describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area com
     ["the waiting forecast 7 gets the home area", [...forecasts, fc(7, 7)], [[home(7, 10, 2)]], "234567", "1"],
     ["the waiting forecast 7 gets the home area in its final, and takes the oldest forecast 1", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "234567", "1"],
     ["the seventh is a home final, and takes the oldest forecast 1", forecasts, [[homeFinal(7, 10, 1)]], "234567", "1"],
-    ["two home finals in one publish take two forecasts, not each other", forecasts, [[homeFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), homeFinal(7, 11)]], "345678", "12"],
+    ["the waiting 7 and the new 8 turn home finals in one publish and take two forecasts, not each other", [...forecasts, fc(7, 7)], [[homeFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), homeFinal(7, 11)]], "345678", "12"],
+    ["a new home final 7 waits in either order when a new warning, home forecast or warning final 8 in the same publish takes the last slot", [...five, fc(6, 6)],
+      [warn, home, warnFinal].flatMap((other) => [[homeFinal(7, 10), other(8, 11)], [other(8, 10), homeFinal(7, 11)]]), "123458", "67"],
+    ["the home final 7 that never showed, before 8 in the publish, gets the next free slot", [warn(1, 0), ...[2, 3, 4, 5].map((index) => warn(index, 500)), fc(6, 501), (screen) => [...homeFinal(7, 510)(screen), ...warnFinal(8, 511)(screen)]], [[expiring(601)]], "234578", "6"],
+    ["the home final 7 that never showed, after 8 in the publish, gets the next free slot", [warn(1, 0), ...[2, 3, 4, 5].map((index) => warn(index, 500)), fc(6, 501), (screen) => [...warnFinal(8, 510)(screen), ...homeFinal(7, 511)(screen)]], [[expiring(601)]], "234578", "6"],
+    ["the home final 7 stays for its next version", [...forecasts, homeFinal(7, 10), homeFinal(7, 12, 3)], [[fc(8, 14)]], "234567", "18"],
+    ["the freed slot goes to the earlier home 7, and the home final 8 does not take it", [warn(1, 0), ...[2, 3, 4, 5, 6].map((index) => warn(index, 500)), home(7, 501), fc(8, 502)], [[homeFinal(7, 601), homeFinal(8, 602)], [homeFinal(8, 601), homeFinal(7, 602)]], "234567", "8"],
     ["a new forecast 8 waits behind the home final 7", [...forecasts, homeFinal(7, 10)], [[fc(8, 14)]], "234567", "18"],
     ["a new warning 8 takes the home final 7, not the continuing home forecast 5", [...five.slice(0, 4), home(5, 5), fc(6, 6), homeFinal(7, 10)], [[warn(8, 14)]], "123458", "6"],
     ["a new home forecast or a warning final 8 takes the home final 7", [...five, fc(6, 6), homeFinal(7, 10)], [[home(8, 14)], [warnFinal(8, 14)]], "123458", "6"],
@@ -1911,13 +1917,18 @@ describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area com
     ["only the warning final 6 is not a continuing warning: a new warning takes it", alone, [[warn(7, 10)]], "123457", ""],
     ["a new forecast, a new home report and a warning final that comes back wait", [...five.slice(1), fc(1, 5), fc(6, 6), fcFinal(1, 7), warn(8, 8), warnFinal(6, 9)], [[fc(7, 10), home(9, 11), warnFinal(1, 12, 3)]], "234568", "179"],
     // 作者の答え 2027-01-01「設定した地域の予報を外す」（P4-EHR-D-HOME-OR-FINAL = A）
+    ["the warning final 6 falls to a forecast final, and the waiting home forecast 7 takes it", [...alone, home(7, 9)], [[fcFinal(6, 10, 3)]], "123457", ""],
     ["a new warning takes the home forecast 5 before the warning final 6", quiet([...five.slice(0, 4), home(5, 5), fc(6, 6)], 6, 8), [[warn(7, 10)]], "123467", "5"],
   ])("warning only in the final: %s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
 
-  it("reads no waiting entry when an update changes neither the kind nor the home area", async () => {
+  // 契約境界（P4-ER-AC04 (5)）
+  it.each<readonly [name: string, setup: readonly Scene[], update: Scene]>([
+    ["an update changes neither the kind nor the home area", [...five, home(6, 6), warn(7, 7)], home(6, 10, 2)],
+    ["the next version of a home final loses the home area", [...forecasts, homeFinal(7, 10)], fcFinal(7, 14, 3)],
+  ])("reads no waiting entry when %s", async (_name, setup, update) => {
     const screen = await eewScreen("770");
-    for (const scene of [...five, home(6, 6), warn(7, 7)]) await screen.publish(scene(screen));
-    const { eew } = (await screen.publish(home(6, 10, 2)(screen))).state;
+    for (const scene of setup) await screen.publish(scene(screen));
+    const { eew } = (await screen.publish(update(screen))).state;
     expect([eew?.costs.waitReads, eew?.waiting.size]).toEqual([0, 1]);
   });
 });
