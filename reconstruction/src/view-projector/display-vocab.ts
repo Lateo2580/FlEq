@@ -162,7 +162,7 @@ function vocabItem(source: VocabSource, ids: Ids, detail: boolean): VocabItem {
         lists: [...v.municipalities.map((group) => codes("municipalities", group.codes, "municipality", group.kindName)),
           ...v.marineAreas.map((group) => codes("marineAreas", group.codes, null, group.kindName)),
           ...markList("unreadable", v.unreadableView), ...markList("marineUnreadable", v.marineUnreadableView)],
-        texts: texts(["headline", v.headline], ["prevention", v.prevention]), special: null };
+        texts: texts(["headline", v.headline], ["prevention", v.prevention]), special: null, ...v.warned == null ? {} : { warned: v.warned } };
       return item;
     }
     case "volcano.eruption": {

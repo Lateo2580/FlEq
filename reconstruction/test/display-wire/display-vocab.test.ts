@@ -109,6 +109,7 @@ const ALIAS: Readonly<Record<string, (item: VocabItem) => boolean>> = {
   unreadableView: (item) => item.unread && item.lists.some((list) => list.role === "unreadable"), codes: (item) => item.lists.some((list) => list.role === "phenomena"),
   names: (item) => item.lists.some((list) => list.role === "phenomena"), groups: (item) => item.lists.some((list) => list.role === "ashGroup"),
   times: (item) => item.special?.kind === "floodSeries", stations: (item) => item.special?.kind === "floodSeries", frames: (item) => item.special?.kind === "typhoonFrames",
+  warned: (item) => item.k === "volcano.alert" && item.warned != null,
   marineUnreadableView: (item) => item.lists.some((list) => list.role === "marineUnreadable"),
   overflow: (item) => item.special?.kind === "floodSeries" && item.special.overflow === true,
 };
@@ -186,6 +187,7 @@ describe("P4-DV-T01 acceptance: the vocabulary of the nine domains", () => {
           if (item.k === "volcano.alert" && view.unit === "U-V") {
             const alert = view.alerts.find((entry) => entry.subject === element.subject);
             expect([fact(item, "kind.code"), fact(item, "kind.name"), fact(item, "kind.condition")]).toEqual([alert?.kind.code, alert?.kind.name, alert?.kind.condition]);
+            expect(item.warned).toEqual(alert?.warned); // P4-VCC-AC01 (6)
           }
           const mark = element.value.unreadableView;
           if (mark != null && typeof mark === "object" && "parts" in mark && Array.isArray(mark.parts))

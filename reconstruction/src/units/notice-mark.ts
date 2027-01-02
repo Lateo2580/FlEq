@@ -5,6 +5,7 @@ import type { NotificationPriorityGroup } from "../../contracts/p2-notification-
 import type {
   FailureMark, NoticeEvidence, NoticeKind, NoticeMark, NotificationIntent, NotificationIntentUpdate, MarkViewed, ReportRef, UnitId, UnreadableMark, UnreadableNoticeMark,
 } from "../../contracts/p2-shared-runtime.types";
+import type { VolcanoKind, VolcanoUnitView, VolcanoWarnedAt } from "../../contracts/p3-volcano-unit.types";
 import type { TsunamiForecastSubject } from "../../contracts/p3-tsunami-unit.types";
 import { versionKey } from "../contracts-revision/version";
 import type { VersionRef } from "../contracts-revision/version";
@@ -198,17 +199,35 @@ function readNoticeMark(value: unknown, allowed: "fragments" | "untold" | null =
 // 読めない所の印（P3-UM-AC10）は原文の本文を外した view の形（鍵 unreadableView）に置き換える（原文は snapshot の予算に入らない、P3-UM-D-VIEW）。
 // 台風の残した予報は、期限切れの保留の印が付いたら欄ごと外す（P4-TF-AC05 (1)。無いと索引と詳細にだけ期限切れの予報が残る）。
 // 津波の予報は、VTSE51 から受けた到達の字を区域に重ね、別の欄を外す（P4-TSW-AC04 (3)。view・表示の変化・詳細の rev がどれもここを通る）。
-// 火山の警報の本文の下限と、海上の警報の記録に覚えた陸の取消も外す（P4-VREC-AC04 (2)(6)）。
-type Shown<T> = T extends unknown ? MarkViewed<Omit<T, "notice" | "marineNotice" | "arrivals" | "bodyDateTime">> : never;
+// 火山の警報の本文の下限と、海上の警報の記録に覚えた陸の取消も外し（P4-VREC-AC04 (2)(6)）、採った警報の時刻を warned で足す（P4-VCC-AC01）。
+type Shown<T> = T extends unknown ? MarkViewed<Omit<T, "notice" | "marineNotice" | "arrivals" | "bodyDateTime" | "landWarned">>
+  & (T extends Readonly<{ marineKind: unknown }> ? Pick<VolcanoUnitView["alerts"][number], "warned"> : unknown) : never;
 type Marks = Readonly<{ notice?: NoticeMark; marineNotice?: NoticeMark; unreadable?: UnreadableMark; marineUnreadable?: UnreadableMark;
   forecast?: Readonly<{ expiryPending?: true }>; arrivals?: TsunamiForecastSubject["arrivals"] }> & AlertMemory;
 // 覚えた取消（下限を持つ VFVO50 の版）は、海上の側が無い記録では記録そのものなので残す。覚えには陸の事実も印も無いので、外す時は陸の側を全部外す
 // （陸の版の無い記録に陸の印が残ると、保存を読み戻せない）。
-type AlertMemory = Readonly<{ bodyDateTime?: string; source?: ReportRef | null; marineSource?: ReportRef | null; landEventId?: string | null; landKind?: unknown;
+type AlertMemory = Readonly<{ bodyDateTime?: string; source?: ReportRef | null; marineSource?: ReportRef | null; landEventId?: string | null; landKind?: VolcanoKind | null;
+  marineKind?: VolcanoKind | null; effective?: string; landWarned?: VolcanoWarnedAt;
   retainUntil?: number | null; notice?: NoticeMark; unconfirmed?: ReportRef; unreadable?: UnreadableMark; prevention?: string }>;
 // 火山の警報の記録を残す期限。今の記録の陸と海の版だけから決め、前の期限は引き継がない（読み戻しも同じ式で確かめるので、ずれると火山の保存が丸ごと戻らない）。
 function alertRetainUntil(source: ReportRef | null, marineSource: ReportRef | null): number {
   return Math.max(...[source, marineSource].map((ref) => ref == null ? -Infinity : Date.parse(ref.reportDateTimeRaw))) + 30 * 86_400_000;
+}
+const INACTIVE_KINDS: ReadonlySet<string> = new Set(["11", "21", "35"]);
+// active はレベル 2〜5・22・23・36 と表に無い code。解除の Condition は inactive。
+const activeKind = (kind: VolcanoKind): boolean => !INACTIVE_KINDS.has(kind.code) && !(kind.condition ?? "").includes("解除");
+// 読めない版の時刻は null。発表時刻が読めなければ時刻を持たない（P4-VCC-AC01 (1)）。
+function warnedAt(ref: ReportRef): VolcanoWarnedAt | null {
+  const report = Date.parse(ref.reportDateTimeRaw), control = Date.parse(ref.controlDateTimeRaw);
+  return Number.isNaN(report) ? null : [report, Number.isNaN(control) ? null : control];
+}
+// 陸の側の、有効な噴火警報の時刻。陸の版が解説なら、記録に残した警報の時刻（P4-VCC-AC01 (2)(5)）。
+const landWarnedOf = (record: AlertMemory): VolcanoWarnedAt | null => record.effective !== "active" || record.source == null || record.landKind == null
+  || !activeKind(record.landKind) ? null : record.source.family === "VFVO50" ? warnedAt(record.source) : record.landWarned ?? null;
+function warnedOf(record: AlertMemory): VolcanoUnitView["alerts"][number]["warned"] {
+  const land = landWarnedOf(record);
+  const sea = record.effective !== "active" || record.marineSource == null || record.marineKind == null || !activeKind(record.marineKind) ? null : warnedAt(record.marineSource);
+  return land == null && sea == null ? undefined : { ...land == null ? {} : { land }, ...sea == null ? {} : { sea } };
 }
 function withoutMemory<T extends AlertMemory>(record: T): T;
 function withoutMemory(record: AlertMemory): AlertMemory {
@@ -226,9 +245,10 @@ function shown(record: Marks & Readonly<{ areas?: TsunamiForecastSubject["areas"
     return shown({ ...kept, areas: kept.areas?.map((area) => ({ ...area, firstHeight: informed.get(area.code) ?? area.firstHeight })) });
   }
   if (record.forecast?.expiryPending === true) { const { forecast: _forecast, ...kept } = record; return shown(kept); }
-  if (record.notice == null && record.marineNotice == null && record.unreadable == null && record.marineUnreadable == null) return record;
-  const { notice: _notice, marineNotice: _marine, unreadable, marineUnreadable, ...rest } = record;
-  return { ...rest, ...unreadable == null ? {} : { unreadableView: markView(unreadable) },
+  const warned = warnedOf(record);
+  if (warned == null && record.notice == null && record.marineNotice == null && record.unreadable == null && record.marineUnreadable == null) return record;
+  const { notice: _notice, marineNotice: _marine, unreadable, marineUnreadable, landWarned: _warned, ...rest } = record;
+  return { ...rest, ...warned == null ? {} : { warned }, ...unreadable == null ? {} : { unreadableView: markView(unreadable) },
     ...marineUnreadable == null ? {} : { marineUnreadableView: markView(marineUnreadable) } };
 }
 
@@ -297,6 +317,7 @@ function recoveredPayload(payload: Fields): Readonly<Record<never, never>> | Rea
 }
 
 export {
+  activeKind, landWarnedOf, warnedAt,
   FAILURE_MARKS_MAX_BYTES, readFailureMarks, recoveredPayload, readUnreadableNotices, extendUnreadableNotices, unreadableBody, unreadableNoticeDue, unreadableSource, withUnreadableNotice,
   alertRetainUntil, applyIntentUpdate, cancelText, failureNoticeId, freshState, heard, markNotice, noticeId, noticeKind, noticeMarkBytes, noticed,
   priorityGroupOf, raiseEvidence, readEvidence, readIntentState, readNoticeMark, recoveredCancels, rememberCancel, renewedId, restoreStarted, shown, strongerEvidence, updateEvidence, versionDigest, withUntold, withoutMemory,

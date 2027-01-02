@@ -73,6 +73,8 @@ type VolcanoAlertFacts = Readonly<{
 // active が残るかを、残る family が自分の区分で支えるかで決める（Q-C9-IMPL-AMEND(9)(a)）。marineKind はその鏡で marineSource の family（VFSV）が最後に伝えた区分（marineSource が null か、VFSV の取消の後は null）。VFVO50 の取消の後に active が残るかを決める（P3-UV2-D-LAND-CANCEL=B）。
 // eventId は記録の最新の書き手の EventID（表示・outcome）。landEventId（source と組）・marineEventId（marineSource と組）は
 // family ごとの取消の identity で、火山コードの無い取消はこれで結び付く。null はその側が無いか、旧保存で分からない（P3-AUTH-AC03・AC06）。
+// P4-VCC-AC01: 採った噴火警報の [ReportDateTime, Control/DateTime]（1970 年からのミリ秒）。Control/DateTime が読めなければ null。
+export type VolcanoWarnedAt = readonly [reportMs: number, controlMs: number | null];
 export type VolcanoAlert = Readonly<{
   subject: string;
   operation: Operation;
@@ -86,6 +88,8 @@ export type VolcanoAlert = Readonly<{
   // P4-VREC-AC04 (2)(6): 陸の警報の本文の下限（Control/DateTime）。source が VFVO51 なら、この記録で受けた VFVO50 と、今の陸の区分と違う VFVO51 のうち
   // いちばん新しい時刻。source が VFVO50 の取消なら、当たる記録より先に届いた取消の覚え。表示と outcome の事実には出さない
   bodyDateTime?: string;
+  // P4-VCC-AC01 (5): 本文を採った VFVO50 の時刻。source が VFVO51 で active の記録だけが持つ（source が VFVO50 なら source から読む）。outcome の事実には出さず、画面へは warned で出す
+  landWarned?: VolcanoWarnedAt;
   retainUntil: number; unconfirmed?: ReportRef; marineUnconfirmed?: ReportRef; // P3-VM-AC04: 陸上・海上の系列ごとの未確認の印
   notice?: NoticeMark; marineNotice?: NoticeMark; // P3-NL-AC02: 陸上・海上の系列ごとの通知の印（その側の版がある側だけ）。表示には出さない
 }> & (
@@ -235,7 +239,8 @@ export type PersistedVolcanoUnit = Readonly<{
 // active の三 slice と解説の見出しを載せる。unavailable を「警報なし」に読み替えない。
 export type VolcanoUnitView = SharedUnitView & Readonly<{
   unit: "U-V";
-  alerts: readonly MarkViewed<Extract<VolcanoAlert, Readonly<{ effective: "active" }>>>[];
+  // warned は有効な側だけ（P4-VCC-AC01 (1)(2)）。
+  alerts: readonly (MarkViewed<Extract<VolcanoAlert, Readonly<{ effective: "active" }>>> & Readonly<{ warned?: Readonly<{ land?: VolcanoWarnedAt; sea?: VolcanoWarnedAt }> }>)[];
   eruptions: readonly MarkViewed<Extract<VolcanoEruption, Readonly<{ effective: "active" }>>>[];
   ashfalls: readonly MarkViewed<Extract<VolcanoAshfall, Readonly<{ effective: "active" }>>>[];
   bulletins: readonly VolcanoBulletinView[];

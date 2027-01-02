@@ -237,6 +237,8 @@ export type VocabItemOf<K extends VocabKind> = K extends VocabKind ? Readonly<{
   id: string; rev: string; k: K; op: Operation; title: string | null; time: string | null; serial: string | null; marks: readonly DisplayStateMark[];
   unread: boolean; ref: VocabRef | null; facts: readonly VocabFact<VocabShapes[K]["fact"]>[]; lists: readonly VocabShapes[K]["list"][];
   texts: readonly (readonly [role: VocabShapes[K]["text"], text: string])[]; special: VocabShapes[K]["special"];
+  // 採った噴火警報の [発表時刻, 版の時刻]（ミリ秒）。陸と海上のうち有効な側だけ（P4-VCC-AC01）。special に置くと、null だった欄の型が変わり版を上げる事になる
+  warned?: K extends "volcano.alert" ? Readonly<Partial<Record<"land" | "sea", readonly [reportMs: number, controlMs: number | null]>>> : never;
 }> : never;
 export type VocabItem = VocabItemOf<VocabKind>;
 // 索引に出る 14 種（unit ごとの種類は VocabUnitKinds で縛る）。
