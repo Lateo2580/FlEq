@@ -6,7 +6,7 @@ import type { DisplayLevel, DisplayWireSnapshot, TsunamiForecastRow, TsunamiObse
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { riverArrivals, tsunamiArrivals, warningArrivals } from "../../src/display/screen/arrivals";
 import { eewLevels } from "../../src/display/screen/eew-cards";
-import { arrangeFrame, receiveShell, screenFrame } from "../../src/display/screen/frame";
+import { arrangeFrame, receiveShell, screenFrame, type ShellArranged } from "../../src/display/screen/frame";
 import { reduceShell } from "../../src/display/screen/layout";
 import { arrivePages, firstTsunami, jumps, nextPages, onStations, pressPages, returned, settlePages, stationsMoved, unseen, unseenWarnings, type PagePress, type PageState } from "../../src/display/screen/pages";
 import { tsunamiLevels } from "../../src/display/screen/tsunami-cards";
@@ -580,21 +580,23 @@ describe("P4-TSA-T03 明るい長さ・暗い間・左の列を止めた時・1 
   });
 });
 
-// P4-WNA-T03・T04 の手製の画面。rows は右の列の、行の在る組と、そのページ（1 から）。無い組は据え置く。quakes は左の列の新着の行、areas は津波の区域（どちらもページは 1 から）
-type Right = Readonly<{ rows?: Readonly<Record<string, number>>; count?: number; hidden?: boolean; quakes?: Readonly<Record<string, number>>; areas?: Readonly<Record<string, number>> }>;
+// P4-WNA-T03・T04 の手製の画面。rows は右の列の、行の在る組と、そのページ（1 から）。無い組は据え置く。quakes は左の列の新着の行、areas は津波の区域（どちらもページは 1 から）。cancels は 1 ページ目だけに出る取消
+type Right = Readonly<{ cancels?: readonly string[]; rows?: Readonly<Record<string, number>>; count?: number; hidden?: boolean; quakes?: Readonly<Record<string, number>>; areas?: Readonly<Record<string, number>> }>;
 function rightScreen(start: Right = {}, page = 1, seconds = 3) {
   let sheet = start, frame: ShellFrame | null = null, pages: PageState = { ...NONE, left: { page: 2, seconds: 3, stopped: null }, right: (start.count ?? 7) < 2 ? null : { page: page - 1, seconds, stopped: null }, tsunami: start.areas == null ? null : { id: "tsunami:normal", page: 4, seconds: 3, level: 6 } };
-  const compose = (): ShellFrame => {
-    const { rows = {}, count = 7, hidden = false, quakes = {}, areas } = sheet, base = frameOf(IDLE, { top: [], middle: [], cover: [] });
+  const compose = (): ShellFrame & ShellArranged => {
+    const { cancels = [], rows = {}, count = 7, hidden = false, quakes = {}, areas } = sheet, base = frameOf(IDLE, { top: [], middle: [], cover: [] });
     const box = { layer: "middle", rect: { x: 0, y: 0, w: 1, h: 1 }, dimmed: false, shifted: false, openable: false, under: [], token: null, rows: [], mark: null } as const;
     const mark = (column: ShellColumn, pagesOf: number, at: "head" | "last") => (pagesOf < 2 ? null : { text: "", page: Math.min(pages[column]?.page ?? 0, pagesOf - 1), pages: pagesOf, at, stopped: at === "last" && pages[column]?.stopped != null ? "停止中" : null, resume: null });
-    return { ...base, rightHidden: hidden, pageCount: { left: 5, right: count }, rowPages: Object.fromEntries(Object.entries({ "old-0": 1, ...quakes, ...areas, ...rows }).map(([id, at]) => [id, at - 1])), innerPageCount: areas == null ? {} : { "tsunami:normal": 7 },
+    return { ...base, lowered: { ids: cancels, once: cancels.length > 0 }, rightHidden: hidden, pageCount: { left: 5, right: count }, rowPages: Object.fromEntries(Object.entries({ "old-0": 1, ...quakes, ...areas, ...rows }).map(([id, at]) => [id, at - 1])), innerPageCount: areas == null ? {} : { "tsunami:normal": 7 },
       resumeLeft: pages.left?.stopped != null ? { text: "", x: 0, y: 0 } : null, cards: [...(areas == null ? [] : [{ ...box, id: "tsunami:normal", column: "left" } as const]), { ...box, id: "quake", column: "left", rows: ["old-0", ...Object.keys(quakes)].map((id) => ({ id, height: 1, token: null, texts: [], continuation: [] })), mark: mark("left", 5, "head") }, { ...box, id: "warning", column: "right", mark: mark("right", count, "last") }] };
   };
   const draw = (first: readonly ShellColumn[]) => { pages = settlePages(pages, frame, compose(), first); frame = compose(); };
   const self = {
     paint: (next: Right = sheet) => { sheet = next; draw([]); return self; },
     take: (next: Right, fresh: readonly string[] = [], gone: readonly string[] = [], key: "news" | "tsunamiNews" | "warningNews" = "warningNews") => { sheet = next; pages = arrivePages(pages, { fresh, gone }, key); return self; },
+    // 描画より先に動いた 1 秒の処理
+    tick: () => { if (frame != null) pages = nextPages(pages, frame, new Map()); return self; },
     // 1 秒の処理と、その後の描画
     run: (times: number) => { for (let i = 0; i < times; i++) { const last = pages; if (frame != null) pages = nextPages(pages, frame, new Map()); draw(returned(last, pages)); } return self; },
     press: (kind: "next" | "resume" | "arrived", column: ShellColumn = "right") => { const press: PagePress = { kind, column }; if (frame != null) pages = pressPages(pages, frame, new Map(), press); draw(jumps(press)); return self; },
@@ -789,8 +791,8 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const cancels = (shown: Awaited<ReturnType<typeof product>>) => shown.frame().cards.filter((card) => card.id.startsWith("eew:")).length;
     const start = async () => { const shown = (await product(base)).run(40); expect(shown.at()[1]).toBeGreaterThan(2); return shown; };
     const shown = (await start()).take(live).take(ended);
-    expect([shown.at().slice(0, 2), cancels(shown), shown.state().right]).toEqual([[false, 1], 2, { page: 0, seconds: -1, stopped: null }]);
-    // 13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時では戻らない
+    expect([shown.at().slice(0, 2), cancels(shown), shown.state().right]).toEqual([[false, 1], 2, { page: 0, seconds: -1, stopped: null, toWait: true }]);
+    // 待っている警報が無ければ、13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時では戻らない
     expect([shown.run(12).at()[1], shown.run(1).at()[1], cancels(shown)]).toEqual([1, 2, 0]);
     expect([shown.take(ended).at()[1], shown.take({ ...ended, eew: 1 }).at()[1]]).toEqual([2, 2]);
     // 3 枚目の取消で手前へ戻り、2 枚に減ってもう 1 度下りた時は替わる
@@ -820,12 +822,24 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     expect([to > 1, news.at(), cancels(news)]).toEqual([true, [false, to, true, false], 0]);
     expect(news.take(hit).run(12).take(hit).at()[1]).toBe(to);
     expect([news.run(1 + 12 * (count - to)).at()[1], cancels(news)]).toEqual([1, 2]);
-    // 順番待ちの新着が残っている時も、取消では替わらない
-    const queue = (await start()).take({ ...base, special: 15, weather: "43" }), now = queue.at();
-    expect([Number(now[1]) > 1, now[3], queue.take({ ...live, special: 15, weather: "43" }).take({ ...ended, special: 15, weather: "43" }).at()[1], cancels(queue)]).toEqual([true, true, now[1], 0]);
+    // 順番待ちの新着だけが残る時は、取消を 1 ページ分出した後、間のページを飛ばして、そのページへ進む（作者の答え P4-RYD-D-CANCEL-THEN-NEWS）
+    const wait: Scene = { ...base, special: 15, weather: "43" }, over: Scene = { ...wait, eew: 2 }, down: Scene = { ...over, cancel: true };
+    const queued = async () => { const on = (await product(base)).run(40).take(wait).run(7); expect([on.at()[3], on.at()[1] !== on.page(`warn:${OSHIMA}:3`)]).toEqual([true, true]); return on.take(over).take(down); };
+    const queue = await queued(), next = queue.page(`warn:${OSHIMA}:3`);
+    expect([next > 2, queue.at(), cancels(queue)]).toEqual([true, [false, 1, false, true], 2]);
+    expect([queue.run(12).at()[1], queue.run(1).at(), cancels(queue)]).toEqual([1, [false, next, true, false], 0]);
+    // 出している間にもう 1 度下りると秒だけを数え直し、待つ警報へは同じに進む
+    const twice = (await queued()).run(10).take({ ...down, eew: 3 }).run(5).take(down);
+    expect([twice.run(12).at()[1], twice.run(1).at()[1]]).toEqual([1, next]);
+    // 明るい途中で取消に替わられた行も待つ。2 つのページに待つ時は、小さい番号へ進む
+    const both = (await product(base)).run(40).take(wait).take(over).take(down), lower = both.page("warn:1599900:3");
+    expect([lower > 2, lower < next, both.at()[1], both.run(13).at()[1]]).toEqual([true, true, 1, lower]);
+    // 出している間に、待つ警報が解除されるか、手で送ると、ふつうの順
+    const cleared = (await queued()).take({ ...down, weather: "" }).run(13), pushed = (await queued()).press("next").press("resume");
+    expect([cleared.at()[1], pushed.state().right?.toWait]).toEqual([2, undefined]);
     // 土砂災害が要約になって、ページに行の無い新着は、取消を待たせない（P4-RYD-D-CANCEL-TURN）。「新着あり」は残る
     const frozen = (await start()).take(live).take({ ...live, land: "39" }).take(ended);
-    expect([frozen.page(SLIDE), frozen.at(), cancels(frozen)]).toEqual([0, [false, 1, false, true], 2]);
+    expect([frozen.page(SLIDE), frozen.at(), cancels(frozen), frozen.run(13).at()[1]]).toEqual([0, [false, 1, false, true], 2, 2]);
   });
 
   // P4-RVA-T03 契約境界（P4-RVA-AC03 (1)(3)(4)）
@@ -850,10 +864,23 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const base: Scene = { special: 14, land: "summary", wide: true }, rivers = { z: 3 }, start = async () => (await product(base)).run(40), eews = (shown: Awaited<ReturnType<typeof product>>) => shown.frame().cards.filter((card) => card.id.startsWith("eew:")).length;
     const hidden = (await start()).take({ ...base, eew: 2 }).take({ ...base, eew: 2, rivers }).take({ ...base, eew: 2, cancel: true, rivers });
     expect([hidden.at().slice(0, 3), lit(hidden).includes(Z), eews(hidden)]).toEqual([[false, 7, true], true, 0]); // 特別警報は 1 ページに 3 都道府県で、取消の在る 1 ページ目には入らない。14 が 2〜6 ページ目、川は 7 ページ目
-    const queue = (await start()).take({ ...base, special: 15, rivers }), now = queue.at();
-    expect([Number(now[1]) > 1, now[3], queue.take({ ...base, special: 15, rivers, eew: 2 }).take({ ...base, special: 15, rivers, eew: 2, cancel: true }).at()[1], eews(queue)]).toEqual([true, true, now[1], 0]);
+    const queue = (await start()).take({ ...base, special: 15, rivers }).run(7), now = queue.at();
+    expect([Number(now[1]) > 1, now[3], queue.take({ ...base, special: 15, rivers, eew: 2 }).take({ ...base, special: 15, rivers, eew: 2, cancel: true }).at()[1], eews(queue), queue.run(13).at()[1] === queue.page(Z), lit(queue).includes(Z)]).toEqual([true, true, 1, 2, true, true]);
     const frozen = (await start()).take({ ...base, eew: 2 }).take({ ...base, eew: 2, rivers }).take({ ...base, eew: 2, rivers: "summary" }).take({ ...base, eew: 2, cancel: true, rivers: "summary" });
     expect([frozen.at(), eews(frozen)]).toEqual([[false, 1, false, true], 2]);
+  });
+
+  // P4-RYD-T04 の続き（手製の画面）。実不具合: 印が新着の後まで残り、送りの後に消えた行の番号へ飛んだ
+  it("P4-RYD-T04: 取消の後の行き先は描く画面から決め、印は 1 回で消える", () => {
+    const rows = { b: 4, d: 6 }, queued = () => rightScreen().take({ rows: { ...rows, a: 2 } }, ["a", "b", "d"]).paint().run(7).paint({ rows, cancels: ["x"] });
+    // 1 つ目の次はふつうの番号（5）。6 へは飛ばない
+    expect(changes(queued(), 38)).toEqual(["0: 1 +", "13: 4 b+", "20: 4 +", "26: 5 +", "38: 6 d"]);
+    // 出している間の新着。1 ページ目なら次は 2、ほかのページへ替わっても次の番号
+    const fresh = (page: number) => changes(queued().run(2).take({ rows: { ...rows, e: page }, cancels: ["x"] }, ["e"]).paint(), 13);
+    expect([fresh(1), fresh(2)]).toEqual([["0: 1 e+", "7: 1 +", "13: 2 +"], ["0: 2 e+", "7: 2 +", "13: 3 +"]]);
+    // 送った後、描く前に、待っていた行が解除・要約になれば 2 ページ目
+    const late = () => queued().run(12).tick();
+    expect([late().take({ cancels: ["x"] }, [], ["b", "d"]).paint().at(), late().take({ cancels: ["x"] }).paint().at(), late().paint().at()]).toEqual(["2 ", "2 +", "4 b+"]);
   });
 
   it("製品の画面で、土砂災害だけが読めない間の大島町", async () => {
