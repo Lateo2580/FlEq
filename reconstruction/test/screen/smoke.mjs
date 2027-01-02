@@ -51,7 +51,7 @@ const besideCard = (height, coveredName) => ({ id: "beside", column: "left", pla
 // P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
 const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
 const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
-import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" });
+import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); import { riverCards } from "./river-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeRiver === true ? riverCards(snapshot, nowMs) : []), max: 13, title: "洪水" }); // P4-RVC-T06
 // 津波のカードの上限は、先に集めたカードから決まる（P4-CHT-AC02）。製品と同じく、地震と緊急地震速報より後の登録にする
 CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeTsunami === true ? tsunamiCards(snapshot, nowMs, stations, room) : []), max: 2, title: "津波情報" }); export { CARD_SOURCES };
 `);
@@ -839,6 +839,30 @@ async function run() {
     return { names: names.length, short: read.filter((item) => lines(item.text, 30, item.real - 0.05, item.weight).length === 1), widest: Math.max(...read.map((item) => item.real)), heads: [head(true, "危険警報", "23:59"), head(true, "危険警報", "再取得中"), head(false, "訓練\\u3000危険警報", "23:59"), width("神奈川県（続き）", W.prefText, 700)] }; })()`);
   results.push({ id: "P4-WCD-AC07 (3) 量った幅（px）", status: "Record", detail: JSON.stringify(warnWidths) });
   if (FONT_DIR != null) check("P4-WCD-AC07 (3) 市町村の名前と種別の字の見積もりが実の幅より小さくなく、見出しの行と「（続き）」が 488px に入る", warnWidths != null && warnWidths.names > 1700 && warnWidths.short.length === 0 && warnWidths.widest <= 488 && warnWidths.heads.every((value) => value <= 488), "上の行の値");
+
+  // P4-RVC-T06（P4-RVC-AC07 (4)）: 実配信の最長の名前の川を、見出しのいちばん幅の広い組（時刻 00:00・再取得中・時刻不明・訓練）で出す。smokeRiver の公開だけ製品の川のカードを出す
+  const riverItem = (op, level, time) => ({ id: `${op}${level}`, op, title: null, time, k: "flood.event", facts: [["areaName", "笹ヶ瀬川水系笹ヶ瀬川・足守川"]], special: { kind: "floodSeries", overflow: true },
+    lists: [{ role: "kinds", label: null, facts: [["level", level]], rows: [] }, { role: "inundation", cols: ["prefecture", "city"], rows: ["岡山市北区", "岡山市南区", "倉敷市", "総社市", "早島町"].map((city) => ["1", "", "岡山県", { text: city, cut: false }]), omitted: 2 }] });
+  const putRiver = (scale, time, state) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items } }), running = state === "running";
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, smokeRiver: true, ...(running ? { recovery: { progress: [{ unit: "U-R", state }] } } : {}), current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full([]) }, landslide: { ...base.current.landslide, ...full([]) },
+      flood: { ...base.current.flood, items: [{ confirmation: { state: running ? "partial" : "confirmed" } }], ...full([...[5, 4, 3].map((level) => riverItem("normal", level, time)), riverItem("training", 5, time)]) } } }, true);
+    return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
+  // 高さ: どの字も 1 行に収まり、行の中身が宣言した高さを越えない。府県の名前と市町村は間を空けずに続くので、「重なり」は見ない
+  const riverRead = `(() => { const read = ${warnRead}, wrong = read.wrong.filter((text) => !text.startsWith("重なり")), high = [...document.querySelectorAll(".fx-warns .fx-warn-title > *, .fx-warns .t-sub, .fx-warns .fx-warn-pref, .fx-warns .fx-warn-line > *")].filter((el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getClientRects().length !== 1; }).map((el) => el.textContent);
+    const over = [...document.querySelectorAll(".fx-warns .row")].filter((row) => row.scrollHeight > row.clientHeight + 1).map((row) => row.textContent), boxes = [...document.querySelectorAll(".fx-warn-level")].map((el) => Math.round(el.getBoundingClientRect().width / read.k));
+    return { ...read, wrong, high, over, boxes, heads: [...document.querySelectorAll(".fx-warn-head")].map((el) => el.textContent), names: [...document.querySelectorAll(".fx-warn-pref")].map((el) => el.textContent) }; })()`;
+  const riverPages = [];
+  for (const scale of [100, 80]) for (const [word, time, state] of [["00:00", "2026-06-03T00:00:00+09:00", ""], ["再取得中", "2026-06-03T00:00:00+09:00", "running"], ["時刻不明", null, ""]]) for (let page = 0, total = 1; page < total; page++) {
+    await evaluate(`window.__page.right = ${page}; true`);
+    const read = await putRiver(scale, time, state) ? await probe(riverRead) : null;
+    if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
+    riverPages.push({ ...read, scale, word });
+  }
+  await evaluate(`window.__page.right = 0; true`);
+  const riverHeads = (scale, word) => new Set(riverPages.filter((page) => page.scale === scale && page.word === word).flatMap((page) => page.heads ?? [])), riverWrong = riverPages.flatMap((page) => [...page.wrong ?? ["描けない"], ...page.high ?? [], ...page.over ?? []].map((text) => `${page.scale}% ${page.word} ${text}`));
+  const riverShown = [100, 80].every((scale) => ["00:00", "再取得中", "時刻不明"].every((word) => ["特別警報", "レベル5氾濫特別警報", "レベル4氾濫危険警報", "レベル3氾濫警報"].every((title) => riverHeads(scale, word).has(title + word)))) && riverPages.some((page) => page.heads?.some((title) => title.startsWith("訓練")))
+    && riverPages.every((page) => page.boxes?.every((width) => width === 118) && page.names?.every((name) => name === "笹ヶ瀬川水系笹ヶ瀬川・足守川" || name.endsWith("（続き）"))), riverFit = "P4-RVC-T06 100% と 80% で、川の見出しと最長の名前が 1 行に入り、行が宣言した高さに収まる";
+  if (FONT_DIR == null) results.push({ id: riverFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(riverWrong)}` }); else check(riverFit, riverShown && riverWrong.length === 0, JSON.stringify([riverShown, riverWrong.slice(0, 12)]));
 
   // P4-QCD-T04（P4-QCD-AC01・AC07）: 能登の 2024-01-01 20:30 の先頭 55 行に当たる手製の値。ふつうの形と、残りが 344.5px の圧縮の形。津波の予報は区域の first が欠けていて津波のカードを作れないので、「津波情報あり」が残り、その字の幅も見る（P4-CHT-AC03）
   const QUAKES = [["石川県能登地方", "3.5", "+0", 2, "0211"], [null, null, null, 3, null], ["佐渡付近", "4.1", "-10000", 3, "0211"], ["能登半島沖", "3.6", "-10000", 4, "0211", 1], ["石川県能登地方", "7.6", "+0", 9, "0211", 4], ["石川県能登地方", "6.1", "-10000", 6, "0211", 2]];
