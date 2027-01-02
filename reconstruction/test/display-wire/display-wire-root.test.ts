@@ -7,6 +7,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
+import { formatJst } from "../../src/display/screen/time";
+import { warningsOf } from "../../src/display/screen/warnings";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
 import { projectDisplayWire } from "../../src/view-projector/display-wire";
@@ -256,5 +258,180 @@ describe("P4-NTM-T02 contract boundary: the national report time on the wire", (
     const old = projectSnapshot(broken, null, { failed, empty: () => projectionInput(started, at.wallTimeMs) });
     expect(failed.mock.calls.map(([unit]) => unit)).toEqual(["U-W", "U-W"]);
     expect(JSON.stringify(old.state.snapshot)).not.toContain("nationalReportMs");
+  });
+});
+
+// 契約境界 P4-HAC-AC06: 気象と土砂災害の要約が運ぶ、設定した市の種別。期待は、要約でない時に画面（warnings.ts）が同じ受信から採る値。
+describe("P4-HAC-T01 contract boundary: the configured city's kinds in the weather and landslide summaries", () => {
+  const CITY = "2220300", MIB = 1_048_576, size = (value: unknown) => Buffer.byteLength(JSON.stringify(value));
+  const at = { wallTimeMs: Date.parse("2019-10-12T09:30:00+09:00"), monotonicMs: 1 };
+  // 稚内の報の官署・時刻・番号を替え、稚内市の行を沼津市にした合成の報。
+  const office = (name: string, hhmm: string, code: string, label: string) => decode("15_16_01_241031_VPWW56", "VPWW56", (xml) => xml.replaceAll("稚内地方気象台", name)
+    .replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(Date.parse(`2019-10-12T${hhmm}:00+09:00`)).toISOString()}`).replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>2019-10-12T${hhmm}:00+09:00`)
+    .replaceAll("0121400", CITY).replaceAll(/<Name>レベル４土砂災害危険警報<\/Name>\s*<Code>49</g, `<Name>${label}</Name><Code>${code}<`), `${name}-${hhmm}-${code}`);
+  type Inputs = Readonly<{ input: ReturnType<typeof projectionInput>; changes: ReturnType<typeof projectionInput>["displayChanges"] }>;
+  async function receive(...reports: readonly ReturnType<typeof decode>[]): Promise<Inputs & Readonly<{ last: Inputs["changes"] }>> { // last は、最後の報だけの差分
+    let value = await startup(at); let last = projectionInput(value, at.wallTimeMs).displayChanges; const changes = [...last];
+    for (const report of reports) { value = await step(value.state, received(value.state.runId, report, at)); last = value.displayChanges; changes.push(...last); }
+    return { input: projectionInput(value, at.wallTimeMs), changes, last };
+  }
+  const homeOf = (weather: string | null) => ({ pref: "22", city: CITY, weather, eew: "442", tsunami: [] });
+  type Options = Readonly<{ notice?: number; home?: ReturnType<typeof homeOf> | "notFound"; previous?: Parameters<typeof projectDisplayWire>[1]; failed?: () => void }>;
+  function project({ input, changes }: Inputs, { notice = 0, home, previous = null, failed }: Options) {
+    const result = projectDisplayWire({ projection: { ...input, displayChanges: changes }, views: input, confirmation: input.confirmation, removalLoss: quietLosses,
+      host: { failure: null, lostFrameAt: null, faults: [], ...home == null ? {} : { home } },
+      notices: [{ id: "n", targetId: "n", unit: "U-W", kind: "unavailable", operation: "normal", text: "x".repeat(notice), source: null, expiresAt: 0 }] }, previous, failed);
+    if (result.kind !== "projected") throw new Error("expected projected");
+    return result;
+  }
+  const deliveries = ({ current }: DisplayWireSnapshot) => [current.weatherCurrent.delivery, current.landslide.delivery];
+  const homes = ({ current: { weatherCurrent: w, landslide: l } }: DisplayWireSnapshot) => [w.delivery === "summary" ? w.home : "full", l.delivery === "summary" ? l.home : "full"];
+  // 要約でない snapshot の、片方の分野だけから画面が採る種別と、その種別を出した項目（府県か官署）の時刻。
+  function screen(snapshot: DisplayWireSnapshot, key: "weatherCurrent" | "landslide") {
+    const other = key === "landslide" ? { weatherCurrent: { ...snapshot.current.weatherCurrent, delivery: "full" as const, wire: { items: [], facts: [] }, cards: [] } }
+      : { landslide: { ...snapshot.current.landslide, delivery: "full" as const, wire: { items: [], facts: [] }, cards: [] } };
+    const read = warningsOf({ ...snapshot, current: { ...snapshot.current, ...other } }), area = read.areas.find((item) => item.operation === "normal" && item.city === CITY);
+    const kinds = sorted((area?.kinds ?? []).map(({ code, name }) => [code, name])), domain = snapshot.current[key], holders = (domain.delivery === "full" ? domain.wire.items : []).filter((item) => item.op === "normal"
+      && item.lists.some((part) => part.rows.some(([code]) => code === CITY) && (key === "weatherCurrent" || part.facts.some(([name, code]) => name === "code" && code === kinds[0]?.[0]))));
+    if (holders.length !== 1) throw new Error(`expected one holder, got ${holders.length}`);
+    return { time: formatJst(holders[0].time), kinds };
+  }
+  const sorted = (kinds: readonly (readonly [string, string | null])[]) => [...kinds].sort(([a], [b]) => a < b ? -1 : 1);
+  const sent = (home: unknown) => { const { time, kinds } = home as Readonly<{ time: string; kinds: readonly (readonly [string, string | null])[] }>; return { time: formatJst(time), kinds: sorted(kinds) }; };
+  // 読めない報のカードで分野の包みを大きくする（9 分野の和が小さいと、全体を数えずに full のままになる）。
+  const heavy = ({ input, changes }: Inputs, ...keys: readonly ("weatherCurrent" | "landslide")[]): Inputs => ({ changes, input: { ...input, ...Object.fromEntries(keys.map((key) => [key, { ...input[key],
+    unreadableCards: [{ kind: "unreadable", inputId: key, headType: "VPWW54", operation: "normal", receivedAt: 1, reason: "xmlInvalid", title: null, headline: null, reportDateTimeRaw: null,
+      rawCut: false, count: 1, hasRaw: true, areas: Array.from({ length: 12_000 / keys.length }, () => ({ code: "1000000", name: "地域", value: 0 })) }] }])) } });
+  // 受信から作れない値を、表示差分と view の両方に入れる。area と kinds は静岡県の行だけに当てる。
+  type Area = Inputs["input"]["weatherCurrent"]["areas"][number]; type Office = Inputs["input"]["landslide"]["currents"][number];
+  function edit({ input, changes }: Inputs, { area = (value) => value, kinds, office: one = (value) => value }: Readonly<{ area?: (value: Area) => Area; kinds?: readonly (readonly ["municipality", string, readonly string[]])[]; office?: (value: Office) => Office }>): Inputs {
+    return { input: { ...input, weatherCurrent: { ...input.weatherCurrent, areas: input.weatherCurrent.areas.map((value) => value.prefecture === "22" ? area(value) : value) },
+      landslide: { ...input.landslide, currents: input.landslide.currents.map(one) } },
+    changes: changes.map((change) => change.after == null ? change
+      : change.after.unit === "U-W" && change.after.current != null && change.after.current.prefecture === "22" ? { ...change, after: { ...change.after, current: area(change.after.current), areaKinds: kinds ?? change.after.areaKinds } }
+        : change.after.unit === "U-L" && change.after.current != null ? { ...change, after: { ...change.after, current: one(change.after.current) } } : change) };
+  }
+  const NATIONAL = decode("15_18_01_250630_VPWS50", "VPWS50"), home = homeOf(CITY);
+  // 対象の市の値にしない報: 同じ市の訓練の報（どちらも通常の報より新しく、土砂災害は重い）と、同じ県の別の市だけの、いちばん新しい報。
+  const training = (xml: string) => xml.replace("<Status>通常</Status>", "<Status>訓練</Status>");
+  const OTHERS = [decode("15_18_01_250630_VPWS50", "VPWS50", (xml) => training(xml).replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>2019-10-12T09:25:00+09:00"), "drill-w"),
+    ((report) => ({ ...report, inputId: "drill-l", body: Buffer.from(training(Buffer.from(report.body).toString("utf8"))) }))(office("丙地方気象台", "09:25", "39", "レベル５土砂災害特別警報")),
+    ((report) => ({ ...report, body: Buffer.from(Buffer.from(report.body).toString("utf8").replaceAll(CITY, "2220700")) }))(office("丁地方気象台", "09:28", "49", "レベル４土砂災害危険警報"))];
+
+  // 全国の報の時刻を替え、沼津市の行を from の市の行と入れ替えた（無ければ消した）合成の報。
+  const national = (hhmm: string, from?: string) => decode("15_18_01_250630_VPWS50", "VPWS50", (xml) => xml.replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(Date.parse(`2019-10-12T${hhmm}:00+09:00`)).toISOString()}`)
+    .replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>2019-10-12T${hhmm}:00+09:00`).replaceAll(CITY, "swap").replaceAll(from ?? "swap", from == null ? "2299999" : CITY).replaceAll("swap", from ?? "2299999"), `national-${hhmm}`);
+
+  it("carries what the screen picks from the full domains, for each one summarized alone and for both", async () => {
+    const older = office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報");
+    for (const [second, code] of [[office("乙地方気象台", "09:20", "09", "レベル３土砂災害警報"), "09"], [office("乙地方気象台", "09:05", "39", "レベル５土砂災害特別警報"), "39"], [office("乙地方気象台", "09:05", "29", "レベル２土砂災害注意報"), "49"]] as const) {
+      const inputs = await receive(NATIONAL, older, second, ...OTHERS), full = project(inputs, { home }).snapshot;
+      expect(deliveries(full)).toEqual(["full", "full"]);
+      const weather = screen(full, "weatherCurrent"), landslide = screen(full, "landslide");
+      expect([weather.kinds.length, landslide.kinds.map(([kind]) => kind)]).toEqual([6, [code]]);
+      const over = (one: Inputs, notice?: number) => project(one, { home, notice: notice ?? MIB - size(project(one, { home }).snapshot) + 1 }).snapshot;
+      const light = over(heavy(inputs, "weatherCurrent")), alone = over(heavy(inputs, "landslide")), both = over(heavy(inputs, "weatherCurrent", "landslide"), 1_018_000);
+      expect([light, alone, both].map(deliveries)).toEqual([["summary", "full"], ["full", "summary"], ["summary", "summary"]]);
+      expect(sent(homes(light)[0])).toEqual(weather);
+      expect(sent(homes(alone)[1])).toEqual(landslide);
+      expect(homes(both).map(sent)).toEqual([weather, landslide]);
+    }
+  });
+
+  it("is empty for a city without kinds and null when the weather area is not decided, and stays off the old path", async () => {
+    const inputs = await receive(NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報")), none = { time: null, kinds: [] }, notice = 1_018_000;
+    const sentFor = (value?: Options["home"]) => homes(project(heavy(inputs, "weatherCurrent", "landslide"), { notice, home: value }).snapshot);
+    expect(sentFor(homeOf("0000000"))).toEqual([none, none]);
+    for (const value of [undefined, "notFound", homeOf(null)] as const) expect(sentFor(value)).toEqual([null, null]);
+    const old = projectSnapshot(inputs.input, null, { failed: vi.fn(), empty: () => inputs.input });
+    expect(JSON.stringify(old.state.snapshot)).not.toContain('"home"');
+  });
+
+  it("counts the added bytes: one more domain is summarized exactly when the whole no longer fits, and a stopped domain keeps its last kinds", async () => {
+    const inputs = heavy(await receive(NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報")), "weatherCurrent", "landslide");
+    // 土砂災害だけを要約にした全体が、ちょうど 1 MiB になる字数と、1 字多い時。
+    const over = MIB - size(project(inputs, { home }).snapshot) + 1, fit = over + MIB - size(project(inputs, { home, notice: over }).snapshot);
+    const exact = project(inputs, { home, notice: fit }), next = project(inputs, { home, notice: fit + 1 }).snapshot;
+    expect([size(exact.snapshot), deliveries(exact.snapshot), deliveries(next)]).toEqual([MIB, ["full", "summary"], ["summary", "summary"]]);
+    expect(size(next)).toBeLessThanOrEqual(MIB);
+    // 前の要約の包みを使い回す 2 回目からも、同じ境で替わる。
+    let { state } = project(inputs, { home, notice: fit - 1 });
+    for (const [notice, bytes, expected] of [[fit, MIB, ["full", "summary"]], [fit + 1, size(next), ["summary", "summary"]]] as const) {
+      const again = project({ ...inputs, changes: [] }, { home, notice, previous: state });
+      expect([size(again.snapshot), deliveries(again.snapshot), again.snapshot.current.landslide === state.snapshot?.current.landslide]).toEqual([bytes, expected, true]);
+      state = again.state;
+    }
+    // full を送った後、続報で市の種別を替えた直後に両方の計算が失敗し、その公開で要約になる。残るのは、送った full の時の値。
+    const all = await receive(NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報"), national("09:20", "2220700"), office("甲地方気象台", "09:21", "09", "レベル３土砂災害警報"));
+    const full = project(inputs, { home }), failed = vi.fn(), broken = { changes: all.changes.slice(inputs.changes.length), input: { ...heavy(all, "weatherCurrent", "landslide").input,
+      weatherCurrent: { ...all.input.weatherCurrent, get contentRevision(): never { throw new Error("unread"); } }, landslide: { ...all.input.landslide, get contentRevision(): never { throw new Error("unread"); } } } };
+    const stopped = project(broken, { home, notice: 1_018_000, previous: full.state, failed }).snapshot;
+    expect(failed).toHaveBeenCalledTimes(2);
+    expect(homes(stopped).map(sent)).toEqual([screen(full.snapshot, "weatherCurrent"), screen(full.snapshot, "landslide")]);
+    expect(homes(stopped).map((home) => sent(home).time)).toEqual(["2019/10/12 09:09:00", "2019/10/12 09:05:00"]);
+  });
+
+  const big = (inputs: Inputs) => heavy(inputs, "weatherCurrent", "landslide"), SUMMARY = { home, notice: 1_018_000 };
+
+  it("follows later reports while it stays a summary, and becomes empty when the city is released", async () => {
+    const first = [NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報")], second = [...first, national("09:20", "2220700")], third = [...second, office("甲地方気象台", "09:21", "09", "レベル３土砂災害警報")];
+    const fourth = [...third, national("09:24")], fifth = [...fourth, office("甲地方気象台", "09:25", "00", "解除")], none = { time: null, kinds: [] };
+    const start = project(big(await receive(...first)), SUMMARY), seen = [homes(start.snapshot).map(sent)];
+    let { state } = start;
+    for (const reports of [second, third]) {
+      const all = await receive(...reports), full = project(all, { home }).snapshot, next = project(big({ input: all.input, changes: all.last }), { ...SUMMARY, previous: state });
+      expect(homes(next.snapshot).map(sent)).toEqual([screen(full, "weatherCurrent"), screen(full, "landslide")]);
+      seen.push(homes(next.snapshot).map(sent));
+      state = next.state;
+    }
+    // 2 回目は気象だけ、3 回目は土砂災害だけが替わる。
+    expect([seen[1][0].time, seen[1][1], seen[2][0], seen[2][1].time]).toEqual(["2019/10/12 09:20:00", seen[0][1], seen[1][0], "2019/10/12 09:21:00"]);
+    expect(seen[1][0].kinds).not.toEqual(seen[0][0].kinds);
+    for (const [reports, landslide] of [[fourth, seen[2][1]], [fifth, { time: formatJst(null), kinds: [] }]] as const) {
+      const all = await receive(...reports), next = project(big({ input: all.input, changes: all.last }), { ...SUMMARY, previous: state });
+      expect([homes(next.snapshot)[0], sent(homes(next.snapshot)[1])]).toEqual([none, landslide]);
+      state = next.state;
+    }
+  });
+
+  // 沼津市の種別の字を読む回数を数え、fails なら読むと投げる合成の値。直列化では読まない。
+  function counted(fails: boolean) {
+    const read = vi.fn(() => { if (fails) throw new Error("合成の故障"); return "03"; });
+    return { read, kinds: [["municipality", CITY, { join: () => ({ toJSON: () => "03", toString: read }) } as unknown as readonly string[]]] as const };
+  }
+
+  it("reads the city once per changed report, and a failure stops only its own domain", async () => {
+    const first = [NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報")], once = counted(false), start = project(big(edit(await receive(...first), { kinds: once.kinds })), SUMMARY);
+    const quiet = project({ ...big(await receive(...first)), changes: [] }, { home, notice: 1_018_001, previous: start.state });
+    expect([once.read.mock.calls.length, quiet.snapshot.current.weatherCurrent === start.snapshot.current.weatherCurrent]).toEqual([1, true]);
+    // 気象の計算が失敗する公開: 気象は最後に送った段で止まり、同じ公開の土砂災害の続報は届く。次の公開でも計算しない。
+    const all = await receive(...first, national("09:20", "2220700"), office("甲地方気象台", "09:21", "09", "レベル３土砂災害警報")), before = await receive(...first), bad = counted(true), failed = vi.fn();
+    const failing = project(big(edit({ input: all.input, changes: all.changes.slice(before.changes.length) }, { kinds: bad.kinds })), { ...SUMMARY, previous: quiet.state, failed });
+    const after = project({ ...big(all), changes: [] }, { home, notice: 1_018_002, previous: failing.state, failed });
+    for (const { snapshot } of [failing, after]) expect([homes(snapshot)[0], screen(snapshot, "landslide").time]).toEqual([homes(start.snapshot)[0], "2019/10/12 09:21:00"]);
+    expect([failed.mock.calls.map(([unit]) => unit), bad.read.mock.calls.length]).toEqual([["U-W"], 1]);
+  });
+
+  it("reads a restored 24:00 as the screen does when it picks the office", async () => {
+    // 受信では断る時刻で、保存からだけ戻る（合成）。画面は読めないので、重い方を採る。
+    const inputs = edit(await receive(NATIONAL, office("甲地方気象台", "09:05", "39", "レベル５土砂災害特別警報"), office("乙地方気象台", "09:20", "09", "レベル３土砂災害警報")), {
+      office: (current) => current.kinds.some(({ code }) => code === "39") ? { ...current, source: { ...current.source, reportDateTimeRaw: "2019-10-11T23:59:00+09:00" } } : { ...current, source: { ...current.source, reportDateTimeRaw: "2019-10-11T24:00:00+09:00" } } });
+    const landslide = screen(project(inputs, { home }).snapshot, "landslide");
+    expect([landslide.time, landslide.kinds.map(([code]) => code)]).toEqual(["2019/10/11 23:59:00", ["39"]]);
+    expect(sent(homes(project(big(inputs), SUMMARY).snapshot)[1])).toEqual(landslide);
+  });
+
+  it("stays within P4-HAC-RES-03 and 04 at the largest field", async () => {
+    // 容量の検算用の合成値。受信から作れるのは、00 を除く 99 種まで。
+    const inputs = await receive(NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報")), name = "x".repeat(1_536);
+    const codes = Array.from({ length: 100 }, (_, index) => String(index).padStart(2, "0"));
+    const edited = edit(inputs, { kinds: [["municipality", CITY, codes]], area: (area) => ({ ...area, codes: Object.fromEntries(codes.map((code) => [code, 1])), names: Object.fromEntries(codes.map((code) => [code, name])) }),
+      office: (current) => ({ ...current, kinds: current.kinds.map((kind) => ({ ...kind, name })) }) });
+    const { weatherCurrent: weather, landslide } = project(heavy(edited, "weatherCurrent", "landslide"), { home, notice: 1_018_000 }).snapshot.current;
+    if (weather.delivery !== "summary" || landslide.delivery !== "summary") throw new Error("expected summaries");
+    expect([weather.home?.kinds.length, landslide.home?.kinds.length]).toEqual([100, 1]);
+    expect([size(weather) <= 158_653, size(landslide) <= 5_497]).toEqual([true, true]);
+    const bare = ({ home: _, ...rest }: typeof weather | typeof landslide) => size(rest);
+    expect([bare(weather) <= 3_984, bare(landslide) <= 3_882]).toEqual([true, true]);
   });
 });

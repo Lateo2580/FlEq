@@ -25,7 +25,7 @@
 | 欄 | 形 | 出どころ |
 |---|---|---|
 | 包み（full） | `{ unit, contentRevision, items, delivery: "full", wire: VocabWire, cards }` | B0 の `DisplayWireDomain`（`p4-display-wire.types.ts:95`〜`:98`）に delivery を足した形 |
-| 包み（要約） | `{ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes }`。カードを持たない | 旧の要約（`view-projector.ts:761`〜`:765`）と同じ形。spec:1381 の分野の要約 4 KiB 以下（`p2-snapshot-sse.json:73` の 3,882） |
+| 包み（要約） | `{ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes }`。カードを持たない。気象と土砂災害は、設定した市の種別 `home` も持つ（P4-HOME-AREA-CARD-001 の AC06） | 旧の要約（`view-projector.ts:761`〜`:765`）と同じ形。spec:1381 の分野の要約 4 KiB 以下（`p2-snapshot-sse.json:73` の 3,882）。例外: 気象と土砂災害は、設定した市の種別の分だけ越えてよい（P4-HOME-AREA-CARD-001 の P4-HAC-RES-03・04） |
 | `items` | `DisplaySummaryItem` × 3（通常・訓練・試験） | 新しい経路の自分の差分から数える（§4.3） |
 | `VocabWire` | `{ items: VocabItem[], facts: VocabFact[] }`。facts は分野に 1 つの値（U-W の freshnessSuspectCount だけ） | §2 |
 | current の鍵の並び | `eew`・`tsunami`・`earthquake`・`weatherCurrent`・`weatherTimeseries`・`nankai`・`volcano`・`landslide`・`flood`・`briefing`・`localBulletins`・`typhoon`（B0 の 3 つの後に旧の並びで 9 つ） | B0 の並びを前に残す |
@@ -215,19 +215,19 @@
 | 保護 3 分野（組 A短） | 261,460（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002 で改訂） | `node reconstruction/contracts/p4-display-wire-max.mjs` の newPath.protected |
 | 通知 | 131,072 | 同 newPath.notices（64 件、spec §8.4） |
 | 共通部 | 65,536 | 同 newPath.common（今の上界 49,443、`p3-recovery.json:952`） |
-| 9 分野の要約 1 つ | 3,882 以下 | `p2-snapshot-sse.json:73`（spec:1381 の 4 KiB）。新しい経路の要約は旧と同じ形 |
+| 9 分野の要約 1 つ | 3,882 以下。例外: 気象 158,653・土砂災害 5,497（P4-HOME-AREA-CARD-001 の P4-HAC-RES-03・04） | `p2-snapshot-sse.json:73`（spec:1381 の 4 KiB）。新しい経路の要約は、気象の `nationalReportMs` と、気象と土砂災害の `home` のほかは、旧と同じ形 |
 | 9 分野の full 1 つ（要約にしないとき） | 制限なし（全体が 1 MiB 以下の間） | 今の規則（§4.2） |
 | 9 分野の full 1 つ（全体が 1 MiB を超えた後に残るもの） | 65,536 以下 | 同上 |
 
-- 全公開の上界は 1,048,576（ヘルツの指摘に答える形）: (a) 全体が 1,048,576 以下なら、9 分野が 65,536 を超えていても full のまま公開し、その公開は 1,048,576 以下。(b) 超えたら 65,536 を超えた 9 分野を、足りなければ残りの分野も同じ順に、入る所まで要約にする。要約はどれも 3,882 以下なので、全部を要約にした公開は 392,223 ＋ 131,072 ＋ 65,536 ＋ 9 × 3,882 ＝ 623,769 以下（P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）。
-- 数え方: script の newPath.sum（588,831、P4-TSUNAMI-OBSERVATION-001 の後。ほかの節の script の後の数も P4-TSUNAMI-WIRE-001 と P4-TSUNAMI-OBSERVATION-001 で変わった）に 9 × 3,882 を足した（`node reconstruction/contracts/p4-display-wire-max.mjs` の出力を node で読んで足した。script は変えない）。
+- 全公開の上界は 1,048,576（ヘルツの指摘に答える形）: (a) 全体が 1,048,576 以下なら、9 分野が 65,536 を超えていても full のまま公開し、その公開は 1,048,576 以下。(b) 超えたら 65,536 を超えた 9 分野を、足りなければ残りの分野も同じ順に、入る所まで要約にする。要約は 3,882 以下（気象と土砂災害は P4-HOME-AREA-CARD-001 の P4-HAC-RES-03・04 以下）なので、全部を要約にした公開は 392,223 ＋ 131,072 ＋ 65,536 ＋ 9 × 3,882 ＋ 102（気象の全国の報の時刻）＋ 156,284（気象と土砂災害の、設定した市の種別。P4-HOME-AREA-CARD-001）＝ 780,155 以下（P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）。
+- 数え方: script の newPath.sum（588,831、P4-TSUNAMI-OBSERVATION-001 の後。ほかの節の script の後の数も P4-TSUNAMI-WIRE-001 と P4-TSUNAMI-OBSERVATION-001 で変わった）に 9 × 3,882 と、気象の全国の報の時刻の 102、設定した市の種別の 156,284 を足した（`node reconstruction/contracts/p4-display-wire-max.mjs` の出力を node で読んで足した。script は変えない）。
 - 9 分野のカードは full の包みに入り、包みの byte に数える。U-Y のカード 8 枚の区域列（1 枚 24,576 byte まで）や U-M の 16 枚で包みが 65,536 を超えても、(b) の場合は要約になってカードごと外れる（旧の要約と同じ）ので上界は崩れない。
 - 保護 3 分野のカードは区域列を持たない（区域列は U-Y だけ、`checkpoint.ts:689`〜`:691`）ので、B0 の数え方（保護 3 分野は P4-EEW-DISPLAY-002 の後で 261,460）（1 枚 459 byte と題・見出し）のまま効く。
 
 ### 4.2 9 分野の要約の規則（統合担当の決め 4）
 
 - 今の規則を新しい経路の 9 分野にそのまま当てる: 新しい経路の snapshot の全体が 1,048,576 を超えたときだけ、包みの byte が 65,536 を超えた 9 分野を要約にする（`view-projector.ts:904`〜`:906` と同じ式）。保護 3 分野は要約にしない（H37）。P4-DISPLAY-CAPACITY-001 の配送で改めた（作者裁定 P4-DC-D-SUMMARY-ORDER=B、同契約の AC01）: 全体が 1,048,576 を超えたら、包みが 65,536 を超えた 9 分野だけを U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、1 つごとに全体から full の byte を引いて要約の包みの実の byte を足し、全体が 1,048,576 以下になったら止める。公開の上界は 1,048,576 で、§4.1 の (b) の 623,769 は 9 分野を全部要約にしたときだけの上界。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。
-- 要約の形は旧と同じ（`view-projector.ts:761`〜`:765`）で、カードを持たない。要約の間に読める範囲と入口は §5.3。
+- 要約の形は旧と同じ（`view-projector.ts:761`〜`:765`）で、カードを持たない。足した欄は、気象の `nationalReportMs`（P4-NATIONAL-TIME-001）と、気象と土砂災害の `home`（P4-HOME-AREA-CARD-001 の AC06）だけ。要約の間に読める範囲と入口は §5.3。
 - 分野の byte は語彙の形の byte で数える（view の形の byte ではない）。旧の経路で full の分野が新しい経路で要約になる（またはその逆）ことはありうる（残存）。
 - 無いと壊れる振る舞い: 規則が無いと、9 分野の合計が 590,508（P4-EEW-DISPLAY-002 の後）を超えたとき新しい経路の snapshot が 1 MiB を超える。分野ごとの予算の配り方（土砂の 96,460 byte など）は B1 が決める。
 

@@ -114,6 +114,9 @@ function earthquake(paintOperations, municipality) {
 const WRAPPER = 3882;
 // 気象の要約だけに在る nationalReportMs の最大（P4-NTM-RES-01）。
 const NATIONAL_REPORT = 102;
+// 気象と土砂災害の要約だけに在る home の最大（P4-HAC-RES-02）。名前と時刻は display-vocab.ts の WIRE_LIMITS。番号は 2 桁なので、気象は 100 種で数える。
+const homeKinds = (n) => bytes({ home: { time: text(LIMIT.time), kinds: array(n, ["49", text(1536)]) } }) - 1;
+const HOME = { weather: homeKinds(100), landslide: homeKinds(1) };
 // 読めない報のカード 8 枚（checkpoint.ts:688〜:690）。1 枚の題と見出し以外の欄は r3 §3 の 459 byte。
 const CARD_OTHER = 3531 - 2 * 1536;
 // 短く切るカードは題と見出しを {text, cut} にする（表 §1.3、契約 AC03）。字の欄を object にした分の増え（1 欄 21 byte）。
@@ -211,9 +214,9 @@ const removalLoss = { removals: bytes(removals), losses: bytes(losses) };
 // 余りは全体の 1 つだけ。sum（display-wire.ts の NEW_PATH_FIXED_BOUND）は保護 3 分野・お知らせ・共通部の最大の和で、共通部は予約の 65,536 を下限にし、越えた分だけ増える。
 // 9 分野を全部要約にした最大を足しても 1 MiB を越えないことが、公開する snapshot がいつも 1 MiB に入る条件（P4-TSW-AC01 (5)）。
 const ruled = rows.find((row) => row.name === "A短"); // 裁定の組（作者裁定 2026-11-21 08:24）
-const newPath = { protected: ruled.sum, notices: 131072, common: Math.max(65536, common.sum), summaries: 9 * WRAPPER + NATIONAL_REPORT };
+const newPath = { protected: ruled.sum, notices: 131072, common: Math.max(65536, common.sum), summaries: 9 * WRAPPER + NATIONAL_REPORT + HOME.weather + HOME.landslide };
 newPath.sum = newPath.protected + newPath.notices + newPath.common;
 newPath.margin = 1048576 - newPath.sum - newPath.summaries;
 
-console.log(JSON.stringify({ groups: rows, common, newPath, seismicRecent, removalLoss }, null, 1));
+console.log(JSON.stringify({ groups: rows, common, newPath, home: { ...HOME, weatherSummary: WRAPPER + NATIONAL_REPORT + HOME.weather, landslideSummary: WRAPPER + HOME.landslide }, seismicRecent, removalLoss }, null, 1));
 if (newPath.margin < 0) process.exitCode = 1;
