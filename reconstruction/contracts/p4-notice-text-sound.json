@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "7b45edd6cffea3505c3c5991bcd423736c3058bc",
-    "sha256": "3c3f41397494fff5ceea6ee3fad05fd51ae266efcbf4c33f83545ad286e9cf23",
+    "sha256": "2c9247ab3aef06fbc4da271b6c41d511d41ea30c5386ac327a1eb109bf57ba5a",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -485,7 +485,7 @@
       "統合担当だけ（AC12、配送の commit）: AC12 (2) に挙げた契約 JSON（原文の改訂と meta.sha256）、AC12 (3) の «» の付け直し、reconstruction/tools/corpus/sequences.json（P4-NTS-D-SEQUENCES=A のとき）、docs/specs/reconstruction-p0-contracts.md（H11 の L4 の分）、reconstruction/contracts/p4-order-plan.md（§2.1 の N0 の行）、本契約の questionResolutions",
       "reconstruction/src/domains/flood/flood.ts（発注 3 の AC15: 「氾濫発生」の Kind があるかを候補に持つ所だけ）",
       "reconstruction/contracts/p3-flood-unit.types.ts（発注 3 の AC15: 記録の印の欄 1 つ）",
-      "reconstruction/src/runtime/owner-runtime.ts（発注 3 の AC15: 洪水の印を画面へ送る材料に出さない所だけ）"
+      "reconstruction/src/runtime/owner-runtime.ts（発注 3 の AC15: 洪水の印を画面へ送る材料に出さない所だけ。P4-RIVER-CARD-001 の AC12 で、出すように改めた）"
     ],
     "allowedGitCommands": [
       "git status --porcelain",
@@ -612,7 +612,7 @@
         "requirement": "発注 2。監査カード §2 の 5 件（R9〜R13）: (1) R9: eew-unit.ts:349 と tsunami-unit.ts:1008・:1237 の題、notice-mark.ts:224 と tsunami-unit.ts:1008 の本文 (2) R10: seismic-unit.ts:774 と tsunami-unit.ts:178 の FAIL_BODY、seismic-unit.ts:1119 と tsunami-unit.ts:729 の題の頭 (3) R11: briefing-unit.ts:40 の UNCONFIRMED（題と本文の両方の末尾に付く、:298〜:299）と、:285・:287 のコメントの字 (4) R12: seismic-unit.ts:1129 と tsunami-unit.ts:738 の tag（tag の照合〔startsWith〕は同じ字を見続ける） (5) R13: flood-unit.ts:436 の題の頭 (6) どれも行の中の字の置き換えだけで行を足さない。題・本文の byte が変わるので、各 unit の器の最悪の計算（failure の通知・読めない報の通知・NOTICE_BOUNDS の cut）が今の字の長さを前提にしていないかを grep で確かめ、前提にしている所は止めて報告する（字が長くなる R9・R10・R11・R12 が対象） (7) 保存の読み戻し（codec）がこれらの字を照合しているなら、照合を新しい字に揃える。新築は P5 の前なので、古い字の保存の読み戻しは作らない（作者裁定 2026-10-20、保存の初期化は可） (8) 既存の試験の期待の書き換えを許す: 作者が案に裁定した行の旧い字を照合する expect は、新しい字への置き換えに限って書き換えてよい（AC11 (5) の「報告して止まる」の例外）。起草の grep で当たった file と理由: flood-corpus.test.ts・flood-unit.test.ts・expiry-form.test.ts（R13 の題「[期限切れ]」）、briefing-unit.test.ts・briefing-corpus.test.ts（R11 の「（対応電文未確認）」）、eew-unit.test.ts（R9 の EEW の読めない報の題と本文）、unreadable-order4.test.ts・unreadable-mark.test.ts・unreadable-compare.test.ts・recovery-adopt.test.ts・chrome-eew/tsunami.test.ts（R9 の読めない報の題と本文）、seismic-unit.test.ts・seismic-capacity.test.ts（R10・R12 の題の頭と FAIL_BODY）、tsunami-unit.test.ts（R9・R10・R12）、integration/notification-wiring.test.ts（R9〜R13 の題）、nankai-unit.test.ts（照合の行があれば R12）。数は照合の行で 11 file・34 行、コメントを含めると 16 file・46 行（起草レビュー r0 の数え方）。実装者は実際に書き換えた file と件数と行ごとの R の番号を成果物に書く。期待の意味が変わるもの（件数・段・channel・intent の有無）は今どおり止めて報告する",
         "evidenceRefs": [
           "reconstruction/src/units/eew/eew-unit.ts:360 «5f2e0a5a4b1b9459»",
-          "reconstruction/src/units/notice-mark.ts:288 «daaeed6282bbbe5d»",
+          "reconstruction/src/units/notice-mark.ts:308 «daaeed6282bbbe5d»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:961 «09b2167aa65bde7a»",
           "reconstruction/src/units/tsunami/tsunami-unit.ts:1247 «b2e3b2137e677cc2»",
           "reconstruction/src/units/seismic/seismic-unit.ts:753 «91bf1ccb14fc4ecf»",
@@ -704,7 +704,7 @@
       },
       {
         "id": "P4-NTS-AC15",
-        "requirement": "発注 3。洪水が「氾濫発生」に変わった時に、もう一度 critical で知らせる（P4-NTS-D-FLOOD-OVERFLOW・P4-NTS-D-OVERFLOW-MARK）。(1) 印の無い予報（初めての報を含む）に、「浸水想定地区（氾濫発生情報）」を持つ報が採用された時、critical のデスクトップ通知と音を 1 組作る。字は Kind/Name か Kind/Property/Type のどちらかにあればよい（P4-URS-AC05 と同じ読み方。水位周知河川の報は後者だけ）。Property が 2 つ以上あれば全部を見て、「浸水想定地区」が先に並んでいても作る。段の引上げや観測所の上昇と同じ報なら、合わせて 1 組。河川の段を読めない報でも作る (2) 印のある間の続報・訂正・再起動の後の続報では、これを理由に作らない (3) 印は、題や河川の段と同じに、採用した報から記録へ入れる。「氾濫発生情報」の字を持つ報で付く。その字が無い報のうち、「浸水想定地区」を持つ報とレベル 5 より下がった報、それと解除、取消で外れる。どちらの字も無い報では、レベル 5 の間は保つ。河川の段を読めず、前の題と段を保つ報では、印も前のまま。外れた後にまた「氾濫発生」になれば、もう一度知らせる (4) 見分けは、浸水想定地区の一覧を上限で切る前の電文で行う。一覧が長くて切れた報でも印が付く (5) 本文は今どおり電文の見出し文。今の形の報は、その中に氾濫した場所を書く（例: 「…氾濫発生箇所：古座川古座川町月野瀬（左岸）」）。見出し文の無い報（合成だけ）では、その報の河川の段の名と河川名、それも読めなければ題と同じ字を書き、前の記録から引き継いだ段の名は書かない（題が「氾濫発生情報」、本文が「氾濫警戒情報」と食い違うため）。題と字は足さない (6) 印は保存し、画面へ送る値・変わった欄の一覧・同じ版かどうかの比べには入れない。印の無い前の保存も読める。画面へ送る byte は増えない。全部の記録が印を持っても保存の上限に収まる事を確かめ、収まらなければ止めて報告する (7) 場面: 気象庁の見本 16_11_01（最上川中流、氾濫切迫）→ 16_11_02（氾濫発生）で、前は 2 本目に通知が無く、後は 1 組。実配信の古座川（2026-06-03 05:35 → 06:10）は、前も後も 06:10 に 1 組",
+        "requirement": "発注 3。洪水が「氾濫発生」に変わった時に、もう一度 critical で知らせる（P4-NTS-D-FLOOD-OVERFLOW・P4-NTS-D-OVERFLOW-MARK）。(1) 印の無い予報（初めての報を含む）に、「浸水想定地区（氾濫発生情報）」を持つ報が採用された時、critical のデスクトップ通知と音を 1 組作る。字は Kind/Name か Kind/Property/Type のどちらかにあればよい（P4-URS-AC05 と同じ読み方。水位周知河川の報は後者だけ）。Property が 2 つ以上あれば全部を見て、「浸水想定地区」が先に並んでいても作る。段の引上げや観測所の上昇と同じ報なら、合わせて 1 組。河川の段を読めない報でも作る (2) 印のある間の続報・訂正・再起動の後の続報では、これを理由に作らない (3) 印は、題や河川の段と同じに、採用した報から記録へ入れる。「氾濫発生情報」の字を持つ報で付く。その字が無い報のうち、「浸水想定地区」を持つ報とレベル 5 より下がった報、それと解除、取消で外れる。どちらの字も無い報では、レベル 5 の間は保つ。河川の段を読めず、前の題と段を保つ報では、印も前のまま。外れた後にまた「氾濫発生」になれば、もう一度知らせる (4) 見分けは、浸水想定地区の一覧を上限で切る前の電文で行う。一覧が長くて切れた報でも印が付く (5) 本文は今どおり電文の見出し文。今の形の報は、その中に氾濫した場所を書く（例: 「…氾濫発生箇所：古座川古座川町月野瀬（左岸）」）。見出し文の無い報（合成だけ）では、その報の河川の段の名と河川名、それも読めなければ題と同じ字を書き、前の記録から引き継いだ段の名は書かない（題が「氾濫発生情報」、本文が「氾濫警戒情報」と食い違うため）。題と字は足さない (6) 印は保存し、変わった欄の一覧・同じ版かどうかの比べには入れない。画面へは、印が在る時だけ送る（P4-RIVER-CARD-001 の AC12 で改訂。前は送らなかった）。印の無い前の保存も読める。全部の記録が印を持っても保存の上限に収まる事を確かめ、収まらなければ止めて報告する (7) 場面: 気象庁の見本 16_11_01（最上川中流、氾濫切迫）→ 16_11_02（氾濫発生）で、前は 2 本目に通知が無く、後は 1 組。実配信の古座川（2026-06-03 05:35 → 06:10）は、前も後も 06:10 に 1 組",
         "evidenceRefs": [
           "reconstruction/src/domains/flood/flood.ts",
           "reconstruction/src/units/flood/flood-unit.ts",
@@ -778,7 +778,7 @@
         "referenceIds": [
           "P4-NTS-AC15"
         ],
-        "behavior": "受入条件（問い 3）。flood-unit.test.ts: 16_11_01 → 16_11_02 で critical の 1 組が出て、本文に「蔵岡地区」が入る。続報（時刻だけ替えた物）と、保存して起こした後の続報は 0 件。「浸水想定地区」だけの報を挟むともう一度 1 組。一覧が上限で切れる長さの報でも 1 組。水位周知河川（1 通目は段をレベル 5 に替えた 91_01_01、2 通目はその時刻を Control/DateTime も進め、浸水想定地区の Type を「浸水想定地区（氾濫発生情報）」に替えた物）でも、2 通目で 1 組。1 つの Kind に「浸水想定地区」と「浸水想定地区（氾濫発生情報）」の Property がこの順で並ぶ報でも 1 組で、地区の一覧の種別の字は先の方のまま。レベル 3（16_02_01）の後に Headline を除いた 16_04_01 を受けると 1 組で、本文は題と同じ字。河川と予報区域の節を除いた 16_04_01（観測所の現況は全部レベル 2）を初めに受けると 1 組で、待つ間に時刻だけ新しい同じ報が来ても待ちに残る。画面へ渡す値に印の欄が無い"
+        "behavior": "受入条件（問い 3）。flood-unit.test.ts: 16_11_01 → 16_11_02 で critical の 1 組が出て、本文に「蔵岡地区」が入る。続報（時刻だけ替えた物）と、保存して起こした後の続報は 0 件。「浸水想定地区」だけの報を挟むともう一度 1 組。一覧が上限で切れる長さの報でも 1 組。水位周知河川（1 通目は段をレベル 5 に替えた 91_01_01、2 通目はその時刻を Control/DateTime も進め、浸水想定地区の Type を「浸水想定地区（氾濫発生情報）」に替えた物）でも、2 通目で 1 組。1 つの Kind に「浸水想定地区」と「浸水想定地区（氾濫発生情報）」の Property がこの順で並ぶ報でも 1 組で、地区の一覧の種別の字は先の方のまま。レベル 3（16_02_01）の後に Headline を除いた 16_04_01 を受けると 1 組で、本文は題と同じ字。河川と予報区域の節を除いた 16_04_01（観測所の現況は全部レベル 2）を初めに受けると 1 組で、待つ間に時刻だけ新しい同じ報が来ても待ちに残る。画面へ渡す値に印の欄が在る（P4-RIVER-CARD-001 の AC12 で改訂）"
       },
       {
         "testId": "P4-NTS-T11",

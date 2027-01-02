@@ -292,10 +292,10 @@ function shownOutcome(value: FloodCurrent): SubjectOutcome {
   }
   return found;
 }
-// 比べの観測の最大（P3-UM-AC05）と「氾濫発生」の印（P4-NTS-AC15）は通知の判定の値で、表示には出さない（r1 Opus P3。印の compare も view に出さない）。
+// 比べの観測の最大（P3-UM-AC05）は通知の判定の値で、表示には出さない。「氾濫発生」の印は出す（P4-RVC-AC12。地区は保存しないので、起動し直した後はこれだけが残る）。
 function viewed(value: Active) {
-  if (value.observedCompare == null && value.overflow == null) return shown(value);
-  const { observedCompare: _compare, overflow: _overflow, ...rest } = value;
+  if (value.observedCompare == null) return shown(value);
+  const { observedCompare: _compare, ...rest } = value;
   return shown<Active>(rest);
 }
 function displaySubject(value: FloodCurrent): Extract<RuntimeDisplaySubject, Readonly<{ unit: "U-R" }>> {

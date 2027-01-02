@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "7b458184cf0246858a5a59e8cecac908bd93548b70df5ae5e0d7856b56830df5",
+    "sha256": "1786e9347b6e20e37b0df80b9d3c6a86f537507a709463749c49b00005dd85e8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -451,7 +451,7 @@
       "設定した地域（行・札・設定した地域の予測震度の比べ〔AC07 (5)〕・3 件以上の小さいカードの EewMini に ks が無いこと）: P4-EEW-HOME-ROW-001 が受けた（前は R0 と書いた。計画 §12.3）",
       "H33・Serial の欠けた EEW の受理・P3-LIFE-D-SKEW・「10 分に 512 EventID」: 発注 1c（P4-EEW-D-SCOPE-1C）",
       "取消のカードを下ろす（DS-EEWS-15、作者 2026-12-04 19:33。2026-12-06 18:49 のページ B の問い 2・3 の答えは spec に行が無い、P4-EEW2-D-CANCEL-LOWER）: P4-EEW-CANCEL-CARD-001 が受けた。1b の間は、右の列で取消のカードより下のカードは暗くならず、ずれない（作者の裁定 2026-12-15 夜、判断カード e0-cancel-interim の A）。S0 の列のカードの入力の条件（P4-DISPLAY-SHELL-001 の AC05 (7)）を読んでから起草する",
-      "時計未確認の印を画面へ運ぶ口と描画（P4-EEW-D-CLOCK-MARK=A）: 発注 1c（計画:122。統合担当の決め 2026-12-15 発注前点検）。壁時計の確かめ（wallBasis）は画面の型と screen の src に無く（起草の grep で 0 件）、recovery.eewUnverified は切れていた間の EEW の札（p2-snapshot-sse.types.ts の DisplayRecoveryView）で別の物。運ぶ口は p3-clock-check.json の Q-CK-MARK が段 4 に送った口",
+      "時計未確認の印を画面へ運ぶ口と描画（P4-EEW-D-CLOCK-MARK=A）: 発注 1c（P4-EEW-CLOCK-MARK-001、計画:122。統合担当の決め 2026-12-15 発注前点検）。壁時計の確かめ（wallBasis）は画面の型と screen の src に無く（起草の grep で 0 件）、recovery.eewUnverified は切れていた間の EEW の札（p2-snapshot-sse.types.ts の DisplayRecoveryView）で別の物。運ぶ口は p3-clock-check.json の Q-CK-MARK が段 4 に送った口",
       "時間で戻すかと下げたカードの寿命（ページ L の案ウ）: 答えの外。spec の DS-LAYER-50 の残り",
       "値が無くなる続報のときに下げたカードを戻すか（spec の DS-OPEN-134 の (5)。→ P4-EHR-AC05 で、戻さないと決めた）、ずれた D と設定した地域の名前の箱の重なり、開いたカードに一部覆われた緊急地震速報のカードに名前の箱を出すか（DS-OPEN-134 の (6) の残り）: 決めない",
       "ページを送る動き（時間・押下）: S1。本契約はページの割りと表示だけ",
@@ -479,7 +479,7 @@
         "id": "P4-EEW2-AC02",
         "requirement": "2 件のカードの区域の行（ヘルツの指摘 01、表 §2.2）。入力と出力: 出ているカードが 2 枚で、一方の報が既知の区域を K 行持つとき、そのカードの top は min(K, TOP_ROWS) 行（TOP_ROWS は 23、表 §7）。並びは今の top と同じ（塗りの値の重い順、同じ値は電文の順）。境の値: K＝0（取消のカード・区域 0 件の報）で空、K＝TOP_ROWS＋1 で TOP_ROWS 行。不変条件: 1 件の rows と 3 件以上の mini は変えない。画面に何行出すかは描画が決める（AC10）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:359 «9ecb766625463183»",
+          "docs/specs/reconstruction-display-design.md:359 «7b727db6d21d945b»",
           "reconstruction/src/view-projector/display-wire.ts:203 «3343747b0509d635»",
           "reconstruction/src/view-projector/display-wire.ts:510 «68bd2c53c492970b»",
           "reconstruction/contracts/p4-display-wire.types.ts:49 «d568394d9b3cd3d8»",
@@ -510,8 +510,8 @@
           "docs/specs/reconstruction-display-design.md:902 «30068eafed8f3511»",
           "docs/specs/reconstruction-display-design.md:905 «912ba6112316c6b0»",
           "reconstruction/src/display/screen/layout.ts:29 «637f724785019743»",
-          "reconstruction/src/display/screen/frame.ts:167 «eb0568f4aa81e307»",
-          "reconstruction/src/display/screen/frame.ts:171 «73e8e5934be71396»",
+          "reconstruction/src/display/screen/frame.ts:169 «eb0568f4aa81e307»",
+          "reconstruction/src/display/screen/frame.ts:173 «73e8e5934be71396»",
           "reconstruction/src/view-projector/display-wire.ts:395 «0dffba90880041d1»",
           "reconstruction/src/view-projector/display-wire.ts:501 «89b8b3c5a5ffa292»",
           "reconstruction/contracts/p4-display-shell-004.json:380 «04bc85d8f5c25b29»"
@@ -528,9 +528,9 @@
           "docs/specs/reconstruction-display-design.md:705 «a21dc29b44431b28»",
           "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
           "docs/specs/reconstruction-display-design.md:640 «eac1f517e6972253»",
-          "reconstruction/src/display/screen/layout.ts:387 «9c462a98fb7ca2a1»",
-          "reconstruction/src/display/screen/layout.ts:390 «9656f58530aaa6e4»",
-          "reconstruction/src/display/screen/layout.ts:304 «099b4426a9663f44»",
+          "reconstruction/src/display/screen/layout.ts:417 «9c462a98fb7ca2a1»",
+          "reconstruction/src/display/screen/layout.ts:420 «9656f58530aaa6e4»",
+          "reconstruction/src/display/screen/layout.ts:334 «099b4426a9663f44»",
           "reconstruction/contracts/p4-display-shell.json:65 «f8da8feb296da86a»"
         ]
       },
@@ -538,15 +538,15 @@
         "id": "P4-EEW2-AC07",
         "requirement": "下げたカードを続報で戻す（P4-EEW2-D-RETURN-RULE・D17A・D17B・BASE-IN-SHELL・REGION-R0・COVER-EACH、表 §3.4）。状態を持つのは ShellState だけ。(1) sync は、緊急地震速報のカードごとに今の報の区分（予報・警報・取消。ShellCard の報の区分の欄から作る）と、集めた左の列のカード（slot の無いもの）の id の組（left、(8)）を運び、基準は運ばない。ShellState は、緊急地震速報のカードの id の組か、どれかのカードの報の区分が変わった sync で新しい object になり、値の同じ sync（同じ公開をもう 1 回受けた、再接続で全体を受けた）では同じ object のまま。これで、描き直す前の古い画面への押下は効かない（DS-LAYER-23 の R2）。client が変わった受信の後は、ShellState が同じ object のままでも、次に描くまで効かない（P4-EEW-FRONT-001 の AC02）（P4-EEW-FRONT-001 で改めた） (2) 基準: 暗いカードを押して上げた press と、暗い今日の地震を押して開いた press（AC06 (1)(2)）で新しく下がる緊急地震速報のカード（押す直前に最上層だったもの）は、その時の報の区分を基準として持つ。前の基準が残っていても上書きする（統合担当の読み「下げた時の報」、DS-LAYER-50、(7) の (a)）。受信で新しく下がったカード（基準を持たないもの）も、その公開を受ける前の報を基準に採る（P4-EEW-FRONT-001 の AC01 (1)）（P4-EEW-FRONT-001 で改めた）。作者が 2026-12-16 08:1x の聞き直し（AskUserQuestion）で選んだ label は「12-14 の裁定を保つ」。選択肢の説明の字は統合担当の字で「警報のときに押して下げたカードは下がったまま（12-14 のとおり）。予報のときに下げ、後から警報になったカードだけ上へ戻す（12-13 の DS-LAYER-50 のとおり）」。不変条件: 下がり続けているカードの基準は、ほかの列の押下や同じ列の別の押下で替えない（ヘルツの r2 の P2。例は表 §5.1 の S19） (3) 戻す: 上げたカードに覆われて下がっているカードのどれか X が、基準で予報・今の報で警報になったら、X を覆っている上げた物を全部下ろす。X が右の列のカード（A〜C）なら、右の列の覆いは右の列の上げた状態 1 つ（P4-DISPLAY-SHELL-002 の I3）なので、それが空になり A〜C は全部最上層へ戻る。X が左の列のカード（D〜F）なら、X に面で重なる上げたカードを全部下ろし、X は戻る（作者の裁定 2026-12-13 19:31「左の列も戻す」）。不変条件: 下ろした後も、左の列のほかの下がったカード（D〜F）は、残った上げたカードのどれかに面で重なる間は下がったまま、どれにも重ならなければ戻る。右の列のカード（A〜C）は右の列の上げた状態（P4-DISPLAY-SHELL-002 の I3）に従い、面の重なりでは戻らない（覆いを 1 つずつ見る。作者の答え 2026-12-15 朝、P4-EEW2-D-COVER-EACH）。例: 津波のカード 1 枚が D・E を下げているとき D が警報になると、津波のカードが下り D と E が戻る（layers.test.ts の L12 の組、S14）。津波のカードが D・E を、設定した地域のカードが D を覆っているとき E が警報になると、津波のカードが下りて E が戻り、D は設定した地域のカードに覆われて下がったまま（S27。同じ組で D が警報になると、D を覆う 2 枚が下りて D と E が戻る。これは X を覆う上げた物を全部下ろす字から出る値で、2026-12-15 の答えの場面ではない）。今の報の区分が取消のときは戻さない（作者の裁定 2026-12-14 20:19「戻さない」、DS-LAYER-56）。受信で採った基準は、受ける前の報が取消でも予報と同じに扱う値を持つので、警報で前に出る（P4-EFR-D-CANCEL）（P4-EEW-FRONT-001 で改めた） (4) 基準が警報のカードは、予報 → 警報と続いても戻さない（作者の裁定 2026-12-14 20:19「戻さない」、DS-LAYER-55。2026-12-16 06:57 の朝の「すべて推奨で」で一度これを覆す問い 1 A が出たが、判断カードが DS-LAYER-55 を見せないまま出た答えで、作者が 08:1x の聞き直しで選んだ label「12-14 の裁定を保つ」で覆した。選択肢の説明は統合担当の字） (5) 設定した地域の予測震度の比べ（作者の裁定 2026-12-13 19:31「下げた時の報と比べる」: 4 → 3 → 4 では戻らず、4 → 3 → 5弱 で戻る）は、地域が画面に来る R0 が受ける（→ P4-EHR-AC05 が受けた）。本契約の試験の入力に地域は無い (6) 開いたカードの下に下がったカードが、基準が予報で今の報で警報になったら、開いたカードが閉じ、そのカードは戻る（作者の裁定 2026-12-14 19:26「案ア 閉じて D を上へ戻す」、DS-LAYER-54）。受信で採った基準は、受ける前の報が取消でも予報と同じに扱う値を持つので、警報で前に出る（P4-EFR-D-CANCEL）（P4-EEW-FRONT-001 で改めた） (7) 基準の寿命。不変条件: 受けた公開と押下の列が同じで、押下が描いた後なら（描く前の押下は P4-EEW-FRONT-001 の AC02 で捨てるので、押下の前の描く 1 回は列の一部になる。P4-EEW-FRONT-001 の AC01 の不変条件 (a)）（P4-EEW-FRONT-001 で改めた）、間に描く 1 回を挟んでも挟まなくても、終わりの上げた状態・開いた状態・層は同じ（描く 1 回は ShellState を変えない。戻す条件は公開を受けた時に、その時の重なりで当てる）。基準を採るのは押下と受信の 2 つ（P4-EEW-FRONT-001 の AC01 (1)）（P4-EEW-FRONT-001 で改めた）。左の列・右の列・開いたカードで同じ 3 つの決まり。(a) 上書き: 押下で新しく下がるカード（押す直前に最上層だったもの）の基準は、その時の報で上書きする。例: 10:00 津波のカードを上げて予報の D・E が下がる → 10:01 設定した地域のカードが 323px に伸びて D の上の重なりが解け、同じ時に D が警報 → 10:02 暗い設定した地域のカードを押すと D が新しく下がり、基準は警報 → 次の公開でも設定した地域のカードは上がったまま（ヘルツの 5 巡目の P1、表 §5.1 の S34）。同じ準備で 10:02 に暗い今日の地震を押して開くと、次の公開でも開いたまま（S35）。(b) 保つ: 下がり続けているカードの基準は、別の押下でも替えない（(2)、S19）。(c) 外す: 外すのは出来事だけで、そのカードの列の上げた状態か開いた状態が終わったとき（左の列は上げたカードが 1 枚も無く、開いてもいないとき。作者が 2026-12-16 10:4x の問い（AskUserQuestion）で選んだ label「X を下ろして D を前に」。選択肢の説明は統合担当の字。例: 10:00 左の列で津波のカードと D に重ならないカード X を上げ、予報の D が津波の下に下がる → 10:05 津波のカードが消え D が見える → 10:06 D が警報 → 10:07 ほかのカードの高さが変わって X が D を覆う → X が下りて D が前に。表 §5.1 の S37）、カードが消えた・組が変わったとき、戻す条件が当たって戻したとき、と再読み込み（ShellState の初め）。開いている間は、開く前に上げたカードで下げたカードの基準も残す。例: 11:00 津波のカードを上げて予報の D・E が下がる → 11:01 高さ 300px の今日の地震を開き D だけを覆う → 11:02 開いた高さが 817px になり、同じ時に E が警報 → 開いたカードが閉じて E が前に（ヘルツの 6 巡目の P1、S39）。重なりが一時的に解けたことでは外さず、再接続でも残す。覆う物が無い間に警報になったカードは、その時は何も下ろさず、また覆われた時の公開で戻す。例: 10:00 津波のカードを上げて予報の D・E が下がる → 10:01.000 設定した地域のカードが 258.5px から 323px に伸びて D の上の重なりが解け、D は最上層 → 10:01.005 258.5px に戻り、同じ時に D が警報 → 津波のカードが下りて D が戻る（S31）。11:00 5 件で高さ 817px の今日の地震を開き、予報の D・E が下がる → 11:01.000 開いた高さが 300px になり E の覆いが解ける → 11:01.005 817px に戻り、同じ時に E が警報 → 開いたカードが閉じる（ヘルツの 5 巡目の P1、S36）。境: 画面が見るのは公開の末尾の snapshot なので、同じ公開の中で予報 → 警報 → 予報と変わった報は戻さない。別々の公開の末尾で予報 → 警報 → 予報と続いたときは、描く前に続けて届いても戻す（警報の公開を受けた時に当てる。ヘルツの 3 巡目の P1。表 §5.1 の S28） (8) 消えたカード: sync の left に無い id は上げた状態（raised）から外す。今のページに無いだけで snapshot にある id は残す（P4-DS2-D-LEFT-PAGE=A）。外した上げたカードに覆われて下がっていたカードは、残った上げたカードにも開いたカードにも覆われていなければ戻る。上げたカードが 1 枚も残らず、開いてもいなければ基準が外れる（(7) の (c)）。P4-DISPLAY-SHELL-001 の S4 の「状態から消すのは S1・E0」を本契約が受ける（P4-DISPLAY-SHELL-002 の I1 を改める、表 §3.5）。例: 09:00 津波のカードを上げて D・E が下がる → 09:01 津波のカードが消える → raised と基準が空 → 09:02 同じ id の津波のカードが出直しても D・E は最上層（表 §5.1 の S29）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:1056 «d6f0d2c4baa5bbb0»",
+          "docs/specs/reconstruction-display-design.md:1056 «543b1a832622ece4»",
           "docs/specs/reconstruction-display-design.md:1143 «ed5728ce3c150419»",
           "docs/specs/reconstruction-display-design.md:1144 «6112463ab5cefe3f»",
           "docs/specs/reconstruction-display-design.md:1145 «0a3ddab8178ab6e9»",
           "docs/specs/reconstruction-display-design.md:707 «686a483e3374a127»",
           "docs/specs/reconstruction-display-design.md:673 «aa5ef1bc2ba201c5»",
-          "reconstruction/src/display/screen/layout.ts:304 «099b4426a9663f44»",
-          "reconstruction/src/display/screen/layout.ts:351 «4647671bda060789»",
-          "reconstruction/src/display/screen/layout.ts:387 «9c462a98fb7ca2a1»",
+          "reconstruction/src/display/screen/layout.ts:334 «099b4426a9663f44»",
+          "reconstruction/src/display/screen/layout.ts:381 «4647671bda060789»",
+          "reconstruction/src/display/screen/layout.ts:417 «9c462a98fb7ca2a1»",
           "reconstruction/src/display/screen/main.ts:470 «c8ad71d452f27d1d»",
           "reconstruction/test/screen/layers.test.ts:117 «2598a422b77fc7e4»",
           "reconstruction/test/screen/layers.test.ts:156 «8371e8acbbb0b498»"
@@ -564,7 +564,7 @@
           "docs/specs/reconstruction-display-design.md:927 «39ffa9ed13f6f7e7»",
           "docs/specs/reconstruction-display-design.md:912 «d26f1ae03d6fc2d1»",
           "docs/specs/reconstruction-display-design.md:904 «7a21dd42c8057ec7»",
-          "reconstruction/src/display/screen/cards.ts:5 «2f1ac08c8d803e6d»",
+          "reconstruction/src/display/screen/cards.ts:5 «86da58eacf1c94ea»",
           "reconstruction/src/display/screen/tokens.ts:83 «979a1033a2353a26»",
           "reconstruction/src/view-projector/display-wire.ts:512 «c7d132a014276336»"
         ]
@@ -589,7 +589,7 @@
         "id": "P4-EEW2-AC10",
         "requirement": "一覧の行の数とページ（表 §4.3）。この契約の受入は表示スケール 100% だけ（ほかの段の行の数は P4-DISPLAY-SCALE-001 の表 §3 と T03。main.ts の scale は窓に合わせる倍率）。(1) 2 件のカードは、空いた分に区域の行を入るだけ出す。入るとは、最後の行の下端が、カードの下端から 14px 上（100% で上から 478px）より上か同じ（DS-EEWS-48、P4-EEW-TWO-LIST-001。発表時刻が右下に残る報だけは、その上端 448px より上か同じ）。入力例 2 つ: 48px の行だけの報（2 件のカードの一覧の札は is-xs の 64×40 で、行は札の高さ 40 と行の間 8）と、75px の行を含む報。どちらも次の行を足すと越える（下端は 442.5px と 419px）。右下に残る発表時刻の上端 448px と、最後の行の下端がちょうど同じになる組は、宣言した行の高さの組では作れない (2) 大カードの一覧は、入らない行を次のページへ送る。ページの表示は 16 ページまで点、17 ページから字だけ（DS-EEW-13・DS-PAGE-21）。入力例: 16 ページと 17 ページになる合成の区域の数。ページを送る動き（時間・押下）は S1 の物で、本契約はページの割りと表示だけ (3) 80% など 100% でない表示スケールでの行の数は受入にせず、本契約では測らない（P4-DISPLAY-SCALE-001 が受けた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:359 «9ecb766625463183»",
+          "docs/specs/reconstruction-display-design.md:359 «7b727db6d21d945b»",
           "docs/specs/reconstruction-display-design.md:343 «0a9db43d4af7f827»",
           "docs/specs/reconstruction-display-design.md:917 «3916b4415915d478»",
           "reconstruction/src/display/screen/main.ts:57 «1708cb05cc38a26b»"

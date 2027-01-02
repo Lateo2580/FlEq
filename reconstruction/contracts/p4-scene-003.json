@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "800e941ba5254bf07517476b19ce27ea24b5a8130656c129d80c1765cd5a05bf",
+    "sha256": "9a5206b1905d2d1d00365261c0eea745be4b0c6552d2e09c3b5a5217516ca626",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -277,7 +277,7 @@
     "outOfScope": [
       "津波の「新しく出た」の判定（どの予報区か・引き上げ・区分不明・4 件目からの報）と、津波のカードの中のページ・明るさ・「新着あり」: P4-TSUNAMI-ARRIVE-001（津波のカードに「新着あり」は出さない）",
       "気象と土砂災害の判定（再発・復元の間に隠れる行・段の表）と、右の列の行との結び付け: P4-WARNING-ARRIVE-001（実装済み。p4-order-plan.md の申し送りの表）",
-      "川・火山・防災速報・南海トラフ・線状降水帯の判定: C1 のそれぞれのカードの契約",
+      "川の判定: P4-RIVER-ARRIVE-001。火山・防災速報・南海トラフ・線状降水帯の判定: C1 のそれぞれのカードの契約",
       "列を格納している間のお知らせ（出す種別と判定、行を押した時にその報のページを出す事）: 格納の契約",
       "緊急地震速報のカードの中のページ、開いた地震のカードの中のページ（DS-PAGE-30、DS-OPEN-158 の (4)）",
       "地図の塗りや camera を新着に合わせる事、受信演出: S1 の発注 2",

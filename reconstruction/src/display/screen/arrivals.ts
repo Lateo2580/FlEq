@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { isNews, newsId, volcanoesOf } from "./volcano-cards.js"; import type { Volcano } from "./volcano-cards"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js"; import { riverGroups, riversOf, type RiverGroups } from "./rivers.js"; import { rainsOf } from "./rains.js"; import { rainGroups } from "./warning-cards.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -98,5 +98,46 @@ function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapsho
   } catch { return { seen: held, fresh: [], gone: [] }; }
 }
 
-export { arrivals, tsunamiArrivals, warningArrivals };
-export type { Arrived, SeenQuakes, SeenTsunami, SeenWarnings };
+// ---- 川の氾濫の警報の組（P4-RIVER-ARRIVE-001）----
+type SeenRivers = ReadonlyMap<string, RiverGroups>; // 通常の川の id ごとの、最後に比べた値の組と段
+
+// 要約と全体を読めない値は比べず、覚えた組も新着も変えない（P4-RVA-AC02 (3)(7)）
+function riverArrivals(last: SeenRivers | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenRivers }> {
+  const held: SeenRivers = last ?? new Map(), none = { seen: held, fresh: [], gone: [] };
+  try {
+    const { rivers, whole } = riversOf(snapshot);
+    if (!whole) return none;
+    const seen = new Map<string, RiverGroups>(), now = new Set<string>(), fresh: string[] = [];
+    for (const river of rivers) if (river.operation === "normal") {
+      const groups = riverGroups(river), before = held.get(river.id), known = new Set(before == null || groups.stage > before.stage ? [] : [...before.own, ...before.cities]);
+      fresh.push(...[...groups.own, ...groups.cities].filter((group) => !known.has(group)));
+      // 市町村が 1 つも無い値では、覚えた市町村を川の段で残す（P4-RVA-D-NO-CITY）
+      const kept = groups.cities.length === 0 && before != null ? { ...groups, cities: before.cities } : groups;
+      seen.set(river.id, kept);
+      for (const group of [...kept.own, ...kept.cities]) now.add(group);
+    }
+    return { seen, fresh: last == null ? [] : fresh, gone: [...held.values()].flatMap(({ own, cities }) => [...own, ...cities]).filter((group) => !now.has(group)) };
+  } catch { return none; }
+}
+
+// ---- 記録的短時間大雨の組（P4-HRC-AC05）----
+// 要約と全体を読めない値は比べず、覚えた組も新着も変えない。読めない報は無くなった物と見る（P4-HRC-D-BROKEN。川の P4-RVA-AC02 (5) と同じ）
+function rainArrivals(last: ReadonlySet<string> | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: ReadonlySet<string> }> {
+  const held: ReadonlySet<string> = last ?? new Set(), { reports, whole } = rainsOf(snapshot);
+  if (!whole) return { seen: held, fresh: [], gone: [] };
+  const seen = new Set(reports.filter(({ operation }) => operation === "normal").flatMap(rainGroups));
+  return { seen, fresh: last == null ? [] : [...seen].filter((group) => !held.has(group)), gone: [...held].filter((group) => !seen.has(group)) };
+}
+
+// ---- 火山（P4-VCC-AC06）----
+type SeenVolcanoes = ReadonlyMap<string, Volcano>; // 組の字ごとの、最後に比べた火山
+// 値の全体を読めない間と要約の間は、覚えた物を変えない。1 つだけ読めない火山は、無くなったと見る（川と同じ。P4-VCC-AC06 (3)）
+function volcanoArrivals(last: SeenVolcanoes | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenVolcanoes }> {
+  const { volcanoes, read } = volcanoesOf(snapshot);
+  if (!read) return { seen: last ?? new Map(), fresh: [], gone: [] };
+  const now = new Map(volcanoes.filter(({ operation }) => operation === "normal").map((own) => [newsId(own), own]));
+  return { seen: now, fresh: last == null ? [] : [...now].filter(([id, own]) => isNews(last.get(id), own)).map(([id]) => id), gone: [...last?.keys() ?? []].filter((id) => !now.has(id)) };
+}
+
+export { arrivals, rainArrivals, riverArrivals, tsunamiArrivals, volcanoArrivals, warningArrivals };
+export type { Arrived, SeenQuakes, SeenRivers, SeenTsunami, SeenVolcanoes, SeenWarnings };

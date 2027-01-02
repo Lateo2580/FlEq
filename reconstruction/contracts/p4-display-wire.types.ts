@@ -211,7 +211,7 @@ type VocabShapes = {
   "landslide.office": Shape<Source | "office" | "retainUntil" | "truncated", VocabList<"kinds", never, "code" | "level"> | Unread, never, null>;
   "flood.event": Shape<Source | "headType" | "eventId" | "retainUntil" | "areaName" | "inundation" | "basisReportDateTimeRaw" | "truncated",
     VocabList<"kinds", never, "code" | "level"> | VocabList<"inundation", "stationCode" | "prefecture" | "city" | "subCities", "text"> | Unread, never,
-    Readonly<{ kind: "floodSeries"; times: readonly string[]; stations: readonly FloodStation[] }>>;
+    Readonly<{ kind: "floodSeries"; times: readonly string[]; stations: readonly FloodStation[]; overflow?: true }>>; // overflow は「氾濫発生」の印（P4-RVC-AC12）。facts の閉じた語に足すと版の字を上げる事になるので、ここに置く
   "briefing.current": Shape<Source | "series" | "retainUntil" | "headType" | "eventId" | "inherited" | "effective" | "editorialOffice" | "truncated",
     VocabList<"items", never, "kind" | "condition"> | VocabList<"observations", "part" | "label" | "value" | "unit" | "approximation" | "time"> | Codes<"areas">
     | Unread, "headline", null>;
@@ -237,6 +237,8 @@ export type VocabItemOf<K extends VocabKind> = K extends VocabKind ? Readonly<{
   id: string; rev: string; k: K; op: Operation; title: string | null; time: string | null; serial: string | null; marks: readonly DisplayStateMark[];
   unread: boolean; ref: VocabRef | null; facts: readonly VocabFact<VocabShapes[K]["fact"]>[]; lists: readonly VocabShapes[K]["list"][];
   texts: readonly (readonly [role: VocabShapes[K]["text"], text: string])[]; special: VocabShapes[K]["special"];
+  // 採った噴火警報の [発表時刻, 版の時刻]（ミリ秒）。陸と海上のうち有効な側だけ（P4-VCC-AC01）。special に置くと、null だった欄の型が変わり版を上げる事になる
+  warned?: K extends "volcano.alert" ? Readonly<Partial<Record<"land" | "sea", readonly [reportMs: number, controlMs: number | null]>>> : never;
 }> : never;
 export type VocabItem = VocabItemOf<VocabKind>;
 // 索引に出る 14 種（unit ごとの種類は VocabUnitKinds で縛る）。
@@ -244,10 +246,12 @@ export type VocabIndexUnit = Exclude<VocabUnit, "U-W" | "U-F">;
 export type VocabIndexItem<Unit extends VocabIndexUnit = VocabIndexUnit> = VocabItemOf<VocabUnitKinds[Unit]>;
 // items は id の昇順。facts は分野に 1 つの値（U-W の freshnessSuspectCount だけ）。
 export type VocabWire = Readonly<{ items: readonly VocabItem[]; facts: readonly VocabFact<"freshnessSuspectCount">[] }>;
-// 9 分野の包み（表 §1.1）。要約は旧の要約と同じ形でカードを持たない（P4-DV-D-SUMMARY-RULE）。
+// 設定した気象の区域の、通常の報の種別（P4-HAC-AC06）。time は気象なら府県の項目の時刻、土砂災害なら採った官署の報の時刻。種別が無ければ time は null で kinds は空。
+export type DisplayHomeKinds = Readonly<{ time: string | null; kinds: readonly (readonly [code: string, name: string | null])[] }>;
+// 9 分野の包み（表 §1.1）。home は U-W と U-L の要約だけがいつも持つ（区域が決まらなければ null）。要約は旧の要約と同じ形でカードを持たない（P4-DV-D-SUMMARY-RULE）。
 export type DisplayVocabDomain<Unit extends VocabUnit> = Readonly<{ unit: Unit; contentRevision: string; items: readonly [DisplaySummaryItem, DisplaySummaryItem, DisplaySummaryItem] }> & (
   | Readonly<{ delivery: "full"; wire: VocabWire; cards: readonly DisplayWireCard[] }>
-  | Readonly<{ delivery: "summary"; reason: "snapshotBudget"; originalBytes: number; budgetBytes: number }>);
+  | Readonly<{ delivery: "summary"; reason: "snapshotBudget"; originalBytes: number; budgetBytes: number; home?: DisplayHomeKinds | null }>);
 
 // ---- 消えた理由の一覧と H39 の欄（P4-REMOVAL-LOSS-001、表 §3） ----
 // 一覧の 1 件（P4-RL-AC08 (2)）。id は B0 の ref と同じ sha256([unit, operation, subject])、at は射影した時の publisher の wall。
@@ -267,8 +271,8 @@ export type DisplayLossWire = Readonly<Record<UnitId, DisplayLossRow>>;
 
 // ---- host の値（P4-STATUS-NOTICES-001、P4-SN-AC01） ----
 // 上の中央の状態の行の材料。failure は最後に終わった接続の失敗の理由（HostStatus.lastFailure）、lostFrameAt は確立した接続を最後に失った時の最後の受信の wall
-// （HostStatus.lastLossFrameWallMs。1 度も無ければ null）、faults は止まった処理と知らせた後の応答しない処理（HostStatus.ownerFaults の順のまま、時刻は載せない）。home は設定した地域の番号（P4-RGN-AC04）。欄が無ければ未設定、"notFound" と weather の null は「設定は在るが決まらない」で、未設定や警報なしと同じに見せない。
-export type DisplayHostView = Readonly<{ failure: DmdataConnectFailure | null; lostFrameAt: number | null; faults: readonly Readonly<Pick<OwnerFault, "place" | "kind">>[]; home?: "notFound" | Readonly<{ pref: string; city: string; weather: string | null; eew: string; tsunami: readonly string[] }>; tsunamiBlink?: false; scale?: MapDisplayScale }>; // tsunamiBlink は、設定で津波の線の点滅を止めた時だけ在る（P4-TSL-AC11）。scale は起動の時に読んだ表示スケール（P4-DSC-AC02）で、欄が無ければ 100% と同じに描く
+// （HostStatus.lastLossFrameWallMs。1 度も無ければ null）、faults は止まった処理と知らせた後の応答しない処理（HostStatus.ownerFaults の順のまま、時刻は載せない）。home は設定した地域の番号（P4-RGN-AC04）。欄が無ければ未設定、"notFound" と weather の null は「設定は在るが決まらない」で、未設定や警報なしとは別の値で送る。画面での出し方は P4-HOME-AREA-CARD-001 の AC05。
+export type DisplayHostView = Readonly<{ failure: DmdataConnectFailure | null; lostFrameAt: number | null; faults: readonly Readonly<Pick<OwnerFault, "place" | "kind">>[]; home?: "notFound" | Readonly<{ pref: string; city: string; weather: string | null; eew: string; tsunami: readonly string[] }>; tsunamiBlink?: false; scale?: MapDisplayScale; clock?: "unverified" }>; // clock は、手元の時計を確かめ終えていない間だけ在る（P4-ECM-AC01）。 tsunamiBlink は、設定で津波の線の点滅を止めた時だけ在る（P4-TSL-AC11）。scale は起動の時に読んだ表示スケール（P4-DSC-AC02）で、欄が無ければ 100% と同じに描く
 
 // ---- 津波の観測の見出し（P4-TSUNAMI-OBSERVATION-001） ----
 // いちばん高い観測点（P4-TSO-AC02）。hCond は高さに付く字、cond は最大波に付く字。name は電文が空なら空の字のまま、ほかは無いか空なら null。

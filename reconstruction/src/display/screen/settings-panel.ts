@@ -10,7 +10,7 @@ const SETTINGS: readonly Setting[] = [
   { key: "displayScale", title: "カードと時計の大きさ", now: scaleOf, choices: [[100, "100%"], [90, "90%"], [80, "80%"], [70, "70%"], [60, "60%"], [50, "50%"]] },
   { key: "tsunamiBlink", title: "津波の線", now: (snapshot) => snapshot?.host?.tsunamiBlink !== false, choices: [[true, "点滅させる"], [false, "点いたまま"]] },
 ];
-const SETTING_WORDS = { saving: "保存しています", refused: "保存できませんでした", unknown: "保存できたか確かめられません" } as const; // 仮の字（P4-SET-AC05 (5)）
+const SETTING_WORDS = { saving: "保存しています", refused: "保存できませんでした", unknown: "保存できたか確かめられません" } as const; // P4-SET-AC05 (5)。枠の幅に 1 行で入る字の大きさは index.html の .fx-set-word（P4-SHA-AC04）
 const IDLE_TICKS = 600; // 押す操作が無いまま閉じるまでの、1 秒ごとの処理の回数（P4-SET-AC04 (5)）
 
 // 地図の出典（P4-SET-AC05 (6)）。画面が形を読む file の、manifest の attribution と sourceNotice。字が合う事は試験が見る

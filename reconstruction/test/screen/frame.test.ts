@@ -207,6 +207,7 @@ describe("P4-SN-T01 the status lines", () => {
   const UNVERIFIED = gray("緊急地震速報 22:58–23:05 は未確認"), CARD = white("表示できない情報があります（試験）"), DETAIL = gray("詳細を表示できません");
   const urgentStopped = { place: "urgent", kind: "stopped" } as const, RESTART = "FlEq を起動し直してください";
   const everything: Partial<Shell> = { ...cut("network"), host: { failure: "network", lostFrameAt: LOST_AT, faults: [urgentStopped, { place: "seismic", kind: "unresponsive" }] }, ...heard("failing", "failing"), ...unverified };
+  const CLOCK = white("時計未確認"), unchecked = (values: Partial<Shell>): Partial<Shell> => ({ ...values, host: { ...(values.host ?? calm.host), clock: "unverified" } });
   const failed: ShellDetail = { request: { unit: "U-T", part: "index", revision: "1", page: 0 }, streamId: "a", status: "failed", response: null };
   const NONE: Partial<ShellClientState> = {};
 
@@ -230,6 +231,14 @@ describe("P4-SN-T01 the status lines", () => {
       ["音だけ隔離中", heard("isolated", "available"), [SOUND]], ["通知だけ隔離中", heard("available", "isolated"), [DESKTOP]],
       ["版が合わない時のほかの全部", everything, [white("画面の更新が止まっています"), white("緊急地震速報などの処理が止まっています。", RESTART), white("地震の処理が応答していません"), CUT, SOUND, DESKTOP, CARD, UNVERIFIED, DETAIL],
         { detail: failed }, { silent: true }, true],
+      // P4-ECM-T02 受入条件（P4-ECM-AC03）: 手元の時計を確かめ終えていない間の行
+      ["時計だけ", unchecked({}), [CLOCK]],
+      ["1 度も繋がらず時計も確かめていない", unchecked(cut("network", null)), [white("dmdata.jp に繋がりません・接続を試行中", "ネットワークの接続を確かめてください"), CLOCK]],
+      ["ほかの全部と時計", unchecked(everything), [white("画面の更新が止まっています"), white("緊急地震速報などの処理が止まっています。", RESTART), white("地震の処理が応答していません"), CUT, CLOCK, SOUND, DESKTOP, CARD, UNVERIFIED, DETAIL],
+        { detail: failed }, { silent: true }, true],
+      ["版が合わない時の時計", unchecked(everything), [white("受け取った情報を表示できません")], { unsupported: true }],
+      ["終了した時の時計", { ...unchecked(everything), connection: { ...calm.connection, state: "stopped" } }, [CARD, DETAIL], { detail: failed }, {}, true],
+      ["時計の欄が知らない字", { host: { ...calm.host, clock: "later" } as unknown as Shell["host"] }, []],
       ["1 通も届いていない", everything, [], { snapshot: null }],
       ["版が合わない", everything, [white("受け取った情報を表示できません")], { unsupported: true }],
       ["終了した", { ...everything, connection: { ...calm.connection, state: "stopped" } }, [CARD, DETAIL], { detail: failed }, {}, true],
@@ -936,14 +945,57 @@ describe("P4-EEW2-T03 opening the dark quake card and returning lowered EEW card
     }
   });
 
-  it("P4-EHR-T03: 左の列で津波のカードに覆われた D は、段が上がっても下がったまま", () => {
+  // P4-RYD-T03 受入条件（P4-RYD-AC03）: 左の列。押すのは津波のカード（D の下の端に一部だけ、E の上の大部分に重なる）か、地震 24時間（開いて D・E に重なる）
+  it.each<readonly [name: string, y: number, covered: string, down: Partial<ShellState>, steps: readonly (readonly [cards: string, lowered: boolean])[]]>([
+    ["一部だけ覆われた D", 500, "D", { raised: ["tsunami"] }, [["D3 E-", true], ["D2 E-", true], ["D3 E-", true], ["D5 E-", false]]],
+    ["無し → 3 の E", 500, "E", { raised: ["tsunami"] }, [["D3 E3", false]]],
+    ["津波だけに覆われた E も、D と一緒に戻る", 500, "E", { raised: ["tsunami"] }, [["D5 E-", false]]],
+    ["取消の続報と、その後に段が上がった E", 500, "E", { raised: ["tsunami"] }, [["D3 E-c", true], ["D3 E4", false]]],
+    ["開いたカードに覆われた D", 800, "D", { open: true }, [["D3 E-", true], ["D4 E-", false]]],
+  ])("P4-RYD-T03: %s", (_name, y, covered, down, steps) => {
+    let text = "D3 E-";
+    const screen = run(() => [...homed(`A4 B4 C4 | ${text}`), home, tsunami, quake, warnCard]);
+    screen.sync();
+    expect(screen.press(600, y)).toMatchObject(down);
+    for (const [next, lowered] of steps) {
+      text = next;
+      expect(screen.sync(), next).toMatchObject(lowered ? down : { open: false, raised: [] });
+      expect([next, screen.at(covered)?.layer]).toEqual([next, lowered ? "middle" : "top"]);
+      const held = screen.shell();
+      expect(screen.sync()).toBe(held);
+    }
+  });
+
+  // P4-RYD-T03 受入条件（P4-RYD-AC03 (2)）: 両方の列を下げてある時
+  it.each([["A4 B4 C4 | D5 E-", { raised: [], rightRaised: true }], ["A6 B4 C4 | D3 E-", { raised: ["tsunami"], rightRaised: false }]])("P4-RYD-T03: 段が上がった列だけが戻る（%s）", (next, left) => {
+    let text = "A4 B4 C4 | D3 E-";
+    const screen = run(() => [...homed(text), home, tsunami, quake, warnCard]);
+    screen.sync();
+    screen.press(1260, 300);
+    expect(screen.press(600, 500)).toMatchObject({ raised: ["tsunami"], rightRaised: true });
+    text = next;
+    expect(screen.sync()).toMatchObject(left);
+  });
+
+  // P4-RYD-T03 受入条件（P4-RYD-AC03 (2)）: 津波は D・E、設定した地域は D だけに重なる
+  it("P4-RYD-T03: E の段が上がると、E に重なる津波だけが下がり、設定した地域は手前のまま", () => {
+    let text = "A4 B4 C4 | D3 E3";
+    const screen = run(() => [...homed(text), home, tsunami, quake, warnCard]);
+    screen.sync();
+    screen.press(600, 500);
+    expect(screen.press(600, 100)).toMatchObject({ raised: ["tsunami", "home"] });
+    text = "A4 B4 C4 | D3 E4";
+    expect([screen.sync().raised, screen.at("D")?.layer, screen.at("E")?.layer]).toEqual([["home"], "middle", "top"]);
+  });
+
+  // P4-RYD-T03 受入条件（P4-RYD-AC03 (1)）: 訓練・試験の報は、通常の津波のカードを下げない
+  it.each([["normal", []], ["training", ["tsunami"]], ["test", ["tsunami"]]])("P4-RYD-T03: 左の列で段が上がった %s の報", (operation, raised) => {
     let level = 3;
-    const screen = run(() => [...homed(`A4 B4 C4 | D${level} E-`), home, tsunami, quake, warnCard]);
+    const screen = run(() => [...homed("A4 B4 C4"), { ...eewCard(`eew:${operation}:D`, 3, "forecast"), homeLevel: level }, home, tsunami, quake, warnCard]);
     screen.sync();
     expect(screen.press(600, 500)).toMatchObject({ raised: ["tsunami"] });
     level = 5;
-    expect(screen.sync()).toMatchObject({ raised: ["tsunami"] });
-    expect(screen.at("D")).toMatchObject({ layer: "middle", under: ["tsunami"] });
+    expect(screen.sync()).toMatchObject({ raised });
   });
 
   it("P4-EHR-T03: 届いた値から、欄の札の段で比べる。5弱 → 5弱以上 は戻らず 5強 で戻り、「−」→ 4 で戻る。設定が無ければ段の欄を付けない", async () => {
@@ -1014,7 +1066,7 @@ describe("P4-CVN-T01 P4-RNB-T01 the name boxes of the dark cards", () => {
       ["左右の列の、同じ字", [...eews(0, 1, 2, 3), named("quake", 2, 300, "訓練"), warn("W", 0, 543, "訓練")], [["quake", "訓練", 596, 56, 64, 85.6], ["W", "訓練", 1260, 56, 64, 85.6]]],
       ["(c) 5 件に 3 枚", [...eews(...FIVE), ...three], [H(56), T(275.5), Q(463.5)]],
       ["(c) 津波のカードを上げて左の 2 件が下がる", [...eews(...FIVE), ...three], [H(56), Q(461.5)], ["tsunami"]],
-      ["(c) 6 件で 643・136・90", [...eews(...FIVE, 5), home(643), tsunami(136), named("quake", 2, 90, "地震 24時間")], [H(56), T(716), Q(904)]],
+      ["(c) 6 件で 643・136・90", [...eews(...FIVE, 5), home(643), tsunami(136), named("quake", 2, 90, "地震 24時間")], [H(56), T(671.2), Q(859.2)]],
       ["(c) D が在る間", [...eews(0, 1, 2, 3), home(258.5), tsunami(169)], [H(56), T(331.5)]],
       ["(c) D が取消で低くなる", [...eews(0, 1, 2), cancelled(3), home(258.5), tsunami(169)], [H(56)]],
       ["(c) 5 件で 258.5・169・地震", [...eews(...FIVE), ...moved], [H(56), T(331.5), Q(519.5)]],

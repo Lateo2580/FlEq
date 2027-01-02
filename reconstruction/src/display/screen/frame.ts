@@ -5,7 +5,7 @@ import type {
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
-import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
+import { clockRect, columnBox, DRILL_PLACE, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js"; import { isCompared, warningsOf } from "./warnings.js"; import { quakeKeep } from "./quake-cards.js"; import { stationsFrom } from "./tsunami-cards.js";
 
@@ -42,12 +42,12 @@ const isGroup = fields<ShellGroup>({ kind: oneOf("group"), token: orNull(isStrin
 const isPart: Check = (value) => (typeof value === "object" && value !== null && Reflect.get(value, "kind") === "group" ? isGroup : isText)(value);
 const isRow: Check = fields<ShellRow>({ id: orNull(isString), height: isHeight, token: orNull(isString), texts: list(isPart), continuation: (value) => isRows(value), arrival: (value) => (value === undefined ? null : isArrival(value)) });
 const isArrival = fields<NonNullable<ShellRow["arrival"]>>({ set: isString, groups: list(isString) });
-const isRows = list(isRow);
+const isRows = list(isRow), isForms = list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) }));
 const isCard = fields<ShellCard>({
   id: is((value) => typeof value === "string" && value !== ""), column: oneOf("left", "right"), place: isNumber, take: isNumber,
   slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
   inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
-  forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) })),
+  forms: isForms, lastForms: (value) => (value === undefined ? null : isForms(value)),
   opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")), staysRaised: oneOf(undefined, true, false), homeLevel: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 9)),
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
@@ -66,7 +66,7 @@ function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInp
   if (snapshot == null || state.unsupported) return { cards, lostEew, diagnostics };
   CARD_SOURCES.forEach((entry, index) => {
     let returned: ReturnType<ShellCardSource>;
-    try { returned = entry.source(snapshot, nowMs, stations, () => leftRoom(state, cards, lostEew)); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
+    try { returned = entry.source(snapshot, nowMs, stations, (floor) => leftRoom(state, cards, lostEew, floor)); } catch (error) { diagnostics.push({ reason: "cardThrew", entry: index, index: null, error }); return; }
     if (!isList(returned)) { diagnostics.push({ reason: "cardInvalid", entry: index, index: null, field: "source" }); return; }
     if (returned.length > entry.max) diagnostics.push({ reason: "cardSourceOverMax", entry: index, returned: returned.length, max: entry.max });
     let lost = 0, slotted = false;
@@ -86,10 +86,12 @@ function collect(state: ShellClientState, nowMs: number, stations: ShellFrameInp
 const slotCards = (cards: readonly ShellCard[]): ShellCard[] =>
   cards.filter((card) => card.slot != null).sort((a, b) => (a.slot ?? 0) - (b.slot ?? 0)).slice(0, EEW_LIMIT);
 
-// 左の列の津波のカードに残る高さ（P4-CHT-AC02 (2)）: 使える高さから、先に集めた左の列のカードの分と間を引く。津波の登録は、左の列のほかのカードと緊急地震速報の登録より後に置く
-function leftRoom(state: ShellClientState, cards: readonly ShellCard[], lostEew: number): number {
-  const own = cards.filter((card) => card.slot == null && card.column === "left");
-  return own.reduce((rest, card) => rest - LAYOUT.gap - (card.mayHide ? quakeKeep(card) : card.forms[0].head.reduce((sum, { height }) => sum + height, 0)), placeEew(state, cards, lostEew).boxes.left.h);
+// 左の列の津波のカードに残る高さ（P4-CHT-AC02 (2)）: 使える高さから、先に集めた左の列のカードの分と間を引く。津波の登録は、左の列のほかのカードと緊急地震速報の登録より後に置く。
+// 残りが floor に足りない時は、地震に残す分を floor まで譲る（P4-CHT-D-FLOOR）
+function leftRoom(state: ShellClientState, cards: readonly ShellCard[], lostEew: number, floor = 0): number {
+  const own = cards.filter((card) => card.slot == null && card.column === "left"), usable = placeEew(state, cards, lostEew).boxes.left.h;
+  const after = (list: readonly ShellCard[]): number => list.reduce((rest, card) => rest - LAYOUT.gap - (card.mayHide ? quakeKeep(card) : card.forms[0].head.reduce((sum, { height }) => sum + height, 0)), usable);
+  return Math.max(after(own), Math.min(floor, after(own.filter((card) => !card.mayHide))));
 }
 
 // frame は組まない（P4-EEW2-AC12）。覆いを読む frame を当てるのは receiveShell が { ...sync, frame } で渡す。取消のカードを列へ下ろしている間は、rightCards を偽にして右の列の上げた状態を終える（P4-CCD-D-RAISED）
@@ -140,10 +142,10 @@ function samePart(a: ShellPart, b: ShellPart): boolean {
 const sameRows = (a: readonly ShellRow[], b: readonly ShellRow[]): boolean => a.length === b.length && a.every((row, i) =>
   row.id === b[i].id && row.height === b[i].height && row.token === b[i].token && row.texts.length === b[i].texts.length && row.texts.every((part, k) => samePart(part, b[i].texts[k]))
   && sameRows(row.continuation, b[i].continuation) && row.arrival?.set === b[i].arrival?.set && row.arrival?.groups.join() === b[i].arrival?.groups.join());
+const sameForms = (a: readonly ShellCardForm[], b: readonly ShellCardForm[]): boolean => a.length === b.length
+  && a.every((form, i) => form.maxPages === b[i].maxPages && form.minBodyRows === b[i].minBodyRows && form.keepPages === b[i].keepPages && sameRows(form.firstPage ?? [], b[i].firstPage ?? []) && sameRows(form.head, b[i].head) && sameRows(form.body, b[i].body));
 const sameCard = (a: ShellCard, b: ShellCard): boolean => a.id === b.id && a.column === b.column && a.place === b.place && a.take === b.take
-  && a.slot === b.slot && a.mayHide === b.mayHide && a.forms.length === b.forms.length
-  && a.forms.every((form, i) => form.maxPages === b.forms[i].maxPages && form.minBodyRows === b.forms[i].minBodyRows && form.keepPages === b.forms[i].keepPages && sameRows(form.firstPage ?? [], b.forms[i].firstPage ?? [])
-    && sameRows(form.head, b.forms[i].head) && sameRows(form.body, b.forms[i].body))
+  && a.slot === b.slot && a.mayHide === b.mayHide && sameForms(a.forms, b.forms) && sameForms(a.lastForms ?? [], b.lastForms ?? [])
   && (a.opened == null ? b.opened == null : b.opened != null && sameRows(a.opened.rows, b.opened.rows)
     && a.opened.rect.x === b.opened.rect.x && a.opened.rect.y === b.opened.rect.y && a.opened.rect.w === b.opened.rect.w && a.opened.rect.h === b.opened.rect.h);
 const memo: Record<ShellColumn, { cards: readonly ShellCard[]; box: ShellRect; pages: ShellColumnPages } | null> = { left: null, right: null };
@@ -211,7 +213,7 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
   // 下がった緊急地震速報のカードは、手前に無いので数えない（P4-WNA-D-HIDDEN）
   const slotIds = new Set(eew.map((slot) => slot.id)), rightHidden = input.panel === true || opener != null || [...layers.top, ...layers.middle].some((item) => item.column === "right" && (slotIds.has(item.id) ? item.layer === "top" : item.dimmed));
   const byId = new Map(cards.map((card) => [card.id, card] as const));
-  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle, layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId);
+  const innerPageCount: [string, number][] = [], areaPages = new Map<string, number>(), names = nameBoxes(middle, layers, [...eew.map((slot) => slot.rect), ...(opener?.opened == null ? [] : [opener.opened.rect])], byId, scale);
   // 列の外に描くカード（緊急地震速報の場所・開いたカード）と、列に入る、押して開かないカード（P4-TCD-AC07 (4)）の inner は、番号のページだけを描く。番号は own key の有限の整数だけ読み、ほかは 0、ページの数で丸める（P4-ST-AC04 (2)）
   const innerRows = (id: string, inner: NonNullable<ShellCard["inner"]>): readonly ShellRow[] => {
     const asked = Object.hasOwn(input.innerPage, id) ? input.innerPage[id] : undefined;
@@ -233,18 +235,20 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
       openable: card?.opened != null, under: placement.under, rows,
       mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null, staysRaised: card?.staysRaised };
   };
-  const drawn = [...layers.top, ...layers.middle].map(draw);
+  const drawn = [...layers.top, ...layers.middle].map(draw), cancels = lowered.filter((card) => card.place < DRILL_PLACE);
   return {
     shell, scale, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, more,
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, gear: canSet(state) ? { x: LAYOUT.gear.x + boxes.right.x - LAYOUT.right.x, y: LAYOUT.gear.y, w: LAYOUT.gear.size, h: LAYOUT.gear.size } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: { ...Object.fromEntries(areaPages), ...rowPages(pages.left), ...groupPages(pages.right, state.snapshot) }, innerPageCount: Object.fromEntries(innerPageCount), stationsFrom: stationsFrom(cards), eew: [...lowered, ...slotted].map((card) => card.id), rightHidden, diagnostics,
+    lowered: { ids: cancels.map((card) => card.id), once: cancels.length > 0 && pages.right.pages.at(-1)?.cards.some((slice) => slice.id === cancels[0].id) === false },
   };
 }
 
 // 地図と上の中央の行のほか。左のページと明るい行は、これだけで決まる（main.ts の composeFrame）
-type ShellArranged = Omit<ShellFrame, "status" | "statusLeft" | "map" | "marks" | "mapTitle">;
+// lowered は右の列へ下ろした通常の取消のカードの id（訓練・試験は 1 ページ目だけの形にならず、出ない事も在る）と、それが 1 ページ目だけに在るか（P4-RYD-AC02 (5)）
+type ShellArranged = Omit<ShellFrame, "status" | "statusLeft" | "map" | "marks" | "mapTitle"> & Readonly<{ lowered?: Readonly<{ ids: readonly string[]; once: boolean }> }>;
 // arranged は、同じ input で組んである時に渡す（省けばここで組む）。地図を作るのはここだけ（P4-EMAP-AC06 (2)）
 function screenFrame(input: ShellFrameInput, arranged?: ShellArranged): ShellFrame {
   const { state, nowMs } = input, base = arranged ?? arrangeFrame(input), { scale, cards: drawn, more, clock: { rect: clock } } = base, tsunami = tsunamiLines(input);
@@ -308,6 +312,7 @@ function hostRows({ snapshot, unsupported }: ShellClientState, nowMs: number, si
   const unverified = recovery?.eewUnverified; let failed = false; const read = (make: () => ShellRow[]): ShellRow[] => { try { return make(); } catch { failed = true; return []; } };
   const rows = {
     strong: [...(host == null ? [] : read(() => faultRows(host.faults))), ...(host != null && connection?.state === "reconnecting" ? read(() => [receivingRow(host, nowMs, foldAt)]) : []),
+      ...(host?.clock === "unverified" ? [strong("時計未確認")] : []), // 受信の行のすぐ下（P4-ECM-D-ORDER）
       // 音は道具が無い時も出し、通知は出さない（P4-SN-D-NO-NOTIFIER）
       ...(failing("sound") || channels?.sound === "unavailable" ? [strong("サウンドの問題が発生しています")] : []), ...(failing("desktop") ? [strong("通知の問題が発生しています")] : [])],
     quiet: [...(unverified == null ? [] : [quiet(`緊急地震速報 ${formatJstTime(unverified.fromWallMs, "minute")}–${formatJstTime(unverified.toWallMs, "minute")} は未確認`)]), ...read(() => domainRows(snapshot, silent))],
@@ -452,7 +457,7 @@ const nameTexts = (name: string): ShellText[] => name.split(/(\d{2})/).filter((t
 const nameHeight = (texts: readonly ShellText[]): number => texts.flatMap(({ text, token }) => (token != null ? [LAYOUT.card.text] : [...text].map((char) => (char === " " ? LAYOUT.nameBox.blank : LAYOUT.card.text))))
   .reduce((sum, size) => sum + size + LAYOUT.letterSpacing * LAYOUT.card.text, 2 * (LAYOUT.space.s3 + LAYOUT.card.border));
 // middle はカードのずらす前の場所（左の列、右の列の順で、列の中は上から）。covers は緊急地震速報のカードの全部と開いたカードで、手前に在るかを見ない（P4-CVN-D-COVER）
-function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
+function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, covers: readonly ShellRect[], byId: ReadonlyMap<string, ShellCard>, scale: MapDisplayScale): ReadonlyMap<string, NonNullable<ShellDrawCard["nameBox"]>> {
   const boxes = new Map<string, NonNullable<ShellDrawCard["nameBox"]>>(), dark = new Set(layers.middle.filter((item) => item.dimmed).map((item) => item.id)), { shift, nameBox, space } = LAYOUT;
   let last = { column: "", name: "", free: 0 }; // 同じ列の前の箱。free は、その下端から空けた所
   for (const { id, column, rect } of middle) {
@@ -463,6 +468,16 @@ function nameBoxes(middle: readonly ShellMiddle[], layers: ShellLayerResult, cov
     const y = Math.max(last.free, Math.max(rect.y, top) + space.s4);
     boxes.set(id, { texts, rect: { x: column === "left" ? rect.x + rect.w + space.s4 : rect.x - shift + space.s4, y, w: nameBox.w, h } });
     last = { column, name, free: y + h + space.s4 };
+  }
+  // 画面の下の余白に掛かる箱は、掛からない所まで上げる。上の箱に当たれば、その箱も上げる（P4-CVN-AC02 (4)(5)）
+  const area = columnBox("right", scale), bottom = area.y + area.h;
+  let below = { column: "", limit: bottom };
+  for (const { id, column } of [...middle].reverse()) {
+    const box = boxes.get(id);
+    if (box == null) continue;
+    const y = Math.min(box.rect.y, (below.column === column ? below.limit : bottom) - box.rect.h);
+    boxes.set(id, { ...box, rect: { ...box.rect, y } });
+    below = { column, limit: y - space.s4 };
   }
   return boxes;
 }
@@ -475,7 +490,7 @@ function groupPages({ pages }: ShellColumnPages, snapshot: DisplayWireSnapshot |
   for (const [page, { cards }] of pages.entries()) for (const { rows } of cards) for (const { arrival } of rows) for (const group of arrival?.groups ?? []) if (!found.has(group)) found.set(group, page);
   if (found.size === 0 || snapshot == null) return {};
   const warnings = warningsOf(snapshot);
-  return Object.fromEntries([...found].filter(([group]) => isCompared(warnings, group)));
+  return Object.fromEntries([...found].filter(([group]) => !group.startsWith("warn:") || isCompared(warnings, group))); // 気象の可否は、気象と土砂災害の組だけに掛ける（P4-RVA-AC03 (3)・P4-HRC-AC05 (3)・P4-VCC-AC06 (3)）
 }
 const textIds = (rows: readonly ShellRow[]): string[] => rows.flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? part.texts.flatMap(({ id }) => id ?? []) : [])));
 // 津波の区域は、1 つの行の中の、その区域の字だけを明るくする（P4-TSA-AC06 (1)）

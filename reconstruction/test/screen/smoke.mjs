@@ -51,7 +51,7 @@ const besideCard = (height, coveredName) => ({ id: "beside", column: "left", pla
 // P4-SCF-T05: smokeFault の公開だけ、カードを作る時に例外を投げる別の登録
 const fault = (snapshot) => snapshot.smokeFault === true ? [() => { throw new Error("smoke fault"); }] : [];
 const CARD_SOURCES = [{ source, max: 10, title: "緊急地震速報" }, { source: fault, max: 1, title: "試験の情報" }];
-import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" });
+import { warningCards } from "./warning-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeWarning === true ? warningCards(snapshot, nowMs) : []), max: 12, title: "気象警報" }); /* 設定した地域のカードは、津波のカードの高さを先に引くので、製品と同じく津波より前の登録にする（P4-HAC-AC04） */ import { homeCards } from "./home-card.js"; CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeHome === true ? homeCards(snapshot, nowMs, stations, room) : []), max: 2, title: "設定した地域" }); import { riverCards } from "./river-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeRiver === true ? riverCards(snapshot, nowMs) : []), max: 13, title: "洪水" }); /* P4-RVC-T06 */ import { rainCards } from "./rain-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeRain === true ? rainCards(snapshot, nowMs) : []), max: 4, title: "記録的短時間大雨" }); /* P4-HRC-T04 */ import { volcanoCards } from "./volcano-cards.js"; CARD_SOURCES.push({ source: (snapshot, nowMs) => (snapshot.smokeVolcano === true ? volcanoCards(snapshot, nowMs) : []), max: 7, title: "噴火警報" }); // P4-VCC-T05
 // 津波のカードの上限は、先に集めたカードから決まる（P4-CHT-AC02）。製品と同じく、地震と緊急地震速報より後の登録にする
 CARD_SOURCES.push({ source: (snapshot, nowMs, stations, room) => (snapshot.smokeTsunami === true ? tsunamiCards(snapshot, nowMs, stations, room) : []), max: 2, title: "津波情報" }); export { CARD_SOURCES };
 `);
@@ -839,6 +839,137 @@ async function run() {
     return { names: names.length, short: read.filter((item) => lines(item.text, 30, item.real - 0.05, item.weight).length === 1), widest: Math.max(...read.map((item) => item.real)), heads: [head(true, "危険警報", "23:59"), head(true, "危険警報", "再取得中"), head(false, "訓練\\u3000危険警報", "23:59"), width("神奈川県（続き）", W.prefText, 700)] }; })()`);
   results.push({ id: "P4-WCD-AC07 (3) 量った幅（px）", status: "Record", detail: JSON.stringify(warnWidths) });
   if (FONT_DIR != null) check("P4-WCD-AC07 (3) 市町村の名前と種別の字の見積もりが実の幅より小さくなく、見出しの行と「（続き）」が 488px に入る", warnWidths != null && warnWidths.names > 1700 && warnWidths.short.length === 0 && warnWidths.widest <= 488 && warnWidths.heads.every((value) => value <= 488), "上の行の値");
+
+  // P4-RVC-T06（P4-RVC-AC07 (4)）: 実配信の最長の名前の川を、見出しのいちばん幅の広い組（時刻 00:00・再取得中・時刻不明・訓練）で出す。smokeRiver の公開だけ製品の川のカードを出す
+  const riverItem = (op, level, time) => ({ id: `${op}${level}`, op, title: null, time, k: "flood.event", facts: [["areaName", "笹ヶ瀬川水系笹ヶ瀬川・足守川"]], special: { kind: "floodSeries", overflow: true },
+    lists: [{ role: "kinds", label: null, facts: [["level", level]], rows: [] }, { role: "inundation", cols: ["prefecture", "city"], rows: ["岡山市北区", "岡山市南区", "倉敷市", "総社市", "早島町"].map((city) => ["1", "", "岡山県", { text: city, cut: false }]), omitted: 2 }] });
+  const putRiver = (scale, time, state, levels = [5, 4, 3]) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items } }), running = state === "running";
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, smokeRiver: true, ...(running ? { recovery: { progress: [{ unit: "U-R", state }] } } : {}), current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full([]) }, landslide: { ...base.current.landslide, ...full([]) },
+      flood: { ...base.current.flood, items: [{ confirmation: { state: running ? "partial" : "confirmed" } }], ...full([...levels.map((level) => riverItem("normal", level, time)), riverItem("training", 5, time)]) } } }, true);
+    return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
+  // 高さ: どの字も 1 行に収まり、行の中身が宣言した高さを越えない。府県の名前と市町村は間を空けずに続くので、「重なり」は見ない
+  const riverRead = `(() => { const read = ${warnRead}, wrong = read.wrong.filter((text) => !text.startsWith("重なり")), high = [...document.querySelectorAll(".fx-warns .fx-warn-title > *, .fx-warns .t-sub, .fx-warns .fx-warn-pref, .fx-warns .fx-warn-line > *")].filter((el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getClientRects().length !== 1; }).map((el) => el.textContent);
+    const over = [...document.querySelectorAll(".fx-warns .row")].filter((row) => row.scrollHeight > row.clientHeight + 1).map((row) => row.textContent), boxes = [...document.querySelectorAll(".fx-warn-level")].map((el) => Math.round(el.getBoundingClientRect().width / read.k));
+    return { ...read, wrong, high, over, boxes, heads: [...document.querySelectorAll(".fx-warn-head")].map((el) => el.textContent), names: [...document.querySelectorAll(".fx-warn-pref")].map((el) => el.textContent), small: [...document.querySelectorAll(".fx-warn-line > *")].map((el) => el.textContent.trim()) }; })()`;
+  const riverPages = [];
+  for (const scale of [100, 80]) for (const [word, time, state] of [["00:00", "2026-06-03T00:00:00+09:00", ""], ["再取得中", "2026-06-03T00:00:00+09:00", "running"], ["時刻不明", null, ""]]) for (let page = 0, total = 1; page < total; page++) {
+    await evaluate(`window.__page.right = ${page}; true`);
+    const read = await putRiver(scale, time, state) ? await probe(riverRead) : null;
+    if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
+    riverPages.push({ ...read, scale, word });
+  }
+  // 訓練のカードは、通常のカードが 1 ページに収まる列にはページを足して出さない（P4-RYD-D-DRILL-PAGE）ので、訓練だけの場面で見る
+  const riverDrills = [];
+  for (const scale of [100, 80]) { await evaluate(`window.__page.right = 0; true`); riverDrills.push({ ...(await putRiver(scale, "2026-06-03T00:00:00+09:00", "", []) ? await probe(riverRead) : null), scale, word: "訓練" }); }
+  await evaluate(`window.__page.right = 0; true`);
+  // P4-RVA-AC03 (1)(2): main.ts が川の判定を通し、右の列の並びへ渡す所。1 ページ目を出している列に、後ろのページのレベル3の川が後から届く。替わる前のページの川がまだ明るいと順番待ちへ戻るので、番号の前に「新着あり」が付く事が在る。late はレベル3のカードの字の行ごとの、明るいか
+  const lateRead = `[[...document.querySelectorAll(".mark.last > *")].map((node) => node.textContent).join(" "), [...document.querySelectorAll(".fx-warns")].filter((card) => card.querySelector(".fx-warn-head")?.textContent.startsWith("レベル3")).flatMap((card) => [...card.querySelectorAll(".fx-warn-line")].map((node) => node.closest(".fx-warn-row.is-lit") != null))]`;
+  const lateRiver = []; for (const levels of [[5, 4], [5, 4, 3]]) lateRiver.push(await putRiver(100, "2026-06-03T00:00:00+09:00", "", levels) ? await evaluate(lateRead) : null);
+  check("P4-RVA-AC03 後から届いたレベル3の川のページへ、描いた最初の画面で替わり、その川の行が明るい", /^$|(?:^| )1\/\d+$/.test(lateRiver[0]?.[0]) && lateRiver[0][1].length === 0 && /(?:^| )[2-9]\/\d+$/.test(lateRiver[1]?.[0]) && lateRiver[1][1].length > 0 && lateRiver[1][1].every(Boolean), JSON.stringify(lateRiver));
+  // 出ていない川の新着は、川の無い値で外す。この先の場面の洪水は全体を読めない値なので、外さないと、右の列に「新着あり」が残る（P4-RVA-AC02 (2)(3)）
+  sequence += 1; { const base = eewSnapshot(sequence, [], 0); server.publishWire({ ...base, current: { ...base.current, flood: { ...base.current.flood, delivery: "full", wire: { items: [] } } } }, true); } await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
+  // 先に、最長の名前が大きいカード（川の名前）と小さいカード（字の行）の両方に縮まずに在る事と、訓練の見出しが在る事を、倍率ごとに見る
+  const RIVER_NAME = "笹ヶ瀬川水系笹ヶ瀬川・足守川", riverNamed = [100, 80].every((scale) => { const own = riverPages.filter((page) => page.scale === scale);
+    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1 && page.small?.includes(RIVER_NAME)) && ["00:00", "再取得中", "時刻不明"].every((word) => own.some((page) => page.word === word && page.names?.includes(RIVER_NAME))) && riverDrills.some((page) => page.scale === scale && Math.abs(page.k * 100 - scale) < 0.1 && page.names?.includes(RIVER_NAME) && page.heads?.some((title) => title.startsWith("訓練"))); });
+  const riverHeads = (scale, word) => new Set(riverPages.filter((page) => page.scale === scale && page.word === word).flatMap((page) => page.heads ?? [])), riverWrong = [...riverPages, ...riverDrills].flatMap((page) => [...page.wrong ?? ["描けない"], ...page.high ?? [], ...page.over ?? []].map((text) => `${page.scale}% ${page.word} ${text}`));
+  const riverShown = riverNamed && [100, 80].every((scale) => ["00:00", "再取得中", "時刻不明"].every((word) => ["特別警報", "レベル5氾濫特別警報", "レベル4氾濫危険警報", "レベル3氾濫警報"].every((title) => riverHeads(scale, word).has(title + word))))
+    && riverPages.every((page) => page.boxes?.every((width) => width === 118) && page.names?.every((name) => name === RIVER_NAME || name.endsWith("（続き）"))), riverFit = "P4-RVC-T06 100% と 80% で、川の見出しと最長の名前が 1 行に入り、行が宣言した高さに収まる";
+  if (FONT_DIR == null) results.push({ id: riverFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(riverWrong)}` }); else check(riverFit, riverShown && riverWrong.length === 0, JSON.stringify([riverShown, riverWrong.slice(0, 12)]));
+  // P4-HRC-T04（P4-HRC-AC02）: 2025-09-05 の静岡県の 5 通の字（実配信）に、折れる場所・折れる雨量・幅の広い時刻の 1 通（合成）と、読めない 1 通（合成）、訓練の 1 枚の場面を足す。smokeRain の公開だけ製品の大雨のカードを出す
+  const RAIN_TEXTS = [["13:46", "１３時３０分静岡県で記録的短時間大雨\n牧之原市付近で１２０ミリ以上"], ["13:28", "１３時２０分静岡県で記録的短時間大雨\n島田市付近で１２０ミリ以上\n焼津市付近で約１１０ミリ\n藤枝市付近で約１１０ミリ"], ["13:18", "１３時１０分静岡県で記録的短時間大雨\n吉田町付近で約１１０ミリ"],
+    ["13:09", "１３時静岡県で記録的短時間大雨\n掛川市付近で約１２０ミリ\n牧之原市付近で約１２０ミリ\n掛川市粟ヶ岳で１１２ミリ\n島田市付近で約１１０ミリ"], ["13:05", "１３時静岡県で記録的短時間大雨\n菊川牧之原で１１４ミリ"], ["00:00", "００時静岡県で記録的短時間大雨\nいちき串木野市付近で約２００ミリ以上"], ["00:00", "２２時静岡県で記録的短時間大雨\n菊池市付近で１２０ミリ以上\n長洲町から和水町にかけて約１１０ミリ"]];
+  const rainItem = (op, [at, headline], n) => ({ id: `${op}${n}`, op, time: `2025-09-05T${at}:00+09:00`, k: "briefing.current", facts: [["headType", "VPOA50"]], lists: [{ role: "areas", facts: [], rows: [["220000", "静岡県"]] }], texts: [["headline", headline]] });
+  const putRain = (scale, items, running) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), { briefing } = base.current;
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeRain: true, ...(running ? { recovery: { progress: [{ unit: briefing.unit, state: "running" }] } } : {}), current: { ...base.current, briefing: { ...briefing, items: [{ confirmation: { state: running ? "partial" : "confirmed" } }], delivery: "full", wire: { items } } } }, true);
+    return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
+  // 空の欄（折れた 2 行目の左右）は見ない。3 つの欄は、字の左右の端で重なりを見る
+  const rainRead = `(() => { const read = ${warnRead}, ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return [...range.getClientRects()].filter((rect) => rect.width > 0); }, wrong = read.wrong.filter((text) => !text.startsWith("重なり") && text !== "右の余白 ");
+    const high = [...document.querySelectorAll(".fx-warns .fx-warn-title > *, .fx-warns .t-sub, .fx-warns .fx-warn-pref, .fx-warns .fx-warn-line > *")].filter((el) => el.textContent !== "" && ink(el).length !== 1).map((el) => el.textContent), over = [...document.querySelectorAll(".fx-warns .row")].filter((row) => row.scrollHeight > row.clientHeight + 1).map((row) => row.textContent);
+    const lines = [...document.querySelectorAll(".fx-warn-line.is-rain")], close = lines.filter((line) => { const own = [...line.children].filter((el) => el.textContent !== "").map((el) => ink(el)[0]); return own.some((rect, i) => i > 0 && rect.left < own[i - 1].right + 1); }).map((line) => line.textContent);
+    return { ...read, wrong: [...wrong, ...high, ...over, ...close], heads: [...document.querySelectorAll(".fx-warn-head")].map((el) => el.textContent), rows: lines.map((line) => [...line.children].map((el) => el.textContent).join("|")) }; })()`;
+  const rainPages = [], RAIN_ITEMS = RAIN_TEXTS.map((item, n) => rainItem("normal", item, n));
+  // 訓練は、川と同じ理由で、訓練だけの場面で見る
+  for (const scale of [100, 80]) for (const running of [false, true]) for (const items of [RAIN_ITEMS, [rainItem("training", ["00:00", RAIN_TEXTS[0][1]], 0)]]) for (let page = 0, total = 1; page < total; page++) {
+    await evaluate(`window.__page.right = ${page}; true`);
+    const read = await putRain(scale, items, running) ? await probe(rainRead) : null;
+    if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
+    rainPages.push({ ...read, scale, running });
+  }
+  await putRain(100, [], false); // 出ていない新着の組を外す。残すと、ほかの場面の右の列にも「新着あり」が出る
+  await evaluate(`window.__page.right = 0; true`);
+  const rainShown = [100, 80].every((scale) => [false, true].every((running) => { const own = rainPages.filter((page) => page.scale === scale && page.running === running), heads = own.flatMap((page) => page.heads ?? []), rows = own.flatMap((page) => page.rows ?? []);
+    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1) && heads.includes(`記録的短時間大雨${running ? "再取得中" : "13:46"}`) && heads.includes("訓練\u3000記録的短時間大雨00:00") && ["120ミリ以上|牧之原市付近|13:30", "112ミリ|掛川市粟ヶ岳|13:00", "114ミリ|菊川牧之原|13:00", "約200ミリ|いちき串木野|00:00"].every((row) => rows.includes(row)); }));
+  const rainWrong = rainPages.flatMap((page) => (page.wrong ?? ["描けない"]).map((text) => `${page.scale}% ${text}`)), rainFit = "P4-HRC-T04 100% と 80% で、大雨の雨量・場所・時刻の欄が重ならず、見出しと時刻が並び、行が宣言した高さに収まる";
+  if (FONT_DIR == null) results.push({ id: rainFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(rainWrong)}` }); else check(rainFit, rainShown && rainWrong.length === 0, JSON.stringify([rainShown, rainWrong.slice(0, 12)]));
+  // P4-VCC-T05（P4-VCC-AC02・AC03・AC04）: 24 時間の境、日本時間の 0 時、長い名前と日付。前の場面までの火山の値は読めない値なので、初めて読めた火山は新しい（P4-VCC-AC06 (3)）。境の場面は、明るさが消えてから読む
+  const volcanoItem = (id, name, code, kind, time, words = null) => ({ id, op: "normal", k: "volcano.alert", title: null, time, marks: [], unread: false, warned: { land: [Date.parse(time), Date.parse(time)] }, texts: words == null ? [] : [["prevention", words]],
+    facts: Object.entries({ volcanoCode: id, volcanoName: name, "landKind.code": code, "landKind.name": kind, "landKind.condition": "発表", "marineKind.code": null, "marineKind.name": null, "marineKind.condition": null, marineUnconfirmed: false, marineUnread: false, truncated: false }),
+    lists: words == null ? [] : [{ role: "municipalities", omitted: 0, rows: [["1042500", null]] }] });
+  const putVolcano = (scale, items, warned = [], running = false) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (list) => ({ delivery: "full", wire: { items: list } });
+    server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, smokeVolcano: true, ...(running ? { recovery: { progress: [{ unit: "U-V", state: "running" }] } } : {}), current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full(warned) }, landslide: { ...base.current.landslide, ...full([]) }, volcano: { ...base.current.volcano, ...(running ? { items: [{ confirmation: { state: "partial", confirmedAt: null } }] } : {}), ...full(items) } } }, true);
+    return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
+  const volcanoNow = (ms) => evaluate(`window.__now = ${ms}; true`), volcanoTick = async (ms) => { await evaluate(`window.__now = ${ms}; window.__lastTimeout.run(); true`); await sleep(200); };
+  const volcanoFade = async () => { await evaluate(`(() => { window.__paging = true; for (let i = 0; i < 20; i++) window.__lastTimeout.run(); window.__paging = false; })()`); await sleep(200); }, volcanoFirst = [];
+  const volcanoCardsNow = () => probe(`({ cards: [...document.querySelectorAll(".fx-warns")].sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top).map((card) => [card.querySelector(".fx-warn-title").textContent, [...card.querySelectorAll(".fx-warn-line, .fx-warn-head .t-sub")].map((el) => el.textContent.trim())]), lit: [...document.querySelectorAll(".fx-warns")].filter((card) => card.querySelector(".fx-volcano-name") != null).flatMap((card) => [...card.querySelectorAll(".is-lit")]).length })`);
+  const STORM = { k: "weatherCurrent.area", op: "normal", time: "2026-06-02T08:00:00+09:00", facts: [["prefecture", "13"]], lists: [{ role: "areas", sys: "municipality", rows: [["1336100", null, "05"]] }, { role: "phenomena", rows: [["05", { text: "暴風警報", cut: false }, 1]] }] }, volcanoEdge = Date.parse("2026-06-03T08:29:31+09:00"), volcanoSteps = [];
+  for (const scale of [100, 80]) {
+    await volcanoNow(volcanoEdge - 500); const drawn = await putVolcano(scale, [volcanoItem("306", "浅間山", "13", "レベル３（入山規制）", "2026-06-02T08:29:31+09:00", "火口の近くでは、警戒してください。")], [STORM]); volcanoFirst.push((await volcanoCardsNow()).lit); await volcanoFade(); const before = await volcanoCardsNow(); await volcanoTick(volcanoEdge + 20); const past = await volcanoCardsNow(); await volcanoTick(volcanoEdge - 400); volcanoSteps.push([drawn, before, past, JSON.stringify(await volcanoCardsNow()) === JSON.stringify(before)]); // 時計が戻ると元の形
+  }
+  const AGED = [true, { cards: [["火口周辺警報", ["浅間山6/2", "火口の近くでは、警戒してください。", "群馬県　嬬恋村"]], ["警報", ["08:00", "暴風　大島町"]]], lit: 0 }, { cards: [["警報", ["08:00", "暴風　大島町"]], ["火口周辺警報", ["浅間山6/2"]]], lit: 0 }, true];
+  check("P4-VCC-T05 24 時間の境を過ぎた 1 秒の処理で、電文も分の変わり目も無しに 1 行になり、「警報」の後ろへ移り、明るくならない。時計が戻ると元の形に戻る", JSON.stringify(volcanoSteps) === JSON.stringify([AGED, AGED]), JSON.stringify(volcanoSteps));
+  const midnight = Date.parse("2026-05-15T00:00:00+09:00"), volcanoDays = [], volcanoLit = [], DAYS = (word) => [["特別警報", [word, "噴火警報　箱根山"]], ["噴火警報（居住地域）", [`箱根山${word}`]], ["火口周辺警報", [`阿蘇山${word}`]]];
+  for (const scale of [100, 80]) {
+    await volcanoNow(midnight - 500); await putVolcano(scale, [volcanoItem("315", "箱根山", "15", "レベル５（避難）", "2026-05-14T17:30:00+09:00"), volcanoItem("503", "阿蘇山", "12", "レベル２（火口周辺規制）", "2026-05-14T17:30:00+09:00")]);
+    const before = await volcanoCardsNow(); await volcanoTick(midnight + 20); volcanoDays.push(before.cards, (await volcanoCardsNow()).cards); volcanoLit.push(before.lit);
+  }
+  check("P4-VCC-T05 同じ値のまま日本時間の 0 時を越えると、火山の行と小さいカードの両方が「5/14」になる", JSON.stringify(volcanoDays) === JSON.stringify([DAYS("17:30"), DAYS("5/14"), DAYS("17:30"), DAYS("5/14")]), JSON.stringify(volcanoDays));
+  check("P4-VCC-T05 後から来た 2 つの火山の行だけが明るい。読めない値の後に初めて読めた火山は、字の 3 行が全部明るい", volcanoLit[0] === 2 && volcanoFirst[0] === 3, JSON.stringify([volcanoLit, volcanoFirst]));
+  // 名前・日付・範囲の文・小見出しの箱が、それぞれ 1 行で、重ならず、カードと行の外に出ない。見出しは、続きのページの見出し（ほかのカードと同じ行）と同じ場所に在る
+  const volcanoRead = `(() => { const card = [...document.querySelectorAll(".fx-warns")].find((item) => item.textContent.includes("火口周辺警報")); if (card == null) return null; const c = card.getBoundingClientRect(), k = c.width / 540, wrong = [], ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range; };
+    for (const el of card.querySelectorAll(".fx-warn-title:not(:has(*)), .fx-warn-title > *, .t-sub, .fx-volcano-sub > *, .fx-warn-line > *")) { const range = ink(el), r = range.getBoundingClientRect(), next = el.nextElementSibling; if (range.getClientRects().length !== 1) wrong.push("折れ " + el.textContent); if (r.left < c.left + 25.5 * k || r.right > c.right - 25.5 * k) wrong.push("外 " + el.textContent);
+      if (next != null && ink(next).getBoundingClientRect().left < r.right + 7.5 * k) wrong.push("重なり " + el.textContent + next.textContent); }
+    for (const row of card.querySelectorAll(".row")) if (row.scrollHeight > row.clientHeight + 1) wrong.push("高さ " + row.textContent);
+    const title = ink(card.querySelector(".fx-warn-title > *") ?? card.querySelector(".fx-warn-title")).getBoundingClientRect(), sub = card.querySelector(".fx-volcano-sub").getBoundingClientRect();
+    return { k: Math.round(k * 100), wrong, head: [title.left - c.left, title.top - c.top, sub.top - c.top, sub.height].map((n) => Math.round(n / k * 10) / 10), title: card.querySelector(".fx-warn-title").textContent, again: card.querySelector(".fx-warn-head, .fx-volcano-head").textContent.endsWith("再取得中"), names: [...card.querySelectorAll(".fx-volcano-name")].map((el) => el.textContent), levels: [...card.querySelectorAll(".fx-volcano-level")].map((el) => [el.textContent, getComputedStyle(el).backgroundColor, getComputedStyle(el).color].join(" ")) }; })()`;
+  const LONG_NAMES = [["801", "草津白根山（白根山（湯釜付近））", "12-30T12:30"], ["802", "霧島山（えびの高原（硫黄山）周辺）", "12-31T23:59"], ["803", "薩摩硫黄島", "12-30T10:10"]], volcanoPages = [];
+  await volcanoNow(Date.parse("2026-12-31T23:59:30+09:00"));
+  for (const scale of [100, 80]) for (const page of [0, 1]) {
+    await evaluate(`window.__page.right = ${page}; true`);
+    const drawn = await putVolcano(scale, [...LONG_NAMES.map(([id, name, time]) => volcanoItem(id, name, "13", "レベル３（入山規制）", `2026-${time}:00+09:00`, "山頂火口から概ね４ｋｍの範囲では、弾道を描いて飛散する大きな噴石や火砕流に警戒してください。")), ...Array.from({ length: 24 }, (_, i) => volcanoItem(String(900 + i), `火山${i}`, "12", "レベル２（火口周辺規制）", "2026-12-20T10:00:00+09:00"))], [], page === 1); // 続きのページは「再取得中」と一緒に読む
+    await evaluate(`window.__page.right = ${page}; window.__requestFrame(); true`); await sleep(200); // 新着が替えたページを戻す
+    volcanoPages.push(drawn ? await probe(volcanoRead) : null);
+  }
+  const volcanoWrong = volcanoPages.flatMap((page) => page?.wrong ?? ["描けない"]), volcanoFit = "P4-VCC-T05 100% と 80% で、長い名前と「12/30」「23:59」が重ならず、どの字も 1 行で枠から出ず、行が宣言した高さに収まる";
+  const volcanoHeads = volcanoPages.every((page, i) => page?.k === [100, 100, 80, 80][i] && page.title === ["火口周辺警報", "火口周辺警報（続き）"][i % 2] && page.again === (i % 2 === 1) && page.head.every((value, at) => Math.abs(value - volcanoPages[i - i % 2].head[at]) < 0.3));
+  const volcanoNames = [0, 2].every((i) => ["23:59", "12/30"].every((word) => volcanoPages[i]?.names.some((name) => name.endsWith(word))) && volcanoPages[i].levels[0] === "レベル3 rgb(255, 165, 31) rgb(0, 0, 0)");
+  if (FONT_DIR == null) results.push({ id: volcanoFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(volcanoWrong)}` }); else check(volcanoFit, volcanoNames && volcanoWrong.length === 0, JSON.stringify([volcanoNames, volcanoWrong.slice(0, 12), volcanoPages.map((page) => page?.names)]));
+  check("P4-VCC-T05 1 ページ目の見出しと小見出しが、続きのページと同じ場所に在り、「再取得中」と一緒でも「（続き）」が残る", volcanoHeads, JSON.stringify(volcanoPages.map((page) => [page?.k, page?.title, page?.again, page?.head])));
+  await putVolcano(100, []); await evaluate(`delete window.__now; window.__page.right = 0; true`); // 出ていない新着の火山は、無くなった値で外す（上の P4-WCD-T05 と同じ）
+  // P4-HAC-T05（P4-HAC-AC01・AC04）: 沼津市（15_18_01_250630_VPWS50 の 6 種）だけの場面、津波注意報（32-39_11_11_250206_VTSE41 の静岡県の字）が同時の場面、「レベル5」と「レベルなし」と折れた注意報の場面。宣言した高さと、字の収まりと、札の色を読む
+  const homeRead = `(() => { const card = document.querySelector(".fx-home"); if (card == null) return null; const c = card.getBoundingClientRect(), k = c.width / 540, wrong = [], tags = {};
+    const ink = (el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getBoundingClientRect(); };
+    for (const row of card.querySelectorAll(".row")) { const box = row.getBoundingClientRect(), inks = [...row.querySelectorAll("span")].filter((el) => el.children.length === 0 && el.textContent !== "").map((el) => [el, ink(el)]);
+      for (const [i, [el, r]] of inks.entries()) { if (r.left < c.left + 25.5 * k || r.right > c.right - 25.5 * k || r.top < box.top - 0.5 || r.bottom > box.bottom + 0.5) wrong.push("外 " + el.textContent);
+        const next = inks[i + 1]; if (next != null && next[1].top < r.bottom - 1 && next[1].left < r.right + 5.5 * k) wrong.push("重なり " + el.textContent + next[0].textContent); } }
+    for (const el of card.querySelectorAll(".fx-home-tag, .fx-home-sea")) { const s = getComputedStyle(el), b = el.getBoundingClientRect(); tags[el.className] = [s.backgroundColor, s.color, s.borderTopWidth + " " + (s.borderTopWidth === "0px" ? "" : s.borderTopColor), s.borderRadius, s.fontSize, el.matches(".fx-home-sea") ? "" : Math.round(b.width / k), Math.round(b.height / k * 10) / 10].join(" / "); }
+    return { k: Math.round(k * 100), height: Math.round(c.height / k * 10) / 10, top: Math.round(c.top / k), wrong, tags, text: [...card.querySelectorAll(".row")].map((row) => row.textContent).filter((text) => text !== "") }; })()`;
+  const homeNames = { "03": "レベル３大雨警報", "05": "暴風警報", "07": "波浪警報", "08": "レベル３高潮警報", "10": "レベル２大雨注意報", "14": "雷注意報", "16": "波浪注意報", "20": "濃霧注意報", "29": "レベル２土砂災害注意報", "33": "レベル５大雨特別警報", "49": "レベル４土砂災害危険警報" };
+  const putHome = async (scale, codes, sea) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items, facts: [] } }), today = await evaluate(`new Date(Date.now() + 32400000).toISOString().slice(0, 10)`);
+    const item = { k: "weatherCurrent.area", op: "normal", time: "2025-06-30T09:09:00+09:00", facts: [["prefecture", "22"]], lists: [{ role: "areas", sys: "municipality", rows: [["2220300", null, codes]] }, { role: "phenomena", rows: codes.split(" ").map((code) => [code, { text: homeNames[code], cut: false }, 1]) }] };
+    const row = (c) => ({ c, k: "advisory", first: { raw: `${today}T15:30:00+09:00`, cond: null }, h: { v: "1", desc: "１ｍ", cut: false } }), forecast = { eventId: "A", operation: "normal", serial: 0, reportTime: `${today}T15:12:00+09:00`, comment: null, unread: false, marks: [], omittedUnkeyed: 0, unknownAreas: 0, dupAreas: 0, ref: { id: "a", rev: "b" }, rows: ["380", "210", "220", "250", "300", "320", "330", "400", "530", "560"].map(row), unkeyed: [] };
+    server.publishWire({ ...base, host: { ...HOST, scale, home: { pref: "22", city: "2220300", weather: "2220300", eew: "442", tsunami: ["380"] } }, smokeHome: true, smokeTsunami: sea, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full([item]) }, landslide: { ...base.current.landslide, ...full([]) },
+      earthquake: { ...base.current.earthquake, wire: { rows: [], heldRows: 0, daily: [] } }, // 津波も出す場面は、地震のカードも値を読む
+      tsunami: { ...base.current.tsunami, wire: { forecasts: sea ? [forecast] : [], omittedEvents: 0, observations: [], omittedObservations: 0, composites: [], closed: [] } } } }, true);
+    return await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`) ? await probe(homeRead) : null; };
+  const homes = []; for (const [codes, sea] of [["03 05 07 08 14 49", false], ["03 05 07 08 14 49", true], ["33 03 05 10 14 16 20 29", false]]) for (const scale of [100, 80]) homes.push(await putHome(scale, codes, sea));
+  await putWarn(100, []); // 出ていない新着の組は、解除の値で外す（上の P4-WCD-T05 と同じ）
+  const HOME_TAGS = { "fx-home-tag": "rgb(172, 178, 192) / rgb(0, 0, 0) / 0px  / 3px / 26px / 130 / 48", "fx-home-tag lv2": "rgb(251, 198, 41) / rgb(0, 0, 0) / 0px  / 3px / 30px / 130 / 48", "fx-home-tag lv3": "rgb(245, 70, 53) / rgb(0, 0, 0) / 0px  / 3px / 30px / 130 / 48",
+    "fx-home-tag lv4": "rgb(172, 43, 196) / rgb(233, 235, 241) / 2px rgb(177, 183, 200) / 3px / 30px / 130 / 48", "fx-home-tag lv5": "rgb(12, 0, 12) / rgb(251, 198, 41) / 2px rgb(251, 198, 41) / 3px / 30px / 130 / 48", "fx-home-sea is-tsunami-advisory": "rgb(249, 219, 56) / rgb(0, 0, 0) / 0px  / 3px / 30px /  / 47.5" };
+  const homeTags = Object.assign({}, ...homes.map((one) => one?.tags));
+  check("P4-HAC-T05 「設定した地域」のカードの高さが、宣言した値（沼津市 482.5、津波と同時は 100% で 472・80% で 584、レベル5 の場面 400.5）で、列の上の端に在る", JSON.stringify(homes.map((one) => [one?.k, one?.height, one?.top])) === JSON.stringify([[100, 482.5, 40], [80, 482.5, 40], [100, 472, 40], [80, 584, 40], [100, 400.5, 40], [80, 400.5, 40]]), JSON.stringify(homes.map((one) => one && { ...one, tags: 0 })));
+  check("P4-HAC-T05 札の色・枠・角・字・大きさが、決めた値", JSON.stringify(Object.entries(homeTags).sort()) === JSON.stringify(Object.entries(HOME_TAGS).sort()), JSON.stringify(homeTags));
+  const homeWrong = homes.flatMap((one) => one?.wrong ?? ["描けていない"]), homeFit = "P4-HAC-T05 字がカードと行の外に出ず、隣の字と重ならない";
+  if (FONT_DIR == null) results.push({ id: homeFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(homeWrong)}` }); else check(homeFit, homeWrong.length === 0, JSON.stringify(homeWrong));
 
   // P4-QCD-T04（P4-QCD-AC01・AC07）: 能登の 2024-01-01 20:30 の先頭 55 行に当たる手製の値。ふつうの形と、残りが 344.5px の圧縮の形。津波の予報は区域の first が欠けていて津波のカードを作れないので、「津波情報あり」が残り、その字の幅も見る（P4-CHT-AC03）
   const QUAKES = [["石川県能登地方", "3.5", "+0", 2, "0211"], [null, null, null, 3, null], ["佐渡付近", "4.1", "-10000", 3, "0211"], ["能登半島沖", "3.6", "-10000", 4, "0211", 1], ["石川県能登地方", "7.6", "+0", 9, "0211", 4], ["石川県能登地方", "6.1", "-10000", 6, "0211", 2]];

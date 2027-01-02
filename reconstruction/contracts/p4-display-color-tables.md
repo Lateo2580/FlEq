@@ -8,7 +8,7 @@
 
 ## §1 COLORS（tokens.ts）の 38 色
 
-今の COLORS は 38 色（tokens.ts の `const COLORS`。→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色）。DS-TOKEN-39 の表の 32 色のうち COLORS にある 25 色を「後」の値にし、DS-TOKEN-40 の 14 色のうち COLORS にある 13 色はそのまま。25＋13＝38 で、色を足さず消さない。token の名前と、どの札・塗り・線・字に使うかは変えない（DS-TOKEN-39 の「token の名前と、どの札・塗り・線に使うかは変えない」）。
+今の COLORS は 38 色（tokens.ts の `const COLORS`。→ P4-SETTINGS-REGION-001 で open-edge を足して 39 色、P4-VOLCANO-CARD-001 で volcano-2〜5 を足して 43 色）。DS-TOKEN-39 の表の 32 色のうち COLORS にある 25 色を「後」の値にし、DS-TOKEN-40 の 14 色のうち COLORS にある 13 色はそのまま。25＋13＝38 で、色を足さず消さない。token の名前と、どの札・塗り・線・字に使うかは変えない（DS-TOKEN-39 の「token の名前と、どの札・塗り・線に使うかは変えない」）。
 
 替える 25 色（「今」は tokens.ts の値で、DS-TOKEN-39 の「前」と 25 色とも一致する。2026-12-17 に字を照らした）:
 
@@ -42,7 +42,7 @@
 
 - そのままの 13 色（DS-TOKEN-40 の値と一致する）: `ground-sea`、`surface`、`ink-dark`、`lv5`、`epicenter`、`cancel`、`eq-a`、`eq-b`、`eq-c`、`eq-d`、`eq-e`、`eq-f`、`eew-forecast`。
 - `int-7-edge` は前は `int-5m` と同じ値だったのが、独立した値になる。`alert` は `int-6m` と同じ値のまま（DS-TOKEN-39）。
-- 足さない 8 色（P4-COLOR-D-MISSING-TOKENS。→ P4-SETTINGS-REGION-001 で open-edge を足したので 7 色）: DS-TOKEN-39 の `map-advisory`・`volcano-5`・`volcano-4`・`volcano-3`・`volcano-2`・`typhoon-storm`・`typhoon-gale` の 7 色と、DS-TOKEN-40 の `open-edge`。今の製品に使う所が無い。値の真実源は §23 の表で、気象・火山・台風の塗りの発注が新しい値で足す。
+- 足さない 8 色（P4-COLOR-D-MISSING-TOKENS。→ P4-SETTINGS-REGION-001 で open-edge を、P4-VOLCANO-CARD-001 で volcano-2〜5 を足したので 3 色）: DS-TOKEN-39 の `map-advisory`・`volcano-5`・`volcano-4`・`volcano-3`・`volcano-2`・`typhoon-storm`・`typhoon-gale` の 7 色と、DS-TOKEN-40 の `open-edge`。今の製品に使う所が無い。値の真実源は §23 の表で、気象・火山・台風の塗りの発注が新しい値で足す。
 
 ## §2 区域の境の線の表
 

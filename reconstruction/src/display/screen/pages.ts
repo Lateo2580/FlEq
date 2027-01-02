@@ -7,14 +7,14 @@ const STOP_TICKS = 600; // 止めた列を自動に戻すまでの、1 秒ごと
 const LIT_TICKS = 6; // 新着の行を明るくする、1 秒ごとの処理の回数。仮の値（P4-SC3-RES-03）
 
 type PageTurn = Readonly<{ page: number; seconds: number }>;
-// stopped は止めてからの 1 秒の処理の回数で、自動で送る間は null（P4-SC2-AC02 (2)）
-type ColumnTurn = PageTurn & Readonly<{ stopped: number | null }>;
+// stopped は止めてからの 1 秒の処理の回数で、自動で送る間は null（P4-SC2-AC02 (2)）。toWait は、取消を出すために替えた右の列の 1 ページ目の印で、次の送りで待っている警報のページへ進む（P4-RYD-D-CANCEL-THEN-NEWS）
+type ColumnTurn = PageTurn & Readonly<{ stopped: number | null; toWait?: true }>;
 // 左の列の新着（P4-SCENE-003）。wait はまだ出ていない行で、value は持って来た値の順、due は、次に暗くない画面を描く時にその行のページへ替える印。
 // lit は明るい行と、描いた後の処理の回数。cut は途中で替わったページで、passed は、番号が時間でその次へ進んだ後（描かれたら忘れる。AC03 (4)(5)）
 // tsunamiNews は津波のカードの新着、warningNews は右の列の警報の新着で、同じ形を使う。value と cut は見ない。due が偽の行は順番待ち（P4-TSA-D-UNSEEN・P4-WNA-D-UNSEEN）
 type News = Readonly<{ wait: readonly Readonly<{ id: string; value: number; due: boolean }>[]; lit: readonly Readonly<{ id: string; ticks: number }>[]; cut: Readonly<{ page: number; passed: boolean }> | null }>;
 // null は 1 ページの相手で、番号を持たない（P4-SCN-AC02 (4)）。level は 1 つ前の処理が見た最大予測震度の段で、不明は -1
-type CardTurn = (PageTurn & Readonly<{ id: string; level: number }>) | null; type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: CardTurn; tsunami: CardTurn; news?: News; tsunamiNews?: News; warningNews?: News }>; // tsunami は左の列の津波のカードの中のページで、level はその順位（P4-TCD-AC05）
+type CardTurn = (PageTurn & Readonly<{ id: string; level: number }>) | null; type PageState = Readonly<Record<ShellColumn, ColumnTurn | null>> & Readonly<{ eew: CardTurn; tsunami: CardTurn; news?: News; tsunamiNews?: News; warningNews?: News; cancels?: readonly string[] }>; // cancels は、見えている右の列に下りていた取消のカード（P4-RYD-AC02 (5)）。 tsunami は左の列の津波のカードの中のページで、level はその順位（P4-TCD-AC05）
 // 押した操作（P4-SC2-AC01・AC02・AC04、P4-SC3-AC06）。dot の page は点の番号、arrived は「新着あり」
 type PagePress = Readonly<{ kind: "next" | "resume" | "arrived"; column: ShellColumn }> | Readonly<{ kind: "dot"; page: number }>;
 
@@ -58,15 +58,17 @@ const faded = (lit: News["lit"]): News["lit"] => lit.flatMap((item) => (item.tic
 const queued = ({ wait, lit }: News): News["wait"] => [...wait.map((item) => ({ ...item, due: false })), ...lit.filter(({ id }) => !wait.some((item) => item.id === id)).map(({ id }) => ({ id, value: 0, due: false }))];
 // 1 秒ごとの処理 1 回分の後の番号と秒。back は、津波のカードを 1 ページ目へ戻す印（stationsMoved が真か、最初の海岸の観測が出た値を、前の処理の後に受けた）。frame は、いま描いてある画面。levels に無いカードの段は不明で、どの段よりも低い（P4-SCN-D-EEW-KEEP）
 function nextPages(last: PageState, frame: ShellFrame, levels: ReadonlyMap<string, number>, back = false): PageState {
-  const { tsunamiNews, warningNews } = last, hidden = frame.rightHidden === true;
+  const { tsunamiNews, warningNews, cancels } = last, hidden = frame.rightHidden === true;
   const cardTurn = (id: string | undefined, kept: CardTurn): CardTurn => {
     if (id == null) return null;
     const level = levels.get(id) ?? -1, next = turn(kept?.id === id && level <= kept.level ? kept : null, frame.innerPageCount[id] ?? 0);
     return next == null ? null : { ...next, id, level };
   };
-  return { ...leftTurn(last, frame), right: columnTurn(last.right, frame.pageCount.right, null, hidden), eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami),
+  // 印の在る列を送ったら、待っている警報をすぐ替わる物に戻す。行き先は、次に描く画面の割りから settleWarnings が決める（P4-RYD-D-CANCEL-THEN-NEWS）
+  const right = columnTurn(last.right, frame.pageCount.right, null, hidden), toWait = last.right?.toWait === true, sent = toWait && right != null && right.page > 0;
+  return { ...leftTurn(last, frame), right: toWait && right?.page === 0 ? { ...right, toWait } : right, eew: cardTurn(pagedEew(frame), last.eew), tsunami: cardTurn(Object.keys(frame.innerPageCount).find((id) => id.startsWith("tsunami:")), back ? null : last.tsunami), ...(cancels == null ? {} : { cancels }),
     // 据え置く組は、明るさの残りも数えない（P4-WNA-AC03 (4)）
-    ...(warningNews == null ? {} : { warningNews: hidden ? warningNews : { ...warningNews, lit: warningNews.lit.flatMap((item) => (frame.rowPages[item.id] == null ? [item] : faded([item]))) } }),
+    ...(warningNews == null ? {} : { warningNews: hidden ? warningNews : { ...warningNews, wait: sent ? warningNews.wait.map((item) => ({ ...item, due: true })) : warningNews.wait, lit: warningNews.lit.flatMap((item) => (frame.rowPages[item.id] == null ? [item] : faded([item]))) } }),
     // 1 ページ目へ戻したら、そこまでの新着は、明るい途中の区域も順番待ち（P4-TSA-AC05 (3)）。描画より先にこの処理が動いても、描画が先の時（settleTsunami）と同じにする
     ...(tsunamiNews == null ? {} : { tsunamiNews: back ? { ...tsunamiNews, lit: [], wait: queued(tsunamiNews) } : { ...tsunamiNews, lit: faded(tsunamiNews.lit) } }) };
 }
@@ -109,7 +111,7 @@ function leftTurn(last: PageState, frame: ShellFrame): Pick<PageState, "left" | 
 // key は新着の相手。津波と警報は、やめた区域・組を明るい行からも外す（残すと、後で順番待ちへ戻る。P4-TSA-AC06 (2)）
 function arrivePages(last: PageState, { fresh, gone }: Arrived, key: "news" | "tsunamiNews" | "warningNews" = "news"): PageState {
   const kept = last[key];
-  if (kept == null && fresh.length === 0) return last;
+  if (fresh.length === 0 && (kept == null || gone.length === 0)) return last; // 受信ごとに新着の元の数だけ呼ばれるので、動かない時は並びを作り直さない
   const { wait, lit, cut } = kept ?? { wait: [], lit: [], cut: null }, ended = new Set(gone), out = new Set([...fresh, ...gone]), value = Math.max(0, ...wait.map((item) => item.value)) + 1;
   return { ...last, [key]: { wait: [...wait.filter((item) => !out.has(item.id)), ...fresh.map((id) => ({ id, value, due: true }))], lit: key === "news" ? lit : lit.filter((item) => !ended.has(item.id)), cut } };
 }
@@ -125,7 +127,8 @@ function lightRows({ wait, lit }: News, pageOf: (id: string) => number | undefin
 // 描く直前に、出すページと明るくする行を決める。next は last の番号で仮に組んだ画面、drawn は前に描いた画面。番号か明るい行が替わったら、呼ぶ側が組み直してから描くので、前のページは見えない（P4-SC3-AC03 (1)）。
 // first は「再開」「新着あり」を押した列と自動に戻った列で、その場の描画だけが渡す（P4-SC3-AC06）。状態に残すと、描く前に届いた値や覆いの解除まで、押した時の決まりで扱ってしまう
 function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: readonly ShellColumn[], back = false, level = -1): PageState {
-  return settleWarnings(settleTsunami(settleLeft(last, drawn, next, first.includes("left")), next, back, level), next, first.includes("right"));
+  const settled = settleTsunami(settleLeft(last, drawn, next, first.includes("left")), next, back, level), fresh = freshCancel(last, next);
+  return { ...settleWarnings(fresh ? { ...settled, right: { page: 0, seconds: -1, stopped: null, toWait: true } } : settled, next, first.includes("right")), ...cancelsOf(last, next) };
 }
 function settleLeft(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: boolean): PageState {
   const { news } = last;
@@ -161,6 +164,10 @@ function settleTsunami(last: PageState, next: ShellArranged, back: boolean, leve
 }
 
 // ---- 右の列の警報の新着（P4-WARNING-ARRIVE-001）。rowPages に無い組は据え置く（P4-WNA-D-FREEZE）----
+// 1 ページ目だけに出る取消のカードが新しく下り、すぐ替わる警報の新着が無いか（P4-RYD-AC02 (5)、P4-RYD-D-NEWS-FIRST）。止めた列は替えない
+const freshCancel = ({ cancels, right, warningNews }: PageState, { lowered, rightHidden, rowPages }: ShellArranged): boolean => rightHidden !== true && right?.stopped == null && warningNews?.wait.some(({ id, due }) => due && rowPages[id] != null) !== true && lowered?.once === true && lowered.ids.some((id) => cancels?.includes(id) !== true);
+// 見えない間は足さず、手前へ戻ったカードだけを忘れる。次に見えた時と、もう 1 度下りた時に、新しいと見るため
+const cancelsOf = ({ cancels = [] }: PageState, { lowered, rightHidden }: ShellArranged): Pick<PageState, "cancels"> => { const ids = (lowered?.ids ?? []).filter((id) => rightHidden !== true || cancels.includes(id)); return ids.length === 0 ? { cancels: undefined } : { cancels: ids }; };
 const rightPage = (last: PageState, { pageCount }: ShellArranged): number => Math.min(last.right?.page ?? 0, pageCount.right - 1);
 function settleWarnings(last: PageState, next: ShellArranged, first: boolean): PageState {
   const { warningNews: news, right } = last;

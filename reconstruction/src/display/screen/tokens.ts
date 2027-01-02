@@ -13,7 +13,7 @@ const LAYOUT = {
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
   pageMarkGap: 8,
-  dots: { on: 16, off: 12, line: 2, gap: 12 }, resume: { x: 247.4, y: 1.25 }, gear: { x: 1635.1, y: 1.25, size: 37.5, icon: 28 }, settings: { x: 1460, y: 40, w: 428, line: 4, padX: 20, padTop: 12, padBottom: 18, head: 64, name: 40, gap: 6, lift: 10, source: 24 }, // resume は「地震の送りを再開」の場所（P4-SC2-AC03 (3)）。gear は設定を開く歯車の、表示スケール 100% の場所と大きさ。settings は設定の枠で、表示スケールで縮めない（P4-SET-AC04 (1)・AC05 (1)）。内側の間は見本の図の値
+  dots: { on: 16, off: 12, line: 2, gap: 12 }, resume: { x: 247.4, y: 1.25 }, gear: { x: 1635.1, y: 1.25, size: 37.5, icon: 28 }, settings: { x: 1460, y: 40, w: 428, line: 4, padX: 20, padTop: 12, padBottom: 18, head: 64, name: 40, gap: 6, lift: 10, source: 24, word: 28 }, // resume は「地震の送りを再開」の場所（P4-SC2-AC03 (3)）。gear は設定を開く歯車の、表示スケール 100% の場所と大きさ。settings は設定の枠で、表示スケールで縮めない（P4-SET-AC04 (1)・AC05 (1)）。内側の間は見本の図の値
   shift: 96, nameBox: { w: 64, radius: 3, blank: 10 }, // 覆われて暗いカードの縦書きの名前の箱（P4-CVN-AC02、DS-LAYER-34・35）: 幅、角、半角の空白の送り。間・内側・枠・字は space・card の値
   // 暗くする値（DS-LAYER-33、P4-DS3-AC03）。明るさを下げ、面は不透明のまま
   dim: 0.45, letterSpacing: -0.04, // 字の間（em、DS-TYPE-17）。CSS と字の幅の計算の両方がここを読む。片方だけ変わると、描いた行が欄からずれる（P4-LS-AC01）
@@ -47,7 +47,7 @@ const LAYOUT = {
       small: { w: 72, h: 44, tall: 60, text: 30, top: 30, over: 22, edge: 4 }, xs: { w: 64, h: 40 }, cancel: 32, pending: 30, dash: 3, border: 2, gap: 16,
     },
     letter: { w: 60, h: 48, gap: 12, shape: { a: "inset(2px 8px round 3px)", b: "circle(23px at 30px 24px)", c: 'path("M26.69 3.76A4 4 0 0 1 33.31 3.76L58.31 40.76A4 4 0 0 1 55 47H5A4 4 0 0 1 1.69 40.76Z")', d: "polygon(30px 0, 59px 24px, 30px 48px, 1px 24px)", e: "polygon(30px 1px, 54px 18.5px, 45px 46px, 15px 46px, 6px 18.5px)", f: 'path("M5 1H55A4 4 0 0 1 58.31 7.24L33.31 44.24A4 4 0 0 1 26.69 44.24L1.69 7.24A4 4 0 0 1 5 1Z")' }, pad: { c: 10, e: 2, f: 10 } }, train: { pad: 12, radius: 6 }, unknown: { tight: 4 }, low: { bottom: 12 }, home: { line: 6, gap: 14, two: 7, small: 10, over: 3.5 }, // home は「設定した地域」の欄（P4-EHR-D-GAP、仮の値）: 大カードの 2 行の間と、札・名前・時刻の間、2 件と 3 件以上の欄の前後の間、札が「以上」の時の前後の間。 letter の shape は A〜F の図形（DS の見本の 60×48 の座標。c と f は三角を線 8 で丸めた外形）、pad は字を見本の高さへ寄せる内側（c・e は上、f は下）。unknown は区域不明の印の、2 桁以上の字の左右の内側（P4-EUA-AC03）。low は列へ下ろした取消のカードの下の内側（P4-CCD-AC02 (4)）
-  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101, lit: { x: 14, y: 5 } }, tsunamiCard: { frame: 4, band: 54, box: 96, bar: 24, edge: 3, gap: 8, wide: 16, train: 10, boxText: 36, num: { xl: 44, l: 38, m: 34, s: 30 }, day: 155, days: 177 }, warningCard: { pref: 60.5, prefText: 34, prefLine: 42.5, gap: 6, radius: 3, edge: 2, level: { w: 130, h: 48, gap: 14 } }, // tsunamiCard は津波のカード（P4-TSUNAMI-CARD-001 の表 §2、仮の値）。縦の間と行の高さは space と quakeCard の値を使い、ここには持たない。frame は枠、band は見出しの帯、box・bar は高さの箱と太い線の幅、edge は観測の箱の枠、gap・wide・train は横の間、num は固定の 2 段の数字、day・days は 1 桁・2 桁の日が付いた時刻に空ける幅。quakeCard は地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）、lit は新着の背景を行の外へ広げる左右と上下（DS-PAGE-27、仮の値）
+  }, quakeCard: { head: 90, padY: 18, name: 32, nameLine: 40, cname: 30, line: 37.5, chip: 38, stack: 4, badge: 48, badgeGap: 8, subhead: 45.5, time: 101, lit: { x: 14, y: 5 } }, tsunamiCard: { frame: 4, band: 54, box: 96, bar: 24, edge: 3, gap: 8, wide: 16, train: 10, boxText: 36, num: { xl: 44, l: 38, m: 34, s: 30 }, day: 155, days: 177 }, warningCard: { pref: 60.5, prefText: 34, prefLine: 42.5, gap: 6, radius: 3, edge: 2, level: { w: 130, h: 48, gap: 14 }, river: { w: 118, gap: 8 } }, rainCard: { amount: 190, time: 94, gap: 16, drill: 36 }, homeCard: { top: 20, title: 50, rule: 22, kind: 36, kindLine: 45, none: 26, sea: 47.5, eta: 38 }, // homeCard は設定した地域のカード（P4-HOME-AREA-CARD-001、仮の値）: 見出しの上の間と 1 行、区切り線の行、警報の名前の字と 1 行、「レベルなし」の字（DS-WARN-35）、津波の行の札の高さ、到達予想の字の行。tsunamiCard は津波のカード（P4-TSUNAMI-CARD-001 の表 §2、仮の値）。縦の間と行の高さは space と quakeCard の値を使い、ここには持たない。frame は枠、band は見出しの帯、box・bar は高さの箱と太い線の幅、edge は観測の箱の枠、gap・wide・train は横の間、num は固定の 2 段の数字、day・days は 1 桁・2 桁の日が付いた時刻に空ける幅。quakeCard は地震 24時間のカード（P4-QUAKE-CARD-001 の表 §2、DS-CSS-03・06・18・21）。name は震源の字、cname は圧縮の形の震源の字、chip は箱の段の字、badge は津波と長周期の表示の高さ、time は圧縮の形で時刻に空ける幅（量った最大 100.48 の切り上げ）、lit は新着の背景を行の外へ広げる左右と上下（DS-PAGE-27、仮の値）
   // P4-MAP-001 の地図の値（表 p4-map-tables.md §3。図の道具の値で、Pi の段で決め直す）。全体図の箱は列の端から pad だけ内側（§3 の 1）
   map: {
     // 県境 pref は陸の形で切り抜くので、海岸はその半分の 1px になる（§3 の 3）
@@ -73,7 +73,7 @@ const COLORS = {
   lv5: "#0c000c", lv4: "#ac2bc4", lv3: "#f54635", lv2: "#fbc629",
   "int-7": "#c01c92", "int-7-edge": "#ffd84a", "int-6p": "#cc1447", "int-6m": "#f33820", "int-5p": "#f88207", "int-5m": "#feb510",
   "int-4": "#f4e386", "int-3": "#2c62d5", "int-2": "#4a9bcb", "int-1": "#d8dce7",
-  "tsunami-major": "#d363fb", "tsunami-warning": "#ff755c", "tsunami-advisory": "#f9db38",
+  "tsunami-major": "#d363fb", "tsunami-warning": "#ff755c", "tsunami-advisory": "#f9db38", "volcano-5": "#d363fb", "volcano-4": "#ee3018", "volcano-3": "#ffa51f", "volcano-2": "#f7ea5a", // 地図の火山の印の色（p4-map-tables.md の 56〜59、P4-VCC-D-COLOR）
   epicenter: "#ff1744", cancel: "#cc79a7",
   "eq-a": "#ffffff", "eq-b": "#2ec4b6", "eq-c": "#ff9ad5", "eq-d": "#a4e057", "eq-e": "#a698ff", "eq-f": "#c08a5a",
   alert: "#f33820", "eew-forecast": "#d9b400", "line-region": "#737a8c", "open-edge": "#309564",
@@ -109,8 +109,14 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   ...Object.fromEntries(["tsunami-major", "tsunami-warning", "tsunami-advisory", "ink-muted", "ink"].flatMap((tone) => ["card", "head", "sub", "box", "bar", "num-xl", "num-l", "num-m", "num-s"].map((part) => [`tsunami-${part}-${tone}`, `fx-tsunami-${part.replace("-", " is-")} is-${tone}`]))),
   ...Object.fromEntries(["title", "when", "page", "train", "fixed", "names", "split", "rule", "line", "strong", "group", "areas", "name", "beside", "at", "word", "box-l", "box-s", "box-open", "open-m", "open-s", "foot", "low"].map((part) => [`tsunami-${part}`, `fx-tsunami-${part}`])), "tsunami-name-next": "fx-tsunami-name is-next",
   ...Object.fromEntries(["name", "name-next", "beside", "at"].map((part) => [`tsunami-${part}-lit`, `fx-tsunami-${part.replace("-", " is-")} is-lit`])), // 新着の区域（P4-TSA-AC06）
+  // 設定した地域のカード（P4-HOME-AREA-CARD-001）。津波の札の色は、津波のカードと同じ class が持つ
+  ...Object.fromEntries(["card", "head", "meta", "rule", "row", "eta", "time", "kind", "set", "strong", "lines", "tag"].map((part) => [`home-${part}`, part === "card" ? "fx-home" : `fx-home-${part}`])),
+  ...Object.fromEntries(["lv2", "lv3", "lv4", "lv5"].map((kind) => [`home-tag-${kind}`, `fx-home-tag ${kind}`])), ...Object.fromEntries(["tsunami-major", "tsunami-warning", "tsunami-advisory"].map((tone) => [`home-sea-${tone}`, `fx-home-sea is-${tone}`])),
   // 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）
   "warn-card": "fx-warns", "warn-head": "r-head fx-warn-head", "warn-title": "fx-warn-title", "warn-level": "fx-warn-level", "warn-row": "fx-warn-row", "warn-row-lit": "fx-warn-row is-lit", "warn-pref": "fx-warn-pref", "warn-line": "fx-warn-line", "warn-first": "fx-warn-line is-first",
+  "river-title": "fx-warn-title is-river", "warn-bold": "fx-warn-bold", ...Object.fromEntries(["lv3", "lv4", "lv5"].map((level) => [`river-level-${level}`, `fx-warn-level is-river ${level}`])), // 川のカードの見出しの表示と、太字（P4-RIVER-CARD-001）
+  "rain-drill": "fx-warn-title is-drill", "rain-line": "fx-warn-line is-rain", "rain-first": "fx-warn-line is-rain is-first", "rain-amount": "fx-rain-amount", "rain-place": "fx-rain-place", "rain-time": "fx-rain-time", // 大雨のカードの訓練・試験の見出しと、3 つの欄（P4-HEAVY-RAIN-CARD-001）
+  "volcano-head": "fx-volcano-head", "volcano-sub": "fx-warn-pref fx-volcano-sub", "volcano-name": "fx-warn-line is-first fx-volcano-name", ...Object.fromEntries([5, 4, 3, 2].map((level) => [`volcano-level-${level}`, `fx-volcano-level is-${level}`])), // 噴火警報のカード（P4-VOLCANO-CARD-001）
   "warn-tag": "fx-warn-tag", ...Object.fromEntries(["lv3", "lv4", "lv5", "train"].map((kind) => [`warn-tag-${kind}`, `fx-warn-tag ${kind === "train" ? "is-train" : kind}`])),
 };
 

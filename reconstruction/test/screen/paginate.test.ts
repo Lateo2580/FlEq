@@ -3,7 +3,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { ShellCard, ShellCardEntry, ShellColumn, ShellColumnPages, ShellFrameInput, ShellRow } from "../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { screenFrame } from "../../src/display/screen/frame";
-import { paginateColumn } from "../../src/display/screen/layout";
+import { columnBox, paginateColumn } from "../../src/display/screen/layout";
 import { warningCards } from "../../src/display/screen/warning-cards";
 import { fixture } from "../display-wire/display-wire-fixture";
 import { card, form, rect, row, rows, textOf } from "./screen-fixture";
@@ -138,6 +138,9 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(full.pages[1].cards.map((slice) => slice.id)).toEqual(["A", "B", "S", "W"]);
   });
 
+  const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
+    shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: true, map: null } as unknown as ShellFrameInput;
+
   // P4-QCD-T03 契約境界（P4-QCD-AC05・AC06）: 本文を、カードの出る先頭の N ページで切る
   it("P4-QCD-T03: keepPages は後ろの行をどのページにも出さず、形の選びにも数えない", () => {
     const keep = (body: ReturnType<typeof rows>, minBodyRows = 1, keepPages: number | undefined = 5) => ({ ...form(90, body, null, minBodyRows), keepPages });
@@ -153,8 +156,6 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     // frame を通す。値だけが違う 2 つの入力で前の割りを返さず、1 以上の整数でない値のカードは出さない
     const framed = (keepPages: number) => {
       registry.list = [{ source: () => [() => mayHideQ(keep(long, 1, keepPages))], max: 1, title: "試験" }];
-      const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
-        shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: true, map: null } as unknown as ShellFrameInput;
       const frame = screenFrame(input);
       return [frame.cards.length, frame.pageCount.left, frame.diagnostics];
     };
@@ -171,7 +172,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const summary = { delivery: "summary", items: [{ operation: "normal", highestSeverity: "danger", updatedAt: 0 }] }, full = (items: readonly unknown[]) => ({ delivery: "full", wire: { items } });
     // 取消は [全部のページの高さ, 1 ページ目だけの文の高さ]
     const column = (cancels: readonly (readonly [number, number])[], weather: unknown, landslide: unknown) => {
-      const cards = [...cancels.map(([head, first], i) => card(`cancel${i}`, "right", { place: i - 3, forms: [{ ...form(head, []), ...(first === 0 ? {} : { firstPage: [row(first, "文")] }) }] })),
+      const cards = [...cancels.map(([head, first], i) => card(`cancel${i}`, "right", { place: i - 3, report: "cancel", forms: [{ ...form(head, []), ...(first === 0 ? {} : { firstPage: [row(first, "文")] }) }] })),
         ...warningCards({ current: { weatherCurrent: weather, landslide } } as unknown as DisplayWireSnapshot, 0).map((make) => make())];
       const result = check("right", cards);
       // カードは上から 17px おきに並び、下端は列の下端 1040 を越えない
@@ -191,14 +192,15 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
       return [forms[0], cards.find((one) => one.id === "warning:small")?.forms.map(({ head }) => head.reduce((sum, one) => sum + one.height, 0))];
     };
     expect([picked([], 2), picked([A], 2), picked([A, A], 2)]).toEqual([[0, [406, 181]], [0, [406, 181]], [1, [406, 181]]]);
-    expect([picked([B, B], 5)[0], picked([B, B], 1, summary)[0]]).toEqual([null, null]);
+    expect([picked([B, B], 5)[0], picked([B, B], 1, summary)[0]]).toEqual([1, 1]); // 取消を 1 ページ目だけにすると入る（P4-RYD-AC02。前は、取消に report が無い作り物で、どちらも出なかった）
     expect([picked([L, [151, 49.5]], 1), picked([L, L], 1)]).toEqual([[1, [248, 135.5]], [0, [248, 135.5]]]);
     expect(column([L, L], summary, summary).pages.map((page) => page.cards.map((slice) => slice.rect.h))).toEqual([[313, 313, 173, 135.5]]);
     // 種別の字が 4・5・6 行の特別警報（字 1 つで 1 行に 16 字）。字は 1 つずつ違えて、続きのページで出し直した分を除いて並べると、元の名前に戻る
     const kindName = (length: number) => Array.from({ length }, (_, i) => String.fromCodePoint(0x4e00 + i)).join("");
     const tagLines = (row: ShellRow) => row.texts.flatMap((part) => (part.kind === "group" ? [part.texts.filter((one) => one.token?.startsWith("warn-tag")).map((one) => one.text).join("")] : []));
+    // 取消は、1 ページ目だけにしても小さいカードが入らず、全部のページに残る高さ
     const long = (length: number) => {
-      const { pages } = column([B, B], full([item("40", ["33"], FUKUOKA, [["33", kindName(length)]])]), summary);
+      const { pages } = column([L, L], full([item("40", ["33"], FUKUOKA, [["33", kindName(length)]])]), summary);
       for (const [i, page] of pages.entries()) {
         expect([page.mark?.page, page.mark?.pages, page.mark?.cardId]).toEqual([i, pages.length, page.cards.at(-1)?.id]);
       }
@@ -213,5 +215,80 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect([six[0].length, six[0].slice(1).map((one) => one.height)]).toEqual([1 + 5, [106, 37.5, 37.5, 37.5, 37.5]]);
     expect(six[1].slice(1, 3).map((one) => [textOf(one), one.id != null])).toEqual([["福岡県（続き）", false], [undefined, true]]);
     expect(tagLines(six[1][2])[0]).toBe(kindName(90).slice(80));
+  });
+
+  // 取消 2 枚・要約・小さい「特別警報」・特別警報・危険警報・訓練。高さは製品のカードの値
+  const low = (at: number, head = 188.5) => card(`取消${at}`, "right", { place: at - 3, report: "cancel", forms: [{ ...form(head, []), firstPage: [row(87, "文")] }] });
+  const flat = (id: string, place: number, height: number) => card(id, "right", { place, take: place, forms: [form(height, [])] });
+  const small = (...heights: number[]) => card("小", "right", { take: 100, mayHide: true, forms: heights.map((height) => form(height, [], null, 0)) });
+  const bodied = (id: string, place: number, ...body: number[]) => card(id, "right", { place, take: place, forms: [form(90, body.map((height, i) => row(height, `${id}${i}`, i === 0 ? [] : [row(106, "続き")])))] });
+  const special = bodied("特別", 3, 106), danger = bodied("危険", 5, 106, 37.5, 37.5), drill = bodied("訓練", 8, 143.5, 37.5, 37.5), full = [low(0), low(1), flat("要約", 1, 173), small(135.5), special];
+  const idsOf = ({ pages }: ShellColumnPages) => pages.map(({ cards }) => cards.map(({ id }) => id));
+
+  // P4-RYD-T01 受入条件（P4-RYD-AC01）
+  it("P4-RYD-T01: 訓練のカードは、通常のカードのページ・上端・形・行が訓練の無い時と同じ時だけ出る", () => {
+    const at = (list: readonly ShellCard[], scale: 100 | 80 = 100) => paginateColumn("right", list, columnBox("right", scale));
+    const one = [small(135.5), special, bodied("危険", 5, 106, 106, 106), bodied("警報", 6, 106)];
+    // 小さいカードが消える組・通常のカードが次のページへ移る組・小さいカードの形が替わる組では、訓練を抜いた割りと同じ
+    for (const normal of [full, one, [small(750, 135.5), special]]) {
+      expect(idsOf(at(normal)).every((ids) => ids.includes("小"))).toBe(true);
+      const tight = bodied("訓練", 7, 106, 143.5);
+      expect(at([...normal, drill])).toEqual(at(normal));
+      expect(at([...normal, tight])).toEqual(at(normal));
+    }
+    // 訓練が入るとページの字の分だけ足りなくなり、最後の行が次のページへ移る組（90＋106×8＋37.5＝975.5）
+    const nine = bodied("警報", 6, ...Array.from({ length: 8 }, () => 106), 37.5), slices = (pages: ShellColumnPages) => pages.pages.map(({ cards }) => cards.map(({ id, rows: { length } }) => [id, length]));
+    expect(slices(at([nine, drill]))).toEqual([[["警報", 10]]]);
+    // 訓練だけなら入るが、試験も足すと動く組では、どちらも出ない
+    const pair = [small(600, 135.5), special, bodied("危険", 5, 106)], fit = bodied("訓練", 7, 106), test = bodied("試験", 12, 300);
+    expect([idsOf(at([...pair, fit])), idsOf(at([...pair, fit, test]))]).toEqual([[["小", "特別"], ["小", "危険"], ["小", "訓練"]], [["小", "特別"], ["小", "危険"]]]);
+    // 通常が 1 ページに収まっている時は、動かなくても、訓練のページを足さない（作者の答え「本物が 2 ページ以上の時だけ足す」）
+    expect(at([...pair.slice(0, 2), fit])).toEqual(at(pair.slice(0, 2)));
+    // 空きに入る時と、後ろに足したページに出る時
+    expect(idsOf(at([...one, bodied("訓練", 7, 106)], 80))).toEqual([["小", "特別", "危険", "警報", "訓練"]]);
+    const more = [...full, bodied("危険", 5, 300)], added = at([...more, drill], 80), alone = at(more, 80);
+    expect(idsOf(added)).toEqual([["取消0", "取消1", "小", "要約", "特別"], ["取消0", "取消1", "小", "要約", "危険"], ["取消0", "取消1", "小", "要約", "訓練"]]);
+    expect(added.pages[0].cards.map(({ rect: { y }, rows: shown }) => [y, shown])).toEqual(alone.pages[0].cards.map(({ rect: { y }, rows: shown }) => [y, shown]));
+    // 訓練・試験だけの日は、何ページでも全部出る
+    const drills = [bodied("訓練", 7, ...Array.from({ length: 12 }, () => 106)), bodied("試験", 12, 106)];
+    expect(idsOf(check("right", drills))).toEqual([["訓練"], ["訓練", "試験"]]);
+  });
+
+  // P4-RYD-T02 受入条件（P4-RYD-AC02）
+  it("P4-RYD-T02: 取消のカードは、小さいカードが入らず、外せば入る時だけ、1 ページ目だけに出る", () => {
+    const yielded = check("right", [...full, danger]);
+    expect(idsOf(yielded)).toEqual([["取消0", "取消1", "小", "要約"], ["小", "要約", "特別", "危険"]]);
+    expect(yielded.pages[0].cards.slice(0, 2).map(({ rect: { h }, rows: shown }) => [h, shown.map(textOf)])).toEqual([[275.5, ["head", "文"]], [275.5, ["head", "文"]]]);
+    // 訓練は、その後ろのページへ足される
+    expect(idsOf(check("right", [...full, danger, drill]))).toEqual([...idsOf(yielded), ["小", "要約", "訓練"]]);
+    // 1 ページ目に 2 枚と小さいカードが入らない組と、小さいカードが無い組と、初めから入る組は、どのページにも取消が在る
+    const tall = [low(0), low(1), flat("要約", 1, 173), small(210.5), special, danger];
+    expect(idsOf(check("right", tall)).every((ids) => ids.includes("取消0") && ids.includes("取消1") && !ids.includes("小"))).toBe(true);
+    // 訓練の速報の取消は、訓練のカードに数える（作者の答え「出さない」）。1 ページに収まる通常のカードが動くか、ページが増えるなら出ず、通常が 2 ページ以上なら、足したページに 1 回だけ、分けずに出る
+    const ended = { ...low(0, 60), id: "訓練の取消", place: 7 }, single = [small(135.5), special, bodied("危険", 5, 106, 106, 106)], filled = [...single, bodied("警報", 6, 106)];
+    expect(check("right", [...filled, ended])).toEqual(check("right", filled));
+    expect(idsOf(check("right", [single[0], special, ended]))).toEqual([["小", "特別", "訓練の取消"]]);
+    // 通常の取消 1 枚と訓練の取消 1 枚が下り、小さいカードが、取消を 1 ページ目だけにした上で最後に見る形（390px）でだけ入る組（P4-WCD-AC04 (4) と同時）
+    const both = [low(0), flat("要約", 1, 173), { ...small(700), lastForms: [form(390, [], null, 0)] }, special, danger], third = check("right", [...both, ended, drill]);
+    expect(idsOf(third)).toEqual([["取消0", "小", "要約"], ["小", "要約", "特別"], ["小", "要約", "危険"], ["小", "要約", "訓練の取消"], ["小", "要約", "訓練"]]);
+    expect([third.pages[3].cards[2].rows.map(textOf), third.pages.slice(0, 3).map(({ cards }) => cards.map(({ rows: shown }) => shown))]).toEqual([["head", "文"], check("right", both).pages.map(({ cards }) => cards.map(({ rows: shown }) => shown))]);
+    // 訓練だけの日は、今のとおり、どのページにも上に出る
+    const alone = idsOf(check("right", [drill, bodied("試験", 12, ...Array.from({ length: 9 }, () => 106)), ended]));
+    expect([alone.length > 1, alone.every(([first]) => first === "訓練の取消")]).toEqual([true, true]);
+    for (const list of [full.filter(({ id }) => id !== "小"), full, [low(0), ...full.slice(2), danger]]) expect(idsOf(check("right", list)).every((ids) => ids.includes("取消0"))).toBe(true);
+  });
+
+  // P4-WCD-T04 契約境界（P4-WCD-AC04 (4)）: 短い形は、取消を 1 ページ目だけにしても入らない時だけ。その時も取消は 1 ページ目だけ
+  it("P4-WCD-T04: lastForms は、取消を 1 ページ目だけにする事より後に見て、取消は 1 ページ目だけのまま", () => {
+    const last = (height: number, end: number) => [low(0), low(1), flat("要約", 1, 173), { ...small(height), lastForms: [form(end, [], null, 0)] }, special];
+    expect(check("right", [...last(135.5, 90), danger])).toEqual(check("right", [...full, danger]));
+    const short = check("right", last(210.5, 135.5));
+    expect([idsOf(short), short.pages.map(({ cards }) => cards.find(({ id }) => id === "小")?.rect.h)]).toEqual([[["取消0", "取消1", "小", "要約"], ["小", "要約", "特別"]], [135.5, 135.5]]);
+    // 短い形も入らなければ、取消は減らさない
+    expect(check("right", last(210.5, 200))).toEqual(check("right", last(210.5, 210.5)));
+    expect(idsOf(check("right", last(210.5, 200))).every((ids) => ids.includes("取消0") && !ids.includes("小"))).toBe(true);
+    // frame は、lastForms だけが違う値で前の割りを返さず、形でない値のカードは出さない
+    const heights = (own: unknown) => { registry.list = [{ source: () => [() => ({ ...small(1100), lastForms: own }) as ShellCard], max: 1, title: "試験" }]; const { cards, diagnostics } = screenFrame(input); return [cards.map(({ rect: { h } }) => h), diagnostics.length]; };
+    expect([heights([form(200, [], null, 0)]), heights([form(300, [], null, 0)]), heights("字")]).toEqual([[[200], 0], [[300], 0], [[], 1]]);
   });
 });

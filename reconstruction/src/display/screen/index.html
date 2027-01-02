@@ -137,7 +137,7 @@
   .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; white-space: pre; }
   .fx-eew-cd { font-size: var(--eew-card-font-body); white-space: pre; } .fx-eew-home > .fx-eewc-time, .fx-eew-home > .fx-eew-cd { margin-left: auto; } .fx-eew .fx-eew-home.is-main { gap: var(--eew-card-home-gap); } .fx-eew .fx-eew-home .fx-eew-name { font-size: var(--eew-card-font-small-region); } /* 「設定した地域」の欄（P4-EHR-AC02）: 時刻と Condition は右端 */
   .fx-eew-arearow .fx-eewc-time, .fx-eew-home .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
-  .fx-eew-listhead { align-items: flex-end; } .fx-eew-line .fx-eewc-time { flex: none; width: var(--eew-card-at-w); margin-left: auto; text-align: right; }
+  .fx-eew-listhead { align-items: flex-end; } .fx-eew-listhead > .fx-eewc-time { margin-left: auto; } .fx-eew-line .fx-eewc-time { flex: none; width: var(--eew-card-at-w); margin-left: auto; text-align: right; }
   .fx-rule { border-top: var(--card-divider) solid var(--c-divider); }
   .fx-eewc-at, .fx-eew-foot { justify-content: flex-end; }
   .fx-eew-foot { align-items: flex-start; }
@@ -263,16 +263,36 @@
   /* 新着の区域（P4-TSA-AC06）。背景は行の間の真ん中まで。同じ行の到達は、後から来る字なので、名前の背景より手前に置く */ .fx-tsunami-areas > .is-lit { position: relative; } .fx-tsunami-areas > .is-lit:not(.fx-tsunami-beside) { background: var(--c-surface-edge); box-shadow: 0 0 0 calc(var(--quake-card-stack) / 2) var(--c-surface-edge); }
   .fx-tsunami-card .fx-tsunami-foot { position: absolute; right: 0; bottom: calc(var(--space-s4) + var(--tsunami-card-frame)); }
   .fx-tsunami-low .row { align-items: center; justify-content: space-between; padding: 0 calc(var(--space-s5) + var(--card-border)); font-weight: 700; }
+  /* 設定した地域のカード（P4-HOME-AREA-CARD-001）。行の中は折らない。どの行も、次の行との間を下に持つ */
+  .fx-home .row { align-items: flex-start; gap: var(--warning-card-level-gap); padding: 0 calc(var(--space-s5) + var(--card-border)); white-space: pre; }
+  .fx-home .fx-home-head { align-items: flex-end; font-size: var(--card-head-text); font-weight: 700; line-height: var(--home-card-title); }
+  .fx-home .fx-home-meta { align-items: flex-end; justify-content: space-between; line-height: var(--quake-card-line); }
+  .fx-home .fx-home-rule { align-items: center; } .fx-home-rule::before { content: ""; flex: 1; border-top: var(--card-divider) solid var(--c-divider); }
+  .fx-home-lines > * { display: block; font-weight: 700; } .fx-home-kind { font-size: var(--home-card-kind); line-height: var(--home-card-kind-line); } .fx-home-set { line-height: var(--quake-card-line); }
+  .fx-home-set:first-child { padding-top: calc((var(--warning-card-level-h) - var(--quake-card-line)) / 2); }
+  .fx-home-tag { display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--warning-card-level-w); height: var(--warning-card-level-h); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-size: var(--home-card-none); font-weight: 700; }
+  .fx-home-tag:is(.lv2, .lv3, .lv4, .lv5) { font-size: var(--card-text); } .fx-home-tag.lv2 { background: var(--c-lv2); } .fx-home-tag.lv3 { background: var(--c-lv3); }
+  .fx-home-tag.lv4 { border: var(--warning-card-edge) solid var(--c-line); background: var(--c-lv4); color: var(--c-ink); } .fx-home-tag.lv5 { border: var(--warning-card-edge) solid var(--c-lv2); background: var(--c-lv5); color: var(--c-lv2); }
+  .fx-home-sea { flex: none; padding: 0 var(--tsunami-card-gap); border-radius: var(--warning-card-radius); background: var(--tone); color: var(--c-ink-dark); font-weight: 700; line-height: var(--home-card-sea); } .fx-home-strong { font-weight: 700; line-height: var(--home-card-sea); }
+  .fx-home .fx-home-eta { gap: var(--tsunami-card-gap); line-height: var(--home-card-eta); } .fx-home-time { font-size: var(--tsunami-card-num-m); font-weight: 700; }
   /* 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）。行の中は折らない。見出しの行の下の内側はカードの下端に出すので、本文の行をその分だけ上へずらす */
   .fx-warns .row { padding: 0 calc(var(--space-s5) + var(--card-border)); }
   .fx-warns .fx-warn-head { padding-top: calc(var(--quake-card-pad-y) + var(--card-border)); }
   .fx-warn-title { display: flex; align-items: center; gap: var(--warning-card-level-gap); font-size: var(--card-head-text); font-weight: 700; }
   .fx-warn-level { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--warning-card-level-w); height: var(--warning-card-level-h); border: var(--warning-card-edge) solid var(--c-line); border-radius: var(--warning-card-radius);
     background: var(--c-lv4); font-size: var(--card-text); }
+  .fx-warn-title.is-river { gap: var(--warning-card-river-gap); } .fx-warn-level.is-river { width: var(--warning-card-river-w); } .fx-warn-bold { font-weight: 700; }
+  .fx-warn-level.lv5 { background: var(--c-lv5); border-color: var(--c-lv2); color: var(--c-lv2); } .fx-warn-level.lv3 { background: var(--c-lv3); border-color: var(--c-lv3); color: var(--c-ink-dark); }
   .fx-warns .fx-warn-row { display: block; position: relative; top: calc(-1 * (var(--quake-card-pad-y) + var(--card-border))); line-height: var(--quake-card-line); white-space: pre; }
   .fx-warn-pref { display: block; margin-top: var(--space-s2); padding-top: var(--space-s2); border-top: var(--card-divider) solid var(--c-divider); font-size: var(--warning-card-pref-text); font-weight: 700; line-height: var(--warning-card-pref-line); }
   .fx-warn-line { display: block; height: var(--quake-card-line); }
   .fx-warn-line.is-first { margin-top: var(--space-s2); }
+  .fx-warn-title.is-drill { font-size: var(--rain-card-drill); } .fx-warn-line.is-rain { display: flex; } .fx-rain-amount { flex: none; width: var(--rain-card-amount); font-weight: 700; } .fx-rain-place { flex: 1; } .fx-rain-time { flex: none; color: var(--c-ink-muted); } /* 大雨のカード（P4-HRC-AC02 (1)）。訓練・試験の見出しは、40px では時刻と並ばない */
+  /* 噴火警報のカード（P4-VOLCANO-CARD-001）。見出しは本文の 1 行目の中に在るので、行が上へずれた分を内側の余白で戻し、ほかのカードの見出しと同じ場所にする */
+  .fx-volcano-head { display: flex; align-items: baseline; justify-content: space-between; gap: var(--space-s4); box-sizing: border-box; height: var(--quake-card-head); padding-top: calc(2 * (var(--quake-card-pad-y) + var(--card-border))); line-height: 1.25; }
+  .fx-volcano-sub { display: flex; align-items: center; gap: var(--space-s3); } .fx-volcano-name { display: flex; justify-content: space-between; }
+  .fx-volcano-level { padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); color: var(--c-ink-dark); font-size: var(--card-text); line-height: var(--quake-card-line); }
+  .fx-volcano-level.is-5 { background: var(--c-volcano-5); } .fx-volcano-level.is-4 { background: var(--c-volcano-4); } .fx-volcano-level.is-3 { background: var(--c-volcano-3); } .fx-volcano-level.is-2 { background: var(--c-volcano-2); }
   /* 新着の行（P4-WNA-AC05）。字の行だけで、府県の見出しは入れない。左右へ広げた分は内側の余白で戻し、字の場所を保つ */
   .fx-warn-row.is-lit > .fx-warn-line { margin-left: calc(-1 * var(--quake-card-lit-x)); margin-right: calc(-1 * var(--quake-card-lit-x)); padding: 0 var(--quake-card-lit-x); background: var(--c-surface-edge); }
   .fx-warn-tag { display: inline-block; margin-right: var(--warning-card-gap); padding: 0 var(--space-s2); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-weight: 700; vertical-align: top; }
@@ -299,7 +319,7 @@
   .fx-set-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--settings-gap); margin-top: var(--settings-lift); }
   .fx-set-choices.is-three { grid-template-columns: repeat(3, 1fr); }
   /* 字が出ても下の項目が動かないよう、1 行分をいつも空ける */
-  .fx-set-word { margin-top: var(--settings-gap); min-height: var(--quake-card-line); }
+  .fx-set-word { margin-top: var(--settings-gap); min-height: var(--quake-card-line); font-size: var(--settings-word); } /* いちばん長い字が、30px では枠の内側 380px に入らない（P4-SHA-AC04） */
   /* 出典だけは語の途中でも折る（P4-SET-AC05 (6)） */
   .fx-set-source { margin-top: var(--space-s3); font-size: var(--settings-source); word-break: normal; overflow-wrap: anywhere; white-space: pre-line; }
 </style>

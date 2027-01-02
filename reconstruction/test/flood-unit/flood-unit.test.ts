@@ -884,7 +884,7 @@ it("P4-NMK-T02 regression / P4-NMK-AC02 (6): told, repeated and expired, the flo
 });
 
 // 受入条件 P4-NTS-T10（P4-NTS-AC15・AC07 (4)）。
-it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once more, survives a restore and stays out of the view", () => {
+it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once more, survives a restore and reaches the view", () => {
   const CRITICAL = ["desktop:critical", "sound:critical"], IMMINENT = "16_11_01_260312_VXKO50", OVERFLOW = "16_11_02_260312_VXKO50", RAGING = "16_04_01_220728_VXKO50";
   const before = send(emptyState(), IMMINENT).state, overflow = send(before, OVERFLOW);
   expect([levels(overflow), overflow.intents.every((item) => item.payload.body.includes("蔵岡地区"))]).toEqual([CRITICAL, true]);
@@ -910,6 +910,9 @@ it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once
   const paired = send(known.state, F.vxsu, small((xml) => retime("2023-07-10T17:30:00+09:00")(xml)
     .replace(/<Property>\s*<Type>浸水想定地区<\/Type>[\s\S]*?<\/Property>/, (property) => property + property.replace("浸水想定地区", "浸水想定地区（氾濫発生情報）"))));
   expect([active(paired.state.currents[0])?.inundation?.map((item) => item.kindName), levels(paired)]).toEqual([["浸水想定地区"], CRITICAL]);
+  // 変わった欄が無く、印だけが付いた続報でも、表示の版が進んで画面へ渡る（P4-RVC-AC12 (5)）。
+  expect([shape(paired).map((item) => item[2]), paired.state.contentRevision, paired.displayChanges.map((change) => change.after?.current != null && "overflow" in change.after.current)])
+    .toEqual([["revisionOnly"], known.state.contentRevision + 1, [true]]);
   // 段を読めない報: 前の段を引き継いでも、その段の名は本文に書かない。待つ間に来た時刻だけ新しい同じ報では、待ちを外さない。
   const TITLE = "○○川上流氾濫発生情報（氾濫水の予報）", noHeadline = (xml: string) => xml.replace(/<Headline>[\s\S]*?<\/Headline>/, "");
   const kept = send(send(emptyState(), F.sample).state, RAGING, (xml) => noHeadline(retime("2019-05-27T09:30:00+09:00")(xml)));
@@ -917,10 +920,10 @@ it("P4-NTS-T10 acceptance / P4-NTS-AC15: the change to an overflow notifies once
   const unread = (state: FloodUnitState, at: string) => send(state, RAGING, (xml) => withoutLevels(retime(at)(xml)));
   const waiting = unread(emptyState(), "2019-05-27T09:00:00+09:00"), later = unread(waiting.state, "2019-05-27T09:00:20+09:00");
   expect([levels(waiting), shape(later).map((item) => item[1]), levels(later), later.state.intents]).toEqual([CRITICAL, ["changed"], [], waiting.state.intents]);
-  // 印は記録と保存だけに持つ。
+  // 印は記録と保存に持ち、画面へ渡す値にも出す（P4-RVC-AC12）。
   const record = overflow.state.currents[0];
   expect([record, floodUnitCodec.encode(overflow.state).currents[0]]).toEqual([expect.objectContaining({ overflow: true }), expect.objectContaining({ overflow: true })]);
-  expect([toFloodView(overflow.state).currents[0], overflow.displayChanges[0].after?.current].map((value) => value != null && "overflow" in value)).toEqual([false, false]);
+  expect([toFloodView(overflow.state).currents[0], overflow.displayChanges[0].after?.current].map((value) => value != null && "overflow" in value)).toEqual([true, true]);
 });
 
 // contractBoundary: P4-NMK-T05（P4-NMK-AC04 (5)・AC07 (5)）。待ちが一杯の時に、同じ採用で足す取消が、未通知を外したばかりの警報の知らせを押し出さない。
