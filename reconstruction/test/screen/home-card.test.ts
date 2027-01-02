@@ -270,7 +270,7 @@ describe("P4-HAC-T04 the height in the left column", () => {
     // まとめた行の最後に区分の字が無ければ、区分の字の在る最後の名前にだけ残す（AC04 (2)(ロ)）
     expect(at("05 06 08 14 49").at(-2)).toBe("レベルなし|暴風警報・種別不明");
     expect(at("02 05 06 08 14 49").at(-2)).toBe("レベルなし|暴風雪・暴風警報・/種別不明");
-    // 残る差: まとめた行が 2 つ折れると、津波が 1 つでも入らない（AC08 (4)、作者へ見せる前）
+    // 残る差: まとめた行が 2 つ折れると、津波が 1 つでも入らない（AC08 (4)、作者の答え 2027-01-02「A 今のまま 2 行に分ける」）
     expect(tall(withHome(withSea(scene({ weather: [[NUMAZU, "33 35 03 08 09 02 04 05 14"]] }), [HIT]), coast))).toEqual([["home", 566], ["tsunami:normal", 402.5]]);
     const over = withHome(withSea(scene({ weather: [[NUMAZU, SIX_CODES]] }), [HIT, forecast("16:30", [sea("warning", "５ｍ", "16:55")]), forecast("16:31", [sea("warning", "４ｍ", "16:56")])]), coast);
     expect(shown(over)).toEqual(["津波警報|静岡県|予想 4m", "津波警報|別の津波|予想 5m", "津波警報|別の津波|予想 3m", "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);

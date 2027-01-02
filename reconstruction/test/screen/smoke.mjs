@@ -843,9 +843,9 @@ async function run() {
   // P4-RVC-T06（P4-RVC-AC07 (4)）: 実配信の最長の名前の川を、見出しのいちばん幅の広い組（時刻 00:00・再取得中・時刻不明・訓練）で出す。smokeRiver の公開だけ製品の川のカードを出す
   const riverItem = (op, level, time) => ({ id: `${op}${level}`, op, title: null, time, k: "flood.event", facts: [["areaName", "笹ヶ瀬川水系笹ヶ瀬川・足守川"]], special: { kind: "floodSeries", overflow: true },
     lists: [{ role: "kinds", label: null, facts: [["level", level]], rows: [] }, { role: "inundation", cols: ["prefecture", "city"], rows: ["岡山市北区", "岡山市南区", "倉敷市", "総社市", "早島町"].map((city) => ["1", "", "岡山県", { text: city, cut: false }]), omitted: 2 }] });
-  const putRiver = (scale, time, state) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items } }), running = state === "running";
+  const putRiver = (scale, time, state, levels = [5, 4, 3]) => { sequence += 1; const base = eewSnapshot(sequence, [], 0), full = (items) => ({ delivery: "full", wire: { items } }), running = state === "running";
     server.publishWire({ ...base, host: { ...HOST, scale }, smokeWarning: true, smokeRiver: true, ...(running ? { recovery: { progress: [{ unit: "U-R", state }] } } : {}), current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full([]) }, landslide: { ...base.current.landslide, ...full([]) },
-      flood: { ...base.current.flood, items: [{ confirmation: { state: running ? "partial" : "confirmed" } }], ...full([...[5, 4, 3].map((level) => riverItem("normal", level, time)), riverItem("training", 5, time)]) } } }, true);
+      flood: { ...base.current.flood, items: [{ confirmation: { state: running ? "partial" : "confirmed" } }], ...full([...levels.map((level) => riverItem("normal", level, time)), riverItem("training", 5, time)]) } } }, true);
     return until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`); };
   // 高さ: どの字も 1 行に収まり、行の中身が宣言した高さを越えない。府県の名前と市町村は間を空けずに続くので、「重なり」は見ない
   const riverRead = `(() => { const read = ${warnRead}, wrong = read.wrong.filter((text) => !text.startsWith("重なり")), high = [...document.querySelectorAll(".fx-warns .fx-warn-title > *, .fx-warns .t-sub, .fx-warns .fx-warn-pref, .fx-warns .fx-warn-line > *")].filter((el) => { const range = document.createRange(); range.selectNodeContents(el); return range.getClientRects().length !== 1; }).map((el) => el.textContent);
@@ -859,6 +859,10 @@ async function run() {
     riverPages.push({ ...read, scale, word });
   }
   await evaluate(`window.__page.right = 0; true`);
+  // P4-RVA-AC03 (1)(2): main.ts が川の判定を通し、右の列の並びへ渡す所。1 ページ目を出している列に、後ろのページのレベル3の川が後から届く。mark は下端の字、late はレベル3のカードの字の行ごとの、明るいか
+  const lateRead = `[[...document.querySelectorAll(".mark.last > *")].map((node) => node.textContent).join(" "), [...document.querySelectorAll(".fx-warns")].filter((card) => card.querySelector(".fx-warn-head")?.textContent.startsWith("レベル3")).flatMap((card) => [...card.querySelectorAll(".fx-warn-line")].map((node) => node.closest(".fx-warn-row.is-lit") != null))]`;
+  const lateRiver = []; for (const levels of [[5, 4], [5, 4, 3]]) lateRiver.push(await putRiver(100, "2026-06-03T00:00:00+09:00", "", levels) ? await evaluate(lateRead) : null);
+  check("P4-RVA-AC03 後から届いたレベル3の川のページへ、描いた最初の画面で替わり、その川の行が明るい", /^1\/\d+$/.test(lateRiver[0]?.[0]) && lateRiver[0][1].length === 0 && /^([2-9])\/\d+$/.test(lateRiver[1]?.[0]) && lateRiver[1][1].length > 0 && lateRiver[1][1].every(Boolean), JSON.stringify(lateRiver));
   // 出ていない川の新着は、川の無い値で外す。この先の場面の洪水は全体を読めない値なので、外さないと、右の列に「新着あり」が残る（P4-RVA-AC02 (2)(3)）
   sequence += 1; { const base = eewSnapshot(sequence, [], 0); server.publishWire({ ...base, current: { ...base.current, flood: { ...base.current.flood, delivery: "full", wire: { items: [] } } } }, true); } await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
   // 先に、最長の名前が大きいカード（川の名前）と小さいカード（字の行）の両方に縮まずに在る事と、訓練の見出しが在る事を、倍率ごとに見る
@@ -881,6 +885,7 @@ async function run() {
     const item = { k: "weatherCurrent.area", op: "normal", time: "2025-06-30T09:09:00+09:00", facts: [["prefecture", "22"]], lists: [{ role: "areas", sys: "municipality", rows: [["2220300", null, codes]] }, { role: "phenomena", rows: codes.split(" ").map((code) => [code, { text: homeNames[code], cut: false }, 1]) }] };
     const row = (c) => ({ c, k: "advisory", first: { raw: `${today}T15:30:00+09:00`, cond: null }, h: { v: "1", desc: "１ｍ", cut: false } }), forecast = { eventId: "A", operation: "normal", serial: 0, reportTime: `${today}T15:12:00+09:00`, comment: null, unread: false, marks: [], omittedUnkeyed: 0, unknownAreas: 0, dupAreas: 0, ref: { id: "a", rev: "b" }, rows: ["380", "210", "220", "250", "300", "320", "330", "400", "530", "560"].map(row), unkeyed: [] };
     server.publishWire({ ...base, host: { ...HOST, scale, home: { pref: "22", city: "2220300", weather: "2220300", eew: "442", tsunami: ["380"] } }, smokeHome: true, smokeTsunami: sea, current: { ...base.current, weatherCurrent: { ...base.current.weatherCurrent, ...full([item]) }, landslide: { ...base.current.landslide, ...full([]) },
+      earthquake: { ...base.current.earthquake, wire: { rows: [], heldRows: 0, daily: [] } }, // 津波も出す場面は、地震のカードも値を読む
       tsunami: { ...base.current.tsunami, wire: { forecasts: sea ? [forecast] : [], omittedEvents: 0, observations: [], omittedObservations: 0, composites: [], closed: [] } } } }, true);
     return await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`) ? await probe(homeRead) : null; };
   const homes = []; for (const [codes, sea] of [["03 05 07 08 14 49", false], ["03 05 07 08 14 49", true], ["33 03 05 10 14 16 20 29", false]]) for (const scale of [100, 80]) homes.push(await putHome(scale, codes, sea));

@@ -242,11 +242,11 @@ describe("P4-WNA-T01 新着の警報の組の判定", () => {
 // P4-RVA-T01 受入条件（P4-RVA-AC01・AC02・AC05）。見本 16_00_01 → 16_00_02 の列は、電文を通す所の在る river-cards.test.ts（P4-RVA-T02）に置く
 describe("P4-RVA-T01 新着の川の組の判定", () => {
   // level の null は段の分からない川。cities が空なら地区の並びを持たない。null の市町村は欠けた地区
-  type River = Readonly<{ id?: string; level: number | null; cities?: readonly (string | null)[]; over?: true; lost?: true; op?: string; time?: string; name?: string; torn?: true }>;
+  type River = Readonly<{ id?: string; level: number | null; cities?: readonly (string | null)[]; over?: true; lost?: true; op?: string; time?: string; name?: string; torn?: true; rest?: number }>; // rest は省いた地区の数
   type Value = readonly River[] | "summary" | "broken" | "throws";
-  const wireOf = ({ id = "a", level, cities = [], over, lost, op = "normal", time = "08:00", name = "川", torn }: River) => ({ id, op, title: null, time: `2026-06-03T${time}:00+09:00`, k: "flood.event", facts: [["areaName", name]],
+  const wireOf = ({ id = "a", level, cities = [], over, lost, op = "normal", time = "08:00", name = "川", torn, rest = 0 }: River) => ({ id, op, title: null, time: `2026-06-03T${time}:00+09:00`, k: "flood.event", facts: [["areaName", name]],
     lists: torn ? null : [...[...(level == null ? [] : [level]), ...(level == null || lost ? [null] : [])].map((value) => ({ role: "kinds", label: null, cols: [], facts: [["level", value]], rows: [], omitted: 0 })),
-      ...(cities.length === 0 ? [] : [{ role: "inundation", cols: ["prefecture", "city"], facts: [], rows: cities.map((city) => ["1", "地区", "三重県", city]), omitted: 0 }])], special: { kind: "floodSeries", ...(over ? { overflow: true } : {}) } });
+      ...(cities.length + rest === 0 ? [] : [{ role: "inundation", cols: ["prefecture", "city"], facts: [], rows: cities.map((city) => ["1", "地区", "三重県", city]), omitted: rest }])], special: { kind: "floodSeries", ...(over ? { overflow: true } : {}) } });
   function snapshotOf(value: Value): DisplayWireSnapshot {
     if (value === "throws") return null as unknown as DisplayWireSnapshot; // 読み取りの中の例外は、全体を読めない値になる。その外で投げる値
     const own = { operation: "normal", highestSeverity: null, updatedAt: null, unknownCode: {} }, domain = { contentRevision: "1", items: [own], delivery: "full", wire: { items: [] as unknown } };
@@ -269,6 +269,7 @@ describe("P4-RVA-T01 新着の川の組の判定", () => {
     ["要約をはさむ", [a(4), "summary", a(4)], [["", "", true], ["", "", true]]], ["要約の後に 5", [a(4), "summary", a(5)], [["", "", true], [ALL, "", true]]],
     ["市町村が消えて 3 で戻る", [a(4), a(4, []), a(3)], [["", "", false], ["", "", true]]], ["1 つ多く戻る", [a(4), a(4, []), a(3, [...S, "度会町"])], [["", "", false], ["a度会町", "", true]]], ["5 で戻る", [a(4), a(4, []), a(5)], [["", "", false], [ALL, "", true]]],
     ["市町村の無い 5 をはさむ", [a(4), a(5, []), a(5)], [["a", "", true], ["", "", true]]], ["最初に市町村が無い", [a(4, []), a(4)], [["a津市 a松阪市", "", true]]],
+    ["省いた地区の数だけの川", [[], a(4, [], { rest: 12 }), a(5, [], { rest: 12 }), a(5)], [["a", "", true], ["a", "", true], ["a津市 a松阪市", "", true]]],
     ["市町村の無い川の解除と出直し", [a(4, []), [], a(4, []), a(4)], [["", "a", false], ["a", "", true], ["a津市 a松阪市", "", true]]], ["残した市町村も、解除でやめる", [a(4), a(4, []), []], [["", "", false], ["", ALL, false]]],
     ["片方だけ読めない", [[{ level: 4, cities: S }, { id: "b", level: 3, cities: ["亀山市"] }], [{ level: 4, torn: true }, { id: "b", level: 4, cities: ["亀山市"] }], [{ level: 4, cities: S }, { id: "b", level: 4, cities: ["亀山市"] }]], [["b b亀山市", ALL, true], [ALL, "", true]]],
     ["訓練の川", [a(4), [{ level: 4, cities: S }, { id: "t", op: "training", level: 5, cities: S }]], [["", "", true]]],
