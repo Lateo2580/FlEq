@@ -345,6 +345,8 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
     const { hidden, sheets } = yokosuka(SHORT, "３．２ｍ", true);
     expect([hidden, sheets[0], sheets.at(-1)?.[0]]).toEqual([[], [FIXED, "観測|3.2m|輪島港　情報が未確認"], "海岸の観測|情報が未確認"]);
     expect(yokosuka("14", "３．２ｍ", true).sheets[0].slice(0, 2)).toEqual([FIXED, "観測|3.2m|輪島港"]);
+    // 高さが長く、同じ行に入らない時（合成だけ）は、高さより先
+    expect(yokosuka(SHORT, "３．２２２２２２２２２ｍ以上", true).sheets[0].slice(0, 3)).toEqual([FIXED, "観測|情報が未確認", "3.222222222m以上"]);
   });
 
   // 受入条件 P4-TCD-AC04 (3): 箱の下の段の「以上」だけが時計の裏に入ると、確かな値に読める
