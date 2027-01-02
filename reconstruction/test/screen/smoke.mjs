@@ -858,21 +858,24 @@ async function run() {
     if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
     riverPages.push({ ...read, scale, word });
   }
+  // 訓練のカードは、通常のカードが 1 ページに収まる列にはページを足して出さない（P4-RYD-D-DRILL-PAGE）ので、訓練だけの場面で見る
+  const riverDrills = [];
+  for (const scale of [100, 80]) { await evaluate(`window.__page.right = 0; true`); riverDrills.push({ ...(await putRiver(scale, "2026-06-03T00:00:00+09:00", "", []) ? await probe(riverRead) : null), scale, word: "訓練" }); }
   await evaluate(`window.__page.right = 0; true`);
   // P4-RVA-AC03 (1)(2): main.ts が川の判定を通し、右の列の並びへ渡す所。1 ページ目を出している列に、後ろのページのレベル3の川が後から届く。替わる前のページの川がまだ明るいと順番待ちへ戻るので、番号の前に「新着あり」が付く事が在る。late はレベル3のカードの字の行ごとの、明るいか
   const lateRead = `[[...document.querySelectorAll(".mark.last > *")].map((node) => node.textContent).join(" "), [...document.querySelectorAll(".fx-warns")].filter((card) => card.querySelector(".fx-warn-head")?.textContent.startsWith("レベル3")).flatMap((card) => [...card.querySelectorAll(".fx-warn-line")].map((node) => node.closest(".fx-warn-row.is-lit") != null))]`;
   const lateRiver = []; for (const levels of [[5, 4], [5, 4, 3]]) lateRiver.push(await putRiver(100, "2026-06-03T00:00:00+09:00", "", levels) ? await evaluate(lateRead) : null);
-  check("P4-RVA-AC03 後から届いたレベル3の川のページへ、描いた最初の画面で替わり、その川の行が明るい", /(?:^| )1\/\d+$/.test(lateRiver[0]?.[0]) && lateRiver[0][1].length === 0 && /(?:^| )[2-9]\/\d+$/.test(lateRiver[1]?.[0]) && lateRiver[1][1].length > 0 && lateRiver[1][1].every(Boolean), JSON.stringify(lateRiver));
+  check("P4-RVA-AC03 後から届いたレベル3の川のページへ、描いた最初の画面で替わり、その川の行が明るい", /^$|(?:^| )1\/\d+$/.test(lateRiver[0]?.[0]) && lateRiver[0][1].length === 0 && /(?:^| )[2-9]\/\d+$/.test(lateRiver[1]?.[0]) && lateRiver[1][1].length > 0 && lateRiver[1][1].every(Boolean), JSON.stringify(lateRiver));
   // 出ていない川の新着は、川の無い値で外す。この先の場面の洪水は全体を読めない値なので、外さないと、右の列に「新着あり」が残る（P4-RVA-AC02 (2)(3)）
   sequence += 1; { const base = eewSnapshot(sequence, [], 0); server.publishWire({ ...base, current: { ...base.current, flood: { ...base.current.flood, delivery: "full", wire: { items: [] } } } }, true); } await until(`performance.getEntriesByName("fleq:s0:painted:smoke:${sequence}", "mark").length === 1`);
   // 先に、最長の名前が大きいカード（川の名前）と小さいカード（字の行）の両方に縮まずに在る事と、訓練の見出しが在る事を、倍率ごとに見る
   const RIVER_NAME = "笹ヶ瀬川水系笹ヶ瀬川・足守川", riverNamed = [100, 80].every((scale) => { const own = riverPages.filter((page) => page.scale === scale);
-    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1 && page.small?.includes(RIVER_NAME)) && ["00:00", "再取得中", "時刻不明"].every((word) => own.some((page) => page.word === word && page.names?.includes(RIVER_NAME))) && own.some((page) => page.heads?.some((title) => title.startsWith("訓練"))); });
-  const riverHeads = (scale, word) => new Set(riverPages.filter((page) => page.scale === scale && page.word === word).flatMap((page) => page.heads ?? [])), riverWrong = riverPages.flatMap((page) => [...page.wrong ?? ["描けない"], ...page.high ?? [], ...page.over ?? []].map((text) => `${page.scale}% ${page.word} ${text}`));
+    return own.every((page) => Math.abs(page.k * 100 - scale) < 0.1 && page.small?.includes(RIVER_NAME)) && ["00:00", "再取得中", "時刻不明"].every((word) => own.some((page) => page.word === word && page.names?.includes(RIVER_NAME))) && riverDrills.some((page) => page.scale === scale && Math.abs(page.k * 100 - scale) < 0.1 && page.names?.includes(RIVER_NAME) && page.heads?.some((title) => title.startsWith("訓練"))); });
+  const riverHeads = (scale, word) => new Set(riverPages.filter((page) => page.scale === scale && page.word === word).flatMap((page) => page.heads ?? [])), riverWrong = [...riverPages, ...riverDrills].flatMap((page) => [...page.wrong ?? ["描けない"], ...page.high ?? [], ...page.over ?? []].map((text) => `${page.scale}% ${page.word} ${text}`));
   const riverShown = riverNamed && [100, 80].every((scale) => ["00:00", "再取得中", "時刻不明"].every((word) => ["特別警報", "レベル5氾濫特別警報", "レベル4氾濫危険警報", "レベル3氾濫警報"].every((title) => riverHeads(scale, word).has(title + word))))
     && riverPages.every((page) => page.boxes?.every((width) => width === 118) && page.names?.every((name) => name === RIVER_NAME || name.endsWith("（続き）"))), riverFit = "P4-RVC-T06 100% と 80% で、川の見出しと最長の名前が 1 行に入り、行が宣言した高さに収まる";
   if (FONT_DIR == null) results.push({ id: riverFit, status: "Record", detail: `代わりの書体なので確かめにならない ${JSON.stringify(riverWrong)}` }); else check(riverFit, riverShown && riverWrong.length === 0, JSON.stringify([riverShown, riverWrong.slice(0, 12)]));
-  // P4-HRC-T04（P4-HRC-AC02）: 2025-09-05 の静岡県の 5 通の字（実配信）に、折れる場所・折れる雨量・幅の広い時刻の 1 通（合成）と、読めない 1 通（合成）、訓練の 1 枚を足す。smokeRain の公開だけ製品の大雨のカードを出す
+  // P4-HRC-T04（P4-HRC-AC02）: 2025-09-05 の静岡県の 5 通の字（実配信）に、折れる場所・折れる雨量・幅の広い時刻の 1 通（合成）と、読めない 1 通（合成）、訓練の 1 枚の場面を足す。smokeRain の公開だけ製品の大雨のカードを出す
   const RAIN_TEXTS = [["13:46", "１３時３０分静岡県で記録的短時間大雨\n牧之原市付近で１２０ミリ以上"], ["13:28", "１３時２０分静岡県で記録的短時間大雨\n島田市付近で１２０ミリ以上\n焼津市付近で約１１０ミリ\n藤枝市付近で約１１０ミリ"], ["13:18", "１３時１０分静岡県で記録的短時間大雨\n吉田町付近で約１１０ミリ"],
     ["13:09", "１３時静岡県で記録的短時間大雨\n掛川市付近で約１２０ミリ\n牧之原市付近で約１２０ミリ\n掛川市粟ヶ岳で１１２ミリ\n島田市付近で約１１０ミリ"], ["13:05", "１３時静岡県で記録的短時間大雨\n菊川牧之原で１１４ミリ"], ["00:00", "００時静岡県で記録的短時間大雨\nいちき串木野市付近で約２００ミリ以上"], ["00:00", "２２時静岡県で記録的短時間大雨\n菊池市付近で１２０ミリ以上\n長洲町から和水町にかけて約１１０ミリ"]];
   const rainItem = (op, [at, headline], n) => ({ id: `${op}${n}`, op, time: `2025-09-05T${at}:00+09:00`, k: "briefing.current", facts: [["headType", "VPOA50"]], lists: [{ role: "areas", facts: [], rows: [["220000", "静岡県"]] }], texts: [["headline", headline]] });
@@ -884,10 +887,11 @@ async function run() {
     const high = [...document.querySelectorAll(".fx-warns .fx-warn-title > *, .fx-warns .t-sub, .fx-warns .fx-warn-pref, .fx-warns .fx-warn-line > *")].filter((el) => el.textContent !== "" && ink(el).length !== 1).map((el) => el.textContent), over = [...document.querySelectorAll(".fx-warns .row")].filter((row) => row.scrollHeight > row.clientHeight + 1).map((row) => row.textContent);
     const lines = [...document.querySelectorAll(".fx-warn-line.is-rain")], close = lines.filter((line) => { const own = [...line.children].filter((el) => el.textContent !== "").map((el) => ink(el)[0]); return own.some((rect, i) => i > 0 && rect.left < own[i - 1].right + 1); }).map((line) => line.textContent);
     return { ...read, wrong: [...wrong, ...high, ...over, ...close], heads: [...document.querySelectorAll(".fx-warn-head")].map((el) => el.textContent), rows: lines.map((line) => [...line.children].map((el) => el.textContent).join("|")) }; })()`;
-  const rainPages = [], RAIN_ITEMS = [...RAIN_TEXTS.map((item, n) => rainItem("normal", item, n)), rainItem("training", ["00:00", RAIN_TEXTS[0][1]], 0)];
-  for (const scale of [100, 80]) for (const running of [false, true]) for (let page = 0, total = 1; page < total; page++) {
+  const rainPages = [], RAIN_ITEMS = RAIN_TEXTS.map((item, n) => rainItem("normal", item, n));
+  // 訓練は、川と同じ理由で、訓練だけの場面で見る
+  for (const scale of [100, 80]) for (const running of [false, true]) for (const items of [RAIN_ITEMS, [rainItem("training", ["00:00", RAIN_TEXTS[0][1]], 0)]]) for (let page = 0, total = 1; page < total; page++) {
     await evaluate(`window.__page.right = ${page}; true`);
-    const read = await putRain(scale, RAIN_ITEMS, running) ? await probe(rainRead) : null;
+    const read = await putRain(scale, items, running) ? await probe(rainRead) : null;
     if (page === 0) total = Number(read?.mark?.split("/")[1] ?? 1);
     rainPages.push({ ...read, scale, running });
   }
