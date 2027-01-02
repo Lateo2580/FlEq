@@ -50,7 +50,7 @@ function river(name: string | null, levels: readonly (number | null)[], { op = "
 type Domain = "weatherCurrent" | "landslide" | "flood";
 type Summary = Readonly<{ severity: DisplaySeverity | null; unknown?: number }>;
 type Scene = Readonly<{ flood?: readonly Item[] | Summary; weather?: readonly (readonly [pref: string, city: string, kinds: string])[] | DisplaySeverity; land?: DisplaySeverity; weatherTime?: string;
-  running?: readonly Domain[]; progress?: "running" | "notRecovered"; connection?: "connected" | "reconnecting" | "stopped" }>;
+  running?: readonly Domain[]; progress?: "running" | "notRecovered" | "unsatisfied"; connection?: "connected" | "reconnecting" | "stopped" }>;
 let empty: DisplayWireSnapshot;
 beforeAll(async () => { empty = await play("16_00_01_260603_VXKO70_kozagawa_l5"); });
 function scene({ flood = [], weather = [], land, weatherTime = T("08:10"), running = [], progress = "running", connection = "connected" }: Scene): DisplayWireSnapshot {
@@ -62,10 +62,10 @@ function scene({ flood = [], weather = [], land, weatherTime = T("08:10"), runni
   const areas = typeof weather === "string" ? [] : weather.map(([pref, city, kinds]) => ({ id: `w${pref}`, k: "weatherCurrent.area", op: "normal", time: weatherTime, facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", cols: ["kinds"], facts: [], rows: [[city, null, kinds]], omitted: 0 },
     { role: "phenomena", sys: null, cols: ["areaCount"], facts: [], rows: kinds.split(" ").map((code) => [code, { text: NAMES[code], cut: false }, 1]), omitted: 0 }] }));
   const values: object = { weatherCurrent: value("weatherCurrent", areas, typeof weather === "string" ? { severity: weather } : null), landslide: value("landslide", [], land == null ? null : { severity: land }), flood: "severity" in flood ? value("flood", [], flood) : value("flood", flood, null) };
-  const states = (["weatherCurrent", "landslide", "flood"] as const).map((unit) => ({ unit: empty.current[unit].unit, state: running.includes(unit) ? progress : "recovered" as const }));
+  const states = (["weatherCurrent", "landslide", "flood"] as const).map((unit) => ({ unit: empty.current[unit].unit, ...(!running.includes(unit) ? { state: "recovered" as const } : progress === "unsatisfied" ? { state: progress, reason: "fetchFailed" as const } : { state: progress }) }));
   return { ...empty, connection: { ...empty.connection, state: connection }, recovery: { ...empty.recovery, progress: states }, current: Object.assign({}, empty.current, values) };
 }
-const NAMES: Readonly<Record<string, string>> = { "05": "暴風警報", "33": "レベル５大雨特別警報", "43": "レベル４大雨危険警報" };
+const NAMES: Readonly<Record<string, string>> = { "05": "暴風警報", "33": "レベル５大雨特別警報", "32": "暴風雪特別警報", "35": "暴風特別警報", "36": "大雪特別警報", "37": "波浪特別警報", "38": "レベル５高潮特別警報", "39": "レベル５土砂災害特別警報", "43": "レベル４大雨危険警報" };
 const WEATHER = [["13", "1336100", "05 33"], ["14", "1410000", "43"]] as const; // 特別警報・危険警報・警報が 1 枚ずつ
 
 // ---- カードを読む ----
@@ -98,7 +98,7 @@ describe("P4-RVC-T01 the cards from sample telegrams", () => {
     const [, tone] = cardsOf(await play("16_12_01_260312_VXKO50"));
     const shown = (rows: readonly ShellRow[]): string[] => {
       let pref = "";
-      return rows.flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "text" ? [] : part.texts))).flatMap(({ token, text }) => { if (token === "warn-bold") { pref = text; return []; } return text.trim().split(" ").map((city) => `${pref} ${city}`); });
+      return rows.filter(({ token }) => token !== "warn-head").flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "text" ? [] : part.texts))).flatMap(({ token, text }) => { if (token === "warn-bold") { pref = text; return []; } return text.trim().split(" ").map((city) => `${pref} ${city}`); });
     };
     expect([issued.length, new Set(issued.map((item) => item.split(" ")[0])).size]).toEqual([33, 5]);
     expect(shown(tone.forms[0].body)).toEqual(issued);
@@ -107,9 +107,11 @@ describe("P4-RVC-T01 the cards from sample telegrams", () => {
     for (let used = 300; used <= 800; used += 20) {
       const { pages } = paginateColumn("right", [card("上", "right", { forms: [form(used, [])] }), tone]), slices = pages.flatMap((page) => page.cards.filter(({ id }) => id === tone.id));
       expect(slices.flatMap(({ rows }) => rows.flatMap(({ id }) => (id == null ? [] : [id])))).toEqual(tone.forms[0].body.map(({ id }) => id));
+      // 県の名前はページごとに読み直す。出し直しが欠けるか違う県なら、電文の組と合わない
+      expect(slices.flatMap(({ rows }) => shown(rows))).toEqual(issued);
       for (const [i, { rows }] of slices.entries()) if (i > 0) {
         const own = rows.findIndex(({ id }) => id != null), starts = rows[own].texts.some((part) => part.kind === "group" && part.token === "warn-first");
-        expect(rows.slice(1, own).flatMap(linesOf)).toEqual(["利根川上流部（続き）", ...(starts ? [] : [expect.stringMatching(/^(?:茨城県|埼玉県|群馬県|千葉県|東京都|栃木県)$/)])]);
+        expect(rows.slice(1, own).flatMap(linesOf)).toEqual(["利根川上流部（続き）", ...(starts ? [] : [expect.any(String)])]);
         cuts++; if (!starts) heads++;
       }
     }
@@ -143,6 +145,7 @@ describe("P4-RVC-T02 the cards from hand-made values", () => {
     const at = (...times: (string | null)[]) => rivers(times.map((time, i) => river(`川${i}`, [5], { time })))[0].filter((_, i) => i < 2 || i % 2 === 0);
     expect(at(T("08:00"), T("08:25"), null, T("08:25"))).toEqual(["レベル5氾濫特別警報", "08:25", "川1", "川3", "川0", "川2"]);
     expect(at(null, "きのう")).toEqual(["レベル5氾濫特別警報", "時刻不明", "川0", "川1"]);
+    expect(at(...["100", "300", "200"].map((ms) => `2026-06-03T08:25:00.${ms}+09:00`))).toEqual(["レベル5氾濫特別警報", "08:25", "川1", "川2", "川0"]); // 画面の字は同じ秒
   });
 
   it("(d) keeps every missing or cut value on the card", () => {
@@ -171,7 +174,7 @@ describe("P4-RVC-T02 the cards from hand-made values", () => {
   it("(f) writes 再取得中 only while the value is being fetched again", () => {
     const flood = [river("川", [5]), river("川", [5], { op: "training" })], times = (more: Scene) => rivers(flood, more).map(([title, time]) => `${title} ${time}`), plain = ["レベル5氾濫特別警報 08:00", "訓練　氾濫特別警報 08:00"];
     expect(times({ running: ["flood"] })).toEqual(["レベル5氾濫特別警報 再取得中", plain[1]]);
-    for (const more of [{ running: ["flood"], progress: "notRecovered" }, { running: ["flood"], connection: "reconnecting" }, { running: ["flood"], connection: "stopped" }, { running: ["weatherCurrent", "landslide"] }] as const) expect(times(more)).toEqual(plain);
+    for (const more of [{ running: ["flood"], progress: "notRecovered" }, { running: ["flood"], progress: "unsatisfied" }, { running: ["flood"], connection: "reconnecting" }, { running: ["flood"], connection: "stopped" }, { running: ["weatherCurrent", "landslide"] }] as const) expect(times(more)).toEqual(plain);
   });
 
   it("(g) shows one card for a summary of the warnings or of unknown levels", () => {
@@ -179,6 +182,10 @@ describe("P4-RVC-T02 the cards from hand-made values", () => {
     for (const unknown of [0, 1]) expect((["specialWarning", "danger", "warning"] as const).map((severity) => show(severity, unknown))).toEqual([[3.1, "氾濫特別警報"], [5.1, "氾濫危険警報"], [5.3, "氾濫警報"]].map(([place, word]) => [[place, word, 173, "洪水", "08:25", `${word}まで出ています`, rest]]));
     for (const severity of ["advisory", null] as const) expect([show(severity), show(severity, 0), show(severity, 1)]).toEqual([[], [], [[3.2, "氾濫情報", 173, "洪水", "08:25", "レベル不明", rest]]]);
     expect(rivers({ severity: "warning" }, { running: ["flood"] })[0][1]).toBe("再取得中");
+    // 段の分からない種別の数が壊れた要約は、分野を読めない。警報以上の要約は、数を使わないので出す
+    const wrong = (severity: DisplaySeverity, unknown: unknown) => { const value = structuredClone(scene({ flood: { severity } })); Reflect.set(value.current.flood.items[0].unknownCode, "unknown", unknown); const { rivers: none, summary, faulty } = riversOf(value); return [none.length, summary?.level, faulty]; };
+    expect(["1", "不明", -1, 1.5, null].map((unknown) => wrong("advisory", unknown))).toEqual(Array(5).fill([0, undefined, true]));
+    expect(wrong("danger", "1")).toEqual([0, 4, false]);
     // ページを送るカードで、全部のページには出ない
     const many = Array.from({ length: 20 }, (_, i) => String(i + 1).padStart(2, "0")).map((pref) => [pref, `${pref}99900`, "43"] as const), pages = divide(scene({ flood: { severity: "danger" }, weather: many }));
     expect([pages.length > 1, pages.filter((page) => page.cards.some(({ id }) => id === "river:summary")).length]).toEqual([true, 1]);
@@ -235,10 +242,18 @@ describe("P4-RVC-T03 the small card and the column", () => {
     // 訓練の川が通常のカードを動かす組では、訓練の無い時と同じ
     const drill = river("訓練の川", [5], { op: "training", areas: Array.from({ length: 60 }, (_, i) => ["東京都", `第${i}番町`] as const) });
     expect(divide(scene({ flood: [...flood, drill], weather: "danger" }), above).map((page) => page.cards.map(({ id, rows }) => [id, rowIds(rows)]))).toEqual(pages.map((page) => page.cards.map(({ id, rows }) => [id, rowIds(rows)])));
-    // 小さいカードの対象が無い組（P4-RVC-AC09 (18)）
-    const wide = { areas: Array.from({ length: 20 }, (_, i) => ["東京都", `第${i}番町`] as const) }, lower = scene({ flood: [river("川4", [4], wide), river("川3", [3], wide)], weather: "danger", land: "warning" }), crowded = divide(lower, above);
-    expect(shown(crowded)).toEqual(all(lower));
-    expect(bottomOf(crowded)).toBe(1_072.5); // 画面の下の端 1,080 の内側
+    // 小さいカードが割りに残らない組（P4-RVC-AC09 (18)）。対象が無い時と、在っても入らない時
+    const wide = { areas: Array.from({ length: 20 }, (_, i) => ["東京都", `第${i}番町`] as const) }, crowd = (level: number) => scene({ flood: [river("川", [level], wide), river("川3", [3], wide)], weather: "danger", land: "warning" });
+    for (const level of [4, 5]) {
+      const lower = crowd(level), crowded = divide(lower, above);
+      expect(crowded.flatMap((page) => page.cards).some(({ id }) => id === "warning:small")).toBe(false);
+      expect(shown(crowded)).toEqual(all(lower));
+      expect(bottomOf(crowded)).toBe(1_072.5); // 画面の下の端 1,080 の内側
+    }
+    // 取消が無くても入らない組（P4-RVC-AC09 (23)）
+    const seven = (names: readonly string[]) => divide(scene({ flood: five(names), weather: [["13", "1336100", "32 33 35 36 37 38 39"]], land: "danger" })).map((page) => page.cards.map(({ id }) => id));
+    expect(seven([])).toEqual([["warning:small", "warning:summary:landslide", "warning:normal:special"]]);
+    expect(seven([...SHORT, "善福寺川"])).toEqual([["warning:summary:landslide", "warning:normal:special", "river:normal:5"], ["warning:summary:landslide", "river:normal:5"]]);
   });
 
   it("(e) keeps the readable cards when a river, or the whole value, is broken", () => {
@@ -249,11 +264,14 @@ describe("P4-RVC-T03 the small card and the column", () => {
     expect(read(broken(() => undefined, true))).toEqual([read(none)[0], fault]);
     // 使う欄を 1 つずつ外すか、型を替える
     const changes: readonly ((item: Record<string, unknown>) => void)[] = [(item) => { item.time = 5; }, (item) => { item.op = "ほか"; }, (item) => { delete item.lists; }, (item) => { delete item.facts; }, (item) => { item.lists = [{ role: "kinds", label: null, facts: [["level", "5"]] }]; }, (item) => { item.lists = [{ role: "inundation", cols: ["city"], rows: [], omitted: 0 }]; },
-      (item) => { item.lists = [{ role: "inundation", cols: ["prefecture", "city"], rows: [["1", null, 5, "市"]], omitted: 0 }]; }, (item) => { item.lists = [{ role: "inundation", cols: ["prefecture", "city"], rows: [], omitted: null }]; }, (item) => { item.special = { overflow: "true" }; }];
+      (item) => { item.lists = [{ role: "inundation", cols: ["prefecture", "city"], rows: [["1", null, 5, "市"]], omitted: 0 }]; }, (item) => { item.lists = [{ role: "inundation", cols: ["prefecture", "city"], rows: [], omitted: null }]; }, (item) => { item.special = { kind: "floodSeries", overflow: "true" }; }, (item) => { item.special = null; }, (item) => { item.special = { kind: "forecast", overflow: true }; }];
     for (const change of changes) {
       const cards = broken((items) => { change(items[1] as Record<string, unknown>); }), [drawn, faults] = read(cards);
       expect([drawn.flat().filter((line) => /神田川|目黒川/.test(line)), faults]).toEqual([["レベル5氾濫　神田川", "神田川"], fault]);
     }
+    // 気象の値が壊れていても、レベル5 の川は小さいカードに出る
+    const storm = structuredClone(base); Reflect.set(storm.current.weatherCurrent, "wire", { items: "字" });
+    expect(read(storm)).toEqual([read(scene({ flood }))[0], ["表示できない情報があります（気象警報）"]]);
     expect(riversOf(base)).toBe(riversOf(base)); // 採った値 1 つにつき、読むのは 1 回（P4-RVC-AC08 (5)）
   });
 });
@@ -268,6 +286,7 @@ describe("P4-RVC-T04 closing the settings panel when a river gains something", (
     ["市町村が増えた", one([4]), one([4], { areas: [["東京都", "目黒区"], ["東京都", "品川区"]] })],
     ["地区の無いレベル5 の川に「氾濫発生」", one([5], { areas: null }), one([5], { areas: null, overflow: true })],
     ["[3] → [3,不明]", one([3]), one([3, null])], ["[3,不明] → [4,不明]", one([3, null]), one([4, null])],
+    ["区切りの字を含む名前の市町村に替わった", one([4], { areas: [["甲|乙", "丙"]] }), one([4], { areas: [["甲", "乙|丙"]] })],
     ["訓練の川", one([5]), { flood: [river("川", [5]), river("川", [5], { op: "training" })] }], ["要約のカード", {}, { flood: { severity: "warning" } }],
     ["要約の「レベル不明」", { flood: { severity: null } }, { flood: { severity: null, unknown: 1 } }],
   ])("closes: %s", (_, before, after) => { expect(closes(before, after)).toBe(true); });

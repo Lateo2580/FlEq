@@ -7,8 +7,8 @@ import { formatJst } from "./time.js";
 type RiverLevel = 5 | 4 | 3 | null;
 // name が null の府県は、府県の欠けた地区。lost は市町村の欠けた地区の数（P4-RVC-AC02 (5)）
 type RiverPref = Readonly<{ name: string | null; cities: readonly string[]; lost: number }>;
-// unknown は段の分からない組が在る時の種別の名前（名前が無ければ空）。omitted は送る時に省いた地区の数。time は JST の字で、読めなければ null
-type River = Readonly<{ id: string; operation: Operation; level: RiverLevel; name: string; unknown: string | null; overflow: boolean; prefs: readonly RiverPref[]; omitted: number; time: string | null }>;
+// unknown は段の分からない組が在る時の種別の名前（名前が無ければ空）。omitted は送る時に省いた地区の数。at は発表の時刻（epoch ms）で、読めなければ null
+type River = Readonly<{ id: string; operation: Operation; level: RiverLevel; name: string; unknown: string | null; overflow: boolean; prefs: readonly RiverPref[]; omitted: number; at: number | null }>;
 type RiverSummary = Readonly<{ level: RiverLevel; updatedAt: number | null }>;
 // faulty は、使う欄が欠けるか型の違う川が在るか、値の全体を読めない事（P4-RVC-AC06 (4)）
 type Rivers = Readonly<{ rivers: readonly River[]; summary: RiverSummary | null; faulty: boolean }>;
@@ -54,8 +54,10 @@ function readRiver(item: VocabItem): River | null {
   const top = Math.max(0, ...levels), unknown = lost.length === 0 && levels.length > 0 ? null : lost.find((name) => name !== "") ?? "";
   const level = top === 5 || top === 4 || top === 3 ? top : null;
   if (level == null && unknown == null) return null;
-  const at = formatJst(item.time === null ? null : str(item.time)), overflow: unknown = Reflect.get(Object(item.special), "overflow"); // 欄が無いのは、印の無い川か前の版の値
-  return { id: str(item.id), operation: among(item.op, "normal", "training", "test"), level, unknown, overflow: among(overflow, undefined, true) === true, omitted, time: /^\d/.test(at) ? at : null,
+  const time = item.time === null ? "" : str(item.time), special = Object(item.special);
+  among(Reflect.get(special, "kind"), "floodSeries");
+  const overflow: unknown = Reflect.get(special, "overflow"); // 欄が無いのは、印の無い川か前の版の値
+  return { id: str(item.id), operation: among(item.op, "normal", "training", "test"), level, unknown, overflow: among(overflow, undefined, true) === true, omitted, at: /^\d/.test(formatJst(time)) ? Date.parse(time) : null,
     name: cell(factOf(item.facts, "areaName")) || cell(item.title) || NO_RIVER_NAME,
     prefs: [...prefs].map(([name, { cities, lost: count }]) => ({ name: name === "" ? null : name, cities: [...cities], lost: count })).sort((a, b) => Number(a.name == null) - Number(b.name == null)) };
 }
@@ -65,16 +67,18 @@ function build(value: DisplayWireSnapshot["current"]["flood"]): Rivers {
     const { operation, highestSeverity, updatedAt, unknownCode } = value.items[0];
     among(operation, "normal"); among(highestSeverity, null, "none", "below", "forecast", "advisory", "warning", "danger", "specialWarning");
     if (updatedAt !== null && typeof updatedAt !== "number") throw new TypeError("river summary");
-    const level = SEVERITIES.get(highestSeverity) ?? null, shown = level != null || (unknownCode.unknown ?? 0) >= 1;
-    return { rivers: [], faulty: false, summary: shown ? { level, updatedAt } : null };
+    const level = SEVERITIES.get(highestSeverity) ?? null;
+    if (level != null) return { rivers: [], faulty: false, summary: { level, updatedAt } }; // 数は使わない。壊れていても、警報以上の要約は出す
+    const unknown = unknownCode.unknown === undefined ? 0 : unknownCode.unknown;
+    if (!Number.isSafeInteger(unknown) || unknown < 0) throw new TypeError("river unknown count");
+    return { rivers: [], faulty: false, summary: unknown >= 1 ? { level, updatedAt } : null };
   }
   if (value.delivery !== "full") throw new TypeError("river delivery");
   const rivers: River[] = [];
   let faulty = false;
   for (const item of list(value.wire.items)) try { const river = readRiver(item); if (river != null) rivers.push(river); } catch { faulty = true; }
-  // 発表の新しい順。時刻の読めない川は最後（P4-RVC-D-ORDER）
-  const order = (a: string, b: string) => (a < b ? -1 : a > b ? 1 : 0);
-  return { rivers: rivers.sort((a, b) => order(b.time ?? "", a.time ?? "") || order(a.id, b.id)), summary: null, faulty };
+  // 発表の新しい順。時刻の読めない川は最後（P4-RVC-D-ORDER）。どちらも読めなければ差は NaN で、id の順になる
+  return { rivers: rivers.sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || (a.id < b.id ? -1 : 1)), summary: null, faulty };
 }
 
 // 同じ値は、受けた時も描く時も同じ object で来る

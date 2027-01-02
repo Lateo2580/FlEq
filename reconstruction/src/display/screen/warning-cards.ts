@@ -36,10 +36,12 @@ const row = (id: string | null, height: number, texts: readonly ShellPart[], con
 const isOneLine = (value: string, size: number, width = INNER): boolean => lines(value, size, width, 700).length === 1;
 // 1 行に入らない字を縮める。終わりの keep 字と tail は残し、その前を「…」にする（P4-RVC-AC02 (1)）
 function shrink(value: string, keep: number, tail: string, size: number, width = INNER): string {
-  const chars = [...value], end = keep === 0 ? "" : chars.slice(-keep).join("");
   if (isOneLine(value + tail, size, width)) return value + tail;
-  for (let n = chars.length - keep - 1; n > 0; n--) { const short = `${chars.slice(0, n).join("")}…${end}${tail}`; if (isOneLine(short, size, width)) return short; }
-  return `…${end}${tail}`;
+  const chars = [...value], end = `…${keep === 0 ? "" : chars.slice(-keep).join("")}${tail}`;
+  let front = "";
+  // 入る分だけを先頭から足す。長い名前でも、量るのは 1 行に入る字の数まで
+  for (const char of chars.slice(0, -keep - 1)) { if (!isOneLine(front + char + end, size, width)) break; front += char; }
+  return front + end;
 }
 
 function tagOf(kind: WarningKind, cls: WarningClass, operation: Operation): Tag {
@@ -155,7 +157,7 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
     const head = headOf(prefix + cls.title, operation === "normal" && cls.level === "lv4", time), place = PLACES.warning[operation][i];
     if (small) make.push(() => {
       // 時刻と「再取得中」は、このカードに載っている物の分だけで決める（P4-RVC-AC04 (4)）
-      const top = [latest, ...(floodRows.length === 0 ? [] : [five[0]?.time ?? formatJst(flood?.updatedAt ?? null)])].reduce((a, b) => (/^\d/.test(b) && b > a ? b : a), "");
+      const top = [latest, ...(floodRows.length === 0 ? [] : [formatJst(five[0]?.at ?? flood?.updatedAt ?? null)])].reduce((a, b) => (/^\d/.test(b) && b > a ? b : a), "");
       const busy = (prefs.length > 0 && again) || (floodRows.length > 0 && fetching(snapshot, ["flood"])), own = headOf(cls.title, false, busy ? "再取得中" : top === "" ? "時刻不明" : top.slice(11, 16));
       const kinds = new Map<string, { tag: Tag; names: string[] }>();
       for (const pref of prefs) for (const tag of new Map(pref.sets.flatMap((set) => set.tags).map((item) => [item.code + item.text, item])).values()) {
@@ -189,15 +191,15 @@ function* shownIn({ areas, summaries }: Warnings): Generator<string> {
   for (const { domain, severity } of summaries) if (CLASSES.some((cls) => cls.severity === severity)) yield [domain, severity].join("|");
 }
 
-// 川の分（P4-RVC-AC10 (1)）。川の id は運用区分を含む
+// 川の分（P4-RVC-AC10 (1)）。川の id は運用区分を含む。電文の名前は区切りの字を含みうるので、組ごとに JSON にする
 function* riversIn({ rivers, summary }: Rivers): Generator<string> {
   for (const { id, level, prefs, unknown, overflow } of rivers) {
-    yield ["river", level, id].join("|");
-    for (const { name, cities, lost } of prefs) for (const city of [...cities, ...(lost > 0 ? [UNKNOWN] : [])]) yield ["river", level, id, name, city].join("|");
-    if (unknown != null) yield ["river", id, "レベル不明"].join("|");
-    if (overflow) yield ["river", id, "氾濫発生"].join("|");
+    yield JSON.stringify(["river", level, id]);
+    for (const { name, cities, lost } of prefs) for (const city of [...cities, ...(lost > 0 ? [null] : [])]) yield JSON.stringify(["river", level, id, name, city]);
+    if (unknown != null) yield JSON.stringify(["river", id, "レベル不明"]);
+    if (overflow) yield JSON.stringify(["river", id, "氾濫発生"]);
   }
-  if (summary != null) yield ["flood", summary.level].join("|");
+  if (summary != null) yield JSON.stringify(["flood", summary.level]);
 }
 
 // 1 つ前に採った値に無かった組が在るか（P4-WCD-AC11）。比べられない時は在るに倒す: 警報が設定の枠に隠れるより、枠が閉じるほうがよい

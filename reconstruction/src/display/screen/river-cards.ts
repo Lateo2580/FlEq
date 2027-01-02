@@ -53,7 +53,7 @@ function cardsOf(snapshot: DisplayWireSnapshot, { rivers, summary, faulty }: Riv
     for (const [operation, prefix] of OPERATIONS) {
       const own = rivers.filter((river) => river.operation === operation && river.level === level), live = operation === "normal";
       if (own.length > 0) make.push(() => {
-        const id = `river:${operation}:${level ?? "unknown"}`, place = PLACES.river[operation][kind], time = live && again ? "再取得中" : own[0].time?.slice(11, 16) ?? "時刻不明";
+        const id = `river:${operation}:${level ?? "unknown"}`, place = PLACES.river[operation][kind], time = live && again ? "再取得中" : formatJstTime(own[0].at, "minute");
         return { ...base, id, place, take: place, coveredName: prefix.trim() || title, forms: [{ head: [headOf(prefix + title, live ? level : null, time)], body: bodyOf(own, id), maxPages: null, minBodyRows: 1 }] };
       });
     }
