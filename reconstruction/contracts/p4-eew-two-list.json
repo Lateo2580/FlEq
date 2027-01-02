@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "3c5c1cf00c20dd1faa85fcc4e3a0f5d65ab62fa4",
-    "sha256": "4a2ca224207427a910d15bd49aec8bd8c0421e60a99cc544517b73f04c1c10f0",
+    "sha256": "14ee57737282ceac463355138e48feb0e45d70569d79d78c9e567cd6abe07cf2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -175,7 +175,7 @@
       "「設定した地域」の欄と、その到達予想時刻、7 件目の入れ替えと、下げたカードを戻す条件で設定した地域を見る事（P4-EEW-HOME-ROW-001）",
       "3 件以上の小さいカードの発表時刻（右下のまま。322px のカードに「設定した地域」の行を足す時に P4-EEW-HOME-ROW-001 が決める）",
       "1 件の大きいカード、取消のカード（どの形も）、最大予測震度のみの報のカード（今のまま）",
-      "入らない区域が在る事を知らせる字（「ほか N 区域」など）。どの契約にも無い",
+      "入らない区域が在る事を知らせる字（「ほか N 区域」など）。→ P4-SHOWN-ANSWERS-001 の AC01 が入れた",
       "表示スケールで 2 件のカードの高さを替える事（P4-DISPLAY-SCALE-001）。本契約の上限はカードの高さからの差で決めるので、どちらが先に入っても、もう一方は変えなくてよい"
     ],
     "acceptanceChecks": [

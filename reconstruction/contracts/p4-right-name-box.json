@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "07f0425ce44378e98f63fef2094aaebad5572c0e34f938b2bc69c9d67ca26279",
+    "sha256": "11d313d2b83682e150b97d02e6e30a56232119fc09e7b2172e6647bb8e7f6c02",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -39,7 +39,7 @@
         "id": "P4-RNB-D-SUMMARY",
         "kind": "統合担当",
         "ruling": "市町村の名前を出せない要約のカードの箱の字は、そのカードの「〜まで出ています」に書く区分（「特別警報」「危険警報」「警報」）にする。「気象警報」「土砂災害」は書かない",
-        "status": "確定（作者、2027-01-02「「特別警報」（今の製品）」。P4-SHOWN-ANSWERS-001 の P4-SHA-D-SUMMARY-BOX）",
+        "status": "「特別警報」の字は確定（作者、2027-01-02「「特別警報」（今の製品）」。P4-SHOWN-ANSWERS-001 の P4-SHA-D-SUMMARY-BOX）。「危険警報」「警報」も同じ書き方にする事は、確定（統合担当の決め。作者の答えではない）",
         "reason": "ほかのカードの箱と同じ書き方で、いちばん重い区分が分かる。分野だけを書くと、特別警報が出ている事がどの箱からも分からない日が在る。分野と区分の両方を書くと、箱が 267.2px になり、カードの下へ 110px 出る。要約のカードは、実配信で出た事が無い（合成だけ）"
       },
       {

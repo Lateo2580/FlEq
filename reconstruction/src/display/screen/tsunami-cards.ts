@@ -442,8 +442,10 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
   const chrome = FRAME + (fixed == null ? 0 : fixed.height + RULE) + (train === "" ? 0 : L + G);
   const sections = frontSections(context, snapshot, areas), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
   // 見出しの時刻には日を付けない（AC10 (12)）
-  const when = train === "" ? context.state.word ?? (!context.state.mute && flagged(main) ? UNVERIFIED : null) : null, at = timeOf(main.reportTime), right = when ?? (at == null ? "" : `${at.clock}${train === "" ? " 発表" : ""}`);
-  const lead = (train === "" ? 0 : wide(train, C.headText) + 2 * T.gap + T.train) + wide(NAMES[kind], C.headText) + T.gap + wide(right, SIZE) + T.wide;
+  const when = train === "" ? context.state.word ?? (!context.state.mute && flagged(main) ? UNVERIFIED : null) : null, at = timeOf(main.reportTime), word = when ?? (at == null ? "" : `${at.clock}${train === "" ? " 発表" : ""}`);
+  const leadOf = (value: string): number => (train === "" ? 0 : wide(train, C.headText) + 2 * T.gap + T.train) + wide(NAMES[kind], C.headText) + T.gap + wide(value, SIZE) + T.wide;
+  // 右の端の「訓練」「試験」は、左の端が覆われた時に読む字なので落とさない。入らない区分（区分不明）では、時刻の方を省く（P4-SHA-AC03 (3)）
+  const right = train !== "" && !fits(leadOf(word) + wide(train, SIZE), INNER) ? "" : word, lead = leadOf(right);
   return (most) => {
     // 一覧は、前のページの数も中身も替えないように、別に割って後ろに足す（P4-TSS-AC01 (2)）
     const limit = Math.max(most - chrome, L + G + stack(2)), front = paginate(sections, limit), listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));

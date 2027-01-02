@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "a04c07b8d0cacbc8a91e1ffd4c1fcbe4e15e1456",
-    "sha256": "7b458184cf0246858a5a59e8cecac908bd93548b70df5ae5e0d7856b56830df5",
+    "sha256": "1931afe89714ded8a8e6966428fd1861e45c34cfa9205e1d5ce166b70c6bb463",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md:2842 «c0f08264b8377956»",
     "decisionBranches": [
@@ -479,7 +479,7 @@
         "id": "P4-EEW2-AC02",
         "requirement": "2 件のカードの区域の行（ヘルツの指摘 01、表 §2.2）。入力と出力: 出ているカードが 2 枚で、一方の報が既知の区域を K 行持つとき、そのカードの top は min(K, TOP_ROWS) 行（TOP_ROWS は 23、表 §7）。並びは今の top と同じ（塗りの値の重い順、同じ値は電文の順）。境の値: K＝0（取消のカード・区域 0 件の報）で空、K＝TOP_ROWS＋1 で TOP_ROWS 行。不変条件: 1 件の rows と 3 件以上の mini は変えない。画面に何行出すかは描画が決める（AC10）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:359 «9ecb766625463183»",
+          "docs/specs/reconstruction-display-design.md:359 «7b727db6d21d945b»",
           "reconstruction/src/view-projector/display-wire.ts:203 «3343747b0509d635»",
           "reconstruction/src/view-projector/display-wire.ts:510 «68bd2c53c492970b»",
           "reconstruction/contracts/p4-display-wire.types.ts:49 «d568394d9b3cd3d8»",
@@ -589,7 +589,7 @@
         "id": "P4-EEW2-AC10",
         "requirement": "一覧の行の数とページ（表 §4.3）。この契約の受入は表示スケール 100% だけ（ほかの段の行の数は P4-DISPLAY-SCALE-001 の表 §3 と T03。main.ts の scale は窓に合わせる倍率）。(1) 2 件のカードは、空いた分に区域の行を入るだけ出す。入るとは、最後の行の下端が、カードの下端から 14px 上（100% で上から 478px）より上か同じ（DS-EEWS-48、P4-EEW-TWO-LIST-001。発表時刻が右下に残る報だけは、その上端 448px より上か同じ）。入力例 2 つ: 48px の行だけの報（2 件のカードの一覧の札は is-xs の 64×40 で、行は札の高さ 40 と行の間 8）と、75px の行を含む報。どちらも次の行を足すと越える（下端は 442.5px と 419px）。右下に残る発表時刻の上端 448px と、最後の行の下端がちょうど同じになる組は、宣言した行の高さの組では作れない (2) 大カードの一覧は、入らない行を次のページへ送る。ページの表示は 16 ページまで点、17 ページから字だけ（DS-EEW-13・DS-PAGE-21）。入力例: 16 ページと 17 ページになる合成の区域の数。ページを送る動き（時間・押下）は S1 の物で、本契約はページの割りと表示だけ (3) 80% など 100% でない表示スケールでの行の数は受入にせず、本契約では測らない（P4-DISPLAY-SCALE-001 が受けた）",
         "evidenceRefs": [
-          "docs/specs/reconstruction-display-design.md:359 «9ecb766625463183»",
+          "docs/specs/reconstruction-display-design.md:359 «7b727db6d21d945b»",
           "docs/specs/reconstruction-display-design.md:343 «0a9db43d4af7f827»",
           "docs/specs/reconstruction-display-design.md:917 «3916b4415915d478»",
           "reconstruction/src/display/screen/main.ts:57 «1708cb05cc38a26b»"

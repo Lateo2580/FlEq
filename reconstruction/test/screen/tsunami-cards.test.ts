@@ -184,6 +184,9 @@ describe("P4-TCD-T03 the edges of the card", () => {
     // P4-SHA-T03 受入条件（P4-SHA-AC03）: 見出し・小見出し・縦書きの箱・別の津波の小見出し
     expect([unknown.head, unknown.name, bodyOf(unknown)[0], /tsunami-warning/.test(tokensOf(unknown.card))]).toEqual(["津波 区分不明|20:30 発表", "津波 区分不明", "津波 区分不明 1 区域|到達", true]);
     expect(bodyOf(show({ forecasts: [forecast("20:30", [warn("３ｍ")]), forecast("20:20", [area("341", "unknown", "３ｍ")], { eventId: "20240101202000" })] }))).toContain("別の津波 区分不明|20:20 発表");
+    // 訓練・試験は、名前が長くて入らない時、時刻を省いて、右の端の印を残す（入る区分は時刻も残る）
+    expect((["training", "test"] as const).flatMap((operation) => (["unknown", "majorWarning"] as const).map((kind) => show({ forecasts: [forecast("20:30", [area("340", kind, "３ｍ")], { operation })] }).head)))
+      .toEqual(["訓練|津波 区分不明|訓練", "訓練|大津波警報|20:30|訓練", "試験|津波 区分不明|試験", "試験|大津波警報|20:30|試験"]);
     expect(bodyOf(show({ forecasts: [forecast("20:30", [warn("３ｍ"), ...slight], { unknownAreas: 2 })] })).at(-1)).toBe("区域不明 2");
 
     // (b)
