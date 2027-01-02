@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "b7c5999889d82f832b68f5bd579a8b2aa67a880f",
-    "sha256": "59064e3d84b6ddda36095b186a0b9cd9cc8b12d9eb212828b6a425b6fe7b4bf3",
+    "sha256": "b5373cc59605e91268147b1c33c616ab3585f1dbb1fe0850dedf2d76eb107471",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -949,7 +949,7 @@
       "U-V"
     ],
     "persistedFields": [
-      "警報: subject・operation・volcanoCode・eventId・source・marineSource・marineKind・landKind・retainUntil・effective・volcanoName・kind・lastKind・level・headline・municipalities・marineAreas・coordinate・truncated（active以外は事実を持たない）",
+      "警報: subject・operation・volcanoCode・eventId・source・marineSource・marineKind・landKind・retainUntil・effective・volcanoName・kind・lastKind・level・headline・municipalities・marineAreas・coordinate・truncated（active以外は事実を持たない。→ P4-VOLCANO-CARD-001 の AC01 (5) が、採った陸の噴火警報の時刻の任意の欄を足す）",
       "噴火: subject・operation・eventId・volcanoCode・source・retainUntil・effective・volcanoName・flash・phenomenon・eventDateTimeRaw・craterName・plumeAboveCrater・plumeAboveSeaLevel・plumeDirection・headline・municipalities・truncated・validUntil",
       "降灰（VFVO54/55）: subject・operation・volcanoCode・eventId・source・retainUntil・effective・volcanoName・variant・headline・forecastStartsAt・forecastEndsAt・groups・omittedGroupCount・truncated",
       "復旧不足（空の一覧だけを書く、P4-VOLCANO-RECORD-001 の AC02 (3)）: id・operation・slice・scope・volcanoCode・lastKnown・reason（P3-C9-SHORTFALL=A）",
