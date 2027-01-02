@@ -100,12 +100,12 @@ function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapsho
 
 // ---- 火山（P4-VCC-AC06）----
 type SeenVolcanoes = ReadonlyMap<string, Volcano>; // 組の字ごとの、最後に比べた火山
-// 火山ごとの値を読めない間は覚えた物を変えない。1 つだけ読めない火山も、無くなったと読まない
-function volcanoArrivals(last: SeenVolcanoes | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenVolcanoes | null }> {
-  const { volcanoes, faulty, read } = volcanoesOf(snapshot);
-  if (!read) return { seen: last, fresh: [], gone: [] };
+// 値の全体を読めない間と要約の間は、覚えた物を変えない。1 つだけ読めない火山は、無くなったと見る（川と同じ。P4-VCC-AC06 (3)）
+function volcanoArrivals(last: SeenVolcanoes | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenVolcanoes }> {
+  const { volcanoes, read } = volcanoesOf(snapshot);
+  if (!read) return { seen: last ?? new Map(), fresh: [], gone: [] };
   const now = new Map(volcanoes.filter(({ operation }) => operation === "normal").map((own) => [newsId(own), own]));
-  return { seen: new Map([...(faulty ? last ?? [] : []), ...now]), fresh: last == null ? [] : [...now].filter(([id, own]) => isNews(last.get(id), own)).map(([id]) => id), gone: faulty ? [] : [...last?.keys() ?? []].filter((id) => !now.has(id)) };
+  return { seen: now, fresh: last == null ? [] : [...now].filter(([id, own]) => isNews(last.get(id), own)).map(([id]) => id), gone: [...last?.keys() ?? []].filter((id) => !now.has(id)) };
 }
 
 export { arrivals, tsunamiArrivals, volcanoArrivals, warningArrivals };

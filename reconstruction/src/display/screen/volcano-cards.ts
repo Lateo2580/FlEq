@@ -4,17 +4,18 @@ import type { Operation } from "../../../contracts/p1-parser-boundary.types";
 import type { ShellCard, ShellCardSource, ShellRow, ShellText } from "../../../contracts/p4-display-shell.types";
 import type { DisplayWireSnapshot, VocabItemOf } from "../../../contracts/p4-display-wire.types";
 import type { ShellGroup } from "../../../contracts/p4-shell-types.types";
-import { areaName } from "./area-names.js"; import { lines } from "./eew-cards.js"; import { columnBox, scaleOf } from "./layout.js";
+import { areaName } from "./area-names.js"; import { lines } from "./eew-cards.js";
 import { formatJst, formatJstTime } from "./time.js"; import { LAYOUT } from "./tokens.js"; import { half } from "./tsunami-cards.js";
-import { cityName, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, row, shrink, text, UNKNOWN, warningCards, WIDE } from "./warning-cards.js";
+import { cityName, fetching, group, INNER, isOneLine, OPERATIONS, PLACES, row, shrink, text, UNKNOWN, WIDE } from "./warning-cards.js";
 
 const { card: C, quakeCard: Q, space, warningCard: W } = LAYOUT, BOLD = "warn-bold", DAY_MS = 86_400_000;
-// 重い順の区分の番号（P4-VCC-AC02 (2)・AC04 (2)）。前の 4 つが居住地域で、表に無い番号は最後
-const ORDER = ["15", "25", "14", "24", "13", "23", "12", "22", "36"], RESIDENTIAL = 4, LEVELS: ReadonlyMap<string, number> = new Map([["15", 5], ["14", 4], ["13", 3], ["12", 2]]);
+// 重い順の区分（P4-VCC-AC02 (2)・AC04 (2)）。前の 4 つが居住地域で、表に無い番号は最後。字も番号で決める: 名前の空いた電文が、同じ小見出しのほかの火山の「避難」を消さない
+const KINDS: readonly (readonly [code: string, name: string, level: number | null])[] = [["15", "避難", 5], ["25", "居住地域厳重警戒", null], ["14", "高齢者等避難", 4], ["24", "山麓厳重警戒", null], ["13", "入山規制", 3], ["23", "入山危険", null], ["12", "火口周辺規制", 2], ["22", "火口周辺危険", null], ["36", "周辺海域警戒", null]];
+const RESIDENTIAL = 4, LEVEL_BOX = C.text * 4 + space.s2 * 2 + space.s3, RELEASED = "噴火予報：警報解除"; // RELEASED は、対象市町村の一覧の区分の字（気象庁のコード表 81 の 04）
 const ENDED: readonly string[] = ["11", "21", "35"]; // 警報でない区分（受信側の activeKind と同じ）
 
 type Stamp = readonly [reportMs: number, controlMs: number | null];
-type Kind = Readonly<{ code: string; name: string; weight: number }>;
+type Kind = Readonly<{ code: string; name: string; level: number | null; weight: number }>;
 type VolcanoPref = Readonly<{ name: string | null; cities: readonly string[]; lost: number }>; // name が null は、府県の引けない番号
 // kind は陸と海上の重い方で、other はもう一方。at は 2 つの発表の新しい方（P4-VCC-D-SEA）。sentence と prefs は陸の警報の物
 type Volcano = Readonly<{ id: string; operation: Operation; code: string; name: string; kind: Kind; other: Kind | null; land: Stamp | null; sea: Stamp | null; at: number | null;
@@ -29,7 +30,7 @@ function among<T>(value: T, ...known: readonly T[]): T { if (!known.includes(val
 function stamp(value: unknown): Stamp | null {
   if (value == null) return null;
   const [report, control]: readonly unknown[] = Array.isArray(value) ? value : [];
-  if (typeof report !== "number" || (control !== null && typeof control !== "number")) throw new TypeError("volcano time");
+  if (!Array.isArray(value) || value.length !== 2 || typeof report !== "number" || (control !== null && typeof control !== "number")) throw new TypeError("volcano time");
   return [report, control];
 }
 
@@ -39,13 +40,16 @@ function readVolcano(item: VocabItemOf<"volcano.alert">): Volcano | null {
   const kinds = ["landKind", "marineKind"].flatMap((side): Kind[] => {
     const code = facts.get(`${side}.code`), condition = facts.get(`${side}.condition`);
     if (code === null || ENDED.includes(str(code)) || (condition !== null && str(condition).includes("解除"))) return [];
-    const at = ORDER.indexOf(str(code));
-    return [{ code: str(code), name: half(str(facts.get(`${side}.name`))).trim() || "種別不明", weight: at < 0 ? ORDER.length : at }];
+    const at = KINDS.findIndex(([own]) => own === code);
+    return [at < 0 ? { code: str(code), name: half(str(facts.get(`${side}.name`))).trim() || "種別不明", level: null, weight: KINDS.length } : { code: str(code), name: KINDS[at][1], level: KINDS[at][2], weight: at }];
   }).sort((a, b) => a.weight - b.weight);
   if (kinds.length === 0) return null;
-  const warned = item.warned, land = stamp(warned?.land), sea = stamp(warned?.sea), prefs = new Map<string | null, { cities: Set<string>; lost: Set<string> }>();
+  const warned = item.warned ?? null;
+  if (warned !== null && (typeof warned !== "object" || Array.isArray(warned))) throw new TypeError("volcano warned"); // 「時刻なし」と描くと、範囲の文と市町村が黙って消える
+  const land = stamp(warned?.land), sea = stamp(warned?.sea), prefs = new Map<string | null, { cities: Set<string>; lost: Set<string> }>();
   let omitted = 0;
   for (const part of list(item.lists)) if (among(part.role, "municipalities", "marineAreas", "unreadable", "marineUnreadable") === "municipalities") {
+    if (part.label != null && str(part.label) === RELEASED) continue; // 警報が解除された市町村は、対象として並べない（P4-VCC-AC03 (2)）
     if (!Number.isSafeInteger(part.omitted) || part.omitted < 0) throw new TypeError("volcano omitted");
     omitted += part.omitted;
     for (const [cell] of list(part.rows).map((cells) => list<unknown>(cells))) {
@@ -113,34 +117,29 @@ function prefLines({ name, cities, lost }: VolcanoPref): ShellGroup[] {
 // 火山 1 つの字の行（P4-VCC-AC02 (3)〜(5)・AC03 (2)・AC05 (5)）
 function linesOf(own: Volcano, nowMs: number): ShellGroup[] {
   const time = dayTime(own.at, nowMs), [first, ...rest] = lines(own.name, C.text, INNER - (time === "" ? 0 : Q.time + space.s4), 700);
-  return [group("volcano-name", [text(first, BOLD), ...(time === "" ? [] : [text(time, "text-sub")])]), ...rest.map((name) => line(text(name, BOLD))), ...(own.other == null ? [] : [line(text(shrink(own.other.name, 0, "", C.text)))]),
+  return [group("volcano-name", [text(first, BOLD), ...(time === "" ? [] : [text(time, "text-sub")])]), ...rest.map((name) => line(text(name, BOLD))), ...(own.other == null ? [] : [line(text(shrink(own.other.level == null ? own.other.name : `レベル${own.other.level}（${own.other.name}）`, 0, "", C.text)))]),
     ...(isResidential(own) || isRecent(own, nowMs) ? [...(own.sentence === "" ? [] : lines(own.sentence, C.text, INNER, 400).map((words) => line(text(words)))), ...own.prefs.flatMap(prefLines)] : []),
     ...(own.unread ? [line(text("表示できない情報があります", "text-sub"))] : []), ...(own.unconfirmed ? [line(text("情報が未確認", "text-sub"))] : [])];
 }
 
-const heightOf = (rows: readonly ShellRow[]): number => rows.reduce((sum, { height }) => sum + height, 0);
-// 1 ページに、火山の字の行が入る高さ。全部のページに出るカード（小さい「特別警報」と要約）と、見出し・小見出しを引く（P4-VCC-AC02 (8)）
-function roomOf(snapshot: DisplayWireSnapshot, nowMs: number): number {
-  const fixed = warningCards(snapshot, nowMs).map((make) => { try { const [{ head, body }] = make().forms; return body.length > 0 ? 0 : heightOf(head) + LAYOUT.gap; } catch { return 0; } });
-  return fixed.reduce((rest, height) => rest - height, columnBox("right", scaleOf(snapshot)).h - LAYOUT.pageMarkRow - LAYOUT.pageMarkGap - Q.head - W.pref);
-}
-// 見出しも本文の行に入れる。列の割りは見出しを全部のページで同じ字にするので、続きのページの「（続き）」は continuation で出す
-function bodyOf(volcanoes: readonly Volcano[], id: string, title: string, time: string, room: number, nowMs: number): ShellRow[] {
-  const right = time === "" ? [] : [text(time, "text-sub")], wide = INNER - (time === "" ? 0 : C.text * time.length + space.s4);
+// 見出しも本文の行に入れる。列の割りは見出しを全部のページで同じ字にするので、続きのページの「（続き）」は continuation で出す。
+// 切る所は字の 1 行ごと。同じ列の取消・要約・ほかのカードの残りに入るかは、列の割りだけが知っている（P4-VCC-AC02 (8)）
+function bodyOf(volcanoes: readonly Volcano[], id: string, title: string, time: string, nowMs: number): ShellRow[] {
+  const right = time === "" ? [] : [text(time, "text-sub")], wide = INNER - (time === "" ? 0 : C.text * (1 + LAYOUT.letterSpacing) * time.length + space.s4);
   // 「訓練　噴火警報（居住地域）（続き）」は 1 行に入らない。入らない時は「（続き）」を付けない
   const more = isOneLine(`${title}（続き）`, C.headText, wide) ? `${title}（続き）` : title;
   const again = row(null, Q.head, [group("warn-title", [text(more)]), ...right], [], "warn-head");
   return volcanoes.flatMap((own, at) => {
-    const { code, name } = own.kind, level = LEVELS.get(code), fresh = volcanoes[at - 1]?.kind.code !== code, words = linesOf(own, nowMs), whole = space.s2 + Q.line * words.length <= room;
-    const sub = group("volcano-sub", [...(level == null ? [] : [text(`レベル${level}`, `volcano-level-${level}`)]), text(shrink(level == null ? name : name.replace(/^レベル\d（(.+)）$/, "$1"), 0, "", W.prefText))]), subRow = row(null, W.pref, [sub]);
-    const named = row(null, space.s2 + Q.line, [group("warn-first", [text(shrink(own.name, 6, "（続き）", C.text), BOLD)])]), cuts = whole ? [words] : [words.slice(0, 2), ...words.slice(2).map((word) => [word])];
-    return cuts.map((part, n) => ({ ...row(`${id}:${own.id}:${n}`, (at + n === 0 ? Q.head : 0) + (fresh && n === 0 ? W.pref : 0) + (n === 0 ? space.s2 : 0) + Q.line * part.length,
-      [...(at + n === 0 ? [group("volcano-head", [text(title, "warn-title"), ...right])] : []), ...(fresh && n === 0 ? [sub] : []), ...part],
-      at + n === 0 ? [] : n > 0 ? [again, subRow, named] : fresh ? [again] : [again, subRow]),
+    const { code, name, level } = own.kind, fresh = volcanoes[at - 1]?.kind.code !== code;
+    const sub = (words: string, keep: number, tail: string): ShellGroup => group("volcano-sub", [...(level == null ? [] : [text(`レベル${level}`, `volcano-level-${level}`)]), text(shrink(words, keep, tail, W.prefText, level == null ? INNER : INNER - LEVEL_BOX))]);
+    // 火山の途中からのページは、小見出しの字の所に火山の名前を出す。名前を別の行にすると、取消 2 枚と要約 2 枚の下で列の下の端を越える（P4-WCD-AC04 (5)）
+    const named = [again, row(null, W.pref, [sub(level == null ? `${name}${WIDE}${own.name}` : own.name, 6, "（続き）")])], first = at === 0 ? [] : fresh ? [again] : [again, row(null, W.pref, [sub(name, 0, "")])];
+    return linesOf(own, nowMs).map((words, n) => ({ ...row(`${id}:${own.id}:${n}`, n > 0 ? Q.line : (at === 0 ? Q.head : 0) + (fresh ? W.pref : 0) + space.s2 + Q.line,
+      n > 0 ? [words] : [...(at === 0 ? [group("volcano-head", [text(title, "warn-title"), ...right])] : []), ...(fresh ? [sub(name, 0, "")] : []), words], n > 0 ? named : first),
     ...(own.operation === "normal" ? { arrival: { set: newsId(own), groups: [newsId(own)] } } : {}) }));
   });
 }
-const NEWS = "volcano:", newsId = ({ id }: Volcano): string => NEWS + id;
+const newsId = ({ id }: Volcano): string => `volcano:${id}`;
 
 function cardsOf(snapshot: DisplayWireSnapshot, nowMs: number): (() => ShellCard)[] {
   const { volcanoes, summary, faulty } = volcanoesOf(snapshot), again = fetching(snapshot, ["volcano"]), make: (() => ShellCard)[] = [];
@@ -156,7 +155,7 @@ function cardsOf(snapshot: DisplayWireSnapshot, nowMs: number): (() => ShellCard
     if (own.length > 0) make.push(() => {
       const title = residential ? "噴火警報（居住地域）" : "火口周辺警報", id = `volcano:${operation}:${residential ? "residential" : "crater"}`, [first, recent, past] = PLACES.volcano[operation];
       const place = residential ? first : own.some((item) => isRecent(item, nowMs)) ? recent : past; // P4-VCC-D-PLACE
-      return { ...base, id, place, take: place, coveredName: prefix.trim() || title, forms: [{ head: [], body: bodyOf(own, id, prefix + title, operation === "normal" && again ? "再取得中" : "", roomOf(snapshot, nowMs), nowMs), maxPages: null, minBodyRows: 1 }] };
+      return { ...base, id, place, take: place, coveredName: prefix.trim() || title, forms: [{ head: [], body: bodyOf(own, id, prefix + title, operation === "normal" && again ? "再取得中" : "", nowMs), maxPages: null, minBodyRows: 1 }] };
     });
   }
   return make;
@@ -171,5 +170,5 @@ const volcanoCards: ShellCardSource = (snapshot, nowMs) => {
   return made.cards;
 };
 
-export { dayTime, isNews, isResidential, NEWS, newsId, recentVolcanoes, volcanoCards, volcanoesOf };
+export { dayTime, isNews, isResidential, newsId, recentVolcanoes, volcanoCards, volcanoesOf };
 export type { Volcano, Volcanoes };
