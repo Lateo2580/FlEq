@@ -747,7 +747,7 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const self = {
       take: (scene: Scene) => { snapshot = valueOf(scene); shell = receiveShell(input()); const found = warningArrivals(seen, snapshot); seen = found.seen; pages = arrivePages(pages, found, "warningNews"); draw(); return self; },
       run: (times: number) => { for (let i = 0; i < times; i++) { const last = pages; pages = nextPages(pages, draw(), eewLevels(snapshot)); draw(returned(last, pages)); } return self; },
-      press: (kind: "next" | "arrived") => { const press: PagePress = { kind, column: "right" }; pages = pressPages(pages, draw(), new Map(), press); draw(jumps(press)); return self; },
+      press: (kind: "next" | "resume" | "arrived") => { const press: PagePress = { kind, column: "right" }; pages = pressPages(pages, draw(), new Map(), press); draw(jumps(press)); return self; },
       // 右の列を押して手前へ上げる
       raise: () => { const drawn = draw(), card = drawn.cards.find((item) => item.column === "right" && item.layer === "middle" && item.dimmed); if (card == null) throw new Error("no dimmed card"); shell = reduceShell(shell, { kind: "press", frame: drawn, x: card.rect.x + 2, y: card.rect.y + card.rect.h - 2 }); draw(); return self; },
       panel: (open: boolean) => { panel = open; draw(); return self; },
@@ -787,20 +787,29 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const start = async () => { const shown = (await product()).take(base).run(40); expect(shown.at()[1]).toBeGreaterThan(2); return shown; };
     const shown = (await start()).take(live).take(ended);
     expect([shown.at().slice(0, 2), cancels(shown), shown.state().right]).toEqual([[false, 1], 2, { page: 0, seconds: -1, stopped: null }]);
-    // 13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時・設定の枠の開け閉めでは戻らない
+    // 13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時では戻らない
     expect([shown.run(12).at()[1], shown.run(1).at()[1], cancels(shown)]).toEqual([1, 2, 0]);
-    expect([shown.take(ended).at()[1], shown.panel(true).panel(false).at()[1], shown.take({ ...ended, eew: 1 }).at()[1]]).toEqual([2, 2, 2]);
-    // 枠を開いている間に下りた取消は、閉じた時に替わる
+    expect([shown.take(ended).at()[1], shown.take({ ...ended, eew: 1 }).at()[1]]).toEqual([2, 2]);
+    // 3 枚目の取消で手前へ戻り、2 枚に減ってもう 1 度下りた時は替わる
+    const again = (await start()).take(live).take(ended).run(13);
+    expect([again.at()[1], again.take({ ...ended, eew: 3 }).at()[0], again.take(ended).at()[1]]).toEqual([2, true, 1]);
+    // settlePages の境界（仮の覆い）: 列が見えない間に下りた取消は、見えた時に替わる。製品では、速報か取消の在る間は設定の枠を開けない
     const behind = (await start()).take(live).panel(true).take(ended), held = behind.at()[1];
     expect([Number(held) > 2, behind.panel(false).at()[1]]).toEqual([true, 1]);
-    // 止めた列は替わらず、後から再開しても戻らない
+    // 止めた列は替わらず、押して再開しても、10 分で自動に戻っても、その取消では 1 ページ目へ替わらない（base の新着が残っているので、行き先はそのページ）
     const stopped = (await start()).press("next"), page = stopped.at()[1];
     expect([stopped.take(live).take(ended).at()[1], cancels(stopped)]).toEqual([page, 0]);
+    expect([Number(stopped.press("resume").at()[1]) > 1, stopped.state().right?.stopped]).toEqual([true, null]);
+    const auto = (await start()).press("next").take(live).take(ended).run(599);
+    expect([auto.state().right?.stopped == null, auto.run(2).state().right?.stopped, Number(auto.at()[1]) > 1]).toEqual([false, null, true]);
     // 取消が全部のページに出る時は替わらない
     const narrow = (await product()).take({ special: 1 }).run(40), kept = narrow.at()[1];
     expect([narrow.take({ special: 1, eew: 2 }).take({ special: 1, eew: 2, cancel: true }).at()[1], cancels(narrow), Number(kept) > 1]).toEqual([kept, 2, true]);
-    // 同じ描画の新着は順番待ちになり、そのページの番で明るくなる
-    const news = (await start()).take(live).take({ ...ended, weather: "43" }), to = news.page(`warn:${OSHIMA}:3`);
+    // 全部のページに出ていた取消が、要約が増えて 1 ページ目だけになった時は替わらない
+    const grown = (await product()).take({ ...base, land: "" }).take({ ...live, land: "" }).take({ ...ended, land: "" }).run(40), stay = grown.at()[1], all = cancels(grown);
+    expect([Number(stay) > 1, all, grown.take(ended).at()[1], cancels(grown)]).toEqual([true, 2, stay, 0]);
+    // 取消が下りた時に、速報に隠れていた間の新着も順番待ちになり、そのページの番で明るくなる
+    const news = (await start()).take(live).take({ ...live, weather: "43" }).take({ ...ended, weather: "43" }), to = news.page(`warn:${OSHIMA}:3`);
     expect([to > 1, news.at()]).toEqual([true, [false, 1, false, true]]);
     expect(news.run(13 + 12 * (to - 2)).at().slice(1, 3)).toEqual([to, true]);
   });
