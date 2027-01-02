@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "0cbdbe6162bdcd26613f9562ebb7d90627aa7147366dfd7aee431b9400737f42",
+    "sha256": "5915d2489d3f2bdcdc1d918e17920b492f76846cbdfec664e27f8f218c0d7f7c",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -270,7 +270,7 @@
       },
       {
         "id": "P4-RYD-AC05",
-        "requirement": "計算の量。右の列の割りは、通常だけで 1 回、取消を 1 ページ目だけにした形で 1 回、訓練・試験を足した形で 1 回の、3 回まで。1 回の中の回数は今の上限（P4-DS-RES-02 の k＋2 回）のまま。カードどうし・行どうしの総当たりは無い。動いたかの比べは、通常のカードの行の数だけ。カードと範囲が変わらない間は、前の割りを使い回す（今のまま）。左の列は今と同じ 1 回",
+        "requirement": "計算の量。右の列の割りは、通常だけで 1 回、取消を 1 ページ目だけにした形で 1 回、それでも入らなければ箱だけの形で 2 回（取消を全部のページに出す形と、1 ページ目だけの形）、訓練・試験を足した形で 1 回の、5 回まで。1 回の中の回数は今の上限（P4-DS-RES-02 の k＋2 回）のまま。カードどうし・行どうしの総当たりは無い。動いたかの比べは、通常のカードの行の数だけ。カードと範囲が変わらない間は、前の割りを使い回す（今のまま）。左の列は今と同じ 1 回",
         "evidenceRefs": [
           "reconstruction/src/display/screen/layout.ts",
           "reconstruction/contracts/p4-display-shell.json"
