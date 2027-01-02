@@ -1866,7 +1866,7 @@ it("P4-SET-T03: publishes an unchanged value at once only when the projection is
   expect([saved, again].map(({ snapshot, urgent }) => [snapshot.sequence - first.snapshot.sequence, snapshot.host.scale, urgent])).toEqual([[1, 80, true], [2, 80, true]]);
 });
 
-// P4-EHR-T02 受入条件（P4-EHR-AC04）: 続いている警報 → 設定した地域（770）に予測がある続いている予報 → ふつうの予報、の順に先に出す。場面はどれも合成
+// P4-EHR-T02 受入条件（P4-EHR-AC04）: 続いている警報 → 設定した地域（770）に予測がある続いている予報 → 最終報で初めて 770 に予測が出た報（作者の答え P4-EHR-D-HOME-FINAL・LIVE-TO-FINAL・LIVE-OR-HOME-FINAL）→ ふつうの予報、の順に先に出す。場面はどれも合成
 describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area comes after the continuing warnings and before the other forecasts", () => {
   const AREAS = { areas: [["622", "3", "3", "00"], ["770", "3", "3", "00"]] } as const;
   const home = (index: number, seconds: number, serial = 1): Scene => (screen) => screen.eew(forecastOf(index, seconds, { ...AREAS, serial }), "VXSE45");
@@ -1886,12 +1886,18 @@ describe("P4-EHR-T02 acceptance / P4-EHR-AC04: a forecast with the home area com
     ["the waiting forecast 7 is a warning in the middle of the publish and ends as a home forecast after the new home forecast 8", [...five, fc(6, 6), fc(7, 7)], [[warn(7, 10, 2), home(8, 11), home(7, 12, 3)]], "123458", "67"],
     ["the home forecast 7 waits, and comes out as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10)]], "234567", ""],
     ["the waiting forecast 7 gets the home area", [...forecasts, fc(7, 7)], [[home(7, 10, 2)]], "234567", "1"],
-    ["the waiting forecast 7 gets the home area in its final, and keeps waiting", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "123456", "7"],
-    ["the seventh is a home final, and waits", forecasts, [[homeFinal(7, 10, 1)]], "123456", "7"],
-    ["a forecast taken off its card comes in as a home final with the first warning of the shown 5: the warning final 5 stays", [warn(1, 1), warn(2, 2), warn(3, 3), warn(4, 4), fc(5, 5), fc(6, 6), fcFinal(6, 7), fc(7, 8)], [[warnFinal(5, 10), homeFinal(6, 11, 3)], [homeFinal(6, 10, 3), warnFinal(5, 11)]], "123457", ""],
+    ["the waiting forecast 7 gets the home area in its final, and takes the oldest forecast 1", [...forecasts, fc(7, 7)], [[homeFinal(7, 10)]], "234567", "1"],
+    ["the seventh is a home final, and takes the oldest forecast 1", forecasts, [[homeFinal(7, 10, 1)]], "234567", "1"],
+    ["two home finals in one publish take two forecasts, not each other", forecasts, [[homeFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), homeFinal(7, 11)]], "345678", "12"],
+    ["a new forecast 8 waits behind the home final 7", [...forecasts, homeFinal(7, 10)], [[fc(8, 14)]], "234567", "18"],
+    ["a new warning 8 takes the home final 7, not the continuing home forecast 5", [...five.slice(0, 4), home(5, 5), fc(6, 6), homeFinal(7, 10)], [[warn(8, 14)]], "123458", "6"],
+    ["a new home forecast or a warning final 8 takes the home final 7", [...five, fc(6, 6), homeFinal(7, 10)], [[home(8, 14)], [warnFinal(8, 14)]], "123458", "6"],
+    ["the last forecast card goes to the warning final 7, not to the home final 8", [...five, fc(6, 6), fc(7, 7), fc(8, 8)], [[warnFinal(7, 10), homeFinal(8, 11)], [homeFinal(8, 10), warnFinal(7, 11)]], "123457", "68"],
+    ["a shown home forecast 6 that turns final is an ordinary final: the new forecast 7 takes it", [...forecasts.slice(0, 5), home(6, 6), homeFinal(6, 10)], [[fc(7, 14)]], "123457", ""],
+    ["a forecast taken off its card comes in as a home final with the first warning of the shown 5: the warning final 5 stays", [warn(1, 1), warn(2, 2), warn(3, 3), warn(4, 4), fc(5, 5), fc(6, 6), fcFinal(6, 7), fc(7, 8)], [[warnFinal(5, 10), homeFinal(6, 11, 3)], [homeFinal(6, 10, 3), warnFinal(5, 11)]], "123456", "7"],
     ["the waiting home forecast 7 turns warning final as 1 is cancelled", [...five, warn(6, 6), home(7, 7)], [[cancelled(1, 10), warnFinal(7, 11)], [warnFinal(7, 10), cancelled(1, 11)]], "234567", ""],
     ["one free slot goes to the later warning 0 before the home forecast 9", [...queue(500), warn(10, 505)], [[expiring(601)]], "023456", "789"],
-    ["two free slots go to the home forecast 9 and the earlier forecast 7, before the home final 8", queue(0), [[expiring(601)]], "345679", "8"],
+    ["two free slots go to the home forecast 9 and the home final 8, before the earlier forecast 7", queue(0), [[expiring(601)]], "345689", "7"],
   ])("%s", async (_name, setup, orders, shown, waiting) => settle(setup, orders, shown, waiting, "770"));
 
   // 最終報で初めて警報になったカード（作者の答え 2027-01-01「外さない」）。6 を外せるのは続いている警報だけで、ほかに外せるカードが無い時だけ。
