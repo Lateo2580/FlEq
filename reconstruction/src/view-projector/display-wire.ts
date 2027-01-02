@@ -318,8 +318,8 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (end != null && sortOf(start) !== sortOf(end) && !(start?.kind === "final" && late)) resorted = true; // 最終報のまま警報に替わっただけなら、外せるカードは増えない
     if (end != null && !isTrainingKey(key) && !state.letters.has(key)) {
       if (late) lateFinals.push(key);
-      // 外れた地震は、カードにも待ちにも無い事で分かる。最終報でも取消でもない報か、上の最終報が届いたら待ちに戻す（P4-ER-AC01・AC03）。新しい家の最終報も待ちから入れる。届いた所で入れると、同じ公開の次の地震に外され、1 度も出ない（P4-EHR-AC04 (9)）。
-      if (late && !end.warning || start != null && (late || end.kind === "live")) state.waiting.set(key, true);
+      // 外れた地震は、カードにも待ちにも無い事で分かる。最終報でも取消でもない報か、上の最終報が届いたら待ちに戻す（P4-ER-AC01・AC03）。上の最終報は、新しい地震でも待ちから入れる。届いた所で入れると、同じ公開の次の地震に外され、1 度も出ない（P4-EHR-AC04 (9)）。
+      if (late || start != null && end.kind === "live") state.waiting.set(key, true);
     }
     const terminal = subjectsOf(key).find((subject) => kindOf(subject) === "final" || kindOf(subject) === "cancel");
     const ended = terminal == null || state.closed.has(key) ? undefined : touch.startEnded?.cancel === (kindOf(terminal) === "cancel") ? touch.startEnded : touch.ended;
@@ -382,7 +382,7 @@ function projectEew(projection: EewProjection | null, changes: readonly Change[]
     if (state.waiting.has(best!)) break;
   }
   // 残る警報と家の最終報は、この公開で入れた警報と家の最終報を外さずに入れる（P4-ER-AC03 (3)）。
-  const entered = (key: string): boolean => !shownBefore.has(key) && waitRank(state, key) === 2;
+  const entered = (key: string): boolean => !shownBefore.has(key) && [2, 3].includes(waitRank(state, key));
   for (const key of lateFinals.sort((left, right) => waitOrder(state, left, right))) if (state.waiting.has(key)) placeEew(state, key, entered);
   for (const key of touched.keys()) {
     const winner = cardEntry(state, key);
@@ -475,11 +475,11 @@ function placeEew(state: EewProjection, key: string, keep: (item: string) => boo
   if (demoted) state.waiting.set(victim, true);
   showEew(state, key);
 }
-// 待ちの順（P4-ER-AC01 (4)、P4-EHR-AC04 (5)）: 続いている警報 0 → 家の報 1 → 警報と家の最終報 2 → ほかの通常（予報と取消）3 → 訓練・試験 4、同じなら初めて受けた順。
+// 待ちの順（P4-ER-AC01 (4)、P4-EHR-AC04 (5)）: 続いている警報 0 → 家の報 1 → 警報の最終報 2 → 家の最終報 3 → ほかの通常（予報と取消）4 → 訓練・試験 5、同じなら初めて受けた順。
 function waitRank(state: EewProjection, key: string): number {
-  if (isTrainingKey(key)) return 4;
+  if (isTrainingKey(key)) return 5;
   const entry = cardEntry(state, key);
-  return entry?.leads !== true ? 3 : entry.header.final ? 2 : entry.header.warning ? 0 : 1;
+  return entry?.leads !== true ? 4 : (entry.header.final ? 2 : 0) + (entry.header.warning ? 0 : 1);
 }
 function waitOrder(state: EewProjection, left: string, right: string): number {
   return waitRank(state, left) - waitRank(state, right) || (state.arrival.get(left) ?? 0) - (state.arrival.get(right) ?? 0);
