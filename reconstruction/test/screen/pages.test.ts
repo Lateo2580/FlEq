@@ -730,7 +730,7 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
   const OSHIMA = "1336100", SLIDE = `warn:${OSHIMA}:9`;
   // weather は大島町の種別の番号、eew は緊急地震速報の枚数（left は 3 枚目を左の列に置く）と取消か、special は大雨特別警報の都道府県の数。47 都道府県の暴風警報で、いつも 2 ページ以上になる
   type Scene = Readonly<{ weather?: string; land?: string | "summary"; eew?: number; cancel?: boolean; left?: boolean; warning?: boolean; special?: number; wide?: boolean }>; // wide は、震源の名前が 2 行の取消と、大雨・高潮・土砂災害の特別警報（取消を 1 ページ目だけにしないと小さいカードが入らない）
-  async function product() {
+  async function product(opening: Scene = {}) { // opening の警報は、新着に数えない
     const [base] = await receive("77_01_26_240613_VXSE45"), { eew, weatherCurrent, landslide } = base.current, [model] = eew.wire.cards, blank = { time: "2026-09-21T12:00:00+09:00", op: "normal" };
     const valueOf = ({ weather = "", land = "", eew: count = 0, cancel = false, left = false, warning = false, special = 0, wide = false }: Scene): DisplayWireSnapshot => {
       const areas = Array.from({ length: 47 }, (_, i) => String(i + 1).padStart(2, "0")).map((pref) => ({ ...blank, k: "weatherCurrent.area", facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: [[`${pref}99900`, null, Number(pref) <= special ? (wide ? "33 38 39" : "33") : "05"], ...(pref === "13" && weather !== "" ? [[OSHIMA, null, weather]] : [])] }] }));
@@ -754,7 +754,7 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
       at: () => { const mark = markOf(), drawn = draw(); return [drawn.rightHidden === true, (mark?.page ?? 0) + 1, drawn.cards.some((card) => card.rows.some((row) => row.token === "warn-row-lit")), mark?.arrived != null]; },
       page: (id: string) => (draw().rowPages[id] ?? -1) + 1, state: () => pages, shell: () => shell, frame: () => draw(),
     };
-    return self.take({});
+    return self.take(opening);
   }
 
   it("製品の画面で、見えていない間を決める 4 つと、上げた列", async () => {
@@ -784,7 +784,7 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
   it("P4-RYD-T04: 1 ページ目だけの取消が下りると、止めていない列だけが 1 ページ目へ替わる", async () => {
     const base: Scene = { special: 14, land: "summary", wide: true }, live: Scene = { ...base, eew: 2 }, ended: Scene = { ...live, cancel: true };
     const cancels = (shown: Awaited<ReturnType<typeof product>>) => shown.frame().cards.filter((card) => card.id.startsWith("eew:")).length;
-    const start = async () => { const shown = (await product()).take(base).run(40); expect(shown.at()[1]).toBeGreaterThan(2); return shown; };
+    const start = async () => { const shown = (await product(base)).run(40); expect(shown.at()[1]).toBeGreaterThan(2); return shown; };
     const shown = (await start()).take(live).take(ended);
     expect([shown.at().slice(0, 2), cancels(shown), shown.state().right]).toEqual([[false, 1], 2, { page: 0, seconds: -1, stopped: null }]);
     // 13 回目の処理で 2 ページ目へ進み、同じ取消の受け直し・1 枚が消えた時では戻らない
@@ -796,22 +796,26 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     // settlePages の境界（仮の覆い）: 列が見えない間に下りた取消は、見えた時に替わる。製品では、速報か取消の在る間は設定の枠を開けない
     const behind = (await start()).take(live).panel(true).take(ended), held = behind.at()[1];
     expect([Number(held) > 2, behind.panel(false).at()[1]]).toEqual([true, 1]);
-    // 止めた列は替わらず、押して再開しても、10 分で自動に戻っても、その取消では 1 ページ目へ替わらない（base の新着が残っているので、行き先はそのページ）
+    // 止めた列は替わらず、押して再開しても、10 分で自動に戻っても、その取消では替わらない
     const stopped = (await start()).press("next"), page = stopped.at()[1];
     expect([stopped.take(live).take(ended).at()[1], cancels(stopped)]).toEqual([page, 0]);
-    expect([Number(stopped.press("resume").at()[1]) > 1, stopped.state().right?.stopped]).toEqual([true, null]);
+    expect([stopped.press("resume").at()[1], stopped.state().right?.stopped]).toEqual([page, null]);
     const auto = (await start()).press("next").take(live).take(ended).run(599);
-    expect([auto.state().right?.stopped == null, auto.run(2).state().right?.stopped, Number(auto.at()[1]) > 1]).toEqual([false, null, true]);
+    expect([auto.state().right?.stopped == null, auto.run(2).state().right?.stopped, auto.at()[1]]).toEqual([false, null, page]);
     // 取消が全部のページに出る時は替わらない
-    const narrow = (await product()).take({ special: 1 }).run(40), kept = narrow.at()[1];
+    const narrow = (await product({ special: 1 })).run(40), kept = narrow.at()[1];
     expect([narrow.take({ special: 1, eew: 2 }).take({ special: 1, eew: 2, cancel: true }).at()[1], cancels(narrow), Number(kept) > 1]).toEqual([kept, 2, true]);
     // 全部のページに出ていた取消が、要約が増えて 1 ページ目だけになった時は替わらない
-    const grown = (await product()).take({ ...base, land: "" }).take({ ...live, land: "" }).take({ ...ended, land: "" }).run(40), stay = grown.at()[1], all = cancels(grown);
+    const grown = (await product({ ...base, land: "" })).take({ ...live, land: "" }).take({ ...ended, land: "" }).run(40), stay = grown.at()[1], all = cancels(grown);
     expect([Number(stay) > 1, all, grown.take(ended).at()[1], cancels(grown)]).toEqual([true, 2, stay, 0]);
-    // 取消が下りた時に、速報に隠れていた間の新着も順番待ちになり、そのページの番で明るくなる
-    const news = (await start()).take(live).take({ ...live, weather: "43" }).take({ ...ended, weather: "43" }), to = news.page(`warn:${OSHIMA}:3`);
-    expect([to > 1, news.at()]).toEqual([true, [false, 1, false, true]]);
-    expect(news.run(13 + 12 * (to - 2)).at().slice(1, 3)).toEqual([to, true]);
+    // 速報に隠れていた間の新着が在れば、そのページが先。取消は、受け直しでも割り込まず、1 ページ目の番で出る（作者の答え P4-RYD-D-NEWS-FIRST）
+    const hit: Scene = { ...ended, weather: "43" }, news = (await start()).take(live).take({ ...live, weather: "43" }).take(hit), to = news.page(`warn:${OSHIMA}:3`), count = news.frame().pageCount.right;
+    expect([to > 1, news.at(), cancels(news)]).toEqual([true, [false, to, true, false], 0]);
+    expect(news.take(hit).run(12).take(hit).at()[1]).toBe(to);
+    expect([news.run(1 + 12 * (count - to)).at()[1], cancels(news)]).toEqual([1, 2]);
+    // 順番待ちの新着が残っている時も、取消では替わらない
+    const queue = (await start()).take({ ...base, special: 15, weather: "43" }), now = queue.at();
+    expect([Number(now[1]) > 1, now[3], queue.take({ ...live, special: 15, weather: "43" }).take({ ...ended, special: 15, weather: "43" }).at()[1], cancels(queue)]).toEqual([true, true, now[1], 0]);
   });
 
   it("製品の画面で、土砂災害だけが読めない間の大島町", async () => {

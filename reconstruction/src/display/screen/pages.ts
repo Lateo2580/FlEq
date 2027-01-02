@@ -126,7 +126,7 @@ function lightRows({ wait, lit }: News, pageOf: (id: string) => number | undefin
 // first は「再開」「新着あり」を押した列と自動に戻った列で、その場の描画だけが渡す（P4-SC3-AC06）。状態に残すと、描く前に届いた値や覆いの解除まで、押した時の決まりで扱ってしまう
 function settlePages(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: readonly ShellColumn[], back = false, level = -1): PageState {
   const settled = settleTsunami(settleLeft(last, drawn, next, first.includes("left")), next, back, level), fresh = freshCancel(last, next);
-  return { ...settleWarnings(fresh ? { ...settled, right: { page: 0, seconds: -1, stopped: null } } : settled, next, first.includes("right"), fresh), ...cancelsOf(last, next) };
+  return { ...settleWarnings(fresh ? { ...settled, right: { page: 0, seconds: -1, stopped: null } } : settled, next, first.includes("right")), ...cancelsOf(last, next) };
 }
 function settleLeft(last: PageState, drawn: ShellFrame | null, next: ShellArranged, first: boolean): PageState {
   const { news } = last;
@@ -162,18 +162,17 @@ function settleTsunami(last: PageState, next: ShellArranged, back: boolean, leve
 }
 
 // ---- 右の列の警報の新着（P4-WARNING-ARRIVE-001）。rowPages に無い組は据え置く（P4-WNA-D-FREEZE）----
-// 1 ページ目だけに出る取消のカードが新しく下りたか（P4-RYD-AC02 (5)）。止めた列は替えない
-const freshCancel = ({ cancels, right }: PageState, { lowered, rightHidden }: ShellArranged): boolean => rightHidden !== true && right?.stopped == null && lowered?.once === true && lowered.ids.some((id) => cancels?.includes(id) !== true);
+// 1 ページ目だけに出る取消のカードが新しく下り、まだ出ていない警報の新着が無いか（P4-RYD-AC02 (5)、P4-RYD-D-NEWS-FIRST）。止めた列は替えない
+const freshCancel = ({ cancels, right, warningNews }: PageState, { lowered, rightHidden, rowPages }: ShellArranged): boolean => rightHidden !== true && right?.stopped == null && warningNews?.wait.some(({ id }) => rowPages[id] != null) !== true && lowered?.once === true && lowered.ids.some((id) => cancels?.includes(id) !== true);
 // 見えない間は足さず、手前へ戻ったカードだけを忘れる。次に見えた時と、もう 1 度下りた時に、新しいと見るため
 const cancelsOf = ({ cancels = [] }: PageState, { lowered, rightHidden }: ShellArranged): Pick<PageState, "cancels"> => { const ids = (lowered?.ids ?? []).filter((id) => rightHidden !== true || cancels.includes(id)); return ids.length === 0 ? { cancels: undefined } : { cancels: ids }; };
 const rightPage = (last: PageState, { pageCount }: ShellArranged): number => Math.min(last.right?.page ?? 0, pageCount.right - 1);
-// cancelled の時は取消のページを出し、候補の新着は順番待ちにする（P4-RYD-D-CANCEL-FIRST）
-function settleWarnings(last: PageState, next: ShellArranged, first: boolean, cancelled: boolean): PageState {
+function settleWarnings(last: PageState, next: ShellArranged, first: boolean): PageState {
   const { warningNews: news, right } = last;
   if (news == null || next.rightHidden === true) return last;
   const pageOf = (id: string): number | undefined => next.rowPages[id], count = next.pageCount.right, held = count > 1 && right?.stopped != null;
   // 止めた列は、押した時（first）だけ替える。押した時は、順番待ちも行き先にする（P4-WNA-AC04 (1)・AC06 (1)(3)(4)）
-  const due = cancelled || held && !first ? [] : news.wait.flatMap((item) => (first || item.due ? pageOf(item.id) ?? [] : [])), page = due.length > 0 ? Math.min(...due) : rightPage(last, next);
+  const due = held && !first ? [] : news.wait.flatMap((item) => (first || item.due ? pageOf(item.id) ?? [] : [])), page = due.length > 0 ? Math.min(...due) : rightPage(last, next);
   const stays = (id: string): boolean => (pageOf(id) ?? page) === page;
   const shown = first && page !== rightPage(last, next) ? news.lit.filter(({ id }) => stays(id)) : news.lit;
   const { wait, lit } = lightRows({ ...news, lit: shown }, pageOf, page, false, stays), on = new Set([...wait, ...lit].map(({ id }) => id));
