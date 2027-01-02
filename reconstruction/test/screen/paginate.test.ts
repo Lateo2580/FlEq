@@ -138,6 +138,9 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     expect(full.pages[1].cards.map((slice) => slice.id)).toEqual(["A", "B", "S", "W"]);
   });
 
+  const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
+    shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: true, map: null } as unknown as ShellFrameInput;
+
   // P4-QCD-T03 契約境界（P4-QCD-AC05・AC06）: 本文を、カードの出る先頭の N ページで切る
   it("P4-QCD-T03: keepPages は後ろの行をどのページにも出さず、形の選びにも数えない", () => {
     const keep = (body: ReturnType<typeof rows>, minBodyRows = 1, keepPages: number | undefined = 5) => ({ ...form(90, body, null, minBodyRows), keepPages });
@@ -153,8 +156,6 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     // frame を通す。値だけが違う 2 つの入力で前の割りを返さず、1 以上の整数でない値のカードは出さない
     const framed = (keepPages: number) => {
       registry.list = [{ source: () => [() => mayHideQ(keep(long, 1, keepPages))], max: 1, title: "試験" }];
-      const input = { state: { snapshot: { current: { eew: { wire: { omitted: 0 } } } }, unsupported: false, changed: [], detail: null }, nowMs: 0, page: { left: 0, right: 0 }, stopped: { left: false, right: false }, innerPage: {},
-        shell: { open: false, raised: [], rightRaised: false, rightCards: false, eew: [], report: [], base: [] }, silent: true, map: null } as unknown as ShellFrameInput;
       const frame = screenFrame(input);
       return [frame.cards.length, frame.pageCount.left, frame.diagnostics];
     };
@@ -274,5 +275,15 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const alone = idsOf(check("right", [drill, bodied("試験", 12, ...Array.from({ length: 9 }, () => 106)), ended]));
     expect([alone.length > 1, alone.every(([first]) => first === "訓練の取消")]).toEqual([true, true]);
     for (const list of [full.filter(({ id }) => id !== "小"), full, [low(0), ...full.slice(2), danger]]) expect(idsOf(check("right", list)).every((ids) => ids.includes("取消0"))).toBe(true);
+  });
+
+  // P4-WCD-T04 契約境界（P4-WCD-AC04 (4)）: 最後に見る形は、取消を 1 ページ目だけにしても入らない時だけ。その時の取消は、入るなら全部のページ
+  it("P4-WCD-T04: lastForms は、取消を 1 ページ目だけにする事より後に見る", () => {
+    const last = (height: number, end = 135.5) => ({ ...small(height), lastForms: [form(end, [], null, 0)] }), lost = [low(0), low(1), flat("要約", 1, 173), last(210.5), special];
+    expect(check("right", [low(0), low(1), flat("要約", 1, 173), last(135.5, 90), special, danger])).toEqual(check("right", [...full, danger]));
+    expect([check("right", lost), check("right", [...lost, danger])]).toEqual([check("right", full), check("right", [...full, danger])]);
+    // frame は、lastForms だけが違う値で前の割りを返さず、形でない値のカードは出さない
+    const heights = (own: unknown) => { registry.list = [{ source: () => [() => ({ ...small(1100), lastForms: own }) as ShellCard], max: 1, title: "試験" }]; const { cards, diagnostics } = screenFrame(input); return [cards.map(({ rect: { h } }) => h), diagnostics.length]; };
+    expect([heights([form(200, [], null, 0)]), heights([form(300, [], null, 0)]), heights("字")]).toEqual([[[200], 0], [[300], 0], [[], 1]]);
   });
 });

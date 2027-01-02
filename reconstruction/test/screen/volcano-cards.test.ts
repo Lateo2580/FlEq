@@ -181,6 +181,11 @@ describe("P4-VCC-T03 the cards from hand-made values", () => {
     }
   });
 
+  it("leaves only the boxes, with the river and the volcano, before the small card is lost", () => {
+    const pages = divide({ special: "32 33 35 36 37 38", landslide: "summary", flood: [["川", "06-03T08:20:00"], ["沢", "06-03T08:00:00"]], volcanoes: [hakone("06-03T08:10:00"), hakone("06-03T08:05:00", "浅間山")] });
+    for (const { cards } of pages) expect(cards.filter(({ id }) => id === "warning:small").map(({ rows: own }) => wordsOf(own).slice(-1))).toEqual([["レベル5氾濫 噴火警報"]]);
+  });
+
   it("drops only the broken volcano, and says so", () => {
     const bad = (key: string, value: unknown) => ({ ...volcano("壊れた山", quiet), [key]: value }), facts = (more: object) => volcano("壊れた山", { ...quiet, facts: { ...more } });
     for (const broken of [bad("facts", null), bad("lists", null), bad("texts", 1), bad("warned", { land: ["x", null] }), bad("warned", "2026"), bad("warned", []), bad("warned", { land: [1] }), bad("warned", { land: [1, null, 2] }), bad("warned", { sea: "x" }), bad("op", "ほか"), bad("unread", undefined), bad("marks", null), facts({ "landKind.code": 13 }), facts({ volcanoName: 1 }), facts({ truncated: null })]) {
