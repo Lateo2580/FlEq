@@ -167,7 +167,7 @@ function homeOf({ current, host }: DisplayWireSnapshot, weather: ReturnType<type
   const sent = (value: Parameters<typeof sentHome>[0]) => { try { return sentHome(value); } catch { faulty = true; return { time: null, kinds: [] }; } };
   const own = weather?.summary == null ? weather?.cities.filter((item) => item.operation === "normal" && item.city === city) ?? [] : [sent(current.weatherCurrent)];
   let office = landslide?.offices.get(cityKey("normal", city));
-  if (landslide?.summary != null) { const { time, kinds: [kind] } = sent(current.landslide); if (kind != null) office = { operation: "normal", city, kind, time }; }
+  if (landslide?.summary != null) { const { time, kinds } = sent(current.landslide), kind = kinds.find((item) => level(item) >= 0); if (kind != null) office = { operation: "normal", city, kind, time }; }
   const { kinds, held, from } = pickKinds(own.flatMap((item) => item.kinds), office, at), shown = kinds.filter(isShown);
   const times = [...own.filter((item) => item.kinds.some((kind) => (level(kind) < 0 ? isShown(kind) : kind.code === held?.code && shown.some(({ code }) => code === kind.code)))), ...(from == null ? [] : [from])];
   return { kinds: shown, times: times.flatMap(({ time }) => time ?? []), faulty };

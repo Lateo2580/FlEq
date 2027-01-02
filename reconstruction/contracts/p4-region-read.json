@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "e2e0d9cacdcbe3d88a298939dc2f924af6f94e70",
-    "sha256": "3c98c9d57b6feccef102c81f252cb7aac6ab6acfe288d315f5d3034078b0bf78",
+    "sha256": "1a11fe1cec7a56cd77adb269659e52040ee49a2954da329b2db5ca189e7cce9e",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -237,7 +237,7 @@
       },
       {
         "id": "P4-RGN-AC04",
-        "requirement": "画面へ送る値。(1) 新しい経路の snapshot の欄 host に、欄 home を 1 つ足す。未設定なら欄そのものが無い。「表に無い」なら字 \"notFound\"。決まった時は {pref, city, weather, eew, tsunami}。pref（2 桁）・city・eew は番号の字、weather は番号の字か null、tsunami は番号の字の並び（0〜2 個） (2) 名前と設定の字は送らない（名前は画面が area-names.ts から引く） (3) 起動の最初の公開（保存を読み戻した時を含む）から載り、起動している間は変わらない。この欄を理由に公開しない (4) 読む側の決まり: 欄が無い時は「未設定」、\"notFound\" と weather の null は「設定は在るが決まらない」。後の 2 つを、警報が出ていない事や未設定と同じに見せない（例外: 設定した地域のカードは、どちらも知らせを出さず、同じに見える。作者の答え 2027-01-02、P4-HOME-AREA-CARD-001 の D-NOTFOUND・D-WEATHER-NULL）。値を渡さない起動（fleq replay と、試験で host か runtime だけを起こす時）と、この配送より前の FlEq では、欄が無い (5) 共通部に置くので、気象などの 9 分野が要約になっても欄は残る。残るのは番号だけで、その市に出ている種別は残らない（outOfScope の 1 つ目） (6) 射影の入力でも同じ値が読める (7) 今ある failure・lostFrameAt・faults の値と公開のきっかけ、古い経路の値は変えない。wire の版は p4-display-wire-v3 のまま。共通部の最大は P4-RGN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
+        "requirement": "画面へ送る値。(1) 新しい経路の snapshot の欄 host に、欄 home を 1 つ足す。未設定なら欄そのものが無い。「表に無い」なら字 \"notFound\"。決まった時は {pref, city, weather, eew, tsunami}。pref（2 桁）・city・eew は番号の字、weather は番号の字か null、tsunami は番号の字の並び（0〜2 個） (2) 名前と設定の字は送らない（名前は画面が area-names.ts から引く） (3) 起動の最初の公開（保存を読み戻した時を含む）から載り、起動している間は変わらない。この欄を理由に公開しない (4) 読む側の決まり: 欄が無い時は「未設定」、\"notFound\" と weather の null は「設定は在るが決まらない」。後の 2 つを、警報が出ていない事や未設定と同じに見せない（例外: 設定した地域のカードは、どちらも知らせを出さず、同じに見える。作者の答え 2027-01-02、P4-HOME-AREA-CARD-001 の D-NOTFOUND・D-WEATHER-NULL）。値を渡さない起動（fleq replay と、試験で host か runtime だけを起こす時）と、この配送より前の FlEq では、欄が無い (5) 共通部に置くので、気象などの 9 分野が要約になっても欄は残る。この欄に残るのは番号だけ。その市に出ている種別は、気象と土砂災害の要約に付く別の欄に残る（P4-HOME-AREA-CARD-001 の AC06） (6) 射影の入力でも同じ値が読める (7) 今ある failure・lostFrameAt・faults の値と公開のきっかけ、古い経路の値は変えない。wire の版は p4-display-wire-v3 のまま。共通部の最大は P4-RGN-RES-01 で、P4-DW-T01 と P4-DC-T07 が通る",
         "evidenceRefs": [
           "reconstruction/contracts/p4-display-wire.types.ts",
           "reconstruction/contracts/p4-display-wire-max.mjs",

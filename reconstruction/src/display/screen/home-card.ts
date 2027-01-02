@@ -7,7 +7,7 @@ import { areaName } from "./area-names.js";
 import { fits, lines } from "./eew-cards.js";
 import { lineToken } from "./map.js";
 import { LAYOUT } from "./tokens.js";
-import { cutWords, dayWord, folded, half, heightOf, lowCard, lowestHeight, NAMES, rank, timeOf, wide } from "./tsunami-cards.js";
+import { cutWords, dayWord, folded, half, heightOf, lowCard, lowestHeight, NAMES, rank, reported, timeOf, wide } from "./tsunami-cards.js";
 import { fetching, sortTags } from "./warning-cards.js";
 import { ADVISORIES, CLASSES, warningsOf } from "./warnings.js";
 import type { WarningClass, WarningKind } from "./warnings";
@@ -38,12 +38,13 @@ function joined(words: readonly string[], size: number): string[] {
 // 区分の字が表に無ければ、出ていない事と同じに見せず、読めない値にする（AC05 (5)）
 const isWarned = (kind: Sea["kind"]): boolean => { if (!Object.hasOwn(NAMES, kind)) throw new TypeError("P4-HAC-AC05: 津波の区分を読めない"); return rank(kind) > 0; };
 function seasOf({ current: { tsunami: { wire } } }: DisplayWireSnapshot, zones: readonly string[]): Sea[] {
-  const reports = wire.forecasts.filter((report) => report.operation === "normal"), classes = new Map(wire.composites[0]?.forecast);
+  // 新しい報が先。区分だけで並べ直した後も、同じ区分の中にこの順が残る
+  const reports = wire.forecasts.filter((report) => report.operation === "normal").sort((a, b) => reported(b) - reported(a)), classes = new Map(wire.composites[0]?.forecast);
   return zones.flatMap((code) => {
     const rows = reports.flatMap(({ rows, reportTime }) => rows.filter((item) => item.c === code && isWarned(item.k)).map((item): Sea => {
       const at = timeOf(reportTime);
       return { name: "別の津波", kind: item.k, height: heightOf(item.h)?.text ?? "", raw: item.first.raw, condition: cutWords(item.first.cond), at: at == null ? null : `${at.day} ${at.clock}` };
-    })).sort((a, b) => rank(b.kind) - rank(a.kind) || ((a.at ?? "") < (b.at ?? "") ? 1 : -1));
+    })).sort((a, b) => rank(b.kind) - rank(a.kind));
     // 届かない報にだけ在る重い区分。線と同じ値から、区分と名前だけを出す（AC03 (3)）
     const top = classes.get(code), lost = top != null && isWarned(top) && rank(top) > rank(rows[0]?.kind ?? "none") ? [{ name: "", kind: top, height: "", raw: null, condition: "", at: null }] : [];
     return [...lost, ...rows].map((sea, i) => (i === 0 ? { ...sea, name: areaName("tsunamiArea", code) ?? "区域不明" } : sea));
@@ -66,13 +67,18 @@ function seaRows({ name, kind, height, raw, condition }: Sea, today: string | nu
 }
 
 // ---- 気象と土砂災害の行（AC02） ----
-const nameOf = ({ name }: WarningKind): string => (name == null ? "" : half(name).replace(/^レベル\d/, "")) || "種別不明"; // 「レベルN」は札に出す
+// 「レベルN」は札に出す。長い名前は、下の行が画面の外へ出ないように間を省き、区分の字が在る終わりを残す（P4-HAC-D-LONG-NAME）
+function nameOf({ name }: WarningKind): string {
+  const own = name == null ? "" : half(name).replace(/^レベル\d/, ""), chars = [...own];
+  return chars.length > 24 ? `${chars.slice(0, 17).join("")}…${chars.slice(-6).join("")}` : own || "種別不明";
+}
 function classRows(kinds: readonly WarningKind[], cls: WarningClass, merged: boolean): ShellRow[] {
   const own = sortTags(kinds.filter(({ code }) => cls.codes.includes(code)), cls), isStaged = ({ code }: WarningKind): boolean => cls.staged.includes(code);
   const sets = merged && cls !== CLASSES[0] ? [own.filter(isStaged), own.filter((kind) => !isStaged(kind))].filter((set) => set.length > 0) : own.map((kind) => [kind]);
   return sets.map((set) => {
-    // まとめた行は、区分の名前を最後に 1 回だけ書く（「大雨・高潮警報」）
-    const words = set.map((kind, i) => (i === set.length - 1 || !nameOf(kind).endsWith(cls.title) ? nameOf(kind) : nameOf(kind).slice(0, -cls.title.length))), rows = joined(words, H.kind), staged = isStaged(set[0]);
+    // まとめた行は、区分の名前を最後に 1 回だけ書く（「大雨・高潮警報」）。最後が「種別不明」などなら、どの名前からも外さない
+    const names = set.map(nameOf), shared = names[names.length - 1].endsWith(cls.title);
+    const words = names.map((name, i) => (shared && i < names.length - 1 && name.endsWith(cls.title) ? name.slice(0, -cls.title.length) : name)), rows = joined(words, H.kind), staged = isStaged(set[0]);
     return row(s2 + Math.max(TAG.h, H.kindLine * rows.length), "home-row", text(staged ? `レベル${cls.level.slice(2)}` : "レベルなし", staged ? `home-tag-${cls.level}` : "home-tag"), column("home-kind", rows));
   });
 }
@@ -98,7 +104,8 @@ function cardsOf(snapshot: DisplayWireSnapshot, home: Home, today: string | null
   // 縮める順（AC04 (2)）: 注意報を数に、警報をまとめる、到達予想を外す
   const rowsAt = (step: number): ShellRow[] => [...head, ...seas.flatMap((sea) => seaRows(sea, today, step < 3)), ...CLASSES.flatMap((cls) => classRows(kinds, cls, step >= 2)), ...advisoryRows(kinds, step >= 1), row(s3, null)];
   const most = room(), sizeOf = (rows: readonly ShellRow[]): number => rows.reduce((sum, { height }) => sum + height, 0);
-  const rows = [0, 1, 2].map(rowsAt).find((rows) => fits(sizeOf(rows), most)) ?? rowsAt(3);
+  let rows = rowsAt(0);
+  for (let step = 1; step <= 3 && !fits(sizeOf(rows), most); step++) rows = rowsAt(step);
   const card: ShellCard = { id: "home", column: "left", place: 0, take: 0, slot: null, mayHide: false, token: "home-card", inner: null, report: null, cancelHeight: null, opened: null, coveredName: NAME, forms: [{ head: rows, body: [], maxPages: null, minBodyRows: 0 }] };
   return [...fault, () => card];
 }

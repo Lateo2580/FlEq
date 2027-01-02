@@ -2,7 +2,7 @@ import { beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { ExecutionPlace } from "../../contracts/p3-execution-split.types";
 import type { ShellCard, ShellCardEntry, ShellFrameInput, ShellRow, ShellState } from "../../contracts/p4-display-shell.types";
-import type { DisplayHomeKinds, DisplayHostView, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire } from "../../contracts/p4-display-wire.types";
+import type { DisplayHomeKinds, DisplayHostView, DisplayValueText, DisplayWireSnapshot, EarthquakeRowWire, TsunamiForecastRow, TsunamiForecastWire } from "../../contracts/p4-display-wire.types";
 import { receiveShell, screenFrame } from "../../src/display/screen/frame";
 import { homeCards } from "../../src/display/screen/home-card";
 import { reduceShell } from "../../src/display/screen/layout";
@@ -31,18 +31,18 @@ const withHome = (snapshot: DisplayWireSnapshot, home: DisplayHostView["home"] =
 type Place = readonly [city: string, codes: string];
 const CODE_NAMES: Readonly<Record<string, string>> = { "02": "暴風雪警報", "03": "レベル３大雨警報", "04": "洪水警報", "05": "暴風警報", "07": "波浪警報", "08": "レベル３高潮警報", "09": "レベル３土砂災害警報", "29": "レベル２土砂災害注意報", "33": "レベル５大雨特別警報", "35": "暴風特別警報", "39": "レベル５土砂災害特別警報", "43": "レベル４大雨危険警報", "49": "レベル４土砂災害危険警報",
   "10": "レベル２大雨注意報", "12": "大雪注意報", "13": "風雪注意報", "14": "雷注意報", "15": "強風注意報", "16": "波浪注意報", "17": "融雪注意報", "18": "洪水注意報", "19": "レベル２高潮注意報", "20": "濃霧注意報", "21": "乾燥注意報", "22": "なだれ注意報", "23": "低温注意報", "24": "霜注意報", "25": "着氷注意報", "26": "着雪注意報", "27": "その他の注意報" };
-type Scene = Readonly<{ weather?: readonly Place[]; at?: string; op?: "normal" | "training"; land?: readonly (readonly [code: string, at: string])[]; national?: string; running?: boolean; state?: "confirmed" | "partial" }>;
+type Scene = Readonly<{ weather?: readonly Place[]; at?: string; op?: "normal" | "training"; land?: readonly (readonly [code: string, at: string])[]; national?: string; running?: boolean; names?: Readonly<Record<string, string>>; state?: "confirmed" | "partial" }>;
 const T = (time: string): string => `2024-01-${time.length === 5 ? `01T${time}` : time}:00+09:00`;
 let empty: DisplayWireSnapshot;
 beforeAll(async () => { empty = projected(await wire({}, [], null)).snapshot; });
 // 気象の 1 府県と、沼津市の土砂災害の官署
-function scene({ weather = [], at = "16:20", op = "normal", land = [], national, running = false, state = running ? "partial" : "confirmed" }: Scene, base = empty): DisplayWireSnapshot {
+function scene({ weather = [], at = "16:20", op = "normal", land = [], national, running = false, state = running ? "partial" : "confirmed", names = CODE_NAMES }: Scene, base = empty): DisplayWireSnapshot {
   const { weatherCurrent: w, landslide: l } = base.current, codes = [...new Set(weather.flatMap(([, own]) => own.split(" ")))];
   const confirmed = (items: typeof w.items) => items.map((item, i) => (i === 0 ? { ...item, confirmation: { state, confirmedAt: null } } : item));
   const ref = { part: "areas", id: "x", rev: "r" };
   return { ...base, recovery: { ...base.recovery, progress: running ? [{ unit: w.unit, state: "running" }] : null }, current: { ...base.current,
     weatherCurrent: { ...w, items: confirmed(w.items), nationalReportMs: { normal: national == null ? null : Date.parse(T(national)), training: null, test: null }, delivery: "full", cards: [], wire: { facts: [], items: weather.length === 0 ? [] : [{ k: "weatherCurrent.area", op, time: T(at), ref, facts: [["prefecture", "22"]],
-      lists: [{ role: "areas", sys: "municipality", rows: weather.map(([city, own]) => [city, null, own]) }, { role: "phenomena", sys: null, rows: codes.map((code) => [code, CODE_NAMES[code] ?? null, 1]) }] }] } },
+      lists: [{ role: "areas", sys: "municipality", rows: weather.map(([city, own]) => [city, null, own]) }, { role: "phenomena", sys: null, rows: codes.map((code) => [code, names[code] ?? null, 1]) }] }] } },
     landslide: { ...l, items: confirmed(l.items), delivery: "full", cards: [], wire: { facts: [], items: land.map(([code, time]) => ({ k: "landslide.office", op, time: T(time), ref, facts: [], lists: [{ role: "kinds", sys: "municipality", label: CODE_NAMES[code], facts: [["code", code]], rows: [[NUMAZU, null]] }] })) } },
   } } as unknown as DisplayWireSnapshot;
 }
@@ -66,6 +66,14 @@ function withSea(snapshot: DisplayWireSnapshot, forecasts: readonly TsunamiForec
   return { ...snapshot, current: { ...snapshot.current, tsunami: { ...tsunami, wire: { ...tsunami.wire, forecasts, composites: [{ forecast: lines, observed: [] }] } } } };
 }
 
+// 地震 24時間の行（字は能登の実配信 2024-01-01 から）。at は今日の日
+function withQuakes(snapshot: DisplayWireSnapshot, count: number, day = "2024-01-01"): DisplayWireSnapshot {
+  const { earthquake } = snapshot.current, rows = Array.from({ length: count }, (_, i): EarthquakeRowWire => { const origin = `${day}T08:${String(59 - i).padStart(2, "0")}:00+09:00`;
+    return { eventId: `q${i}`, operation: "normal", origin, reportTime: origin, hypo: { text: "石川県能登地方", cut: false }, mag: { v: "5.7", desc: "Ｍ５．７", cut: false }, depth: { v: "-10000", desc: null, cut: false }, depthBound: null, maxInt: 6, cancelled: false, overseas: false, maxLg: null,
+      tsunami: null, strongest: [], omittedStrongest: 0, tsunamiCodes: [], omittedTsunamiCodes: 0, marks: [], unknownAreas: 0, ref: { id: "x", rev: null } }; });
+  return { ...snapshot, current: { ...snapshot.current, earthquake: { ...earthquake, wire: { ...earthquake.wire, rows, heldRows: count, daily: earthquake.wire.daily.map((item) => (item.operation === "normal" ? { ...item, count } : item)) } } } };
+}
+
 // ---- カードを読む ----
 const lineOf = (row: ShellRow): string => row.texts.flatMap((part) => (part.kind === "text" ? [part.text] : [part.texts.map((item) => item.text).join("/")])).join("|");
 const rowsOf = (card: ShellCard): string[] => card.forms[0].head.map(lineOf).filter((line) => line !== "");
@@ -83,9 +91,9 @@ const inputOf = (snapshot: DisplayWireSnapshot, nowMs: number, shell = IDLE, pag
 const leftOf = (snapshot: DisplayWireSnapshot, nowMs = NOW, page = 0) => { const frame = screenFrame(inputOf(snapshot, nowMs, IDLE, page)); return { frame, cards: frame.cards.filter((card) => card.column === "left").sort((a, b) => a.rect.y - b.rect.y) }; };
 const tall = (snapshot: DisplayWireSnapshot, nowMs = NOW) => leftOf(snapshot, nowMs).cards.map((card) => [card.id, card.rect.h]);
 
-// 見本 15_18_01（気象の全国の報）を、製品の受信と射影へ通した値
-async function numazu(): Promise<Readonly<{ snapshot: DisplayWireSnapshot; nowMs: number }>> {
-  const { input } = await baseInput(), xml = fixture("15_18_01_250630_VPWS50"), decoded = material(xml, "VPWS50"), at = Date.parse(decoded.reportDateTimeRaw), place: ExecutionPlace = executionPlaces["U-W"];
+// 見本 15_18_01（気象の全国の報）を、製品の受信と射影へ通した値。day は、ほかの見本と同じ日に揃える時
+async function numazu(day = "2019-10-12"): Promise<Readonly<{ snapshot: DisplayWireSnapshot; nowMs: number }>> {
+  const { input } = await baseInput(), xml = fixture("15_18_01_250630_VPWS50").replaceAll("2019-10-12", day), decoded = material(xml, "VPWS50"), at = Date.parse(decoded.reportDateTimeRaw), place: ExecutionPlace = executionPlaces["U-W"];
   const owner = restoreOwner({ runId: "run", place, clock: { wallTimeMs: at, monotonicMs: 1 }, restored: Object.fromEntries(runtimeUnits.filter((unit) => executionPlaces[unit] === place).map((unit) => [unit, { kind: "empty" }])) }, linkedUnitTable, linkedUnitCodecs).state;
   const step = receiveOwner(owner, { runId: "run", inputId: decoded.inputId, result: { kind: "decoded", material: decoded } }, { wallTimeMs: at + 1000, monotonicMs: 1 }, linkedUnitTable);
   const view = step.views.find((item) => item.unit === "U-W");
@@ -118,6 +126,8 @@ describe("P4-HAC-T02 the kinds of the chosen municipality", () => {
       const w = { time: T(national), kinds: [name("05"), name(held)] }, l = { time: T(at), kinds: [name(office)] };
       for (const homes of [{ weatherCurrent: w }, { landslide: l }, { weatherCurrent: w, landslide: l }]) expect(only(summarized(full, homes))).toEqual(card);
     }
+    // 要約に土砂災害でない番号が届いても、気象の段を消さない
+    expect(body(summarized(withHome(scene({ weather: weather("49"), at: "12:30" })), { landslide: { time: T("12:40"), kinds: [["99", null]] } }))).toEqual(["レベル4|土砂災害危険警報", "レベルなし|暴風警報"]);
     // 官署だけが段を持つ日も、気象だけが段を持つ日も同じ
     expect(body(withHome(scene({ land: [["29", "12:30"]] })))).toEqual(["注意報|土砂災害"]);
     expect(body(withHome(scene({ weather: [[NUMAZU, "29"]] })))).toEqual(["注意報|土砂災害"]);
@@ -133,6 +143,10 @@ describe("P4-HAC-T02 the kinds of the chosen municipality", () => {
     // 名前の無い番号、どの表にも無い番号
     const nameless = scene({ weather: [[NUMAZU, "06 34 01"]] });
     expect(body(withHome(nameless))).toEqual(["レベルなし|種別不明"]);
+    // 24 字を越える名前（合成）は、区分の字を残して間を省く。次の特別警報が列の中に残る（AC02 (2)）
+    const long = (length: number) => withHome(scene({ weather: [[NUMAZU, "33 35"]], names: { "33": `レベル５${"漢".repeat(length - 6)}大雨特別警報`, "35": "暴風特別警報" } })), plain = (snapshot: DisplayWireSnapshot) => body(snapshot).map((line) => line.replaceAll("/", ""));
+    expect([plain(long(24)), plain(long(25)), plain(long(180))]).toEqual([["漢".repeat(18) + "大雨特別警報", "レベルなし|暴風特別警報"], ...[25, 180].map(() => ["漢".repeat(17) + "…大雨特別警報", "レベルなし|暴風特別警報"])].map(([first, next]) => [`レベル5|${first}`, next]));
+    expect(heightOf(only(long(180)))).toBeLessThanOrEqual(903);
     // 府県までの種別は、設定した市に出たと読まれるので出さない（P4-HAC-D-UPPER）
     const upper = structuredClone(scene({ weather: [["220000", "03"]] })); Reflect.set((upper.current.weatherCurrent as unknown as { wire: { items: { lists: object[] }[] } }).wire.items[0].lists[0], "sys", "prefecture");
     expect([warningCards(withHome(upper), NOW).length, cardsIn(withHome(upper))]).toEqual([1, { cards: [], failed: 0 }]);
@@ -203,6 +217,11 @@ describe("P4-HAC-T03 the tsunami rows", () => {
   it("keeps two tsunamis of one zone apart, and puts first a class that no delivered report has", () => {
     const older = forecast("16:22", [sea("majorWarning", "１０ｍ", "17:00")]), newer = forecast("16:35", [sea("majorWarning", "５ｍ", "16:40")]);
     for (const order of [[older, newer], [newer, older]]) expect(seen(order)).toEqual(["大津波警報|静岡県|予想 5m", `${LEAD}|16:40`, "大津波警報|別の津波|予想 10m", `${LEAD}|17:00`]);
+    // 同じ分の報は秒で比べ、秒も同じなら届いた順
+    const second = (eventId: string, at: string, desc: string) => forecast("16:22", [sea("warning", desc, "17:00")], { eventId, reportTime: `2024-01-01T16:22:${at}+09:00` });
+    const heights = (...reports: readonly TsunamiForecastWire[]) => seen(reports).filter((line) => line.startsWith("津波警報")).map((line) => line.split("|")[2]);
+    expect([heights(second("A", "10", "３ｍ"), second("B", "50", "２ｍ")), heights(second("A", "50", "３ｍ"), second("B", "10", "２ｍ")), heights(second("A", "10", "３ｍ"), second("B", "10", "２ｍ")), heights(second("B", "10", "２ｍ"), second("A", "10", "３ｍ"))])
+      .toEqual([["予想 2m", "予想 3m"], ["予想 3m", "予想 2m"], ["予想 3m", "予想 2m"], ["予想 2m", "予想 3m"]]);
     const light = forecast("16:35", [sea("advisory", "１ｍ", "16:40")]);
     expect(seen([light, older])).toEqual(["大津波警報|静岡県|予想 10m", `${LEAD}|17:00`, "津波注意報|別の津波|予想 1m", `${LEAD}|16:40`]);
     expect(seen([light], [[SHIZUOKA, "majorWarning"]])).toEqual(["大津波警報|静岡県", "津波注意報|別の津波|予想 1m", `${LEAD}|16:40`]);
@@ -210,8 +229,8 @@ describe("P4-HAC-T03 the tsunami rows", () => {
   });
 
   it("dates an arrival by the clock of the screen, without a new report", () => {
-    const report = [forecast("23:50", [sea("warning", "３ｍ", "23:55")])];
-    expect([seen(report, [], { now: "23:59" })[1], seen(report, [], { now: "02T00:00" }).slice(1)]).toEqual([`${LEAD}|23:55`, [LEAD, "1日 23:55"]]);
+    const same = withHome(withSea(scene({}), [forecast("23:50", [sea("warning", "３ｍ", "23:55")])]), homeOf({ tsunami: [SHIZUOKA] }));
+    expect(["23:59", "02T00:00"].map((now) => body(same, Date.parse(T(now))).slice(1))).toEqual([[`${LEAD}|23:55`], [LEAD, "1日 23:55"]]);
   });
 });
 
@@ -225,13 +244,15 @@ describe("P4-HAC-T04 the height in the left column", () => {
   const shown = (snapshot: DisplayWireSnapshot) => leftOf(snapshot).cards.find((card) => card.id === "home")!.rows.map(lineOf).filter((line) => line !== "").slice(2);
 
   it("merges only the warnings at 100%, and nothing at 80% (two sample telegrams on one day)", async () => {
-    const { snapshot } = await numazu(), file = "32-39_11_11_250206_VTSE41", at = Date.parse(/<ReportDateTime>([^<]+)/.exec(fixture(file))![1]) + 1000, step = receive(emptyTsunami(), decodeFixture(file, "VTSE41"), clock(at));
-    const both = { ...snapshot, current: { ...snapshot.current, tsunami: projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot.current.tsunami } };
+    const { snapshot } = await numazu("2011-03-11"), file = "32-39_11_11_250206_VTSE41", at = Date.parse(/<ReportDateTime>([^<]+)/.exec(fixture(file))![1]) + 1000, step = receive(emptyTsunami(), decodeFixture(file, "VTSE41"), clock(at));
+    const both = withQuakes({ ...snapshot, current: { ...snapshot.current, tsunami: projected(await wire({ tsunami: step.state }, step.displayChanges, null)).snapshot.current.tsunami } }, 3, "2011-03-11");
     const SEA = ["津波注意報|静岡県|予想 1m", "区域で最も早い到達予想|15:30"];
     const wide = withHome(both, coast, 80), full = withHome(both, coast, 100);
     expect(leftOf(wide, at).cards[0].rows.map(lineOf).filter((line) => line !== "").slice(2)).toEqual([...SEA, ...SIX]);
     expect(tall(wide, at)[0]).toEqual(["home", 584]);
+    expect([wide, full].map((value) => rowsOf(only(value, at))[1])).toEqual(["設定した地域|15:12 更新", "設定した地域|15:12 更新"]);
     expect(leftOf(full, at).cards[0].rows.map(lineOf).filter((line) => line !== "").slice(2)).toEqual([...SEA, "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
+    // 地震 24時間が在っても、そのために更に縮めない（AC04 (3)）
     expect(tall(full, at)).toEqual([["home", 472], ["tsunami:normal", 402.5]]);
   });
 
@@ -246,6 +267,8 @@ describe("P4-HAC-T04 the height in the left column", () => {
     expect(at("05 07 10 14 15 16 20 29", [HIT])).toEqual(["津波警報|静岡県|予想 3m", "区域で最も早い到達予想", "津波到達中と推測", "レベルなし|暴風警報", "レベルなし|波浪警報", "注意報|6 種"]);
     expect(at("05 07 08 14 49")).toEqual([...SEA, "レベル4|土砂災害危険警報", "レベル3|高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(at(SIX_CODES, [HIT])).toEqual([SEA[0], "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
+    // まとめた行の最後に区分の字が無ければ、前の名前に残す（AC04 (2)(ロ)）
+    expect(at("05 06 08 14 49").at(-2)).toBe("レベルなし|暴風警報・種別不明");
     const over = withHome(withSea(scene({ weather: [[NUMAZU, SIX_CODES]] }), [HIT, forecast("16:30", [sea("warning", "５ｍ", "16:55")]), forecast("16:31", [sea("warning", "４ｍ", "16:56")])]), coast);
     expect(shown(over)).toEqual(["津波警報|静岡県|予想 4m", "津波警報|別の津波|予想 5m", "津波警報|別の津波|予想 3m", "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(screenFrame(inputOf(over, NOW)).diagnostics).toEqual([]);
@@ -258,10 +281,16 @@ describe("P4-HAC-T04 the height in the left column", () => {
   });
 
   it("stays at the same place on every page of the left column, and the tsunami card grows only in the rest", () => {
-    const snapshot = withHome(withSea(scene({ weather: [[NUMAZU, "14"]] }), [ONE]), coast), { frame, cards } = leftOf(snapshot);
+    const snapshot = withHome(withSea(scene({ weather: [[NUMAZU, "14"]] }), [ONE]), coast), { cards } = leftOf(snapshot);
     expect(cards.map((card) => [card.id, card.rect.y])).toEqual([["home", 40], ["tsunami:normal", 40 + cards[0].rect.h + 17]]);
     expect(cards[0].rect.h + 17 + cards[1].rect.h).toBeLessThanOrEqual(903);
-    for (let page = 0; page < frame.pageCount.left; page++) expect(leftOf(snapshot, NOW, page).cards[0]).toMatchObject({ id: "home", rect: cards[0].rect });
+    // 地震 24時間が 2 ページ以上に割れる日。縮めない形（100%）と、到達予想まで外した形（80%、津波 3 つの合成）
+    const calm = forecast("16:22", [sea("warning", "３ｍ", "16:50")]), worst = [HIT, ...["16:30", "16:31"].map((at) => forecast(at, [sea("warning", "５ｍ", null, "津波到達中と推測")]))];
+    for (const [codes, reports, scale, arrivals] of [["14", [calm], 100, 1], [SIX_CODES, worst, 80, 0]] as const) {
+      const long = withHome(withSea(withQuakes(scene({ weather: [[NUMAZU, codes]] }), 20), reports), coast, scale), { frame, cards: [first] } = leftOf(long);
+      expect([frame.pageCount.left >= 2, shown(long).filter((line) => line.startsWith("区域で")).length]).toEqual([true, arrivals]);
+      for (let page = 0; page < frame.pageCount.left; page++) expect(leftOf(long, NOW, page).cards[0]).toMatchObject({ id: "home", rect: first.rect });
+    }
     // 同じ値の描き直しでは作り直さない（P4-CHT-AC06 (3)）
     expect(homeCards(snapshot, NOW, undefined, () => 903)).toBe(homeCards(snapshot, NOW + 60_000, undefined, () => 903));
   });

@@ -517,5 +517,5 @@ function stationReports(snapshot: DisplayWireSnapshot | null): StationReport[] {
 // 集めたカードの中の津波のカードの、観測点のページの始まりの番号。描く割りの物で、計算し直さない（P4-CHT-D-STATIONS-FROM）。カードか一覧が無ければ null
 const stationsFrom = (cards: readonly ShellCard[]): number | null => (made?.last != null && cards.includes(made.last.card) ? made.last.from : null);
 
-export { NAMES, byHeight, counted, cutWords, dayWord, folded, half, heightOf, lowCard, lowestHeight, normalCard, normalMade, rank, stationReports, stationsFrom, timeOf, tsunamiCards, tsunamiLevels, wide };
+export { NAMES, byHeight, counted, cutWords, dayWord, folded, half, heightOf, lowCard, lowestHeight, normalCard, normalMade, rank, reported, stationReports, stationsFrom, timeOf, tsunamiCards, tsunamiLevels, wide };
 export type { Height };
