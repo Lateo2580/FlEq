@@ -135,8 +135,8 @@ function homeRows(card: EewCard, item: EewAreaRow, shape: 1 | 2 | 3): ShellRow[]
   if (shape === 3 || !big && time == null && item.cd == null)
     return [around, row(chipHeight, "eew-home-main", [text(mark, "eew-label"), label, text(oneLine(name, E.font.body, INNER - markWidth - E.chip.xs.w - 2 * E.row, 700), "eew-name")]), around];
   const gap = big ? E.home.gap : E.row, nameSize = big ? E.font.smallRegion : E.font.body, width = INNER - E.chip[big ? "small" : "xs"].w - gap;
-  const beside = time != null && lines(name, nameSize, width - gap - E.area.time, 700).length === 1; // 時刻は名前と 1 行に並ばなければ 1 行目の右端
-  const right = time != null ? (beside ? [] : [text(time, "eew-time")]) : item.cd == null ? [] : [text(oneLine(item.cd.text, E.font.body, INNER - markWidth - E.row, 400), "eew-cd")];
+  const beside = time != null && lines(name, nameSize, width - gap - E.area.time, 700).length === 1; // 時刻は名前と 1 行に並ばなければ 1 行目の右端。Condition はそこが空いている時だけ（P4-SHA-AC02）
+  const right = time != null && !beside ? [text(time, "eew-time")] : item.cd == null ? [] : [text(oneLine(item.cd.text, E.font.body, INNER - markWidth - E.row, 400), "eew-cd")];
   const main = row(chipHeight, "eew-home-main", [label, text(oneLine(name, nameSize, width, 700), "eew-name"), ...(beside ? [text(time, "eew-time")] : [])]);
   const top = row(E.small.text, "eew-home", [text(mark, "eew-label"), ...right]);
   return big ? [pad(E.big.gap), rule(true), top, pad(E.home.line), main] : [around, top, main, around];
@@ -263,10 +263,13 @@ function liveRows(card: EewCard, height: number, shape: 1 | 2 | 3, homeCode: str
   if (timed && areas.length > 0 && areas[0].height > room) areas[0] = area({ ...rows[0], cd: null }, room); // 1 行も出なくなる組は、先頭の行の Condition だけを省く（P4-EHR-D-FIRST-ROW）
   const bodies = big ? pages(areas, room) : [fill(areas, room)];
   return bodies.map((body, index) => {
+    // 2 件の一覧に載らない区域の数（P4-SHA-AC01）。表に無い区域も一覧に載らないので足す
+    const others = shape === 2 && rows.length > 0 ? areaStages.length + card.unknownAreas - body.length : 0;
+    const top = others === 0 ? head : head.map((item) => (item.token === "eew-listhead" ? { ...item, texts: [...item.texts, text(`ほか ${others} 区域`, "eew-time")] } : item));
     const mark: ShellPart[] = bodies.length < 2 ? [] : [text(`${index + 1}/${bodies.length}`, "eew-time-big"),
       ...(bodies.length <= 16 ? [group("eew-dots", bodies.map((_, k): [string, string] => ["", k === index ? "eew-dot-on" : "eew-dot"]))] : [])];
     // 大カードの下の行はページの表示だけ（発表時刻は第N報の行）
-    return [...head, ...body, pad(room - sum(body)), row(footHeight, "eew-foot", big ? mark : moved ? [] : issuedText)];
+    return [...top, ...body, pad(room - sum(body)), row(footHeight, "eew-foot", big ? mark : moved ? [] : issuedText)];
   });
 }
 

@@ -13,7 +13,7 @@ const LAYOUT = {
   // ページの表示の行（右の列はこの 2 つの和をそのカードの高さに数える。表 §4.4 の c）
   pageMarkRow: 37.5,
   pageMarkGap: 8,
-  dots: { on: 16, off: 12, line: 2, gap: 12 }, resume: { x: 247.4, y: 1.25 }, gear: { x: 1635.1, y: 1.25, size: 37.5, icon: 28 }, settings: { x: 1460, y: 40, w: 428, line: 4, padX: 20, padTop: 12, padBottom: 18, head: 64, name: 40, gap: 6, lift: 10, source: 24 }, // resume は「地震の送りを再開」の場所（P4-SC2-AC03 (3)）。gear は設定を開く歯車の、表示スケール 100% の場所と大きさ。settings は設定の枠で、表示スケールで縮めない（P4-SET-AC04 (1)・AC05 (1)）。内側の間は見本の図の値
+  dots: { on: 16, off: 12, line: 2, gap: 12 }, resume: { x: 247.4, y: 1.25 }, gear: { x: 1635.1, y: 1.25, size: 37.5, icon: 28 }, settings: { x: 1460, y: 40, w: 428, line: 4, padX: 20, padTop: 12, padBottom: 18, head: 64, name: 40, gap: 6, lift: 10, source: 24, word: 28 }, // resume は「地震の送りを再開」の場所（P4-SC2-AC03 (3)）。gear は設定を開く歯車の、表示スケール 100% の場所と大きさ。settings は設定の枠で、表示スケールで縮めない（P4-SET-AC04 (1)・AC05 (1)）。内側の間は見本の図の値
   shift: 96, nameBox: { w: 64, radius: 3, blank: 10 }, // 覆われて暗いカードの縦書きの名前の箱（P4-CVN-AC02、DS-LAYER-34・35）: 幅、角、半角の空白の送り。間・内側・枠・字は space・card の値
   // 暗くする値（DS-LAYER-33、P4-DS3-AC03）。明るさを下げ、面は不透明のまま
   dim: 0.45, letterSpacing: -0.04, // 字の間（em、DS-TYPE-17）。CSS と字の幅の計算の両方がここを読む。片方だけ変わると、描いた行が欄からずれる（P4-LS-AC01）

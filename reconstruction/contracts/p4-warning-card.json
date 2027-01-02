@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ffc15b1d433764f1415053f6ffc9f9294424ca29",
-    "sha256": "1be1a0ef7b2cd7e84a14055177e0dcc97484aea5bf9b26a8970d9f53b3088c36",
+    "sha256": "13c6b54662044cefcee335f9ae46dbbbbb8eff6227330a7e94a9ce806893c9be",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -186,7 +186,7 @@
       {
         "id": "P4-WCD-D-SUMMARY",
         "kind": "統合担当",
-        "ruling": "気象の値か土砂の値が要約で届いた時は、「気象警報」か「土砂災害」の見出しと 2 行の字のカードを、右の列の全部のページに出す（→ 覆われた時の箱の字は、見出しでなく区分〔P4-RIGHT-NAME-BOX-001 の P4-RNB-D-SUMMARY。仮〕）",
+        "ruling": "気象の値か土砂の値が要約で届いた時は、「気象警報」か「土砂災害」の見出しと 2 行の字のカードを、右の列の全部のページに出す（→ 覆われた時の箱の字は、見出しでなく区分〔P4-RIGHT-NAME-BOX-001 の P4-RNB-D-SUMMARY〕）",
         "status": "仮（統合担当の決め、2026-12-28。作者の答えではない。作者に図で見せるまで）",
         "reason": "要約には市町村も府県も無い。黙って消すと、警報が無いと読まれる。DS-WARN-38 が、右の列の要約の形を統合担当に任せている。2026-11-26 の数え直しでは、U-W が要約になった公開は 0。土砂の値だけが要約になる組は、試験の作り物に在る（P4-DC の試験）"
       },

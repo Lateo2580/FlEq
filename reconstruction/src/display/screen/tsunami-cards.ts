@@ -20,7 +20,7 @@ const RULE = s3 + C.divider + s3, FRAME = 2 * T.frame + T.band + s3 + s4;
 const LIMIT = FRAME + stack(2) + RULE + L * 5 + G * 3 + Math.max(G, s2);
 
 type Kind = TsunamiUnkeyedRow["k"];
-const NAMES: Readonly<Record<Kind, string>> = { majorWarning: "大津波警報", warning: "津波警報", unknown: "区分不明", advisory: "津波注意報", forecast: "若干の海面変動", released: "", none: "" };
+const NAMES: Readonly<Record<Kind, string>> = { majorWarning: "大津波警報", warning: "津波警報", unknown: "津波 区分不明", advisory: "津波注意報", forecast: "若干の海面変動", released: "", none: "" };
 // 並べる順。同じ重さの津波警報と区分不明は、津波警報が先（AC01 (4)）
 const rank = (kind: Kind): number => lineWeight(kind) * 2 - (kind === "unknown" ? 1 : 0);
 const OPERATIONS = { normal: "", training: "訓練", test: "試験" } as const;

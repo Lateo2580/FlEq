@@ -5,7 +5,9 @@ import { describe, expect, it } from "vitest";
 import type { ShellClientState, ShellFrame } from "../../contracts/p4-display-shell.types";
 import { acceptSnapshot } from "../../src/display/screen/client";
 import { screenFrame } from "../../src/display/screen/frame";
-import { MAP_SOURCES } from "../../src/display/screen/settings-panel";
+import { MAP_SOURCES, SETTING_WORDS } from "../../src/display/screen/settings-panel";
+import { LAYOUT } from "../../src/display/screen/tokens";
+import { wide } from "../../src/display/screen/tsunami-cards";
 
 const UNITS = { eew: "U-E", tsunami: "U-T", earthquake: "U-Q", weatherCurrent: "U-W", weatherTimeseries: "U-F", nankai: "U-N",
   volcano: "U-V", landslide: "U-L", flood: "U-R", briefing: "U-B", localBulletins: "U-M", typhoon: "U-Y" };
@@ -33,5 +35,12 @@ describe("P4-SET-T04 歯車の場所と、出典の字", () => {
   it("出典の字は、画面が読む形の file の manifest の attribution と sourceNotice の全部で、同じ字の sourceNotice は 1 回だけ", () => {
     const layers: Readonly<Record<string, Readonly<{ attribution: string; sourceNotice: string }>>> = JSON.parse(readFileSync(join(__dirname, "../../assets/gis/manifest.json"), "utf8")).layers;
     expect([...MAP_SOURCES].sort()).toEqual([...new Set(["pref", "forecastLocalE", "tsunamiArea"].flatMap((name) => [layers[name].attribution, layers[name].sourceNotice]))].sort());
+  });
+
+  // P4-SHA-T04 実不具合（「保存できたか確かめられません」が枠の内側より 13px 右へ出た）。仮名も 1em と数える多めの幅で見る
+  it("保存の結果の字は、どれも枠の内側に 1 行で入る", () => {
+    const html = readFileSync(join(__dirname, "../../src/display/screen/index.html"), "utf8"), { w, line, padX, word } = LAYOUT.settings;
+    expect(/\.fx-set-word \{[^}]*font-size: var\(--settings-word\)/.test(html)).toBe(true);
+    for (const text of Object.values(SETTING_WORDS)) expect(wide(text, word), text).toBeLessThanOrEqual(w - 2 * (line + padX));
   });
 });

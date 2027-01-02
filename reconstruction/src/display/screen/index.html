@@ -137,7 +137,7 @@
   .fx-eew-name { font-size: var(--eew-card-font-body); font-weight: 700; white-space: pre; }
   .fx-eew-cd { font-size: var(--eew-card-font-body); white-space: pre; } .fx-eew-home > .fx-eewc-time, .fx-eew-home > .fx-eew-cd { margin-left: auto; } .fx-eew .fx-eew-home.is-main { gap: var(--eew-card-home-gap); } .fx-eew .fx-eew-home .fx-eew-name { font-size: var(--eew-card-font-small-region); } /* 「設定した地域」の欄（P4-EHR-AC02）: 時刻と Condition は右端 */
   .fx-eew-arearow .fx-eewc-time, .fx-eew-home .fx-eewc-time { flex: none; width: var(--eew-card-area-time); text-align: right; font-size: var(--eew-card-font-body); color: var(--c-ink); }
-  .fx-eew-listhead { align-items: flex-end; } .fx-eew-line .fx-eewc-time { flex: none; width: var(--eew-card-at-w); margin-left: auto; text-align: right; }
+  .fx-eew-listhead { align-items: flex-end; } .fx-eew-listhead > .fx-eewc-time { margin-left: auto; } .fx-eew-line .fx-eewc-time { flex: none; width: var(--eew-card-at-w); margin-left: auto; text-align: right; }
   .fx-rule { border-top: var(--card-divider) solid var(--c-divider); }
   .fx-eewc-at, .fx-eew-foot { justify-content: flex-end; }
   .fx-eew-foot { align-items: flex-start; }
@@ -299,7 +299,7 @@
   .fx-set-choices { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--settings-gap); margin-top: var(--settings-lift); }
   .fx-set-choices.is-three { grid-template-columns: repeat(3, 1fr); }
   /* 字が出ても下の項目が動かないよう、1 行分をいつも空ける */
-  .fx-set-word { margin-top: var(--settings-gap); min-height: var(--quake-card-line); }
+  .fx-set-word { margin-top: var(--settings-gap); min-height: var(--quake-card-line); font-size: var(--settings-word); } /* いちばん長い字が、30px では枠の内側 380px に入らない（P4-SHA-AC04） */
   /* 出典だけは語の途中でも折る（P4-SET-AC05 (6)） */
   .fx-set-source { margin-top: var(--space-s3); font-size: var(--settings-source); word-break: normal; overflow-wrap: anywhere; white-space: pre-line; }
 </style>

@@ -181,7 +181,9 @@ describe("P4-TCD-T03 the edges of the card", () => {
     expect([unkeyed("富山県"), unkeyed("")].map((row) => { const item = show({ forecasts: [forecast("20:30", [], { unkeyed: [row] })] }); return [item.head, item.fixed, bodyOf(item)]; })).toEqual(
       ["富山県", "区域不明"].map((name) => ["津波警報|20:30 発表", [`予想|${name}`], ["津波警報 1 区域|到達", name]]));
     const unknown = show({ forecasts: [forecast("20:30", [area("340", "unknown", "３ｍ")])] });
-    expect([unknown.head, unknown.name, /tsunami-warning/.test(tokensOf(unknown.card))]).toEqual(["区分不明|20:30 発表", "区分不明", true]);
+    // P4-SHA-T03 受入条件（P4-SHA-AC03）: 見出し・小見出し・縦書きの箱・別の津波の小見出し
+    expect([unknown.head, unknown.name, bodyOf(unknown)[0], /tsunami-warning/.test(tokensOf(unknown.card))]).toEqual(["津波 区分不明|20:30 発表", "津波 区分不明", "津波 区分不明 1 区域|到達", true]);
+    expect(bodyOf(show({ forecasts: [forecast("20:30", [warn("３ｍ")]), forecast("20:20", [area("341", "unknown", "３ｍ")], { eventId: "20240101202000" })] }))).toContain("別の津波 区分不明|20:20 発表");
     expect(bodyOf(show({ forecasts: [forecast("20:30", [warn("３ｍ"), ...slight], { unknownAreas: 2 })] })).at(-1)).toBe("区域不明 2");
 
     // (b)

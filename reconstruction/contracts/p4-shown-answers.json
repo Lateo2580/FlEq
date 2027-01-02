@@ -1,0 +1,267 @@
+{
+  "meta": {
+    "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
+    "sha256": "0b9fccb303d9e6979e90236f40b39c113ffe08a772efadc9e9a481306575af83",
+    "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
+    "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
+    "decisionBranches": [
+      {
+        "id": "P4-SHA-D-COUNT",
+        "kind": "作者",
+        "question": "緊急地震速報が 2 件の時、予測震度の一覧に載っていない区域の数を出しますか（ほかの選択肢:「出さない（今の製品）」）",
+        "ruling": "「「ほか 42 区域」と出す」",
+        "status": "確定（作者、2027-01-02）",
+        "reason": "作業の記録〔repo 外〕の 2027-01-02-朝の問いと答え.md:34。見せた差（統合担当の字）: 入らなかった区域の名前と時刻は、出しても読めない。「設定した地域」の欄に出た区域も、一覧に無ければ数に入る。全部入った時は出ない。3 件以上の時は変えない"
+      },
+      {
+        "id": "P4-SHA-D-GUESS",
+        "kind": "作者",
+        "question": "「既に主要動到達と推測」を、設定した地域の欄にも出しますか（ほかの選択肢:「出さない（今の製品）」）",
+        "ruling": "「欄の 1 行目の右端に出す」",
+        "status": "確定（作者、2027-01-02）",
+        "reason": "作業の記録〔repo 外〕の 2027-01-02-朝の問いと答え.md:41。見せた差（統合担当の字）: 名前の長い地域では、右端を時刻が使うので、この字は出ない（図は山梨県東部・富士五湖）"
+      },
+      {
+        "id": "P4-SHA-D-UNKNOWN",
+        "kind": "作者",
+        "question": "区分の分からない津波の、見出し・小見出し・縦書きの箱に「津波」の字を足しますか（ほかの選択肢:「区分不明」）",
+        "ruling": "「「津波 区分不明」」",
+        "status": "確定（作者、2027-01-02）",
+        "reason": "作業の記録〔repo 外〕の 2027-01-02-朝の問いと答え.md:43。見せた差（統合担当の字）: 箱が長くなった分だけ、後ろの暗いカードの右の端が余計に隠れる"
+      },
+      {
+        "id": "P4-SHA-D-SUMMARY-BOX",
+        "kind": "作者",
+        "question": "市町村の名前を出せない警報のカードの、縦書きの箱に何と書きますか",
+        "ruling": "「「特別警報」（今の製品）」",
+        "status": "確定（作者、2027-01-02）",
+        "reason": "作業の記録〔repo 外〕の 2027-01-02-朝の問いと答え.md:44。P4-RNB-D-SUMMARY の仮の決めが、作者の答えで決まった。コードは変えない"
+      },
+      {
+        "id": "P4-SHA-D-CARD-WORDS",
+        "kind": "作者",
+        "question": "津波と警報のカードの仮の字 8 つ",
+        "ruling": "「このまま使う」",
+        "status": "確定（作者、2027-01-02）",
+        "reason": "作業の記録〔repo 外〕の 2027-01-02-朝の問いと答え.md:45。8 つ: 観測点不明、区域不明、区域不明 N、「別の」の付く小見出し、ほかの観測の報 N、観測点の一覧を表示できません、ほか N 地点は表示できません、要約の警報のカードの 2 行（「特別警報まで出ています」「市町村の名前を表示できません」）。コードは変えない"
+      },
+      {
+        "id": "P4-SHA-D-SET-WORDS",
+        "kind": "作者",
+        "question": "設定の枠の仮の字 3 つ",
+        "ruling": "「このまま使う」",
+        "status": "確定（作者、2027-01-02）",
+        "reason": "作業の記録〔repo 外〕の 2027-01-02-朝の問いと答え.md:46。3 つ: 保存しています、保存できませんでした、保存できたか確かめられません。3 つ目が枠の内側から 13px 出る事は、図に書いて見せた"
+      },
+      {
+        "id": "P4-SHA-D-COUNT-UNKNOWN",
+        "kind": "統合担当",
+        "question": "番号が表に無い区域（「区域不明 N」の区域）を、「ほか N 区域」に足すか",
+        "ruling": "足す",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "足さないと、一覧に載っていない区域が 44 在る報で「ほか 42 区域」と出て、数が実際より少ない。訓練・試験の報では「不明」とだけ出て件数が別の所にも無いので、少ない事に気付けない。足すと「区域不明 2」と 2 区域が重なり、2 つの数を足して読むと多くなる（AC06 (2)）。見せた図には、番号の無い区域が無かった"
+      },
+      {
+        "id": "P4-SHA-D-GUESS-SCOPE",
+        "kind": "統合担当",
+        "question": "欄の 1 行目の右端に出すのは、「既に主要動到達と推測」だけか、2 件だけか",
+        "ruling": "電文の Condition の字なら、どれでも。1 件と 2 件の両方",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "時刻の無い区域では、今も Condition のどの字も同じ場所に出す（P4-EHR-AC02 (1)、DS-EEW-22）。同じ場所で字によって出し分けない。3 件以上は、欄が 1 行で場所が無い"
+      },
+      {
+        "id": "P4-SHA-D-UNKNOWN-OTHER",
+        "kind": "統合担当",
+        "question": "2 つ目の津波の小見出しも替えるか",
+        "ruling": "「別の津波 区分不明」にする。地図の線・番号の無い区域の「区域不明」・ターミナルの字は変えない",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "見せた試作が、見出しの区分の名前を 1 か所で替えた形で、別の津波の小見出しも同じ名前を使う。見せた図には、2 つ目の津波は無かった"
+      },
+      {
+        "id": "P4-SHA-D-SET-SIZE",
+        "kind": "統合担当",
+        "question": "「保存できたか確かめられません」を枠に入れる方法（字は変えない）",
+        "ruling": "保存の結果の 3 つの字を 28px にする",
+        "status": "確定（統合担当の決め、2027-01-02。作者の答えではない）",
+        "reason": "30px では 392.7px で、枠の内側 380px に入らない。DS に在る字の大きさのうち、30px の次の段が 28px（時計の秒と同じ大きさ）で、366.5px で入る。値は設定の枠の物として持つ。24px（出典の字）まで下げると、読む字としては小さい。3 つを同じ大きさにし、字が替わる時に大きさが動かないようにする。DS-TYPE-03（30px 以上）の例外になる"
+      }
+    ],
+    "questionResolutions": [],
+    "operationContract": {
+      "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
+      "rule": "運用区分の扱いを変えない。訓練・試験の津波のカードの見出しの字の決まりも、区分の名前の所だけが替わる"
+    }
+  },
+  "contract": {
+    "contractId": "P4-SHOWN-ANSWERS-001",
+    "mode": "implementation",
+    "objective": "作者が 2027-01-02 に答えた、main に在る画面の小さい直しを入れる。緊急地震速報が 2 件の時に「ほか N 区域」を出す。「既に主要動到達と推測」を設定した地域の欄に出す。区分の分からない津波を「津波 区分不明」と書く。設定の枠の字が内側から 13px 出るのを直す。仮の字のうち「このまま」と答えの出た物から、仮の印を外す",
+    "baseOid": "unassigned",
+    "cleanTreeRequired": true,
+    "readPaths": [
+      "AGENTS.md",
+      "docs/specs/reconstruction-display-design.md",
+      "reconstruction/contracts/p4-display-wire.types.ts",
+      "reconstruction/src/display/screen/tokens.ts",
+      "reconstruction/src/display/screen/frame.ts",
+      "reconstruction/src/display/screen/main.ts"
+    ],
+    "allowedPaths": [
+      "reconstruction/src/display/screen/eew-cards.ts",
+      "reconstruction/src/display/screen/tsunami-cards.ts（区分の名前 1 つ）",
+      "reconstruction/src/display/screen/settings-panel.ts（注の字だけ）",
+      "reconstruction/src/display/screen/index.html（一覧の見出しの右寄せと、保存の結果の字の大きさ）",
+      "reconstruction/test/screen/eew-cards.test.ts",
+      "reconstruction/test/screen/tsunami-cards.test.ts",
+      "reconstruction/test/screen/settings-panel.test.ts"
+    ],
+    "allowedGitCommands": [
+      "AGENTS.md の「git 操作」の項"
+    ],
+    "moduleIds": [
+      "D04"
+    ],
+    "integrationContractIds": [],
+    "dependsOnContractIds": [
+      "P4-EEW-TWO-LIST-001",
+      "P4-EEW-HOME-ROW-001",
+      "P4-TSUNAMI-CARD-001",
+      "P4-COVERED-NAME-001",
+      "P4-SETTINGS-REGION-001"
+    ],
+    "publicTypes": [],
+    "publicFunctions": [],
+    "allowedDependencies": [
+      "既存の依存だけ。package.json・package-lock.json を変えない"
+    ],
+    "fixtureIds": [],
+    "sequenceIds": [],
+    "expectedDecisions": [],
+    "expectationEvidence": [],
+    "semanticDeadlines": [],
+    "deliveryDeadlines": [],
+    "retentionLimits": [],
+    "resourceLimits": [],
+    "workDeadline": null,
+    "persistenceUnits": [],
+    "persistedFields": [],
+    "nonPersistedFields": [
+      "足す状態は無い"
+    ],
+    "outOfScope": [
+      "同じ日の、ほかの答え（左の列の戻し、最終報で初めて予測が出た時、訓練・試験のカードを出さない事、時計の印など）",
+      "画面へ送る値・版の字・保存の形",
+      "3 件以上のカードに、数や Condition を出す事",
+      "名前の長い地域で、時刻と Condition の両方を出す事",
+      "今使っている画面（/）とターミナルの字"
+    ],
+    "acceptanceChecks": [
+      {
+        "id": "P4-SHA-AC01",
+        "requirement": "2 件の緊急地震速報のカードの、一覧に載っていない区域の数。(1) 一覧の見出し（「予測震度と到達予想時刻」か「予測震度」）の行の右端に、「ほか N 区域」を出す。字は発表時刻と同じ 24px の灰色 (2) N は、その報で予測の在る区域の全部から、一覧に出ている行を引いた数。同じ区域は 1 回だけ数える。設定した地域の欄に出た区域も、一覧に無ければ数える。番号が表に無い区域も数える（P4-SHA-D-COUNT-UNKNOWN） (3) N が 0 の時と、見出しの無い時（予測震度の区域が無い報・最大予測震度のみの報）は出さない。1 件と 3 件以上のカードには出さない (4) 一覧の行の数・カードの高さ・ほかの字の場所は、出しても出さなくても同じ (5) N が 3 桁でも、100% と 80% で見出しと 1 行に並ぶ (6) 場面（1 件目は 2024-04-17 豊後水道の実の電文の第 26 報、2 件目は合成）: 23:15:39 に 2 件 → 44 区域のうち 2 区域が一覧に在り「ほか 42 区域」。80% では 4 区域で「ほか 40 区域」。鹿児島県薩摩を設定していると、一覧は 1 区域と 3 区域で「ほか 43 区域」「ほか 41 区域」。1 区域だけの 2 件目には出ない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/contracts/p4-eew-two-list.json"
+        ]
+      },
+      {
+        "id": "P4-SHA-AC02",
+        "requirement": "設定した地域の欄の、電文の Condition の字。(1) 1 件と 2 件で、欄の区域に到達予想時刻と Condition の両方が在る時、区域の名前と時刻が 2 行目に並べば、1 行目（「設定した地域」の行）の右端に Condition の字を 1 行で出す。入らなければ「…」 (2) 名前が長くて時刻が 1 行目の右端に出る時は、時刻だけを出す (3) 時刻か Condition の片方だけが在る時、どちらも無い時、3 件以上は、P4-EHR-AC02 のまま (4) 欄とカードの高さ・一覧の行の数は変わらない (5) 場面（Condition と 2 件目は合成）: 23:15:38 に 2 件、設定した地域は鹿児島県薩摩 →「設定した地域　既に主要動到達と推測」「4　鹿児島県薩摩　23:15:45」",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/contracts/p4-eew-home-row.json"
+        ]
+      },
+      {
+        "id": "P4-SHA-AC03",
+        "requirement": "区分の分からない津波の字。(1) いちばん重い区分が「区分の分からない区域」の津波のカードは、見出しと縦書きの名前の箱に「津波 区分不明」（間は半角の空白 1 つ）と出す (2) その区域の小見出しは「津波 区分不明 N 区域」、2 つ目の津波の報なら「別の津波 区分不明」 (3) 色・並びの順・重さ・カードが出る条件・ページの割りは、P4-TSUNAMI-CARD-001 のまま。訓練・試験のカードの箱は「訓練」「試験」のまま (4) 縦書きの箱の高さは 209.6px（100%） (5) 場面（合成）: 10:04 に、表に無い区分の津波の報（3 区域、3m） →「津波 区分不明　10:04 発表」「津波 区分不明 3 区域　到達」 → 10:05:06 に緊急地震速報が 5 件 → 暗いカードの箱に「津波 区分不明」",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/tsunami-cards.ts",
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-covered-name.json"
+        ]
+      },
+      {
+        "id": "P4-SHA-AC04",
+        "requirement": "設定の枠の、保存の結果の字。(1)「保存しています」「保存できませんでした」「保存できたか確かめられません」は 28px で、どれも枠の内側（幅 380px）に 1 行で入る (2) 字・出る条件・消える条件は P4-SET-AC05 のまま (3) 字の行の高さは 37.5px のままで、枠の高さと、下の項目の場所は変わらない。表示スケールで大きさは変わらない",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/index.html",
+          "reconstruction/src/display/screen/settings-panel.ts",
+          "reconstruction/contracts/p4-settings-region.json"
+        ]
+      },
+      {
+        "id": "P4-SHA-AC05",
+        "requirement": "変えない字。P4-SHA-D-SUMMARY-BOX・D-CARD-WORDS・D-SET-WORDS の字は、今の製品のまま。「仮の字」「作者の答え待ち」の印だけを、契約・表示設計 spec・計画から外す",
+        "evidenceRefs": [
+          "reconstruction/contracts/p4-tsunami-card.json",
+          "reconstruction/contracts/p4-tsunami-stations.json",
+          "reconstruction/contracts/p4-right-name-box.json",
+          "reconstruction/contracts/p4-settings-region.json"
+        ]
+      },
+      {
+        "id": "P4-SHA-AC06",
+        "requirement": "残る差の全部（読めない・違って見える物）。(1) 2 件の時、一覧に載らない区域の名前と到達予想時刻は、今までどおり読めない。自分の区域が一覧にも欄にも無い時、数に入っているのか、予測が無いのかは分からない (2)「区域不明 2」と「ほか 44 区域」の両方が出る報では、2 区域が両方に入る。足して読むと多い。番号の無い区域の行が電文に重ねて書かれていれば、その分も多い（合成だけ） (3) 3 件以上の時は一覧が無く、数も出ない (4) 名前の長い地域（時刻と 1 行に並ばない名前。例「山梨県東部・富士五湖」）では、時刻と Condition の両方が在っても、欄に Condition が出ない。一覧からも落ちていれば、着いたと推測されている事がカードから読めない（作者に図で見せた。合成だけ） (5) 欄に出た Condition が、一覧の同じ区域の行にも出て、2 回読める報が在る (6)「津波 区分不明」は「区分不明」より長いので、見出しのページの字（「2/9」）が省かれる時が増える: 右の字が「情報が未確認」の時はいつも、発表の時刻の時は 10 ページ以上のほとんどで、「再取得失敗」の時は 10 ページ目から。前は、どの時も入った。ページは今までどおり進む（P4-TCD-AC01 (8)）。合成だけで、作者には見せていない (7) 縦書きの箱が 143.2px から 209.6px に伸び、暗いカードの右の端が、その分隠れる（作者に見せた） (8) 保存の結果の字は、枠のほかの字（30px）より小さい。「保存しています」「保存できませんでした」も、前より小さくなる",
+        "evidenceRefs": [
+          "docs/specs/reconstruction-display-design.md",
+          "reconstruction/src/display/screen/eew-cards.ts",
+          "reconstruction/src/display/screen/tsunami-cards.ts"
+        ]
+      }
+    ],
+    "testMapping": [
+      {
+        "testId": "P4-SHA-T01",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SHA-AC01"
+        ],
+        "behavior": "eew-cards.test.ts に it 1 つ。電文を受信から通した 2 件のカードで、区域 3・4・130、番号の無い区域 2（全部載った報と、載り切らない訓練の報）、仮定震源要素の報、区域の無い報の、[一覧の行の数・見出しの行の字・高さの和]。見本 37_01_02 の期待に「ほか 32 区域」が足される（前からの it の期待を 1 つ替える。理由は AC01）"
+      },
+      {
+        "testId": "P4-SHA-T02",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SHA-AC02"
+        ],
+        "behavior": "eew-cards.test.ts の P4-EHR-T01 の表に 2 行（2 件・3 件で、時刻と Condition の両方）と、1 件の期待 1 つ。名前の長い地域で時刻だけになる事は、前からの行が見る"
+      },
+      {
+        "testId": "P4-SHA-T03",
+        "purpose": "acceptance",
+        "referenceIds": [
+          "P4-SHA-AC03"
+        ],
+        "behavior": "tsunami-cards.test.ts の (a) の期待を替え、小見出しと、2 つ目の津波の小見出しを足す"
+      },
+      {
+        "testId": "P4-SHA-T04",
+        "purpose": "regression",
+        "referenceIds": [
+          "P4-SHA-AC04"
+        ],
+        "behavior": "settings-panel.test.ts に it 1 つ。3 つの字の幅（仮名も 1em と数える多めの値）が、枠の内側の幅を越えない"
+      }
+    ],
+    "requiredCommands": [
+      {
+        "command": "AGENTS.md の「reconstruction ゲート」の全部（画面の smoke を含む）と、git diff --check",
+        "cwd": ".",
+        "target": "reconstruction",
+        "stage": "implementation",
+        "purpose": "統合担当が Mac mini で流す。実装の担い手は、eew-cards・tsunami-cards・settings-panel の 3 本だけを手元で流す"
+      }
+    ],
+    "artifactRequirements": [
+      "allowed_paths に限定した git diff --binary --no-ext-diff の patch、変更ファイル一覧、流した試験の結果、未実行の検証と理由、残存リスク",
+      "100% と 80% の製品の画面の図: 2 件のカード・設定した地域の欄・区分の分からない津波（覆われた時と、覆われていない時）・設定の枠",
+      "配送の時に、統合担当が、仮の印を外す字と、残る差の字の改め（作業の記録〔repo 外〕の ans1-texts.json）を、ほかの契約・表示設計 spec・計画に当てる"
+    ],
+    "unresolvedQuestions": []
+  }
+}
