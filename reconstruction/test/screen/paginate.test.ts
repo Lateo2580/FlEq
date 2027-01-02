@@ -171,7 +171,7 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const summary = { delivery: "summary", items: [{ operation: "normal", highestSeverity: "danger", updatedAt: 0 }] }, full = (items: readonly unknown[]) => ({ delivery: "full", wire: { items } });
     // 取消は [全部のページの高さ, 1 ページ目だけの文の高さ]
     const column = (cancels: readonly (readonly [number, number])[], weather: unknown, landslide: unknown) => {
-      const cards = [...cancels.map(([head, first], i) => card(`cancel${i}`, "right", { place: i - 3, forms: [{ ...form(head, []), ...(first === 0 ? {} : { firstPage: [row(first, "文")] }) }] })),
+      const cards = [...cancels.map(([head, first], i) => card(`cancel${i}`, "right", { place: i - 3, report: "cancel", forms: [{ ...form(head, []), ...(first === 0 ? {} : { firstPage: [row(first, "文")] }) }] })),
         ...warningCards({ current: { weatherCurrent: weather, landslide } } as unknown as DisplayWireSnapshot, 0).map((make) => make())];
       const result = check("right", cards);
       // カードは上から 17px おきに並び、下端は列の下端 1040 を越えない
@@ -191,14 +191,15 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
       return [forms[0], cards.find((one) => one.id === "warning:small")?.forms.map(({ head }) => head.reduce((sum, one) => sum + one.height, 0))];
     };
     expect([picked([], 2), picked([A], 2), picked([A, A], 2)]).toEqual([[0, [406, 181]], [0, [406, 181]], [1, [406, 181]]]);
-    expect([picked([B, B], 5)[0], picked([B, B], 1, summary)[0]]).toEqual([null, null]);
+    expect([picked([B, B], 5)[0], picked([B, B], 1, summary)[0]]).toEqual([1, 1]); // 取消を 1 ページ目だけにすると入る（P4-RYD-AC02。前は、取消に report が無い作り物で、どちらも出なかった）
     expect([picked([L, [151, 49.5]], 1), picked([L, L], 1)]).toEqual([[1, [248, 135.5]], [0, [248, 135.5]]]);
     expect(column([L, L], summary, summary).pages.map((page) => page.cards.map((slice) => slice.rect.h))).toEqual([[313, 313, 173, 135.5]]);
     // 種別の字が 4・5・6 行の特別警報（字 1 つで 1 行に 16 字）。字は 1 つずつ違えて、続きのページで出し直した分を除いて並べると、元の名前に戻る
     const kindName = (length: number) => Array.from({ length }, (_, i) => String.fromCodePoint(0x4e00 + i)).join("");
     const tagLines = (row: ShellRow) => row.texts.flatMap((part) => (part.kind === "group" ? [part.texts.filter((one) => one.token?.startsWith("warn-tag")).map((one) => one.text).join("")] : []));
+    // 取消は、1 ページ目だけにしても小さいカードが入らず、全部のページに残る高さ
     const long = (length: number) => {
-      const { pages } = column([B, B], full([item("40", ["33"], FUKUOKA, [["33", kindName(length)]])]), summary);
+      const { pages } = column([L, L], full([item("40", ["33"], FUKUOKA, [["33", kindName(length)]])]), summary);
       for (const [i, page] of pages.entries()) {
         expect([page.mark?.page, page.mark?.pages, page.mark?.cardId]).toEqual([i, pages.length, page.cards.at(-1)?.id]);
       }
@@ -229,10 +230,17 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const one = [small(135.5), special, bodied("危険", 5, 106, 106, 106), bodied("警報", 6, 106)];
     // 小さいカードが消える組・通常のカードが次のページへ移る組・小さいカードの形が替わる組では、訓練を抜いた割りと同じ
     for (const normal of [full, one, [small(750, 135.5), special]]) {
+      expect(idsOf(at(normal)).every((ids) => ids.includes("小"))).toBe(true);
       const tight = bodied("訓練", 7, 106, 143.5);
       expect(at([...normal, drill])).toEqual(at(normal));
       expect(at([...normal, tight])).toEqual(at(normal));
     }
+    // 訓練が入るとページの字の分だけ足りなくなり、最後の行が次のページへ移る組（90＋106×8＋37.5＝975.5）
+    const nine = bodied("警報", 6, ...Array.from({ length: 8 }, () => 106), 37.5), slices = (pages: ShellColumnPages) => pages.pages.map(({ cards }) => cards.map(({ id, rows: { length } }) => [id, length]));
+    expect(slices(at([nine, drill]))).toEqual([[["警報", 10]]]);
+    // 訓練だけなら入るが、試験も足すと動く組では、どちらも出ない
+    const pair = [small(600, 135.5), special], fit = bodied("訓練", 7, 106), test = bodied("試験", 12, 300);
+    expect([idsOf(at([...pair, fit])), idsOf(at([...pair, fit, test]))]).toEqual([[["小", "特別"], ["小", "訓練"]], [["小", "特別"]]]);
     // 空きに入る時と、後ろに足したページに出る時
     expect(idsOf(at([...one, bodied("訓練", 7, 106)], 80))).toEqual([["小", "特別", "危険", "警報", "訓練"]]);
     const added = at([...full, drill], 80), alone = at(full, 80);

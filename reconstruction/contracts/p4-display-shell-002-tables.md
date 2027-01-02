@@ -63,7 +63,7 @@ press・sync・ページの番号の変化（S1 が替える）・snapshot の�
 | sync を当てる所 | reconstruction/src/display/screen/main.ts:190・:260 | 描く前と snapshot を採るたび（合流しない）に shellSync を当てる | 変えない。0 枚の snapshot も合流せずに sync を受ける |
 | 押下の経路 | reconstruction/src/display/screen/main.ts:239〜:243 | reduceShell を呼ぶだけ | 変えない（smoke.mjs:54 の正規表現の差し替えが当たる字のまま） |
 | 右の列の割り | reconstruction/src/display/screen/layout.ts:248 «830b82167655bbee»〜:253 | 2 ページ以上の右の列で 1 枚だけのページは、そのカードを列いっぱい（40〜1040）にする（→ P4-CARD-HEIGHT-001 の AC01 で、全部のページの下の端を同じ所に揃える形に改めた） | 変えない。§2.5 の例はこの割りで計算した |
-| 本文の無い形 | reconstruction/src/display/screen/layout.ts:126 «785d3a77848bf005» | 全ページに同じ id で出る | 変えない。右の列が上がっている間は全ページで上がる（§3 の #3） |
+| 本文の無い形 | reconstruction/src/display/screen/layout.ts:127 «785d3a77848bf005» | 全ページに同じ id で出る | 変えない。右の列が上がっている間は全ページで上がる（§3 の #3） |
 
 - layout.ts を «» で引く契約は 0 件（`git grep` で reconstruction/contracts と docs/specs を見た）。layout.ts の中は行の数を変えてよい。表の layout.ts の «» は起草の時の行の字で、JSON は引かない。
 

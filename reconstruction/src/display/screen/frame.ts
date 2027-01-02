@@ -240,11 +240,13 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: { ...Object.fromEntries(areaPages), ...rowPages(pages.left), ...groupPages(pages.right, state.snapshot) }, innerPageCount: Object.fromEntries(innerPageCount), stationsFrom: stationsFrom(cards), eew: [...lowered, ...slotted].map((card) => card.id), rightHidden, diagnostics,
+    lowered: { ids: lowered.map((card) => card.id), once: lowered.length > 0 && pages.right.pages.at(-1)?.cards.some((slice) => slice.id === lowered[0].id) === false },
   };
 }
 
 // 地図と上の中央の行のほか。左のページと明るい行は、これだけで決まる（main.ts の composeFrame）
-type ShellArranged = Omit<ShellFrame, "status" | "statusLeft" | "map" | "marks" | "mapTitle">;
+// lowered は右の列へ下ろした取消のカードの id と、それが 1 ページ目だけに在るか（P4-RYD-AC02 (5)）
+type ShellArranged = Omit<ShellFrame, "status" | "statusLeft" | "map" | "marks" | "mapTitle"> & Readonly<{ lowered?: Readonly<{ ids: readonly string[]; once: boolean }> }>;
 // arranged は、同じ input で組んである時に渡す（省けばここで組む）。地図を作るのはここだけ（P4-EMAP-AC06 (2)）
 function screenFrame(input: ShellFrameInput, arranged?: ShellArranged): ShellFrame {
   const { state, nowMs } = input, base = arranged ?? arrangeFrame(input), { scale, cards: drawn, more, clock: { rect: clock } } = base, tsunami = tsunamiLines(input);

@@ -98,7 +98,8 @@ type Solved = Readonly<{ plans: readonly Plan[]; division: Division }>;
 
 const sumHeights = (rows: readonly ShellRow[]): number => rows.reduce((total, row) => total + row.height, 0);
 const SEP = "\u0001";
-const DRILL_PLACE = 7; // 右の列で、通常のカードの place はこれより小さく、訓練・試験のカードはこれ以上（P4-RYD-AC01 (2)）
+const DRILL_EEW = /^eew:(?:training|test):/; // 訓練・試験の緊急地震速報のカードの id（eew-cards.ts の cardId）
+const DRILL_PLACE = 7; // 右の列で、通常のカードの place はこれより小さく、訓練・試験のカードはこれ以上（P4-RYD-AC01 (1)）
 
 // 1 回の流し込み。本文のあるカードは place の順に、前のカードの本文が全部置き終わってから次を始める（統合担当の決め 2026-11-25 21:04）。
 // 本文の無い形のカードは全ページに出る。markH は右の列で数える表示の行（そのページの一番下のカードの高さに足す）。
@@ -350,11 +351,11 @@ function reduceShell(state: ShellState, event: ShellEvent): ShellState {
       return was == null || !isCovered(covers[i]) || hasBase.has(id) ? [] : [{ id, report: was === "cancel" ? "forecast" : was, ...levelAt(event.homeLevelsBefore, i) }];
     });
     const all = taken.length === 0 ? state.base : [...state.base, ...taken];
-    // 設定した地域の段が基準より上がるか、新しく出た時も戻す（P4-EHR-AC05、左の列は P4-RYD-AC03。押して下げた取消のカードは除く）。基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
+    // 設定した地域の段が基準より上がるか、新しく出た時も戻す（P4-EHR-AC05、左の列は通常の報だけ、P4-RYD-AC03。押して下げた取消のカードは除く）。基準が予報で今の報が警報のカード X は、X を今覆っている物を全部下ろして戻す（P4-EEW2-AC07 (3)(6)。取消と、基準が警報のカードは戻さない (3)(4)）
     const fired = new Set<string>();
     if (frame != null) for (const item of all) {
       const i = at.get(item.id) ?? -1;
-      const cover = covers[i] ?? [], level = levels?.[i], rose = item.report !== "cancel" && level != null && level > (item.homeLevel ?? -1);
+      const cover = covers[i] ?? [], level = levels?.[i], rose = item.report !== "cancel" && level != null && level > (item.homeLevel ?? -1) && (cover === "right" || !DRILL_EEW.test(item.id));
       if (!rose && (item.report !== "forecast" || report[i] !== "warning")) continue;
       // 今覆う物が無ければ下ろす物も無いので、基準は残す（また覆われた時に戻す、S31）
       if (!isCovered(cover)) continue;
