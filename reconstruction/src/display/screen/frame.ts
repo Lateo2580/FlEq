@@ -7,7 +7,7 @@ import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.ty
 import { CARD_SOURCES } from "./cards.js";
 import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
-import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js"; import { isCompared, warningsOf } from "./warnings.js"; import { quakeKeep } from "./quake-cards.js"; import { stationsFrom } from "./tsunami-cards.js";
+import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js"; import { isCompared, warningsOf } from "./warnings.js"; import { quakeKeep } from "./quake-cards.js"; import { NEWS } from "./volcano-cards.js"; import { stationsFrom } from "./tsunami-cards.js";
 
 const EEW_LIMIT = 6;
 const STATUS_UNSUPPORTED = "受け取った情報を表示できません";
@@ -478,7 +478,7 @@ function groupPages({ pages }: ShellColumnPages, snapshot: DisplayWireSnapshot |
   for (const [page, { cards }] of pages.entries()) for (const { rows } of cards) for (const { arrival } of rows) for (const group of arrival?.groups ?? []) if (!found.has(group)) found.set(group, page);
   if (found.size === 0 || snapshot == null) return {};
   const warnings = warningsOf(snapshot);
-  return Object.fromEntries([...found].filter(([group]) => isCompared(warnings, group)));
+  return Object.fromEntries([...found].filter(([group]) => group.startsWith(NEWS) || isCompared(warnings, group))); // 火山の組は気象の可否に依らない（P4-VCC-AC06 (3)）
 }
 const textIds = (rows: readonly ShellRow[]): string[] => rows.flatMap(({ texts }) => texts.flatMap((part) => (part.kind === "group" ? part.texts.flatMap(({ id }) => id ?? []) : [])));
 // 津波の区域は、1 つの行の中の、その区域の字だけを明るくする（P4-TSA-AC06 (1)）

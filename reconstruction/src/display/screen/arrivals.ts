@@ -1,6 +1,6 @@
 // P4-SCENE-003 新しい地震の判定。画面が値を採るたびに 1 回だけ通す純粋な関数で、時計は読まない（P4-SC3-AC02）。
 import type { DisplayCutText, DisplayLevel, DisplayValueText, DisplayWireSnapshot, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiUnkeyedRow } from "../../../contracts/p4-display-wire.types";
-import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js";
+import { formatJst } from "./time.js"; import { fields, is, isString, list, oneOf, orNull } from "./frame.js"; import { lineWeight } from "./map.js"; import { byHeight, counted, NAMES, normalCard, type Height } from "./tsunami-cards.js"; import { isNews, newsId, volcanoesOf } from "./volcano-cards.js"; import type { Volcano } from "./volcano-cards"; import { CLASSES, groupOf, isCompared, warningsOf } from "./warnings.js";
 
 const KEEP_MS = 25 * 3_600_000, KEEP_COUNT = 512; // 行が無くなってから覚えておく長さと、覚える番号の数（P4-SC3-RES-01）
 
@@ -98,5 +98,15 @@ function warningArrivals(last: SeenWarnings | null, snapshot: DisplayWireSnapsho
   } catch { return { seen: held, fresh: [], gone: [] }; }
 }
 
-export { arrivals, tsunamiArrivals, warningArrivals };
-export type { Arrived, SeenQuakes, SeenTsunami, SeenWarnings };
+// ---- 火山（P4-VCC-AC06）----
+type SeenVolcanoes = ReadonlyMap<string, Volcano>; // 組の字ごとの、最後に比べた火山
+// 火山ごとの値を読めない間は覚えた物を変えない。1 つだけ読めない火山も、無くなったと読まない
+function volcanoArrivals(last: SeenVolcanoes | null, snapshot: DisplayWireSnapshot): Arrived & Readonly<{ seen: SeenVolcanoes | null }> {
+  const { volcanoes, faulty, read } = volcanoesOf(snapshot);
+  if (!read) return { seen: last, fresh: [], gone: [] };
+  const now = new Map(volcanoes.filter(({ operation }) => operation === "normal").map((own) => [newsId(own), own]));
+  return { seen: new Map([...(faulty ? last ?? [] : []), ...now]), fresh: last == null ? [] : [...now].filter(([id, own]) => isNews(last.get(id), own)).map(([id]) => id), gone: faulty ? [] : [...last?.keys() ?? []].filter((id) => !now.has(id)) };
+}
+
+export { arrivals, tsunamiArrivals, volcanoArrivals, warningArrivals };
+export type { Arrived, SeenQuakes, SeenTsunami, SeenVolcanoes, SeenWarnings };

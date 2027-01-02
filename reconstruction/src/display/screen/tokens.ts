@@ -73,7 +73,7 @@ const COLORS = {
   lv5: "#0c000c", lv4: "#ac2bc4", lv3: "#f54635", lv2: "#fbc629",
   "int-7": "#c01c92", "int-7-edge": "#ffd84a", "int-6p": "#cc1447", "int-6m": "#f33820", "int-5p": "#f88207", "int-5m": "#feb510",
   "int-4": "#f4e386", "int-3": "#2c62d5", "int-2": "#4a9bcb", "int-1": "#d8dce7",
-  "tsunami-major": "#d363fb", "tsunami-warning": "#ff755c", "tsunami-advisory": "#f9db38",
+  "tsunami-major": "#d363fb", "tsunami-warning": "#ff755c", "tsunami-advisory": "#f9db38", "volcano-5": "#d363fb", "volcano-4": "#ee3018", "volcano-3": "#ffa51f", "volcano-2": "#f7ea5a", // 地図の火山の印の色（p4-map-tables.md の 56〜59、P4-VCC-D-COLOR）
   epicenter: "#ff1744", cancel: "#cc79a7",
   "eq-a": "#ffffff", "eq-b": "#2ec4b6", "eq-c": "#ff9ad5", "eq-d": "#a4e057", "eq-e": "#a698ff", "eq-f": "#c08a5a",
   alert: "#f33820", "eew-forecast": "#d9b400", "line-region": "#737a8c", "open-edge": "#309564",
@@ -115,6 +115,7 @@ const TOKEN_CLASS: Readonly<Record<string, string>> = {
   // 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）
   "warn-card": "fx-warns", "warn-head": "r-head fx-warn-head", "warn-title": "fx-warn-title", "warn-level": "fx-warn-level", "warn-row": "fx-warn-row", "warn-row-lit": "fx-warn-row is-lit", "warn-pref": "fx-warn-pref", "warn-line": "fx-warn-line", "warn-first": "fx-warn-line is-first",
   "river-title": "fx-warn-title is-river", "warn-bold": "fx-warn-bold", ...Object.fromEntries(["lv3", "lv4", "lv5"].map((level) => [`river-level-${level}`, `fx-warn-level is-river ${level}`])), // 川のカードの見出しの表示と、太字（P4-RIVER-CARD-001）
+  "volcano-head": "fx-volcano-head", "volcano-sub": "fx-warn-pref fx-volcano-sub", "volcano-name": "fx-warn-line is-first fx-volcano-name", ...Object.fromEntries([5, 4, 3, 2].map((level) => [`volcano-level-${level}`, `fx-volcano-level is-${level}`])), // 噴火警報のカード（P4-VOLCANO-CARD-001）
   "warn-tag": "fx-warn-tag", ...Object.fromEntries(["lv3", "lv4", "lv5", "train"].map((kind) => [`warn-tag-${kind}`, `fx-warn-tag ${kind === "train" ? "is-train" : kind}`])),
 };
 
