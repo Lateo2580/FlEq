@@ -20,9 +20,9 @@ function linesOf(river: River): Line[] {
     const head = text(shrink(name ?? UNKNOWN, 0, "", C.text), BOLD), rows = [""], groups: string[][] = [[]];
     for (const [i, city] of [...cities, ...lost(count)].entries()) {
       const joined = rows[rows.length - 1] + (i === 0 ? WIDE : " ") + city;
-      // 1 つの名前は分けない。1 つで 1 行を越える時だけ、字の間で折る（P4-RVC-AC07 (2)）
-      if (isOneLine((rows.length === 1 ? head.text : "") + joined, C.text)) rows[rows.length - 1] = joined; else { const own = lines(city, C.text, INNER, 400); groups.push(...own.map(() => [])); rows.push(...own); }
-      groups[rows.length - 1].push(riverGroup(river, name, cities[i] ?? null));
+      const news = riverGroup(river, name, cities[i] ?? null);
+      // 1 つの名前は分けない。1 つで 1 行を越える時だけ、字の間で折り、折れた行の全部に組を付ける（P4-RVC-AC07 (2)、P4-RVA-AC03 (2)）
+      if (isOneLine((rows.length === 1 ? head.text : "") + joined, C.text)) { rows[rows.length - 1] = joined; groups[rows.length - 1].push(news); } else { const own = lines(city, C.text, INNER, 400); groups.push(...own.map(() => [news])); rows.push(...own); }
     }
     out.push(...rows.map((names, i) => (i === 0 ? line(groups[i], head, ...(names === "" ? [] : [text(names)])) : { first: false, texts: [text(names)], head, groups: groups[i] })));
   }

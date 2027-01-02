@@ -352,28 +352,42 @@ describe("P4-RVA-T02 the lit rows of a river that gains something", () => {
     expect(lit(one(4, [...TOKYO.slice(0, 5), CHIBA]), one(4, [...TOKYO, CHIBA]))).toEqual(WRAPPED);
     expect(lit(one(4, TOKYO, { omitted: 3 }), one(4, [...TOKYO, CHIBA], { omitted: 3 }))).toEqual(["千葉県　市川市"]);
     expect([[], null].map((areas) => [lit(beside, one(4, areas)), lit(beside, one(4, areas, { overflow: true }))])).toEqual(Array(2).fill([[LOST], ["氾濫発生", LOST]]));
+    expect(lit(beside, one(4, [], { omitted: 12 }))).toEqual(["ほか 12 地区"]);
     expect([lit(one(4, null), one(4, null, { overflow: true })), lit(one(4, TOKYO), one(4, TOKYO))]).toEqual([["氾濫発生"], []]);
     // 段が下がったのと同時に足された市町村
     expect(lit({ flood: [river("川", [4], { areas: TOKYO })] }, { flood: [river("川", [3], { areas: [...TOKYO, CHIBA] })] })).toEqual(["千葉県　市川市"]);
     // 見本: 段も番号も同じまま、氾濫が発生した（P4-RVA-T01 の列）
-    const koza = arrive(await play("16_00_01_260603_VXKO70_kozagawa_l5"), await play("16_00_01_260603_VXKO70_kozagawa_l5", "16_00_02_260603_VXKO70_kozagawa_overflow"));
-    expect([koza.found.fresh.map((group) => (JSON.parse(group) as string[]).slice(2)), litOf(koza.first)]).toEqual([[["氾濫発生"]], ["氾濫発生"]]);
+    const [l5, overflowed] = [await play("16_00_01_260603_VXKO70_kozagawa_l5"), await play("16_00_01_260603_VXKO70_kozagawa_l5", "16_00_02_260603_VXKO70_kozagawa_overflow")], koza = arrive(l5, overflowed);
+    const own = (groups: readonly string[]) => groups.map((group) => (JSON.parse(group) as string[]).slice(2)), client = (snapshot: DisplayWireSnapshot): ShellClientState => ({ snapshot, unsupported: false, changed: [], detail: null });
+    expect([own(koza.found.fresh), own(koza.found.gone), litOf(koza.first), addsWarning(client(l5), client(overflowed))]).toEqual([[["氾濫発生"]], [["和歌山県", "串本町"]], ["氾濫発生"], true]);
   });
 
   it("lights each page of a river that is cut, except the rest count on a later page", () => {
-    const areas = Array.from({ length: 110 }, (_, i) => ["東京都", `第${i}番町`] as const), { first, turn } = arrive(scene({}), scene({ flood: [river("川", [4], { areas, omitted: 12 })] })), second = turn();
+    const towns = Array.from({ length: 110 }, (_, i) => `第${i}番町`), areas = towns.map((town) => ["東京都", town] as const), { first, turn } = arrive(scene({}), scene({ flood: [river("川", [4], { areas, omitted: 12 })] })), second = turn();
     const own = ({ cards }: ShellFrame) => cards.filter(({ id }) => id === "river:normal:4").flatMap(({ rows }) => rows.flatMap(linesOf));
     expect([first.pageCount.right, first.cards.find(({ column }) => column === "right")?.mark?.page, second.cards.find(({ column }) => column === "right")?.mark?.page]).toEqual([2, 0, 1]);
-    expect(litOf(first)).toEqual(own(first).filter((line) => line.includes("番町")));
     expect(own(second)).toEqual(expect.arrayContaining(["川（続き）", "東京都", "ほか 12 地区"]));
-    expect(litOf(second)).toEqual(own(second).filter((line) => line.includes("番町")));
+    // 2 ページの明るい字を続けて読むと、届いた市町村の全部が届いた順に 1 度ずつ在り、ほかの字は無い
+    const named = [first, second].map((frame) => litOf(frame).flatMap((line) => line.replace("東京都　", "").split(" ")));
+    expect([named.every((names) => names.length > 0), named.flat()]).toEqual([true, towns]);
+  });
+
+  it("lights the page where a name that is cut by the page begins", () => {
+    // 16 字ずつの 3 行に折れる名前の、3 行目だけが次のページに出る
+    const long = "長".repeat(40), prefs = Array.from({ length: 15 }, (_, i) => [`${10 + i}県`, `${10 + i}市`] as const);
+    const { first, turn } = arrive(scene({}), scene({ flood: [river("川", [4], { areas: [...prefs, ["長県", long]], omitted: 12 })] })), second = turn();
+    expect([first.pageCount.right, litOf(first)]).toEqual([2, [...prefs.map(([pref, city]) => `${pref}　${city}`), "長県", long.slice(0, 16), long.slice(16, 32)]]);
+    expect([second.cards.flatMap(({ rows }) => rows.flatMap(linesOf)).filter((line) => line.startsWith("長")), litOf(second)]).toEqual([["長県", long.slice(32)], []]);
   });
 
   it("has a row for every group", () => {
     const cut = (text: string) => ({ text, cut: true }), long = "長".repeat(40);
     const snapshot = scene({ flood: [river("甲川", [4, null], { overflow: true, omitted: 2, areas: [["東京都", ""], ["", "甲市"], ["東京都", "目黒区"], [null, null], ["千葉県", "-"], [cut("神奈"), cut("横")], ["千葉県", long], ["千葉県", "市川市"]] }), river("乙川", [3], { areas: [[null, null]] }), river("丙川", [5], { areas: null })] });
-    const rows = new Set(made(riverCards(snapshot, 0)).flatMap(({ forms: [{ body }] }) => body.flatMap(({ arrival }) => arrival?.groups ?? [])));
+    const body = made(riverCards(snapshot, 0)).flatMap(({ forms: [form] }) => form.body), rows = new Set(body.flatMap(({ arrival }) => arrival?.groups ?? []));
     const groups = riversOf(snapshot).rivers.map(riverGroups).flatMap(({ own, cities }) => [...own, ...cities]);
     expect([groups.length, groups.filter((group) => !rows.has(group)), [...rows].filter((group) => !groups.includes(group))]).toEqual([14, [], []]);
+    // 名前の組は、その名前の字が在る行の全部に付く。40 字の名前は 3 行に折れる
+    const held = (pref: string, city: string): string[] => body.filter(({ arrival }) => arrival?.groups.some((group) => { const [, , ...own] = JSON.parse(group) as string[]; return own[0] === pref && own[1] === city; })).flatMap((row) => linesOf(row).slice(-1));
+    expect([held("千葉県", long), held("千葉県", "市川市")]).toEqual([[long.slice(0, 16), long.slice(16, 32), `${long.slice(32)} 市川市 区域不明 1`], [`${long.slice(32)} 市川市 区域不明 1`]]);
   });
 });
