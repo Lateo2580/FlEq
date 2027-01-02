@@ -12,7 +12,7 @@ export type ShellColumn = "left" | "right";
 export type ShellText = Readonly<{ kind: "text"; text: string; token: string | null; id?: string }>; // id は津波の区域の名前と到達の字だけが持つ（P4-TSA-AC06 (1)）
 // 割りの単位（DS-PAGE-13）。height はカードが宣言した高さ。continuation は、この行からページが始まるときに前へ出し直す行（府県の見出しと種別の組など）。
 // token は行の class（見出しの行・行の区切り）を字と同じ固定表で引く鍵で、null なら付けない。id は本文の行（forms の body・inner の各ページ・opened.rows）が表す対象の id で、head・continuation・飾りの行は null、1 つの形の body・1 つの inner の全部のページ・opened.rows の中で null でない id は重ならない（字はカードの契約が作る、P4-ST-D-ROW-ID）。
-export type ShellRow = Readonly<{ id: string | null; height: number; token: string | null; texts: readonly ShellPart[]; continuation: readonly ShellRow[]; arrival?: Readonly<{ set: string; groups: readonly string[] }> }>; // arrival は気象と土砂災害の警報の本文の行だけが持つ（P4-WNA-AC05 (1)）。groups はこの行に名前の在る新着の組、set は同じ種別の並びの行に共通の字
+export type ShellRow = Readonly<{ id: string | null; height: number; token: string | null; texts: readonly ShellPart[]; continuation: readonly ShellRow[]; arrival?: Readonly<{ set: string; groups: readonly string[] }> }>; // arrival は気象と土砂災害の警報の本文の行と、川のカードの名前の下の行だけが持つ（P4-WNA-AC05 (1)、P4-RVA-AC03 (2)）。groups はこの行に名前の在る新着の組、set は同じ種別の並び（川は、同じ府県の並び）の行に共通の字
 
 // カードの形 1 つ。形は順に試し、条件に合う最初の形を使う（今日の地震の形の順 DS-QROW-18 を受ける）。
 // maxPages はページの数の上限（null は上限なし）。minBodyRows は最後を除く全部のページに入る本文の行の数の下限で、本文のある形は 1 以上（AC05 (7)(i)）。形を選ぶカードは左の列の 1 枚と、右の列の、本文が無く take が最後の 1 枚だけ（AC05 (7)(h)、P4-WCD-AC04 (6)）。firstPage は、列の 1 ページ目にだけ head の下に足す行（省ける。本文の無い形だけ。P4-EEW-CANCEL-CARD-001 の AC03）。keepPages は、本文を出す先頭からのページの数（1 以上の整数。省けば全部。越えた行はどのページにも出さない。左の列の、形を選ぶカードだけ。P4-QUAKE-CARD-001 の AC06）。
