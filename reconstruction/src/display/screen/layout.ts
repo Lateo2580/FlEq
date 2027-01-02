@@ -253,8 +253,10 @@ function divide(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect
   return build(column, current, box, true);
 }
 
-// 列へ下ろした取消のカードを 1 ページ目だけにした形（P4-RYD-AC02）
+// 列へ下ろした通常の取消のカードを 1 ページ目だけにした形（P4-RYD-AC02）
 const firstPageOnly = (card: ShellCard): ShellCard => (card.report == null || card.slot != null ? card : { ...card, forms: card.forms.map((form) => ({ ...form, head: [], firstPage: [...form.head, ...form.firstPage ?? []] })) });
+// 通常のカードの後ろに足す、訓練・試験の取消のカード。全部のページに出すと、どのページにも空きが要り、ほかの訓練・試験のカードまで出せなくなるので、1 回だけ置く。最後の行だけを本文にして、途中で分けない（P4-RYD-D-DRILL-CANCEL）
+const drillOnce = (card: ShellCard): ShellCard => (card.report == null ? card : { ...card, forms: card.forms.map((form) => { const rows = [...form.head, ...form.firstPage ?? []]; return { ...form, head: rows.slice(0, -1), firstPage: [], body: rows.slice(-1) }; }) });
 // own の全部のカードが、all でも同じページの同じ上端に、同じ行で在るか（P4-RYD-AC01 (3)）。行は、2 つの割りが同じ object を運ぶので、中身は比べない
 function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
   return own.pages.every(({ cards }, p) => cards.every((card, k) => {
@@ -262,7 +264,7 @@ function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
     return other?.id === card.id && other.rect.y === card.rect.y && other.rows.length === card.rows.length && other.rows.every((row, i) => row === card.rows[i]);
   }));
 }
-// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさない時だけ足す（P4-RIGHT-YIELD-001）。割りは 3 回まで
+// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさず、1 ページに収まっている所をページに分けない時だけ足す（P4-RIGHT-YIELD-001）。割りは 3 回まで
 function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
   if (column === "left") return divide(column, cards, box);
   const normal = cards.filter((card) => card.place < DRILL_PLACE);
@@ -273,8 +275,8 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: S
     if (fits(single)) { own = single; shape = firstPageOnly; }
   }
   if (normal.length === cards.length) return own;
-  const all = divide(column, cards.map(shape), box);
-  return unmoved(own, all) ? all : own; // 通常のカードが無ければ、比べる物が無いので全部出る
+  const all = divide(column, cards.map((card) => (card.place < DRILL_PLACE ? shape(card) : normal.length === 0 ? card : drillOnce(card))), box);
+  return normal.length === 0 || unmoved(own, all) && (own.pages.length > 1 || all.pages.length === 1) ? all : own; // 通常のカードが無ければ全部出る
 }
 
 function build(column: ShellColumn, solved: Solved, box: ShellRect, multi: boolean): ShellColumnPages {

@@ -4,7 +4,7 @@ import type { DisplayLevel, DisplayWireSnapshot, EewAreaRow, EewCard, EewMini } 
 import type { ShellCard, ShellCardForm, ShellCardSource, ShellEewReport, ShellRow } from "../../../contracts/p4-display-shell.types";
 import type { ShellPart } from "../../../contracts/p4-shell-types.types";
 import { areaName } from "./area-names.js";
-import { formatJstTime } from "./time.js"; import { eewSlots, scaleOf } from "./layout.js"; import { LAYOUT } from "./tokens.js";
+import { formatJstTime } from "./time.js"; import { DRILL_PLACE, eewSlots, scaleOf } from "./layout.js"; import { LAYOUT } from "./tokens.js";
 
 const E = LAYOUT.eewCard;
 const LABELS = ["0", "1", "2", "3", "4", "5弱", "5強", "6弱", "6強", "7"];
@@ -341,8 +341,8 @@ const eewCards: ShellCardSource = (snapshot) => {
     const slot = card.slot.column === "right" ? card.slot.row : 3 + card.slot.row;
     const base = { id: cardId(card), column: card.slot.column, place: 0, take: 0, slot, mayHide: false, report: reportOf(card), forms: [], opened: null, ...homeLevelOf(card, homeCode) };
     if (card.cancel != null) {
-      // place はほかの右の列のカード（0 から）より上で、段の順
-      if (lowering && base.column === "right") return { ...base, slot: null, place: card.slot.row - 3, token: frameToken(card, "small"), inner: null, forms: [lowForm(card)], cancelHeight: null };
+      // 通常の place はほかの右の列のカード（0 から）より上で、段の順。訓練・試験は通常のカードの後ろで、ほかの訓練・試験より上（take が段の順。P4-RYD-D-DRILL-CANCEL）
+      if (lowering && base.column === "right") return { ...base, slot: null, place: card.operation === "normal" ? card.slot.row - 3 : DRILL_PLACE, take: card.slot.row - 3, token: frameToken(card, "small"), inner: null, forms: [lowForm(card)], cancelHeight: null };
       const rows = cancelRows(card, card.cancel.form === "one", height);
       return { ...base, token: frameToken(card, card.cancel.form === "one" ? "big" : "small"), inner: [rows], cancelHeight: sum(rows) };
     }

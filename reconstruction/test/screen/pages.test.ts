@@ -730,16 +730,16 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
 
   // ---- 製品の画面。値を受けるたびに main.ts と同じ順（受ける → 組 → 層 → 仮の画面 → 決める → 描く）に通す ----
   const OSHIMA = "1336100", SLIDE = `warn:${OSHIMA}:9`;
-  // weather は大島町の種別の番号、eew は緊急地震速報の枚数（left は 3 枚目を左の列に置く）と取消か、special は大雨特別警報の都道府県の数。47 都道府県の暴風警報で、いつも 2 ページ以上になる
-  type Scene = Readonly<{ weather?: string; land?: string | "summary"; eew?: number; cancel?: boolean; left?: boolean; warning?: boolean; special?: number; wide?: boolean; storm?: "summary" | "broken"; rivers?: Readonly<Record<string, number>> | "summary" }>; // storm は気象の要約か読めない値、rivers は川の番号と段（どの川も 20 の市町村）。 wide は、震源の名前が 2 行の取消と、大雨・高潮・土砂災害の特別警報（取消を 1 ページ目だけにしないと小さいカードが入らない）
+  // weather は大島町の種別の番号、eew は緊急地震速報の枚数（後ろの drill 枚は訓練。left は 3 枚目を左の列に置く）と取消か、special は大雨特別警報の都道府県の数。47 都道府県の暴風警報で、いつも 2 ページ以上になる
+  type Scene = Readonly<{ weather?: string; land?: string | "summary"; eew?: number; drill?: number; cancel?: boolean; left?: boolean; warning?: boolean; special?: number; wide?: boolean; storm?: "summary" | "broken"; rivers?: Readonly<Record<string, number>> | "summary" }>; // storm は気象の要約か読めない値、rivers は川の番号と段（どの川も 20 の市町村。「訓」で始まる番号は訓練）。 wide は、震源の名前が 2 行の取消と、大雨・高潮・土砂災害の特別警報（取消を 1 ページ目だけにしないと小さいカードが入らない）
   async function product(opening: Scene = {}) { // opening の警報は、新着に数えない
     const [base] = await receive("77_01_26_240613_VXSE45"), { eew, weatherCurrent, landslide, flood } = base.current, [model] = eew.wire.cards, blank = { time: "2026-09-21T12:00:00+09:00", op: "normal" };
-    const valueOf = ({ weather = "", land = "", eew: count = 0, cancel = false, left = false, warning = false, special = 0, wide = false, storm, rivers = {} }: Scene): DisplayWireSnapshot => {
+    const valueOf = ({ weather = "", land = "", eew: count = 0, drill = 0, cancel = false, left = false, warning = false, special = 0, wide = false, storm, rivers = {} }: Scene): DisplayWireSnapshot => {
       const areas = Array.from({ length: 47 }, (_, i) => String(i + 1).padStart(2, "0")).map((pref) => ({ ...blank, k: "weatherCurrent.area", facts: [["prefecture", pref]], lists: [{ role: "areas", sys: "municipality", rows: [[`${pref}99900`, null, Number(pref) <= special ? (wide ? "33 38 39" : "33") : "05"], ...(pref === "13" && weather !== "" ? [[OSHIMA, null, weather]] : [])] }] }));
       const offices = land === "" || land === "summary" ? [] : [{ ...blank, time: "2026-09-21T12:10:00+09:00", k: "landslide.office", facts: [], lists: [{ role: "kinds", sys: "municipality", label: null, facts: [["code", land]], rows: [[OSHIMA, null]] }] }];
-      const cards = Array.from({ length: count }, (_, row) => ({ ...model, ...(wide ? { hypo: { text: "アリューシャン列島ラット諸島付近", cut: false } } : {}), eventId: `e${row}`, warning, slot: left && row === 2 ? { column: "left", row: 0 } : { column: "right", row }, cancel: cancel ? { at: null, text: null, form: count === 1 ? "one" : "small" } : null }));
+      const cards = Array.from({ length: count }, (_, row) => ({ ...model, ...(wide ? { hypo: { text: "アリューシャン列島ラット諸島付近", cut: false } } : {}), eventId: `e${row}`, operation: row < count - drill ? model.operation : "training" as const, warning, slot: left && row === 2 ? { column: "left", row: 0 } : { column: "right", row }, cancel: cancel ? { at: null, text: null, form: count === 1 ? "one" : "small" } : null }));
       const summary = { delivery: "summary", items: [{ operation: "normal", highestSeverity: "danger", updatedAt: 0, unknownCode: {} }] };
-      const streams = rivers === "summary" ? [] : Object.entries(rivers).map(([id, level]) => ({ ...blank, id, k: "flood.event", title: null, facts: [["areaName", `${id}川`]], special: { kind: "floodSeries" }, lists: [{ role: "kinds", label: null, cols: [], facts: [["level", level]], rows: [], omitted: 0 }, { role: "inundation", cols: ["prefecture", "city"], facts: [], rows: Array.from({ length: 20 }, (_, i) => ["1", null, "東京都", `第${i}番町`]), omitted: 0 }] }));
+      const streams = rivers === "summary" ? [] : Object.entries(rivers).map(([id, level]) => ({ ...blank, ...(id.startsWith("訓") ? { op: "training" } : {}), id, k: "flood.event", title: null, facts: [["areaName", `${id}川`]], special: { kind: "floodSeries" }, lists: [{ role: "kinds", label: null, cols: [], facts: [["level", level]], rows: [], omitted: 0 }, { role: "inundation", cols: ["prefecture", "city"], facts: [], rows: Array.from({ length: 20 }, (_, i) => ["1", null, "東京都", `第${i}番町`]), omitted: 0 }] }));
       return { ...base, current: { ...base.current, flood: rivers === "summary" ? { ...flood, ...summary } : { ...flood, delivery: "full", wire: { items: streams } }, eew: { ...eew, wire: { ...eew.wire, cards } }, weatherCurrent: storm === "summary" ? { ...weatherCurrent, ...summary } : storm === "broken" ? { ...weatherCurrent, delivery: "full", wire: { items: "字" } } : { ...weatherCurrent, delivery: "full", nationalReportMs: { normal: Date.parse(blank.time) }, wire: { items: areas } },
         landslide: land === "summary" ? { ...landslide, delivery: "summary", items: [{ operation: "normal", highestSeverity: "danger", updatedAt: 0 }] } : { ...landslide, delivery: "full", wire: { items: offices } } } } as unknown as DisplayWireSnapshot;
     };
@@ -811,6 +811,11 @@ describe("P4-WNA-T04 右の列が見えていない間と、据え置く組", ()
     const late = async () => (await start()).press("next").take(live).take({ ...live, weather: "43" }).take({ ...ended, weather: "43" }), pressed = await late(), timed = (await late()).run(599), at = pressed.page(`warn:${OSHIMA}:3`);
     expect([at !== page, pressed.at(), timed.at()]).toEqual([true, [false, page, false, true], [false, page, false, true]]);
     expect([pressed.press("resume").at(), timed.run(2).at().slice(0, 2), cancels(pressed), cancels(timed)]).toEqual([[false, at, true, false], [false, at], 0, 0]);
+    // 訓練の取消は、通常のカードの後ろに 1 回だけ出て、その後ろに訓練の川のページが続いても、列を 1 ページ目へ替えない（P4-RYD-D-DRILL-CANCEL）
+    const drilled: Scene = { ...live, eew: 1, drill: 1, rivers: { 訓1: 3, 訓2: 3, 訓3: 3 } }, quiet = (await start()).take(drilled), from = quiet.at()[1];
+    expect(quiet.take({ ...drilled, cancel: true }).at()[1]).toBe(from);
+    const lap = Array.from({ length: quiet.frame().pageCount.right }, () => { const on = cancels(quiet); quiet.run(12); return on; });
+    expect(lap.reduce((sum, on) => sum + on, 0)).toBe(1);
     // 取消が全部のページに出る時は替わらない
     const narrow = (await product({ special: 1 })).run(40), kept = narrow.at()[1];
     expect([narrow.take({ special: 1, eew: 2 }).take({ special: 1, eew: 2, cancel: true }).at()[1], cancels(narrow), Number(kept) > 1]).toEqual([kept, 2, true]);

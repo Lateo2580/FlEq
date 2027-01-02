@@ -239,12 +239,14 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     const nine = bodied("警報", 6, ...Array.from({ length: 8 }, () => 106), 37.5), slices = (pages: ShellColumnPages) => pages.pages.map(({ cards }) => cards.map(({ id, rows: { length } }) => [id, length]));
     expect(slices(at([nine, drill]))).toEqual([[["警報", 10]]]);
     // 訓練だけなら入るが、試験も足すと動く組では、どちらも出ない
-    const pair = [small(600, 135.5), special], fit = bodied("訓練", 7, 106), test = bodied("試験", 12, 300);
-    expect([idsOf(at([...pair, fit])), idsOf(at([...pair, fit, test]))]).toEqual([[["小", "特別"], ["小", "訓練"]], [["小", "特別"]]]);
+    const pair = [small(600, 135.5), special, bodied("危険", 5, 106)], fit = bodied("訓練", 7, 106), test = bodied("試験", 12, 300);
+    expect([idsOf(at([...pair, fit])), idsOf(at([...pair, fit, test]))]).toEqual([[["小", "特別"], ["小", "危険"], ["小", "訓練"]], [["小", "特別"], ["小", "危険"]]]);
+    // 通常が 1 ページに収まっている時は、動かなくても、訓練のページを足さない（作者の答え「本物が 2 ページ以上の時だけ足す」）
+    expect(at([...pair.slice(0, 2), fit])).toEqual(at(pair.slice(0, 2)));
     // 空きに入る時と、後ろに足したページに出る時
     expect(idsOf(at([...one, bodied("訓練", 7, 106)], 80))).toEqual([["小", "特別", "危険", "警報", "訓練"]]);
-    const added = at([...full, drill], 80), alone = at(full, 80);
-    expect(idsOf(added)).toEqual([["取消0", "取消1", "小", "要約", "特別"], ["取消0", "取消1", "小", "要約", "訓練"]]);
+    const more = [...full, bodied("危険", 5, 300)], added = at([...more, drill], 80), alone = at(more, 80);
+    expect(idsOf(added)).toEqual([["取消0", "取消1", "小", "要約", "特別"], ["取消0", "取消1", "小", "要約", "危険"], ["取消0", "取消1", "小", "要約", "訓練"]]);
     expect(added.pages[0].cards.map(({ rect: { y }, rows: shown }) => [y, shown])).toEqual(alone.pages[0].cards.map(({ rect: { y }, rows: shown }) => [y, shown]));
     // 訓練・試験だけの日は、何ページでも全部出る
     const drills = [bodied("訓練", 7, ...Array.from({ length: 12 }, () => 106)), bodied("試験", 12, 106)];
@@ -261,6 +263,16 @@ describe("P4-DS-T03 paginateColumn P1〜P11", () => {
     // 1 ページ目に 2 枚と小さいカードが入らない組と、小さいカードが無い組と、初めから入る組は、どのページにも取消が在る
     const tall = [low(0), low(1), flat("要約", 1, 173), small(210.5), special, danger];
     expect(idsOf(check("right", tall)).every((ids) => ids.includes("取消0") && ids.includes("取消1") && !ids.includes("小"))).toBe(true);
+    // 訓練の速報の取消は、訓練のカードに数える（作者の答え「出さない」）。1 ページに収まる通常のカードが動くか、ページが増えるなら出ず、通常が 2 ページ以上なら、足したページに 1 回だけ、分けずに出る
+    const ended = { ...low(0, 60), id: "訓練の取消", place: 7 }, single = [small(135.5), special, bodied("危険", 5, 106, 106, 106)], filled = [...single, bodied("警報", 6, 106)];
+    expect(check("right", [...filled, ended])).toEqual(check("right", filled));
+    expect(idsOf(check("right", [single[0], special, ended]))).toEqual([["小", "特別", "訓練の取消"]]);
+    const third = check("right", [...full, danger, ended, drill]);
+    expect(idsOf(third)).toEqual([...idsOf(yielded), ["小", "要約", "訓練の取消", "訓練"]]);
+    expect(third.pages[2].cards[2].rows.map(textOf)).toEqual(["head", "文"]);
+    // 訓練だけの日は、今のとおり、どのページにも上に出る
+    const alone = idsOf(check("right", [drill, bodied("試験", 12, ...Array.from({ length: 9 }, () => 106)), ended]));
+    expect([alone.length > 1, alone.every(([first]) => first === "訓練の取消")]).toEqual([true, true]);
     for (const list of [full.filter(({ id }) => id !== "小"), full, [low(0), ...full.slice(2), danger]]) expect(idsOf(check("right", list)).every((ids) => ids.includes("取消0"))).toBe(true);
   });
 });

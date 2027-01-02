@@ -5,7 +5,7 @@ import type {
 } from "../../../contracts/p4-display-shell.types";
 import type { ShellGroup, ShellPart } from "../../../contracts/p4-shell-types.types"; import type { DisplayHostView, DisplayWireSnapshot, TsunamiWire } from "../../../contracts/p4-display-wire.types";
 import { CARD_SOURCES } from "./cards.js";
-import { clockRect, columnBox, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
+import { clockRect, columnBox, DRILL_PLACE, eewSlots, overlaps, paginateColumn, placeLayers, reduceShell, scaleOf, statusBottom } from "./layout.js";
 import { clockText, formatJstTime } from "./time.js"; import { fits } from "./eew-cards.js"; import { eewMap } from "./eew-map.js"; import type { MapDisplayScale, MapForecastLayer } from "../../../contracts/p4-map.types"; import type { ShellMapMark, ShellMapPaint } from "../../../contracts/p4-display-shell.types";
 import { lineToken, lineWeight } from "./map.js"; import { LAYOUT } from "./tokens.js"; import { canSet } from "./settings-panel.js"; import { progressOf } from "./client.js"; import { isCompared, warningsOf } from "./warnings.js"; import { quakeKeep } from "./quake-cards.js"; import { stationsFrom } from "./tsunami-cards.js";
 
@@ -233,19 +233,19 @@ function arrangeFrame(input: ShellFrameInput): ShellArranged {
       openable: card?.opened != null, under: placement.under, rows,
       mark: mark != null && (placement.dimmed || shell.open) ? { ...mark, resume: null } : mark, token: card?.token ?? null, column: placement.column, nameBox: names.get(placement.id) ?? null, staysRaised: card?.staysRaised };
   };
-  const drawn = [...layers.top, ...layers.middle].map(draw);
+  const drawn = [...layers.top, ...layers.middle].map(draw), cancels = lowered.filter((card) => card.place < DRILL_PLACE);
   return {
     shell, scale, clock: { rect: clock, ...clockText(nowMs, clock.w === LAYOUT.clock.sixW) }, more,
     resumeLeft: input.stopped.left && pages.left.pages.length > 1 && !shell.open ? { text: "地震の送りを再開", ...LAYOUT.resume } : null, gear: canSet(state) ? { x: LAYOUT.gear.x + boxes.right.x - LAYOUT.right.x, y: LAYOUT.gear.y, w: LAYOUT.gear.size, h: LAYOUT.gear.size } : null, opened: cards.find((card) => card.opened != null)?.opened?.rect ?? null,
     cards: drawn, cover: layers.cover,
     // Object.fromEntries はキーを own の data として置く（カードの id が "__proto__" でも prototype を替えない）
     pageCount: { left: pages.left.pages.length, right: pages.right.pages.length }, rowPages: { ...Object.fromEntries(areaPages), ...rowPages(pages.left), ...groupPages(pages.right, state.snapshot) }, innerPageCount: Object.fromEntries(innerPageCount), stationsFrom: stationsFrom(cards), eew: [...lowered, ...slotted].map((card) => card.id), rightHidden, diagnostics,
-    lowered: { ids: lowered.map((card) => card.id), once: lowered.length > 0 && pages.right.pages.at(-1)?.cards.some((slice) => slice.id === lowered[0].id) === false },
+    lowered: { ids: cancels.map((card) => card.id), once: cancels.length > 0 && pages.right.pages.at(-1)?.cards.some((slice) => slice.id === cancels[0].id) === false },
   };
 }
 
 // 地図と上の中央の行のほか。左のページと明るい行は、これだけで決まる（main.ts の composeFrame）
-// lowered は右の列へ下ろした取消のカードの id と、それが 1 ページ目だけに在るか（P4-RYD-AC02 (5)）
+// lowered は右の列へ下ろした通常の取消のカードの id（訓練・試験は 1 ページ目だけの形にならず、出ない事も在る）と、それが 1 ページ目だけに在るか（P4-RYD-AC02 (5)）
 type ShellArranged = Omit<ShellFrame, "status" | "statusLeft" | "map" | "marks" | "mapTitle"> & Readonly<{ lowered?: Readonly<{ ids: readonly string[]; once: boolean }> }>;
 // arranged は、同じ input で組んである時に渡す（省けばここで組む）。地図を作るのはここだけ（P4-EMAP-AC06 (2)）
 function screenFrame(input: ShellFrameInput, arranged?: ShellArranged): ShellFrame {
