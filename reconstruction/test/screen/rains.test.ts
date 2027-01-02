@@ -56,6 +56,8 @@ describe("P4-HRC-T01 the headline of a record rain report", () => {
     ["no amount", "２２時熊本県で記録的短時間大雨", "22時熊本県で記録的短時間大雨"],
     ["a time line without its amount at the end", `${HEAD}${ROW}２２時１０分熊本県大津町で記録的短時間大雨`, "22時熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n22時10分熊本県大津町で記録的短時間大雨"],
     ["a time line without its amount at the top", `２２時１０分熊本県大津町で記録的短時間大雨\n${HEAD}${ROW}`, "22時10分熊本県大津町で記録的短時間大雨\n22時熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
+    ["a town of the time line without its own amount", `２２時熊本県菊池市、大津町で記録的短時間大雨\n${ROW}`, "22時熊本県菊池市、大津町で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
+    ["a town of the first of two time lines without its own amount", `２２時１０分熊本県大津町で記録的短時間大雨\n${ROW}${HEAD}${ROW}`, "22時10分熊本県大津町で記録的短時間大雨\n菊池市付近で120ミリ以上\n22時熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
     ["an amount before the time", `${ROW}${HEAD}${ROW}`, "菊池市付近で120ミリ以上\n22時熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n"],
     ["a comma in the place", `${HEAD}菊池市付近、長洲町付近で約１１０ミリ`, "22時熊本県で記録的短時間大雨\n菊池市付近、長洲町付近で約110ミリ"],
     ["a full stop in the place", `${HEAD}菊池市付近。長洲町付近で約１１０ミリ`, "22時熊本県で記録的短時間大雨\n菊池市付近。長洲町付近で約110ミリ"],
@@ -126,6 +128,28 @@ describe("P4-HRC-T01 the reports in a snapshot", () => {
     const snapshot = await play(["VPBS50", "VPBS50_HJPNA202608270258"]), { briefing } = snapshot.current;
     expect(briefing.delivery === "full" && briefing.wire.items.length).toBe(1);
     expect(rainsOf(snapshot)).toEqual({ reports: [], summary: null, faulty: false, whole: true });
+  });
+
+  // 情報タグが無いか表に無い報（P4-HRC-AC01 (1)）。title と headline は null なら届いた字のまま
+  const SNOW = "長浜市で顕著な降雪を観測しました。", ROW = "埼玉県 17:09:00 約100ミリ", TITLE = "埼玉県気象防災速報";
+  it.each<readonly [why: string, kinds: readonly string[], title: string | null, headline: string | null, shown: readonly string[], faulty: boolean]>([
+    ["an unknown tag", ["unknown"], null, null, [ROW], false],
+    ["an unknown tag, named only in the headline", ["unknown"], TITLE, null, [ROW], false],
+    ["an unknown tag, named only in the title", ["unknown"], null, "猛烈な雨が降っています。", ["埼玉県 17:09:00 猛烈な雨が降っています。"], false],
+    ["no tag", [], null, null, ["区域不明 17:09:00 約100ミリ"], false],
+    ["a known tag beside an unknown one", ["shortSnow", "unknown"], null, null, [ROW], false],
+    ["a known tag of another kind", ["linearRainObserved"], null, null, [], false],
+    ["an unknown tag, named nowhere", ["unknown"], TITLE, SNOW, [], false],
+    ["no tag, named nowhere", [], TITLE, SNOW, [], false],
+    ["a kind that the wire does not have", ["rain"], null, null, [], true],
+  ])("tells a report with %s", async (_why, kinds, title, headline, shown, faulty) => {
+    const snapshot = structuredClone(await play(TC)), { briefing } = snapshot.current;
+    if (briefing.delivery !== "full") throw new Error("expected full");
+    const [item] = briefing.wire.items, [tag, ...others] = item.lists;
+    Reflect.set(item, "lists", [...kinds.map((kind) => ({ ...tag, facts: [["kind", kind], ["condition", "謎の現象"]] })), ...others]);
+    if (title != null) Reflect.set(item, "title", title);
+    if (headline != null) Reflect.set(item, "texts", [["headline", headline]]);
+    expect([seen(snapshot), rainsOf(snapshot).faulty]).toEqual([shown, faulty]);
   });
 
   it("includes the older form that arrived without its counterpart", async () => {

@@ -17,7 +17,7 @@ type Rains = Readonly<{ reports: readonly RainReport[]; summary: RainSummary | n
 const CUT_LENGTH = 191;
 // 時刻のすぐ後ろが都道府県の名前の行だけを読む（「頃」「半」などを落とすと、時刻が電文と違って見える）。2 つ目の時刻や雨量などの数字が在る行も読まない
 const PREFECTURES = Array.from({ length: 47 }, (_, index) => areaName("pref", String(index + 1).padStart(2, "0")) ?? []).flat().join("|");
-const TIME = new RegExp(`^([01]?\\d|2[0-4])時(?:([0-5]?\\d)分)?、?(?:${PREFECTURES})[^\\d。]*で記録的短時間大雨。?$`);
+const TIME = new RegExp(`^([01]?\\d|2[0-4])時(?:([0-5]?\\d)分)?、?(?:${PREFECTURES})([^\\d。]*)で記録的短時間大雨。?$`);
 const AMOUNT = /^((?:(?!ミリ)[^、。])+)で(?:1時間に)?(約?\d+ミリ(?:以上)?)。?$/;
 const CLOSING = "猛烈な雨が降っており、災害発生の危険度が急激に高まっています。";
 const half = (value: string): string => value.replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
@@ -33,15 +33,16 @@ function readRain(headline: string): RainText {
     if (last === "" || !CLOSING.startsWith(last)) return unread;
   }
   const rows: RainRow[] = [];
-  let at: string | null = null, empty = true; // empty は、雨量の行がまだ無い時刻の行が在る事。時刻の行だけに在る場所の名前を落とさない
+  // 時刻の行だけに在る場所の名前を落とさないため、雨量の行がまだ無い時刻の行（empty）と、雨量の行に出ていない名前（named）が残れば読まない
+  let at: string | null = null, empty = true, named: readonly string[] = [];
   for (const line of lines) {
     if (line === "" || line === CLOSING || `${line}。` === CLOSING) continue;
     const time = TIME.exec(line), amount = AMOUNT.exec(line);
-    if (time != null && (at == null || !empty)) { at = `${time[1].padStart(2, "0")}:${(time[2] ?? "").padStart(2, "0")}`; empty = true; }
-    else if (amount != null && at != null) { rows.push({ amount: amount[2], place: amount[1], time: at }); empty = false; }
+    if (time != null && (at == null || !empty && named.length === 0)) { at = `${time[1].padStart(2, "0")}:${(time[2] ?? "").padStart(2, "0")}`; empty = true; named = time[3].split("、").filter((name) => name !== ""); }
+    else if (amount != null && at != null) { rows.push({ amount: amount[2], place: amount[1], time: at }); empty = false; named = named.filter((name) => !amount[1].includes(name)); }
     else return unread;
   }
-  return empty ? unread : { kind: "rows", rows };
+  return empty || named.length > 0 ? unread : { kind: "rows", rows };
 }
 
 // 届いた値は client.ts が外形しか確かめていない。使う欄だけを確かめ、違えばその報を外す（P4-HRC-AC04 (3)）
@@ -57,8 +58,13 @@ function reportOf(item: VocabItem): RainReport | null {
   const old = among(fact(item.facts, "headType"), "VPBS50", "VPOA50") === "VPOA50";
   // role の違う一覧を「大雨でない」と読むと、報が印なしで消える
   for (const part of list(item.lists)) among(part.role, "items", "observations", "areas", "unreadable");
-  const parts = item.lists.filter((part) => (old ? part.role === "areas" : part.role === "items" && fact(part.facts, "kind") === "recordRain"));
-  if (!old && parts.length === 0) return null;
+  const tagged = item.lists.filter(({ role }) => role === (old ? "areas" : "items")), kindOf = (part: (typeof tagged)[number]) => among(fact(part.facts, "kind"), "recordRain", "unknown", "linearRainObserved", "linearRainPredicted", "shortSnow");
+  let parts = old ? tagged : tagged.filter((part) => kindOf(part) === "recordRain");
+  if (!old && parts.length === 0) {
+    // 情報タグが無いか表に無い報は、題か見出しの文に名前が在れば大雨。気象庁の表には、この種別で使える「大雨」「台風」などのタグも在るので、名前の無い報は故障に数えない（P4-HRC-AC01 (1)）
+    parts = tagged.filter((part) => kindOf(part) === "unknown");
+    if (parts.length === 0 && tagged.length > 0 || ![item.title, list(item.texts).find(([role]) => role === "headline")?.[1]].some((words) => words?.includes("記録的短時間大雨"))) return null;
+  }
   const time = formatJst(str(item.time));
   if (!/^\d/.test(time)) throw new TypeError("rain time");
   const prefs = new Set(parts.flatMap((part) => list(part.rows)).map((area) => areaName("pref", str(list(area)[0]).slice(0, 2)) ?? UNKNOWN));
