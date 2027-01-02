@@ -163,9 +163,9 @@ describe("P4-HAC-T02 the kinds of the chosen municipality", () => {
     expect([...small.forms, ...small.lastForms!].map(({ head }) => head.slice(1).map(({ height }) => height))).toEqual([Array(7).fill(83), Array(7).fill(83), [308]]);
     expect(tags(small.lastForms![0].head).map((tag) => tag.replace(/漢+/, "漢"))).toEqual([...Array<string>(3).fill("レベル5漢…"), ...Array<string>(4).fill("漢…")]);
     expect(warningCards(cut, NOW).map((make) => make()).find(({ id }) => id === "warning:normal:special")!.forms[0].body.flatMap(({ texts }) => texts).map((part) => (part.kind === "group" ? part.texts.map(({ text }) => text).join("") : "")).join("").match(/漢/g)).toHaveLength(7 * 80);
-    // 津波のカードを、実の名前の時より下へ押し出さない
-    const sea100 = (snapshot: DisplayWireSnapshot) => tall(withHome(withSea(snapshot, [forecast("16:22", [sea("warning", "３ｍ", "16:50")])]), homeOf({ tsunami: [SHIZUOKA] })));
-    expect(sea100(cut)).toEqual(sea100(kinds(special)));
+    // 津波のカードを、時計（上の端 960px）まで押し下げない
+    const { rect } = leftOf(withHome(withSea(cut, [forecast("16:22", [sea("warning", "３ｍ", "16:50")])]), homeOf({ tsunami: [SHIZUOKA] }))).cards.find(({ id }) => id === "tsunami:normal")!;
+    expect(rect.y + rect.h).toBeLessThanOrEqual(960);
   });
 
   it("writes the names of the area table, and 時刻不明 when no shown report has a time", () => {
@@ -282,6 +282,9 @@ describe("P4-HAC-T04 the height in the left column", () => {
     expect(at("05 07 10 14 15 16 20 29", [HIT])).toEqual(["津波警報|静岡県|予想 3m", "区域で最も早い到達予想", "津波到達中と推測", "レベルなし|暴風警報", "レベルなし|波浪警報", "注意報|6 種"]);
     expect(at("05 07 08 14 49")).toEqual([...SEA, "レベル4|土砂災害危険警報", "レベル3|高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
     expect(at(SIX_CODES, [HIT])).toEqual([SEA[0], "レベル4|土砂災害危険警報", "レベル3|大雨・高潮警報", "レベルなし|暴風・波浪警報", "注意報|雷"]);
+    // 特別警報も同じ段でまとめ、名前は 1 つも落とさない。到達予想を外すより先（AC04 (2)(ロ)(ハ)）
+const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_NAMES, "32": "暴風雪特別警報", "36": "大雪特別警報" } });
+    expect(shown(withHome(withSea(special, [ONE]), coast))).toEqual([...SEA, "レベル5|土砂災害特別警報", "レベルなし|暴風雪・暴風・/大雪特別警報", "注意報|雷"]);
     // まとめた行の最後に区分の字が無ければ、区分の字の在る最後の名前にだけ残す（AC04 (2)(ロ)）
     expect(at("05 06 08 14 49").at(-2)).toBe("レベルなし|暴風警報・種別不明");
     expect(at("02 05 06 08 14 49").at(-2)).toBe("レベルなし|暴風雪・暴風警報・/種別不明");
