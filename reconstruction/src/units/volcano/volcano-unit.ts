@@ -8,7 +8,7 @@ import type {
 import type {
   PersistedVolcanoUnit, VolcanoAlert, VolcanoAlertFamily, VolcanoAreaGroup, VolcanoAshfall, VolcanoAshfallBatch, VolcanoAshfallGroup,
   VolcanoBulletin, VolcanoBulletinView, VolcanoEruption, VolcanoInput, VolcanoIntent, VolcanoKind, VolcanoNotificationPayload,
-  VolcanoScheduledAshfall, VolcanoUnitCodec, VolcanoUnitState, VolcanoUnitStep, VolcanoUnitView, VolcanoUnreadableSite,
+  VolcanoScheduledAshfall, VolcanoUnitCodec, VolcanoUnitState, VolcanoUnitStep, VolcanoUnitView, VolcanoUnreadableSite, VolcanoWarnedAt,
 } from "../../../contracts/p3-volcano-unit.types";
 import type { UnitModule } from "../../../contracts/p3-unit-table.types";
 import { INPUT_BOUNDARY_MAX_BYTES, LOSS_TALLY_MAX_BYTES, UNREADABLE_CARDS_MAX_BYTES, serializedEnvelope } from "../../checkpoint/checkpoint"; import { compareVersion, controlDateTimeOf, readReportRef, stepVersion, versionTimed } from "../../contracts-revision/version";
@@ -18,8 +18,8 @@ import {
 } from "../../domains/volcano/volcano";
 import type { AlertFacts, VolcanoCandidate, VolcanoEntry } from "../../domains/volcano/volcano";
 import {
-  alertRetainUntil, applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredCancels, recoveredPayload, rememberCancel, restoreStarted,
-  shown, updateEvidence, versionDigest, withoutMemory,
+  activeKind, alertRetainUntil, applyIntentUpdate, cancelText, freshState, heard, markNotice, noticeId, noticeKind, noticed, raiseEvidence, readIntentState, readNoticeMark, recoveredCancels, recoveredPayload, rememberCancel, restoreStarted,
+  landWarnedOf, shown, updateEvidence, versionDigest, warnedAt, withoutMemory,
 } from "../notice-mark";
 import { admitCancels, chosen, dropEnded, fitPending, markCancel, restoreUntold, ringUntold, tellRecovered } from "../pending";
 import type { UntoldUnit } from "../pending";
@@ -38,9 +38,11 @@ const SCHEMA = "p3-volcano-unit-v9" as const;
 const SLICE_LIMIT = 128, BULLETIN_LIMIT = 64, BATCH_LIMIT = 20;
 // P3-UM-RES-09: 器は保存する記録の印（警報は陸と海の 2 つで一覧の欄 municipalities・marineAreas、噴火は municipalities、降灰は欄なし）と
 // 原文の予算とカードの分だけ広げる。解説は保存しないので数えない。
+const TIME_LIMIT = 8_640_000_000_000_000; // Date が表せる端（ミリ秒）
 const GENERATION_LIMIT = 5_242_880 + SLICE_LIMIT * (unreadableMarkBytes("unreadable", 2) + unreadableMarkBytes("marineUnreadable", 2)) + SLICE_LIMIT * (`,"marineKind":{"code":"","name":"","condition":""}`.length + LIMITS.code * 2 + (BOUNDS.kindName + BOUNDS.condition) * 6)
   + SLICE_LIMIT * unreadableMarkBytes("unreadable", 1) + SLICE_LIMIT * unreadableMarkBytes("unreadable") + RAW_BUDGET + UNREADABLE_CARDS_MAX_BYTES + SLICE_LIMIT * (`,"prevention":""`.length + BOUNDS.prevention * 6)
-  + SLICE_LIMIT * (`,"plumeAboveCraterCondition":"","plumeAboveSeaLevelCondition":"","eventDateTimeDubious":""`.length + (BOUNDS.plumeCondition * 2 + BOUNDS.dubious) * 6) + SLICE_LIMIT * (`,"bodyDateTime":""`.length + LIMITS.controlDateTime); // P4-VREC-RES-01。P3-RDT-AC03 (4): 防災事項は 1 単位 6 byte まで。P3-UV2-RES-01: 警報の marineKind は code が引用符・バックスラッシュで 1 字 2 byte、名前と Condition は 1 単位 6 byte まで
+  + SLICE_LIMIT * (`,"plumeAboveCraterCondition":"","plumeAboveSeaLevelCondition":"","eventDateTimeDubious":""`.length + (BOUNDS.plumeCondition * 2 + BOUNDS.dubious) * 6) + SLICE_LIMIT * (`,"bodyDateTime":""`.length + LIMITS.controlDateTime)
+  + SLICE_LIMIT * `,"landWarned":[${-TIME_LIMIT},${-TIME_LIMIT}]`.length; // P4-VCC-RES-04。P4-VREC-RES-01。P3-RDT-AC03 (4): 防災事項は 1 単位 6 byte まで。P3-UV2-RES-01: 警報の marineKind は code が引用符・バックスラッシュで 1 字 2 byte、名前と Condition は 1 単位 6 byte まで
 const PENDING_ITEMS = 128, PENDING_BYTES = 131_072;
 // P3-C9-SEM-01〜07（元報の ReportDateTime からの絶対の長さ、P3-C9-RETENTION=A。batch は単調時計）。
 const DAY_MS = 86_400_000;
@@ -218,14 +220,11 @@ function upsert<T extends Shown>(values: readonly T[], value: T, limit: number, 
 // 通知の印（P3-NL-AC02）も中身の比べに入れない。読めない所の印（P3-UM-AC01）も入れない（原文の予算で原文を外した記録を同じ版の再送で食い違いにしない）。
 const withoutSource = (value: Shown) => ({ ...value, source: null, marineSource: null, retainUntil: 0, unconfirmed: null, marineUnconfirmed: null,
   notice: null, marineNotice: null, expiryPending: null, unreadable: null, marineUnreadable: null, prevention: null, // P3-RDT-AC02 (7): 防災事項も入れない
-  plumeAboveCraterCondition: null, plumeAboveSeaLevelCondition: null, eventDateTimeDubious: null, bodyDateTime: null }); // P4-VREC-AC06 (7)・AC04 (9)
+  plumeAboveCraterCondition: null, plumeAboveSeaLevelCondition: null, eventDateTimeDubious: null, bodyDateTime: null, landWarned: null }); // P4-VREC-AC06 (7)・AC04 (9)・P4-VCC-AC01 (5)
 type Held = Readonly<{ mark: ReportRef | null; missing: boolean }>;
 
 // ---- 警報（I-U-V.alertSemantics、P3-C9-ALERT-ACTIVE=A・P3-C9-MARINE=A） ----
 
-const INACTIVE_KINDS: ReadonlySet<string> = new Set(["11", "21", "35"]);
-// active はレベル 2〜5・22・23・36 と表に無い code。解除の Condition は inactive。
-const activeKind = (kind: VolcanoKind): boolean => !INACTIVE_KINDS.has(kind.code) && !(kind.condition ?? "").includes("解除");
 function levelOf(code: string): 2 | 3 | 4 | 5 | null {
   return code === "12" ? 2 : code === "13" ? 3 : code === "14" ? 4 : code === "15" ? 5 : null;
 }
@@ -331,7 +330,7 @@ function markWithoutBody(mark: UnreadableMark | undefined): UnreadableMark | und
 // 警報の本文（見出し・市町村・避難の文）と、その読めない所の印を消す（P4-VREC-AC04 (5)・AC05）。
 function withoutBody(value: VolcanoAlert): VolcanoAlert {
   if (value.effective !== "active") return value;
-  const { unreadable, ...facts } = withoutPrevention(value), mark = markWithoutBody(unreadable);
+  const { unreadable, landWarned: _at, ...facts } = withoutPrevention(value), mark = markWithoutBody(unreadable);
   return { ...facts, headline: null, municipalities: [], ...mark == null ? {} : { unreadable: mark } };
 }
 // 当てない報が手元の記録に残す物: 未確認の印（P3-VM-AC04）・本文の下限・遅れた取消で消える本文。無ければ同じ参照。
@@ -409,14 +408,16 @@ function judgeAlert(candidate: VolcanoCandidate, existing: VolcanoAlert | null, 
     if (version.kind === "older" || version.kind === "duplicate")
       return { kind: "unchanged", reason: version.kind === "older" ? "stale" : "duplicate", held: null };
     if (version.kind === "held") return { kind: "unchanged", reason: "stale", held: version, ...bulletinLand ? { floor: laterOf(floor, ref.controlDateTimeRaw) } : {} };
-    const { unconfirmed: _land, marineUnconfirmed: _marine, bodyDateTime: _body, ...rest } = entry != null && !keeps ? withoutBody(next) : next;
+    const { unconfirmed: _land, marineUnconfirmed: _marine, bodyDateTime: _body, landWarned: _at, ...rest } = entry != null && !keeps ? withoutBody(next) : next;
     // VFVO50 が陸の版になれば下限は要らない（その版が下限を兼ねる）。
     const body = marine ? floor : late ? ref.controlDateTimeRaw : entry == null ? undefined
       : keeps && bulletinLand ? floor : laterOf(floor, own?.controlDateTimeRaw ?? "");
+    // 陸の版が解説の記録は、本文を採った警報の時刻を持つ。本文を残す解説と海上の報は前の時刻を引き継ぐ（P4-VCC-AC01 (3)(5)）。
+    const warned = next.effective !== "active" || next.source?.family !== "VFVO51" ? null : late ? warnedAt(ref) : existing != null && (marine || keeps) ? landWarnedOf(existing) : null;
     // 警報全体が取消になる採用では両側の印を外す（系列の情報が取消で消えた、AC04 の (b) の (ii)）。
     const whole = next.effective === "cancelled", kept = whole ? null : (marine ? existing?.unconfirmed : existing?.marineUnconfirmed) ?? null;
     const ownMark = whole ? null : version.mark, land = marine ? kept : ownMark, sea = marine ? ownMark : kept;
-    return { kind: "adopt", conflict, missing: version.missing, late, next: alertUnreadable({ ...rest, ...body == null ? {} : { bodyDateTime: body }, ...land == null ? {} : { unconfirmed: land },
+    return { kind: "adopt", conflict, missing: version.missing, late, next: alertUnreadable({ ...rest, ...body == null ? {} : { bodyDateTime: body }, ...warned == null ? {} : { landWarned: warned }, ...land == null ? {} : { unconfirmed: land },
       ...sea == null ? {} : { marineUnconfirmed: sea } }, marine, candidate.cancelled || (kind == null || !activeKind(kind)) && lifted ? null : candidate.unreadable, existing, entry != null && !((kind == null || !activeKind(kind)) && lifted)) }; // 解除の分岐で残した記録はその側の印を持たず持ち越しもしない（P3-VL-D-MARK=A）。lifted は区分が inactive のときだけ読む（同じ区分の継続の settle は lifted の宣言より前に呼ばれる）
   };
   const before = existing?.effective === "active" ? existing : null;
@@ -656,7 +657,7 @@ function factsOf(value: Shown): Readonly<Record<string, JsonValue>> {
   if (value.effective !== "active") return { eventId: value.eventId, effective: value.effective, volcanoCode: value.volcanoCode };
   // 通知の印（P3-NL-AC02）は outcome の事実に出さない。
   // 読めない所の印（P3-UM-AC01）も出さない（原文の本文を outcome に載せない、P3-UM-D-VIEW）。
-  if (isAlert(value)) { const { source: _source, marineSource: _marine, notice: _notice, marineNotice: _sea, unreadable: _land, marineUnreadable: _marineMark, prevention: _text,
+  if (isAlert(value)) { const { source: _source, marineSource: _marine, notice: _notice, marineNotice: _sea, unreadable: _land, marineUnreadable: _marineMark, prevention: _text, landWarned: _at,
     ...rest } = withoutMemory(value); return rest; }
   const { source: _source, notice: _notice, ...rest } = value;
   if (!("unreadable" in rest)) return rest;
@@ -1508,6 +1509,12 @@ const optionalText = <K extends string>(row: Fields, key: K, limit: number): Rea
 const pendingOf = (row: Readonly<Record<string, unknown>>): Readonly<{ expiryPending?: true }> | null => !("expiryPending" in row) ? {}
   : row.expiryPending === true ? { expiryPending: true } : null;
 const alertFamily = (family: string): family is VolcanoAlertFamily => family === "VFVO50" || family === "VFVO51";
+const epochMs = (value: unknown): value is number => typeof value === "number" && Number.isInteger(value) && Math.abs(value) <= TIME_LIMIT;
+function warnedRecord(value: unknown): VolcanoWarnedAt | null {
+  if (!Array.isArray(value) || value.length !== 2) return null;
+  const [report, control]: readonly unknown[] = value;
+  return epochMs(report) && (control === null || epochMs(control)) ? [report, control] : null;
+}
 function alertRecord(value: unknown): VolcanoAlert | null {
   const row = record(value);
   const operation = operationOf(row?.operation);
@@ -1538,8 +1545,11 @@ function alertRecord(value: unknown): VolcanoAlert | null {
   const body = "bodyDateTime" in row ? row.bodyDateTime : undefined;
   if ("bodyDateTime" in row && !(isText(body) && controlDateTimeOf(body, LIMITS.controlDateTime) === body && Number.isFinite(Date.parse(body))
     && (source?.family === "VFVO51" || source?.infoTypeRaw === "取消"))) return null;
+  // P4-VCC-AC01 (5): 警報の時刻は、陸の版が解説で陸の区分が有効な active の記録だけが持つ。
+  const warned = "landWarned" in row ? warnedRecord(row.landWarned) : null;
+  if ("landWarned" in row && (warned == null || row.effective !== "active" || source?.family !== "VFVO51" || landKind == null || !activeKind(landKind))) return null;
   const base = { subject, operation, volcanoCode: row.volcanoCode, eventId: row.eventId, source, marineSource, landKind, marineKind, landEventId,
-    marineEventId, ...isText(body) ? { bodyDateTime: body } : {}, retainUntil: row.retainUntil, ...landMark == null ? {} : { unconfirmed: landMark },
+    marineEventId, ...isText(body) ? { bodyDateTime: body } : {}, ...warned == null ? {} : { landWarned: warned }, retainUntil: row.retainUntil, ...landMark == null ? {} : { unconfirmed: landMark },
     ...seaMark == null ? {} : { marineUnconfirmed: seaMark }, ...notice == null ? {} : { notice },
     ...marineNotice == null ? {} : { marineNotice } };
   if (row.effective !== "active") {

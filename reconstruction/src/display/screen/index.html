@@ -263,12 +263,26 @@
   /* 新着の区域（P4-TSA-AC06）。背景は行の間の真ん中まで。同じ行の到達は、後から来る字なので、名前の背景より手前に置く */ .fx-tsunami-areas > .is-lit { position: relative; } .fx-tsunami-areas > .is-lit:not(.fx-tsunami-beside) { background: var(--c-surface-edge); box-shadow: 0 0 0 calc(var(--quake-card-stack) / 2) var(--c-surface-edge); }
   .fx-tsunami-card .fx-tsunami-foot { position: absolute; right: 0; bottom: calc(var(--space-s4) + var(--tsunami-card-frame)); }
   .fx-tsunami-low .row { align-items: center; justify-content: space-between; padding: 0 calc(var(--space-s5) + var(--card-border)); font-weight: 700; }
+  /* 設定した地域のカード（P4-HOME-AREA-CARD-001）。行の中は折らない。どの行も、次の行との間を下に持つ */
+  .fx-home .row { align-items: flex-start; gap: var(--warning-card-level-gap); padding: 0 calc(var(--space-s5) + var(--card-border)); white-space: pre; }
+  .fx-home .fx-home-head { align-items: flex-end; font-size: var(--card-head-text); font-weight: 700; line-height: var(--home-card-title); }
+  .fx-home .fx-home-meta { align-items: flex-end; justify-content: space-between; line-height: var(--quake-card-line); }
+  .fx-home .fx-home-rule { align-items: center; } .fx-home-rule::before { content: ""; flex: 1; border-top: var(--card-divider) solid var(--c-divider); }
+  .fx-home-lines > * { display: block; font-weight: 700; } .fx-home-kind { font-size: var(--home-card-kind); line-height: var(--home-card-kind-line); } .fx-home-set { line-height: var(--quake-card-line); }
+  .fx-home-set:first-child { padding-top: calc((var(--warning-card-level-h) - var(--quake-card-line)) / 2); }
+  .fx-home-tag { display: flex; flex: none; align-items: center; justify-content: center; box-sizing: border-box; width: var(--warning-card-level-w); height: var(--warning-card-level-h); border-radius: var(--warning-card-radius); background: var(--c-ink-muted); color: var(--c-ink-dark); font-size: var(--home-card-none); font-weight: 700; }
+  .fx-home-tag:is(.lv2, .lv3, .lv4, .lv5) { font-size: var(--card-text); } .fx-home-tag.lv2 { background: var(--c-lv2); } .fx-home-tag.lv3 { background: var(--c-lv3); }
+  .fx-home-tag.lv4 { border: var(--warning-card-edge) solid var(--c-line); background: var(--c-lv4); color: var(--c-ink); } .fx-home-tag.lv5 { border: var(--warning-card-edge) solid var(--c-lv2); background: var(--c-lv5); color: var(--c-lv2); }
+  .fx-home-sea { flex: none; padding: 0 var(--tsunami-card-gap); border-radius: var(--warning-card-radius); background: var(--tone); color: var(--c-ink-dark); font-weight: 700; line-height: var(--home-card-sea); } .fx-home-strong { font-weight: 700; line-height: var(--home-card-sea); }
+  .fx-home .fx-home-eta { gap: var(--tsunami-card-gap); line-height: var(--home-card-eta); } .fx-home-time { font-size: var(--tsunami-card-num-m); font-weight: 700; }
   /* 気象と土砂災害の警報のカード（P4-WARNING-CARD-001、DS-CSS-05・17・20）。行の中は折らない。見出しの行の下の内側はカードの下端に出すので、本文の行をその分だけ上へずらす */
   .fx-warns .row { padding: 0 calc(var(--space-s5) + var(--card-border)); }
   .fx-warns .fx-warn-head { padding-top: calc(var(--quake-card-pad-y) + var(--card-border)); }
   .fx-warn-title { display: flex; align-items: center; gap: var(--warning-card-level-gap); font-size: var(--card-head-text); font-weight: 700; }
   .fx-warn-level { display: flex; align-items: center; justify-content: center; box-sizing: border-box; width: var(--warning-card-level-w); height: var(--warning-card-level-h); border: var(--warning-card-edge) solid var(--c-line); border-radius: var(--warning-card-radius);
     background: var(--c-lv4); font-size: var(--card-text); }
+  .fx-warn-title.is-river { gap: var(--warning-card-river-gap); } .fx-warn-level.is-river { width: var(--warning-card-river-w); } .fx-warn-bold { font-weight: 700; }
+  .fx-warn-level.lv5 { background: var(--c-lv5); border-color: var(--c-lv2); color: var(--c-lv2); } .fx-warn-level.lv3 { background: var(--c-lv3); border-color: var(--c-lv3); color: var(--c-ink-dark); }
   .fx-warns .fx-warn-row { display: block; position: relative; top: calc(-1 * (var(--quake-card-pad-y) + var(--card-border))); line-height: var(--quake-card-line); white-space: pre; }
   .fx-warn-pref { display: block; margin-top: var(--space-s2); padding-top: var(--space-s2); border-top: var(--card-divider) solid var(--c-divider); font-size: var(--warning-card-pref-text); font-weight: 700; line-height: var(--warning-card-pref-line); }
   .fx-warn-line { display: block; height: var(--quake-card-line); }

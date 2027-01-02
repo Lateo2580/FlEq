@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "ae71048a9dd669f445f53ca10030e296b074daf1",
-    "sha256": "6d0ce3ce3143855ace30760b645e02e5a88fba098a45530ff0086fbfab7f9339",
+    "sha256": "ce99ecb0fb732347ac062b6eadefc9ab4da6d383de0847f7e775aaa2b6a8a2ea",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -191,7 +191,7 @@
       "右の列のページの送り・止める操作・「新着あり」: P4-WARNING-ARRIVE-001 と P4-SCENE-002",
       "カードの高さ・ページの割り: P4-CARD-HEIGHT-001",
       "マウスが乗った時の見た目（DS-LAYER-44・45）: 計画の S1 発注 1 の残り",
-      "川・火山・記録的短時間大雨のカードの名前の字: P4-RIVER-CARD-001・P4-VOLCANO-CARD-001・P4-HEAVY-RAIN-CARD-001。カードが名前を渡せば、同じ箱が付く",
+      "川・火山・記録的短時間大雨のカードの名前の字: P4-RIVER-CARD-001 の AC01 (7)・P4-VOLCANO-CARD-001・P4-HEAVY-RAIN-CARD-001。カードが名前を渡せば、同じ箱が付く",
       "下がって暗い緊急地震速報のカードと、列へ下りた取消のカードの名前",
       "上の中央の行の字・並び・出る条件と、左へ寄せる条件",
       "地図の線と × 印を、箱を避けて描く事"

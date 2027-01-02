@@ -110,7 +110,8 @@ describe("P4-EEW2-T04 AC08: the kinds of EEW cards", () => {
     const [big] = await cardsOf([synth(1, { family: "VXSE45", body: finalBody })]);
     expect(rowOf(big, "eew-cardhead")?.texts[0]).toEqual({ kind: "text", text: "第1報・最終", token: "eew-serial-big" });
     const two = await cardsOf([synth(1, { family: "VXSE45", body: finalBody }), synth(2)]);
-    expect(page(two[0])[1].texts[2]).toEqual({ kind: "text", text: "最終報", token: "eew-serial" });
+    // 同じ公開に入った 2 件は、最終報で初めて警報になった地震が後に置かれる（P4-EHR-AC06 (41)）
+    expect(two.map((card) => page(card)[1].texts[2])).toEqual(["第1報", "最終報"].map((text) => ({ kind: "text", text, token: "eew-serial" })));
     const [train] = await cardsOf([synth(1, { status: "訓練", areas: [["622", "4", "4"]] })]);
     expect([train.token, chips(page(train))[0], areaOf(areaRows(train)[0])[0]]).toEqual(["eew-big-train", "chip-large-train", "chip-small-train"]);
     expect(rowOf(train, "eew-labelrow")?.texts).toEqual([{ kind: "text", text: "最大予測震度", token: "eew-label" }, { kind: "text", text: "訓練", token: "eew-train" }]);
