@@ -8,7 +8,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DisplaySnapshot } from "../../contracts/p2-snapshot-sse.types";
 import type { DisplayWireSnapshot } from "../../contracts/p4-display-wire.types";
 import { formatJst } from "../../src/display/screen/time";
-import { timeKey, warningsOf } from "../../src/display/screen/warnings";
+import { warningsOf } from "../../src/display/screen/warnings";
 import { startDisplayServer } from "../../src/http-sse/http-sse";
 import { linkedUnitCodecs } from "../../src/runtime/composition-root";
 import { projectDisplayWire } from "../../src/view-projector/display-wire";
@@ -286,12 +286,15 @@ describe("P4-HAC-T01 contract boundary: the configured city's kinds in the weath
   }
   const deliveries = ({ current }: DisplayWireSnapshot) => [current.weatherCurrent.delivery, current.landslide.delivery];
   const homes = ({ current: { weatherCurrent: w, landslide: l } }: DisplayWireSnapshot) => [w.delivery === "summary" ? w.home : "full", l.delivery === "summary" ? l.home : "full"];
-  // 要約でない snapshot の、片方の分野だけから画面が採る種別と時刻。
+  // 要約でない snapshot の、片方の分野だけから画面が採る種別と、その種別を出した項目（府県か官署）の時刻。
   function screen(snapshot: DisplayWireSnapshot, key: "weatherCurrent" | "landslide") {
     const other = key === "landslide" ? { weatherCurrent: { ...snapshot.current.weatherCurrent, delivery: "full" as const, wire: { items: [], facts: [] }, cards: [] } }
       : { landslide: { ...snapshot.current.landslide, delivery: "full" as const, wire: { items: [], facts: [] }, cards: [] } };
     const read = warningsOf({ ...snapshot, current: { ...snapshot.current, ...other } }), area = read.areas.find((item) => item.operation === "normal" && item.city === CITY);
-    return { time: read.times.get(timeKey("normal", "22")), kinds: area == null ? [] : sorted(area.kinds.map(({ code, name }) => [code, name])) };
+    const kinds = sorted((area?.kinds ?? []).map(({ code, name }) => [code, name])), domain = snapshot.current[key], holders = (domain.delivery === "full" ? domain.wire.items : []).filter((item) => item.op === "normal"
+      && item.lists.some((part) => part.rows.some(([code]) => code === CITY) && (key === "weatherCurrent" || part.facts.some(([name, code]) => name === "code" && code === kinds[0]?.[0]))));
+    if (holders.length !== 1) throw new Error(`expected one holder, got ${holders.length}`);
+    return { time: formatJst(holders[0].time), kinds };
   }
   const sorted = (kinds: readonly (readonly [string, string | null])[]) => [...kinds].sort(([a], [b]) => a < b ? -1 : 1);
   const sent = (home: unknown) => { const { time, kinds } = home as Readonly<{ time: string; kinds: readonly (readonly [string, string | null])[] }>; return { time: formatJst(time), kinds: sorted(kinds) }; };
@@ -309,15 +312,20 @@ describe("P4-HAC-T01 contract boundary: the configured city's kinds in the weath
         : change.after.unit === "U-L" && change.after.current != null ? { ...change, after: { ...change.after, current: one(change.after.current) } } : change) };
   }
   const NATIONAL = decode("15_18_01_250630_VPWS50", "VPWS50"), home = homeOf(CITY);
-  // 同じ市の訓練の報。どちらも通常の報より新しく、土砂災害は重い。
+  // 対象の市の値にしない報: 同じ市の訓練の報（どちらも通常の報より新しく、土砂災害は重い）と、同じ県の別の市だけの、いちばん新しい報。
   const training = (xml: string) => xml.replace("<Status>通常</Status>", "<Status>訓練</Status>");
-  const DRILLS = [decode("15_18_01_250630_VPWS50", "VPWS50", (xml) => training(xml).replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>2019-10-12T09:25:00+09:00"), "drill-w"),
-    ((report) => ({ ...report, inputId: "drill-l", body: Buffer.from(training(Buffer.from(report.body).toString("utf8"))) }))(office("丙地方気象台", "09:25", "39", "レベル５土砂災害特別警報"))];
+  const OTHERS = [decode("15_18_01_250630_VPWS50", "VPWS50", (xml) => training(xml).replace(/<ReportDateTime>[^<]*/, "<ReportDateTime>2019-10-12T09:25:00+09:00"), "drill-w"),
+    ((report) => ({ ...report, inputId: "drill-l", body: Buffer.from(training(Buffer.from(report.body).toString("utf8"))) }))(office("丙地方気象台", "09:25", "39", "レベル５土砂災害特別警報")),
+    ((report) => ({ ...report, body: Buffer.from(Buffer.from(report.body).toString("utf8").replaceAll(CITY, "2220700")) }))(office("丁地方気象台", "09:28", "49", "レベル４土砂災害危険警報"))];
+
+  // 全国の報の時刻を替え、沼津市の行を from の市の行と入れ替えた（無ければ消した）合成の報。
+  const national = (hhmm: string, from?: string) => decode("15_18_01_250630_VPWS50", "VPWS50", (xml) => xml.replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(Date.parse(`2019-10-12T${hhmm}:00+09:00`)).toISOString()}`)
+    .replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>2019-10-12T${hhmm}:00+09:00`).replaceAll(CITY, "swap").replaceAll(from ?? "swap", from == null ? "2299999" : CITY).replaceAll("swap", from ?? "2299999"), `national-${hhmm}`);
 
   it("carries what the screen picks from the full domains, for each one summarized alone and for both", async () => {
     const older = office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報");
     for (const [second, code] of [[office("乙地方気象台", "09:20", "09", "レベル３土砂災害警報"), "09"], [office("乙地方気象台", "09:05", "39", "レベル５土砂災害特別警報"), "39"], [office("乙地方気象台", "09:05", "29", "レベル２土砂災害注意報"), "49"]] as const) {
-      const inputs = await receive(NATIONAL, older, second, ...DRILLS), full = project(inputs, { home }).snapshot;
+      const inputs = await receive(NATIONAL, older, second, ...OTHERS), full = project(inputs, { home }).snapshot;
       expect(deliveries(full)).toEqual(["full", "full"]);
       const weather = screen(full, "weatherCurrent"), landslide = screen(full, "landslide");
       expect([weather.kinds.length, landslide.kinds.map(([kind]) => kind)]).toEqual([6, [code]]);
@@ -346,17 +354,23 @@ describe("P4-HAC-T01 contract boundary: the configured city's kinds in the weath
     const exact = project(inputs, { home, notice: fit }), next = project(inputs, { home, notice: fit + 1 }).snapshot;
     expect([size(exact.snapshot), deliveries(exact.snapshot), deliveries(next)]).toEqual([MIB, ["full", "summary"], ["summary", "summary"]]);
     expect(size(next)).toBeLessThanOrEqual(MIB);
-    // full を送った後に両方の計算が失敗し、その公開で要約になる。
-    const full = project(inputs, { home }), failed = vi.fn(), broken = { changes: [], input: { ...inputs.input,
-      weatherCurrent: { ...inputs.input.weatherCurrent, get contentRevision(): never { throw new Error("unread"); } }, landslide: { ...inputs.input.landslide, get contentRevision(): never { throw new Error("unread"); } } } };
+    // 前の要約の包みを使い回す 2 回目からも、同じ境で替わる。
+    let { state } = project(inputs, { home, notice: fit - 1 });
+    for (const [notice, bytes, expected] of [[fit, MIB, ["full", "summary"]], [fit + 1, size(next), ["summary", "summary"]]] as const) {
+      const again = project({ ...inputs, changes: [] }, { home, notice, previous: state });
+      expect([size(again.snapshot), deliveries(again.snapshot), again.snapshot.current.landslide === state.snapshot?.current.landslide]).toEqual([bytes, expected, true]);
+      state = again.state;
+    }
+    // full を送った後、続報で市の種別を替えた直後に両方の計算が失敗し、その公開で要約になる。残るのは、送った full の時の値。
+    const all = await receive(NATIONAL, office("甲地方気象台", "09:05", "49", "レベル４土砂災害危険警報"), national("09:20", "2220700"), office("甲地方気象台", "09:21", "09", "レベル３土砂災害警報"));
+    const full = project(inputs, { home }), failed = vi.fn(), broken = { changes: all.changes.slice(inputs.changes.length), input: { ...heavy(all, "weatherCurrent", "landslide").input,
+      weatherCurrent: { ...all.input.weatherCurrent, get contentRevision(): never { throw new Error("unread"); } }, landslide: { ...all.input.landslide, get contentRevision(): never { throw new Error("unread"); } } } };
     const stopped = project(broken, { home, notice: 1_018_000, previous: full.state, failed }).snapshot;
     expect(failed).toHaveBeenCalledTimes(2);
     expect(homes(stopped).map(sent)).toEqual([screen(full.snapshot, "weatherCurrent"), screen(full.snapshot, "landslide")]);
+    expect(homes(stopped).map((home) => sent(home).time)).toEqual(["2019/10/12 09:09:00", "2019/10/12 09:05:00"]);
   });
 
-  // 全国の報の時刻を替え、沼津市の行を from の市の行と入れ替えた（無ければ消した）合成の報。
-  const national = (hhmm: string, from?: string) => decode("15_18_01_250630_VPWS50", "VPWS50", (xml) => xml.replace(/(<Control>[\s\S]*?<DateTime>)[^<]*/, `$1${new Date(Date.parse(`2019-10-12T${hhmm}:00+09:00`)).toISOString()}`)
-    .replace(/<ReportDateTime>[^<]*/, `<ReportDateTime>2019-10-12T${hhmm}:00+09:00`).replaceAll(CITY, "swap").replaceAll(from ?? "swap", from == null ? "2299999" : CITY).replaceAll("swap", from ?? "2299999"), `national-${hhmm}`);
   const big = (inputs: Inputs) => heavy(inputs, "weatherCurrent", "landslide"), SUMMARY = { home, notice: 1_018_000 };
 
   it("follows later reports while it stays a summary, and becomes empty when the city is released", async () => {
@@ -373,7 +387,11 @@ describe("P4-HAC-T01 contract boundary: the configured city's kinds in the weath
     // 2 回目は気象だけ、3 回目は土砂災害だけが替わる。
     expect([seen[1][0].time, seen[1][1], seen[2][0], seen[2][1].time]).toEqual(["2019/10/12 09:20:00", seen[0][1], seen[1][0], "2019/10/12 09:21:00"]);
     expect(seen[1][0].kinds).not.toEqual(seen[0][0].kinds);
-    for (const reports of [fourth, fifth]) { const all = await receive(...reports), next = project(big({ input: all.input, changes: all.last }), { ...SUMMARY, previous: state }); state = next.state; if (reports === fifth) expect(homes(next.snapshot)).toEqual([none, none]); }
+    for (const [reports, landslide] of [[fourth, seen[2][1]], [fifth, { time: formatJst(null), kinds: [] }]] as const) {
+      const all = await receive(...reports), next = project(big({ input: all.input, changes: all.last }), { ...SUMMARY, previous: state });
+      expect([homes(next.snapshot)[0], sent(homes(next.snapshot)[1])]).toEqual([none, landslide]);
+      state = next.state;
+    }
   });
 
   // 沼津市の種別の字を読む回数を数え、fails なら読むと投げる合成の値。直列化では読まない。
