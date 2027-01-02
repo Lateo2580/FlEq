@@ -10,7 +10,7 @@ import type { TsunamiAreaClass, TsunamiForecastSubject, TsunamiHeight, TsunamiOb
 import type { KnownCodeTable } from "../../contracts/p4-gis-assets.types";
 import type {
   DisplayCutText, DisplayDetailRef, DisplayEewWindow, DisplayFromTo, DisplayHostView, DisplayLevel, DisplayLossRow, DisplayLossWire, DisplayPaint, DisplayRemovalItem, DisplayRemovalName, DisplayRemovalWire, DisplayStateMark, DisplayValueText, DisplayWireCard,
-  DisplayVocabDomain, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCard, EewCardHeader, EewCardLetter, EewMini, EewWire, LongPeriodWire,
+  DisplayHomeKinds, DisplayVocabDomain, DisplayWireSnapshot, EarthquakeRowWire, EarthquakeWire, EewAreaRow, EewCard, EewCardHeader, EewCardLetter, EewMini, EewWire, LongPeriodWire,
   TsunamiEstimationRow, TsunamiForecastRow, TsunamiForecastWire, TsunamiObservationWire, TsunamiTopStation, TsunamiWire, VocabFact, VocabItem, VocabUnit, VocabWire,
 } from "../../contracts/p4-display-wire.types";
 import known from "../../assets/gis/known-codes.v1.json";
@@ -977,6 +977,39 @@ type OwnFields = Readonly<{ nationalReportMs?: Current["weatherCurrent"]["nation
 type VocabDomain<Unit extends VocabUnit> = DisplayVocabDomain<Unit> & OwnFields;
 const ownFields = ({ nationalReportMs }: Readonly<{ unit: VocabUnit }> & OwnFields): OwnFields => nationalReportMs == null ? {} : { nationalReportMs };
 const hasNational = (domain: VocabDomain<"U-W">): domain is Current["weatherCurrent"] => domain.nationalReportMs != null;
+// P4-HAC-AC06: 気象と土砂災害の要約だけが持つ、設定した気象の区域 city の通常の報の種別。画面が要約でない時に採る値（screen/warnings.ts）と同じ物を、同じ語彙の項目から採る。
+type HomeField = Readonly<{ home?: DisplayHomeKinds | null }>;
+const NO_KINDS: DisplayHomeKinds = { time: null, kinds: [] };
+function weatherHome(items: readonly VocabItem[], city: string): DisplayHomeKinds {
+  for (const item of items) {
+    if (item.k !== "weatherCurrent.area" || item.op !== "normal") continue;
+    const row = item.lists.flatMap((part) => part.role === "areas" && part.sys === "municipality" ? part.rows : []).find(([code]) => code === city);
+    if (row == null) continue;
+    const names = new Map(item.lists.flatMap((part) => part.role === "phenomena" ? part.rows : []).map(([code, name]) => [code, name != null && typeof name === "object" ? name.text : null]));
+    return { time: item.time, kinds: String(row[2]).split(" ").map((code) => [code, names.get(code) ?? null]) };
+  }
+  return NO_KINDS;
+}
+const LANDSLIDE_CODES: readonly unknown[] = ["29", "09", "49", "39"]; // 軽い段から
+// 2 つの官署に在れば、発表の新しい方、同じ分か時刻が読めなければ重い方（P4-WCD-AC03 (4)）。
+function landslideHome(items: readonly VocabItem[], city: string): DisplayHomeKinds {
+  let chosen: Readonly<{ time: string | null; level: number; code: string; name: string | null }> | null = null;
+  const minute = (time: string | null): number => Math.floor(Date.parse(time ?? "") / 60_000);
+  for (const item of items) {
+    if (item.k !== "landslide.office" || item.op !== "normal") continue;
+    for (const part of item.lists) {
+      const code = part.role === "kinds" ? part.facts.find(([key]) => key === "code")?.[1] : null, level = LANDSLIDE_CODES.indexOf(code);
+      if (typeof code !== "string" || level < 0 || !part.rows.some(([area]) => area === city)) continue;
+      const gap = chosen == null ? 1 : minute(item.time) - minute(chosen.time);
+      if (gap > 0 || (!(gap < 0) && chosen != null && level > chosen.level)) chosen = { time: item.time, level, code, name: part.label };
+    }
+  }
+  return chosen == null ? NO_KINDS : { time: chosen.time, kinds: [[chosen.code, chosen.name]] };
+}
+function homeField(unit: VocabUnit, items: readonly VocabItem[], city: string | null): HomeField {
+  if (unit !== "U-W" && unit !== "U-L") return {};
+  return { home: city == null ? null : unit === "U-W" ? weatherHome(items, city) : landslideHome(items, city) };
+}
 // 9 分野の full の包みの byte（語彙の形、表 §4.2）。項目は足し引きした和を使い、包みの残り（items 3 行・分野の値・空の配列）だけを直列化する。
 function fullBytes(unit: VocabUnit, contentRevision: string, items: Items, projection: VocabProjection, own: OwnFields): number {
   return utf8({ unit, contentRevision, items, delivery: "full", wire: { items: [], facts: projection.facts }, cards: [], ...own })
@@ -1006,10 +1039,10 @@ function sameSnapshot(left: DisplayWireSnapshot, right: Omit<DisplayWireSnapshot
 const sameUnit = <Unit extends VocabUnit>(domain: VocabDomain<VocabUnit>, unit: Unit): domain is VocabDomain<Unit> => domain.unit === unit;
 // 9 分野の 1 つの、この公開の材料。止めた分野（stop がある）は、止めた時に作った包みを送る。
 type VocabPart = Readonly<{ stop: VocabStop | null; contentRevision: string; items: Items; projection: VocabProjection; bytes: number; own: OwnFields }>;
-const summaryDomain = <Unit extends VocabUnit>(unit: Unit, contentRevision: string, items: Items, originalBytes: number, own: OwnFields): VocabDomain<Unit> =>
+const summaryDomain = <Unit extends VocabUnit>(unit: Unit, contentRevision: string, items: Items, originalBytes: number, own: OwnFields & HomeField): VocabDomain<Unit> =>
   ({ unit, contentRevision, items, delivery: "summary", reason: "snapshotBudget", originalBytes, budgetBytes: DOMAIN_BUDGET, ...own });
-// 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。own は比べない: 替われば contentRevision も替わる（P4-NTM-AC02 (1)）。
-function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summary: boolean, previous: VocabDomain<VocabUnit> | undefined): VocabDomain<Unit> {
+// 9 分野の包みを組む。前に公開した包みと同じなら前の object を使う（公開の比べを参照で済ませる）。own と要約の home は比べない: 替われば contentRevision も替わり（P4-NTM-AC02 (1)）、city は起動の時に決まる。
+function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summary: boolean, previous: VocabDomain<VocabUnit> | undefined, city: string | null): VocabDomain<Unit> {
   if (part.stop != null) {
     const kept = summary ? part.stop.summary : part.stop.full;
     if (!sameUnit(kept, unit)) throw new Error(`${unit} was stopped with another unit's domain`);
@@ -1019,7 +1052,7 @@ function vocabDomain<Unit extends VocabUnit>(unit: Unit, part: VocabPart, summar
   if (summary) {
     if (previous != null && sameUnit(previous, unit) && previous.delivery === "summary" && previous.contentRevision === contentRevision && previous.originalBytes === bytes
       && sameItems(previous.items, items)) return previous;
-    return summaryDomain(unit, contentRevision, items, bytes, own);
+    return summaryDomain(unit, contentRevision, items, bytes, { ...own, ...homeField(unit, projection.sorted, city) });
   }
   const wire = projection.wire ??= { items: projection.sorted, facts: projection.facts };
   if (previous != null && sameUnit(previous, unit) && previous.delivery === "full" && previous.wire === wire && previous.cards === projection.cards
@@ -1037,11 +1070,11 @@ type WireStops = Readonly<{ eew: EewStop | null; tsunami: Current["tsunami"] | n
 // 要約で送っていた時に止まった分野は、full にも要約を持つ（同 (4)）。
 type VocabStop = Readonly<{ full: VocabDomain<VocabUnit>; summary: VocabDomain<VocabUnit> }>;
 const EMPTY_REVISION = "0"; // まだ 1 度も送っていない分野の内容版（unit の初めの値と同じ字）
-function stopVocab(unit: VocabUnit, sent: VocabDomain<VocabUnit> | undefined): VocabStop {
+function stopVocab(unit: VocabUnit, sent: VocabDomain<VocabUnit> | undefined, city: string | null): VocabStop {
   const full: VocabDomain<VocabUnit> = sent == null ? { unit, contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems(unit)), delivery: "full", wire: { items: [], facts: [] }, cards: [],
     ...unit === "U-W" ? { nationalReportMs: { normal: null, training: null, test: null } } : {} }
     : { ...sent, items: stoppedItems(sent.items) };
-  return { full, summary: full.delivery === "summary" ? full : summaryDomain(unit, full.contentRevision, full.items, bytesOf(full), ownFields(full)) };
+  return { full, summary: full.delivery === "summary" ? full : summaryDomain(unit, full.contentRevision, full.items, bytesOf(full), { ...ownFields(full), ...homeField(unit, full.wire.items, city) }) };
 }
 const stopTsunami = (sent: Current["tsunami"] | undefined): Current["tsunami"] => sent != null ? { ...sent, items: stoppedItems(sent.items) }
   : { unit: "U-T", contentRevision: EMPTY_REVISION, items: stoppedItems(emptyItems("U-T")), cards: [], wire: { forecasts: [], omittedEvents: 0, observations: [], omittedObservations: 0,
@@ -1142,7 +1175,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
       cards: cardsOf(views.earthquake.unreadableCards, published?.current.earthquake.cards) } };
   }, () => quakeStep(stopQuake(published?.current.earthquake)));
   const domains: { -readonly [Key in keyof Domains]?: Domains[Key] } = { eew: eew.domain, tsunami: tsunami.domain, earthquake: earthquake.domain };
-  const vocabStops: Partial<Record<VocabKey, VocabStop>> = {};
+  const vocabStops: Partial<Record<VocabKey, VocabStop>> = {}, city = typeof input.host?.home === "object" ? input.host.home.weather : null;
   const partOf = <Key extends VocabKey>(key: Key): VocabPart => {
     const unit = VOCAB_UNIT[key], stop = base?.stops.vocab[key];
     const stopped = (stop: VocabStop): VocabPart => {
@@ -1155,7 +1188,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
       const { contentRevision } = views[key], { items } = domain.full, own = ownFields(views[key]), bytes = fullBytes(unit, contentRevision, items, projection, own);
       domains[key] = domain;
       return { stop: null, contentRevision, items, projection, bytes, own };
-    }, () => stopped(stopVocab(unit, published?.current[key])));
+    }, () => stopped(stopVocab(unit, published?.current[key], city)));
   };
   const parts = byKey(partOf);
   const removals = attempt(failed, "removals", () => projectRemovals(base?.removals ?? NO_REMOVALS, byUnit, input.removalLoss, eew.projection?.removals ?? [], views), () => base?.removals ?? NO_REMOVALS);
@@ -1177,7 +1210,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     current, notices, removals, losses: losses.wire, host: hostWire(input.host),
   });
   const build = (summarize: ReadonlySet<VocabKey>): DisplayWireSnapshot["current"] => {
-    const domainOf = <Unit extends VocabUnit>(unit: Unit, key: VocabKey) => vocabDomain(unit, parts[key], summarize.has(key), published?.current[key]);
+    const domainOf = <Unit extends VocabUnit>(unit: Unit, key: VocabKey) => vocabDomain(unit, parts[key], summarize.has(key), published?.current[key], city);
     const weatherCurrent = domainOf("U-W", "weatherCurrent");
     if (!hasNational(weatherCurrent)) throw new Error("U-W domain without nationalReportMs");
     return { ...protectedCurrent, weatherCurrent, weatherTimeseries: domainOf("U-F", "weatherTimeseries"), nankai: domainOf("U-N", "nankai"),
@@ -1185,7 +1218,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
       localBulletins: domainOf("U-M", "localBulletins"), typhoon: domainOf("U-Y", "typhoon") };
   };
   // 全体が 1,048,576 を超えたときだけ、包みが 65,536 を超えた 9 分野を U-F → U-M → U-Y → U-B → U-L → U-R → U-W → U-V → U-N の順に 1 つずつ要約にし、
-  // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882〔気象だけ 3,984〕で
+  // 全体が 1,048,576 以下になったら止める（作者裁定 P4-DC-D-SUMMARY-ORDER=B）。1 つごとに full の byte を引いて要約の包みの実の byte を足す（上界 3,882〔気象と土砂災害は P4-HAC-RES-03・04〕で
   // 代用すると止まる位置が後ろにずれる）。次の公開は同じ式を最初から当て、履歴を持たない。保護 3 分野は要約にしない（H37）。
   // それでも越えるときだけ、2 巡目で 65,536 以下の分野を同じ順に要約にする（P4-TSW-AC01 (3)）。要約で byte が増える分野は full のまま残す（同 (4)）。
   let shell = shellOf(build(new Set()));
@@ -1197,7 +1230,7 @@ function projectDisplayWire(input: DisplayWireInput, previous: DisplayWireState 
     const order = ["weatherTimeseries", "localBulletins", "typhoon", "briefing", "landslide", "flood", "weatherCurrent", "volcano", "nankai"] as const;
     for (const key of [...order.filter((item) => parts[item].bytes > DOMAIN_BUDGET), ...order.filter((item) => parts[item].bytes <= DOMAIN_BUDGET)]) {
       if (total <= SNAPSHOT_BYTES) break;
-      const saved = parts[key].bytes - utf8(vocabDomain(VOCAB_UNIT[key], parts[key], true, undefined));
+      const saved = parts[key].bytes - utf8(vocabDomain(VOCAB_UNIT[key], parts[key], true, undefined, city));
       if (saved <= 0) continue;
       chosen.add(key);
       total -= saved;

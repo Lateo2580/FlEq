@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "4f4a9a5203efdf9fc3e56b9604d7e81eb8ac8835",
-    "sha256": "cbc2ca1adec9b3675986b48a97ec795d1019be7f62e6d1b09a027d285b9a8d29",
+    "sha256": "f100fe81d46017d6395a38c84170ac520c38dba404a8edee5e06722aabb951c8",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -276,7 +276,7 @@
         "target": "新しい経路の snapshot 全体",
         "limit": 1048576,
         "unit": "UTF-8 JSON bytes",
-        "scope": "全公開の上界（B は途中で止まるので公開の上界は 1,048,576）。越えたら 65,536 を越えた 9 分野を B の順で 1 つずつ要約にし、入ったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。9 分野を全部要約にしたときの上界は 588,831 ＋ 8 × 3,882 ＋ 3,984（気象だけ。P4-NATIONAL-TIME-001）＝ 623,871（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）（P4-DV-RES-03 を改める）",
+        "scope": "全公開の上界（B は途中で止まるので公開の上界は 1,048,576）。越えたら 65,536 を越えた 9 分野を B の順で 1 つずつ要約にし、入ったら止める。65,536 以下の分野は、越えた分野を全部要約にしても入らない時だけ同じ順で要約にする（P4-TSUNAMI-WIRE-001 の AC01）。要約の包みは 3,882 以下で、気象と土砂災害は、設定した市の種別の分だけ越えてよい（P4-HOME-AREA-CARD-001 の P4-HAC-RES-03・04）。9 分野を全部要約にしたときの上界は 588,831 ＋ 8 × 3,882 ＋ 3,984（気象だけ。P4-NATIONAL-TIME-001）＝ 623,871（P4-UQ-QUAKE-ROWS-001・P4-EEW-DISPLAY-001・P4-UQ-QUAKE-ROWS-003・P4-EEW-DISPLAY-002・P4-QUAKE-RECORD-001・P4-TSUNAMI-WIRE-001・P4-TSUNAMI-OBSERVATION-001 で改訂）（P4-DV-RES-03 を改める）",
         "source": "表 §2.1"
       },
       {

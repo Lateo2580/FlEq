@@ -291,7 +291,7 @@ describe("P4-DV-T02 contractBoundary: the summary rule of the nine domains", () 
     expect(bytes(domainOf(result, "U-B"))).toBeGreaterThan(65_536 - per);
     for (const unit of ["U-L", "U-R", "U-Y"] as const) {
       const domain = domainOf(result, unit);
-      expect(Object.keys(domain)).toEqual(["unit", "contentRevision", "items", "delivery", "reason", "originalBytes", "budgetBytes"]);
+      expect(Object.keys(domain)).toEqual(["unit", "contentRevision", "items", "delivery", "reason", "originalBytes", "budgetBytes", ...unit === "U-L" ? ["home"] : []]);
       expect(bytes(domain)).toBeLessThanOrEqual(3_882);
       if (domain.delivery === "summary") expect(domain.originalBytes).toBeGreaterThan(65_536);
     }
