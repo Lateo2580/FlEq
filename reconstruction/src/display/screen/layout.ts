@@ -269,8 +269,8 @@ function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: S
   const fits = ({ pages }: ShellColumnPages): boolean => normal.every(({ id, mayHide }) => !mayHide || pages[0].cards.some((card) => card.id === id));
   let own = divide(column, normal, box), shape = (card: ShellCard): ShellCard => card;
   if (!fits(own)) {
-    const once = divide(column, normal.map(firstPageOnly), box);
-    if (fits(once)) { own = once; shape = firstPageOnly; }
+    const single = divide(column, normal.map(firstPageOnly), box);
+    if (fits(single)) { own = single; shape = firstPageOnly; }
   }
   if (normal.length === cards.length) return own;
   const all = divide(column, cards.map(shape), box);
