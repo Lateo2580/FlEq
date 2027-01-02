@@ -88,7 +88,7 @@ export type VolcanoAlert = Readonly<{
   // P4-VREC-AC04 (2)(6): 陸の警報の本文の下限（Control/DateTime）。source が VFVO51 なら、この記録で受けた VFVO50 と、今の陸の区分と違う VFVO51 のうち
   // いちばん新しい時刻。source が VFVO50 の取消なら、当たる記録より先に届いた取消の覚え。表示と outcome の事実には出さない
   bodyDateTime?: string;
-  // P4-VCC-AC01 (5): 本文を採った VFVO50 の時刻。source が VFVO51 で active の記録だけが持つ（source が VFVO50 なら source から読む）。outcome の事実には出さず、画面へは warned で出す
+  // P4-VCC-AC01 (5): 陸の版だった VFVO50 か、本文を採った遅れた VFVO50 の時刻。source が VFVO51 で active の記録だけが持つ（source が VFVO50 なら source から読む）。outcome の事実には出さず、画面へは warned で出す
   landWarned?: VolcanoWarnedAt;
   retainUntil: number; unconfirmed?: ReportRef; marineUnconfirmed?: ReportRef; // P3-VM-AC04: 陸上・海上の系列ごとの未確認の印
   notice?: NoticeMark; marineNotice?: NoticeMark; // P3-NL-AC02: 陸上・海上の系列ごとの通知の印（その側の版がある側だけ）。表示には出さない

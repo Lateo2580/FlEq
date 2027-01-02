@@ -1621,6 +1621,11 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
   const cancel = (minute: number): Sent => ({ headType: "VFVO50", xml: replaceTag("EventID", "315")(timed(fixtureXml(F.alertCancel), minute)) });
   const alerting = (values: readonly VolcanoIntent[]) => values.filter((item) => item.channel === "sound" && item.subject === "normal/volcano:alert/315");
   // 最後の記録（区分・見出しの有無・市町村の数・防災事項の有無・海上の区域の数）、報ごとの警報の新しい通知の段、残った待ちの種類と段。
+  const shapeOf = (state: VolcanoUnitState): string => {
+    const alert = alertOf(state, "315");
+    return alert == null ? "none" : alert.effective !== "active" ? alert.effective
+      : [alert.kind.code, alert.headline == null ? "-" : "見", alert.municipalities.length, alert.prevention == null ? "-" : "避", alert.marineAreas.length].join(" ");
+  };
   function play(reports: readonly Sent[], origin: "replay" | "recovery" = "replay", saving = false) {
     let state = emptyState();
     const sounds: string[] = [], steps: VolcanoUnitStep[] = [];
@@ -1631,10 +1636,8 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
       state = step.state;
       steps.push(step);
     });
-    const alert = alertOf(state, "315");
-    return { state, steps, last: alert == null ? "none" : alert.effective !== "active" ? alert.effective
-      : [alert.kind.code, alert.headline == null ? "-" : "見", alert.municipalities.length, alert.prevention == null ? "-" : "避", alert.marineAreas.length].join(" "),
-    sounds: sounds.join(" "), waiting: alerting(state.intents).map((item) => `${item.source.family}:${item.payload.level}`).join() };
+    return { state, steps, last: shapeOf(state),
+      sounds: sounds.join(" "), waiting: alerting(state.intents).map((item) => `${item.source.family}:${item.payload.level}`).join() };
   }
   const restarted = (state: VolcanoUnitState, now: number) => {
     const decoded = roundTrip(state);
@@ -1798,10 +1801,10 @@ describe("P4-VREC-AC04・AC05: the body of a land alert when commentaries, alert
   ];
   for (const [name, reports, warned, last] of warnedRows) it(`P4-VCC-T01 contractBoundary / P4-VCC-AC01: the times of the adopted alert: ${name}`, () => {
     for (const saving of [false, true]) {
-      const { state: played, last: shape } = play(reports, "replay", saving), state = saving ? restarted(played, RECEIVED) : played;
+      const { state: played } = play(reports, "replay", saving), state = saving ? restarted(played, RECEIVED) : played;
       const [alert] = toVolcanoView(state).alerts, owner = emptyOwner(clock(RECEIVED));
       expect(alert == null ? "gone" : alert.warned ?? null, `saving=${saving}`).toEqual(warned);
-      if (last != null) expect(shape).toBe(last);
+      if (last != null) expect(shapeOf(state)).toBe(last);
       const index = detailOwner({ ...owner, units: { ...owner.units, "U-V": state } }, { unit: "U-V", part: "index", revision: String(state.contentRevision), page: 0 });
       if (!("entries" in index)) throw new Error(index.kind);
       const entries = JSON.parse(JSON.stringify(index.entries)) as readonly { revision: string; item: { k: string; warned?: unknown } }[];
