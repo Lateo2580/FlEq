@@ -316,11 +316,11 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
   });
 
   // 横須賀市（予報区 2 つ）と津波警報 9m・8 区域。top は海岸の観測のいちばん高い高さ
-  const yokosuka = (codes: string, top?: string) => {
+  const yokosuka = (codes: string, top?: string, unread = false) => {
     const names = { ...CODE_NAMES, "06": "大雪警報", "37": "波浪特別警報", "48": "レベル４高潮危険警報" };
     const rows = [sea("warning", "３ｍ", null, "津波到達中と推測", "312"), sea("warning", "３ｍ", null, "津波到達中と推測", "330"), ...([["210", "９ｍ"], ["220", "９ｍ"], ["250", "８ｍ"], ["300", "８ｍ"], ["311", "７ｍ"], ["320", "６ｍ"]] as const).map(([code, height]) => sea("warning", height, "17:10", null, code))];
     const snapshot = withSea(scene({ weather: [["1420100", codes]], names }), [forecast("16:22", rows)]), { tsunami } = snapshot.current;
-    const observations: TsunamiObservationWire[] = top == null ? [] : [{ eventId: "16:22", operation: "normal", family: "VTSE51", reportTime: T("16:30"), stations: 1, unread: false, marks: [], unknownAreas: 0, ref: { id: "o", rev: "r" }, estimations: [],
+    const observations: TsunamiObservationWire[] = top == null ? [] : [{ eventId: "16:22", operation: "normal", family: "VTSE51", reportTime: T("16:30"), stations: 1, unread, marks: [], unknownAreas: 0, ref: { id: "o", rev: "r" }, estimations: [],
       top: { name: { text: "輪島港", cut: false }, h: { v: ascii(top).replace(/[^0-9.]/g, ""), desc: top, cut: false }, hCond: null, cond: null, at: T("16:21") } }];
     return readSea(inputOf(withHome({ ...snapshot, current: { ...snapshot.current, tsunami: { ...tsunami, wire: { ...tsunami.wire, observations } } } }, homeOf({ pref: "14", city: "1420100", weather: "1420100", tsunami: ["312", "330"] })), NOW));
   };
@@ -338,6 +338,13 @@ const special = scene({ weather: [[NUMAZU, "32 35 36 39 14"]], names: { ...CODE_
     const { hidden, seen, sheets } = yokosuka(SHORT, "３．２ｍ");
     expect([sheets[0], sheets[1], sheets.at(-1)]).toEqual([[FIXED, "観測|3.2m|輪島港"], ["津波警報 8 区域|到達", "9m|岩手県/17:10/宮城県/17:10", "8m|福島県/17:10"], ["海岸の観測|16:30 発表", "3.2m|輪島港/最大 16:21"]]);
     expect([hidden, seen.filter((line) => line === OWN).length, seen.filter((line) => line === FIXED).length]).toEqual([[], 1, 1]);
+  });
+
+  // 実不具合（レビュー ⑨）P4-TCD-AC02 (8): 未確認の観測の高さだけが先に出て、確かな値に読めた
+  it("tells on the first page that the coast height is unverified (Yokosuka)", () => {
+    const { hidden, sheets } = yokosuka(SHORT, "３．２ｍ", true);
+    expect([hidden, sheets[0], sheets.at(-1)?.[0]]).toEqual([[], [FIXED, "観測|3.2m|輪島港　情報が未確認"], "海岸の観測|情報が未確認"]);
+    expect(yokosuka("14", "３．２ｍ", true).sheets[0].slice(0, 2)).toEqual([FIXED, "観測|3.2m|輪島港"]);
   });
 
   // 受入条件 P4-TCD-AC04 (3): 箱の下の段の「以上」だけが時計の裏に入ると、確かな値に読める

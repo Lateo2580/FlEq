@@ -233,9 +233,11 @@ function fitHead(tone: string, long: string, short: string, rights: readonly str
 type Context = Readonly<{ picked: Picked; state: State; today: string | null }>;
 const drill = ({ picked }: Context): string => OPERATIONS[picked.operation];
 // other は別の津波の報。見出しと同じ決まりで、分野の字も出す（AC08 (4)）。主の津波の観測は、その報の印だけ（AC04 (2)）
+const noticeOf = ({ picked, state }: Context, report: TsunamiForecastWire | TsunamiObservationWire, other: boolean): string | null =>
+  (picked.operation !== "normal" ? null : (other ? state.word : null) ?? (!state.mute && flagged(report) ? UNVERIFIED : null));
 function whenOf(context: Context, report: TsunamiForecastWire | TsunamiObservationWire, other: boolean): string[] {
-  const { state, today } = context, train = drill(context), at = timeOf(report.reportTime), suffix = train !== "" && other ? `　${train}` : "";
-  const notice = train !== "" ? null : (other ? state.word : null) ?? (!state.mute && flagged(report) ? UNVERIFIED : null);
+  const { today } = context, train = drill(context), at = timeOf(report.reportTime), suffix = train !== "" && other ? `　${train}` : "";
+  const notice = noticeOf(context, report, other);
   if (notice != null) return [notice];
   if (at == null) return [suffix.trim()];
   const day = dayWord(at.day, today);
@@ -250,7 +252,7 @@ const rest = (count: number): string => (count > 0 ? `ほか ${count}` : "");
 const movedRest = (count: number): string => (count > 0 ? `ほか${count}区域` : ""); // 観測の左に出るので、観測の数と読ませない（AC02 (3)）
 const joinRest = (names: string, count: number): string => (count > 0 ? `${names}　${rest(count)}` : names);
 
-function fixedRows(areas: readonly Area[], observed: ReturnType<typeof coastTops>[number] | null, tone: string): Readonly<{ rows: readonly ShellRow[]; height: number }> {
+function fixedRows(areas: readonly Area[], observed: ReturnType<typeof coastTops>[number] | null, tone: string, notice = ""): Readonly<{ rows: readonly ShellRow[]; height: number }> {
   const best = areas[0]?.height, top = best == null || best.cut ? null : best, names = (top == null ? areas : areas.filter(({ height }) => height?.text === top.text && !height.cut)).map(({ name }) => name);
   const numbered = (value: string, size: Size, tint: string): ShellText[] => (value === "" ? [] : [text(value, `tsunami-num-${size}-${tint}`)]);
   const taken = (value: string, size: Size): number => LABEL + (value === "" ? 0 : wide(value, T.num[size]) + T.gap);
@@ -284,13 +286,20 @@ function fixedRows(areas: readonly Area[], observed: ReturnType<typeof coastTops
   }
   if (observed != null) {
     const value = kept(heightOf(observed.h, observed.hCond)?.text ?? ""), name = cutWords(observed.name) || "観測点不明";
-    const sizes = [[name, "m"], [name, "s"], ["", "m"], ["", "s"]] as const, bar = T.gap + T.edge + T.gap;
+    // 観測の状態の字は、観測点の名前より先に残す（AC02 (8)）
+    const named = notice === "" ? name : `${name}　${notice}`, sizes = [[named, "m"], [named, "s"], [notice, "m"], [notice, "s"]] as const, bar = T.gap + T.edge + T.gap;
     const find = (used: number) => sizes.find(([station, size]) => fits(used + taken(value, size) - T.gap + (station === "" ? 0 : T.gap + wide(station, SIZE)), INNER));
     const beside = tail === "" ? undefined : find(wide(tail, SIZE) + bar), found = beside ?? find(0);
-    if (tail !== "" && beside == null) all.push([strong(tail)]);
+    const apart = tail !== "" && beside == null;
+    if (apart && notice === "") all.push([strong(tail)]);
     const start = beside == null ? [] : [strong(tail), text("", "tsunami-split")];
     if (found != null) all.push([...start, label("観測"), ...numbered(value, found[1], "ink"), ...(found[0] === "" ? [] : [text(found[0], null)])]);
-    else folded(value, INNER - LABEL, INNER).forEach((piece, i) => all.push([...(i === 0 ? [label("観測")] : []), ...numbered(piece, "s", "ink")]));
+    else {
+      folded(value, INNER - LABEL, INNER).forEach((piece, i) => all.push([...(i === 0 ? [label("観測")] : []), ...numbered(piece, "s", "ink")]));
+      if (notice !== "") all.push([text(notice, null)]);
+    }
+    // 段が 3 行になる時は、時計に近い下の行を「ほか N区域」にする
+    if (apart && notice !== "") all.push([strong(tail)]);
   } else if (tail !== "") all.push([strong(tail)]);
   return { rows: stacked(all.map((texts) => ["tsunami-fixed", texts])), height: stack(all.length) };
 }
@@ -440,8 +449,10 @@ const shell = (id: string, token: string, height: number, inner: ShellCard["inne
 type Fitted = Readonly<{ most: number; card: ShellCard; from: number | null }>;
 function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: string | null, tables: ShellStations): (most: number) => Fitted {
   const context: Context = { picked, state: stateOf(snapshot), today }, { main, kind, operation } = picked, train = drill(context), tone = toneOf(kind, train), areas = areasOf(main);
-  const top = coastTops(observationsOf(snapshot, picked, true)).reduce<ReturnType<typeof coastTops>[number] | null>((best, item) => (best == null || byHeight(heightOf(item.h, item.hCond), heightOf(best.h, best.hCond)) < 0 ? item : best), null);
+  const own = observationsOf(snapshot, picked, true), top = coastTops(own).reduce<ReturnType<typeof coastTops>[number] | null>((best, item) => (best == null || byHeight(heightOf(item.h, item.hCond), heightOf(best.h, best.hCond)) < 0 ? item : best), null);
   const held = areas.filter((area) => area.kind === kind), fixed = lineWeight(kind) > 1 || top != null ? fixedRows(held, top, tone) : null;
+  // 1 ページ目にだけ出す段には、その観測の状態の字も付ける。観測の小見出しは後ろのページに在る（AC02 (8)）
+  const source = own.find((report) => report.top === top), notice = source == null ? null : noticeOf(context, source, false), summary = top == null || fixed == null ? null : notice == null ? fixed : fixedRows(held, top, tone, notice);
   // 固定の段が折れて増えても、残りの高さが足りなくても、小見出しと 2 行（観測点の箱）は残し、その分だけ上限を越える（AC07 (3)）
   // 固定の段を外す日は、いちばん高い予想の在る区域のページを、観測より先に出す
   const sections = frontSections(context, snapshot, areas), early = frontSections(context, snapshot, areas, true), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
@@ -455,7 +466,7 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
     // 下の限りが残らない日は、固定の段を外し、自分の予報区の行を時計の裏に入れない。同じ値は、区域と観測のページに在る（AC02 (8)）
     const pinned = most >= LIMIT ? fixed : null, chrome = FRAME + (pinned == null ? 0 : pinned.height + RULE) + (train === "" ? 0 : L + G);
     // 外した段は、海岸の観測が在る日だけ、1 ページ目に出す。無い日は、次の区域のページがいちばん高い予想から始まる
-    const limit = Math.max(most - chrome, L + G + stack(2)), front = [...(top != null && fixed != null && pinned == null ? [fixed] : []), ...paginate(most < LIMIT ? early : sections, limit)], listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
+    const limit = Math.max(most - chrome, L + G + stack(2)), front = [...(summary != null && pinned == null ? [summary] : []), ...paginate(most < LIMIT ? early : sections, limit)], listed = paginate(stations, limit), pages = [...front, ...listed], height = chrome + Math.max(...pages.map((page) => page.height));
     const [page, ...more] = pages.map((page, i): readonly ShellRow[] => {
       const number = train !== "" ? train : pages.length > 1 ? `${i + 1}/${pages.length}` : "";
       return [row(T.frame + T.band + s3, `tsunami-head-${tone}`, group("tsunami-title", ...(train === "" ? [] : [text(train, "tsunami-train")]), text(NAMES[kind], null)),
