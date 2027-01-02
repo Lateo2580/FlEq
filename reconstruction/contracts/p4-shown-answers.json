@@ -1,7 +1,7 @@
 {
   "meta": {
     "draftedFromOid": "f89699f0efe84b28ae8325ca844cc515eb96ee19",
-    "sha256": "06a231df979e733bfc74365e015dca3b9048b792423977bdbfc42fb55f47ed6b",
+    "sha256": "55f709b90a48d3b21a5d7be8395d8fe0a8cf5bed05f485e7ad8cf01984845bc2",
     "hashConvention": "sha256 of UTF-8 file bytes with meta.sha256 replaced by 64 ASCII zeroes",
     "contractTypeRef": "docs/specs/reconstruction-p0-contracts.md",
     "decisionBranches": [
@@ -105,7 +105,7 @@
     "questionResolutions": [],
     "operationContract": {
       "ref": "P2-SHARED-RUNTIME-001#meta.operationContract",
-      "rule": "運用区分の扱いを変えない。訓練・試験の津波のカードで替わるのは、区分の名前と、区分の分からない津波の見出しの発表の時刻を省く事だけ（AC03 (3)）。「訓練」「試験」の字を出す所は、1 つも減らさない"
+      "rule": "運用区分の扱いを変えない。訓練・試験の津波のカードで替わるのは、区分の名前と、区分の分からない津波の見出しの発表の時刻を省く事（AC03 (3)）と、別の津波の小見出しの日が落ちる事（AC06 (10)）だけ。「訓練」「試験」の字を出す所は、1 つも減らさない"
     }
   },
   "contract": {
