@@ -134,16 +134,19 @@ function smallRow(own: Small, count: number): ShellRow {
   const [height, texts] = block(names.length > room && room < 2 ? [tagged(`${names.length} 件`)] : [tagged(joined === 1 ? kept[0] : ""), ...kept.slice(joined).map((name) => ({ boxes: [], names: name }))]);
   return row(null, height, texts);
 }
-function riverRows(five: readonly River[], summary: Rivers["summary"], volcanoes: readonly Volcano[]): ShellRow[] {
+function smallsOf(five: readonly River[], summary: Rivers["summary"], volcanoes: readonly Volcano[]): Small[] {
   const river: Small[] = summary?.level === 5 ? [{ tag: RIVER_TAG, names: [NO_RIVER_NAME], at: summary.updatedAt, fixed: true }] : five.length === 0 ? [] : [{ tag: RIVER_TAG, names: five.map(({ name }) => shrink(name, 6, "", C.text)), at: five[0].at, fixed: false }];
   const volcano: Small[] = volcanoes.length === 0 ? [] : [{ tag: VOLCANO_TAG, names: volcanoes.map(({ name }) => shrink(name, 6, "", C.text)), at: volcanoes[0].at, fixed: false }];
-  const all = [...river, ...volcano].sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || 0), wide = all.find(({ fixed }) => fixed) ?? all.find((own) => own.names.length > 1 || !joins(own));
+  return [...river, ...volcano].sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || 0);
+}
+function smallRows(all: readonly Small[]): ShellRow[] {
+  const wide = all.find(({ fixed }) => fixed) ?? all.find((own) => own.names.length > 1 || !joins(own));
   return all.map((own) => smallRow(own, all.length === 1 ? RIVER_LINES : own === wide ? 2 : 1));
 }
 
 function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, faulty }: Warnings, { rivers, summary: flood }: Rivers, nowMs: number): (() => ShellCard)[] {
   const again = fetching(snapshot, ["weatherCurrent", "landslide"]), five = rivers.filter((river) => river.operation === "normal" && river.level === 5), hasFlood = five.length > 0 || flood?.level === 5;
-  const volcanoes = volcanoesOf(snapshot).volcanoes.filter((own) => own.operation === "normal" && isResidential(own)).sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || 0), floodRows = riverRows(five, flood, volcanoes);
+  const volcanoes = volcanoesOf(snapshot).volcanoes.filter((own) => own.operation === "normal" && isResidential(own)).sort((a, b) => (b.at ?? -Infinity) - (a.at ?? -Infinity) || 0), smalls = smallsOf(five, flood, volcanoes);
   const base = { column: "right", slot: null, mayHide: false, token: "warn-card", inner: null, report: null, cancelHeight: null, opened: null } as const;
   const headOf = (title: string, level: boolean, time: string): ShellRow =>
     row(null, Q.head, [group("warn-title", [...(level ? [text("レベル4", "warn-level")] : []), text(title)]), text(time, "text-sub")], [], "warn-head");
@@ -160,7 +163,7 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
   });
   for (const [operation, prefix] of OPERATIONS) for (const [i, cls] of CLASSES.entries()) {
     const prefs = prefsOf(areas, operation, cls);
-    const small = operation === "normal" && cls === SPECIAL && (prefs.length > 0 || floodRows.length > 0);
+    const small = operation === "normal" && cls === SPECIAL && (prefs.length > 0 || smalls.length > 0);
     if (prefs.length === 0 && !small) continue;
     const keys = new Set(areas.flatMap((area) => (area.operation === operation && area.kinds.some((kind) => cls.codes.includes(kind.code)) ? [timeKey(operation, area.pref)] : [])));
     const latest = [...keys].reduce((top, key) => { const at = times.get(key) ?? ""; return at > top ? at : top; }, "");
@@ -177,9 +180,9 @@ function cardsOf(snapshot: DisplayWireSnapshot, { areas, times, summaries, fault
         kinds.set(key, held); held.names.push(pref.name);
       }
       const rows = sortTags([...kinds.values()].map((item) => item.tag), cls).map((tag) => kinds.get(tag.code + tag.text) ?? { tag, names: [] });
-      const form = (names: (own: readonly string[]) => readonly string[]) => fixed([own, ...rows.map((item) => { const [height, texts] = block(fold([item.tag], names(item.names))); return row(null, height, texts); }), ...floodRows]);
-      // 高さはいちばん後に取り、入らなければ出さない（P4-WCD-AC04 (4)(6)）
-      return { ...base, id: "warning:small", place: 0, take: 100, mayHide: true, coveredName, forms: [form((own) => own), form((own) => [`${own.length} 府県`])] };
+      const form = (names: (own: readonly string[]) => readonly string[]) => fixed([own, ...rows.map((item) => { const [height, texts] = block(fold([item.tag], names(item.names))); return row(null, height, texts); }), ...smallRows(smalls)]), [height, texts] = block(fold([...rows, ...smalls].map(({ tag }) => tag), []));
+      // 高さはいちばん後に取り、箱だけを並べた形も入らなければ出さない（P4-WCD-AC04 (4)(6)）
+      return { ...base, id: "warning:small", place: 0, take: 100, mayHide: true, coveredName, forms: [form((own) => own), form((own) => [`${own.length} 府県`])], lastForms: [fixed([own, row(null, height, texts)])] };
     });
     if (prefs.length > 0) make.push(() => ({ ...base, id, place, take: place, coveredName, forms: [{ head: [head], body: bodyOf(prefs, id), maxPages: null, minBodyRows: 1 }] }));
   }

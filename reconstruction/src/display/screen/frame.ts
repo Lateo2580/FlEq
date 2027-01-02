@@ -42,12 +42,12 @@ const isGroup = fields<ShellGroup>({ kind: oneOf("group"), token: orNull(isStrin
 const isPart: Check = (value) => (typeof value === "object" && value !== null && Reflect.get(value, "kind") === "group" ? isGroup : isText)(value);
 const isRow: Check = fields<ShellRow>({ id: orNull(isString), height: isHeight, token: orNull(isString), texts: list(isPart), continuation: (value) => isRows(value), arrival: (value) => (value === undefined ? null : isArrival(value)) });
 const isArrival = fields<NonNullable<ShellRow["arrival"]>>({ set: isString, groups: list(isString) });
-const isRows = list(isRow);
+const isRows = list(isRow), isForms = list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) }));
 const isCard = fields<ShellCard>({
   id: is((value) => typeof value === "string" && value !== ""), column: oneOf("left", "right"), place: isNumber, take: isNumber,
   slot: orNull(is((value) => typeof value === "number" && Number.isInteger(value) && value >= 0)), mayHide: oneOf(true, false), token: orNull(isString),
   inner: orNull(list(isRows, 1)), report: oneOf(null, "forecast", "warning", "cancel"), cancelHeight: orNull(isHeight),
-  forms: list(fields<ShellCardForm>({ head: isRows, body: isRows, maxPages: orNull(isNumber), minBodyRows: isNumber, firstPage: (value) => (value === undefined ? null : isRows(value)), keepPages: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 1)) })),
+  forms: isForms, lastForms: (value) => (value === undefined ? null : isForms(value)),
   opened: orNull(fields<NonNullable<ShellCard["opened"]>>({ rect: fields<ShellRect>({ x: isNumber, y: isNumber, w: isNumber, h: isHeight }), rows: isRows })), coveredName: is((value) => value === undefined || (typeof value === "string" && value !== "")), staysRaised: oneOf(undefined, true, false), homeLevel: is((value) => value === undefined || (Number.isInteger(value) && Number(value) >= 0 && Number(value) <= 9)),
 });
 // 描く形が 1 つも無いカードと、前に採ったカードと同じ id のカードも作れなかったカードにする（AC03 (1)(2)。drawCards は id ごとに要素が 1 つ）
@@ -140,10 +140,10 @@ function samePart(a: ShellPart, b: ShellPart): boolean {
 const sameRows = (a: readonly ShellRow[], b: readonly ShellRow[]): boolean => a.length === b.length && a.every((row, i) =>
   row.id === b[i].id && row.height === b[i].height && row.token === b[i].token && row.texts.length === b[i].texts.length && row.texts.every((part, k) => samePart(part, b[i].texts[k]))
   && sameRows(row.continuation, b[i].continuation) && row.arrival?.set === b[i].arrival?.set && row.arrival?.groups.join() === b[i].arrival?.groups.join());
+const sameForms = (a: readonly ShellCardForm[], b: readonly ShellCardForm[]): boolean => a.length === b.length
+  && a.every((form, i) => form.maxPages === b[i].maxPages && form.minBodyRows === b[i].minBodyRows && form.keepPages === b[i].keepPages && sameRows(form.firstPage ?? [], b[i].firstPage ?? []) && sameRows(form.head, b[i].head) && sameRows(form.body, b[i].body));
 const sameCard = (a: ShellCard, b: ShellCard): boolean => a.id === b.id && a.column === b.column && a.place === b.place && a.take === b.take
-  && a.slot === b.slot && a.mayHide === b.mayHide && a.forms.length === b.forms.length
-  && a.forms.every((form, i) => form.maxPages === b.forms[i].maxPages && form.minBodyRows === b.forms[i].minBodyRows && form.keepPages === b.forms[i].keepPages && sameRows(form.firstPage ?? [], b.forms[i].firstPage ?? [])
-    && sameRows(form.head, b.forms[i].head) && sameRows(form.body, b.forms[i].body))
+  && a.slot === b.slot && a.mayHide === b.mayHide && sameForms(a.forms, b.forms) && sameForms(a.lastForms ?? [], b.lastForms ?? [])
   && (a.opened == null ? b.opened == null : b.opened != null && sameRows(a.opened.rows, b.opened.rows)
     && a.opened.rect.x === b.opened.rect.x && a.opened.rect.y === b.opened.rect.y && a.opened.rect.w === b.opened.rect.w && a.opened.rect.h === b.opened.rect.h);
 const memo: Record<ShellColumn, { cards: readonly ShellCard[]; box: ShellRect; pages: ShellColumnPages } | null> = { left: null, right: null };

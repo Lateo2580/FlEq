@@ -42,6 +42,7 @@ describe("P4-HRC-T01 the headline of a record rain report", () => {
   ])("reads the report of %s", (_at, headline, rows) => { expect(shown(headline)).toEqual(rows); });
 
   it("reads 北海道, which has no 都・府・県", () => {
+    expect(shown("１９時４０分北海道で記録的短時間大雨\n美幌町付近で約１１００ミリ")).toEqual(["19:40 約1100ミリ 美幌町付近"]);
     expect(shown("１９時４０分北海道で記録的短時間大雨\n美幌町付近で約１１０ミリ")).toEqual(["19:40 約110ミリ 美幌町付近"]);
   });
 
@@ -52,6 +53,7 @@ describe("P4-HRC-T01 the headline of a record rain report", () => {
   // 1 行でも読めなければ、文の全部（数字だけ半角）
   const HEAD = "２２時熊本県で記録的短時間大雨\n", ROW = "菊池市付近で１２０ミリ以上\n";
   it.each<readonly [why: string, headline: string, text: string]>([
+    ["an amount of five digits", `${HEAD}菊池市付近で約０１２００ミリ`, "22時熊本県で記録的短時間大雨\n菊池市付近で約01200ミリ"],
     ["a line of another form", `${HEAD}${ROW}長洲町から和水町にかけて約１１０ミリ`, "22時熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n長洲町から和水町にかけて約110ミリ"],
     ["no amount", "２２時熊本県で記録的短時間大雨", "22時熊本県で記録的短時間大雨"],
     ["a time line without its amount at the end", `${HEAD}${ROW}２２時１０分熊本県大津町で記録的短時間大雨`, "22時熊本県で記録的短時間大雨\n菊池市付近で120ミリ以上\n22時10分熊本県大津町で記録的短時間大雨"],

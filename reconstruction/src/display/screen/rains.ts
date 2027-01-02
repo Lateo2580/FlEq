@@ -18,7 +18,7 @@ const CUT_LENGTH = 191;
 // 時刻のすぐ後ろが都道府県の名前の行だけを読む（「頃」「半」などを落とすと、時刻が電文と違って見える）。2 つ目の時刻や雨量などの数字が在る行も読まない
 const PREFECTURES = Array.from({ length: 47 }, (_, index) => areaName("pref", String(index + 1).padStart(2, "0")) ?? []).flat().join("|");
 const TIME = new RegExp(`^([01]?\\d|2[0-4])時(?:([0-5]?\\d)分)?、?(?:${PREFECTURES})[^\\d。]*で記録的短時間大雨。?$`);
-const AMOUNT = /^((?:(?!ミリ)[^、。])+)で(?:1時間に)?(約?\d+ミリ(?:以上)?)。?$/;
+const AMOUNT = /^((?:(?!ミリ)[^、。])+)で(?:1時間に)?(約?\d{1,4}ミリ(?:以上)?)。?$/; // 長すぎる数字は場所の字に重なるので、読めない報にする（P4-HRC-AC03）
 const CLOSING = "猛烈な雨が降っており、災害発生の危険度が急激に高まっています。";
 const half = (value: string): string => value.replace(/[０-９]/g, (digit) => String.fromCharCode(digit.charCodeAt(0) - 0xfee0));
 

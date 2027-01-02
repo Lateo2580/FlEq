@@ -255,6 +255,7 @@ function divide(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect
 
 // 列へ下ろした取消のカードを 1 ページ目だけにした形（P4-RYD-AC02）
 const firstPageOnly = (card: ShellCard): ShellCard => (card.report == null || card.slot != null ? card : { ...card, forms: card.forms.map((form) => ({ ...form, head: [], firstPage: [...form.head, ...form.firstPage ?? []] })) });
+const lastly = (card: ShellCard): ShellCard => (card.lastForms == null ? card : { ...card, forms: card.lastForms }); // どの形も入らない時に、最後に見る形（P4-WCD-AC04 (4)）
 // own の全部のカードが、all でも同じページの同じ上端に、同じ行で在るか（P4-RYD-AC01 (3)）。行は、2 つの割りが同じ object を運ぶので、中身は比べない
 function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
   return own.pages.every(({ cards }, p) => cards.every((card, k) => {
@@ -262,15 +263,14 @@ function unmoved(own: ShellColumnPages, all: ShellColumnPages): boolean {
     return other?.id === card.id && other.rect.y === card.rect.y && other.rows.length === card.rows.length && other.rows.every((row, i) => row === card.rows[i]);
   }));
 }
-// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさない時だけ足す（P4-RIGHT-YIELD-001）。割りは 3 回まで
+// 列の割り。右の列は、通常のカードだけの割りを先に決め、訓練・試験のカードは、それを動かさない時だけ足す（P4-RIGHT-YIELD-001）。割りは 5 回まで
 function paginateColumn(column: ShellColumn, cards: readonly ShellCard[], box: ShellRect = columnBox(column)): ShellColumnPages {
   if (column === "left") return divide(column, cards, box);
   const normal = cards.filter((card) => card.place < DRILL_PLACE);
   const fits = ({ pages }: ShellColumnPages): boolean => normal.every(({ id, mayHide }) => !mayHide || pages[0].cards.some((card) => card.id === id));
   let own = divide(column, normal, box), shape = (card: ShellCard): ShellCard => card;
-  if (!fits(own)) {
-    const single = divide(column, normal.map(firstPageOnly), box);
-    if (fits(single)) { own = single; shape = firstPageOnly; }
+  if (!fits(own)) for (const next of [firstPageOnly, lastly, (card: ShellCard) => firstPageOnly(lastly(card))]) {
+    const tried = divide(column, normal.map(next), box); if (fits(tried)) { own = tried; shape = next; break; }
   }
   if (normal.length === cards.length) return own;
   const all = divide(column, cards.map(shape), box);
