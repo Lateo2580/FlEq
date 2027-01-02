@@ -16,7 +16,8 @@ const { letterSpacing, quakeCard: { line: L, stack: G, padY, time: CLOCK }, spac
 const SIZE = C.text, INNER = LAYOUT.left.w - 2 * s5;
 const stack = (count: number): number => count * L + Math.max(count - 1, 0) * G;
 const RULE = s3 + C.divider + s3, FRAME = 2 * T.frame + T.band + s3 + s4;
-// カードの高さの上限の、下の限り（P4-CHT-D-FLOOR）: 固定の 2 段の下に、小見出し 1 行と 4 行。固定の 2 段が無い日も同じ
+// カードの高さの上限の、下の限り（P4-CHT-D-FLOOR）: 固定の 2 段の下に、小見出し 1 行と 4 行。固定の 2 段が無い日も同じ。
+// 設定した地域のカードが高く、地震の分を譲ってもこの高さが残らない日は、残りの高さで割る
 const LIMIT = FRAME + stack(2) + RULE + L * 5 + G * 3 + Math.max(G, s2);
 
 type Kind = TsunamiUnkeyedRow["k"];
@@ -438,7 +439,7 @@ function tsunamiCard(snapshot: DisplayWireSnapshot, picked: Picked, today: strin
   const context: Context = { picked, state: stateOf(snapshot), today }, { main, kind, operation } = picked, train = drill(context), tone = toneOf(kind, train), areas = areasOf(main);
   const top = coastTops(observationsOf(snapshot, picked, true)).reduce<ReturnType<typeof coastTops>[number] | null>((best, item) => (best == null || byHeight(heightOf(item.h, item.hCond), heightOf(best.h, best.hCond)) < 0 ? item : best), null);
   const held = areas.filter((area) => area.kind === kind), fixed = lineWeight(kind) > 1 || top != null ? fixedRows(held, top, tone) : null;
-  // 固定の段が折れて増えても、小見出しと 2 行（観測点の箱）は残し、その分だけ上限を越える（AC07 (3)、合成だけ）
+  // 固定の段が折れて増えても、残りの高さが足りなくても、小見出しと 2 行（観測点の箱）は残し、その分だけ上限を越える（AC07 (3)）
   const chrome = FRAME + (fixed == null ? 0 : fixed.height + RULE) + (train === "" ? 0 : L + G);
   const sections = frontSections(context, snapshot, areas), stations = usedReports(snapshot, picked).flatMap(({ report, other }) => stationSection(context, report, other, tables));
   // 見出しの時刻には日を付けない（AC10 (12)）
@@ -472,7 +473,7 @@ function contentOf(snapshot: DisplayWireSnapshot, picked: Picked, nowMs: number,
 const tsunamiCards: ShellCardSource = (snapshot, nowMs, tables = NO_TABLES, room) => {
   const picked = pick(snapshot);
   if (picked != null) return [() => {
-    const content = contentOf(snapshot, picked, nowMs, tables), most = Math.max(LIMIT, room?.() ?? 0);
+    const content = contentOf(snapshot, picked, nowMs, tables), most = room?.(LIMIT) ?? LIMIT;
     if (content.last?.most !== most) content.last = content.fit(most);
     return content.last.card;
   }];
